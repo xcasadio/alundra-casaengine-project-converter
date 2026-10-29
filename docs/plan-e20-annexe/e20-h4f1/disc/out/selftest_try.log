@@ -1,0 +1,76 @@
+driver   binary_only vectors: 235 of 4120
+driver   right model: 4120/4120 vectors agree
+cancel   binary_only vectors: 162 of 500
+cancel   right model: 500/500 vectors agree
+heal     binary_only vectors: 168 of 504
+heal     right model: 504/504 vectors agree
+healfull binary_only vectors: 168 of 504
+healfull right model: 504/504 vectors agree
+c75      binary_only vectors: 0 of 4000
+c75      right model: 4000/4000 vectors agree
+driver   items swapped (eau 1 reads the eau 2 table)          killed by  230 of 4120 vectors
+driver   spawn on tick <= counter                             killed by  394 of 4120 vectors
+driver   phase 0 without the guard                            killed by  752 of 4120 vectors
+driver   sentinel does not reset the heal counter             killed by  173 of 4120 vectors
+driver   sentinel does not advance the phase                  killed by  173 of 4120 vectors
+driver   orb Z + 8 px -> + 128 px (the decompilation)         killed by  105 of 4120 vectors
+driver   orb born in page 1 (a1)                              killed by  105 of 4120 vectors
+driver   orb sprite 18                                        killed by  105 of 4120 vectors
+driver   +0x70 = 0xFE -> 0xFF                                 killed by   61 of 4120 vectors
+driver   +0x280 = p3 x counter (the decompilation)            killed by   61 of 4120 vectors
+driver   +0x284 = 1 -> 0                                      killed by   61 of 4120 vectors
+driver   +0x288 not cleared                                   killed by   61 of 4120 vectors
+driver   angle: floor modulo instead of the C remainder       killed by    9 of 4120 vectors
+driver   angle: base + p3 (no counter)                        killed by   61 of 4120 vectors
+driver   duration: dur only                                   killed by   61 of 4120 vectors
+driver   p2 in the wrong word (+0x278)                        killed by   61 of 4120 vectors
+driver   phase 1 without the guard                            killed by  998 of 4120 vectors
+driver   heal at 29                                           killed by  174 of 4120 vectors
+driver   heal at >= 30                                        killed by  222 of 4120 vectors
+driver   water-1 sound 0x31 -> 0x30                           killed by   81 of 4120 vectors
+driver   end of phase 1 at 59                                 killed by   11 of 4120 vectors
+driver   end of phase 1 at 61                                 killed by   37 of 4120 vectors
+driver   end of phase 1: animation 0x33                       killed by  126 of 4120 vectors
+driver   phase 2 waits for 0x33                               killed by  229 of 4120 vectors
+driver   phase 2: loop exclusive of the last slot             killed by   16 of 4120 vectors
+driver   phase 2: type 0x14                                   killed by  256 of 4120 vectors
+driver   phase 2: duration >= 0                               killed by   35 of 4120 vectors
+driver   phase 2: status 2 required                           killed by  273 of 4120 vectors
+driver   phase 2: empty table answers 0                       killed by  105 of 4120 vectors
+driver   guard accepts 0x34                                   killed by  308 of 4120 vectors
+driver   guard ignores slope 4                                killed by  367 of 4120 vectors
+driver   phase 1 chained after phase 0 (no)                   killed by  173 of 4120 vectors
+cancel   status 3 orbs also cancelled                         killed by  191 of 500 vectors
+cancel   effect id 26 -> 25                                   killed by  235 of 500 vectors
+cancel   effect variant 0 -> 2                                killed by  235 of 500 vectors
+cancel   type 19 -> 20                                        killed by  293 of 500 vectors
+cancel   loop exclusive of the last slot                      killed by   48 of 500 vectors
+cancel   orb not destroyed                                    killed by  235 of 500 vectors
+cancel   effect after the destruction (position read late)    killed by  235 of 500 vectors
+heal     minimum 5 -> 4                                       killed by   36 of 504 vectors
+heal     half -> quarter                                      killed by  144 of 504 vectors
+heal     no cap at HpMax                                      killed by  288 of 504 vectors
+heal     cap compared unsigned                                killed by  108 of 504 vectors
+heal     three sparks                                         killed by  504 of 504 vectors
+heal     sparks at the entity healed, not the hero            killed by  168 of 504 vectors
+heal     draws swapped (X from the second)                    killed by  420 of 504 vectors
+heal     scale 0x20001 -> 0x20000                             killed by  202 of 504 vectors
+heal     draws even when the effect is not created            killed by  420 of 504 vectors
+heal     one draw only                                        killed by  420 of 504 vectors
+heal     Z force +0x5C = 0x30000                              killed by  420 of 504 vectors
+healfull Hp = HpMax - 1                                       killed by  504 of 504 vectors
+healfull seven rings                                          killed by  504 of 504 vectors
+healfull ring force index (8 + 4k) -> (4k)                    killed by  420 of 504 vectors
+healfull ring Z + 0x100000 (the small heal)                   killed by  504 of 504 vectors
+c75      Circle test 0x20 -> 0x10                             killed by 1725 of 4000 vectors
+Traceback (most recent call last):
+  File "C:\Users\casad\AppData\Local\Temp\claude\D--development-repo-alundra-casaengine-project-converter\b00d1a72-420d-4acc-ab34-0c25fbdad3a1\scratchpad\t2-next\h4f1\w\tools\vec_selftest_w1.py", line 274, in <module>
+    main()
+    ~~~~^^
+  File "C:\Users\casad\AppData\Local\Temp\claude\D--development-repo-alundra-casaengine-project-converter\b00d1a72-420d-4acc-ab34-0c25fbdad3a1\scratchpad\t2-next\h4f1\w\tools\vec_selftest_w1.py", line 252, in main
+    newfn = patched(fn, a, b)
+  File "C:\Users\casad\AppData\Local\Temp\claude\D--development-repo-alundra-casaengine-project-converter\b00d1a72-420d-4acc-ab34-0c25fbdad3a1\scratchpad\t2-next\h4f1\w\tools\vec_selftest_w1.py", line 141, in patched
+    raise ValueError('mutation site not found: ' + src_from + ' in ' + fn.__name__)
+ValueError: mutation site not found:     if (S.g(PADHOLD) & 0xFFFF) & 0x20 == 0:
+        S.p(e + 0x290, (S.g(e + 0x290) - 1) & M) in c75
+done

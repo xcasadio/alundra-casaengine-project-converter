@@ -1,0 +1,13 @@
+hurt10   freed@10 fx(id=18) ticks=[] status3/4 first tick=[] tor_first2=[] ph/anim(T-1,T,T+1)=[(9, 0, 50), (10, 0, 49), (11, 0, 49)] phaseT=0 ptr_slot=None mp=3
+hurt33   freed@33 fx(id=18) ticks=[] status3/4 first tick=[] tor_first2=[] ph/anim(T-1,T,T+1)=[(32, 0, 50), (33, 0, 49), (34, 0, 49)] phaseT=0 ptr_slot=None mp=3
+hurt34   freed@34 fx(id=18) ticks=[] status3/4 first tick=[] tor_first2=[] ph/anim(T-1,T,T+1)=[(33, 0, 51), (34, 0, 49), (35, 0, 49)] phaseT=0 ptr_slot=None mp=3
+hurt35   freed@35 fx(id=18) ticks=[(35, 16, 48)] status3/4 first tick=[35] tor_first2=[34] ph/anim(T-1,T,T+1)=[(34, 1, 51), (35, 1, 49), (36, 1, 49)] phaseT=1 ptr_slot=1 mp=3
+hurt36   freed@36 fx(id=18) ticks=[(36, 16, 48)] status3/4 first tick=[36] tor_first2=[34] ph/anim(T-1,T,T+1)=[(35, 1, 51), (36, 1, 49), (37, 1, 49)] phaseT=1 ptr_slot=1 mp=3
+hurt100  freed@100 fx(id=18) ticks=[(100, 16, 48)] status3/4 first tick=[100] tor_first2=[34] ph/anim(T-1,T,T+1)=[(99, 1, 51), (100, 1, 49), (101, 1, 49)] phaseT=1 ptr_slot=1 mp=3
+hurt190  freed@190 fx(id=18) ticks=[(190, 16, 48)] status3/4 first tick=[190] tor_first2=[34] ph/anim(T-1,T,T+1)=[(189, 1, 51), (190, 1, 49), (191, 1, 49)] phaseT=1 ptr_slot=1 mp=3
+hurt212  freed@212 fx(id=18) ticks=[(212, 16, 48)] status3/4 first tick=[212] tor_first2=[34] ph/anim(T-1,T,T+1)=[(211, 1, 51), (212, 1, 49), (213, 1, 49)] phaseT=1 ptr_slot=1 mp=3
+hurt213  freed@213 fx(id=18) ticks=[(213, 16, 48)] status3/4 first tick=[213] tor_first2=[34] ph/anim(T-1,T,T+1)=[(212, 1, 51), (213, 1, 49), (214, 1, 49)] phaseT=1 ptr_slot=1 mp=3
+hurt214  freed@214 fx(id=18) ticks=[(214, 16, 48)] status3/4 first tick=[214] tor_first2=[34] ph/anim(T-1,T,T+1)=[(213, 1, 51), (214, 1, 49), (215, 1, 49)] phaseT=1 ptr_slot=1 mp=3
+hurt215  freed@215 fx(id=18) ticks=[] status3/4 first tick=[214] tor_first2=[34] ph/anim(T-1,T,T+1)=[(214, 1, 51), (215, 1, 49), (216, 1, 49)] phaseT=1 ptr_slot=1 mp=3
+hurt216  freed@216 fx(id=18) ticks=[] status3/4 first tick=[214] tor_first2=[34] ph/anim(T-1,T,T+1)=[(215, 2, 52), (216, 2, 49), (217, 2, 49)] phaseT=2 ptr_slot=1 mp=3
+hurt230  freed@230 fx(id=18) ticks=[] status3/4 first tick=[214] tor_first2=[34] ph/anim(T-1,T,T+1)=[(229, 2, 52), (230, 2, 49), (231, 2, 49)] phaseT=2 ptr_slot=1 mp=3

@@ -1,0 +1,84 @@
+driver  right model: 2000/2000 vectors agree
+cancel  right model: 500/500 vectors agree
+c65     right model: 3440/3440 vectors agree
+driver  phase 0 chains into phase 1 in the same tick         killed by    0 of 2000 vectors   *** SURVIVES
+driver  sprite type 24 -> 23                                 killed by   30 of 2000 vectors
+driver  spawn journal type 24 -> 23                          killed by   40 of 2000 vectors
+driver  spawn journal direction 0 -> 1                       killed by   40 of 2000 vectors
+driver  spawn journal Z + 16 px                              killed by   40 of 2000 vectors
+driver  null birth keeps going (answer 0)                    killed by   10 of 2000 vectors
+driver  pointer not stored when null                         killed by   10 of 2000 vectors
+driver  identity read from +0 instead of +4                  killed by   30 of 2000 vectors
+driver  identity ignored                                     killed by   83 of 2000 vectors
+driver  identity compared for equality                       killed by  235 of 2000 vectors
+driver  death -> anim 0x33                                   killed by   83 of 2000 vectors
+driver  death does not advance the phase                     killed by   83 of 2000 vectors
+driver  birth does not advance the phase                     killed by   30 of 2000 vectors
+driver  phase 1 without the guard                            killed by  616 of 2000 vectors
+driver  phase 0 without the guard                            killed by  249 of 2000 vectors
+driver  phase 2 waits for 0x33                               killed by  105 of 2000 vectors
+driver  phase 2 with the guard                               killed by  261 of 2000 vectors
+driver  phase 0 gate 0x33 -> 0x32                            killed by   69 of 2000 vectors
+driver  phase 0 without the 0x33 gate                        killed by   29 of 2000 vectors
+driver  other phase answers 1                                killed by  570 of 2000 vectors
+driver  guard accepts 0x34                                   killed by  118 of 2000 vectors
+driver  guard refuses 0x32                                   killed by  109 of 2000 vectors
+driver  guard ignores slope 4                                killed by  195 of 2000 vectors
+driver  guard answers 0 after the cancel                     killed by  865 of 2000 vectors
+driver  general cancel: item 0x32 not cancelled              killed by  266 of 2000 vectors
+driver  general cancel: in-use not cleared                   killed by  712 of 2000 vectors
+cancel  type 24 -> 23                                        killed by  300 of 500 vectors
+cancel  status 2 -> 2 or 3                                   killed by  184 of 500 vectors
+cancel  status 3 -> 4                                        killed by  223 of 500 vectors
+cancel  +0x20 not cleared                                    killed by  223 of 500 vectors
+cancel  16 effects -> 15                                     killed by  223 of 500 vectors
+cancel  effect 18 -> 19                                      killed by  223 of 500 vectors
+cancel  effect variant 0 -> 2                                killed by  223 of 500 vectors
+cancel  effect Z without the height draw                     killed by  223 of 500 vectors
+cancel  height draw bound 0x600001 -> 0x600000               killed by  223 of 500 vectors
+cancel  direction draw bound 0x20 -> 0x1F                    killed by  110 of 500 vectors
+cancel  direction taken from the 2nd step                    killed by  175 of 500 vectors
+cancel  third draw bound 0x10001 -> 0x10000                  killed by  113 of 500 vectors
+cancel  third draw also when no effect                       killed by  116 of 500 vectors
+cancel  force X table swapped with Y                         killed by  187 of 500 vectors
+cancel  force X shift 9 -> 8                                 killed by  175 of 500 vectors
+cancel  force Y shift 9 -> 8                                 killed by  185 of 500 vectors
+cancel  force Z without the -0x8000                          killed by  187 of 500 vectors
+cancel  force offsets +0x54/+0x58 swapped                    killed by  187 of 500 vectors
+cancel  loop exclusive of the last slot                      killed by   44 of 500 vectors
+cancel  count of the entry not tested (<= 0)                 killed by   96 of 500 vectors
+c65     window X 0x1400000 -> 0x13FFFFF                      killed by   65 of 3440 vectors
+c65     window X strict -> inclusive                         killed by   65 of 3440 vectors
+c65     window Y 0xF00000 -> 0xEFFFFF                        killed by   83 of 3440 vectors
+c65     window Y strict -> inclusive                         killed by   83 of 3440 vectors
+c65     window X on dy and Y on dx                           killed by  236 of 3440 vectors
+c65     first out of the window stops the search             killed by   38 of 3440 vectors
+c65     out of the window in Y stops the search              killed by   56 of 3440 vectors
+c65     every result in the window gets the push             killed by  570 of 3440 vectors
+c65     the last result in the window, not the first         killed by  570 of 3440 vectors
+c65     index offset +0x14 -> +0x10                          killed by 1787 of 3440 vectors
+c65     index offset +0x14 -> +0x13                          killed by 1787 of 3440 vectors
+c65     index not masked                                     killed by 1074 of 3440 vectors
+c65     table step 16 -> 8 bytes                             killed by 1726 of 3440 vectors
+c65     cos and sin tables swapped                           killed by 1431 of 3440 vectors
+c65     X factor 3 -> 2                                      killed by 1672 of 3440 vectors
+c65     X shift 8 -> 9                                       killed by 1672 of 3440 vectors
+c65     Y shift 9 -> 8                                       killed by 1659 of 3440 vectors
+c65     push written on +0xCC/+0xD0 swapped                  killed by 1787 of 3440 vectors
+c65     push written on the tornado, not the target          killed by 1787 of 3440 vectors
+c65     mask ClassA 1 -> 5                                   killed by 1173 of 3440 vectors
+c65     mask ClassA 1 -> 8                                   killed by 2165 of 3440 vectors
+c65     type & 0xF -> & 0x7                                  killed by 2398 of 3440 vectors
+c65     type = low nibble of a fixed 11                      killed by  477 of 3440 vectors
+c65     direction from the target to the tornado             killed by 1713 of 3440 vectors
+c65     positions taken in whole pixels (>> 16)              killed by  445 of 3440 vectors
+c65     abs of the difference by Python abs on the unsigned word killed by   44 of 3440 vectors
+c65     direction function: quadrant constant 0x18 -> 0x10   killed by  603 of 3440 vectors
+c65     direction function: quadrant 8 - v -> 7 - v          killed by  340 of 3440 vectors
+c65     direction function: threshold k=1 off by one         killed by   36 of 3440 vectors
+c65     direction function: dy <= 0 -> dy < 0                killed by    0 of 3440 vectors   *** SURVIVES
+c65     direction function: max -> min                       killed by 1434 of 3440 vectors
+binary mode with the zero rule agrees on 3440 of 3440 C65 vectors
+corrected mode (inclusive bound + sort from 2) differs from the binary on 117 of 3440 C65 vectors (kinds: ['random', 'random:noattack']; ids [941, 942, 975, 1009, 1098, 1109, 1120, 1140, 1144, 1161, 1163, 1173])
+77 mutants, 75 killed, survivors: [('driver', 'phase 0 chains into phase 1 in the same tick'), ('c65', 'direction function: dy <= 0 -> dy < 0')]
+SOME MUTANT SURVIVES

@@ -1,0 +1,260 @@
+t001 hero(0x32) inuse=0x32 ph=0 cnt=0 mp=3 ptr=sNone id=0 count=0 rng0=12345678 rng1=12345678 draws=0 |  | snd(0)
+t002 hero(0x32) inuse=0x32 ph=0 cnt=1 mp=3 ptr=sNone id=0 count=0 rng0=b806e07f rng1=b806e07f draws=0 |  | 
+t003 hero(0x32) inuse=0x32 ph=0 cnt=2 mp=3 ptr=sNone id=0 count=0 rng0=24d2c78a rng1=24d2c78a draws=0 |  | 
+t004 hero(0x32) inuse=0x32 ph=0 cnt=3 mp=3 ptr=sNone id=0 count=0 rng0=5d571f09 rng1=5d571f09 draws=0 |  | 
+t005 hero(0x32) inuse=0x32 ph=0 cnt=4 mp=3 ptr=sNone id=0 count=0 rng0=afbe9eac rng1=afbe9eac draws=0 |  | 
+t006 hero(0x32) inuse=0x32 ph=0 cnt=5 mp=3 ptr=sNone id=0 count=0 rng0=3dc70963 rng1=3dc70963 draws=0 |  | 
+t007 hero(0x32) inuse=0x32 ph=0 cnt=6 mp=3 ptr=sNone id=0 count=0 rng0=a3e4185e rng1=a3e4185e draws=0 |  | 
+t008 hero(0x32) inuse=0x32 ph=0 cnt=7 mp=3 ptr=sNone id=0 count=0 rng0=6b275a0d rng1=6b275a0d draws=0 |  | 
+t009 hero(0x32) inuse=0x32 ph=0 cnt=8 mp=3 ptr=sNone id=0 count=0 rng0=e9c2b520 rng1=e9c2b520 draws=0 |  | 
+t010 hero(0x32) inuse=0x32 ph=0 cnt=9 mp=3 ptr=sNone id=0 count=0 rng0=ecce7f87 rng1=ecce7f87 draws=0 |  | 
+t011 hero(0x32) inuse=0x32 ph=0 cnt=10 mp=3 ptr=sNone id=0 count=0 rng0=279a5972 rng1=279a5972 draws=0 |  | 
+t012 hero(0x32) inuse=0x32 ph=0 cnt=11 mp=3 ptr=sNone id=0 count=0 rng0=5aad3c51 rng1=5aad3c51 draws=0 |  | 
+t013 hero(0x32) inuse=0x32 ph=0 cnt=12 mp=3 ptr=sNone id=0 count=0 rng0=8bd96dd4 rng1=8bd96dd4 draws=0 |  | 
+t014 hero(0x32) inuse=0x32 ph=0 cnt=13 mp=3 ptr=sNone id=0 count=0 rng0=ed8046eb rng1=ed8046eb draws=0 |  | 
+t015 hero(0x32) inuse=0x32 ph=0 cnt=14 mp=3 ptr=sNone id=0 count=0 rng0=3693fec6 rng1=3693fec6 draws=0 |  | 
+t016 hero(0x32) inuse=0x32 ph=0 cnt=15 mp=3 ptr=sNone id=0 count=0 rng0=aac6e9d5 rng1=aac6e9d5 draws=0 |  | 
+t017 hero(0x32) inuse=0x32 ph=0 cnt=16 mp=3 ptr=sNone id=0 count=0 rng0=090bdcc8 rng1=090bdcc8 draws=0 |  | 
+t018 hero(0x32) inuse=0x32 ph=0 cnt=17 mp=3 ptr=sNone id=0 count=0 rng0=c666a38f rng1=c666a38f draws=0 |  | 
+t019 hero(0x32) inuse=0x32 ph=0 cnt=18 mp=3 ptr=sNone id=0 count=0 rng0=6091bc5a rng1=6091bc5a draws=0 |  | 
+t020 hero(0x32) inuse=0x32 ph=0 cnt=19 mp=3 ptr=sNone id=0 count=0 rng0=d123c699 rng1=d123c699 draws=0 |  | 
+t021 hero(0x32) inuse=0x32 ph=0 cnt=20 mp=3 ptr=sNone id=0 count=0 rng0=a24755fc rng1=a24755fc draws=0 |  | 
+t022 hero(0x32) inuse=0x32 ph=0 cnt=21 mp=3 ptr=sNone id=0 count=0 rng0=a2571973 rng1=a2571973 draws=0 |  | 
+t023 hero(0x32) inuse=0x32 ph=0 cnt=22 mp=3 ptr=sNone id=0 count=0 rng0=0f8a862e rng1=0f8a862e draws=0 |  | 
+t024 hero(0x32) inuse=0x32 ph=0 cnt=23 mp=3 ptr=sNone id=0 count=0 rng0=6c88769d rng1=6c88769d draws=0 |  | 
+t025 hero(0x32) inuse=0x32 ph=0 cnt=24 mp=3 ptr=sNone id=0 count=0 rng0=2f116d70 rng1=2f116d70 draws=0 |  | 
+t026 hero(0x32) inuse=0x32 ph=0 cnt=25 mp=3 ptr=sNone id=0 count=0 rng0=e7d66c97 rng1=e7d66c97 draws=0 |  | 
+t027 hero(0x32) inuse=0x32 ph=0 cnt=26 mp=3 ptr=sNone id=0 count=0 rng0=bcff9042 rng1=bcff9042 draws=0 |  | 
+t028 hero(0x32) inuse=0x32 ph=0 cnt=27 mp=3 ptr=sNone id=0 count=0 rng0=4252dde1 rng1=4252dde1 draws=0 |  | 
+t029 hero(0x32) inuse=0x32 ph=0 cnt=28 mp=3 ptr=sNone id=0 count=0 rng0=9c7bf724 rng1=9c7bf724 draws=0 |  | 
+t030 hero(0x32) inuse=0x32 ph=0 cnt=29 mp=3 ptr=sNone id=0 count=0 rng0=65bca0fb rng1=65bca0fb draws=0 |  | 
+t031 hero(0x32) inuse=0x32 ph=0 cnt=30 mp=3 ptr=sNone id=0 count=0 rng0=3f904e96 rng1=3f904e96 draws=0 |  | 
+t032 hero(0x32) inuse=0x32 ph=0 cnt=31 mp=3 ptr=sNone id=0 count=0 rng0=6b3e2065 rng1=6b3e2065 draws=0 |  | 
+t033 hero(0x33) inuse=0x32 ph=0 cnt=32 mp=3 ptr=sNone id=0 count=0 rng0=76590718 rng1=76590718 draws=0 |  | snd(0)
+t034 hero(0x33) inuse=0x32 ph=1 cnt=33 mp=3 ptr=sNone id=0 count=1 rng0=9918fa9f rng1=9918fa9f draws=0 | s1:2/2/t24/(100,100,1)/an0,0/ae0/b274=0,b278=None,b27c=0/dir0/fz=0 | snd(0)
+t035 hero(0x33) inuse=0x32 ph=1 cnt=34 mp=3 ptr=sNone id=0 count=1 rng0=24ce752a rng1=24ce752a draws=0 | s1:2/2/t24/(100,100,1)/an0,0/ae0/b274=0,b278=None,b27c=0/dir0/fz=0 | 
+t036 hero(0x33) inuse=0x32 ph=1 cnt=35 mp=3 ptr=sNone id=0 count=1 rng0=5366a229 rng1=5366a229 draws=0 | s1:2/2/t24/(100,100,1)/an0,0/ae0/b274=0,b278=None,b27c=0/dir0/fz=0 | 
+t037 hero(0x33) inuse=0x32 ph=1 cnt=36 mp=3 ptr=sNone id=0 count=1 rng0=0eaef14c rng1=0eaef14c draws=0 | s1:2/2/t24/(100,100,1)/an0,0/ae0/b274=0,b278=None,b27c=0/dir0/fz=0 | 
+t038 hero(0x33) inuse=0x32 ph=1 cnt=37 mp=3 ptr=sNone id=0 count=1 rng0=d055fd83 rng1=d055fd83 draws=0 | s1:2/2/t24/(100,100,1)/an0,0/ae0/b274=0,b278=None,b27c=0/dir0/fz=0 | 
+t039 hero(0x33) inuse=0x32 ph=1 cnt=38 mp=3 ptr=sNone id=0 count=1 rng0=4b51f7fe rng1=4b51f7fe draws=0 | s1:2/2/t24/(100,100,1)/an0,0/ae0/b274=0,b278=None,b27c=0/dir0/fz=0 | 
+t040 hero(0x33) inuse=0x32 ph=1 cnt=39 mp=3 ptr=sNone id=0 count=1 rng0=718e072d rng1=718e072d draws=0 | s1:2/2/t24/(100,100,1)/an0,0/ae0/b274=0,b278=None,b27c=0/dir0/fz=0 | 
+t041 hero(0x33) inuse=0x32 ph=1 cnt=40 mp=3 ptr=sNone id=0 count=1 rng0=176c49c0 rng1=176c49c0 draws=0 | s1:2/2/t24/(100,100,1)/an0,0/ae0/b274=0,b278=None,b27c=0/dir0/fz=0 | 
+t042 hero(0x33) inuse=0x32 ph=1 cnt=41 mp=3 ptr=sNone id=0 count=1 rng0=2f9d6da7 rng1=2f9d6da7 draws=0 | s1:2/2/t24/(100,100,1)/an0,0/ae0/b274=0,b278=None,b27c=0/dir0/fz=0 | 
+t043 hero(0x33) inuse=0x32 ph=1 cnt=42 mp=3 ptr=sNone id=0 count=1 rng0=310d0b12 rng1=310d0b12 draws=0 | s1:2/2/t24/(100,100,1)/an0,0/ae0/b274=0,b278=None,b27c=0/dir0/fz=0 | 
+t044 hero(0x33) inuse=0x32 ph=1 cnt=43 mp=3 ptr=sNone id=0 count=1 rng0=d99f3371 rng1=d99f3371 draws=0 | s1:2/2/t24/(100,100,1)/an0,0/ae0/b274=0,b278=None,b27c=0/dir0/fz=0 | 
+t045 hero(0x33) inuse=0x32 ph=1 cnt=44 mp=3 ptr=sNone id=0 count=1 rng0=c25be474 rng1=c25be474 draws=0 | s1:2/2/t24/(100,100,1)/an0,0/ae0/b274=0,b278=None,b27c=0/dir0/fz=0 | 
+t046 hero(0x33) inuse=0x32 ph=1 cnt=45 mp=3 ptr=sNone id=0 count=1 rng0=da7c4f0b rng1=da7c4f0b draws=0 | s1:2/2/t24/(100,100,1)/an0,0/ae0/b274=0,b278=None,b27c=0/dir0/fz=0 | 
+t047 hero(0x33) inuse=0x32 ph=1 cnt=46 mp=3 ptr=sNone id=0 count=1 rng0=a9e02266 rng1=a9e02266 draws=0 | s1:2/2/t24/(100,100,1)/an0,0/ae0/b274=0,b278=None,b27c=0/dir0/fz=0 | 
+t048 hero(0x33) inuse=0x32 ph=1 cnt=47 mp=3 ptr=sNone id=0 count=1 rng0=0e724af5 rng1=0e724af5 draws=0 | s1:2/2/t24/(100,100,1)/an0,0/ae0/b274=0,b278=None,b27c=0/dir0/fz=0 | 
+t049 hero(0x33) inuse=0x32 ph=1 cnt=48 mp=3 ptr=sNone id=0 count=1 rng0=bb58d568 rng1=bb58d568 draws=0 | s1:2/2/t24/(100,100,1)/an0,0/ae0/b274=0,b278=None,b27c=0/dir0/fz=0 | 
+t050 hero(0x33) inuse=0x32 ph=1 cnt=49 mp=3 ptr=sNone id=0 count=1 rng0=c6c6e5af rng1=c6c6e5af draws=0 | s1:2/2/t24/(100,100,1)/an0,0/ae0/b274=0,b278=None,b27c=0/dir0/fz=0 | 
+t051 hero(0x33) inuse=0x32 ph=1 cnt=50 mp=3 ptr=sNone id=0 count=1 rng0=f26df1fa rng1=f26df1fa draws=0 | s1:2/2/t24/(100,100,1)/an0,0/ae0/b274=0,b278=None,b27c=0/dir0/fz=0 | 
+t052 hero(0x33) inuse=0x32 ph=1 cnt=51 mp=3 ptr=sNone id=0 count=1 rng0=b6d0b1b9 rng1=b6d0b1b9 draws=0 | s1:2/2/t24/(100,100,1)/an0,0/ae0/b274=0,b278=None,b27c=0/dir0/fz=0 | 
+t053 hero(0x33) inuse=0x32 ph=1 cnt=52 mp=3 ptr=sNone id=0 count=1 rng0=90c2709c rng1=90c2709c draws=0 | s1:2/2/t24/(100,100,1)/an0,0/ae0/b274=0,b278=None,b27c=0/dir0/fz=0 | 
+t054 hero(0x33) inuse=0x32 ph=1 cnt=53 mp=3 ptr=sNone id=0 count=1 rng0=fcbcb593 rng1=fcbcb593 draws=0 | s1:2/2/t24/(100,100,1)/an0,0/ae0/b274=0,b278=None,b27c=0/dir0/fz=0 | 
+t055 hero(0x33) inuse=0x32 ph=1 cnt=54 mp=3 ptr=sNone id=0 count=1 rng0=532f6dce rng1=532f6dce draws=0 | s1:2/2/t24/(100,100,1)/an0,0/ae0/b274=0,b278=None,b27c=0/dir0/fz=0 | 
+t056 hero(0x33) inuse=0x32 ph=1 cnt=55 mp=3 ptr=sNone id=0 count=1 rng0=19b90bbd rng1=19b90bbd draws=0 | s1:2/2/t24/(100,100,1)/an0,0/ae0/b274=0,b278=None,b27c=0/dir0/fz=0 | 
+t057 hero(0x33) inuse=0x32 ph=1 cnt=56 mp=3 ptr=sNone id=0 count=1 rng0=5e304a10 rng1=5e304a10 draws=0 | s1:2/2/t24/(100,100,1)/an0,0/ae0/b274=0,b278=None,b27c=0/dir0/fz=0 | 
+t058 hero(0x33) inuse=0x32 ph=1 cnt=57 mp=3 ptr=sNone id=0 count=1 rng0=486c82b7 rng1=486c82b7 draws=0 | s1:2/2/t24/(100,100,1)/an0,0/ae0/b274=0,b278=None,b27c=0/dir0/fz=0 | 
+t059 hero(0x33) inuse=0x32 ph=1 cnt=58 mp=3 ptr=sNone id=0 count=1 rng0=c7c7c9e2 rng1=c7c7c9e2 draws=0 | s1:2/2/t24/(100,100,1)/an0,0/ae0/b274=0,b278=None,b27c=0/dir0/fz=0 | 
+t060 hero(0x33) inuse=0x32 ph=1 cnt=59 mp=3 ptr=sNone id=0 count=1 rng0=85e33d01 rng1=85e33d01 draws=0 | s1:2/2/t24/(100,100,1)/an0,0/ae0/b274=0,b278=None,b27c=0/dir0/fz=0 | 
+t061 hero(0x33) inuse=0x32 ph=1 cnt=60 mp=3 ptr=sNone id=0 count=1 rng0=cd6635c4 rng1=cd6635c4 draws=0 | s1:2/2/t24/(100,100,1)/an0,0/ae0/b274=0,b278=None,b27c=0/dir0/fz=0 | 
+t062 hero(0x33) inuse=0x32 ph=1 cnt=61 mp=3 ptr=sNone id=0 count=1 rng0=a058511b rng1=a058511b draws=0 | s1:2/2/t24/(100,100,1)/an0,0/ae0/b274=0,b278=None,b27c=0/dir0/fz=0 | 
+t063 hero(0x33) inuse=0x32 ph=1 cnt=62 mp=3 ptr=sNone id=0 count=1 rng0=5e987a36 rng1=5e987a36 draws=0 | s1:2/2/t24/(100,100,1)/an0,0/ae0/b274=0,b278=None,b27c=0/dir0/fz=0 | 
+t064 hero(0x33) inuse=0x32 ph=1 cnt=63 mp=3 ptr=sNone id=0 count=1 rng0=08846985 rng1=08846985 draws=0 | s1:2/2/t24/(100,100,1)/an0,0/ae0/b274=0,b278=None,b27c=0/dir0/fz=0 | 
+t065 hero(0x33) inuse=0x32 ph=1 cnt=64 mp=3 ptr=sNone id=0 count=1 rng0=c18847b8 rng1=c18847b8 draws=0 | s1:2/2/t24/(100,100,1)/an0,0/ae0/b274=0,b278=None,b27c=0/dir0/fz=0 | 
+t066 hero(0x33) inuse=0x32 ph=1 cnt=65 mp=3 ptr=sNone id=0 count=1 rng0=c55964bf rng1=c55964bf draws=0 | s1:2/2/t24/(100,100,1)/an0,0/ae0/b274=0,b278=None,b27c=0/dir0/fz=0 | 
+t067 hero(0x33) inuse=0x32 ph=1 cnt=66 mp=3 ptr=sNone id=0 count=1 rng0=449532ca rng1=449532ca draws=0 | s1:2/2/t24/(100,100,1)/an0,0/ae0/b274=0,b278=None,b27c=0/dir0/fz=0 | 
+t068 hero(0x33) inuse=0x32 ph=1 cnt=67 mp=3 ptr=sNone id=0 count=1 rng0=1752f549 rng1=1752f549 draws=0 | s1:2/2/t24/(100,100,1)/an0,0/ae0/b274=0,b278=None,b27c=0/dir0/fz=0 | 
+t069 hero(0x33) inuse=0x32 ph=1 cnt=68 mp=3 ptr=sNone id=0 count=1 rng0=408ed3ec rng1=408ed3ec draws=0 | s1:2/2/t24/(100,100,1)/an0,0/ae0/b274=0,b278=None,b27c=0/dir0/fz=0 | 
+t070 hero(0x33) inuse=0x32 ph=1 cnt=69 mp=3 ptr=sNone id=0 count=1 rng0=dfc441a3 rng1=dfc441a3 draws=0 | s1:2/2/t24/(100,100,1)/an0,0/ae0/b274=0,b278=None,b27c=0/dir0/fz=0 | 
+t071 hero(0x33) inuse=0x32 ph=1 cnt=70 mp=3 ptr=sNone id=0 count=1 rng0=b157e79e rng1=b157e79e draws=0 | s1:2/2/t24/(100,100,1)/an0,0/ae0/b274=0,b278=None,b27c=0/dir0/fz=0 | 
+t072 hero(0x33) inuse=0x32 ph=1 cnt=71 mp=3 ptr=sNone id=0 count=1 rng0=11ca844d rng1=11ca844d draws=0 | s1:2/2/t24/(100,100,1)/an0,0/ae0/b274=0,b278=None,b27c=0/dir0/fz=0 | 
+t073 hero(0x33) inuse=0x32 ph=1 cnt=72 mp=3 ptr=sNone id=0 count=1 rng0=6efa6e60 rng1=6efa6e60 draws=0 | s1:2/2/t24/(100,100,1)/an0,0/ae0/b274=0,b278=None,b27c=0/dir0/fz=0 | 
+t074 hero(0x33) inuse=0x32 ph=1 cnt=73 mp=3 ptr=sNone id=0 count=1 rng0=1dccabc7 rng1=1dccabc7 draws=0 | s1:2/2/t24/(100,100,1)/an0,0/ae0/b274=0,b278=None,b27c=0/dir0/fz=0 | 
+t075 hero(0x33) inuse=0x32 ph=1 cnt=74 mp=3 ptr=sNone id=0 count=1 rng0=2774ccb2 rng1=2774ccb2 draws=0 | s1:2/2/t24/(100,100,1)/an0,0/ae0/b274=0,b278=None,b27c=0/dir0/fz=0 | 
+t076 hero(0x33) inuse=0x32 ph=1 cnt=75 mp=3 ptr=sNone id=0 count=1 rng0=bdaffa91 rng1=bdaffa91 draws=0 | s1:2/2/t24/(100,100,1)/an0,0/ae0/b274=0,b278=None,b27c=0/dir0/fz=0 | 
+t077 hero(0x33) inuse=0x32 ph=1 cnt=76 mp=3 ptr=sNone id=0 count=1 rng0=b1c7eb14 rng1=b1c7eb14 draws=0 | s1:2/2/t24/(100,100,1)/an0,0/ae0/b274=0,b278=None,b27c=0/dir0/fz=0 | 
+t078 hero(0x33) inuse=0x32 ph=1 cnt=77 mp=3 ptr=sNone id=0 count=1 rng0=9729a72b rng1=9729a72b draws=0 | s1:2/2/t24/(100,100,1)/an0,0/ae0/b274=0,b278=None,b27c=0/dir0/fz=0 | 
+t079 hero(0x33) inuse=0x32 ph=1 cnt=78 mp=3 ptr=sNone id=0 count=1 rng0=bd0e5606 rng1=bd0e5606 draws=0 | s1:2/2/t24/(100,100,1)/an0,0/ae0/b274=0,b278=None,b27c=0/dir0/fz=0 | 
+t080 hero(0x33) inuse=0x32 ph=1 cnt=79 mp=3 ptr=sNone id=0 count=1 rng0=22d57c15 rng1=22d57c15 draws=0 | s1:2/2/t24/(100,100,1)/an0,0/ae0/b274=0,b278=None,b27c=0/dir0/fz=0 | 
+t081 hero(0x33) inuse=0x32 ph=1 cnt=80 mp=3 ptr=sNone id=0 count=1 rng0=4aa45e08 rng1=4aa45e08 draws=0 | s1:2/2/t24/(100,100,1)/an0,0/ae0/b274=0,b278=None,b27c=0/dir0/fz=0 | 
+t082 hero(0x33) inuse=0x32 ph=1 cnt=81 mp=3 ptr=sNone id=0 count=1 rng0=f9f977cf rng1=f9f977cf draws=0 | s1:2/2/t24/(100,100,1)/an0,0/ae0/b274=0,b278=None,b27c=0/dir0/fz=0 | 
+t083 hero(0x33) inuse=0x32 ph=1 cnt=82 mp=3 ptr=sNone id=0 count=1 rng0=60a9379a rng1=60a9379a draws=0 | s1:2/2/t24/(100,100,1)/an0,0/ae0/b274=0,b278=None,b27c=0/dir0/fz=0 | 
+t084 hero(0x33) inuse=0x32 ph=1 cnt=83 mp=3 ptr=sNone id=0 count=1 rng0=6a1e6cd9 rng1=6a1e6cd9 draws=0 | s1:2/2/t24/(100,100,1)/an0,0/ae0/b274=0,b278=None,b27c=0/dir0/fz=0 | 
+t085 hero(0x33) inuse=0x32 ph=1 cnt=84 mp=3 ptr=sNone id=0 count=1 rng0=02611b3c rng1=02611b3c draws=0 | s1:2/2/t24/(100,100,1)/an0,0/ae0/b274=0,b278=None,b27c=0/dir0/fz=0 | 
+t086 hero(0x33) inuse=0x32 ph=1 cnt=85 mp=3 ptr=sNone id=0 count=1 rng0=c4e5a1b3 rng1=c4e5a1b3 draws=0 | s1:2/2/t24/(100,100,1)/an0,0/ae0/b274=0,b278=None,b27c=0/dir0/fz=0 | 
+t087 hero(0x33) inuse=0x32 ph=1 cnt=86 mp=3 ptr=sNone id=0 count=1 rng0=4e40656e rng1=4e40656e draws=0 | s1:2/2/t24/(100,100,1)/an0,0/ae0/b274=0,b278=None,b27c=0/dir0/fz=0 | 
+t088 hero(0x33) inuse=0x32 ph=1 cnt=87 mp=3 ptr=sNone id=0 count=1 rng0=a3c370dd rng1=a3c370dd draws=0 | s1:2/2/t24/(100,100,1)/an0,0/ae0/b274=0,b278=None,b27c=0/dir0/fz=0 | 
+t089 hero(0x33) inuse=0x32 ph=1 cnt=88 mp=3 ptr=sNone id=0 count=1 rng0=b5a7b6b0 rng1=b5a7b6b0 draws=0 | s1:2/2/t24/(100,100,1)/an0,0/ae0/b274=0,b278=None,b27c=0/dir0/fz=0 | 
+t090 hero(0x33) inuse=0x32 ph=1 cnt=89 mp=3 ptr=sNone id=0 count=1 rng0=1286e8d7 rng1=1286e8d7 draws=0 | s1:2/2/t24/(100,100,1)/an0,0/ae0/b274=0,b278=None,b27c=0/dir0/fz=0 | 
+t091 hero(0x33) inuse=0x32 ph=1 cnt=90 mp=3 ptr=sNone id=0 count=1 rng0=28991382 rng1=28991382 draws=0 | s1:2/2/t24/(100,100,1)/an0,0/ae0/b274=0,b278=None,b27c=0/dir0/fz=0 | 
+t092 hero(0x33) inuse=0x32 ph=1 cnt=91 mp=3 ptr=sNone id=0 count=1 rng0=98d66c21 rng1=98d66c21 draws=0 | s1:2/2/t24/(100,100,1)/an0,0/ae0/b274=0,b278=None,b27c=0/dir0/fz=0 | 
+t093 hero(0x33) inuse=0x32 ph=1 cnt=92 mp=3 ptr=sNone id=0 count=1 rng0=d7ee0464 rng1=d7ee0464 draws=0 | s1:2/2/t24/(100,100,1)/an0,0/ae0/b274=0,b278=None,b27c=0/dir0/fz=0 | 
+t094 hero(0x33) inuse=0x32 ph=1 cnt=93 mp=3 ptr=sNone id=0 count=1 rng0=3a09513b rng1=3a09513b draws=0 | s1:2/2/t24/(100,100,1)/an0,0/ae0/b274=0,b278=None,b27c=0/dir0/fz=0 | 
+t095 hero(0x33) inuse=0x32 ph=1 cnt=94 mp=3 ptr=sNone id=0 count=1 rng0=6ad6b5d6 rng1=6ad6b5d6 draws=0 | s1:2/2/t24/(100,100,1)/an0,0/ae0/b274=0,b278=None,b27c=0/dir0/fz=0 | 
+t096 hero(0x33) inuse=0x32 ph=1 cnt=95 mp=3 ptr=sNone id=0 count=1 rng0=0c0682a5 rng1=0c0682a5 draws=0 | s1:2/2/t24/(100,100,1)/an0,0/ae0/b274=0,b278=None,b27c=0/dir0/fz=0 | 
+t097 hero(0x33) inuse=0x32 ph=1 cnt=96 mp=3 ptr=sNone id=0 count=1 rng0=40aa1858 rng1=40aa1858 draws=0 | s1:2/2/t24/(100,100,1)/an0,0/ae0/b274=0,b278=None,b27c=0/dir0/fz=0 | 
+t098 hero(0x33) inuse=0x32 ph=1 cnt=97 mp=3 ptr=sNone id=0 count=1 rng0=c9101edf rng1=c9101edf draws=0 | s1:2/2/t24/(100,100,1)/an0,0/ae0/b274=0,b278=None,b27c=0/dir0/fz=0 | 
+t099 hero(0x33) inuse=0x32 ph=1 cnt=98 mp=3 ptr=sNone id=0 count=1 rng0=264f006a rng1=264f006a draws=0 | s1:2/2/t24/(100,100,1)/an0,0/ae0/b274=0,b278=None,b27c=0/dir0/fz=0 | 
+t100 hero(0x33) inuse=0x32 ph=1 cnt=99 mp=3 ptr=sNone id=0 count=1 rng0=0da41869 rng1=0da41869 draws=0 | s1:2/2/t24/(100,100,1)/an0,0/ae0/b274=0,b278=None,b27c=0/dir0/fz=0 | 
+t101 hero(0x33) inuse=0x32 ph=1 cnt=100 mp=3 ptr=sNone id=0 count=1 rng0=d6c6468c rng1=d6c6468c draws=0 | s1:2/2/t24/(100,100,1)/an0,0/ae0/b274=0,b278=None,b27c=0/dir0/fz=0 | 
+t102 hero(0x33) inuse=0x32 ph=1 cnt=101 mp=3 ptr=sNone id=0 count=1 rng0=9ad9d5c3 rng1=9ad9d5c3 draws=0 | s1:2/2/t24/(100,100,1)/an0,0/ae0/b274=0,b278=None,b27c=0/dir0/fz=0 | 
+t103 hero(0x33) inuse=0x32 ph=1 cnt=102 mp=3 ptr=sNone id=0 count=1 rng0=409de73e rng1=409de73e draws=0 | s1:2/2/t24/(100,100,1)/an0,0/ae0/b274=0,b278=None,b27c=0/dir0/fz=0 | 
+t104 hero(0x33) inuse=0x32 ph=1 cnt=103 mp=3 ptr=sNone id=0 count=1 rng0=46e4d16d rng1=46e4d16d draws=0 | s1:2/2/t24/(100,100,1)/an0,0/ae0/b274=0,b278=None,b27c=0/dir0/fz=0 | 
+t105 hero(0x33) inuse=0x32 ph=1 cnt=104 mp=3 ptr=sNone id=0 count=1 rng0=ee552300 rng1=ee552300 draws=0 | s1:2/2/t24/(100,100,1)/an0,0/ae0/b274=0,b278=None,b27c=0/dir0/fz=0 | 
+t106 hero(0x33) inuse=0x32 ph=1 cnt=105 mp=3 ptr=sNone id=0 count=1 rng0=10a439e7 rng1=10a439e7 draws=0 | s1:2/2/t24/(100,100,1)/an0,0/ae0/b274=0,b278=None,b27c=0/dir0/fz=0 | 
+t107 hero(0x33) inuse=0x32 ph=1 cnt=106 mp=3 ptr=sNone id=0 count=1 rng0=a5f99e52 rng1=a5f99e52 draws=0 | s1:2/2/t24/(100,100,1)/an0,0/ae0/b274=0,b278=None,b27c=0/dir0/fz=0 | 
+t108 hero(0x33) inuse=0x32 ph=1 cnt=107 mp=3 ptr=sNone id=0 count=1 rng0=606791b1 rng1=606791b1 draws=0 | s1:2/2/t24/(100,100,1)/an0,0/ae0/b274=0,b278=None,b27c=0/dir0/fz=0 | 
+t109 hero(0x33) inuse=0x32 ph=1 cnt=108 mp=3 ptr=sNone id=0 count=1 rng0=6c8581b4 rng1=6c8581b4 draws=0 | s1:2/2/t24/(100,100,1)/an0,0/ae0/b274=0,b278=None,b27c=0/dir0/fz=0 | 
+t110 hero(0x33) inuse=0x32 ph=1 cnt=109 mp=3 ptr=sNone id=0 count=1 rng0=af504f4b rng1=af504f4b draws=0 | s1:2/2/t24/(100,100,1)/an0,0/ae0/b274=0,b278=None,b27c=0/dir0/fz=0 | 
+t111 hero(0x33) inuse=0x32 ph=1 cnt=110 mp=3 ptr=sNone id=0 count=1 rng0=23c699a6 rng1=23c699a6 draws=0 | s1:2/2/t24/(100,100,1)/an0,0/ae0/b274=0,b278=None,b27c=0/dir0/fz=0 | 
+t112 hero(0x33) inuse=0x32 ph=1 cnt=111 mp=3 ptr=sNone id=0 count=1 rng0=e7f87d35 rng1=e7f87d35 draws=0 | s1:2/2/t24/(100,100,1)/an0,0/ae0/b274=0,b278=None,b27c=0/dir0/fz=0 | 
+t113 hero(0x33) inuse=0x32 ph=1 cnt=112 mp=3 ptr=sNone id=0 count=1 rng0=05d676a8 rng1=05d676a8 draws=0 | s1:2/2/t24/(100,100,1)/an0,0/ae0/b274=0,b278=None,b27c=0/dir0/fz=0 | 
+t114 hero(0x33) inuse=0x32 ph=1 cnt=113 mp=3 ptr=sNone id=0 count=1 rng0=a64659ef rng1=a64659ef draws=0 | s1:2/2/t24/(100,100,1)/an0,0/ae0/b274=0,b278=None,b27c=0/dir0/fz=0 | 
+t115 hero(0x33) inuse=0x32 ph=1 cnt=114 mp=3 ptr=sNone id=0 count=1 rng0=df6b8d3a rng1=df6b8d3a draws=0 | s1:2/2/t24/(100,100,1)/an0,0/ae0/b274=0,b278=None,b27c=0/dir0/fz=0 | 
+t116 hero(0x33) inuse=0x32 ph=1 cnt=115 mp=3 ptr=sNone id=0 count=1 rng0=5994f7f9 rng1=5994f7f9 draws=0 | s1:2/2/t24/(100,100,1)/an0,0/ae0/b274=0,b278=None,b27c=0/dir0/fz=0 | 
+t117 hero(0x33) inuse=0x32 ph=1 cnt=116 mp=3 ptr=sNone id=0 count=1 rng0=2a8b55dc rng1=2a8b55dc draws=0 | s1:2/2/t24/(100,100,1)/an0,0/ae0/b274=0,b278=None,b27c=0/dir0/fz=0 | 
+t118 hero(0x33) inuse=0x32 ph=1 cnt=117 mp=3 ptr=sNone id=0 count=1 rng0=0399ddd3 rng1=0399ddd3 draws=0 | s1:2/2/t24/(100,100,1)/an0,0/ae0/b274=0,b278=None,b27c=0/dir0/fz=0 | 
+t119 hero(0x33) inuse=0x32 ph=1 cnt=118 mp=3 ptr=sNone id=0 count=1 rng0=9d656d0e rng1=9d656d0e draws=0 | s1:2/2/t24/(100,100,1)/an0,0/ae0/b274=0,b278=None,b27c=0/dir0/fz=0 | 
+t120 hero(0x33) inuse=0x32 ph=1 cnt=119 mp=3 ptr=sNone id=0 count=1 rng0=2fafa5fd rng1=2fafa5fd draws=0 | s1:2/2/t24/(100,100,1)/an0,0/ae0/b274=0,b278=None,b27c=0/dir0/fz=0 | 
+t121 hero(0x33) inuse=0x32 ph=1 cnt=120 mp=3 ptr=sNone id=0 count=1 rng0=755fb350 rng1=755fb350 draws=0 | s1:2/2/t24/(100,100,1)/an0,0/ae0/b274=0,b278=None,b27c=0/dir0/fz=0 | 
+t122 hero(0x33) inuse=0x32 ph=1 cnt=121 mp=3 ptr=sNone id=0 count=1 rng0=996d9ef7 rng1=996d9ef7 draws=0 | s1:2/2/t24/(100,100,1)/an0,0/ae0/b274=0,b278=None,b27c=0/dir0/fz=0 | 
+t123 hero(0x33) inuse=0x32 ph=1 cnt=122 mp=3 ptr=sNone id=0 count=1 rng0=4c9b6d22 rng1=4c9b6d22 draws=0 | s1:2/2/t24/(100,100,1)/an0,0/ae0/b274=0,b278=None,b27c=0/dir0/fz=0 | 
+t124 hero(0x33) inuse=0x32 ph=1 cnt=123 mp=3 ptr=sNone id=0 count=1 rng0=1eb46b41 rng1=1eb46b41 draws=0 | s1:2/2/t24/(100,100,1)/an0,0/ae0/b274=0,b278=None,b27c=0/dir0/fz=0 | 
+t125 hero(0x33) inuse=0x32 ph=1 cnt=124 mp=3 ptr=sNone id=0 count=1 rng0=b07b6304 rng1=b07b6304 draws=0 | s1:2/2/t24/(100,100,1)/an0,0/ae0/b274=0,b278=None,b27c=0/dir0/fz=0 | 
+t126 hero(0x33) inuse=0x32 ph=1 cnt=125 mp=3 ptr=sNone id=0 count=1 rng0=d897a15b rng1=d897a15b draws=0 | s1:2/2/t24/(100,100,1)/an0,0/ae0/b274=0,b278=None,b27c=0/dir0/fz=0 | 
+t127 hero(0x33) inuse=0x32 ph=1 cnt=126 mp=3 ptr=sNone id=0 count=1 rng0=89f30176 rng1=89f30176 draws=0 | s1:2/2/t24/(100,100,1)/an0,0/ae0/b274=0,b278=None,b27c=0/dir0/fz=0 | 
+t128 hero(0x33) inuse=0x32 ph=1 cnt=127 mp=3 ptr=sNone id=0 count=1 rng0=dfcc6bc5 rng1=dfcc6bc5 draws=0 | s1:2/2/t24/(100,100,1)/an0,0/ae0/b274=0,b278=None,b27c=0/dir0/fz=0 | 
+t129 hero(0x33) inuse=0x32 ph=1 cnt=128 mp=3 ptr=sNone id=0 count=1 rng0=c4a678f8 rng1=c4a678f8 draws=0 | s1:2/2/t24/(100,100,1)/an0,0/ae0/b274=0,b278=None,b27c=0/dir0/fz=0 | 
+t130 hero(0x33) inuse=0x32 ph=1 cnt=129 mp=3 ptr=sNone id=0 count=1 rng0=248528ff rng1=248528ff draws=0 | s1:2/2/t24/(100,100,1)/an0,0/ae0/b274=0,b278=None,b27c=0/dir0/fz=0 | 
+t131 hero(0x33) inuse=0x32 ph=1 cnt=130 mp=3 ptr=sNone id=0 count=1 rng0=1023de0a rng1=1023de0a draws=0 | s1:2/2/t24/(100,100,1)/an0,0/ae0/b274=0,b278=None,b27c=0/dir0/fz=0 | 
+t132 hero(0x33) inuse=0x32 ph=1 cnt=131 mp=3 ptr=sNone id=0 count=1 rng0=2ee20b89 rng1=2ee20b89 draws=0 | s1:2/2/t24/(100,100,1)/an0,0/ae0/b274=0,b278=None,b27c=0/dir0/fz=0 | 
+t133 hero(0x33) inuse=0x32 ph=1 cnt=132 mp=3 ptr=sNone id=0 count=1 rng0=26bd492c rng1=26bd492c draws=0 | s1:2/2/t24/(100,100,1)/an0,0/ae0/b274=0,b278=None,b27c=0/dir0/fz=0 | 
+t134 hero(0x33) inuse=0x32 ph=1 cnt=133 mp=3 ptr=sNone id=0 count=1 rng0=645eb9e3 rng1=645eb9e3 draws=0 | s1:2/2/t24/(100,100,1)/an0,0/ae0/b274=0,b278=None,b27c=0/dir0/fz=0 | 
+t135 hero(0x33) inuse=0x32 ph=1 cnt=134 mp=3 ptr=sNone id=0 count=1 rng0=47cbf6de rng1=47cbf6de draws=0 | s1:2/2/t24/(100,100,1)/an0,0/ae0/b274=0,b278=None,b27c=0/dir0/fz=0 | 
+t136 hero(0x33) inuse=0x32 ph=1 cnt=135 mp=3 ptr=sNone id=0 count=1 rng0=dfe4ee8d rng1=dfe4ee8d draws=0 | s1:2/2/t24/(100,100,1)/an0,0/ae0/b274=0,b278=None,b27c=0/dir0/fz=0 | 
+t137 hero(0x33) inuse=0x32 ph=1 cnt=136 mp=3 ptr=sNone id=0 count=1 rng0=976467a0 rng1=976467a0 draws=0 | s1:2/2/t24/(100,100,1)/an0,0/ae0/b274=0,b278=None,b27c=0/dir0/fz=0 | 
+t138 hero(0x33) inuse=0x32 ph=1 cnt=137 mp=3 ptr=sNone id=0 count=1 rng0=d56c1807 rng1=d56c1807 draws=0 | s1:2/2/t24/(100,100,1)/an0,0/ae0/b274=0,b278=None,b27c=0/dir0/fz=0 | 
+t139 hero(0x33) inuse=0x32 ph=1 cnt=138 mp=3 ptr=sNone id=0 count=1 rng0=6bc37ff2 rng1=6bc37ff2 draws=0 | s1:2/2/t24/(100,100,1)/an0,0/ae0/b274=0,b278=None,b27c=0/dir0/fz=0 | 
+t140 hero(0x33) inuse=0x32 ph=1 cnt=139 mp=3 ptr=sNone id=0 count=1 rng0=2f4df8d1 rng1=2f4df8d1 draws=0 | s1:2/2/t24/(100,100,1)/an0,0/ae0/b274=0,b278=None,b27c=0/dir0/fz=0 | 
+t141 hero(0x33) inuse=0x32 ph=1 cnt=140 mp=3 ptr=sNone id=0 count=1 rng0=48fca854 rng1=48fca854 draws=0 | s1:2/2/t24/(100,100,1)/an0,0/ae0/b274=0,b278=None,b27c=0/dir0/fz=0 | 
+t142 hero(0x33) inuse=0x32 ph=1 cnt=141 mp=3 ptr=sNone id=0 count=1 rng0=62b8476b rng1=62b8476b draws=0 | s1:2/2/t24/(100,100,1)/an0,0/ae0/b274=0,b278=None,b27c=0/dir0/fz=0 | 
+t143 hero(0x33) inuse=0x32 ph=1 cnt=142 mp=3 ptr=sNone id=0 count=1 rng0=f5b0ed46 rng1=f5b0ed46 draws=0 | s1:2/2/t24/(100,100,1)/an0,0/ae0/b274=0,b278=None,b27c=0/dir0/fz=0 | 
+t144 hero(0x33) inuse=0x32 ph=1 cnt=143 mp=3 ptr=sNone id=0 count=1 rng0=b1e34e55 rng1=b1e34e55 draws=0 | s1:2/2/t24/(100,100,1)/an0,0/ae0/b274=0,b278=None,b27c=0/dir0/fz=0 | 
+t145 hero(0x33) inuse=0x32 ph=1 cnt=144 mp=3 ptr=sNone id=0 count=1 rng0=bfd71f48 rng1=bfd71f48 draws=0 | s1:2/2/t24/(100,100,1)/an0,0/ae0/b274=0,b278=None,b27c=0/dir0/fz=0 | 
+t146 hero(0x33) inuse=0x32 ph=1 cnt=145 mp=3 ptr=sNone id=0 count=1 rng0=05f58c0f rng1=05f58c0f draws=0 | s1:2/2/t24/(100,100,1)/an0,0/ae0/b274=0,b278=None,b27c=0/dir0/fz=0 | 
+t147 hero(0x33) inuse=0x32 ph=1 cnt=146 mp=3 ptr=sNone id=0 count=1 rng0=46dcf2da rng1=46dcf2da draws=0 | s1:2/2/t24/(100,100,1)/an0,0/ae0/b274=0,b278=None,b27c=0/dir0/fz=0 | 
+t148 hero(0x33) inuse=0x32 ph=1 cnt=147 mp=3 ptr=sNone id=0 count=1 rng0=87bc5319 rng1=87bc5319 draws=0 | s1:2/2/t24/(100,100,1)/an0,0/ae0/b274=0,b278=None,b27c=0/dir0/fz=0 | 
+t149 hero(0x33) inuse=0x32 ph=1 cnt=148 mp=3 ptr=sNone id=0 count=1 rng0=00a9207c rng1=00a9207c draws=0 | s1:2/2/t24/(100,100,1)/an0,0/ae0/b274=0,b278=None,b27c=0/dir0/fz=0 | 
+t150 hero(0x33) inuse=0x32 ph=1 cnt=149 mp=3 ptr=sNone id=0 count=1 rng0=f5a169f3 rng1=f5a169f3 draws=0 | s1:2/2/t24/(100,100,1)/an0,0/ae0/b274=0,b278=None,b27c=0/dir0/fz=0 | 
+t151 hero(0x33) inuse=0x32 ph=1 cnt=150 mp=3 ptr=sNone id=0 count=1 rng0=c14684ae rng1=c14684ae draws=0 | s1:2/2/t24/(100,100,1)/an0,0/ae0/b274=0,b278=None,b27c=0/dir0/fz=0 | 
+t152 hero(0x33) inuse=0x32 ph=1 cnt=151 mp=3 ptr=sNone id=0 count=1 rng0=b685ab1d rng1=b685ab1d draws=0 | s1:2/2/t24/(100,100,1)/an0,0/ae0/b274=0,b278=None,b27c=0/dir0/fz=0 | 
+t153 hero(0x33) inuse=0x32 ph=1 cnt=152 mp=3 ptr=sNone id=0 count=1 rng0=e1403ff0 rng1=e1403ff0 draws=0 | s1:2/2/t24/(100,100,1)/an0,0/ae0/b274=0,b278=None,b27c=0/dir0/fz=0 | 
+t154 hero(0x33) inuse=0x32 ph=1 cnt=153 mp=3 ptr=sNone id=0 count=1 rng0=a468a517 rng1=a468a517 draws=0 | s1:2/2/t24/(100,100,1)/an0,0/ae0/b274=0,b278=None,b27c=0/dir0/fz=0 | 
+t155 hero(0x33) inuse=0x32 ph=1 cnt=154 mp=3 ptr=sNone id=0 count=1 rng0=c4f6d6c2 rng1=c4f6d6c2 draws=0 | s1:2/2/t24/(100,100,1)/an0,0/ae0/b274=0,b278=None,b27c=0/dir0/fz=0 | 
+t156 hero(0x33) inuse=0x32 ph=1 cnt=155 mp=3 ptr=sNone id=0 count=1 rng0=cf053a61 rng1=cf053a61 draws=0 | s1:2/2/t24/(100,100,1)/an0,0/ae0/b274=0,b278=None,b27c=0/dir0/fz=0 | 
+t157 hero(0x33) inuse=0x32 ph=1 cnt=156 mp=3 ptr=sNone id=0 count=1 rng0=8f7651a4 rng1=8f7651a4 draws=0 | s1:2/2/t24/(100,100,1)/an0,0/ae0/b274=0,b278=None,b27c=0/dir0/fz=0 | 
+t158 hero(0x33) inuse=0x32 ph=1 cnt=157 mp=3 ptr=sNone id=0 count=1 rng0=d5cb417b rng1=d5cb417b draws=0 | s1:2/2/t24/(100,100,1)/an0,0/ae0/b274=0,b278=None,b27c=0/dir0/fz=0 | 
+t159 hero(0x33) inuse=0x32 ph=1 cnt=158 mp=3 ptr=sNone id=0 count=1 rng0=45955d16 rng1=45955d16 draws=0 | s1:2/2/t24/(100,100,1)/an0,0/ae0/b274=0,b278=None,b27c=0/dir0/fz=0 | 
+t160 hero(0x33) inuse=0x32 ph=1 cnt=159 mp=3 ptr=sNone id=0 count=1 rng0=41de24e5 rng1=41de24e5 draws=0 | s1:2/2/t24/(100,100,1)/an0,0/ae0/b274=0,b278=None,b27c=0/dir0/fz=0 | 
+t161 hero(0x33) inuse=0x32 ph=1 cnt=160 mp=3 ptr=sNone id=0 count=1 rng0=a2656998 rng1=a2656998 draws=0 | s1:2/2/t24/(100,100,1)/an0,0/ae0/b274=0,b278=None,b27c=0/dir0/fz=0 | 
+t162 hero(0x33) inuse=0x32 ph=1 cnt=161 mp=3 ptr=sNone id=0 count=1 rng0=4c00831f rng1=4c00831f draws=0 | s1:2/2/t24/(100,100,1)/an0,0/ae0/b274=0,b278=None,b27c=0/dir0/fz=0 | 
+t163 hero(0x33) inuse=0x32 ph=1 cnt=162 mp=3 ptr=sNone id=0 count=1 rng0=ec3bcbaa rng1=ec3bcbaa draws=0 | s1:2/2/t24/(100,100,1)/an0,0/ae0/b274=0,b278=None,b27c=0/dir0/fz=0 | 
+t164 hero(0x33) inuse=0x32 ph=1 cnt=163 mp=3 ptr=sNone id=0 count=1 rng0=0794cea9 rng1=0794cea9 draws=0 | s1:2/2/t24/(100,100,1)/an0,0/ae0/b274=0,b278=None,b27c=0/dir0/fz=0 | 
+t165 hero(0x33) inuse=0x32 ph=1 cnt=164 mp=3 ptr=sNone id=0 count=1 rng0=49dbdbcc rng1=49dbdbcc draws=0 | s1:2/2/t24/(100,100,1)/an0,0/ae0/b274=0,b278=None,b27c=0/dir0/fz=0 | 
+t166 hero(0x33) inuse=0x32 ph=1 cnt=165 mp=3 ptr=sNone id=0 count=1 rng0=d31aee03 rng1=d31aee03 draws=0 | s1:2/2/t24/(100,100,1)/an0,0/ae0/b274=0,b278=None,b27c=0/dir0/fz=0 | 
+t167 hero(0x33) inuse=0x32 ph=1 cnt=166 mp=3 ptr=sNone id=0 count=1 rng0=f98a167e rng1=f98a167e draws=0 | s1:2/2/t24/(100,100,1)/an0,0/ae0/b274=0,b278=None,b27c=0/dir0/fz=0 | 
+t168 hero(0x33) inuse=0x32 ph=1 cnt=167 mp=3 ptr=sNone id=0 count=1 rng0=7fd2dbad rng1=7fd2dbad draws=0 | s1:2/2/t24/(100,100,1)/an0,0/ae0/b274=0,b278=None,b27c=0/dir0/fz=0 | 
+t169 hero(0x33) inuse=0x32 ph=1 cnt=168 mp=3 ptr=sNone id=0 count=1 rng0=70103c40 rng1=70103c40 draws=0 | s1:2/2/t24/(100,100,1)/an0,0/ae0/b274=0,b278=None,b27c=0/dir0/fz=0 | 
+t170 hero(0x33) inuse=0x32 ph=1 cnt=169 mp=3 ptr=sNone id=0 count=1 rng0=ad6c4627 rng1=ad6c4627 draws=0 | s1:2/2/t24/(100,100,1)/an0,0/ae0/b274=0,b278=None,b27c=0/dir0/fz=0 | 
+t171 hero(0x33) inuse=0x32 ph=1 cnt=170 mp=3 ptr=sNone id=0 count=1 rng0=5bfa7192 rng1=5bfa7192 draws=0 | s1:2/2/t24/(100,100,1)/an0,0/ae0/b274=0,b278=None,b27c=0/dir0/fz=0 | 
+t172 hero(0x33) inuse=0x32 ph=1 cnt=171 mp=3 ptr=sNone id=0 count=1 rng0=abeb2ff1 rng1=abeb2ff1 draws=0 | s1:2/2/t24/(100,100,1)/an0,0/ae0/b274=0,b278=None,b27c=0/dir0/fz=0 | 
+t173 hero(0x33) inuse=0x32 ph=1 cnt=172 mp=3 ptr=sNone id=0 count=1 rng0=e1955ef4 rng1=e1955ef4 draws=0 | s1:2/2/t24/(100,100,1)/an0,0/ae0/b274=0,b278=None,b27c=0/dir0/fz=0 | 
+t174 hero(0x33) inuse=0x32 ph=1 cnt=173 mp=3 ptr=sNone id=0 count=1 rng0=a5298f8b rng1=a5298f8b draws=0 | s1:2/2/t24/(100,100,1)/an0,0/ae0/b274=0,b278=None,b27c=0/dir0/fz=0 | 
+t175 hero(0x33) inuse=0x32 ph=1 cnt=174 mp=3 ptr=sNone id=0 count=1 rng0=ae7550e6 rng1=ae7550e6 draws=0 | s1:2/2/t24/(100,100,1)/an0,0/ae0/b274=0,b278=None,b27c=0/dir0/fz=0 | 
+t176 hero(0x33) inuse=0x32 ph=1 cnt=175 mp=3 ptr=sNone id=0 count=1 rng0=289def75 rng1=289def75 draws=0 | s1:2/2/t24/(100,100,1)/an0,0/ae0/b274=0,b278=None,b27c=0/dir0/fz=0 | 
+t177 hero(0x33) inuse=0x32 ph=1 cnt=176 mp=3 ptr=sNone id=0 count=1 rng0=cf8e57e8 rng1=cf8e57e8 draws=0 | s1:2/2/t24/(100,100,1)/an0,0/ae0/b274=0,b278=None,b27c=0/dir0/fz=0 | 
+t178 hero(0x33) inuse=0x32 ph=1 cnt=177 mp=3 ptr=sNone id=0 count=1 rng0=474f0e2f rng1=474f0e2f draws=0 | s1:2/2/t24/(100,100,1)/an0,0/ae0/b274=0,b278=None,b27c=0/dir0/fz=0 | 
+t179 hero(0x33) inuse=0x32 ph=1 cnt=178 mp=3 ptr=sNone id=0 count=1 rng0=1325687a rng1=1325687a draws=0 | s1:2/2/t24/(100,100,1)/an0,0/ae0/b274=0,b278=None,b27c=0/dir0/fz=0 | 
+t180 hero(0x33) inuse=0x32 ph=1 cnt=179 mp=3 ptr=sNone id=0 count=1 rng0=8b1c7e39 rng1=8b1c7e39 draws=0 | s1:2/2/t24/(100,100,1)/an0,0/ae0/b274=0,b278=None,b27c=0/dir0/fz=0 | 
+t181 hero(0x33) inuse=0x32 ph=1 cnt=180 mp=3 ptr=sNone id=0 count=1 rng0=40227b1c rng1=40227b1c draws=0 | s1:2/2/t24/(100,100,1)/an0,0/ae0/b274=0,b278=None,b27c=0/dir0/fz=0 | 
+t182 hero(0x33) inuse=0x32 ph=1 cnt=181 mp=3 ptr=sNone id=0 count=1 rng0=0bc44613 rng1=0bc44613 draws=0 | s1:2/2/t24/(100,100,1)/an0,0/ae0/b274=0,b278=None,b27c=0/dir0/fz=0 | 
+t183 hero(0x33) inuse=0x32 ph=1 cnt=182 mp=3 ptr=sNone id=0 count=1 rng0=1e8bac4e rng1=1e8bac4e draws=0 | s1:2/2/t24/(100,100,1)/an0,0/ae0/b274=0,b278=None,b27c=0/dir0/fz=0 | 
+t184 hero(0x33) inuse=0x32 ph=1 cnt=183 mp=3 ptr=sNone id=0 count=1 rng0=054d803d rng1=054d803d draws=0 | s1:2/2/t24/(100,100,1)/an0,0/ae0/b274=0,b278=None,b27c=0/dir0/fz=0 | 
+t185 hero(0x33) inuse=0x32 ph=1 cnt=184 mp=3 ptr=sNone id=0 count=1 rng0=41315c90 rng1=41315c90 draws=0 | s1:2/2/t24/(100,100,1)/an0,0/ae0/b274=0,b278=None,b27c=0/dir0/fz=0 | 
+t186 hero(0x33) inuse=0x32 ph=1 cnt=185 mp=3 ptr=sNone id=0 count=1 rng0=6ebffb37 rng1=6ebffb37 draws=0 | s1:2/2/t24/(100,100,1)/an0,0/ae0/b274=0,b278=None,b27c=0/dir0/fz=0 | 
+t187 hero(0x33) inuse=0x32 ph=1 cnt=186 mp=3 ptr=sNone id=0 count=1 rng0=46d35062 rng1=46d35062 draws=0 | s1:2/2/t24/(100,100,1)/an0,0/ae0/b274=0,b278=None,b27c=0/dir0/fz=0 | 
+t188 hero(0x33) inuse=0x32 ph=1 cnt=187 mp=3 ptr=sNone id=0 count=1 rng0=7550d981 rng1=7550d981 draws=0 | s1:2/2/t24/(100,100,1)/an0,0/ae0/b274=0,b278=None,b27c=0/dir0/fz=0 | 
+t189 hero(0x33) inuse=0x32 ph=1 cnt=188 mp=3 ptr=sNone id=0 count=1 rng0=f146d044 rng1=f146d044 draws=0 | s1:2/2/t24/(100,100,1)/an0,0/ae0/b274=0,b278=None,b27c=0/dir0/fz=0 | 
+t190 hero(0x33) inuse=0x32 ph=1 cnt=189 mp=3 ptr=sNone id=0 count=1 rng0=3f6c319b rng1=3f6c319b draws=0 | s1:2/2/t24/(100,100,1)/an0,0/ae0/b274=0,b278=None,b27c=0/dir0/fz=0 | 
+t191 hero(0x33) inuse=0x32 ph=1 cnt=190 mp=3 ptr=sNone id=0 count=1 rng0=8b65c8b6 rng1=8b65c8b6 draws=0 | s1:2/2/t24/(100,100,1)/an0,0/ae0/b274=0,b278=None,b27c=0/dir0/fz=0 | 
+t192 hero(0x33) inuse=0x32 ph=1 cnt=191 mp=3 ptr=sNone id=0 count=1 rng0=4443ae05 rng1=4443ae05 draws=0 | s1:2/2/t24/(100,100,1)/an0,0/ae0/b274=0,b278=None,b27c=0/dir0/fz=0 | 
+t193 hero(0x33) inuse=0x32 ph=1 cnt=192 mp=3 ptr=sNone id=0 count=1 rng0=b2ceea38 rng1=b2ceea38 draws=0 | s1:2/2/t24/(100,100,1)/an0,0/ae0/b274=0,b278=None,b27c=0/dir0/fz=0 | 
+t194 hero(0x33) inuse=0x32 ph=1 cnt=193 mp=3 ptr=sNone id=0 count=1 rng0=a7ca2d3f rng1=a7ca2d3f draws=0 | s1:2/2/t24/(100,100,1)/an0,0/ae0/b274=0,b278=None,b27c=0/dir0/fz=0 | 
+t195 hero(0x33) inuse=0x32 ph=1 cnt=194 mp=3 ptr=sNone id=0 count=1 rng0=48bec94a rng1=48bec94a draws=0 | s1:2/2/t24/(100,100,1)/an0,0/ae0/b274=0,b278=None,b27c=0/dir0/fz=0 | 
+t196 hero(0x33) inuse=0x32 ph=1 cnt=195 mp=3 ptr=sNone id=0 count=1 rng0=b84461c9 rng1=b84461c9 draws=0 | s1:2/2/t24/(100,100,1)/an0,0/ae0/b274=0,b278=None,b27c=0/dir0/fz=0 | 
+t197 hero(0x33) inuse=0x32 ph=1 cnt=196 mp=3 ptr=sNone id=0 count=1 rng0=1d89fe6c rng1=1d89fe6c draws=0 | s1:2/2/t24/(100,100,1)/an0,0/ae0/b274=0,b278=None,b27c=0/dir0/fz=0 | 
+t198 hero(0x33) inuse=0x32 ph=1 cnt=197 mp=3 ptr=sNone id=0 count=1 rng0=b1d67223 rng1=b1d67223 draws=0 | s1:2/2/t24/(100,100,1)/an0,0/ae0/b274=0,b278=None,b27c=0/dir0/fz=0 | 
+t199 hero(0x33) inuse=0x32 ph=1 cnt=198 mp=3 ptr=sNone id=0 count=1 rng0=6c80461e rng1=6c80461e draws=0 | s1:2/2/t24/(100,100,1)/an0,0/ae0/b274=0,b278=None,b27c=0/dir0/fz=0 | 
+t200 hero(0x33) inuse=0x32 ph=1 cnt=199 mp=3 ptr=sNone id=0 count=1 rng0=9db698cd rng1=9db698cd draws=0 | s1:2/2/t24/(100,100,1)/an0,0/ae0/b274=0,b278=None,b27c=0/dir0/fz=0 | 
+t201 hero(0x33) inuse=0x32 ph=1 cnt=200 mp=3 ptr=sNone id=0 count=1 rng0=8240a0e0 rng1=8240a0e0 draws=0 | s1:2/2/t24/(100,100,1)/an0,0/ae0/b274=0,b278=None,b27c=0/dir0/fz=0 | 
+t202 hero(0x33) inuse=0x32 ph=1 cnt=201 mp=3 ptr=sNone id=0 count=1 rng0=4decc447 rng1=4decc447 draws=0 | s1:2/2/t24/(100,100,1)/an0,0/ae0/b274=0,b278=None,b27c=0/dir0/fz=0 | 
+t203 hero(0x33) inuse=0x32 ph=1 cnt=202 mp=3 ptr=sNone id=0 count=1 rng0=7dc67332 rng1=7dc67332 draws=0 | s1:2/2/t24/(100,100,1)/an0,0/ae0/b274=0,b278=None,b27c=0/dir0/fz=0 | 
+t204 hero(0x33) inuse=0x32 ph=1 cnt=203 mp=3 ptr=sNone id=0 count=1 rng0=6bc73711 rng1=6bc73711 draws=0 | s1:2/2/t24/(100,100,1)/an0,0/ae0/b274=0,b278=None,b27c=0/dir0/fz=0 | 
+t205 hero(0x33) inuse=0x32 ph=1 cnt=204 mp=3 ptr=sNone id=0 count=1 rng0=14b7a594 rng1=14b7a594 draws=0 | s1:2/2/t24/(100,100,1)/an0,0/ae0/b274=0,b278=None,b27c=0/dir0/fz=0 | 
+t206 hero(0x33) inuse=0x32 ph=1 cnt=205 mp=3 ptr=sNone id=0 count=1 rng0=1e6c27ab rng1=1e6c27ab draws=0 | s1:2/2/t24/(100,100,1)/an0,0/ae0/b274=0,b278=None,b27c=0/dir0/fz=0 | 
+t207 hero(0x33) inuse=0x32 ph=1 cnt=206 mp=3 ptr=sNone id=0 count=1 rng0=2dbbc486 rng1=2dbbc486 draws=0 | s1:2/2/t24/(100,100,1)/an0,0/ae0/b274=0,b278=None,b27c=0/dir0/fz=0 | 
+t208 hero(0x33) inuse=0x32 ph=1 cnt=207 mp=3 ptr=sNone id=0 count=1 rng0=48306095 rng1=48306095 draws=0 | s1:2/2/t24/(100,100,1)/an0,0/ae0/b274=0,b278=None,b27c=0/dir0/fz=0 | 
+t209 hero(0x33) inuse=0x32 ph=1 cnt=208 mp=3 ptr=sNone id=0 count=1 rng0=0fe42088 rng1=0fe42088 draws=0 | s1:2/2/t24/(100,100,1)/an0,0/ae0/b274=0,b278=None,b27c=0/dir0/fz=0 | 
+t210 hero(0x33) inuse=0x32 ph=1 cnt=209 mp=3 ptr=sNone id=0 count=1 rng0=8c9ae04f rng1=8c9ae04f draws=0 | s1:2/2/t24/(100,100,1)/an0,0/ae0/b274=0,b278=None,b27c=0/dir0/fz=0 | 
+t211 hero(0x33) inuse=0x32 ph=1 cnt=210 mp=3 ptr=sNone id=0 count=1 rng0=646cee1a rng1=646cee1a draws=0 | s1:2/2/t24/(100,100,1)/an0,0/ae0/b274=0,b278=None,b27c=0/dir0/fz=0 | 
+t212 hero(0x33) inuse=0x32 ph=1 cnt=211 mp=3 ptr=sNone id=0 count=1 rng0=8e3d7959 rng1=8e3d7959 draws=0 | s1:2/2/t24/(100,100,1)/an0,0/ae0/b274=0,b278=None,b27c=0/dir0/fz=0 | 
+t213 hero(0x33) inuse=0x32 ph=1 cnt=212 mp=3 ptr=sNone id=0 count=1 rng0=685f65bc rng1=685f65bc draws=0 | s1:2/2/t24/(100,100,1)/an0,0/ae1/b274=0,b278=None,b27c=0/dir0/fz=0 | 
+t214 hero(0x33) inuse=0x32 ph=1 cnt=213 mp=3 ptr=sNone id=0 count=1 rng0=eaca7233 rng1=eaca7233 draws=0 | s1:4/2/t24/(100,100,1)/an0,0/ae1/b274=0,b278=None,b27c=0/dir0/fz=0 | 
+t215 hero(0x34) inuse=0x32 ph=2 cnt=214 mp=3 ptr=sNone id=0 count=0 rng0=fddce3ee rng1=fddce3ee draws=0 |  | snd(0)
+t216 hero(0x34) inuse=0x32 ph=2 cnt=215 mp=3 ptr=sNone id=0 count=0 rng0=bd0f255d rng1=bd0f255d draws=0 |  | 
+t217 hero(0x34) inuse=0x32 ph=2 cnt=216 mp=3 ptr=sNone id=0 count=0 rng0=e11b0930 rng1=e11b0930 draws=0 |  | 
+t218 hero(0x34) inuse=0x32 ph=2 cnt=217 mp=3 ptr=sNone id=0 count=0 rng0=a7bba157 rng1=a7bba157 draws=0 |  | 
+t219 hero(0x34) inuse=0x32 ph=2 cnt=218 mp=3 ptr=sNone id=0 count=0 rng0=ab58da02 rng1=ab58da02 draws=0 |  | 
+t220 hero(0x34) inuse=0x32 ph=2 cnt=219 mp=3 ptr=sNone id=0 count=0 rng0=f11f48a1 rng1=f11f48a1 draws=0 |  | 
+t221 hero(0x34) inuse=0x32 ph=2 cnt=220 mp=3 ptr=sNone id=0 count=0 rng0=9654dee4 rng1=9654dee4 draws=0 |  | 
+t222 hero(0x34) inuse=0x32 ph=2 cnt=221 mp=3 ptr=sNone id=0 count=0 rng0=d74271bb rng1=d74271bb draws=0 |  | 
+t223 hero(0x34) inuse=0x32 ph=2 cnt=222 mp=3 ptr=sNone id=0 count=0 rng0=ad0c4456 rng1=ad0c4456 draws=0 |  | 
+t224 hero(0x34) inuse=0x32 ph=2 cnt=223 mp=3 ptr=sNone id=0 count=0 rng0=4d050725 rng1=4d050725 draws=0 |  | 
+t225 hero(0x34) inuse=0x32 ph=2 cnt=224 mp=3 ptr=sNone id=0 count=0 rng0=52cafad8 rng1=52cafad8 draws=0 |  | 
+t226 hero(0x34) inuse=0x32 ph=2 cnt=225 mp=3 ptr=sNone id=0 count=0 rng0=942a275f rng1=942a275f draws=0 |  | 
+t227 hero(0x34) inuse=0x32 ph=2 cnt=226 mp=3 ptr=sNone id=0 count=0 rng0=57d4d6ea rng1=57d4d6ea draws=0 |  | 
+t228 hero(0x34) inuse=0x32 ph=2 cnt=227 mp=3 ptr=sNone id=0 count=0 rng0=f578c4e9 rng1=f578c4e9 draws=0 |  | 
+t229 hero(0x34) inuse=0x32 ph=2 cnt=228 mp=3 ptr=sNone id=0 count=0 rng0=432fb10c rng1=432fb10c draws=0 |  | 
+t230 hero(0x34) inuse=0x32 ph=2 cnt=229 mp=3 ptr=sNone id=0 count=0 rng0=ff594643 rng1=ff594643 draws=0 |  | 
+t231 hero(0x34) inuse=0x32 ph=2 cnt=230 mp=3 ptr=sNone id=0 count=0 rng0=9b5685be rng1=9b5685be draws=0 |  | 
+t232 hero(0x34) inuse=0x32 ph=2 cnt=231 mp=3 ptr=sNone id=0 count=0 rng0=849825ed rng1=849825ed draws=0 |  | 
+t233 hero(0x34) inuse=0x32 ph=2 cnt=232 mp=3 ptr=sNone id=0 count=0 rng0=dbdd9580 rng1=dbdd9580 draws=0 |  | 
+t234 hero(0x34) inuse=0x32 ph=2 cnt=233 mp=3 ptr=sNone id=0 count=0 rng0=e0359267 rng1=e0359267 draws=0 |  | 
+t235 hero(0x34) inuse=0x32 ph=2 cnt=234 mp=3 ptr=sNone id=0 count=0 rng0=fc4f84d2 rng1=fc4f84d2 draws=0 |  | 
+t236 hero(0x34) inuse=0x32 ph=2 cnt=235 mp=3 ptr=sNone id=0 count=0 rng0=186a0e31 rng1=186a0e31 draws=0 |  | 
+t237 hero(0x34) inuse=0x32 ph=2 cnt=236 mp=3 ptr=sNone id=0 count=0 rng0=04cb7c34 rng1=04cb7c34 draws=0 |  | 
+t238 hero(0x34) inuse=0x32 ph=2 cnt=237 mp=3 ptr=sNone id=0 count=0 rng0=2a480fcb rng1=2a480fcb draws=0 |  | 
+t239 hero(0x34) inuse=0x32 ph=2 cnt=238 mp=3 ptr=sNone id=0 count=0 rng0=b72c4826 rng1=b72c4826 draws=0 |  | 
+t240 hero(0x34) inuse=0x32 ph=2 cnt=239 mp=3 ptr=sNone id=0 count=0 rng0=60a2a1b5 rng1=60a2a1b5 draws=0 |  | 
+t241 hero(0x0) inuse=0x32 ph=2 cnt=240 mp=3 ptr=sNone id=0 count=0 rng0=dfc07928 rng1=dfc07928 draws=0 |  | snd(0)
+t242 hero(0x0) inuse=0x0 ph=2 cnt=241 mp=3 ptr=sNone id=0 count=0 rng0=ec21026f rng1=ec21026f draws=0 |  | 
+t243 hero(0x0) inuse=0x0 ph=2 cnt=241 mp=3 ptr=sNone id=0 count=0 rng0=fedb83ba rng1=fedb83ba draws=0 |  | 
+t244 hero(0x0) inuse=0x0 ph=2 cnt=241 mp=3 ptr=sNone id=0 count=0 rng0=4fa74479 rng1=4fa74479 draws=0 |  | 
+t245 hero(0x0) inuse=0x0 ph=2 cnt=241 mp=3 ptr=sNone id=0 count=0 rng0=bcc7e05c rng1=bcc7e05c draws=0 |  | 
+t246 hero(0x0) inuse=0x0 ph=2 cnt=241 mp=3 ptr=sNone id=0 count=0 rng0=6b7bee53 rng1=6b7bee53 draws=0 |  | 
+t247 hero(0x0) inuse=0x0 ph=2 cnt=241 mp=3 ptr=sNone id=0 count=0 rng0=8be22b8e rng1=8be22b8e draws=0 |  | 
+t248 hero(0x0) inuse=0x0 ph=2 cnt=241 mp=3 ptr=sNone id=0 count=0 rng0=52d29a7d rng1=52d29a7d draws=0 |  | 
+t249 hero(0x0) inuse=0x0 ph=2 cnt=241 mp=3 ptr=sNone id=0 count=0 rng0=10e545d0 rng1=10e545d0 draws=0 |  | 
+t250 hero(0x0) inuse=0x0 ph=2 cnt=241 mp=3 ptr=sNone id=0 count=0 rng0=72a39777 rng1=72a39777 draws=0 |  | 
+t251 hero(0x0) inuse=0x0 ph=2 cnt=241 mp=3 ptr=sNone id=0 count=0 rng0=efaf73a2 rng1=efaf73a2 draws=0 |  | 
+t252 hero(0x0) inuse=0x0 ph=2 cnt=241 mp=3 ptr=sNone id=0 count=0 rng0=35f887c1 rng1=35f887c1 draws=0 |  | 
+t253 hero(0x0) inuse=0x0 ph=2 cnt=241 mp=3 ptr=sNone id=0 count=0 rng0=83087d84 rng1=83087d84 draws=0 |  | 
+t254 hero(0x0) inuse=0x0 ph=2 cnt=241 mp=3 ptr=sNone id=0 count=0 rng0=131601db rng1=131601db draws=0 |  | 
+t255 hero(0x0) inuse=0x0 ph=2 cnt=241 mp=3 ptr=sNone id=0 count=0 rng0=6030cff6 rng1=6030cff6 draws=0 |  | 
+t256 hero(0x0) inuse=0x0 ph=2 cnt=241 mp=3 ptr=sNone id=0 count=0 rng0=162a3045 rng1=162a3045 draws=0 |  | 
+t257 hero(0x0) inuse=0x0 ph=2 cnt=241 mp=3 ptr=sNone id=0 count=0 rng0=63419b78 rng1=63419b78 draws=0 |  | 
+t258 hero(0x0) inuse=0x0 ph=2 cnt=241 mp=3 ptr=sNone id=0 count=0 rng0=6168717f rng1=6168717f draws=0 |  | 
+t259 hero(0x0) inuse=0x0 ph=2 cnt=241 mp=3 ptr=sNone id=0 count=0 rng0=efa5f48a rng1=efa5f48a draws=0 |  | 
+t260 hero(0x0) inuse=0x0 ph=2 cnt=241 mp=3 ptr=sNone id=0 count=0 rng0=07b9f809 rng1=07b9f809 draws=0 |  | 

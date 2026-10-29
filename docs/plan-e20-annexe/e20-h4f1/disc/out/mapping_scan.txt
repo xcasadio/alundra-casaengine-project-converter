@@ -1,0 +1,109 @@
+== vec_water1_driver_80035790.json (4120 vectors)
+  effectslot 0x3c            read in    57 vectors, written in    57 vectors, max access 4 bytes
+  effectslot 0x40            read in    57 vectors, written in    57 vectors, max access 4 bytes
+  effectslot 0x54            read in     0 vectors, written in   119 vectors, max access 4 bytes
+  effectslot 0x58            read in     0 vectors, written in   119 vectors, max access 4 bytes
+  effectslot 0x5c            read in     0 vectors, written in   119 vectors, max access 4 bytes
+  ent 0x10                   read in   581 vectors, written in   375 vectors, max access 4 bytes
+  ent 0x28                   read in   375 vectors, written in     0 vectors, max access 4 bytes
+  ent 0x2c                   read in     0 vectors, written in   175 vectors, max access 4 bytes
+  ent 0x68                   read in  1092 vectors, written in   177 vectors, max access 4 bytes
+  ent 0x70                   read in     0 vectors, written in    61 vectors, max access 4 bytes
+  ent 0x114                  read in   375 vectors, written in     0 vectors, max access 4 bytes
+  ent 0x118                  read in   375 vectors, written in     0 vectors, max access 4 bytes
+  ent 0x11c                  read in   375 vectors, written in     0 vectors, max access 4 bytes
+  ent 0x1b8                  read in   375 vectors, written in   177 vectors, max access 4 bytes
+  ent 0x228                  read in     0 vectors, written in   375 vectors, max access 4 bytes
+  ent 0x274                  read in     0 vectors, written in    61 vectors, max access 4 bytes
+  ent 0x278                  read in     0 vectors, written in    61 vectors, max access 4 bytes
+  ent 0x27c                  read in     0 vectors, written in    61 vectors, max access 4 bytes
+  ent 0x280                  read in     0 vectors, written in    61 vectors, max access 4 bytes
+  ent 0x284                  read in     0 vectors, written in    61 vectors, max access 4 bytes
+  ent 0x288                  read in     0 vectors, written in    61 vectors, max access 4 bytes
+  ent 0x28c                  read in     0 vectors, written in    61 vectors, max access 4 bytes
+  ent 0x290                  read in   273 vectors, written in    61 vectors, max access 4 bytes
+  global 0x80127118          read in   450 vectors, written in   623 vectors, max access 4 bytes
+  global 0x8012715c          read in   551 vectors, written in     0 vectors, max access 4 bytes
+  global 0x80127160          read in  4120 vectors, written in   299 vectors, max access 4 bytes
+  global 0x80127164          read in  1750 vectors, written in  1297 vectors, max access 4 bytes
+  global 0x80134360          read in  1328 vectors, written in     0 vectors, max access 4 bytes
+  hero 0x14                  read in    81 vectors, written in   156 vectors, max access 4 bytes
+  hero 0x18                  read in   156 vectors, written in     0 vectors, max access 4 bytes
+  hero 0x88                  read in  3376 vectors, written in   126 vectors, max access 4 bytes
+  hero 0x114                 read in   261 vectors, written in     0 vectors, max access 4 bytes
+  hero 0x118                 read in   261 vectors, written in     0 vectors, max access 4 bytes
+  hero 0x11c                 read in   261 vectors, written in     0 vectors, max access 4 bytes
+  hero 0x18c                 read in  2751 vectors, written in     0 vectors, max access 4 bytes
+  image                      read in  1905 vectors, written in     0 vectors, max access 4 bytes
+  rng 0x0                    read in    62 vectors, written in    62 vectors, max access 4 bytes
+== vec_cancel_water_80034C54.json (500 vectors)
+  ent 0x10                   read in   326 vectors, written in   235 vectors, max access 4 bytes
+  ent 0x28                   read in   235 vectors, written in     0 vectors, max access 4 bytes
+  ent 0x2c                   read in     0 vectors, written in   111 vectors, max access 4 bytes
+  ent 0x68                   read in   403 vectors, written in   111 vectors, max access 4 bytes
+  ent 0x114                  read in   235 vectors, written in     0 vectors, max access 4 bytes
+  ent 0x118                  read in   235 vectors, written in     0 vectors, max access 4 bytes
+  ent 0x11c                  read in   235 vectors, written in     0 vectors, max access 4 bytes
+  ent 0x1b8                  read in   235 vectors, written in   111 vectors, max access 4 bytes
+  ent 0x228                  read in     0 vectors, written in   235 vectors, max access 4 bytes
+  global 0x80134360          read in   500 vectors, written in     0 vectors, max access 4 bytes
+== vec_heal_water_80032F84.json (504 vectors)
+  effectslot 0x54            read in     0 vectors, written in   420 vectors, max access 4 bytes
+  effectslot 0x58            read in     0 vectors, written in   420 vectors, max access 4 bytes
+  effectslot 0x5c            read in     0 vectors, written in   420 vectors, max access 4 bytes
+  ent 0x14                   read in   168 vectors, written in   168 vectors, max access 4 bytes
+  ent 0x18                   read in   168 vectors, written in     0 vectors, max access 4 bytes
+  hero 0x14                  read in   336 vectors, written in   336 vectors, max access 4 bytes
+  hero 0x18                  read in   336 vectors, written in     0 vectors, max access 4 bytes
+  hero 0x114                 read in   504 vectors, written in     0 vectors, max access 4 bytes
+  hero 0x118                 read in   504 vectors, written in     0 vectors, max access 4 bytes
+  hero 0x11c                 read in   504 vectors, written in     0 vectors, max access 4 bytes
+  rng 0x0                    read in   420 vectors, written in   420 vectors, max access 4 bytes
+== vec_heal_full_80033274.json (504 vectors)
+  effectslot 0x3c            read in   420 vectors, written in   420 vectors, max access 4 bytes
+  effectslot 0x40            read in   420 vectors, written in   420 vectors, max access 4 bytes
+  effectslot 0x54            read in     0 vectors, written in   420 vectors, max access 4 bytes
+  effectslot 0x58            read in     0 vectors, written in   420 vectors, max access 4 bytes
+  effectslot 0x5c            read in     0 vectors, written in   420 vectors, max access 4 bytes
+  ent 0x14                   read in     0 vectors, written in   168 vectors, max access 4 bytes
+  ent 0x18                   read in   168 vectors, written in     0 vectors, max access 4 bytes
+  hero 0x14                  read in     0 vectors, written in   336 vectors, max access 4 bytes
+  hero 0x18                  read in   336 vectors, written in     0 vectors, max access 4 bytes
+  hero 0x114                 read in   504 vectors, written in     0 vectors, max access 4 bytes
+  hero 0x118                 read in   504 vectors, written in     0 vectors, max access 4 bytes
+  hero 0x11c                 read in   504 vectors, written in     0 vectors, max access 4 bytes
+  image                      read in   420 vectors, written in     0 vectors, max access 2 bytes
+== vec_c75_8007BD8C.json (4000 vectors)
+  balance-sheet              read in   811 vectors, written in     0 vectors, max access 1 bytes
+  ent 0x10                   read in   676 vectors, written in     0 vectors, max access 4 bytes
+  ent 0x20                   read in   636 vectors, written in     0 vectors, max access 4 bytes
+  ent 0x6c                   read in   811 vectors, written in   811 vectors, max access 4 bytes
+  ent 0xb4                   read in   525 vectors, written in     0 vectors, max access 4 bytes
+  ent 0xb8                   read in     0 vectors, written in  2630 vectors, max access 4 bytes
+  ent 0xcc                   read in     0 vectors, written in  4000 vectors, max access 4 bytes
+  ent 0xd0                   read in     0 vectors, written in  4000 vectors, max access 4 bytes
+  ent 0x114                  read in  2261 vectors, written in     0 vectors, max access 4 bytes
+  ent 0x118                  read in  2261 vectors, written in     0 vectors, max access 4 bytes
+  ent 0x11c                  read in  1819 vectors, written in     0 vectors, max access 4 bytes
+  ent 0x1c4                  read in   515 vectors, written in     0 vectors, max access 4 bytes
+  ent 0x1c8                  read in   811 vectors, written in     0 vectors, max access 4 bytes
+  ent 0x1cc                  read in   540 vectors, written in     0 vectors, max access 4 bytes
+  ent 0x1d0                  read in   554 vectors, written in     0 vectors, max access 4 bytes
+  ent 0x274                  read in  3189 vectors, written in   811 vectors, max access 4 bytes
+  ent 0x278                  read in  2136 vectors, written in   811 vectors, max access 4 bytes
+  ent 0x27c                  read in  1819 vectors, written in     0 vectors, max access 4 bytes
+  ent 0x280                  read in  1819 vectors, written in     0 vectors, max access 4 bytes
+  ent 0x284                  read in  1819 vectors, written in   767 vectors, max access 4 bytes
+  ent 0x288                  read in  1819 vectors, written in  1819 vectors, max access 4 bytes
+  ent 0x28c                  read in  1819 vectors, written in  1819 vectors, max access 4 bytes
+  ent 0x290                  read in  4000 vectors, written in  2268 vectors, max access 4 bytes
+  global 0x80126f28          read in  4000 vectors, written in     0 vectors, max access 2 bytes
+  global 0x80134360          read in   811 vectors, written in     0 vectors, max access 4 bytes
+  hero 0xc4                  read in  1819 vectors, written in     0 vectors, max access 4 bytes
+  hero 0xc8                  read in  1819 vectors, written in     0 vectors, max access 4 bytes
+  hero 0x114                 read in  1819 vectors, written in     0 vectors, max access 4 bytes
+  hero 0x118                 read in  1819 vectors, written in     0 vectors, max access 4 bytes
+  hero 0x11c                 read in  1819 vectors, written in     0 vectors, max access 4 bytes
+  image                      read in  2630 vectors, written in     0 vectors, max access 4 bytes
+  query-array                read in     0 vectors, written in   442 vectors, max access 4 bytes
+  rng 0x0                    read in   464 vectors, written in   464 vectors, max access 4 bytes

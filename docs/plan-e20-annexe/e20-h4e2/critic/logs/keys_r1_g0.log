@@ -1,0 +1,5 @@
+wind2_cast_pf ok 95362e5dc76e20937703c6397e103142 uninit 0
+wind2_hurt36_pf ok 77311ab6c9b3880f7dc6b90e9127200a uninit 0
+wind2_skip_then_pick_rev_dec_pf ok 6d6068963a1c46557b05cdd1a50a8425 uninit 0
+wind2_wall_col5_block_fix_pf ok e2aca536d0d3ba5d9d2a059ebc8f3c85 uninit 0
+wind2_edge_south_fix_pf ok 947d3c06f8b97a09cc3520eeffb1fc04 uninit 0

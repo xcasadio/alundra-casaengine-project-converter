@@ -1,0 +1,7 @@
+t=42 slot 1 status 2 dur(w290)=300 x=40.0px y=100.0px
+t=62 slot 2 status 2 dur(w290)=280 x=40.0px y=100.0px
+t=82 slot 3 status 2 dur(w290)=260 x=40.0px y=100.0px
+t=175 slot 1 status 4 dur(w290)=168 x=9.0px y=93.4px
+t=199 slot 2 status 4 dur(w290)=144 x=9.0px y=91.6px
+t=223 slot 3 status 4 dur(w290)=120 x=9.0px y=89.8px
+edge_w40 hero (40, 100) item freed at 224

@@ -1,0 +1,32 @@
+=== sprite 24 MoreFlags 68 CanPickup 97 FPST 0 programs A..F 254 65 0 1 0 off -10 -7 0 size 21 15 16 BreakEffect 0 Contents 0
+   Flags = 0x6144
+   set 0 Speed 0 Accel 80 IsZForceApplied 0 Sfx 0 Flags 0
+    anim-dir 0 frames 76
+      frames 0..70 ticks 0..141 collision {"Depth": 40, "Height": 254, "OffsetX": -30, "OffsetY": -20, "OffsetZ": 0, "Width": 60}
+      frames 71..71 ticks 142..143 collision {"Depth": 23, "Height": 15, "OffsetX": -12, "OffsetY": -12, "OffsetZ": 0, "Width": 23}
+      frames 72..75 ticks 144..179 collision None
+      total ticks 180  last frame delay 0x0  delays set: ['0x0', '0x82', '0xa0']
+    anim-dir 1 frames 76
+    anim-dir 2 frames 76
+    anim-dir 3 frames 76
+=== sprite 154 MoreFlags 68 CanPickup 32 FPST 3 programs A..F 0 65 0 1 0 off 0 0 0 size 0 0 0 BreakEffect 0 Contents 0
+   Flags = 0x32044
+   set 0 Speed 64 Accel 211 IsZForceApplied 0 Sfx 0 Flags 0
+    anim-dir 0 frames 32
+      frames 0..30 ticks 0..61 collision {"Depth": 23, "Height": 15, "OffsetX": -12, "OffsetY": -12, "OffsetZ": 0, "Width": 23}
+      frames 31..31 ticks 62..61 collision None
+      total ticks 62  last frame delay 0x0  delays set: ['0x0', '0x82']
+    anim-dir 1 frames 32
+    anim-dir 2 frames 32
+    anim-dir 3 frames 32
+=== sprite 22 MoreFlags 68 CanPickup 33 FPST 0 programs A..F 0 0 0 1 0 off -3 -2 0 size 7 5 8 BreakEffect 0 Contents 0
+   Flags = 0x2144
+   set 0 Speed 0 Accel 80 IsZForceApplied 0 Sfx 0 Flags 0
+    anim-dir 0 frames 15
+      frames 0..3 ticks 0..7 collision None
+      frames 4..13 ticks 8..36 collision {"Depth": 24, "Height": 31, "OffsetX": -18, "OffsetY": -12, "OffsetZ": 0, "Width": 36}
+      frames 14..14 ticks 37..36 collision None
+      total ticks 37  last frame delay 0x0  delays set: ['0x0', '0x82', '0x83']
+    anim-dir 1 frames 15
+    anim-dir 2 frames 15
+    anim-dir 3 frames 15

@@ -1,0 +1,79 @@
+80036A84  lw       $v0, 0x28($s0)
+80036A88  nop      
+80036A8C  beqz     $v0, 0x80036ab8
+80036A90  nop      
+80036A94  sw       $zero, 0xb8($s0)
+80036A98  sw       $zero, 0xc8($s0)
+80036A9C  sw       $zero, 0xc4($s0)
+80036AA0  sw       $zero, 0xe0($s0)
+80036AA4  sw       $zero, 0xdc($s0)
+80036AA8  sw       $zero, 0xec($s0)
+80036AAC  sw       $zero, 0xe8($s0)
+80036AB0  j        0x80036bbc
+80036AB4  sw       $zero, 0xe4($s0)
+80036AB8  lw       $v0, 0xf8($s0)
+80036ABC  nop      
+80036AC0  beqz     $v0, 0x80036b08
+80036AC4  nop      
+80036AC8  lhu      $v0, 0xf8($s0)
+80036ACC  nop      
+80036AD0  bne      $v0, $s5, 0x80036af4
+80036AD4  nop      
+80036AD8  lw       $v0, 0x6c($s0)
+80036ADC  nop      
+80036AE0  andi     $v0, $v0, 0x100
+80036AE4  bnez     $v0, 0x80036af4
+80036AE8  nop      
+80036AEC  j        0x80036b64
+80036AF0  sw       $zero, 0xb8($s0)
+80036AF4  lw       $v0, 0xf8($s0)
+80036AF8  nop      
+80036AFC  sll      $v0, $v0, 8
+80036B00  j        0x80036b64
+80036B04  sw       $v0, 0xb8($s0)
+80036B08  lw       $v0, 0x6c($s0)
+80036B0C  nop      
+80036B10  andi     $v0, $v0, 0x100
+80036B14  beqz     $v0, 0x80036b64
+80036B18  lui      $v0, 0x800e
+80036B1C  lw       $a0, 0x4334($v0)
+80036B20  nop      
+80036B24  lhu      $v0, 4($a0)
+80036B28  lw       $v1, 0xb8($s0)
+80036B2C  sll      $v0, $v0, 8
+80036B30  subu     $v1, $v1, $v0
+80036B34  lhu      $v0, 6($a0)
+80036B38  bgez     $v1, 0x80036b44
+80036B3C  move     $a0, $v1
+80036B40  negu     $a0, $a0
+80036B44  sll      $a1, $v0, 8
+80036B48  slt      $v0, $a1, $a0
+80036B4C  beqz     $v0, 0x80036b60
+80036B50  nop      
+80036B54  bgtz     $v1, 0x80036b60
+80036B58  move     $v1, $a1
+80036B5C  negu     $v1, $a1
+80036B60  sw       $v1, 0xb8($s0)
+80036B64  jal      0x80036614
+80036B68  move     $a0, $s0
+80036B6C  lw       $a0, 0xc4($s0)
+80036B70  lw       $a1, 0xbc($s0)
+80036B74  lw       $a2, 0xd4($s0)
+80036B78  jal      0x800367e4
+80036B7C  nop      
+80036B80  lw       $a0, 0xc8($s0)
+80036B84  lw       $a1, 0xc0($s0)
+80036B88  lw       $a2, 0xd8($s0)
+80036B8C  jal      0x800367e4
+80036B90  sw       $v0, 0xc4($s0)
+80036B94  move     $a0, $s0
+80036B98  sw       $v0, 0xc8($s0)
+80036B9C  jal      0x800366fc
+80036BA0  nop      
+80036BA4  lw       $v0, 0xdc($s0)
+80036BA8  lw       $v1, 0xe0($s0)
+80036BAC  lw       $a0, 0xb8($s0)
+80036BB0  sw       $v0, 0xe4($s0)
+80036BB4  sw       $v1, 0xe8($s0)
+80036BB8  sw       $a0, 0xec($s0)
+80036BBC  lui      $v0, 0x8012

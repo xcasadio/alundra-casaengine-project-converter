@@ -1,0 +1,5 @@
+wind2_cast_pf_seedB ok b9477511d85d2228680cb9ff782f8aea uninit 0
+wind2_in_box_dec_pf ok d872f51ead152cb5d59cc5182dd10e25 uninit 0
+wind2_skip_then_pick_rev_fix_pf ok 9358726994baa63ab854548145eabe2e uninit 0
+wind2_wall_col5_enemylike_dec_pf ok 1f4175c66826c69a089dab495fc0a749 uninit 0
+wind2_edge_west_dec_pf ok 857f6e05f30f9eba0e0216dafd77cb9d uninit 0

@@ -1,0 +1,29 @@
+== dirto 0x8002E814 (port versus real)
+  71686 inputs, 0 differences
+== driver 0x80036218
+  vectors 2000 model mismatches 0 []
+  coverage driver 77/77 guard 19/19 general cancel 26/62 wind2 cancel 127/127
+  driver words never executed: []
+  replay from an EMPTY memory: 2000/2000 vectors reproduce the writes and the return value
+== cancel 0x80034EC4
+  vectors 500 model mismatches 0 []
+  coverage cancel 127/127
+  cancel words never executed: []
+  replay from an EMPTY memory: 500/500 vectors reproduce the writes and the return value
+== C65 0x8007AF20
+Traceback (most recent call last):
+  File "C:\Users\casad\AppData\Local\Temp\claude\D--development-repo-alundra-casaengine-project-converter\b00d1a72-420d-4acc-ab34-0c25fbdad3a1\scratchpad\t2-next\h4e2\tools\vec_wind2.py", line 520, in <module>
+    main()
+    ~~~~^^
+  File "C:\Users\casad\AppData\Local\Temp\claude\D--development-repo-alundra-casaengine-project-converter\b00d1a72-420d-4acc-ab34-0c25fbdad3a1\scratchpad\t2-next\h4e2\tools\vec_wind2.py", line 508, in main
+    vecs, errs, m = gen_c65(R, 2500)
+                    ~~~~~~~^^^^^^^^^
+  File "C:\Users\casad\AppData\Local\Temp\claude\D--development-repo-alundra-casaengine-project-converter\b00d1a72-420d-4acc-ab34-0c25fbdad3a1\scratchpad\t2-next\h4e2\tools\vec_wind2.py", line 314, in gen_c65
+    F.c65(view, a0)
+    ~~~~~^^^^^^^^^^
+  File "C:\Users\casad\AppData\Local\Temp\claude\D--development-repo-alundra-casaengine-project-converter\b00d1a72-420d-4acc-ab34-0c25fbdad3a1\scratchpad\t2-next\h4e2\tools\w2model.py", line 257, in c65
+    d = dirfn(dx, dy)
+  File "C:\Users\casad\AppData\Local\Temp\claude\D--development-repo-alundra-casaengine-project-converter\b00d1a72-420d-4acc-ab34-0c25fbdad3a1\scratchpad\t2-next\h4e2\tools\w2model.py", line 69, in dirto
+    if not (_THR[k] < a3):
+            ~~~~^^^
+IndexError: list index out of range

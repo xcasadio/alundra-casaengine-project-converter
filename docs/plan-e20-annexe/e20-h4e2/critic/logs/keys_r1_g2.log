@@ -1,0 +1,5 @@
+wind2_cast_pf_south ok 2fe322a5a209d4196b5ded7642428a95 uninit 0
+wind2_in_box_fix_pf ok aba7bc962b4a835e6061de6ebe7cf62c uninit 0
+wind2_wall_col5_enemylike_fix_pf ok f54197f429a48d9fa117bfb24bcf1c06 uninit 0
+wind2_edge_west_fix_pf ok ed0dfdfe8691a61cc33c4aafa5233f29 uninit 0
+wind2_step_col5_dec_pf ok 56d53eea53891ae284f684a025807987 uninit 0

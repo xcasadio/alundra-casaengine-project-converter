@@ -1,0 +1,10 @@
+6e8e67d2d0e05d5676255bac5f5840a1c0e938c3 *water1_lib.py
+6449385855ab0e6e153ec05b0386a56a0b6fb9e2 *water1_make_keys.py
+b7e5a20912de85e51c04df86343eb6d07953b5ea *w1model.py
+34431224267a495734a8fc942e8fde81b3f420bc *vec_water1.py
+8e0545d0a4c0d7de1d6b47e3b62b085f7be4485f *vec_selftest_w1.py
+8994b50d302dfd532ab5b0dc9ae77c9bd40927a2 *check_dir_tables.py
+fddfcdcfa37d68152848b468cb7fe9d87326e2f9 *keysum.py
+0c1f1d3504a83174a2932c49fc2fb9f71dd7b103 *mapping_scan.py
+f7a4c91ae0a2da1052d576669300e33595cfe27b *sprite19.py
+f929aa24de2fe50fac891337b5b84f53774422b6 *tables.py

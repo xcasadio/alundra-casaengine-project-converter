@@ -1,0 +1,18 @@
+== dirto 0x8002E814 (port versus real)
+  71686 inputs, 0 differences
+== driver 0x80036218
+  vectors 2000 model mismatches 0 []
+  coverage driver 77/77 guard 19/19 general cancel 26/62 wind2 cancel 127/127
+  driver words never executed: []
+  replay from an EMPTY memory: 2000/2000 vectors reproduce the writes and the return value
+== cancel 0x80034EC4
+  vectors 500 model mismatches 0 []
+  coverage cancel 127/127
+  cancel words never executed: []
+  replay from an EMPTY memory: 500/500 vectors reproduce the writes and the return value
+== C65 0x8007AF20
+  vectors 3440 model mismatches 0 []
+  coverage C65 75/75 query 94/94 sort 91/91 dirto 59/63
+  C65 words never executed: []
+  replay from an EMPTY memory: 3440/3440 vectors reproduce the writes and the return value
+TOTAL problems 0

@@ -1,0 +1,160 @@
+8007AF20  addiu    $sp, $sp, -0x30
+8007AF24  sw       $s1, 0x1c($sp)
+8007AF28  move     $s1, $a0
+8007AF2C  addiu    $a1, $zero, 1
+8007AF30  lui      $v0, 0x800d
+8007AF34  sw       $s0, 0x18($sp)
+8007AF38  addiu    $s0, $v0, -0x3fa8
+8007AF3C  sw       $ra, 0x28($sp)
+8007AF40  sw       $s3, 0x24($sp)
+8007AF44  sw       $s2, 0x20($sp)
+8007AF48  lw       $v1, 0x1c8($s1)
+8007AF4C  addiu    $v0, $s0, 0x100
+8007AF50  lbu      $a2, ($v1)
+8007AF54  move     $a3, $s0
+8007AF58  sw       $v0, 0x10($sp)
+8007AF5C  jal      0x8003af70
+8007AF60  andi     $a2, $a2, 0xf
+8007AF64  move     $t1, $v0
+8007AF68  blez     $t1, 0x8007b02c
+8007AF6C  move     $t0, $zero
+8007AF70  lui      $v0, 0x8002
+8007AF74  addiu    $s2, $v0, 0x6f0
+8007AF78  lui      $v0, 0x8002
+8007AF7C  addiu    $s3, $v0, 0x4f0
+8007AF80  move     $a3, $s0
+8007AF84  lw       $s0, ($a3)
+8007AF88  lw       $v1, 0x114($s1)
+8007AF8C  lw       $v0, 0x118($s1)
+8007AF90  lw       $a1, 0x114($s0)
+8007AF94  lw       $a0, 0x118($s0)
+8007AF98  subu     $a1, $a1, $v1
+8007AF9C  subu     $a2, $a0, $v0
+8007AFA0  bgez     $a1, 0x8007afac
+8007AFA4  move     $v1, $a1
+8007AFA8  negu     $v1, $v1
+8007AFAC  lui      $v0, 0x140
+8007AFB0  slt      $v0, $v0, $v1
+8007AFB4  bnez     $v0, 0x8007b01c
+8007AFB8  lui      $v0, 0xf0
+8007AFBC  bgez     $a2, 0x8007afc8
+8007AFC0  move     $v1, $a2
+8007AFC4  negu     $v1, $v1
+8007AFC8  slt      $v0, $v0, $v1
+8007AFCC  bnez     $v0, 0x8007b020
+8007AFD0  addiu    $t0, $t0, 1
+8007AFD4  move     $a0, $a1
+8007AFD8  jal      0x8002e814
+8007AFDC  move     $a1, $a2
+8007AFE0  addiu    $v0, $v0, 0x14
+8007AFE4  andi     $v0, $v0, 0x1f
+8007AFE8  sll      $v0, $v0, 4
+8007AFEC  addu     $v1, $v0, $s2
+8007AFF0  lh       $a0, ($v1)
+8007AFF4  addu     $v0, $v0, $s3
+8007AFF8  sll      $v1, $a0, 1
+8007AFFC  addu     $v1, $v1, $a0
+8007B000  sll      $v1, $v1, 8
+8007B004  sw       $v1, 0xcc($s0)
+8007B008  lh       $v0, ($v0)
+8007B00C  nop      
+8007B010  sll      $v0, $v0, 9
+8007B014  j        0x8007b02c
+8007B018  sw       $v0, 0xd0($s0)
+8007B01C  addiu    $t0, $t0, 1
+8007B020  slt      $v0, $t0, $t1
+8007B024  bnez     $v0, 0x8007af84
+8007B028  addiu    $a3, $a3, 4
+8007B02C  lw       $ra, 0x28($sp)
+8007B030  lw       $s3, 0x24($sp)
+8007B034  lw       $s2, 0x20($sp)
+8007B038  lw       $s1, 0x1c($sp)
+8007B03C  lw       $s0, 0x18($sp)
+8007B040  addiu    $sp, $sp, 0x30
+8007B044  jr       $ra
+8007B048  nop      
+8007B04C  addiu    $sp, $sp, -0x18
+8007B050  sw       $s0, 0x10($sp)
+8007B054  move     $s0, $a0
+8007B058  sw       $ra, 0x14($sp)
+8007B05C  lbu      $v1, 0x274($s0)
+8007B060  addiu    $a0, $zero, 1
+8007B064  beq      $v1, $a0, 0x8007b0d0
+8007B068  slti     $v0, $v1, 2
+8007B06C  beqz     $v0, 0x8007b084
+8007B070  nop      
+8007B074  beqz     $v1, 0x8007b098
+8007B078  addiu    $v0, $zero, 0x180
+8007B07C  j        0x8007b1dc
+8007B080  nop      
+8007B084  addiu    $v0, $zero, 2
+8007B088  beq      $v1, $v0, 0x8007b15c
+8007B08C  lui      $v1, 0x8003
+8007B090  j        0x8007b1dc
+8007B094  nop      
+8007B098  sh       $v0, 0x282($s0)
+8007B09C  lui      $v0, 0x8003
+8007B0A0  lh       $v0, -0x79cc($v0)
+8007B0A4  lw       $v1, 0x114($s0)
+8007B0A8  sll      $v0, $v0, 0xb
+8007B0AC  subu     $v1, $v1, $v0
+8007B0B0  lui      $v0, 0x8003
+8007B0B4  lh       $v0, -0x75cc($v0)
+8007B0B8  sb       $a0, 0x274($s0)
+8007B0BC  sw       $v1, 0x278($s0)
+8007B0C0  lw       $v1, 0x118($s0)
+8007B0C4  sll      $v0, $v0, 0xb
+8007B0C8  subu     $v1, $v1, $v0
+8007B0CC  sw       $v1, 0x27c($s0)
+8007B0D0  lui      $v1, 0x8003
+8007B0D4  addiu    $v1, $v1, -0x7ccc
+8007B0D8  move     $a0, $s0
+8007B0DC  lhu      $v0, 0x282($s0)
+8007B0E0  lw       $a1, 0x48($s0)
+8007B0E4  addiu    $v0, $v0, 4
+8007B0E8  andi     $v0, $v0, 0x1ff
+8007B0EC  sh       $v0, 0x282($s0)
+8007B0F0  lhu      $v0, 0x282($s0)
+8007B0F4  addiu    $a1, $a1, -1
+8007B0F8  sll      $v0, $v0, 1
+8007B0FC  addu     $v0, $v0, $v1
+8007B100  lh       $v0, ($v0)
+8007B104  lw       $v1, 0x278($s0)
+8007B108  sll      $v0, $v0, 0xb
+8007B10C  addu     $v1, $v1, $v0
+8007B110  sw       $v1, 0x114($s0)
+8007B114  lui      $v1, 0x8003
+8007B118  lhu      $v0, 0x282($s0)
+8007B11C  addiu    $v1, $v1, -0x78cc
+8007B120  sll      $v0, $v0, 1
+8007B124  addu     $v0, $v0, $v1
+8007B128  lh       $v1, ($v0)
+8007B12C  lw       $v0, 0x27c($s0)
+8007B130  sll      $v1, $v1, 0xb
+8007B134  addu     $v0, $v0, $v1
+8007B138  jal      0x8003c954
+8007B13C  sw       $v0, 0x118($s0)
+8007B140  bnez     $v0, 0x8007b1dc
+8007B144  addiu    $v1, $zero, 4
+8007B148  lbu      $v0, 0x274($s0)
+8007B14C  sb       $v1, 0x275($s0)
+8007B150  addiu    $v0, $v0, 1
+8007B154  j        0x8007b1dc
+8007B158  sb       $v0, 0x274($s0)
+8007B15C  lhu      $v0, 0x282($s0)
+8007B160  addiu    $v1, $v1, -0x7ccc
+8007B164  addiu    $v0, $v0, 4
+8007B168  andi     $v0, $v0, 0x1ff
+8007B16C  sh       $v0, 0x282($s0)
+8007B170  lhu      $v0, 0x282($s0)
+8007B174  lbu      $a0, 0x275($s0)
+8007B178  sll      $v0, $v0, 1
+8007B17C  addu     $v0, $v0, $v1
+8007B180  lh       $v0, ($v0)
+8007B184  lw       $v1, 0x278($s0)
+8007B188  sll      $v0, $v0, 0xb
+8007B18C  addu     $v1, $v1, $v0
+8007B190  sw       $v1, 0x114($s0)
+8007B194  lui      $v1, 0x8003
+8007B198  lhu      $v0, 0x282($s0)
+8007B19C  addiu    $v1, $v1, -0x78cc

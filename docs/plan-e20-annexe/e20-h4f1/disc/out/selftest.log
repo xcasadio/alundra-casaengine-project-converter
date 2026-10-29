@@ -1,0 +1,100 @@
+driver   binary_only vectors: 235 of 4120
+driver   right model: 4120/4120 vectors agree
+cancel   binary_only vectors: 162 of 500
+cancel   right model: 500/500 vectors agree
+heal     binary_only vectors: 168 of 504
+heal     right model: 504/504 vectors agree
+healfull binary_only vectors: 168 of 504
+healfull right model: 504/504 vectors agree
+c75      binary_only vectors: 1727 of 4050
+c75      right model: 4050/4050 vectors agree
+driver   items swapped (eau 1 reads the eau 2 table)          killed by  230 of 3885 comparable vectors
+driver   spawn on tick <= counter                             killed by  394 of 3885 comparable vectors
+driver   phase 0 without the guard                            killed by  660 of 3885 comparable vectors
+driver   sentinel does not reset the heal counter             killed by  173 of 3885 comparable vectors
+driver   sentinel does not advance the phase                  killed by  173 of 3885 comparable vectors
+driver   orb Z + 8 px -> + 128 px (the decompilation)         killed by  105 of 3885 comparable vectors
+driver   orb born in page 1 (a1)                              killed by  105 of 3885 comparable vectors
+driver   orb sprite 18                                        killed by  105 of 3885 comparable vectors
+driver   +0x70 = 0xFE -> 0xFF                                 killed by   61 of 3885 comparable vectors
+driver   +0x280 = p3 x counter (the decompilation)            killed by   61 of 3885 comparable vectors
+driver   +0x284 = 1 -> 0                                      killed by   61 of 3885 comparable vectors
+driver   +0x288 not cleared                                   killed by   61 of 3885 comparable vectors
+driver   angle: floor modulo instead of the C remainder       killed by    9 of 3885 comparable vectors
+driver   angle: base + p3 (no counter)                        killed by   61 of 3885 comparable vectors
+driver   duration: dur only                                   killed by   61 of 3885 comparable vectors
+driver   p2 in the wrong word (+0x278)                        killed by   61 of 3885 comparable vectors
+driver   phase 1 without the guard                            killed by  855 of 3885 comparable vectors
+driver   heal at 29                                           killed by  174 of 3885 comparable vectors
+driver   heal at >= 30                                        killed by  222 of 3885 comparable vectors
+driver   water-1 sound 0x31 -> 0x30                           killed by   81 of 3885 comparable vectors
+driver   end of phase 1 at 59                                 killed by   11 of 3885 comparable vectors
+driver   end of phase 1 at 61                                 killed by   37 of 3885 comparable vectors
+driver   end of phase 1: animation 0x33                       killed by  126 of 3885 comparable vectors
+driver   phase 2 waits for 0x33                               killed by  229 of 3885 comparable vectors
+driver   phase 2: loop exclusive of the last slot             killed by   16 of 3885 comparable vectors
+driver   phase 2: type 0x14                                   killed by  256 of 3885 comparable vectors
+driver   phase 2: duration >= 0                               killed by   35 of 3885 comparable vectors
+driver   phase 2: status 2 required                           killed by  273 of 3885 comparable vectors
+driver   phase 2: empty table answers 0                       killed by  105 of 3885 comparable vectors
+driver   guard accepts 0x34                                   killed by  263 of 3885 comparable vectors
+driver   guard ignores slope 4                                killed by  323 of 3885 comparable vectors
+driver   phase 1 chained after phase 0 (no)                   killed by  173 of 3885 comparable vectors
+cancel   status 3 orbs also cancelled                         killed by   80 of 338 comparable vectors
+cancel   effect id 26 -> 25                                   killed by   73 of 338 comparable vectors
+cancel   effect variant 0 -> 2                                killed by   73 of 338 comparable vectors
+cancel   type 19 -> 20                                        killed by  131 of 338 comparable vectors
+cancel   loop exclusive of the last slot                      killed by   16 of 338 comparable vectors
+cancel   orb not destroyed                                    killed by   73 of 338 comparable vectors
+cancel   effect after the destruction (position read late)    killed by   73 of 338 comparable vectors
+heal     minimum 5 -> 4                                       killed by   24 of 336 comparable vectors
+heal     half -> quarter                                      killed by   96 of 336 comparable vectors
+heal     no cap at HpMax                                      killed by  192 of 336 comparable vectors
+heal     cap compared unsigned                                killed by   72 of 336 comparable vectors
+heal     three sparks                                         killed by  336 of 336 comparable vectors
+heal     sparks at the entity healed, not the hero            killed by    0 of 336 comparable vectors   *** SURVIVES
+heal     draws swapped (X from the second)                    killed by  280 of 336 comparable vectors
+heal     scale 0x20001 -> 0x20000                             killed by  133 of 336 comparable vectors
+heal     draws even when the effect is not created            killed by  280 of 336 comparable vectors
+heal     one draw only                                        killed by  280 of 336 comparable vectors
+heal     Z force +0x5C = 0x30000                              killed by  280 of 336 comparable vectors
+healfull Hp = HpMax - 1                                       killed by  336 of 336 comparable vectors
+healfull seven rings                                          killed by  336 of 336 comparable vectors
+healfull ring force index (8 + 4k) -> (4k)                    killed by  280 of 336 comparable vectors
+healfull ring Z + 0x100000 (the small heal)                   killed by  336 of 336 comparable vectors
+c75      Circle test 0x20 -> 0x10                             killed by  969 of 2323 comparable vectors
+c75      duration decremented even when Circle held           killed by  958 of 2323 comparable vectors
+c75      fast growth 64 -> 32                                 killed by  170 of 2323 comparable vectors
+c75      growth test r < p0 -> r < p1                         killed by  486 of 2323 comparable vectors
+c75      approach / return swapped                            killed by  412 of 2323 comparable vectors
+c75      no mode flip at the snap                             killed by  598 of 2323 comparable vectors
+c75      no snap at the target                                killed by  424 of 2323 comparable vectors
+c75      angle step ignores p3 (+0x280)                       killed by  780 of 2323 comparable vectors
+c75      angle mask 0xFF -> 0x7F                              killed by  415 of 2323 comparable vectors
+c75      sin and cos swapped                                  killed by  888 of 2323 comparable vectors
+c75      circle: Y factor 3 (the decompilation)               killed by  909 of 2323 comparable vectors
+c75      ellipse: X factor 2                                  killed by  891 of 2323 comparable vectors
+c75      push without the hero force X                        killed by  684 of 2323 comparable vectors
+c75      push without the hero force Y                        killed by  617 of 2323 comparable vectors
+c75      orbit Z force + 0x100000                             killed by 1002 of 2323 comparable vectors
+c75      orbit does not write the radius                      killed by 1002 of 2323 comparable vectors
+c75      release also in flight (dur <= 0)                    killed by  806 of 2323 comparable vectors
+c75      query mask ClassA -> 5                               killed by  246 of 2323 comparable vectors
+c75      attack type & 0xF -> & 0x7                           killed by  347 of 2323 comparable vectors
+c75      range 0x3840 -> 0x3841                               killed by    8 of 2323 comparable vectors
+c75      range 0x3840 -> 0x383F (EQUIVALENT: 14399 = 3 mod 4 is no sum of two squares) killed by    0 of 2323 comparable vectors   *** SURVIVES
+c75      range compared unsigned                              killed by    2 of 2323 comparable vectors
+c75      aims at the last result                              killed by  155 of 2323 comparable vectors
+c75      random direction draw 32 -> 16                       killed by  284 of 2323 comparable vectors
+c75      flags |= 0x2030 (no gravity)                         killed by  327 of 2323 comparable vectors
+c75      flags not written                                    killed by  515 of 2323 comparable vectors
+c75      release ForceZ 0xA0000 -> 0x80000                    killed by  515 of 2323 comparable vectors
+c75      flight speed X << 8 -> << 7                          killed by  483 of 2323 comparable vectors
+c75      flight speed Y << 8 -> << 7                          killed by  442 of 2323 comparable vectors
+c75      X and Y tables swapped                               killed by  515 of 2323 comparable vectors
+c75      flight does not copy the speed to the push           killed by 1321 of 2323 comparable vectors
+c75      the release does not push in the same tick           killed by  515 of 2323 comparable vectors
+MUTANTS: 84 killed of 86
+corrected mode (inclusive bound + sort from 2) differs from the binary on 472 of 2323 C75 vectors (409 of 885 release vectors)
+SOME MUTANT SURVIVES (see the *** lines; the 0x383F one is a declared equivalent)
+done

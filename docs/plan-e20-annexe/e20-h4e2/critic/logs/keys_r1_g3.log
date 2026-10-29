@@ -1,0 +1,5 @@
+wind2_full_table_pf ok c32ea33b00669a58d89a47c52b4f3305 uninit 0
+wind2_dx320_dec_pf ok 00548c9683ee8b315fae80b0a45718fd uninit 0
+wind2_not_class_a_pf ok ce10764e9aa6af0bfffaf7af68ea8bec uninit 0
+wind2_step_col5_fix_pf ok 1b772d3dfba3865f2bf2f5ed3266b0af uninit 0
+wind2_water_cols6_8_dec_pf ok c6d41371538246548e74e4dd6cdec58e uninit 0

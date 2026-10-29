@@ -1,0 +1,658 @@
+== water1_cast_hpbig_pf 420 ticks; targets [] hurt None hero [100, 100]
+  t001 item inuse=0x2d phase=0 counter=0 heal=0 mp=3 hero anim=0x32 hp=1
+  t001 events: snd(400)
+  t042 BORN slot 1 status 2 at (100,100,524290) w28x=(7, 1, 0, 24, 300)
+  t047 events: snd(400)
+  t062 BORN slot 2 status 2 at (100,100,524290) w28x=(7, 1, 0, 249, 280)
+  t082 item inuse=0x2d phase=1 counter=81 heal=0 mp=3 hero anim=0x33 hp=1
+  t082 BORN slot 3 status 2 at (100,100,524290) w28x=(7, 1, 0, 218, 260)
+  t093 events: snd(400)
+  t112 events: fx(id=14,a2=0,x=6553600,y=6553600,z=1048577); fx(id=14,a2=0,x=6553600,y=6553600,z=1048577); fx(id=14,a2=0,x=6553600,y=6553600,z=1048577); fx(id=14,a2=0,x=6553600,y=6553600,z=1048577); snd(49)
+  t142 item inuse=0x2d phase=2 counter=141 heal=60 mp=3 hero anim=0x34 hp=21
+  t343 item inuse=0x0 phase=2 counter=342 heal=60 mp=3 hero anim=0x0 hp=21
+  t381 slot 2 status 2 -> 4 at (9,147,524289) flags=0x32134 touch=None ground=0 adj13c=1 w290=-38
+  t381 events: attach(id=8,a2=0,a3=0x80128258,a4=1)
+  t382 slot 1 status 2 -> 4 at (228,129,1) flags=0x32134 touch=None ground=1 adj13c=0 w290=-39
+  t382 slot 3 status 2 -> 4 at (212,92,1) flags=0x32134 touch=None ground=1 adj13c=0 w290=-39
+  t382 events: attach(id=8,a2=0,a3=0x80127fc4,a4=1); attach(id=8,a2=0,a3=0x801284ec,a4=1)
+  last tick seen per orb: [('2', 381), ('1', 382), ('3', 382)]
+== water1_cast_hpcap_pf 420 ticks; targets [] hurt None hero [100, 100]
+  t001 item inuse=0x2d phase=0 counter=0 heal=0 mp=3 hero anim=0x32 hp=11
+  t042 BORN slot 1 status 2 at (100,100,524290) w28x=(7, 1, 0, 24, 300)
+  t062 BORN slot 2 status 2 at (100,100,524290) w28x=(7, 1, 0, 249, 280)
+  t082 item inuse=0x2d phase=1 counter=81 heal=0 mp=3 hero anim=0x33 hp=11
+  t082 BORN slot 3 status 2 at (100,100,524290) w28x=(7, 1, 0, 218, 260)
+  t112 events: fx(id=14,a2=0,x=6553600,y=6553600,z=1048577); fx(id=14,a2=0,x=6553600,y=6553600,z=1048577); fx(id=14,a2=0,x=6553600,y=6553600,z=1048577); fx(id=14,a2=0,x=6553600,y=6553600,z=1048577); snd(49)
+  t142 item inuse=0x2d phase=2 counter=141 heal=60 mp=3 hero anim=0x34 hp=12
+  t343 item inuse=0x0 phase=2 counter=342 heal=60 mp=3 hero anim=0x0 hp=12
+  t381 slot 2 status 2 -> 4 at (9,147,524289) flags=0x32134 touch=None ground=0 adj13c=1 w290=-38
+  t381 events: attach(id=8,a2=0,a3=0x80128258,a4=1)
+  t382 slot 1 status 2 -> 4 at (228,129,1) flags=0x32134 touch=None ground=1 adj13c=0 w290=-39
+  t382 slot 3 status 2 -> 4 at (212,92,1) flags=0x32134 touch=None ground=1 adj13c=0 w290=-39
+  t382 events: attach(id=8,a2=0,a3=0x80127fc4,a4=1); attach(id=8,a2=0,a3=0x801284ec,a4=1)
+  last tick seen per orb: [('2', 381), ('1', 382), ('3', 382)]
+== water1_cast_pf 420 ticks; targets [] hurt None hero [100, 100]
+  t001 item inuse=0x2d phase=0 counter=0 heal=0 mp=3 hero anim=0x32 hp=4
+  t042 BORN slot 1 status 2 at (100,100,524290) w28x=(7, 1, 0, 24, 300)
+  t062 BORN slot 2 status 2 at (100,100,524290) w28x=(7, 1, 0, 249, 280)
+  t082 item inuse=0x2d phase=1 counter=81 heal=0 mp=3 hero anim=0x33 hp=4
+  t082 BORN slot 3 status 2 at (100,100,524290) w28x=(7, 1, 0, 218, 260)
+  t112 events: fx(id=14,a2=0,x=6553600,y=6553600,z=1048577); fx(id=14,a2=0,x=6553600,y=6553600,z=1048577); fx(id=14,a2=0,x=6553600,y=6553600,z=1048577); fx(id=14,a2=0,x=6553600,y=6553600,z=1048577); snd(49)
+  t142 item inuse=0x2d phase=2 counter=141 heal=60 mp=3 hero anim=0x34 hp=10
+  t343 item inuse=0x0 phase=2 counter=342 heal=60 mp=3 hero anim=0x0 hp=10
+  t381 slot 2 status 2 -> 4 at (9,147,524289) flags=0x32134 touch=None ground=0 adj13c=1 w290=-38
+  t381 events: attach(id=8,a2=0,a3=0x80128258,a4=1)
+  t382 slot 1 status 2 -> 4 at (228,129,1) flags=0x32134 touch=None ground=1 adj13c=0 w290=-39
+  t382 slot 3 status 2 -> 4 at (212,92,1) flags=0x32134 touch=None ground=1 adj13c=0 w290=-39
+  t382 events: attach(id=8,a2=0,a3=0x80127fc4,a4=1); attach(id=8,a2=0,a3=0x801284ec,a4=1)
+  last tick seen per orb: [('2', 381), ('1', 382), ('3', 382)]
+== water1_cast_pf_seedB 420 ticks; targets [] hurt None hero [100, 100]
+  t001 item inuse=0x2d phase=0 counter=0 heal=0 mp=3 hero anim=0x32 hp=4
+  t042 BORN slot 1 status 2 at (100,100,524290) w28x=(7, 1, 0, 24, 300)
+  t062 BORN slot 2 status 2 at (100,100,524290) w28x=(7, 1, 0, 249, 280)
+  t082 item inuse=0x2d phase=1 counter=81 heal=0 mp=3 hero anim=0x33 hp=4
+  t082 BORN slot 3 status 2 at (100,100,524290) w28x=(7, 1, 0, 218, 260)
+  t112 events: fx(id=14,a2=0,x=6553600,y=6553600,z=1048577); fx(id=14,a2=0,x=6553600,y=6553600,z=1048577); fx(id=14,a2=0,x=6553600,y=6553600,z=1048577); fx(id=14,a2=0,x=6553600,y=6553600,z=1048577); snd(49)
+  t142 item inuse=0x2d phase=2 counter=141 heal=60 mp=3 hero anim=0x34 hp=10
+  t343 item inuse=0x0 phase=2 counter=342 heal=60 mp=3 hero anim=0x0 hp=10
+  t382 slot 1 status 2 -> 4 at (141,20,1) flags=0x32134 touch=None ground=1 adj13c=0 w290=-39
+  t382 slot 2 status 2 -> 4 at (68,14,1) flags=0x32134 touch=None ground=1 adj13c=0 w290=-39
+  t382 slot 3 status 2 -> 4 at (212,123,1) flags=0x32134 touch=None ground=1 adj13c=0 w290=-39
+  t382 events: attach(id=8,a2=0,a3=0x80127fc4,a4=1); attach(id=8,a2=0,a3=0x80128258,a4=1); attach(id=8,a2=0,a3=0x801284ec,a4=1)
+  last tick seen per orb: [('1', 382), ('2', 382), ('3', 382)]
+== water1_circle_hold_330_360_pf 460 ticks; targets [] hurt None hero [100, 100]
+  t001 item inuse=0x2d phase=0 counter=0 heal=0 mp=3 hero anim=0x32 hp=4
+  t042 BORN slot 1 status 2 at (100,100,524290) w28x=(7, 1, 0, 24, 300)
+  t062 BORN slot 2 status 2 at (100,100,524290) w28x=(7, 1, 0, 249, 280)
+  t082 item inuse=0x2d phase=1 counter=81 heal=0 mp=3 hero anim=0x33 hp=4
+  t082 BORN slot 3 status 2 at (100,100,524290) w28x=(7, 1, 0, 218, 260)
+  t112 events: fx(id=14,a2=0,x=6553600,y=6553600,z=1048577); fx(id=14,a2=0,x=6553600,y=6553600,z=1048577); fx(id=14,a2=0,x=6553600,y=6553600,z=1048577); fx(id=14,a2=0,x=6553600,y=6553600,z=1048577); snd(49)
+  t142 item inuse=0x2d phase=2 counter=141 heal=60 mp=3 hero anim=0x34 hp=10
+  t330 events: snd(3)
+  t374 item inuse=0x0 phase=2 counter=373 heal=60 mp=3 hero anim=0x0 hp=10
+  t410 slot 1 status 2 -> 4 at (9,126,1736705) flags=0x32134 touch=None ground=0 adj13c=1 w290=-36
+  t410 events: attach(id=8,a2=0,a3=0x80127fc4,a4=1)
+  t413 slot 2 status 2 -> 4 at (223,71,1) flags=0x32134 touch=None ground=1 adj13c=0 w290=-39
+  t413 slot 3 status 2 -> 4 at (204,102,1) flags=0x32134 touch=None ground=1 adj13c=0 w290=-39
+  t413 events: attach(id=8,a2=0,a3=0x80128258,a4=1); attach(id=8,a2=0,a3=0x801284ec,a4=1)
+  last tick seen per orb: [('1', 410), ('2', 413), ('3', 413)]
+== water1_circle_hold_342_346_pf 420 ticks; targets [] hurt None hero [100, 100]
+  t001 item inuse=0x2d phase=0 counter=0 heal=0 mp=3 hero anim=0x32 hp=4
+  t042 BORN slot 1 status 2 at (100,100,524290) w28x=(7, 1, 0, 24, 300)
+  t062 BORN slot 2 status 2 at (100,100,524290) w28x=(7, 1, 0, 249, 280)
+  t082 item inuse=0x2d phase=1 counter=81 heal=0 mp=3 hero anim=0x33 hp=4
+  t082 BORN slot 3 status 2 at (100,100,524290) w28x=(7, 1, 0, 218, 260)
+  t112 events: fx(id=14,a2=0,x=6553600,y=6553600,z=1048577); fx(id=14,a2=0,x=6553600,y=6553600,z=1048577); fx(id=14,a2=0,x=6553600,y=6553600,z=1048577); fx(id=14,a2=0,x=6553600,y=6553600,z=1048577); snd(49)
+  t142 item inuse=0x2d phase=2 counter=141 heal=60 mp=3 hero anim=0x34 hp=10
+  t342 events: snd(3)
+  t348 item inuse=0x0 phase=2 counter=347 heal=60 mp=3 hero anim=0x0 hp=10
+  t387 slot 1 status 2 -> 4 at (228,74,1) flags=0x32134 touch=None ground=1 adj13c=0 w290=-39
+  t387 slot 2 status 2 -> 4 at (39,25,1) flags=0x32134 touch=None ground=1 adj13c=0 w290=-39
+  t387 slot 3 status 2 -> 4 at (128,29,1) flags=0x32134 touch=None ground=1 adj13c=0 w290=-39
+  t387 events: attach(id=8,a2=0,a3=0x80127fc4,a4=1); attach(id=8,a2=0,a3=0x80128258,a4=1); attach(id=8,a2=0,a3=0x801284ec,a4=1)
+  last tick seen per orb: [('1', 387), ('2', 387), ('3', 387)]
+== water1_circle_hold_343_350_circfix_pf 420 ticks; targets [] hurt None hero [100, 100]
+  t001 item inuse=0x2d phase=0 counter=0 heal=0 mp=3 hero anim=0x32 hp=4
+  t042 BORN slot 1 status 2 at (100,100,524290) w28x=(7, 1, 0, 24, 300)
+  t062 BORN slot 2 status 2 at (100,100,524290) w28x=(7, 1, 0, 249, 280)
+  t082 item inuse=0x2d phase=1 counter=81 heal=0 mp=3 hero anim=0x33 hp=4
+  t082 BORN slot 3 status 2 at (100,100,524290) w28x=(7, 1, 0, 218, 260)
+  t112 events: fx(id=14,a2=0,x=6553600,y=6553600,z=1048577); fx(id=14,a2=0,x=6553600,y=6553600,z=1048577); fx(id=14,a2=0,x=6553600,y=6553600,z=1048577); fx(id=14,a2=0,x=6553600,y=6553600,z=1048577); snd(49)
+  t142 item inuse=0x2d phase=2 counter=141 heal=60 mp=3 hero anim=0x34 hp=10
+  t343 item inuse=0x2d phase=0 counter=0 heal=60 mp=2 hero anim=0x32 hp=10
+  t381 slot 2 status 2 -> 4 at (9,147,524289) flags=0x32134 touch=None ground=0 adj13c=1 w290=-31
+  t381 events: attach(id=8,a2=0,a3=0x80128258,a4=1)
+  t382 slot 1 status 2 -> 4 at (228,129,1) flags=0x32134 touch=None ground=1 adj13c=0 w290=-32
+  t382 slot 3 status 2 -> 4 at (212,92,1) flags=0x32134 touch=None ground=1 adj13c=0 w290=-32
+  t382 events: attach(id=8,a2=0,a3=0x80127fc4,a4=1); attach(id=8,a2=0,a3=0x801284ec,a4=1)
+  t384 BORN slot 1 status 2 at (100,100,524290) w28x=(7, 1, 0, 24, 300)
+  t404 BORN slot 2 status 2 at (100,100,524290) w28x=(7, 1, 0, 249, 280)
+  last tick seen per orb: [('2', 381), ('1', 382), ('3', 382), ('1', 420), ('2', 420)]
+== water1_circle_hold_343_350_pf 420 ticks; targets [] hurt None hero [100, 100]
+  t001 item inuse=0x2d phase=0 counter=0 heal=0 mp=3 hero anim=0x32 hp=4
+  t042 BORN slot 1 status 2 at (100,100,524290) w28x=(7, 1, 0, 24, 300)
+  t062 BORN slot 2 status 2 at (100,100,524290) w28x=(7, 1, 0, 249, 280)
+  t082 item inuse=0x2d phase=1 counter=81 heal=0 mp=3 hero anim=0x33 hp=4
+  t082 BORN slot 3 status 2 at (100,100,524290) w28x=(7, 1, 0, 218, 260)
+  t112 events: fx(id=14,a2=0,x=6553600,y=6553600,z=1048577); fx(id=14,a2=0,x=6553600,y=6553600,z=1048577); fx(id=14,a2=0,x=6553600,y=6553600,z=1048577); fx(id=14,a2=0,x=6553600,y=6553600,z=1048577); snd(49)
+  t142 item inuse=0x2d phase=2 counter=141 heal=60 mp=3 hero anim=0x34 hp=10
+  t343 item inuse=0x2d phase=0 counter=0 heal=60 mp=2 hero anim=0x32 hp=10
+  t384 BORN slot 4 status 2 at (100,100,524290) w28x=(7, 1, 0, 24, 300)
+  t397 slot 1 status 2 -> 4 at (254,83,1) flags=0x32134 touch=None ground=1 adj13c=0 w290=-46
+  t397 slot 2 status 2 -> 4 at (236,98,1) flags=0x32134 touch=None ground=1 adj13c=0 w290=-46
+  t397 slot 3 status 2 -> 4 at (212,55,1) flags=0x32134 touch=None ground=1 adj13c=0 w290=-46
+  t397 events: attach(id=8,a2=0,a3=0x80127fc4,a4=1); attach(id=8,a2=0,a3=0x80128258,a4=1); attach(id=8,a2=0,a3=0x801284ec,a4=1)
+  t404 BORN slot 1 status 2 at (100,100,524290) w28x=(7, 1, 0, 249, 280)
+  last tick seen per orb: [('1', 397), ('2', 397), ('3', 397), ('4', 420), ('1', 420)]
+== water1_circle_tap_200_pf 420 ticks; targets [] hurt None hero [100, 100]
+  t001 item inuse=0x2d phase=0 counter=0 heal=0 mp=3 hero anim=0x32 hp=4
+  t042 BORN slot 1 status 2 at (100,100,524290) w28x=(7, 1, 0, 24, 300)
+  t062 BORN slot 2 status 2 at (100,100,524290) w28x=(7, 1, 0, 249, 280)
+  t082 item inuse=0x2d phase=1 counter=81 heal=0 mp=3 hero anim=0x33 hp=4
+  t082 BORN slot 3 status 2 at (100,100,524290) w28x=(7, 1, 0, 218, 260)
+  t112 events: fx(id=14,a2=0,x=6553600,y=6553600,z=1048577); fx(id=14,a2=0,x=6553600,y=6553600,z=1048577); fx(id=14,a2=0,x=6553600,y=6553600,z=1048577); fx(id=14,a2=0,x=6553600,y=6553600,z=1048577); snd(49)
+  t142 item inuse=0x2d phase=2 counter=141 heal=60 mp=3 hero anim=0x34 hp=10
+  t200 events: snd(3)
+  t348 item inuse=0x0 phase=2 counter=347 heal=60 mp=3 hero anim=0x0 hp=10
+  t387 slot 1 status 2 -> 4 at (228,74,1) flags=0x32134 touch=None ground=1 adj13c=0 w290=-39
+  t387 slot 2 status 2 -> 4 at (39,25,1) flags=0x32134 touch=None ground=1 adj13c=0 w290=-39
+  t387 slot 3 status 2 -> 4 at (128,29,1) flags=0x32134 touch=None ground=1 adj13c=0 w290=-39
+  t387 events: attach(id=8,a2=0,a3=0x80127fc4,a4=1); attach(id=8,a2=0,a3=0x80128258,a4=1); attach(id=8,a2=0,a3=0x801284ec,a4=1)
+  last tick seen per orb: [('1', 387), ('2', 387), ('3', 387)]
+== water1_edge_east_x1235_pf 420 ticks; targets [] hurt None hero [1235, 100]
+  t001 item inuse=0x2d phase=0 counter=0 heal=0 mp=3 hero anim=0x32 hp=4
+  t042 BORN slot 1 status 2 at (1235,100,524290) w28x=(7, 1, 0, 24, 300)
+  t047 slot 1 status 2 -> 4 at (1238,100,524289) flags=0x32034 touch=None ground=0 adj13c=1 w290=296
+  t047 events: attach(id=8,a2=0,a3=0x80127fc4,a4=1)
+  t062 BORN slot 1 status 2 at (1235,100,524290) w28x=(7, 1, 0, 249, 280)
+  t069 slot 1 status 2 -> 4 at (1238,102,524289) flags=0x32034 touch=None ground=0 adj13c=1 w290=274
+  t069 events: attach(id=8,a2=0,a3=0x80127fc4,a4=1)
+  t082 item inuse=0x2d phase=1 counter=81 heal=0 mp=3 hero anim=0x33 hp=4
+  t082 BORN slot 1 status 2 at (1235,100,524290) w28x=(7, 1, 0, 218, 260)
+  t091 slot 1 status 2 -> 4 at (1238,104,524289) flags=0x32034 touch=None ground=0 adj13c=1 w290=252
+  t091 events: attach(id=8,a2=0,a3=0x80127fc4,a4=1)
+  t112 events: fx(id=14,a2=0,x=80936960,y=6553600,z=1048577); fx(id=14,a2=0,x=80936960,y=6553600,z=1048577); fx(id=14,a2=0,x=80936960,y=6553600,z=1048577); fx(id=14,a2=0,x=80936960,y=6553600,z=1048577); snd(49)
+  t142 item inuse=0x2d phase=2 counter=141 heal=60 mp=3 hero anim=0x34 hp=10
+  t169 item inuse=0x0 phase=2 counter=168 heal=60 mp=3 hero anim=0x0 hp=10
+  last tick seen per orb: [('1', 47), ('1', 69), ('1', 91)]
+== water1_edge_north_y10_pf 420 ticks; targets [] hurt None hero [100, 10]
+  t001 item inuse=0x2d phase=0 counter=0 heal=0 mp=3 hero anim=0x32 hp=4
+  t042 BORN slot 1 status 2 at (100,10,524290) w28x=(7, 1, 0, 24, 300)
+  t053 slot 1 status 2 -> 4 at (106,6,524289) flags=0x32034 touch=None ground=0 adj13c=1 w290=290
+  t053 events: attach(id=8,a2=0,a3=0x80127fc4,a4=1)
+  t062 BORN slot 1 status 2 at (100,10,524290) w28x=(7, 1, 0, 249, 280)
+  t077 slot 1 status 2 -> 4 at (109,6,524289) flags=0x32034 touch=None ground=0 adj13c=1 w290=266
+  t077 events: attach(id=8,a2=0,a3=0x80127fc4,a4=1)
+  t082 item inuse=0x2d phase=1 counter=81 heal=0 mp=3 hero anim=0x33 hp=4
+  t082 BORN slot 1 status 2 at (100,10,524290) w28x=(7, 1, 0, 218, 260)
+  t101 slot 1 status 2 -> 4 at (110,6,524289) flags=0x32034 touch=None ground=0 adj13c=1 w290=242
+  t101 events: attach(id=8,a2=0,a3=0x80127fc4,a4=1)
+  t112 events: fx(id=14,a2=0,x=6553600,y=655360,z=1048577); fx(id=14,a2=0,x=6553600,y=655360,z=1048577); fx(id=14,a2=0,x=6553600,y=655360,z=1048577); fx(id=14,a2=0,x=6553600,y=655360,z=1048577); snd(49)
+  t142 item inuse=0x2d phase=2 counter=141 heal=60 mp=3 hero anim=0x34 hp=10
+  t169 item inuse=0x0 phase=2 counter=168 heal=60 mp=3 hero anim=0x0 hp=10
+  last tick seen per orb: [('1', 53), ('1', 77), ('1', 101)]
+== water1_edge_south_y950_pf 420 ticks; targets [] hurt None hero [100, 950]
+  t001 item inuse=0x2d phase=0 counter=0 heal=0 mp=3 hero anim=0x32 hp=4
+  t042 BORN slot 1 status 2 at (100,950,524290) w28x=(7, 1, 0, 24, 300)
+  t062 BORN slot 2 status 2 at (100,950,524290) w28x=(7, 1, 0, 249, 280)
+  t069 slot 1 status 2 -> 4 at (86,953,524289) flags=0x32034 touch=None ground=0 adj13c=1 w290=274
+  t069 events: attach(id=8,a2=0,a3=0x80127fc4,a4=1)
+  t082 item inuse=0x2d phase=1 counter=81 heal=0 mp=3 hero anim=0x33 hp=4
+  t082 BORN slot 1 status 2 at (100,950,524290) w28x=(7, 1, 0, 218, 260)
+  t088 slot 1 status 2 -> 4 at (99,953,524289) flags=0x32034 touch=None ground=0 adj13c=1 w290=255
+  t088 events: attach(id=8,a2=0,a3=0x80127fc4,a4=1)
+  t094 slot 2 status 2 -> 4 at (85,953,524289) flags=0x32034 touch=None ground=0 adj13c=1 w290=249
+  t094 events: attach(id=8,a2=0,a3=0x80128258,a4=1)
+  t112 events: fx(id=14,a2=0,x=6553600,y=62259200,z=1048577); fx(id=14,a2=0,x=6553600,y=62259200,z=1048577); fx(id=14,a2=0,x=6553600,y=62259200,z=1048577); fx(id=14,a2=0,x=6553600,y=62259200,z=1048577); snd(49)
+  t142 item inuse=0x2d phase=2 counter=141 heal=60 mp=3 hero anim=0x34 hp=10
+  t169 item inuse=0x0 phase=2 counter=168 heal=60 mp=3 hero anim=0x0 hp=10
+  last tick seen per orb: [('1', 69), ('1', 88), ('2', 94)]
+== water1_edge_west_x20_pf 420 ticks; targets [] hurt None hero [20, 100]
+  t001 item inuse=0x2d phase=0 counter=0 heal=0 mp=3 hero anim=0x32 hp=4
+  t042 BORN slot 1 status 2 at (20,100,524290) w28x=(7, 1, 0, 24, 300)
+  t062 BORN slot 2 status 2 at (20,100,524290) w28x=(7, 1, 0, 249, 280)
+  t064 slot 1 status 2 -> 4 at (9,95,524289) flags=0x32034 touch=None ground=0 adj13c=1 w290=279
+  t064 events: attach(id=8,a2=0,a3=0x80127fc4,a4=1)
+  t082 item inuse=0x2d phase=1 counter=81 heal=0 mp=3 hero anim=0x33 hp=4
+  t082 BORN slot 1 status 2 at (20,100,524290) w28x=(7, 1, 0, 218, 260)
+  t088 slot 2 status 2 -> 4 at (9,94,524289) flags=0x32034 touch=None ground=0 adj13c=1 w290=255
+  t088 events: attach(id=8,a2=0,a3=0x80128258,a4=1)
+  t112 slot 1 status 2 -> 4 at (9,93,524289) flags=0x32034 touch=None ground=0 adj13c=1 w290=231
+  t112 events: fx(id=14,a2=0,x=1310720,y=6553600,z=1048577); fx(id=14,a2=0,x=1310720,y=6553600,z=1048577); fx(id=14,a2=0,x=1310720,y=6553600,z=1048577); fx(id=14,a2=0,x=1310720,y=6553600,z=1048577); snd(49); attach(id=8,a2=0,a3=0x80127fc4,a4=1)
+  t142 item inuse=0x2d phase=2 counter=141 heal=60 mp=3 hero anim=0x34 hp=10
+  t169 item inuse=0x0 phase=2 counter=168 heal=60 mp=3 hero anim=0x0 hp=10
+  last tick seen per orb: [('1', 64), ('2', 88), ('1', 112)]
+== water1_hero_in_water_cols3_5_pf 200 ticks; targets [] hurt None hero [100, 100]
+  t001 item inuse=0x2d phase=0 counter=0 heal=0 mp=3 hero anim=0x32 hp=4
+  t002 item inuse=0x0 phase=0 counter=1 heal=0 mp=3 hero anim=0x1d hp=4
+  last tick seen per orb: []
+== water1_hurt10_pf 85 ticks; targets [] hurt 10 hero [100, 100]
+  t001 item inuse=0x2d phase=0 counter=0 heal=0 mp=3 hero anim=0x32 hp=4
+  t010 item inuse=0x0 phase=0 counter=9 heal=0 mp=3 hero anim=0x31 hp=4
+  t010 events: snd(23)
+  last tick seen per orb: []
+== water1_hurt112_pf 187 ticks; targets [] hurt 112 hero [100, 100]
+  t001 item inuse=0x2d phase=0 counter=0 heal=0 mp=3 hero anim=0x32 hp=4
+  t042 BORN slot 1 status 2 at (100,100,524290) w28x=(7, 1, 0, 24, 300)
+  t062 BORN slot 2 status 2 at (100,100,524290) w28x=(7, 1, 0, 249, 280)
+  t082 item inuse=0x2d phase=1 counter=81 heal=0 mp=3 hero anim=0x33 hp=4
+  t082 BORN slot 3 status 2 at (100,100,524290) w28x=(7, 1, 0, 218, 260)
+  t112 item inuse=0x0 phase=1 counter=111 heal=29 mp=3 hero anim=0x31 hp=4
+  t112 slot 1 status 2 -> 4 at (97,115,524289) flags=0x32034 touch=None ground=0 adj13c=0 w290=231
+  t112 slot 2 status 2 -> 4 at (117,95,524289) flags=0x32034 touch=None ground=0 adj13c=0 w290=231
+  t112 slot 3 status 2 -> 4 at (88,93,524289) flags=0x32034 touch=None ground=0 adj13c=0 w290=231
+  t112 events: fx(id=26,a2=0,x=6373552,y=7537088,z=524289); fx(id=26,a2=0,x=7697728,y=6240096,z=524289); fx(id=26,a2=0,x=5772112,y=6146656,z=524289); snd(23)
+  last tick seen per orb: [('1', 112), ('2', 112), ('3', 112)]
+== water1_hurt142_pf 217 ticks; targets [] hurt 142 hero [100, 100]
+  t001 item inuse=0x2d phase=0 counter=0 heal=0 mp=3 hero anim=0x32 hp=4
+  t042 BORN slot 1 status 2 at (100,100,524290) w28x=(7, 1, 0, 24, 300)
+  t062 BORN slot 2 status 2 at (100,100,524290) w28x=(7, 1, 0, 249, 280)
+  t082 item inuse=0x2d phase=1 counter=81 heal=0 mp=3 hero anim=0x33 hp=4
+  t082 BORN slot 3 status 2 at (100,100,524290) w28x=(7, 1, 0, 218, 260)
+  t112 events: fx(id=14,a2=0,x=6553600,y=6553600,z=1048577); fx(id=14,a2=0,x=6553600,y=6553600,z=1048577); fx(id=14,a2=0,x=6553600,y=6553600,z=1048577); fx(id=14,a2=0,x=6553600,y=6553600,z=1048577); snd(49)
+  t142 item inuse=0x0 phase=1 counter=141 heal=59 mp=3 hero anim=0x31 hp=10
+  t142 slot 1 status 2 -> 4 at (73,105,524289) flags=0x32034 touch=None ground=0 adj13c=0 w290=201
+  t142 slot 2 status 2 -> 4 at (118,110,524289) flags=0x32034 touch=None ground=0 adj13c=0 w290=201
+  t142 slot 3 status 2 -> 4 at (104,86,524289) flags=0x32034 touch=None ground=0 adj13c=0 w290=201
+  t142 events: fx(id=26,a2=0,x=4792336,y=6940160,z=524289); fx(id=26,a2=0,x=7742032,y=7270432,z=524289); fx(id=26,a2=0,x=6851968,y=5669152,z=524289); snd(23)
+  last tick seen per orb: [('1', 142), ('2', 142), ('3', 142)]
+== water1_hurt143_pf 218 ticks; targets [] hurt 143 hero [100, 100]
+  t001 item inuse=0x2d phase=0 counter=0 heal=0 mp=3 hero anim=0x32 hp=4
+  t042 BORN slot 1 status 2 at (100,100,524290) w28x=(7, 1, 0, 24, 300)
+  t062 BORN slot 2 status 2 at (100,100,524290) w28x=(7, 1, 0, 249, 280)
+  t082 item inuse=0x2d phase=1 counter=81 heal=0 mp=3 hero anim=0x33 hp=4
+  t082 BORN slot 3 status 2 at (100,100,524290) w28x=(7, 1, 0, 218, 260)
+  t112 events: fx(id=14,a2=0,x=6553600,y=6553600,z=1048577); fx(id=14,a2=0,x=6553600,y=6553600,z=1048577); fx(id=14,a2=0,x=6553600,y=6553600,z=1048577); fx(id=14,a2=0,x=6553600,y=6553600,z=1048577); snd(49)
+  t142 item inuse=0x2d phase=2 counter=141 heal=60 mp=3 hero anim=0x34 hp=10
+  t143 events: snd(23)
+  last tick seen per orb: [('1', 218), ('2', 218), ('3', 218)]
+== water1_hurt200_pf 275 ticks; targets [] hurt 200 hero [100, 100]
+  t001 item inuse=0x2d phase=0 counter=0 heal=0 mp=3 hero anim=0x32 hp=4
+  t042 BORN slot 1 status 2 at (100,100,524290) w28x=(7, 1, 0, 24, 300)
+  t062 BORN slot 2 status 2 at (100,100,524290) w28x=(7, 1, 0, 249, 280)
+  t082 item inuse=0x2d phase=1 counter=81 heal=0 mp=3 hero anim=0x33 hp=4
+  t082 BORN slot 3 status 2 at (100,100,524290) w28x=(7, 1, 0, 218, 260)
+  t112 events: fx(id=14,a2=0,x=6553600,y=6553600,z=1048577); fx(id=14,a2=0,x=6553600,y=6553600,z=1048577); fx(id=14,a2=0,x=6553600,y=6553600,z=1048577); fx(id=14,a2=0,x=6553600,y=6553600,z=1048577); snd(49)
+  t142 item inuse=0x2d phase=2 counter=141 heal=60 mp=3 hero anim=0x34 hp=10
+  t200 events: snd(23)
+  last tick seen per orb: [('1', 275), ('2', 275), ('3', 275)]
+== water1_hurt300_pf 375 ticks; targets [] hurt 300 hero [100, 100]
+  t001 item inuse=0x2d phase=0 counter=0 heal=0 mp=3 hero anim=0x32 hp=4
+  t042 BORN slot 1 status 2 at (100,100,524290) w28x=(7, 1, 0, 24, 300)
+  t062 BORN slot 2 status 2 at (100,100,524290) w28x=(7, 1, 0, 249, 280)
+  t082 item inuse=0x2d phase=1 counter=81 heal=0 mp=3 hero anim=0x33 hp=4
+  t082 BORN slot 3 status 2 at (100,100,524290) w28x=(7, 1, 0, 218, 260)
+  t112 events: fx(id=14,a2=0,x=6553600,y=6553600,z=1048577); fx(id=14,a2=0,x=6553600,y=6553600,z=1048577); fx(id=14,a2=0,x=6553600,y=6553600,z=1048577); fx(id=14,a2=0,x=6553600,y=6553600,z=1048577); snd(49)
+  t142 item inuse=0x2d phase=2 counter=141 heal=60 mp=3 hero anim=0x34 hp=10
+  t300 events: snd(23)
+  t343 item inuse=0x0 phase=2 counter=342 heal=60 mp=3 hero anim=0x0 hp=10
+  last tick seen per orb: [('1', 375), ('2', 375), ('3', 375)]
+== water1_hurt33_pf 108 ticks; targets [] hurt 33 hero [100, 100]
+  t001 item inuse=0x2d phase=0 counter=0 heal=0 mp=3 hero anim=0x32 hp=4
+  t033 item inuse=0x0 phase=0 counter=32 heal=0 mp=3 hero anim=0x31 hp=4
+  t033 events: snd(23)
+  last tick seen per orb: []
+== water1_hurt34_pf 109 ticks; targets [] hurt 34 hero [100, 100]
+  t001 item inuse=0x2d phase=0 counter=0 heal=0 mp=3 hero anim=0x32 hp=4
+  t034 item inuse=0x0 phase=0 counter=33 heal=0 mp=3 hero anim=0x31 hp=4
+  t034 events: snd(23)
+  last tick seen per orb: []
+== water1_hurt41_pf 116 ticks; targets [] hurt 41 hero [100, 100]
+  t001 item inuse=0x2d phase=0 counter=0 heal=0 mp=3 hero anim=0x32 hp=4
+  t041 item inuse=0x0 phase=0 counter=40 heal=0 mp=3 hero anim=0x31 hp=4
+  t041 events: snd(23)
+  last tick seen per orb: []
+== water1_hurt42_pf 117 ticks; targets [] hurt 42 hero [100, 100]
+  t001 item inuse=0x2d phase=0 counter=0 heal=0 mp=3 hero anim=0x32 hp=4
+  t042 item inuse=0x0 phase=0 counter=41 heal=0 mp=3 hero anim=0x31 hp=4
+  t042 events: snd(23)
+  last tick seen per orb: []
+== water1_hurt43_pf 118 ticks; targets [] hurt 43 hero [100, 100]
+  t001 item inuse=0x2d phase=0 counter=0 heal=0 mp=3 hero anim=0x32 hp=4
+  t042 BORN slot 1 status 2 at (100,100,524290) w28x=(7, 1, 0, 24, 300)
+  t043 item inuse=0x0 phase=0 counter=42 heal=0 mp=3 hero anim=0x31 hp=4
+  t043 slot 1 status 2 -> 4 at (100,100,524290) flags=0x32034 touch=None ground=0 adj13c=0 w290=300
+  t043 events: fx(id=26,a2=0,x=6553600,y=6553600,z=524290); snd(23)
+  last tick seen per orb: [('1', 43)]
+== water1_hurt62_pf 137 ticks; targets [] hurt 62 hero [100, 100]
+  t001 item inuse=0x2d phase=0 counter=0 heal=0 mp=3 hero anim=0x32 hp=4
+  t042 BORN slot 1 status 2 at (100,100,524290) w28x=(7, 1, 0, 24, 300)
+  t062 item inuse=0x0 phase=0 counter=61 heal=0 mp=3 hero anim=0x31 hp=4
+  t062 slot 1 status 2 -> 4 at (91,93,524289) flags=0x32034 touch=None ground=0 adj13c=0 w290=281
+  t062 events: fx(id=26,a2=0,x=5984464,y=6115104,z=524289); snd(23)
+  last tick seen per orb: [('1', 62)]
+== water1_hurt82_pf 157 ticks; targets [] hurt 82 hero [100, 100]
+  t001 item inuse=0x2d phase=0 counter=0 heal=0 mp=3 hero anim=0x32 hp=4
+  t042 BORN slot 1 status 2 at (100,100,524290) w28x=(7, 1, 0, 24, 300)
+  t062 BORN slot 2 status 2 at (100,100,524290) w28x=(7, 1, 0, 249, 280)
+  t082 item inuse=0x0 phase=0 counter=81 heal=0 mp=3 hero anim=0x31 hp=4
+  t082 slot 1 status 2 -> 4 at (114,106,524289) flags=0x32034 touch=None ground=0 adj13c=0 w290=261
+  t082 slot 2 status 2 -> 4 at (100,91,524289) flags=0x32034 touch=None ground=0 adj13c=0 w290=261
+  t082 events: fx(id=26,a2=0,x=7497088,y=6949632,z=524289); fx(id=26,a2=0,x=6594496,y=5974240,z=524289); snd(23)
+  last tick seen per orb: [('1', 82), ('2', 82)]
+== water1_hurt83_pf 158 ticks; targets [] hurt 83 hero [100, 100]
+  t001 item inuse=0x2d phase=0 counter=0 heal=0 mp=3 hero anim=0x32 hp=4
+  t042 BORN slot 1 status 2 at (100,100,524290) w28x=(7, 1, 0, 24, 300)
+  t062 BORN slot 2 status 2 at (100,100,524290) w28x=(7, 1, 0, 249, 280)
+  t082 item inuse=0x2d phase=1 counter=81 heal=0 mp=3 hero anim=0x33 hp=4
+  t082 BORN slot 3 status 2 at (100,100,524290) w28x=(7, 1, 0, 218, 260)
+  t083 item inuse=0x0 phase=1 counter=82 heal=0 mp=3 hero anim=0x31 hp=4
+  t083 slot 1 status 2 -> 4 at (115,104,524289) flags=0x32034 touch=None ground=0 adj13c=0 w290=260
+  t083 slot 2 status 2 -> 4 at (98,91,524289) flags=0x32034 touch=None ground=0 adj13c=0 w290=260
+  t083 slot 3 status 2 -> 4 at (100,100,524290) flags=0x32034 touch=None ground=0 adj13c=0 w290=260
+  t083 events: fx(id=26,a2=0,x=7595776,y=6839168,z=524289); fx(id=26,a2=0,x=6446464,y=5968384,z=524289); fx(id=26,a2=0,x=6553600,y=6553600,z=524290); snd(23)
+  last tick seen per orb: [('1', 83), ('2', 83), ('3', 83)]
+== water1_step_hb1_col5_9_pf 420 ticks; targets [] hurt None hero [100, 100]
+  t001 item inuse=0x2d phase=0 counter=0 heal=0 mp=3 hero anim=0x32 hp=4
+  t042 BORN slot 1 status 2 at (100,100,524290) w28x=(7, 1, 0, 24, 300)
+  t062 BORN slot 2 status 2 at (100,100,524290) w28x=(7, 1, 0, 249, 280)
+  t081 slot 1 status 2 -> 4 at (110,108,524289) flags=0x32034 touch=None ground=0 adj13c=1 w290=262
+  t081 events: attach(id=8,a2=0,a3=0x80127fc4,a4=1)
+  t082 item inuse=0x2d phase=1 counter=81 heal=0 mp=3 hero anim=0x33 hp=4
+  t082 BORN slot 1 status 2 at (100,100,524290) w28x=(7, 1, 0, 218, 260)
+  t109 slot 2 status 2 -> 4 at (110,109,524289) flags=0x32034 touch=None ground=0 adj13c=1 w290=234
+  t109 events: attach(id=8,a2=0,a3=0x80128258,a4=1)
+  t112 events: fx(id=14,a2=0,x=6553600,y=6553600,z=1048577); fx(id=14,a2=0,x=6553600,y=6553600,z=1048577); fx(id=14,a2=0,x=6553600,y=6553600,z=1048577); fx(id=14,a2=0,x=6553600,y=6553600,z=1048577); snd(49)
+  t131 slot 1 status 2 -> 4 at (110,110,524289) flags=0x32034 touch=None ground=0 adj13c=1 w290=212
+  t131 events: attach(id=8,a2=0,a3=0x80127fc4,a4=1)
+  t142 item inuse=0x2d phase=2 counter=141 heal=60 mp=3 hero anim=0x34 hp=10
+  t169 item inuse=0x0 phase=2 counter=168 heal=60 mp=3 hero anim=0x0 hp=10
+  last tick seen per orb: [('1', 81), ('2', 109), ('1', 131)]
+== water1_table_full_pf 200 ticks; targets [[1100, 900], [1100, 900], [1100, 900], [1100, 900], [1100, 900], [1100, 900], [1100, 900], [1100, 900], [1100, 900], [1100, 900], [1100, 900], [1100, 900], [1100, 900], [1100, 900], [1100, 900], [1100, 900], [1100, 900], [1100, 900], [1100, 900], [1100, 900], [1100, 900], [1100, 900], [1100, 900], [1100, 900], [1100, 900], [1100, 900], [1100, 900], [1100, 900], [1100, 900], [1100, 900], [1100, 900], [1100, 900], [1100, 900], [1100, 900], [1100, 900], [1100, 900], [1100, 900], [1100, 900], [1100, 900], [1100, 900], [1100, 900], [1100, 900], [1100, 900], [1100, 900], [1100, 900], [1100, 900], [1100, 900], [1100, 900], [1100, 900], [1100, 900], [1100, 900], [1100, 900], [1100, 900], [1100, 900], [1100, 900], [1100, 900], [1100, 900], [1100, 900], [1100, 900], [1100, 900], [1100, 900], [1100, 900], [1100, 900]] hurt None hero [100, 100]
+  t001 item inuse=0x2d phase=0 counter=0 heal=0 mp=3 hero anim=0x32 hp=4
+  t082 item inuse=0x2d phase=1 counter=81 heal=0 mp=3 hero anim=0x33 hp=4
+  t112 events: fx(id=14,a2=0,x=6553600,y=6553600,z=1048577); fx(id=14,a2=0,x=6553600,y=6553600,z=1048577); fx(id=14,a2=0,x=6553600,y=6553600,z=1048577); fx(id=14,a2=0,x=6553600,y=6553600,z=1048577); snd(49)
+  t142 item inuse=0x2d phase=2 counter=141 heal=60 mp=3 hero anim=0x34 hp=10
+  t169 item inuse=0x0 phase=2 counter=168 heal=60 mp=3 hero anim=0x0 hp=10
+  last tick seen per orb: []
+== water1_table_one_free_pf 420 ticks; targets [[1100, 900], [1100, 900], [1100, 900], [1100, 900], [1100, 900], [1100, 900], [1100, 900], [1100, 900], [1100, 900], [1100, 900], [1100, 900], [1100, 900], [1100, 900], [1100, 900], [1100, 900], [1100, 900], [1100, 900], [1100, 900], [1100, 900], [1100, 900], [1100, 900], [1100, 900], [1100, 900], [1100, 900], [1100, 900], [1100, 900], [1100, 900], [1100, 900], [1100, 900], [1100, 900], [1100, 900], [1100, 900], [1100, 900], [1100, 900], [1100, 900], [1100, 900], [1100, 900], [1100, 900], [1100, 900], [1100, 900], [1100, 900], [1100, 900], [1100, 900], [1100, 900], [1100, 900], [1100, 900], [1100, 900], [1100, 900], [1100, 900], [1100, 900], [1100, 900], [1100, 900], [1100, 900], [1100, 900], [1100, 900], [1100, 900], [1100, 900], [1100, 900], [1100, 900], [1100, 900], [1100, 900], [1100, 900]] hurt None hero [100, 100]
+  t001 item inuse=0x2d phase=0 counter=0 heal=0 mp=3 hero anim=0x32 hp=4
+  t042 BORN slot 63 status 2 at (100,100,524290) w28x=(7, 1, 0, 24, 300)
+  t082 item inuse=0x2d phase=1 counter=81 heal=0 mp=3 hero anim=0x33 hp=4
+  t112 events: fx(id=14,a2=0,x=6553600,y=6553600,z=1048577); fx(id=14,a2=0,x=6553600,y=6553600,z=1048577); fx(id=14,a2=0,x=6553600,y=6553600,z=1048577); fx(id=14,a2=0,x=6553600,y=6553600,z=1048577); snd(49)
+  t142 item inuse=0x2d phase=2 counter=141 heal=60 mp=3 hero anim=0x34 hp=10
+  t343 item inuse=0x0 phase=2 counter=342 heal=60 mp=3 hero anim=0x0 hp=10
+  t382 slot 63 status 2 -> 4 at (228,129,1) flags=0x32134 touch=None ground=1 adj13c=0 w290=-39
+  t382 events: attach(id=8,a2=0,a3=0x80131f9c,a4=1)
+  last tick seen per orb: [('63', 382)]
+== water1_table_two_free_pf 420 ticks; targets [[1100, 900], [1100, 900], [1100, 900], [1100, 900], [1100, 900], [1100, 900], [1100, 900], [1100, 900], [1100, 900], [1100, 900], [1100, 900], [1100, 900], [1100, 900], [1100, 900], [1100, 900], [1100, 900], [1100, 900], [1100, 900], [1100, 900], [1100, 900], [1100, 900], [1100, 900], [1100, 900], [1100, 900], [1100, 900], [1100, 900], [1100, 900], [1100, 900], [1100, 900], [1100, 900], [1100, 900], [1100, 900], [1100, 900], [1100, 900], [1100, 900], [1100, 900], [1100, 900], [1100, 900], [1100, 900], [1100, 900], [1100, 900], [1100, 900], [1100, 900], [1100, 900], [1100, 900], [1100, 900], [1100, 900], [1100, 900], [1100, 900], [1100, 900], [1100, 900], [1100, 900], [1100, 900], [1100, 900], [1100, 900], [1100, 900], [1100, 900], [1100, 900], [1100, 900], [1100, 900], [1100, 900]] hurt None hero [100, 100]
+  t001 item inuse=0x2d phase=0 counter=0 heal=0 mp=3 hero anim=0x32 hp=4
+  t042 BORN slot 62 status 2 at (100,100,524290) w28x=(7, 1, 0, 24, 300)
+  t062 BORN slot 63 status 2 at (100,100,524290) w28x=(7, 1, 0, 249, 280)
+  t082 item inuse=0x2d phase=1 counter=81 heal=0 mp=3 hero anim=0x33 hp=4
+  t112 events: fx(id=14,a2=0,x=6553600,y=6553600,z=1048577); fx(id=14,a2=0,x=6553600,y=6553600,z=1048577); fx(id=14,a2=0,x=6553600,y=6553600,z=1048577); fx(id=14,a2=0,x=6553600,y=6553600,z=1048577); snd(49)
+  t142 item inuse=0x2d phase=2 counter=141 heal=60 mp=3 hero anim=0x34 hp=10
+  t343 item inuse=0x0 phase=2 counter=342 heal=60 mp=3 hero anim=0x0 hp=10
+  t381 slot 63 status 2 -> 4 at (9,147,524289) flags=0x32134 touch=None ground=0 adj13c=1 w290=-38
+  t381 events: attach(id=8,a2=0,a3=0x80131f9c,a4=1)
+  t382 slot 62 status 2 -> 4 at (228,129,1) flags=0x32134 touch=None ground=1 adj13c=0 w290=-39
+  t382 events: attach(id=8,a2=0,a3=0x80131d08,a4=1)
+  last tick seen per orb: [('63', 381), ('62', 382)]
+== water1_tgt_drop_edge119_pf 420 ticks; targets [[219, 100]] hurt None hero [100, 100]
+  t001 item inuse=0x2d phase=0 counter=0 heal=0 mp=3 hero anim=0x32 hp=4
+  t042 BORN slot 2 status 2 at (100,100,524290) w28x=(7, 1, 0, 24, 300)
+  t062 BORN slot 3 status 2 at (100,100,524290) w28x=(7, 1, 0, 249, 280)
+  t082 item inuse=0x2d phase=1 counter=81 heal=0 mp=3 hero anim=0x33 hp=4
+  t082 BORN slot 4 status 2 at (100,100,524290) w28x=(7, 1, 0, 218, 260)
+  t112 events: fx(id=14,a2=0,x=6553600,y=6553600,z=1048577); fx(id=14,a2=0,x=6553600,y=6553600,z=1048577); fx(id=14,a2=0,x=6553600,y=6553600,z=1048577); fx(id=14,a2=0,x=6553600,y=6553600,z=1048577); snd(49)
+  t142 item inuse=0x2d phase=2 counter=141 heal=60 mp=3 hero anim=0x34 hp=10
+  t343 item inuse=0x0 phase=2 counter=342 heal=60 mp=3 hero anim=0x0 hp=10
+  t378 events: attach(id=5,a2=0,a3=0x80127fc4,a4=1); fx(id=9,a2=0,x=14669359,y=6506479,z=1916928); fx(id=9,a2=0,x=14669359,y=6506479,z=1916928); fx(id=9,a2=0,x=14669359,y=6506479,z=1916928)
+  t379 slot 2 status 2 -> 4 at (228,98,1736705) flags=0x32134 touch=None ground=0 adj13c=0 w290=-36
+  t379 events: attach(id=8,a2=0,a3=0x80128258,a4=1)
+  t382 slot 3 status 2 -> 4 at (202,123,1) flags=0x32134 touch=None ground=1 adj13c=0 w290=-39
+  t382 slot 4 status 2 -> 4 at (9,164,1) flags=0x32134 touch=None ground=1 adj13c=0 w290=-39
+  t382 events: attach(id=8,a2=0,a3=0x801284ec,a4=1); attach(id=8,a2=0,a3=0x80128780,a4=1)
+  last tick seen per orb: [('2', 379), ('3', 382), ('4', 382)]
+== water1_tgt_drop_edge121_pf 420 ticks; targets [[221, 100]] hurt None hero [100, 100]
+  t001 item inuse=0x2d phase=0 counter=0 heal=0 mp=3 hero anim=0x32 hp=4
+  t042 BORN slot 2 status 2 at (100,100,524290) w28x=(7, 1, 0, 24, 300)
+  t062 BORN slot 3 status 2 at (100,100,524290) w28x=(7, 1, 0, 249, 280)
+  t082 item inuse=0x2d phase=1 counter=81 heal=0 mp=3 hero anim=0x33 hp=4
+  t082 BORN slot 4 status 2 at (100,100,524290) w28x=(7, 1, 0, 218, 260)
+  t112 events: fx(id=14,a2=0,x=6553600,y=6553600,z=1048577); fx(id=14,a2=0,x=6553600,y=6553600,z=1048577); fx(id=14,a2=0,x=6553600,y=6553600,z=1048577); fx(id=14,a2=0,x=6553600,y=6553600,z=1048577); snd(49)
+  t142 item inuse=0x2d phase=2 counter=141 heal=60 mp=3 hero anim=0x34 hp=10
+  t343 item inuse=0x0 phase=2 counter=342 heal=60 mp=3 hero anim=0x0 hp=10
+  t378 events: attach(id=5,a2=0,a3=0x80127fc4,a4=1); fx(id=9,a2=0,x=14734895,y=6506479,z=1916928); fx(id=9,a2=0,x=14734895,y=6506479,z=1916928); fx(id=9,a2=0,x=14734895,y=6506479,z=1916928)
+  t379 slot 2 status 2 -> 4 at (228,98,1736705) flags=0x32134 touch=None ground=0 adj13c=0 w290=-36
+  t379 events: attach(id=8,a2=0,a3=0x80128258,a4=1)
+  t382 slot 3 status 2 -> 4 at (202,123,1) flags=0x32134 touch=None ground=1 adj13c=0 w290=-39
+  t382 slot 4 status 2 -> 4 at (9,164,1) flags=0x32134 touch=None ground=1 adj13c=0 w290=-39
+  t382 events: attach(id=8,a2=0,a3=0x801284ec,a4=1); attach(id=8,a2=0,a3=0x80128780,a4=1)
+  last tick seen per orb: [('2', 379), ('3', 382), ('4', 382)]
+== water1_tgt_drop_far_pf 420 ticks; targets [[330, 100]] hurt None hero [100, 100]
+  t001 item inuse=0x2d phase=0 counter=0 heal=0 mp=3 hero anim=0x32 hp=4
+  t042 BORN slot 2 status 2 at (100,100,524290) w28x=(7, 1, 0, 24, 300)
+  t062 BORN slot 3 status 2 at (100,100,524290) w28x=(7, 1, 0, 249, 280)
+  t082 item inuse=0x2d phase=1 counter=81 heal=0 mp=3 hero anim=0x33 hp=4
+  t082 BORN slot 4 status 2 at (100,100,524290) w28x=(7, 1, 0, 218, 260)
+  t112 events: fx(id=14,a2=0,x=6553600,y=6553600,z=1048577); fx(id=14,a2=0,x=6553600,y=6553600,z=1048577); fx(id=14,a2=0,x=6553600,y=6553600,z=1048577); fx(id=14,a2=0,x=6553600,y=6553600,z=1048577); snd(49)
+  t142 item inuse=0x2d phase=2 counter=141 heal=60 mp=3 hero anim=0x34 hp=10
+  t343 item inuse=0x0 phase=2 counter=342 heal=60 mp=3 hero anim=0x0 hp=10
+  t381 slot 3 status 2 -> 4 at (9,147,524289) flags=0x32134 touch=None ground=0 adj13c=1 w290=-38
+  t381 events: attach(id=8,a2=0,a3=0x801284ec,a4=1)
+  t382 slot 2 status 2 -> 4 at (228,129,1) flags=0x32134 touch=None ground=1 adj13c=0 w290=-39
+  t382 slot 4 status 2 -> 4 at (212,92,1) flags=0x32134 touch=None ground=1 adj13c=0 w290=-39
+  t382 events: attach(id=8,a2=0,a3=0x80128258,a4=1); attach(id=8,a2=0,a3=0x80128780,a4=1)
+  last tick seen per orb: [('3', 381), ('2', 382), ('4', 382)]
+== water1_tgt_drop_near_pf 420 ticks; targets [[200, 100]] hurt None hero [100, 100]
+  t001 item inuse=0x2d phase=0 counter=0 heal=0 mp=3 hero anim=0x32 hp=4
+  t042 BORN slot 2 status 2 at (100,100,524290) w28x=(7, 1, 0, 24, 300)
+  t062 BORN slot 3 status 2 at (100,100,524290) w28x=(7, 1, 0, 249, 280)
+  t082 item inuse=0x2d phase=1 counter=81 heal=0 mp=3 hero anim=0x33 hp=4
+  t082 BORN slot 4 status 2 at (100,100,524290) w28x=(7, 1, 0, 218, 260)
+  t112 events: fx(id=14,a2=0,x=6553600,y=6553600,z=1048577); fx(id=14,a2=0,x=6553600,y=6553600,z=1048577); fx(id=14,a2=0,x=6553600,y=6553600,z=1048577); fx(id=14,a2=0,x=6553600,y=6553600,z=1048577); snd(49)
+  t142 item inuse=0x2d phase=2 counter=141 heal=60 mp=3 hero anim=0x34 hp=10
+  t343 item inuse=0x0 phase=2 counter=342 heal=60 mp=3 hero anim=0x0 hp=10
+  t378 events: attach(id=5,a2=0,a3=0x80127fc4,a4=1); fx(id=9,a2=0,x=13194047,y=6307599,z=1916928); fx(id=9,a2=0,x=13194047,y=6307599,z=1916928); fx(id=9,a2=0,x=13194047,y=6307599,z=1916928)
+  t379 slot 3 status 2 -> 4 at (202,92,1736705) flags=0x32134 touch=None ground=0 adj13c=0 w290=-36
+  t379 events: attach(id=8,a2=0,a3=0x801284ec,a4=1)
+  t382 slot 2 status 2 -> 4 at (237,98,1) flags=0x32134 touch=None ground=1 adj13c=0 w290=-39
+  t382 slot 4 status 2 -> 4 at (214,108,1) flags=0x32134 touch=None ground=1 adj13c=0 w290=-39
+  t382 events: attach(id=8,a2=0,a3=0x80128258,a4=1); attach(id=8,a2=0,a3=0x80128780,a4=1)
+  last tick seen per orb: [('3', 379), ('2', 382), ('4', 382)]
+== water1_tgt_drop_near_qfix_pf 420 ticks; targets [[200, 100]] hurt None hero [100, 100]
+  t001 item inuse=0x2d phase=0 counter=0 heal=0 mp=3 hero anim=0x32 hp=4
+  t042 BORN slot 2 status 2 at (100,100,524290) w28x=(7, 1, 0, 24, 300)
+  t062 BORN slot 3 status 2 at (100,100,524290) w28x=(7, 1, 0, 249, 280)
+  t082 item inuse=0x2d phase=1 counter=81 heal=0 mp=3 hero anim=0x33 hp=4
+  t082 BORN slot 4 status 2 at (100,100,524290) w28x=(7, 1, 0, 218, 260)
+  t112 events: fx(id=14,a2=0,x=6553600,y=6553600,z=1048577); fx(id=14,a2=0,x=6553600,y=6553600,z=1048577); fx(id=14,a2=0,x=6553600,y=6553600,z=1048577); fx(id=14,a2=0,x=6553600,y=6553600,z=1048577); snd(49)
+  t142 item inuse=0x2d phase=2 counter=141 heal=60 mp=3 hero anim=0x34 hp=10
+  t343 item inuse=0x0 phase=2 counter=342 heal=60 mp=3 hero anim=0x0 hp=10
+  t378 events: attach(id=5,a2=0,a3=0x80127fc4,a4=1); fx(id=9,a2=0,x=13194047,y=6307599,z=1916928); fx(id=9,a2=0,x=13194047,y=6307599,z=1916928); fx(id=9,a2=0,x=13194047,y=6307599,z=1916928)
+  t379 slot 3 status 2 -> 4 at (202,92,1736705) flags=0x32134 touch=None ground=0 adj13c=0 w290=-36
+  t379 events: attach(id=8,a2=0,a3=0x801284ec,a4=1)
+  t382 slot 2 status 2 -> 4 at (237,98,1) flags=0x32134 touch=None ground=1 adj13c=0 w290=-39
+  t382 slot 4 status 2 -> 4 at (214,108,1) flags=0x32134 touch=None ground=1 adj13c=0 w290=-39
+  t382 events: attach(id=8,a2=0,a3=0x80128258,a4=1); attach(id=8,a2=0,a3=0x80128780,a4=1)
+  last tick seen per orb: [('3', 379), ('2', 382), ('4', 382)]
+== water1_tgt_orbit_touch_pf 420 ticks; targets [[128, 100]] hurt None hero [100, 100]
+  t001 item inuse=0x2d phase=0 counter=0 heal=0 mp=3 hero anim=0x32 hp=4
+  t042 BORN slot 2 status 2 at (100,100,524290) w28x=(7, 1, 0, 24, 300)
+  t049 events: attach(id=5,a2=0,a3=0x80127fc4,a4=1); fx(id=9,a2=0,x=7614727,y=6490879,z=1277952); fx(id=9,a2=0,x=7614727,y=6490879,z=1277952); fx(id=9,a2=0,x=7614727,y=6490879,z=1277952)
+  t050 slot 2 status 2 -> 4 at (106,99,524289) flags=0x32034 touch=None ground=0 adj13c=0 w290=293
+  t050 events: attach(id=8,a2=0,a3=0x80128258,a4=1)
+  t062 BORN slot 2 status 2 at (100,100,524290) w28x=(7, 1, 0, 249, 280)
+  t074 events: attach(id=5,a2=0,a3=0x80127fc4,a4=1); fx(id=9,a2=0,x=7755487,y=6444031,z=1277952); fx(id=9,a2=0,x=7755487,y=6444031,z=1277952); fx(id=9,a2=0,x=7755487,y=6444031,z=1277952)
+  t075 slot 2 status 2 -> 4 at (110,97,524289) flags=0x32034 touch=None ground=0 adj13c=0 w290=268
+  t075 events: attach(id=8,a2=0,a3=0x80128258,a4=1)
+  t082 item inuse=0x2d phase=1 counter=81 heal=0 mp=3 hero anim=0x33 hp=4
+  t082 BORN slot 2 status 2 at (100,100,524290) w28x=(7, 1, 0, 218, 260)
+  t099 events: attach(id=5,a2=0,a3=0x80127fc4,a4=1); fx(id=9,a2=0,x=7793071,y=6407119,z=1277952); fx(id=9,a2=0,x=7793071,y=6407119,z=1277952); fx(id=9,a2=0,x=7793071,y=6407119,z=1277952)
+  t100 slot 2 status 2 -> 4 at (111,96,524289) flags=0x32034 touch=None ground=0 adj13c=0 w290=243
+  t100 events: attach(id=8,a2=0,a3=0x80128258,a4=1)
+  t112 events: fx(id=14,a2=0,x=6553600,y=6553600,z=1048577); fx(id=14,a2=0,x=6553600,y=6553600,z=1048577); fx(id=14,a2=0,x=6553600,y=6553600,z=1048577); fx(id=14,a2=0,x=6553600,y=6553600,z=1048577); snd(49)
+  t142 item inuse=0x2d phase=2 counter=141 heal=60 mp=3 hero anim=0x34 hp=10
+  t169 item inuse=0x0 phase=2 counter=168 heal=60 mp=3 hero anim=0x0 hp=10
+  last tick seen per orb: [('2', 50), ('2', 75), ('2', 100)]
+== water1_tgt_three_pf 420 ticks; targets [[200, 100], [100, 200], [40, 100]] hurt None hero [100, 100]
+  t001 item inuse=0x2d phase=0 counter=0 heal=0 mp=3 hero anim=0x32 hp=4
+  t042 BORN slot 4 status 2 at (100,100,524290) w28x=(7, 1, 0, 24, 300)
+  t062 BORN slot 5 status 2 at (100,100,524290) w28x=(7, 1, 0, 249, 280)
+  t082 item inuse=0x2d phase=1 counter=81 heal=0 mp=3 hero anim=0x33 hp=4
+  t082 BORN slot 6 status 2 at (100,100,524290) w28x=(7, 1, 0, 218, 260)
+  t112 events: fx(id=14,a2=0,x=6553600,y=6553600,z=1048577); fx(id=14,a2=0,x=6553600,y=6553600,z=1048577); fx(id=14,a2=0,x=6553600,y=6553600,z=1048577); fx(id=14,a2=0,x=6553600,y=6553600,z=1048577); snd(49)
+  t142 item inuse=0x2d phase=2 counter=141 heal=60 mp=3 hero anim=0x34 hp=10
+  t343 item inuse=0x0 phase=2 counter=342 heal=60 mp=3 hero anim=0x0 hp=10
+  t370 slot 5 status 2 -> 4 at (9,92,5570561) flags=0x32134 touch=None ground=0 adj13c=1 w290=-27
+  t370 events: attach(id=8,a2=0,a3=0x80128a14,a4=1)
+  t372 slot 6 status 2 -> 4 at (9,96,4947969) flags=0x32134 touch=None ground=0 adj13c=1 w290=-29
+  t372 events: attach(id=8,a2=0,a3=0x80128ca8,a4=1)
+  t379 slot 4 status 2 -> 4 at (9,98,1736705) flags=0x32134 touch=None ground=0 adj13c=1 w290=-36
+  t379 events: attach(id=8,a2=0,a3=0x80128780,a4=1)
+  last tick seen per orb: [('5', 370), ('6', 372), ('4', 379)]
+== water1_tgt_three_qfix_pf 420 ticks; targets [[200, 100], [100, 200], [40, 100]] hurt None hero [100, 100]
+  t001 item inuse=0x2d phase=0 counter=0 heal=0 mp=3 hero anim=0x32 hp=4
+  t042 BORN slot 4 status 2 at (100,100,524290) w28x=(7, 1, 0, 24, 300)
+  t062 BORN slot 5 status 2 at (100,100,524290) w28x=(7, 1, 0, 249, 280)
+  t082 item inuse=0x2d phase=1 counter=81 heal=0 mp=3 hero anim=0x33 hp=4
+  t082 BORN slot 6 status 2 at (100,100,524290) w28x=(7, 1, 0, 218, 260)
+  t112 events: fx(id=14,a2=0,x=6553600,y=6553600,z=1048577); fx(id=14,a2=0,x=6553600,y=6553600,z=1048577); fx(id=14,a2=0,x=6553600,y=6553600,z=1048577); fx(id=14,a2=0,x=6553600,y=6553600,z=1048577); snd(49)
+  t142 item inuse=0x2d phase=2 counter=141 heal=60 mp=3 hero anim=0x34 hp=10
+  t343 item inuse=0x0 phase=2 counter=342 heal=60 mp=3 hero anim=0x0 hp=10
+  t370 slot 5 status 2 -> 4 at (9,92,5570561) flags=0x32134 touch=None ground=0 adj13c=1 w290=-27
+  t370 events: attach(id=8,a2=0,a3=0x80128a14,a4=1)
+  t372 slot 6 status 2 -> 4 at (9,96,4947969) flags=0x32134 touch=None ground=0 adj13c=1 w290=-29
+  t372 events: attach(id=8,a2=0,a3=0x80128ca8,a4=1)
+  t379 slot 4 status 2 -> 4 at (9,98,1736705) flags=0x32134 touch=None ground=0 adj13c=1 w290=-36
+  t379 events: attach(id=8,a2=0,a3=0x80128780,a4=1)
+  last tick seen per orb: [('5', 370), ('6', 372), ('4', 379)]
+== water1_tgt_topslot_pf 420 ticks; targets [[1100, 900], [1100, 900], [1100, 900], [1100, 900], [1100, 900], [1100, 900], [1100, 900], [1100, 900], [1100, 900], [1100, 900], [1100, 900], [200, 100]] hurt None hero [100, 100]
+  t001 item inuse=0x2d phase=0 counter=0 heal=0 mp=3 hero anim=0x32 hp=4
+  t042 BORN slot 1 status 2 at (100,100,524290) w28x=(7, 1, 0, 24, 300)
+  t062 BORN slot 2 status 2 at (100,100,524290) w28x=(7, 1, 0, 249, 280)
+  t082 item inuse=0x2d phase=1 counter=81 heal=0 mp=3 hero anim=0x33 hp=4
+  t082 BORN slot 3 status 2 at (100,100,524290) w28x=(7, 1, 0, 218, 260)
+  t112 events: fx(id=14,a2=0,x=6553600,y=6553600,z=1048577); fx(id=14,a2=0,x=6553600,y=6553600,z=1048577); fx(id=14,a2=0,x=6553600,y=6553600,z=1048577); fx(id=14,a2=0,x=6553600,y=6553600,z=1048577); snd(49)
+  t142 item inuse=0x2d phase=2 counter=141 heal=60 mp=3 hero anim=0x34 hp=10
+  t343 item inuse=0x0 phase=2 counter=342 heal=60 mp=3 hero anim=0x0 hp=10
+  t378 events: attach(id=5,a2=0,a3=0x80129c20,a4=1); fx(id=9,a2=0,x=13216151,y=6353311,z=1916928); fx(id=9,a2=0,x=13216151,y=6353311,z=1916928); fx(id=9,a2=0,x=13216151,y=6353311,z=1916928)
+  t379 slot 3 status 2 -> 4 at (203,93,1736705) flags=0x32134 touch=None ground=0 adj13c=0 w290=-36
+  t379 events: attach(id=8,a2=0,a3=0x801284ec,a4=1)
+  t381 slot 2 status 2 -> 4 at (9,147,524289) flags=0x32134 touch=None ground=0 adj13c=1 w290=-38
+  t381 events: attach(id=8,a2=0,a3=0x80128258,a4=1)
+  t382 slot 1 status 2 -> 4 at (228,129,1) flags=0x32134 touch=None ground=1 adj13c=0 w290=-39
+  t382 events: attach(id=8,a2=0,a3=0x80127fc4,a4=1)
+  last tick seen per orb: [('3', 379), ('2', 381), ('1', 382)]
+== water1_tgt_topslot_qfix_pf 420 ticks; targets [[1100, 900], [1100, 900], [1100, 900], [1100, 900], [1100, 900], [1100, 900], [1100, 900], [1100, 900], [1100, 900], [1100, 900], [1100, 900], [200, 100]] hurt None hero [100, 100]
+  t001 item inuse=0x2d phase=0 counter=0 heal=0 mp=3 hero anim=0x32 hp=4
+  t042 BORN slot 1 status 2 at (100,100,524290) w28x=(7, 1, 0, 24, 300)
+  t062 BORN slot 2 status 2 at (100,100,524290) w28x=(7, 1, 0, 249, 280)
+  t082 item inuse=0x2d phase=1 counter=81 heal=0 mp=3 hero anim=0x33 hp=4
+  t082 BORN slot 3 status 2 at (100,100,524290) w28x=(7, 1, 0, 218, 260)
+  t112 events: fx(id=14,a2=0,x=6553600,y=6553600,z=1048577); fx(id=14,a2=0,x=6553600,y=6553600,z=1048577); fx(id=14,a2=0,x=6553600,y=6553600,z=1048577); fx(id=14,a2=0,x=6553600,y=6553600,z=1048577); snd(49)
+  t142 item inuse=0x2d phase=2 counter=141 heal=60 mp=3 hero anim=0x34 hp=10
+  t343 item inuse=0x0 phase=2 counter=342 heal=60 mp=3 hero anim=0x0 hp=10
+  t378 events: attach(id=5,a2=0,a3=0x80129c20,a4=1); fx(id=9,a2=0,x=13194047,y=6307599,z=1916928); fx(id=9,a2=0,x=13194047,y=6307599,z=1916928); fx(id=9,a2=0,x=13194047,y=6307599,z=1916928)
+  t379 slot 2 status 2 -> 4 at (202,92,1736705) flags=0x32134 touch=None ground=0 adj13c=0 w290=-36
+  t379 events: attach(id=8,a2=0,a3=0x80128258,a4=1)
+  t382 slot 1 status 2 -> 4 at (237,98,1) flags=0x32134 touch=None ground=1 adj13c=0 w290=-39
+  t382 slot 3 status 2 -> 4 at (214,108,1) flags=0x32134 touch=None ground=1 adj13c=0 w290=-39
+  t382 events: attach(id=8,a2=0,a3=0x80127fc4,a4=1); attach(id=8,a2=0,a3=0x801284ec,a4=1)
+  last tick seen per orb: [('2', 379), ('1', 382), ('3', 382)]
+== water1_tgt_two_wrong_order_pf 420 ticks; targets [[240, 100], [190, 100]] hurt None hero [100, 100]
+  t001 item inuse=0x2d phase=0 counter=0 heal=0 mp=3 hero anim=0x32 hp=4
+  t042 BORN slot 3 status 2 at (100,100,524290) w28x=(7, 1, 0, 24, 300)
+  t062 BORN slot 4 status 2 at (100,100,524290) w28x=(7, 1, 0, 249, 280)
+  t082 item inuse=0x2d phase=1 counter=81 heal=0 mp=3 hero anim=0x33 hp=4
+  t082 BORN slot 5 status 2 at (100,100,524290) w28x=(7, 1, 0, 218, 260)
+  t112 events: fx(id=14,a2=0,x=6553600,y=6553600,z=1048577); fx(id=14,a2=0,x=6553600,y=6553600,z=1048577); fx(id=14,a2=0,x=6553600,y=6553600,z=1048577); fx(id=14,a2=0,x=6553600,y=6553600,z=1048577); snd(49)
+  t142 item inuse=0x2d phase=2 counter=141 heal=60 mp=3 hero anim=0x34 hp=10
+  t343 item inuse=0x0 phase=2 counter=342 heal=60 mp=3 hero anim=0x0 hp=10
+  t378 events: attach(id=5,a2=0,a3=0x80128258,a4=1); fx(id=9,a2=0,x=12888471,y=6353311,z=1916928); fx(id=9,a2=0,x=12888471,y=6353311,z=1916928); fx(id=9,a2=0,x=12888471,y=6353311,z=1916928)
+  t379 slot 5 status 2 -> 4 at (203,93,1736705) flags=0x32134 touch=None ground=0 adj13c=0 w290=-36
+  t379 events: attach(id=8,a2=0,a3=0x80128a14,a4=1)
+  t381 slot 4 status 2 -> 4 at (9,147,524289) flags=0x32134 touch=None ground=0 adj13c=1 w290=-38
+  t381 events: attach(id=8,a2=0,a3=0x80128780,a4=1)
+  t382 slot 3 status 2 -> 4 at (228,129,1) flags=0x32134 touch=None ground=1 adj13c=0 w290=-39
+  t382 events: attach(id=8,a2=0,a3=0x801284ec,a4=1)
+  last tick seen per orb: [('5', 379), ('4', 381), ('3', 382)]
+== water1_tgt_two_wrong_order_qfix_pf 420 ticks; targets [[240, 100], [190, 100]] hurt None hero [100, 100]
+  t001 item inuse=0x2d phase=0 counter=0 heal=0 mp=3 hero anim=0x32 hp=4
+  t042 BORN slot 3 status 2 at (100,100,524290) w28x=(7, 1, 0, 24, 300)
+  t062 BORN slot 4 status 2 at (100,100,524290) w28x=(7, 1, 0, 249, 280)
+  t082 item inuse=0x2d phase=1 counter=81 heal=0 mp=3 hero anim=0x33 hp=4
+  t082 BORN slot 5 status 2 at (100,100,524290) w28x=(7, 1, 0, 218, 260)
+  t112 events: fx(id=14,a2=0,x=6553600,y=6553600,z=1048577); fx(id=14,a2=0,x=6553600,y=6553600,z=1048577); fx(id=14,a2=0,x=6553600,y=6553600,z=1048577); fx(id=14,a2=0,x=6553600,y=6553600,z=1048577); snd(49)
+  t142 item inuse=0x2d phase=2 counter=141 heal=60 mp=3 hero anim=0x34 hp=10
+  t343 item inuse=0x0 phase=2 counter=342 heal=60 mp=3 hero anim=0x0 hp=10
+  t378 events: attach(id=5,a2=0,a3=0x80127fc4,a4=1); fx(id=9,a2=0,x=15357487,y=6506479,z=1916928); fx(id=9,a2=0,x=15357487,y=6506479,z=1916928); fx(id=9,a2=0,x=15357487,y=6506479,z=1916928); attach(id=5,a2=0,a3=0x80128258,a4=1); fx(id=9,a2=0,x=12866367,y=6307599,z=1916928); fx(id=9,a2=0,x=12866367,y=6307599,z=1916928); fx(id=9,a2=0,x=12866367,y=6307599,z=1916928)
+  t379 slot 3 status 2 -> 4 at (228,98,1736705) flags=0x32134 touch=None ground=0 adj13c=0 w290=-36
+  t379 slot 4 status 2 -> 4 at (202,92,1736705) flags=0x32134 touch=None ground=0 adj13c=0 w290=-36
+  t379 events: attach(id=8,a2=0,a3=0x801284ec,a4=1); attach(id=8,a2=0,a3=0x80128780,a4=1)
+  t382 slot 5 status 2 -> 4 at (214,108,1) flags=0x32134 touch=None ground=1 adj13c=0 w290=-39
+  t382 events: attach(id=8,a2=0,a3=0x80128a14,a4=1)
+  last tick seen per orb: [('3', 379), ('4', 379), ('5', 382)]
+== water1_tgt_vanish_before_release_pf 420 ticks; targets [[200, 100]] hurt None hero [100, 100]
+  t001 item inuse=0x2d phase=0 counter=0 heal=0 mp=3 hero anim=0x32 hp=4
+  t042 BORN slot 2 status 2 at (100,100,524290) w28x=(7, 1, 0, 24, 300)
+  t062 BORN slot 3 status 2 at (100,100,524290) w28x=(7, 1, 0, 249, 280)
+  t082 item inuse=0x2d phase=1 counter=81 heal=0 mp=3 hero anim=0x33 hp=4
+  t082 BORN slot 4 status 2 at (100,100,524290) w28x=(7, 1, 0, 218, 260)
+  t112 events: fx(id=14,a2=0,x=6553600,y=6553600,z=1048577); fx(id=14,a2=0,x=6553600,y=6553600,z=1048577); fx(id=14,a2=0,x=6553600,y=6553600,z=1048577); fx(id=14,a2=0,x=6553600,y=6553600,z=1048577); snd(49)
+  t142 item inuse=0x2d phase=2 counter=141 heal=60 mp=3 hero anim=0x34 hp=10
+  t343 item inuse=0x0 phase=2 counter=342 heal=60 mp=3 hero anim=0x0 hp=10
+  t381 slot 3 status 2 -> 4 at (9,147,524289) flags=0x32134 touch=None ground=0 adj13c=1 w290=-38
+  t381 events: attach(id=8,a2=0,a3=0x801284ec,a4=1)
+  t382 slot 2 status 2 -> 4 at (228,129,1) flags=0x32134 touch=None ground=1 adj13c=0 w290=-39
+  t382 slot 4 status 2 -> 4 at (212,92,1) flags=0x32134 touch=None ground=1 adj13c=0 w290=-39
+  t382 events: attach(id=8,a2=0,a3=0x80128258,a4=1); attach(id=8,a2=0,a3=0x80128780,a4=1)
+  last tick seen per orb: [('3', 381), ('2', 382), ('4', 382)]
+== water1_walk_east_pf 420 ticks; targets [] hurt None hero [100, 100]
+  t001 item inuse=0x2d phase=0 counter=0 heal=0 mp=3 hero anim=0x32 hp=4
+  t042 BORN slot 1 status 2 at (100,100,524290) w28x=(7, 1, 0, 24, 300)
+  t062 BORN slot 2 status 2 at (100,100,524290) w28x=(7, 1, 0, 249, 280)
+  t082 item inuse=0x2d phase=1 counter=81 heal=0 mp=3 hero anim=0x33 hp=4
+  t082 BORN slot 3 status 2 at (100,100,524290) w28x=(7, 1, 0, 218, 260)
+  t112 events: fx(id=14,a2=0,x=6553600,y=6553600,z=1048577); fx(id=14,a2=0,x=6553600,y=6553600,z=1048577); fx(id=14,a2=0,x=6553600,y=6553600,z=1048577); fx(id=14,a2=0,x=6553600,y=6553600,z=1048577); snd(49)
+  t142 item inuse=0x2d phase=2 counter=141 heal=60 mp=3 hero anim=0x34 hp=10
+  t343 item inuse=0x0 phase=2 counter=342 heal=60 mp=3 hero anim=0x0 hp=10
+  t382 slot 1 status 2 -> 4 at (413,129,1) flags=0x32134 touch=None ground=1 adj13c=0 w290=-39
+  t382 slot 2 status 2 -> 4 at (192,149,1) flags=0x32134 touch=None ground=1 adj13c=0 w290=-39
+  t382 slot 3 status 2 -> 4 at (397,92,1) flags=0x32134 touch=None ground=1 adj13c=0 w290=-39
+  t382 events: attach(id=8,a2=0,a3=0x80127fc4,a4=1); attach(id=8,a2=0,a3=0x80128258,a4=1); attach(id=8,a2=0,a3=0x801284ec,a4=1)
+  last tick seen per orb: [('1', 382), ('2', 382), ('3', 382)]
+== water1_walk_north_into_wall_pf 420 ticks; targets [] hurt None hero [100, 100]
+  t001 item inuse=0x2d phase=0 counter=0 heal=0 mp=3 hero anim=0x32 hp=4
+  t042 BORN slot 1 status 2 at (100,100,524290) w28x=(7, 1, 0, 24, 300)
+  t062 BORN slot 2 status 2 at (100,100,524290) w28x=(7, 1, 0, 249, 280)
+  t082 item inuse=0x2d phase=1 counter=81 heal=0 mp=3 hero anim=0x33 hp=4
+  t082 BORN slot 3 status 2 at (100,100,524290) w28x=(7, 1, 0, 218, 260)
+  t112 events: fx(id=14,a2=0,x=6553600,y=6553600,z=1048577); fx(id=14,a2=0,x=6553600,y=6553600,z=1048577); fx(id=14,a2=0,x=6553600,y=6553600,z=1048577); fx(id=14,a2=0,x=6553600,y=6553600,z=1048577); snd(49)
+  t142 item inuse=0x2d phase=2 counter=141 heal=60 mp=3 hero anim=0x34 hp=10
+  t179 slot 3 status 2 -> 4 at (117,86,524289) flags=0x32034 touch=None ground=0 adj13c=1 w290=164
+  t179 events: attach(id=8,a2=0,a3=0x801284ec,a4=1)
+  t185 slot 2 status 2 -> 4 at (132,86,524289) flags=0x32034 touch=None ground=0 adj13c=1 w290=158
+  t185 events: attach(id=8,a2=0,a3=0x80128258,a4=1)
+  t196 slot 1 status 2 -> 4 at (133,86,524289) flags=0x32034 touch=None ground=0 adj13c=1 w290=147
+  t196 events: attach(id=8,a2=0,a3=0x80127fc4,a4=1)
+  t197 item inuse=0x0 phase=2 counter=196 heal=60 mp=3 hero anim=0x1 hp=10
+  last tick seen per orb: [('3', 179), ('2', 185), ('1', 196)]
+== water1_walk_south_west_pf 420 ticks; targets [] hurt None hero [100, 100]
+  t001 item inuse=0x2d phase=0 counter=0 heal=0 mp=3 hero anim=0x32 hp=4
+  t042 BORN slot 1 status 2 at (100,100,524290) w28x=(7, 1, 0, 24, 300)
+  t062 BORN slot 2 status 2 at (100,100,524290) w28x=(7, 1, 0, 249, 280)
+  t082 item inuse=0x2d phase=1 counter=81 heal=0 mp=3 hero anim=0x33 hp=4
+  t082 BORN slot 3 status 2 at (100,100,524290) w28x=(7, 1, 0, 218, 260)
+  t112 events: fx(id=14,a2=0,x=6553600,y=6553600,z=1048577); fx(id=14,a2=0,x=6553600,y=6553600,z=1048577); fx(id=14,a2=0,x=6553600,y=6553600,z=1048577); fx(id=14,a2=0,x=6553600,y=6553600,z=1048577); snd(49)
+  t142 item inuse=0x2d phase=2 counter=141 heal=60 mp=3 hero anim=0x34 hp=10
+  t212 slot 1 status 2 -> 4 at (9,137,524289) flags=0x32034 touch=None ground=0 adj13c=1 w290=131
+  t212 events: attach(id=8,a2=0,a3=0x80127fc4,a4=1)
+  t220 slot 3 status 2 -> 4 at (9,127,524289) flags=0x32034 touch=None ground=0 adj13c=1 w290=123
+  t220 events: attach(id=8,a2=0,a3=0x801284ec,a4=1)
+  t233 slot 2 status 2 -> 4 at (9,132,524289) flags=0x32034 touch=None ground=0 adj13c=1 w290=110
+  t233 events: attach(id=8,a2=0,a3=0x80128258,a4=1)
+  t234 item inuse=0x0 phase=2 counter=233 heal=60 mp=3 hero anim=0x0 hp=10
+  last tick seen per orb: [('1', 212), ('3', 220), ('2', 233)]
+== water1_wall_col5_pf 420 ticks; targets [] hurt None hero [100, 100]
+  t001 item inuse=0x2d phase=0 counter=0 heal=0 mp=3 hero anim=0x32 hp=4
+  t042 BORN slot 1 status 2 at (100,100,524290) w28x=(7, 1, 0, 24, 300)
+  t062 BORN slot 2 status 2 at (100,100,524290) w28x=(7, 1, 0, 249, 280)
+  t081 slot 1 status 2 -> 4 at (110,108,524289) flags=0x32034 touch=None ground=0 adj13c=1 w290=262
+  t081 events: attach(id=8,a2=0,a3=0x80127fc4,a4=1)
+  t082 item inuse=0x2d phase=1 counter=81 heal=0 mp=3 hero anim=0x33 hp=4
+  t082 BORN slot 1 status 2 at (100,100,524290) w28x=(7, 1, 0, 218, 260)
+  t109 slot 2 status 2 -> 4 at (110,109,524289) flags=0x32034 touch=None ground=0 adj13c=1 w290=234
+  t109 events: attach(id=8,a2=0,a3=0x80128258,a4=1)
+  t112 events: fx(id=14,a2=0,x=6553600,y=6553600,z=1048577); fx(id=14,a2=0,x=6553600,y=6553600,z=1048577); fx(id=14,a2=0,x=6553600,y=6553600,z=1048577); fx(id=14,a2=0,x=6553600,y=6553600,z=1048577); snd(49)
+  t131 slot 1 status 2 -> 4 at (110,110,524289) flags=0x32034 touch=None ground=0 adj13c=1 w290=212
+  t131 events: attach(id=8,a2=0,a3=0x80127fc4,a4=1)
+  t142 item inuse=0x2d phase=2 counter=141 heal=60 mp=3 hero anim=0x34 hp=10
+  t169 item inuse=0x0 phase=2 counter=168 heal=60 mp=3 hero anim=0x0 hp=10
+  last tick seen per orb: [('1', 81), ('2', 109), ('1', 131)]
+== water1_water_cols5_12_pf 420 ticks; targets [] hurt None hero [100, 100]
+  t001 item inuse=0x2d phase=0 counter=0 heal=0 mp=3 hero anim=0x32 hp=4
+  t042 BORN slot 1 status 2 at (100,100,524290) w28x=(7, 1, 0, 24, 300)
+  t062 BORN slot 2 status 2 at (100,100,524290) w28x=(7, 1, 0, 249, 280)
+  t082 item inuse=0x2d phase=1 counter=81 heal=0 mp=3 hero anim=0x33 hp=4
+  t082 BORN slot 3 status 2 at (100,100,524290) w28x=(7, 1, 0, 218, 260)
+  t112 events: fx(id=14,a2=0,x=6553600,y=6553600,z=1048577); fx(id=14,a2=0,x=6553600,y=6553600,z=1048577); fx(id=14,a2=0,x=6553600,y=6553600,z=1048577); fx(id=14,a2=0,x=6553600,y=6553600,z=1048577); snd(49)
+  t142 item inuse=0x2d phase=2 counter=141 heal=60 mp=3 hero anim=0x34 hp=10
+  t343 item inuse=0x0 phase=2 counter=342 heal=60 mp=3 hero anim=0x0 hp=10
+  t381 slot 2 status 2 -> 4 at (9,147,524289) flags=0x32134 touch=None ground=0 adj13c=1 w290=-38
+  t381 events: attach(id=8,a2=0,a3=0x80128258,a4=1)
+  t382 slot 1 status 2 -> 4 at (228,129,1) flags=0x32134 touch=None ground=1 adj13c=0 w290=-39
+  t382 slot 3 status 2 -> 4 at (212,92,1) flags=0x32134 touch=None ground=1 adj13c=0 w290=-39
+  t382 events: attach(id=8,a2=0,a3=0x80127fc4,a4=1); attach(id=8,a2=0,a3=0x801284ec,a4=1)
+  last tick seen per orb: [('2', 381), ('1', 382), ('3', 382)]
