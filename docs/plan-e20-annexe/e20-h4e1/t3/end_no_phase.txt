@@ -1,0 +1,43 @@
+end_no_phase 40
+   Ai.Items.WindTome1DriverTests.D1_ThePilot_EightHundredVectorsOfTheOracle_AreReplayed_AnswerPhaseAnimationItemLastTargetBirthsGeneratorKeysAndTheCancellationOfTheGuard
+   Ai.Items.WindTome1DriverTests.D6_TheEnd_AtTheCounter100_PosesThe0x34AndThePhase2_InTheSameCallAsTheStrike_AndTheCounter101WithoutAPassBy100PosesThemWithoutAStrike
+   Ai.Items.WindTome1ProductionTests.P1_RondWithTheTome49_TheKeyOfW1bHoldsThroughTheEntriesOfTheObject_EightStrikesTheFirstAtTheTick32_TheHeroIn0x34At102_TheItemFreedAt129_TheMagic3
+   Ai.Items.WindTome1ProductionTests.P2_WithTheTableOfTheEntitiesFull_NoStrikeIsBorn_NoException_TheDrawsMade_TheItemFreedAt129_TheKeyOfFullTableGateOffHolds
+   Ai.Items.WindTome1ProductionTests.P3_OneTargetNear_TheKeyOfOneNearFixGateHolds_TheFirstStrikeFallsOnIt_TheLastTargetIsItsCase
+   Ai.Items.WindTome1ProductionTests.P6_TheCliffOf9Bytes_TheKeyOfCliffHb9GateOffHolds_ThroughTheEntries_TheNewbornsOfThe42_82_92AreDestroyedAtTheirBirth
+   Ai.Items.WindTome1WorldTests.W10_TheCliffs_ADestroyedNewbornIsTheOneWhoseFloorIsNotBelowIt_EqualsTheKey(name: "cliff_hb2", height: 2, strikeDuringPose: False, destroyedAt:
+   Ai.Items.WindTome1WorldTests.W10_TheCliffs_ADestroyedNewbornIsTheOneWhoseFloorIsNotBelowIt_EqualsTheKey(name: "cliff_hb8", height: 8, strikeDuringPose: False, destroyedAt:
+   Ai.Items.WindTome1WorldTests.W10_TheCliffs_ADestroyedNewbornIsTheOneWhoseFloorIsNotBelowIt_EqualsTheKey(name: "cliff_hb9", height: 9, strikeDuringPose: False, destroyedAt:
+   Ai.Items.WindTome1WorldTests.W10_TheCliffs_ADestroyedNewbornIsTheOneWhoseFloorIsNotBelowIt_EqualsTheKey(name: "cliff_hb9_gateoff", height: 9, strikeDuringPose: True, destroyedAt:
+   Ai.Items.WindTome1WorldTests.W1_TheWindTome1_EqualsTheKey_EveryTickEveryColumn_SevenStrikesFrom42ByTen_TheHeroIn0x34At102_TheItemFreedAt129_TheMagic3
+   Ai.Items.WindTome1WorldTests.W1_TheWindTome1_WithTheOtherSeed_EqualsItsKey_EveryTickEveryColumn_TheRandomPointsAreOtherOnes
+   Ai.Items.WindTome1WorldTests.W1b_TheStrikeInThePose_GateOff_EqualsItsKey_EightStrikesTheFirstAtTheTick32_TheObjectStillFreedAt129
+   Ai.Items.WindTome1WorldTests.W2_TheHeroFacingSouth_EqualsItsKey_AndTheStrikesAreThoseOfTheEastKey_TheDirectionDoesNotMatter
+   Ai.Items.WindTome1WorldTests.W3_AnInterruptionAtTheTickT_EqualsTheKey_TheItemFreed_NoMoreBirth_TheStrikesAlreadyBornGoOn_TheHeroOfTheKeyBeforeT(name: "hurt103", folder: "disc/keys", strikeDuringPose: False)
+   Ai.Items.WindTome1WorldTests.W3_AnInterruptionAtTheTickT_EqualsTheKey_TheItemFreed_NoMoreBirth_TheStrikesAlreadyBornGoOn_TheHeroOfTheKeyBeforeT(name: "hurt103_gateoff", folder: "critic/critic_keys", strikeDuringPose: True)
+   Ai.Items.WindTome1WorldTests.W4_ThePlateauOf64Pixels_EqualsTheKey_TheStrikesOnItLandAtS6At64PixelsExactly_TheOthersAtS11AtZero
+   Ai.Items.WindTome1WorldTests.W4_ThePointsOutsideTheGridToTheNorth_AreBroughtToTheEdgeAtTheFirstStep_EqualsTheKey
+   Ai.Items.WindTome1WorldTests.W4_ThePointsOutsideTheGridToTheWest_AreBroughtToTheEdgeAtTheFirstStep_EqualsTheKey
+   Ai.Items.WindTome1WorldTests.W4_TheTableOfTheEntitiesFull_EqualsTheKey_EveryBirthRefused_TheDrawsMade_TheObjectFreedAt129
+   Ai.Items.WindTome1WorldTests.W4_TheTableOfTheEntitiesFull_WithTheStrikeInThePose_EqualsItsKey
+   Ai.Items.WindTome1WorldTests.W5_OneTargetNear_EqualsTheKey_TheStrikeFallsOnIt_TheTouchesAtTheTicksS9AndTwentyFiveLater_NineDrawsAtATouch(name: "one_near_dec", family: "dec")
+   Ai.Items.WindTome1WorldTests.W5_OneTargetNear_EqualsTheKey_TheStrikeFallsOnIt_TheTouchesAtTheTicksS9AndTwentyFiveLater_NineDrawsAtATouch(name: "one_near_dec_gateoff", family: "dec_gateoff")
+   Ai.Items.WindTome1WorldTests.W5_OneTargetNear_EqualsTheKey_TheStrikeFallsOnIt_TheTouchesAtTheTicksS9AndTwentyFiveLater_NineDrawsAtATouch(name: "one_near_fix", family: "fix")
+   Ai.Items.WindTome1WorldTests.W5_OneTargetNear_EqualsTheKey_TheStrikeFallsOnIt_TheTouchesAtTheTicksS9AndTwentyFiveLater_NineDrawsAtATouch(name: "one_near_fixgate", family: "fixgate")
+   Ai.Items.WindTome1WorldTests.W6_SixTargets_WithTiesAtTheSameDistance_EqualTheKey_TheExactOrderOfTheSort(name: "six_dec", family: "dec")
+   Ai.Items.WindTome1WorldTests.W6_SixTargets_WithTiesAtTheSameDistance_EqualTheKey_TheExactOrderOfTheSort(name: "six_dec_gateoff", family: "dec_gateoff")
+   Ai.Items.WindTome1WorldTests.W6_SixTargets_WithTiesAtTheSameDistance_EqualTheKey_TheExactOrderOfTheSort(name: "six_fix", family: "fix")
+   Ai.Items.WindTome1WorldTests.W6_SixTargets_WithTiesAtTheSameDistance_EqualTheKey_TheExactOrderOfTheSort(name: "six_fixgate", family: "fixgate")
+   Ai.Items.WindTome1WorldTests.W7_D8_TheFirstCandidateNotSkippedDecides_AFarOneInFrontStopsTheSearchUnderTheSortFromThree_EqualsTheKey(name: "d8_far_first_dec", family: "dec")
+   Ai.Items.WindTome1WorldTests.W7_D8_TheFirstCandidateNotSkippedDecides_AFarOneInFrontStopsTheSearchUnderTheSortFromThree_EqualsTheKey(name: "d8_far_first_fix", family: "fix")
+   Ai.Items.WindTome1WorldTests.W7_D8_TheFirstCandidateNotSkippedDecides_AFarOneInFrontStopsTheSearchUnderTheSortFromThree_EqualsTheKey(name: "d8_far_first_fixgate", family: "fixgate")
+   Ai.Items.WindTome1WorldTests.W7_D8_TheFirstCandidateNotSkippedDecides_AFarOneInFrontStopsTheSearchUnderTheSortFromThree_EqualsTheKey(name: "d8_near_first_dec", family: "dec")
+   Ai.Items.WindTome1WorldTests.W7_D8_TheFirstCandidateNotSkippedDecides_AFarOneInFrontStopsTheSearchUnderTheSortFromThree_EqualsTheKey(name: "d8_three_sorted_dec", family: "dec")
+   Ai.Items.WindTome1WorldTests.W8_TheLastTargetIsAPointerOfTheBinary_ABlockBornInTheCaseOfTheOldTargetIsSkippedAsTheOldOneIs_EqualsTheKey(name: "slot_control_dec")
+   Ai.Items.WindTome1WorldTests.W8_TheLastTargetIsAPointerOfTheBinary_ABlockBornInTheCaseOfTheOldTargetIsSkippedAsTheOldOneIs_EqualsTheKey(name: "slot_reuse_dec")
+   Ai.Items.WindTome1WorldTests.W9_TheCastAt2And3TicksAFrame_HasTheTicksOfTheBirths_TheEndOfTheStrikes_TheRelease_TheNumberOfStrikes_AndTheNumberOfDraws(name: "cast_pf", strikeDuringPose: False, ticksPerFrame: 2)
+   Ai.Items.WindTome1WorldTests.W9_TheCastAt2And3TicksAFrame_HasTheTicksOfTheBirths_TheEndOfTheStrikes_TheRelease_TheNumberOfStrikes_AndTheNumberOfDraws(name: "cast_pf", strikeDuringPose: False, ticksPerFrame: 3)
+   Ai.Items.WindTome1WorldTests.W9_TheCastAt2And3TicksAFrame_HasTheTicksOfTheBirths_TheEndOfTheStrikes_TheRelease_TheNumberOfStrikes_AndTheNumberOfDraws(name: "cast_pf_gateoff", strikeDuringPose: True, ticksPerFrame: 2)
+   Ai.Items.WindTome1WorldTests.W9_TheCastAt2And3TicksAFrame_HasTheTicksOfTheBirths_TheEndOfTheStrikes_TheRelease_TheNumberOfStrikes_AndTheNumberOfDraws(name: "cast_pf_gateoff", strikeDuringPose: True, ticksPerFrame: 3)
+['Échoué!  - échec\xa0:    40, réussite\xa0:    77, ignorée(s)\xa0:     0, total\xa0:   117, durée\xa0: 43 s - Alundra.Tests.dll (net9.0)']
+git diff after: empty

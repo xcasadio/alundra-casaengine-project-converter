@@ -1,0 +1,7 @@
+last_ignored 4
+   Ai.Items.WindTome1DriverTests.D1_ThePilot_EightHundredVectorsOfTheOracle_AreReplayed_AnswerPhaseAnimationItemLastTargetBirthsGeneratorKeysAndTheCancellationOfTheGuard
+   Ai.Items.WindTome1DriverTests.D5_ThePhase0_ClearsTheLastTarget_GoesToThePhase1_AndStrikesInTheSameCall_WithNoTestOfTheAnimation
+   Ai.Items.WindTome1DriverTests.D7d_TheLastTarget_IsSkippedByCase_AnEntityBornInTheSameCaseToo_NextToTheTargetThatWasNotTheLastOne
+   Ai.Items.WindTome1WorldTests.W8_TheLastTargetIsAPointerOfTheBinary_ABlockBornInTheCaseOfTheOldTargetIsSkippedAsTheOldOneIs_EqualsTheKey(name: "slot_reuse_dec")
+['Échoué!  - échec\xa0:     4, réussite\xa0:   113, ignorée(s)\xa0:     0, total\xa0:   117, durée\xa0: 43 s - Alundra.Tests.dll (net9.0)']
+git diff after: empty

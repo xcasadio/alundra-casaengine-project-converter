@@ -1,0 +1,5 @@
+phase0_keeps_last 2
+   Ai.Items.WindTome1DriverTests.D1_ThePilot_EightHundredVectorsOfTheOracle_AreReplayed_AnswerPhaseAnimationItemLastTargetBirthsGeneratorKeysAndTheCancellationOfTheGuard
+   Ai.Items.WindTome1DriverTests.D5_ThePhase0_ClearsTheLastTarget_GoesToThePhase1_AndStrikesInTheSameCall_WithNoTestOfTheAnimation
+['Échoué!  - échec\xa0:     2, réussite\xa0:   115, ignorée(s)\xa0:     0, total\xa0:   117, durée\xa0: 44 s - Alundra.Tests.dll (net9.0)']
+git diff after: empty

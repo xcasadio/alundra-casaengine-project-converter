@@ -1,0 +1,7 @@
+q_no_fiche 4
+   Ai.Items.WindTome1DriverTests.D1_ThePilot_EightHundredVectorsOfTheOracle_AreReplayed_AnswerPhaseAnimationItemLastTargetBirthsGeneratorKeysAndTheCancellationOfTheGuard
+   Combat.TargetQueryTests.Q1_BinaryMode_ReplaysTheVectorsOfTheRealCode
+   Combat.TargetQueryTests.Q2_CorrectedMode_ReplaysTheVectorsOfTheOracle
+   Combat.TargetQueryTests.Q3_NoSheet_Excludes
+['Échoué!  - échec\xa0:     4, réussite\xa0:   113, ignorée(s)\xa0:     0, total\xa0:   117, durée\xa0: 43 s - Alundra.Tests.dll (net9.0)']
+git diff after: empty

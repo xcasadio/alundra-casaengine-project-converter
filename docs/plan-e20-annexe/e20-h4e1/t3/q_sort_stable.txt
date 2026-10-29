@@ -1,0 +1,13 @@
+q_sort_stable 10
+   Ai.Items.WindTome1DriverTests.D1_ThePilot_EightHundredVectorsOfTheOracle_AreReplayed_AnswerPhaseAnimationItemLastTargetBirthsGeneratorKeysAndTheCancellationOfTheGuard
+   Ai.Items.WindTome1WorldTests.W6_SixTargets_WithTiesAtTheSameDistance_EqualTheKey_TheExactOrderOfTheSort(name: "six_dec", family: "dec")
+   Ai.Items.WindTome1WorldTests.W6_SixTargets_WithTiesAtTheSameDistance_EqualTheKey_TheExactOrderOfTheSort(name: "six_dec_gateoff", family: "dec_gateoff")
+   Ai.Items.WindTome1WorldTests.W6_SixTargets_WithTiesAtTheSameDistance_EqualTheKey_TheExactOrderOfTheSort(name: "six_fix", family: "fix")
+   Ai.Items.WindTome1WorldTests.W6_SixTargets_WithTiesAtTheSameDistance_EqualTheKey_TheExactOrderOfTheSort(name: "six_fixgate", family: "fixgate")
+   Combat.TargetQueryTests.Q1_BinaryMode_ReplaysTheVectorsOfTheRealCode
+   Combat.TargetQueryTests.Q2_CorrectedMode_ReplaysTheVectorsOfTheOracle
+   Combat.TargetQueryTests.Q4_FourResultsWithTies_TakeTheOrderOfHoare
+   Combat.TargetQueryTests.Q4_ThePivotIsFixedAtTheEntry_ItIsNotRecomputedAfterASwap
+   Combat.TargetQueryTests.Q4_ThreeResultsWithEqualKeys_TakeTheOrderOfHoare
+['Échoué!  - échec\xa0:    10, réussite\xa0:   107, ignorée(s)\xa0:     0, total\xa0:   117, durée\xa0: 42 s - Alundra.Tests.dll (net9.0)']
+git diff after: empty

@@ -1,0 +1,8 @@
+floor_on_ground 5
+   Ai.Items.WindTome1DriverTests.D1_ThePilot_EightHundredVectorsOfTheOracle_AreReplayed_AnswerPhaseAnimationItemLastTargetBirthsGeneratorKeysAndTheCancellationOfTheGuard
+   Ai.Items.WindTome1DriverTests.D8_ARandomNewbornAtItsFloorOrBelow_IsDestroyedWithoutAnEffect_NoForceIsWritten_TwoDrawsAreMade_AndTheLastTargetIsCleared_NextToTheNewbornAboveItsFloor_ThatReceivesTheForce
+   Ai.Items.WindTome1ProductionTests.P6_TheCliffOf9Bytes_TheKeyOfCliffHb9GateOffHolds_ThroughTheEntries_TheNewbornsOfThe42_82_92AreDestroyedAtTheirBirth
+   Ai.Items.WindTome1WorldTests.W10_TheCliffs_ADestroyedNewbornIsTheOneWhoseFloorIsNotBelowIt_EqualsTheKey(name: "cliff_hb9", height: 9, strikeDuringPose: False, destroyedAt:
+   Ai.Items.WindTome1WorldTests.W10_TheCliffs_ADestroyedNewbornIsTheOneWhoseFloorIsNotBelowIt_EqualsTheKey(name: "cliff_hb9_gateoff", height: 9, strikeDuringPose: True, destroyedAt:
+['Échoué!  - échec\xa0:     5, réussite\xa0:   112, ignorée(s)\xa0:     0, total\xa0:   117, durée\xa0: 42 s - Alundra.Tests.dll (net9.0)']
+git diff after: empty

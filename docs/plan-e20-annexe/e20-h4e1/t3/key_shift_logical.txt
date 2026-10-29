@@ -1,0 +1,6 @@
+key_shift_logical 3
+   Combat.TargetQueryDistanceKeyTests.Q1_DistanceKey_AtTheCornerOfMinus32768Pixels_IsTheNegativeInteger2Pow31_AndTheOrdinaryKeysAreTheSquaredDistance
+   Combat.TargetQueryDistanceKeyTests.Q1_DistanceKey_EqualsTheKeyTheRealQueryWroteForEveryResultOfTheVectorsOfH4b
+   Combat.TargetQueryDistanceKeyTests.Q1_DistanceKey_TakesTheDifferenceOn32Bits_ThenShiftsIt_AsTheQueryDoes
+['Échoué!  - échec\xa0:     3, réussite\xa0:     0, ignorée(s)\xa0:     0, total\xa0:     3, durée\xa0: 42 ms - Alundra.Tests.dll (net9.0)']
+git diff after: empty

@@ -1,0 +1,10 @@
+guard_no_return 7
+   Ai.Items.WindTome1AiTests.C1_TheCancellation_IsNeutral_TheStrikesAlreadyBornAreLeftAlone_TheItemIsFreedByTheGeneralCancellationOfH0a
+   Ai.Items.WindTome1DriverTests.D1_ThePilot_EightHundredVectorsOfTheOracle_AreReplayed_AnswerPhaseAnimationItemLastTargetBirthsGeneratorKeysAndTheCancellationOfTheGuard
+   Ai.Items.WindTome1DriverTests.D3_TheGuard_OnTheSlope4_OrInAnotherAnimation_CancelsTheItem_AnswersOne_AndDoesNothingElse_NextToTheStrikeItSavesFromCancelling
+   Ai.Items.WindTome1DriverTests.D4_ThePhase2_AnswersZeroWhileTheAnimationIs0x34_OneOtherwise_WithNoGuard_AndAnyOtherPhaseAnswersZeroAndWritesNothing
+   Ai.Items.WindTome1DriverTests.D5_ThePhase0_ClearsTheLastTarget_GoesToThePhase1_AndStrikesInTheSameCall_WithNoTestOfTheAnimation
+   Ai.Items.WindTome1WorldTests.W3_AnInterruptionAtTheTickT_EqualsTheKey_TheItemFreed_NoMoreBirth_TheStrikesAlreadyBornGoOn_TheHeroOfTheKeyBeforeT(name: "hurt102_gateoff", folder: "critic/critic_keys", strikeDuringPose: True)
+   Ai.Items.WindTome1WorldTests.W3_AnInterruptionAtTheTickT_EqualsTheKey_TheItemFreed_NoMoreBirth_TheStrikesAlreadyBornGoOn_TheHeroOfTheKeyBeforeT(name: "hurt42_gateoff", folder: "critic/critic_keys", strikeDuringPose: True)
+['Échoué!  - échec\xa0:     7, réussite\xa0:   110, ignorée(s)\xa0:     0, total\xa0:   117, durée\xa0: 43 s - Alundra.Tests.dll (net9.0)']
+git diff after: empty

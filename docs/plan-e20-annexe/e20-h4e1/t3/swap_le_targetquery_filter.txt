@@ -1,0 +1,4 @@
+swap_le 0
+[]
+NO SUMMARY, raw tail:    at System.Runtime.CompilerServices.AsyncTaskMethodBuilder`1[[Sys |  | Série de tests abandonnée. |  | La série de tests active a été abandonnée, car le processus hôte s'est arrêté de manière inattendue. Inspectez la pile des appels ci-dessus, le cas échéant, pour obtenir plus d'informations sur l'origine de l'exception. | Test en cours d'exécution au moment du plantage :  | Alundra.Tests.Combat.TargetQueryTests.Q4_ThePivotIsFixedAtTheEntry_ItIsNotRecomputedAfterASwap |  | Ce test est éventuellement à l'origine du plantage. |  | Pièces jointes : |   D:\development\repo\alundra-casaengine-project-converter\Alundra.Tests\TestResults\77478bea-d824-4ec7-b539-0e7e5fcdf7ba\Sequence_4cdf32e8a12b49418ce187db55b6c306.xml
+git diff after: empty

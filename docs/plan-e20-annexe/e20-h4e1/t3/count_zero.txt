@@ -1,0 +1,4 @@
+count_zero 1
+   Ai.Items.WindTome1ProductionTests.P3_OneTargetNear_TheKeyOfOneNearFixGateHolds_TheFirstStrikeFallsOnIt_TheLastTargetIsItsCase
+['Échoué!  - échec\xa0:     1, réussite\xa0:   116, ignorée(s)\xa0:     0, total\xa0:   117, durée\xa0: 43 s - Alundra.Tests.dll (net9.0)']
+git diff after: empty

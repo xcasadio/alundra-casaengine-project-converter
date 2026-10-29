@@ -1,0 +1,26 @@
+q_inclusive 23
+   Ai.Items.WindTome1DriverTests.D2_ABirthRefused_WithATarget_StoresTheLastTarget_AndWritesNoForce_NextToTheBirthAccepted_ThatWritesTheForceOfTheStrike
+   Ai.Items.WindTome1DriverTests.D3_TheGateOf0x33_InTheFaithfulMode_StopsTheStrikeInThePose0x32WithoutAQuery_NextToTheAnimation0x33ThatAsks_AndToTheSettingThatLetsThePoseStrike
+   Ai.Items.WindTome1DriverTests.D5_ThePhase0_ClearsTheLastTarget_GoesToThePhase1_AndStrikesInTheSameCall_WithNoTestOfTheAnimation
+   Ai.Items.WindTome1DriverTests.D7a_TheKey25600Passes_InTheFourDirections_AndTheKey25601Stops(dx: -160, dy: 0)
+   Ai.Items.WindTome1DriverTests.D7a_TheKey25600Passes_InTheFourDirections_AndTheKey25601Stops(dx: 0, dy: -160)
+   Ai.Items.WindTome1DriverTests.D7a_TheKey25600Passes_InTheFourDirections_AndTheKey25601Stops(dx: 0, dy: 160)
+   Ai.Items.WindTome1DriverTests.D7a_TheKey25600Passes_InTheFourDirections_AndTheKey25601Stops(dx: 128, dy: 96)
+   Ai.Items.WindTome1DriverTests.D7a_TheKey25600Passes_InTheFourDirections_AndTheKey25601Stops(dx: 160, dy: 0)
+   Ai.Items.WindTome1DriverTests.D7b_TheHeightOfTheTarget_Hero80PixelsPasses_OneRawUnitMoreSkipsItAndTheSearchGoesOn
+   Ai.Items.WindTome1DriverTests.D7c_D8_UnderTheSortFromThreeAndFewerThanThreeResults_AFarCandidateInFrontStopsTheSearch_NextToTheNearOneInFront
+   Ai.Items.WindTome1DriverTests.D7d_TheLastTarget_IsSkippedByCase_AnEntityBornInTheSameCaseToo_NextToTheTargetThatWasNotTheLastOne
+   Ai.Items.WindTome1DriverTests.D8_ThePilotDoesNotTestTheFloorOfAStrikeOnATarget_TheForceIsWrittenWhateverTheFloorOfTheNewborn
+   Ai.Items.WindTome1ProductionTests.P3_OneTargetNear_TheKeyOfOneNearFixGateHolds_TheFirstStrikeFallsOnIt_TheLastTargetIsItsCase
+   Ai.Items.WindTome1WorldTests.W5_OneTargetNear_EqualsTheKey_TheStrikeFallsOnIt_TheTouchesAtTheTicksS9AndTwentyFiveLater_NineDrawsAtATouch(name: "one_near_fix", family: "fix")
+   Ai.Items.WindTome1WorldTests.W5_OneTargetNear_EqualsTheKey_TheStrikeFallsOnIt_TheTouchesAtTheTicksS9AndTwentyFiveLater_NineDrawsAtATouch(name: "one_near_fixgate", family: "fixgate")
+   Ai.Items.WindTome1WorldTests.W6_SixTargets_WithTiesAtTheSameDistance_EqualTheKey_TheExactOrderOfTheSort(name: "six_fix", family: "fix")
+   Ai.Items.WindTome1WorldTests.W6_SixTargets_WithTiesAtTheSameDistance_EqualTheKey_TheExactOrderOfTheSort(name: "six_fixgate", family: "fixgate")
+   Ai.Items.WindTome1WorldTests.W7_D8_TheFirstCandidateNotSkippedDecides_AFarOneInFrontStopsTheSearchUnderTheSortFromThree_EqualsTheKey(name: "d8_far_first_fix", family: "fix")
+   Ai.Items.WindTome1WorldTests.W7_D8_TheFirstCandidateNotSkippedDecides_AFarOneInFrontStopsTheSearchUnderTheSortFromThree_EqualsTheKey(name: "d8_far_first_fixgate", family: "fixgate")
+   Combat.TargetQueryTests.Q2_CorrectedMode_ReplaysTheVectorsOfTheOracle
+   Combat.TargetQueryTests.Q3_AFreeCellBetweenTwoCandidates_TheScanGoesBySlotNotByListIndex
+   Combat.TargetQueryTests.Q3_TheBound_ExclusiveInTheBinaryInclusiveWhenCorrected
+   Combat.TargetQueryTests.Q6_TheDefaultCall_UsesTheProductionSettings
+['Échoué!  - échec\xa0:    23, réussite\xa0:    94, ignorée(s)\xa0:     0, total\xa0:   117, durée\xa0: 43 s - Alundra.Tests.dll (net9.0)']
+git diff after: empty

@@ -1,0 +1,37 @@
+key_dy_only 34
+   Ai.Items.WindTome1DriverTests.D1_ThePilot_EightHundredVectorsOfTheOracle_AreReplayed_AnswerPhaseAnimationItemLastTargetBirthsGeneratorKeysAndTheCancellationOfTheGuard
+   Ai.Items.WindTome1DriverTests.D7a_TheKey25600Passes_InTheFourDirections_AndTheKey25601Stops(dx: -160, dy: 0)
+   Ai.Items.WindTome1DriverTests.D7a_TheKey25600Passes_InTheFourDirections_AndTheKey25601Stops(dx: 0, dy: -160)
+   Ai.Items.WindTome1DriverTests.D7a_TheKey25600Passes_InTheFourDirections_AndTheKey25601Stops(dx: 0, dy: 160)
+   Ai.Items.WindTome1DriverTests.D7a_TheKey25600Passes_InTheFourDirections_AndTheKey25601Stops(dx: 160, dy: 0)
+   Ai.Items.WindTome1DriverTests.D7c_D8_UnderTheSortFromThreeAndFewerThanThreeResults_AFarCandidateInFrontStopsTheSearch_NextToTheNearOneInFront
+   Ai.Items.WindTome1WorldTests.W6_SixTargets_WithTiesAtTheSameDistance_EqualTheKey_TheExactOrderOfTheSort(name: "six_dec", family: "dec")
+   Ai.Items.WindTome1WorldTests.W6_SixTargets_WithTiesAtTheSameDistance_EqualTheKey_TheExactOrderOfTheSort(name: "six_dec_gateoff", family: "dec_gateoff")
+   Ai.Items.WindTome1WorldTests.W6_SixTargets_WithTiesAtTheSameDistance_EqualTheKey_TheExactOrderOfTheSort(name: "six_fix", family: "fix")
+   Ai.Items.WindTome1WorldTests.W6_SixTargets_WithTiesAtTheSameDistance_EqualTheKey_TheExactOrderOfTheSort(name: "six_fixgate", family: "fixgate")
+   Ai.Items.WindTome1WorldTests.W7_D8_TheFirstCandidateNotSkippedDecides_AFarOneInFrontStopsTheSearchUnderTheSortFromThree_EqualsTheKey(name: "d8_far_first_dec", family: "dec")
+   Ai.Items.WindTome1WorldTests.W7_D8_TheFirstCandidateNotSkippedDecides_AFarOneInFrontStopsTheSearchUnderTheSortFromThree_EqualsTheKey(name: "d8_far_first_fix", family: "fix")
+   Ai.Items.WindTome1WorldTests.W7_D8_TheFirstCandidateNotSkippedDecides_AFarOneInFrontStopsTheSearchUnderTheSortFromThree_EqualsTheKey(name: "d8_far_first_fixgate", family: "fixgate")
+   Ai.Items.WindTome1WorldTests.W7_D8_TheFirstCandidateNotSkippedDecides_AFarOneInFrontStopsTheSearchUnderTheSortFromThree_EqualsTheKey(name: "d8_near_first_dec", family: "dec")
+   Ai.Items.WindTome1WorldTests.W7_D8_TheFirstCandidateNotSkippedDecides_AFarOneInFrontStopsTheSearchUnderTheSortFromThree_EqualsTheKey(name: "d8_three_sorted_dec", family: "dec")
+   Ai.Items.WindTome1WorldTests.W7_TheEdgeOf160Pixels_TheKey25600Passes_25601AndMoreStop_EqualsTheKey_InTheFourDirections(name: "edge_east161_dec")
+   Ai.Items.WindTome1WorldTests.W7_TheEdgeOf160Pixels_TheKey25600Passes_25601AndMoreStop_EqualsTheKey_InTheFourDirections(name: "edge_east161_frac_dec")
+   Ai.Items.WindTome1WorldTests.W7_TheEdgeOf160Pixels_TheKey25600Passes_25601AndMoreStop_EqualsTheKey_InTheFourDirections(name: "edge_west161_h200_dec")
+   Combat.TargetQueryDistanceKeyTests.Q1_DistanceKey_AtTheCornerOfMinus32768Pixels_IsTheNegativeInteger2Pow31_AndTheOrdinaryKeysAreTheSquaredDistance
+   Combat.TargetQueryDistanceKeyTests.Q1_DistanceKey_EqualsTheKeyTheRealQueryWroteForEveryResultOfTheVectorsOfH4b
+   Combat.TargetQueryDistanceKeyTests.Q1_DistanceKey_TakesTheDifferenceOn32Bits_ThenShiftsIt_AsTheQueryDoes
+   Combat.TargetQueryTests.Q1_BinaryMode_ReplaysTheVectorsOfTheRealCode
+   Combat.TargetQueryTests.Q2_CorrectedMode_ReplaysTheVectorsOfTheOracle
+   Combat.TargetQueryTests.Q3_AFreeCellBetweenTwoCandidates_TheScanGoesBySlotNotByListIndex
+   Combat.TargetQueryTests.Q3_HitAnimByte_BitForty_Excludes
+   Combat.TargetQueryTests.Q3_Mask_KeepsTheEntitiesWithOneBitOfTheMask
+   Combat.TargetQueryTests.Q3_Response_EightyIsDiscarded_FortyC0And00AreKept
+   Combat.TargetQueryTests.Q3_TheBound_ExclusiveInTheBinaryInclusiveWhenCorrected
+   Combat.TargetQueryTests.Q4_DistinctKeys_AreSortedAscending
+   Combat.TargetQueryTests.Q4_FourResultsWithTies_TakeTheOrderOfHoare
+   Combat.TargetQueryTests.Q4_TheKeyIsTheSquaredDistanceOnBothAxes
+   Combat.TargetQueryTests.Q4_ThePivotIsFixedAtTheEntry_ItIsNotRecomputedAfterASwap
+   Combat.TargetQueryTests.Q5_TheDifferenceIsComputedOn32Bits_ThenShifted
+   Combat.TargetQueryTests.Q6_TheDefaultCall_UsesTheProductionSettings
+['Échoué!  - échec\xa0:    34, réussite\xa0:    83, ignorée(s)\xa0:     0, total\xa0:   117, durée\xa0: 42 s - Alundra.Tests.dll (net9.0)']
+git diff after: empty

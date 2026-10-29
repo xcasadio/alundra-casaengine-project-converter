@@ -1,0 +1,63 @@
+q_mask2 60
+   Ai.Items.WindTome1DriverTests.D1_ThePilot_EightHundredVectorsOfTheOracle_AreReplayed_AnswerPhaseAnimationItemLastTargetBirthsGeneratorKeysAndTheCancellationOfTheGuard
+   Ai.Items.WindTome1DriverTests.D2_ABirthRefused_WithATarget_StoresTheLastTarget_AndWritesNoForce_NextToTheBirthAccepted_ThatWritesTheForceOfTheStrike
+   Ai.Items.WindTome1DriverTests.D3_TheGateOf0x33_InTheFaithfulMode_StopsTheStrikeInThePose0x32WithoutAQuery_NextToTheAnimation0x33ThatAsks_AndToTheSettingThatLetsThePoseStrike
+   Ai.Items.WindTome1DriverTests.D5_ThePhase0_ClearsTheLastTarget_GoesToThePhase1_AndStrikesInTheSameCall_WithNoTestOfTheAnimation
+   Ai.Items.WindTome1DriverTests.D7a_TheKey25600Passes_InTheFourDirections_AndTheKey25601Stops(dx: -160, dy: 0)
+   Ai.Items.WindTome1DriverTests.D7a_TheKey25600Passes_InTheFourDirections_AndTheKey25601Stops(dx: 0, dy: -160)
+   Ai.Items.WindTome1DriverTests.D7a_TheKey25600Passes_InTheFourDirections_AndTheKey25601Stops(dx: 0, dy: 160)
+   Ai.Items.WindTome1DriverTests.D7a_TheKey25600Passes_InTheFourDirections_AndTheKey25601Stops(dx: 128, dy: 96)
+   Ai.Items.WindTome1DriverTests.D7a_TheKey25600Passes_InTheFourDirections_AndTheKey25601Stops(dx: 160, dy: 0)
+   Ai.Items.WindTome1DriverTests.D7b_TheHeightOfTheTarget_Hero80PixelsPasses_OneRawUnitMoreSkipsItAndTheSearchGoesOn
+   Ai.Items.WindTome1DriverTests.D7c_D8_UnderTheSortFromThreeAndFewerThanThreeResults_AFarCandidateInFrontStopsTheSearch_NextToTheNearOneInFront
+   Ai.Items.WindTome1DriverTests.D7d_TheLastTarget_IsSkippedByCase_AnEntityBornInTheSameCaseToo_NextToTheTargetThatWasNotTheLastOne
+   Ai.Items.WindTome1DriverTests.D8_ThePilotDoesNotTestTheFloorOfAStrikeOnATarget_TheForceIsWrittenWhateverTheFloorOfTheNewborn
+   Ai.Items.WindTome1ProductionTests.P3_OneTargetNear_TheKeyOfOneNearFixGateHolds_TheFirstStrikeFallsOnIt_TheLastTargetIsItsCase
+   Ai.Items.WindTome1WorldTests.W5_OneTargetNear_EqualsTheKey_TheStrikeFallsOnIt_TheTouchesAtTheTicksS9AndTwentyFiveLater_NineDrawsAtATouch(name: "one_near_dec", family: "dec")
+   Ai.Items.WindTome1WorldTests.W5_OneTargetNear_EqualsTheKey_TheStrikeFallsOnIt_TheTouchesAtTheTicksS9AndTwentyFiveLater_NineDrawsAtATouch(name: "one_near_dec_gateoff", family: "dec_gateoff")
+   Ai.Items.WindTome1WorldTests.W5_OneTargetNear_EqualsTheKey_TheStrikeFallsOnIt_TheTouchesAtTheTicksS9AndTwentyFiveLater_NineDrawsAtATouch(name: "one_near_fix", family: "fix")
+   Ai.Items.WindTome1WorldTests.W5_OneTargetNear_EqualsTheKey_TheStrikeFallsOnIt_TheTouchesAtTheTicksS9AndTwentyFiveLater_NineDrawsAtATouch(name: "one_near_fixgate", family: "fixgate")
+   Ai.Items.WindTome1WorldTests.W6_SixTargets_WithTiesAtTheSameDistance_EqualTheKey_TheExactOrderOfTheSort(name: "six_dec", family: "dec")
+   Ai.Items.WindTome1WorldTests.W6_SixTargets_WithTiesAtTheSameDistance_EqualTheKey_TheExactOrderOfTheSort(name: "six_dec_gateoff", family: "dec_gateoff")
+   Ai.Items.WindTome1WorldTests.W6_SixTargets_WithTiesAtTheSameDistance_EqualTheKey_TheExactOrderOfTheSort(name: "six_fix", family: "fix")
+   Ai.Items.WindTome1WorldTests.W6_SixTargets_WithTiesAtTheSameDistance_EqualTheKey_TheExactOrderOfTheSort(name: "six_fixgate", family: "fixgate")
+   Ai.Items.WindTome1WorldTests.W7_D8_TheFirstCandidateNotSkippedDecides_AFarOneInFrontStopsTheSearchUnderTheSortFromThree_EqualsTheKey(name: "d8_far_first_fix", family: "fix")
+   Ai.Items.WindTome1WorldTests.W7_D8_TheFirstCandidateNotSkippedDecides_AFarOneInFrontStopsTheSearchUnderTheSortFromThree_EqualsTheKey(name: "d8_far_first_fixgate", family: "fixgate")
+   Ai.Items.WindTome1WorldTests.W7_D8_TheFirstCandidateNotSkippedDecides_AFarOneInFrontStopsTheSearchUnderTheSortFromThree_EqualsTheKey(name: "d8_near_first_dec", family: "dec")
+   Ai.Items.WindTome1WorldTests.W7_D8_TheFirstCandidateNotSkippedDecides_AFarOneInFrontStopsTheSearchUnderTheSortFromThree_EqualsTheKey(name: "d8_three_sorted_dec", family: "dec")
+   Ai.Items.WindTome1WorldTests.W7_TheEdgeOf160Pixels_TheKey25600Passes_25601AndMoreStop_EqualsTheKey_InTheFourDirections(name: "edge_east160_dec")
+   Ai.Items.WindTome1WorldTests.W7_TheEdgeOf160Pixels_TheKey25600Passes_25601AndMoreStop_EqualsTheKey_InTheFourDirections(name: "edge_east160_frac_dec")
+   Ai.Items.WindTome1WorldTests.W7_TheEdgeOf160Pixels_TheKey25600Passes_25601AndMoreStop_EqualsTheKey_InTheFourDirections(name: "edge_south160_dec")
+   Ai.Items.WindTome1WorldTests.W7_TheEdgeOf160Pixels_TheKey25600Passes_25601AndMoreStop_EqualsTheKey_InTheFourDirections(name: "edge_west160_h200_dec")
+   Ai.Items.WindTome1WorldTests.W7_TheGateOfTheHeight_ATargetExactly80PixelsAboveThePlayerPasses_OneRawUnitHigherIsSkipped_EqualsTheKey(name: "zgate_pass_dec", passes: True)
+   Ai.Items.WindTome1WorldTests.W8_TheLastTargetIsAPointerOfTheBinary_ABlockBornInTheCaseOfTheOldTargetIsSkippedAsTheOldOneIs_EqualsTheKey(name: "slot_control_dec")
+   Ai.Items.WindTome1WorldTests.W8_TheLastTargetIsAPointerOfTheBinary_ABlockBornInTheCaseOfTheOldTargetIsSkippedAsTheOldOneIs_EqualsTheKey(name: "slot_reuse_dec")
+   Combat.TargetQueryTests.Q1_BinaryMode_ReplaysTheVectorsOfTheRealCode
+   Combat.TargetQueryTests.Q2_CorrectedMode_ReplaysTheVectorsOfTheOracle
+   Combat.TargetQueryTests.Q3_AFreeCellBetweenTwoCandidates_TheScanGoesBySlotNotByListIndex
+   Combat.TargetQueryTests.Q3_AProxyOutsideTheTable_IsNeverACandidate
+   Combat.TargetQueryTests.Q3_BlockedByEntity_ExcludesTheBlockedOne
+   Combat.TargetQueryTests.Q3_HitAnimByte_BitForty_Excludes
+   Combat.TargetQueryTests.Q3_Mask_KeepsTheEntitiesWithOneBitOfTheMask
+   Combat.TargetQueryTests.Q3_NoSheet_Excludes
+   Combat.TargetQueryTests.Q3_Response_EightyIsDiscarded_FortyC0And00AreKept
+   Combat.TargetQueryTests.Q3_Response_IsTheByteOfTheAskedType
+   Combat.TargetQueryTests.Q3_StatusFour_IsNotACandidateAndStatusOneNeither
+   Combat.TargetQueryTests.Q3_Status_OnlyTwoAndThreeAreCandidates
+   Combat.TargetQueryTests.Q3_TheBound_ExclusiveInTheBinaryInclusiveWhenCorrected
+   Combat.TargetQueryTests.Q3_TheCaller_IsNeverACandidate
+   Combat.TargetQueryTests.Q3_TheHeroAtSlotZero_EvenFullyEligible_IsNeverACandidate
+   Combat.TargetQueryTests.Q3_TheTwoCounters_ExcludeAnEntityWhenNonZero
+   Combat.TargetQueryTests.Q4_DistinctKeys_AreSortedAscending
+   Combat.TargetQueryTests.Q4_FourResultsWithTies_TakeTheOrderOfHoare
+   Combat.TargetQueryTests.Q4_TheDistanceIsMeasuredFromTheCaller
+   Combat.TargetQueryTests.Q4_TheKeyIsTheSquaredDistanceOnBothAxes
+   Combat.TargetQueryTests.Q4_ThePivotIsFixedAtTheEntry_ItIsNotRecomputedAfterASwap
+   Combat.TargetQueryTests.Q4_ThreeResultsWithEqualKeys_TakeTheOrderOfHoare
+   Combat.TargetQueryTests.Q4_TwoResultsInTheWrongOrder_AreNotSortedInTheBinaryAndSortedWhenCorrected
+   Combat.TargetQueryTests.Q5_TheDifferenceIsComputedOn32Bits_ThenShifted
+   Combat.TargetQueryTests.Q5_TheDifferenceIsShiftedArithmetically_ANegativeOffsetIsItsAbsoluteDistance
+   Combat.TargetQueryTests.Q5_TheKeyIsUnsigned_ASquaredDistanceOfTwoToThe31IsTheFarthest
+   Combat.TargetQueryTests.Q6_TheDefaultCall_UsesTheProductionSettings
+['Échoué!  - échec\xa0:    60, réussite\xa0:    57, ignorée(s)\xa0:     0, total\xa0:   117, durée\xa0: 43 s - Alundra.Tests.dll (net9.0)']
+git diff after: empty

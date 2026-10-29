@@ -1,0 +1,6 @@
+z_ge 3
+   Ai.Items.WindTome1DriverTests.D1_ThePilot_EightHundredVectorsOfTheOracle_AreReplayed_AnswerPhaseAnimationItemLastTargetBirthsGeneratorKeysAndTheCancellationOfTheGuard
+   Ai.Items.WindTome1DriverTests.D7b_TheHeightOfTheTarget_Hero80PixelsPasses_OneRawUnitMoreSkipsItAndTheSearchGoesOn
+   Ai.Items.WindTome1WorldTests.W7_TheGateOfTheHeight_ATargetExactly80PixelsAboveThePlayerPasses_OneRawUnitHigherIsSkipped_EqualsTheKey(name: "zgate_pass_dec", passes: True)
+['Échoué!  - échec\xa0:     3, réussite\xa0:   114, ignorée(s)\xa0:     0, total\xa0:   117, durée\xa0: 44 s - Alundra.Tests.dll (net9.0)']
+git diff after: empty

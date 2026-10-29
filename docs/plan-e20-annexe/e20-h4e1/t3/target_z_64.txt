@@ -1,0 +1,25 @@
+target_z_64 22
+   Ai.Items.WindTome1DriverTests.D1_ThePilot_EightHundredVectorsOfTheOracle_AreReplayed_AnswerPhaseAnimationItemLastTargetBirthsGeneratorKeysAndTheCancellationOfTheGuard
+   Ai.Items.WindTome1DriverTests.D2_ABirthRefused_WithATarget_StoresTheLastTarget_AndWritesNoForce_NextToTheBirthAccepted_ThatWritesTheForceOfTheStrike
+   Ai.Items.WindTome1ProductionTests.P3_OneTargetNear_TheKeyOfOneNearFixGateHolds_TheFirstStrikeFallsOnIt_TheLastTargetIsItsCase
+   Ai.Items.WindTome1WorldTests.W5_OneTargetNear_EqualsTheKey_TheStrikeFallsOnIt_TheTouchesAtTheTicksS9AndTwentyFiveLater_NineDrawsAtATouch(name: "one_near_dec", family: "dec")
+   Ai.Items.WindTome1WorldTests.W5_OneTargetNear_EqualsTheKey_TheStrikeFallsOnIt_TheTouchesAtTheTicksS9AndTwentyFiveLater_NineDrawsAtATouch(name: "one_near_dec_gateoff", family: "dec_gateoff")
+   Ai.Items.WindTome1WorldTests.W5_OneTargetNear_EqualsTheKey_TheStrikeFallsOnIt_TheTouchesAtTheTicksS9AndTwentyFiveLater_NineDrawsAtATouch(name: "one_near_fix", family: "fix")
+   Ai.Items.WindTome1WorldTests.W5_OneTargetNear_EqualsTheKey_TheStrikeFallsOnIt_TheTouchesAtTheTicksS9AndTwentyFiveLater_NineDrawsAtATouch(name: "one_near_fixgate", family: "fixgate")
+   Ai.Items.WindTome1WorldTests.W6_SixTargets_WithTiesAtTheSameDistance_EqualTheKey_TheExactOrderOfTheSort(name: "six_dec", family: "dec")
+   Ai.Items.WindTome1WorldTests.W6_SixTargets_WithTiesAtTheSameDistance_EqualTheKey_TheExactOrderOfTheSort(name: "six_dec_gateoff", family: "dec_gateoff")
+   Ai.Items.WindTome1WorldTests.W6_SixTargets_WithTiesAtTheSameDistance_EqualTheKey_TheExactOrderOfTheSort(name: "six_fix", family: "fix")
+   Ai.Items.WindTome1WorldTests.W6_SixTargets_WithTiesAtTheSameDistance_EqualTheKey_TheExactOrderOfTheSort(name: "six_fixgate", family: "fixgate")
+   Ai.Items.WindTome1WorldTests.W7_D8_TheFirstCandidateNotSkippedDecides_AFarOneInFrontStopsTheSearchUnderTheSortFromThree_EqualsTheKey(name: "d8_far_first_fix", family: "fix")
+   Ai.Items.WindTome1WorldTests.W7_D8_TheFirstCandidateNotSkippedDecides_AFarOneInFrontStopsTheSearchUnderTheSortFromThree_EqualsTheKey(name: "d8_far_first_fixgate", family: "fixgate")
+   Ai.Items.WindTome1WorldTests.W7_D8_TheFirstCandidateNotSkippedDecides_AFarOneInFrontStopsTheSearchUnderTheSortFromThree_EqualsTheKey(name: "d8_near_first_dec", family: "dec")
+   Ai.Items.WindTome1WorldTests.W7_D8_TheFirstCandidateNotSkippedDecides_AFarOneInFrontStopsTheSearchUnderTheSortFromThree_EqualsTheKey(name: "d8_three_sorted_dec", family: "dec")
+   Ai.Items.WindTome1WorldTests.W7_TheEdgeOf160Pixels_TheKey25600Passes_25601AndMoreStop_EqualsTheKey_InTheFourDirections(name: "edge_east160_dec")
+   Ai.Items.WindTome1WorldTests.W7_TheEdgeOf160Pixels_TheKey25600Passes_25601AndMoreStop_EqualsTheKey_InTheFourDirections(name: "edge_east160_frac_dec")
+   Ai.Items.WindTome1WorldTests.W7_TheEdgeOf160Pixels_TheKey25600Passes_25601AndMoreStop_EqualsTheKey_InTheFourDirections(name: "edge_south160_dec")
+   Ai.Items.WindTome1WorldTests.W7_TheEdgeOf160Pixels_TheKey25600Passes_25601AndMoreStop_EqualsTheKey_InTheFourDirections(name: "edge_west160_h200_dec")
+   Ai.Items.WindTome1WorldTests.W7_TheGateOfTheHeight_ATargetExactly80PixelsAboveThePlayerPasses_OneRawUnitHigherIsSkipped_EqualsTheKey(name: "zgate_pass_dec", passes: True)
+   Ai.Items.WindTome1WorldTests.W8_TheLastTargetIsAPointerOfTheBinary_ABlockBornInTheCaseOfTheOldTargetIsSkippedAsTheOldOneIs_EqualsTheKey(name: "slot_control_dec")
+   Ai.Items.WindTome1WorldTests.W8_TheLastTargetIsAPointerOfTheBinary_ABlockBornInTheCaseOfTheOldTargetIsSkippedAsTheOldOneIs_EqualsTheKey(name: "slot_reuse_dec")
+['Échoué!  - échec\xa0:    22, réussite\xa0:    95, ignorée(s)\xa0:     0, total\xa0:   117, durée\xa0: 42 s - Alundra.Tests.dll (net9.0)']
+git diff after: empty

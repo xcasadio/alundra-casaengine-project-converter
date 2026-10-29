@@ -1,0 +1,19 @@
+q_sort2 16
+   Ai.Items.WindTome1DriverTests.D1_ThePilot_EightHundredVectorsOfTheOracle_AreReplayed_AnswerPhaseAnimationItemLastTargetBirthsGeneratorKeysAndTheCancellationOfTheGuard
+   Ai.Items.WindTome1DriverTests.D7c_D8_UnderTheSortFromThreeAndFewerThanThreeResults_AFarCandidateInFrontStopsTheSearch_NextToTheNearOneInFront
+   Ai.Items.WindTome1WorldTests.W6_SixTargets_WithTiesAtTheSameDistance_EqualTheKey_TheExactOrderOfTheSort(name: "six_fix", family: "fix")
+   Ai.Items.WindTome1WorldTests.W6_SixTargets_WithTiesAtTheSameDistance_EqualTheKey_TheExactOrderOfTheSort(name: "six_fixgate", family: "fixgate")
+   Ai.Items.WindTome1WorldTests.W7_D8_TheFirstCandidateNotSkippedDecides_AFarOneInFrontStopsTheSearchUnderTheSortFromThree_EqualsTheKey(name: "d8_far_first_fix", family: "fix")
+   Ai.Items.WindTome1WorldTests.W7_D8_TheFirstCandidateNotSkippedDecides_AFarOneInFrontStopsTheSearchUnderTheSortFromThree_EqualsTheKey(name: "d8_far_first_fixgate", family: "fixgate")
+   Ai.Items.WindTome1WorldTests.W7_D8_TheFirstCandidateNotSkippedDecides_AFarOneInFrontStopsTheSearchUnderTheSortFromThree_EqualsTheKey(name: "d8_three_sorted_dec", family: "dec")
+   Combat.TargetQueryTests.Q1_BinaryMode_ReplaysTheVectorsOfTheRealCode
+   Combat.TargetQueryTests.Q2_CorrectedMode_ReplaysTheVectorsOfTheOracle
+   Combat.TargetQueryTests.Q4_TheDistanceIsMeasuredFromTheCaller
+   Combat.TargetQueryTests.Q4_TheKeyIsTheSquaredDistanceOnBothAxes
+   Combat.TargetQueryTests.Q4_ThreeResultsWithEqualKeys_TakeTheOrderOfHoare
+   Combat.TargetQueryTests.Q4_TwoResultsInTheWrongOrder_AreNotSortedInTheBinaryAndSortedWhenCorrected
+   Combat.TargetQueryTests.Q5_TheDifferenceIsComputedOn32Bits_ThenShifted
+   Combat.TargetQueryTests.Q5_TheDifferenceIsShiftedArithmetically_ANegativeOffsetIsItsAbsoluteDistance
+   Combat.TargetQueryTests.Q5_TheKeyIsUnsigned_ASquaredDistanceOfTwoToThe31IsTheFarthest
+['Échoué!  - échec\xa0:    16, réussite\xa0:   101, ignorée(s)\xa0:     0, total\xa0:   117, durée\xa0: 43 s - Alundra.Tests.dll (net9.0)']
+git diff after: empty
