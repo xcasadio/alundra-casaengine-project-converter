@@ -876,6 +876,10 @@ public static class PlayerManager
         {
             FireTome2Ai.Cancel(player);
         }
+        else if (item == WindTome1Item)
+        {
+            WindTome1Ai.Cancel(player);
+        }
         else
         {
             ItemCancelStub(item);
@@ -1123,6 +1127,9 @@ public static class PlayerManager
     /// <summary>E20.h4d1 (phase B): the fire tome 2, the item <c>0x30</c>; its start is the start of the tomes of h4a (<see cref="TomeStart"/>), its driver and its cancellation are <see cref="FireTome2Ai"/>'s (the other tomes stay named stubs).</summary>
     private const uint FireTome2Item = 0x30;
 
+    /// <summary>E20.h4e1 (phase B): the wind tome 1, the item <c>0x31</c>; its start is the start of the tomes of h4a (<see cref="TomeStart"/>), its driver and its cancellation are <see cref="WindTome1Ai"/>'s (the other tomes stay named stubs).</summary>
+    private const uint WindTome1Item = 0x31;
+
     /// <summary>
     /// E20.h0a, the start <c>0x8003499C</c>: the item of the Circle is promoted by <see cref="SetItemIdFromCurrentItemId"/> (<c>0x8004E0F8</c>, -1 without tables or without the item); a refusal (sound 3, answer 1) when it is
     /// <c>&gt;= 0x62</c>, when another item is in use, outside <c>0x1F</c> to <c>0x32</c> or in a hole of the table <c>0x8002339C</c> (<c>0x21</c>, <c>0x22</c>, <c>0x28</c>, <c>0x2A</c>). The same item in use is no refusal: its start runs again.
@@ -1140,7 +1147,7 @@ public static class PlayerManager
             return 1;
         }
 
-        var answer = ItemStartForTests is { } start ? start(player, item) : item == BombItem ? BombAi.Start(player) : item == EarthTome1Item || item == EarthTome2Item || item == FireTome1Item || item == FireTome2Item ? TomeStart(player, item) : ItemStartStub(item);
+        var answer = ItemStartForTests is { } start ? start(player, item) : item == BombItem ? BombAi.Start(player) : item == EarthTome1Item || item == EarthTome2Item || item == FireTome1Item || item == FireTome2Item || item == WindTome1Item ? TomeStart(player, item) : ItemStartStub(item);
         if (answer == 0)
         {
             player.ItemInUse = item;
@@ -2051,7 +2058,7 @@ public static class PlayerManager
             return;
         }
 
-        var answer = ItemDriverForTests is { } driver ? driver(player, item) : item == BombItem ? BombAi.Drive(player) : item == EarthTome1Item ? EarthTome1Ai.Driver(player) : item == EarthTome2Item ? EarthTome2Ai.Driver(player) : item == FireTome1Item ? FireTome1Ai.Drive(player) : item == FireTome2Item ? FireTome2Ai.Driver(player) : ItemDriverStub(item);
+        var answer = ItemDriverForTests is { } driver ? driver(player, item) : item == BombItem ? BombAi.Drive(player) : item == EarthTome1Item ? EarthTome1Ai.Driver(player) : item == EarthTome2Item ? EarthTome2Ai.Driver(player) : item == FireTome1Item ? FireTome1Ai.Drive(player) : item == FireTome2Item ? FireTome2Ai.Driver(player) : item == WindTome1Item ? WindTome1Ai.Drive(player) : ItemDriverStub(item);
         if (player.ItemUseCounter < int.MaxValue)
         {
             player.ItemUseCounter++;
