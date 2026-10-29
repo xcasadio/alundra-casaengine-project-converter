@@ -13179,7 +13179,7 @@ l'oracle qui diverge au-delà d'une épingle de tick ; un test hors de la liste 
 **Retour arrière.** La phase B se retire seule (les entrées de table et les états : la cape ne fait plus rien) ; la phase A ne change aucun
 comportement.
 
-### 1.31 E20.h4 — Les magies des tomes ⏳ (h4a, h4b1, h4c1, h4e1 **READY** ; h4d1 **READY** à sa relecture supplémentaire du 2026-10-22 ; h4c2 et h4d2 READY puis **à réviser** après les réponses du 2026-10-22 ; h4b1b abandonnée ; h4b2 fondue dans E20.i2 ; h4e2 à h4f2 esquissées)
+### 1.31 E20.h4 — Les magies des tomes ⏳ (h4a, h4b1, h4c1, h4c2, h4d1, h4d2 et h4e1 **faites et CONFIRMED** du 2026-10-27 au 2026-10-29, §1.31.1 à §1.31.7 ; h4b1b abandonnée ; h4b2 fondue dans E20.i2 ; h4e2 à h4f2 esquissées)
 
 **Provenance.** Lecture au binaire du cadre et des tomes du 2026-10-17 et sa critique (`docs/plan-e20-annexe/e20-h4/`, `report.md` et `check.md`,
 la critique faisant foi : aucun fait de comportement réfuté ; D13, le sprite 154, la portée de Q-H4-2 et du §6 corrigés ; ses statistiques de
@@ -14266,7 +14266,41 @@ bouchons et `(C, 63)` n'est pas inscrit en production). **B** : les trois entré
 - **Retour arrière** : la phase B (les trois entrées et l'appel) ; la phase A : le fichier, `SpriteTypes` `{16}`, la classe des aides 32 bits, la référence de cible, et
   la fonction du compte, `ItemSpawnedEntity` et le créateur d'effet s'ils viennent de h4d2.
 
-#### 1.31.7 E20.h4e1 — Le vent 1 : le pilote `0x80035EB0`, la clé de distance et le plancher de naissance ⏳ (détaillée le 2026-10-18 ; REVISE, REVISE, révisions 1 et 2, **READY** à la relecture de clôture, `bb7bb47`)
+#### 1.31.7 E20.h4e1 — Le vent 1 : le pilote `0x80035EB0`, la clé de distance et le plancher de naissance ✅ (**faite et CONFIRMED le 2026-10-29**, `c153d50b` à `a4b18024`, ADR-0112 ; le tome de vent 1 jouable en production par le Rond ; recette de l'auteur à faire ; détaillée le 2026-10-18 ; REVISE, REVISE, révisions 1 et 2, **READY** à la relecture de clôture, `bb7bb47`)
+
+**Écarts de l'exécution (2026-10-29, acceptés par la session principale, `docs/plan-e20-annexe/e20-h4e1/t0/`, `t1/`, `t2/`, `t3/`).**
+- **D-H4E1-8** (P4) — Le mot `+0x144` du nouveau-né : le binaire le teste non nul, et les vecteurs y tiennent des mots quelconques (le
+  vecteur 4 lit 353 384 293) : l'hôte de test lit tout mot non nul comme « nouveau-né sur son plancher », là où le plan écrivait 1 ou 0. Pour
+  un nouveau-né détruit à la naissance, la clé porte 1 et `IsOnGround` reste 0 par construction : le comparateur exclut ce mot et vérifie à
+  sa place que « détruit dans la clé » égale « `PosZ <= FloorHeight` au retour » (la règle de l'hôte de D-H4E1-5).
+- **D-H4E1-9** (P4) — D-H4E1-7 appliquée comme D-H4D2-10 : les réglages sont les paramètres de la surcharge interne `Drive(héros, compte,
+  strikeDuringPose, inclusiveBound, sortThreshold)` ; `Drive(héros)` est l'entrée de production (le compte par `TargetQuery.StoredCount`
+  repris tel quel, `ProductionStrikeDuringPose` vrai, les constantes de `TargetQuery`) ; aucune constante rendue mutable. Le champ de
+  D-H4E1-2 s'appelle `EntityScriptProxy.ItemLastTargetSlot` (aucun homonyme).
+- **D-H4E1-10** (P3) — Le banc R-EL-4 : un bloc cible né par l'interface prend le Z de la DLL (binaire − 1, ADR-0026), les blocs et le leurre
+  naissent donc à l'argument Z −1 ; un bloc ne peut pas tenir un X brut fractionnaire (le moteur relit la position depuis sa racine en
+  flottant à chaque tick) : les blocs naissent au pixel `xraw >> 16`, et seule `edge_east160_frac` retranche sa fraction exacte `0xFFFF` du
+  bloc, de la frappe née sur lui et de ses étincelles (la décision que la fraction tranche est couverte par les vecteurs de (d1)) ; aucune
+  autre tolérance. `slot_reuse` fait naître le nouveau bloc juste après le tick du recyclage (`AfterTick`), comme l'oracle. Les
+  interruptions comparent le héros jusqu'au tick avant la poussée (R-EL-6) et retirent `snd(23)` des deux côtés dès ce tick.
+- **D-H4E1-11** (P4) — Un compteur de 65 535 ou plus est lu comme la sentinelle de la table : le comportement du binaire au-delà n'est pas
+  établi, aucun vecteur ne l'atteint (65 534 au plus) et le jeu ne passe pas 101.
+- **La preuve de retrait** tient telle que l'acceptation l'écrit, avec des ensembles rouges plus larges que ses listes, tous expliqués
+  (`t2/results.md`) : `Drive` neutralisé rend aussi (c1) rouge (son test passe par la garde, qui est dans `Drive`) ; la requête vidée, aussi
+  D3, D5 et D8 (leurs positifs veulent une cible) ; la garde neutralisée, aussi C1, D4, D5 et 14 lignes sur 16 de (w3) (`hurt103` et
+  `hurt103_gateoff` restent vertes : la phase 2 n'a pas de garde) ; `StrikeDuringPose` ignoré, aussi D3 et `full_table_gateoff` de (w4),
+  par la règle même du plan ; une clé `(E, 1)` ajoutée, aussi (p5) et `NativeSpriteRegistryTests.DeactivateIndexes0And1(code: 1)`. Les
+  « deux épingles » sont les cinq sommes.
+- **Les mutants** : 54 réels du C#, tous tués, aucun survivant. Deux familles du modèle ne se portent pas telles quelles : « la dernière
+  cible par référence » (le champ est un numéro de case : `last_ignored` et `last_not_set` couvrent le terrain) et les mutants de la garde
+  (`TomeSlopeGuard` est partagée par les tomes dans `PlayerManager` : son effet sur le pilote est muté par `guard_result_ignored` et
+  `guard_no_return`). `swap_le` fait planter l'hôte sous le filtre combiné (un débordement de pile dans `TargetQueryTests.Q4`) : un
+  mutant tué, rejoué sous le filtre `WindTome1` pour un rapport lisible (D1 et les quatre `six_*` de (w6)).
+- **Mesures** : 83 tests neufs en phase A (81 rouges sur le squelette ; les deux de (e1) verts, ils ne dépendent pas du pilote), 6 en B
+  (5 rouges avant, (p5) vert avant et après) ; les 800 vecteurs de (d1) rejoués (171 frappes sur cible, 352 au hasard, 149 naissances
+  refusées, 55 nouveau-nés détruits, 22 coins) ; les sondes P1 à P11 tiennent (50 clauses) ; la suite à 8 020 tests verte en Release et en
+  Debug (rejouée en Release par le verifier) ; la liste prédite vide, mesurée vide ; deux verifiers frais CONFIRMED (le second sur la liste
+  et le périmètre). Les clés `_bin_` ne se comparent pas (h4b1b abandonnée, D-E20-54).
 
 **Prérequis.** h0a et h4a (les coutures, la fonction de départ des tomes, les états, la garde) ; h4b1 (la requête et ses réglages) ; la fin du
 chantier et Q-R-7 ; les défauts retenus de Q-H4B-2 et Q-H4B-3 (corriger) et de Q-H4E1-1 (B, corriger). **Ni f4, f5, f6a, h4c1, h4c2, E14.b0** (le
@@ -14366,7 +14400,7 @@ les trois entrées `0x31`.
 
 ##### Tâches
 
-- ⏳ **T0 — Annexe, oracle, sondes, liste prédite** (aucun code) : (a) rejouer depuis des copies `e20-h4e1/disc/wind1_key.py` (deux exécutions, le
+- ✅ **T0 — Annexe, oracle, sondes, liste prédite** (fait le 2026-10-29, `c153d50b` ; aucun code) : (a) rejouer depuis des copies `e20-h4e1/disc/wind1_key.py` (deux exécutions, le
   `MANIFEST.sha1` des 84 fichiers identique), `trace_cast.py 0x31` d'`e20-h4` (identique), `wind1_vec.py 800 20261018` (SHA-1 identique, 0 écart du
   modèle ; pilote 218/218, garde 19/19, requête 94/94, tri 91/91), `wind1_replay.py` (800 sur 800 depuis une mémoire vide), `wind1_mut.py` (45 tués,
   et les trois de la critique, `critic/work2/` : 48 sur 48), `wind1_boundcheck.py`, `critic/work/critic_keys.py` (les 12 clés de la critique, son
@@ -14388,7 +14422,7 @@ les trois entrées `0x31`.
   après chaque image, l'état du générateur égale `rng0(t+1)` de la clé (2 pas par frappe au hasard, 9 par touche, plus 1) ; (d) la liste prédite :
   **vide** (aucune clé de registre ; aucun test ne presse le Rond dans un monde ; les préréglages de `TestSaves` ne bougent que si la recette en ajoute
   un, comme Q-H4C1-4), recomptée au HEAD de départ ; (e) `check_names.py` sur `WindTome1Ai`, `DistanceKey` et le champ.
-- ⏳ **T1 — Phase A** (tests d'abord, rouges sur un squelette ; R-EL-4 ; chaque « sans effet » accolé à un positif) : (t1) la table `u16` contre
+- ✅ **T1 — Phase A** (fait le 2026-10-29, `2fc976db`, `028e697a`, `ab547612` ; tests d'abord, rouges sur un squelette ; R-EL-4 ; chaque « sans effet » accolé à un positif) : (t1) la table `u16` contre
   l'exécutable (neuf mots, la sentinelle) ; (d1) le pilote contre les 800 vecteurs en un seul test (l'adaptateur de h4b1 étendu au héros et aux mots
   du pilote ; `InclusiveBound` faux, `SortThreshold` 3, `StrikeDuringPose` faux ; l'hôte de T0 (b) ; comparés : le retour, la phase, l'animation,
   l'objet, la dernière cible, le générateur, les arguments de naissance, `ForceZ`, les destructions ; dont les 55 vecteurs de la destruction à la
@@ -14422,12 +14456,12 @@ les trois entrées `0x31`.
   ticks par image : seulement les ticks de naissance, de fin (S+36), la libération, le nombre de tirages et le nombre d'éclairs, jamais leurs positions
   (ADR-0066) ; **(w10)** (critique R1) `cliff_hb2`, `cliff_hb8`, `cliff_hb9` (les éclairs des ticks 72 et 102 détruits à leur naissance) et
   `cliff_hb9_gateoff`, sans tolérance.
-- ⏳ **T2 — Phase B et tests de production, rouges avant** (aux réglages de production, la table des clés) : (p1) Rond avec le seul tome 49, PM 4/4 :
+- ✅ **T2 — Phase B et tests de production, rouges avant** (fait le 2026-10-29, `d0fe02fe`, `f4cec8ac`, `4df51512` ; aux réglages de production, la table des clés) : (p1) Rond avec le seul tome 49, PM 4/4 :
   `wind1_cast_pf_gateoff` par le chemin de production, PM 3 ; (p2) la table des cases pleine : `wind1_full_table_gateoff_pf` (aucune entité, aucune
   exception, les tirages faits, l'objet libéré au 129) ; (p3) une cible : `one_near_fixgate` ; (p4) l'interruption du tick 60 :
   `wind1_hurt60_gateoff_pf` (R-EL-6) ; (p5) les invariants : le compte du registre et `ProductionWiredWeaponTypes` inchangés (vert avant et après) ;
   **(p6)** (critique R1) `cliff_hb9_gateoff` par le chemin de production. La phase B câble les trois entrées `0x31`.
-- ⏳ **T3 — ADR, plan, deux verifiers frais** (l'un sur les clés et leurs réglages). Mutants, au moins 30, tous tués : les 48 du modèle
+- ✅ **T3 — ADR, plan, deux verifiers frais** (l'un sur les clés et leurs réglages ; fait le 2026-10-29, `d9dabc8f`, `a4b18024`, ADR-0112 ; CONFIRMED tous deux). Mutants, au moins 30, tous tués : les 48 du modèle
   (`disc/out/mutants.txt` et les trois de la critique) portés sur le C#, chaque famille avec un test tueur nommé : la porte `0x33` retirée en mode
   fidèle ((d3), (w1)) ; la garde absente ((d3), (w3), (p4)) ; Z à 60 px, sans porte, ou `>=` ((d7b), `zgate_*`) ; la dernière cible par référence
   ((d7d), `slot_reuse`) ; D8 absent ((d7c), `d8_far_first_dec`) ; les tirages permutés ou un seul ((w1), (d1)) ; le test du sol en branche cible
