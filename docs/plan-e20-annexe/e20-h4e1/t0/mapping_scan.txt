@@ -1,0 +1,35 @@
+== READ: 22 distinct classes
+  slot+0x10 size 4  x2021  -> Status
+  slot+0x20 size 4  x1759  -> BlockedByEntity
+  slot+0x6C size 4  x1591  -> Flags
+  slot+0x88 size 4  x722  -> hero TargetAnimationId
+  slot+0xB4 size 4  x1258  -> HitAnimByte (the word read, its low byte is the animation byte, as the adapter of h4b1)
+  slot+0x114 size 4  x1521  -> PosX
+  slot+0x118 size 4  x1521  -> PosY
+  slot+0x11C size 4  x978  -> PosZ
+  slot+0x144 size 4  x261  -> RULE OF THE HOST (D-H4E1-5): the host gives the newborn a position and a floor such that PosZ <= FloorHeight equals this word; IsOnGround is NOT read
+  slot+0x18C size 4  x694  -> hero Slope_18c
+  slot+0x1C4 size 4  x1173  -> BalanceRecord (non-null record or null)
+  slot+0x1CC size 4  x1355  -> DamagedTickCounter
+  slot+0x1D0 size 4  x1471  -> FrameCollisionTickCounter
+  balance sheet byte at fiche+0xD size 1  x1069  -> BalanceRecord.ByteAt (2 + type 11 = 13)
+  0x80098708 size 4  x352  -> GameRandom.RandomSeed
+  0x8012712c size 4  x409  -> new field "Hero only": the slot of the last target (D-H4E1-2)
+  0x8012715c size 4  x588  -> ItemUseCounter
+  0x80127160 size 4  x800  -> ItemUsePhase
+  0x80127164 size 4  x85  -> ItemInUse
+  0x80134360 size 4  x523  -> the parameter count (TargetQuery.StoredCount, D-H4E1-4)
+  jump-table word 0x800233EC.. size 4  x73  -> words of the executable jump table of the cancel dispatcher (rule: the executable tables are not mapped); PlayerManager.CancelItemMode
+  table 0x800235E0.. size 2  x3300  -> WindTome1Ai.Table (the executable's table, not mapped to an entity word)
+== WRITE: 9 distinct classes
+  slot+0x88 size 4  x92  -> hero TargetAnimationId
+  slot+0xB8 size 4  x319  -> ForceZ of the newborn
+  0x80098708 size 4  x352  -> GameRandom.RandomSeed
+  0x800cc058 size 4  x415  -> output array of the query (pointers): not modelled
+  0x800cc158 size 4  x415  -> output array of the query (keys): not modelled (DistanceKey)
+  0x8012712c size 4  x550  -> new field "Hero only": the slot of the last target (D-H4E1-2)
+  0x80127160 size 4  x130  -> ItemUsePhase
+  0x80127164 size 4  x73  -> ItemInUse
+  query output array 0x800cc000 size 4  x1166  -> not modelled
+
+classes without a member: 0

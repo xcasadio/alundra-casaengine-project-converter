@@ -1,0 +1,6 @@
+e4713eb0011420b1652e26f3c531aa8752a07d2d *wind1_cliff_hb2_pf.json
+99ab52dc0f711769435ec4a61363074e44956122 *wind1_cliff_hb2_pf.txt
+68eb56b1a42c5340761385a7410108d03a968428 *wind1_cliff_hb8_pf.json
+3d2525224bd780a418c3775752adce87b3a8905f *wind1_cliff_hb8_pf.txt
+8899953dea119f67c965c755c08a8906b90ffa7d *wind1_cliff_hb9_pf.json
+f34bafb02d08b6a9e93c3cc591efb8878c55d8c8 *wind1_cliff_hb9_pf.txt

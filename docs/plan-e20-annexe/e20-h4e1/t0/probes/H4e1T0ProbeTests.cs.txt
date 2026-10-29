@@ -1,0 +1,416 @@
+#nullable enable
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.IO;
+using System.Linq;
+using System.Reflection;
+using System.Text;
+using Alundra.Ai;
+using Alundra.Audio;
+using Alundra.Combat;
+using Alundra.Entities;
+using Alundra.Events;
+using Alundra.Hero;
+using Alundra.Maps;
+using Alundra.Rendering.Effects;
+using Alundra.Rng;
+using Alundra.Session;
+using Alundra.Tests.Audio;
+using Alundra.Tests.Support;
+using Alundra.Transitions;
+using Xunit;
+
+namespace Alundra.Tests.Probes;
+
+/// <summary>E20.h4e1 T0 THROWAWAY probes P1 to P11 (never committed as code; kept as .cs.txt in the annex). A throwaway port of the driver 0x80035EB0 runs in the test (production TargetQuery.Find; the key and the birth floor test written here); the rows are written as JSON for t0/probes/cmp_probe.py.</summary>
+[Collection(MusicPlayerSingletonCollection.Name)]
+public sealed class H4e1T0ProbeTests : IDisposable
+{
+    private static readonly string Out = Environment.GetEnvironmentVariable("H4E1_OUT") ?? Path.GetTempPath();
+
+    private const int Strike = 22;
+    private const int Item = 0x31;
+    private static readonly int[] Table = { 30, 40, 50, 60, 70, 80, 90, 100, 0xFFFF };
+
+    public H4e1T0ProbeTests()
+    {
+        CultureInfo.CurrentCulture = CultureInfo.InvariantCulture;
+        GameState.Instance.ResetForTests();
+        WarpDirector.Instance.ResetForTests();
+    }
+
+    public void Dispose()
+    {
+        PlayerManager.ItemStartForTests = null;
+        PlayerManager.ItemDriverForTests = null;
+        PlayerManager.ItemCancelForTests = null;
+        NativeEffects.CreatedForTests = null;
+        GameState.Instance.ResetForTests();
+        WarpDirector.Instance.ResetForTests();
+    }
+
+    private sealed class Sounds : ISoundPlayer
+    {
+        internal int Tick;
+        internal readonly List<(int Tick, int Sfx)> Played = new();
+        public void PlaySfx(int sfxId) => Played.Add((Tick, sfxId));
+        public void RemixVoice(int sfxId, int left, int right) { }
+        public void FlushFrameSounds() { }
+        public void StopAllSfx() { }
+    }
+
+    private sealed class Run : IDisposable
+    {
+        internal readonly HitArena Arena;
+        internal readonly Sounds Heard = new();
+        internal int Tick;
+        internal int LastTargetSlot;
+        internal readonly List<EntityScriptProxy> Born = new();
+        internal readonly List<(int Tick, int Effect, int Animation, int X, int Y, int Z)> Effects = new();
+        internal readonly List<string> Spawns = new();
+        internal readonly List<string> Queries = new();
+        internal readonly StringBuilder Rows = new();
+        internal uint StateBefore;
+        internal readonly bool StrikeDuringPose;
+        internal readonly bool Inclusive;
+        internal readonly int SortThreshold;
+
+        internal Run(string name, int heroX, int heroY, IReadOnlyList<int[]>? blocks, int[]? decoy, Func<int, int, CutBench.Cell>? cell, bool strikeDuringPose, bool inclusive, int sortThreshold)
+        {
+            StrikeDuringPose = strikeDuringPose;
+            Inclusive = inclusive;
+            SortThreshold = sortThreshold;
+            Arena = new HitArena("h4e1t0-" + name, heroX, heroY, new List<int[]>(), 24, 0);
+            try
+            {
+                SyntheticField.Install(Arena.Arc, cell);
+                var keep = new HashSet<EntityScriptProxy>(Arena.Targets) { Arena.Hero };
+                foreach (var other in Arena.Arc.Entities.Where(e => !keep.Contains(e)).ToList())
+                {
+                    other.Status = EntityStatus.FlagToDestroy;
+                }
+
+                Arena.Arc.Proxy.RecycleDestroyedEntities();
+                typeof(WorldProxy).GetField("<SoundPlayer>k__BackingField", BindingFlags.Instance | BindingFlags.NonPublic)!.SetValue(Arena.Arc.Proxy, Heard);
+                Arena.Arc.Give(Item);
+                Arena.Arc.SetMp(4, 4);
+                PlayerManager.SetCurrentItemId(GameState.Instance, Item);
+                Arena.Hero.FrameCollisionTickCounter = 0;
+                Arena.Hero.DamagedTickCounter = 0;
+                Arena.Hero.HitCounter = 0;
+                Arena.Hero.TouchingEntity = null;
+                foreach (var pixel in blocks ?? new List<int[]>())
+                {
+                    var block = ((IEntityWorldContext)Arena.Arc.Proxy).SpawnEntityBySpriteIndex(Arena.Hero, false, 25, pixel[0] << 16, pixel[1] << 16, -1, 0);
+                    Assert.NotNull(block);
+                    block!.Flags |= EntityFlags.ClassA;
+                    block.Hp = 5000;
+                    Arena.Targets.Add(block);
+                }
+
+                if (decoy != null)
+                {
+                    var d = ((IEntityWorldContext)Arena.Arc.Proxy).SpawnEntityBySpriteIndex(Arena.Hero, false, 25, decoy[0] << 16, decoy[1] << 16, -1, 0);
+                    Assert.NotNull(d);
+                    Arena.Targets.Add(d!);
+                }
+
+                PlayerManager.ItemStartForTests = PlayerManager.TomeStart;
+                PlayerManager.ItemDriverForTests = (hero, _) => Driver(hero);
+                PlayerManager.ItemCancelForTests = (hero, item) => { };
+                Arena.Arc.Runner.NativeHandlersEnabled = false;
+                NativeEffects.CreatedForTests = slot => Effects.Add((Tick, slot.TargetEffect, slot.TargetAnimation, slot.X, slot.Y, slot.Z));
+            }
+            catch
+            {
+                Dispose();
+                throw;
+            }
+        }
+
+        private IEntityWorldContext World => (IEntityWorldContext)Arena.Arc.Proxy;
+
+        private static int DistanceKey(EntityScriptProxy target, EntityScriptProxy caller)
+        {
+            unchecked
+            {
+                var dx = (target.PosX - caller.PosX) >> 16;
+                var dy = (target.PosY - caller.PosY) >> 16;
+                return dx * dx + dy * dy;
+            }
+        }
+
+        // the driver 0x80035EB0 (throwaway port, from the plan's facts)
+        private int Driver(EntityScriptProxy hero)
+        {
+            var phase = hero.ItemUsePhase;
+            if (phase == 0)
+            {
+                LastTargetSlot = 0;
+                hero.ItemUsePhase = 1;
+                phase = 1;
+            }
+
+            if (phase == 1)
+            {
+                var guard = PlayerManager.TomeSlopeGuard(hero);
+                if (guard != 0)
+                {
+                    return guard;
+                }
+
+                if (!StrikeDuringPose && hero.TargetAnimationId != 0x33)
+                {
+                    return 0;
+                }
+
+                var counter = hero.ItemUseCounter;
+                if (counter < Table[0])
+                {
+                    return 0;
+                }
+
+                var i = 0;
+                while (Table[i] <= counter)
+                {
+                    i++;
+                }
+
+                var sentinel = Table[i] == 0xFFFF;
+                if (sentinel)
+                {
+                    hero.TargetAnimationId = 0x34;
+                    hero.ItemUsePhase = 2;
+                }
+
+                if (Table[i - 1] == counter)
+                {
+                    DoStrike(hero);
+                }
+
+                return 0;
+            }
+
+            if (phase == 2)
+            {
+                return hero.TargetAnimationId == 0x34 ? 0 : 1;
+            }
+
+            return 0;
+        }
+
+        private void DoStrike(EntityScriptProxy hero)
+        {
+            var count = TargetQuery.StoredCount(World.SpawnedEntities);
+            var found = TargetQuery.Find(World.SpawnedEntities, count, hero, 1, 11, Inclusive, SortThreshold);
+            Queries.Add(string.Join(",", Tick, count, found.Count));
+            EntityScriptProxy? target = null;
+            foreach (var r in found)
+            {
+                if (r.PosZ > unchecked(hero.PosZ + 0x500000))
+                {
+                    continue;
+                }
+
+                if (LastTargetSlot != 0 && r.Slot == LastTargetSlot)
+                {
+                    continue;
+                }
+
+                if (DistanceKey(r, hero) < 0x6401)
+                {
+                    target = r;
+                }
+
+                break;
+            }
+
+            EntityScriptProxy? born;
+            if (target != null)
+            {
+                born = World.SpawnEntityBySpriteIndex(hero, false, Strike, target.PosX, target.PosY, unchecked(target.PosZ + 0x800000), 0);
+                LastTargetSlot = target.Slot;
+                if (born != null)
+                {
+                    born.ForceZ = unchecked((int)0xFFF80000);
+                }
+
+                Log(born, "target");
+            }
+            else
+            {
+                var x = EnemyHelpers.Below(0xC00001);
+                var y = EnemyHelpers.Below(0x800001);
+                born = World.SpawnEntityBySpriteIndex(hero, false, Strike, unchecked(hero.PosX + x - 0x600000), unchecked(hero.PosY + y - 0x400000), unchecked(hero.PosZ + 0x800000), 0);
+                Log(born, "random");
+                if (born != null)
+                {
+                    if (born.PosZ <= born.FloorHeight)
+                    {
+                        World.DestroyEntity(born);
+                    }
+                    else
+                    {
+                        born.ForceZ = unchecked((int)0xFFF80000);
+                    }
+                }
+
+                LastTargetSlot = 0;
+            }
+        }
+
+        private void Log(EntityScriptProxy? born, string branch)
+        {
+            if (born is null)
+            {
+                Spawns.Add(string.Join(",", Tick, branch, "null"));
+                return;
+            }
+
+            Born.Add(born);
+            Spawns.Add(string.Join(",", Tick, branch, born.Slot, born.PosX, born.PosY, born.PosZ, born.FloorHeight, born.PosZ <= born.FloorHeight ? 1 : 0, born.IsOnGround, born.ForceAdjusted, (int)born.Status));
+        }
+
+        internal static uint State() => unchecked((uint)GameRandom.RandomSeed);
+
+        internal static int Steps(uint from, uint to)
+        {
+            var s = from;
+            for (var k = 0; k <= 64; k++)
+            {
+                if (s == to)
+                {
+                    return k;
+                }
+
+                s = unchecked(s * 0x7D2B89DDu + 0xE06A02E7u);
+            }
+
+            return -1;
+        }
+
+        internal void Go(int last, int ticksPerFrame = 1, uint seed = 0x12345678)
+        {
+            Arena.BeforeTick = tick =>
+            {
+                Tick = tick;
+                Heard.Tick = tick;
+                if (tick == 1)
+                {
+                    GameRandom.RandomSeed = seed;
+                }
+
+                if ((tick - 1) % ticksPerFrame == 0)
+                {
+                    StateBefore = State();
+                }
+            };
+            Arena.AfterTick = tick =>
+            {
+                var b = new StringBuilder();
+                b.Append("{\"t\":").Append(tick).Append(",\"hero\":[");
+                var h = Arena.Hero;
+                b.Append(string.Join(",", h.TargetAnimationId, h.PosX, h.PosY, h.PosZ, h.ItemInUse, h.ItemUsePhase, h.ItemUseCounter, GameState.Instance.PlayerStats.Mp));
+                b.Append("],\"ents\":[");
+                var first = true;
+                foreach (var e in Born)
+                {
+                    if (!first)
+                    {
+                        b.Append(',');
+                    }
+
+                    first = false;
+                    b.Append('[').Append(string.Join(",", e.SpriteType, e.Slot, (int)e.Status, e.PosX, e.PosY, e.PosZ, e.ForceX, e.ForceY, e.ForceZ, (long)e.Flags, e.TargetAnimationId, e.ForceResetAnimationFlag, e.IsOnGround, e.FrameCollisionTickCounter, e.FloorHeight, e.ForceAdjusted)).Append(']');
+                }
+
+                b.Append("],\"targets\":[");
+                b.Append(string.Join(",", Arena.Targets.Select(t => "[" + t.Slot + "," + (int)t.Status + "," + t.FrameCollisionTickCounter + "]")));
+                b.Append("],\"state\":").Append(State()).Append('}');
+                Rows.AppendLine(b.ToString());
+            };
+
+            Arena.Begin();
+            var frames = new StringBuilder();
+            for (var tick = 1; tick <= last; tick += ticksPerFrame)
+            {
+                var ticks = Math.Min(ticksPerFrame, last - tick + 1);
+                Arena.Frame(tick == 1 ? PadState.Circle : 0, ticks);
+                frames.AppendLine(string.Join(",", tick + ticks - 1, State(), Steps(StateBefore, State())));
+            }
+
+            Gen = frames.ToString();
+        }
+
+        internal string Gen = "";
+
+        internal void Write(string name)
+        {
+            File.WriteAllText(Path.Combine(Out, name + ".rows.jsonl"), Rows.ToString());
+            File.WriteAllText(Path.Combine(Out, name + ".gen.csv"), Gen);
+            File.WriteAllText(Path.Combine(Out, name + ".queries.csv"), string.Join("\n", Queries) + "\n");
+            File.WriteAllText(Path.Combine(Out, name + ".spawns.csv"), string.Join("\n", Spawns) + "\n");
+            File.WriteAllText(Path.Combine(Out, name + ".effects.csv"), string.Join("\n", Effects.Select(e => string.Join(",", e.Tick, e.Effect, e.Animation, e.X, e.Y, e.Z))) + "\n");
+            File.WriteAllText(Path.Combine(Out, name + ".sounds.csv"), string.Join("\n", Heard.Played.Select(p => p.Tick + "," + p.Sfx)) + "\n");
+        }
+
+        public void Dispose()
+        {
+            PlayerManager.ItemStartForTests = null;
+            PlayerManager.ItemDriverForTests = null;
+            PlayerManager.ItemCancelForTests = null;
+            NativeEffects.CreatedForTests = null;
+            Arena.Dispose();
+        }
+    }
+
+    private static void Scenario(string name, int last, int heroX = 100, int heroY = 100, IReadOnlyList<int[]>? blocks = null, int[]? decoy = null, Func<int, int, CutBench.Cell>? cell = null,
+        bool strikeDuringPose = false, bool inclusive = true, int sortThreshold = 3, int tpf = 1, uint seed = 0x12345678)
+    {
+        using var run = new Run(name, heroX, heroY, blocks, decoy, cell, strikeDuringPose, inclusive, sortThreshold);
+        run.Go(last, tpf, seed);
+        run.Write(name);
+    }
+
+    private static Func<int, int, CutBench.Cell> Cliff(int hb) => (col, _) => col >= 5 ? new CutBench.Cell(0, hb) : default;
+
+    [Fact] public void Cast() => Scenario("cast", 140);
+
+    [Fact] public void CastGateoff() => Scenario("cast_gateoff", 140, strikeDuringPose: true);
+
+    [Fact] public void OneNearDec() => Scenario("one_near_dec", 150, blocks: new List<int[]> { new[] { 140, 100 } }, decoy: new[] { 500, 300 });
+
+    [Fact] public void EdgeWest() => Scenario("edge_west_x20", 140, heroX: 20);
+
+    [Fact] public void EdgeNorth() => Scenario("edge_north_y10", 140, heroY: 10);
+
+    [Fact] public void Plateau() => Scenario("plateau_h64", 140, cell: (col, row) => col >= 1 && col <= 2 && row >= 3 && row <= 8 ? new CutBench.Cell(0, 4) : default);
+
+    [Fact] public void CliffHb2() => Scenario("cliff_hb2", 140, cell: Cliff(2));
+
+    [Fact] public void CliffHb8() => Scenario("cliff_hb8", 140, cell: Cliff(8));
+
+    [Fact] public void CliffHb9() => Scenario("cliff_hb9", 140, cell: Cliff(9));
+
+    [Fact] public void CliffHb9Gateoff() => Scenario("cliff_hb9_gateoff", 140, cell: Cliff(9), strikeDuringPose: true);
+
+    [Fact] public void Cast2() => Scenario("cast_t2", 140, tpf: 2);
+
+    [Fact] public void Cast3() => Scenario("cast_t3", 140, tpf: 3);
+
+    [Fact]
+    public void ListD_UnhandledCodes()
+    {
+        var catalog = new SpriteRecordCatalog(ProjectRootFinder.Find());
+        var production = new EventProgramRunner(null, GameState.Instance).NativeSprites;
+        var lines = new List<string>
+        {
+            "production registry count " + production.Count,
+            "unhandled {22}: " + string.Join(" ", PlayerManager.UnhandledWeaponSpriteCodes(new[] { 22 }, catalog, production).Select(k => k.ToString())),
+            "unhandled {22} on an empty registry: " + string.Join(" ", PlayerManager.UnhandledWeaponSpriteCodes(new[] { 22 }, catalog, new NativeSpriteRegistry()).Select(k => k.ToString())),
+            "wired weapon types: " + string.Join(" ", PlayerManager.ProductionWiredWeaponTypes.OrderBy(t => t)),
+        };
+        File.WriteAllText(Path.Combine(Out, "list_d.txt"), string.Join(Environment.NewLine, lines) + Environment.NewLine);
+    }
+}

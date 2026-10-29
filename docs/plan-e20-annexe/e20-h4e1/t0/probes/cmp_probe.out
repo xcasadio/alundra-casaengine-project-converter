@@ -1,0 +1,56 @@
+PASS cast: seven strikes of the type 22 born (key and DLL) :: dll 7 key 7
+PASS P1 births at 42, 52, ..., 102 in the slots 1, 2, 3, 4, 1, 2, 3 :: [42, 52, 62, 72, 82, 92, 102] [1, 2, 3, 4, 1, 2, 3]
+PASS P1 Z of the first strike over the fall = the key - 1: 7831553, 7241729, 6619137, 5963777, 5275649 :: [7831553, 7241729, 6619137, 5963777, 5275649]
+PASS P1 every strike: first on the ground at S+11 with Z 0, ForceZ -557056 at S :: [53, 63, 73, 83, 93, 103, 113]
+PASS P3 +0xAC (ForceResetAnimationFlag) first 1 at S+36 :: [78, 88, 98, 108, 118, 128, 138]
+PASS P3 status 4 at S+37 :: [79, 89, 99, 109, 119, 129, 139]
+PASS P3 Destroyed (status 0) with Slot < 0 at S+38 :: [80, 90, 100, 110, 120, 130, 140]
+PASS P3 the slot 1 is taken again at the tick 82 (the case freed at 79 + the recycling) :: slot 1
+PASS P4 at the end of the birth tick: status 2; (X, Y) constant from S to S+10 (the fall is on Z only)
+PASS P8 landing Z 0 (the ground), like the key (Z 1 - 1), for the seven strikes of the flat field
+PASS P7/P9 flat field: at each return PosZ 8388609 > FloorHeight 0 (test 0), IsOnGround 0, ForceAdjusted 0 :: ['42', 'random', '1', '2673096', '9490330', '8388609', '0', '0', '0', '0', '1']
+PASS P11 cast: the state after each frame t = rng0(t+1) and the steps = draws(t) + 1 at t = 1..139 :: bad (t, state, steps): []
+PASS P11 cast: total steps 153 (draws 14 + 139 frames) :: dll 153 key 153
+PASS P11 one_near_dec: the state after each frame t = rng0(t+1) and the steps = draws(t) + 1 at t = 1..149 :: bad (t, state, steps): []
+PASS P11 one_near_dec: total steps 188 (draws 39 + 149 frames) :: dll 188 key 188
+PASS P11 cast_gateoff: the state after each frame t = rng0(t+1) and the steps = draws(t) + 1 at t = 1..139 :: bad (t, state, steps): []
+PASS P11 cast_gateoff: total steps 155 (draws 16 + 139 frames) :: dll 155 key 155
+INFO cast: 266 rows compared with the key, 0 differ; first []
+PASS cast: every strike row of every tick equals the key row (Z minus 1) :: rows 266, diffs 0
+PASS P2 target block: FrameCollisionTickCounter 25 at the ticks 51, 76, 101 (S+9, then +25), 24 the tick after :: [51, 76, 101]
+PASS P2 nine draws at a touch tick: steps 10 at 51, 76, 101 (= the key) :: [9, 9, 9]
+PASS P2/P8 the first strike is on the target (140, 100) (branch target), lands at S+11 with Z 0, not on the block :: ['42', 'target', '3', '9175040', '6553600', '8388609', '0', '0', '0', '0', '1']
+PASS P2 one_near_dec: every strike row equals the key row :: rows 266 diffs []
+PASS P5 edge_west_x20: the births outside the grid are at X 3.0 px (196608) / Y 2.0 px (131072) at the birth tick, ForceAdjusted 1 for them and only them (5 of 7) :: diffs [] adjusted ok True edge births [0, 1, 2, 4, 5]
+PASS P5 edge_north_y10: the births outside the grid are at X 3.0 px (196608) / Y 2.0 px (131072) at the birth tick, ForceAdjusted 1 for them and only them (5 of 7) :: diffs [] adjusted ok True edge births [1, 2, 3, 5, 6]
+PASS P6 plateau_h64: landing ticks 48, 58, 68, 83, 88, 98, 113 (S+6 for the five on the plateau, S+11 for the two others) :: [48, 58, 68, 83, 88, 98, 113]
+PASS P6 plateau_h64: Z once landed 4194304 (64 px exactly) on the plateau, 0 for the two others :: [4194304, 4194304, 4194304, 0, 4194304, 4194304, 0]
+PASS P6 plateau_h64: every strike row equals the key row :: rows 266 diffs []
+PASS P7 cliff_hb9: PosZ <= FloorHeight at the return of the birth = [0, 0, 0, 1, 0, 0, 1] :: [0, 0, 0, 1, 0, 0, 1]
+PASS P9 cliff_hb9: IsOnGround 0 at every return, ForceAdjusted 0
+PASS P7 cliff_hb8: PosZ <= FloorHeight at the return of the birth = [0, 0, 0, 0, 0, 0, 0] :: [0, 0, 0, 0, 0, 0, 0]
+PASS P9 cliff_hb8: IsOnGround 0 at every return, ForceAdjusted 0
+PASS P7 cliff_hb2: PosZ <= FloorHeight at the return of the birth = [0, 0, 0, 0, 0, 0, 0] :: [0, 0, 0, 0, 0, 0, 0]
+PASS P9 cliff_hb2: IsOnGround 0 at every return, ForceAdjusted 0
+PASS P7 cliff_hb9: the destroyed births (72, 102) have PosZ = FloorHeight = 9437184 (0x900000, the key 9437185 - 1) :: [['72', 'random', '4', '9554625', '3500734', '9437184', '9437184', '1', '0', '0', '1'], ['102', 'random', '3', '11243690', '5294716', '9437184', '9437184', '1', '0', '0', '1']]
+PASS P7 cliff_hb8: PosZ 8388609 above the floor 8388608 (0x800000) at the births 72 and 102 (not destroyed) :: [['8388609', '8388608'], ['8388609', '8388608']]
+PASS P7/P9 cliff_hb2: the births the key destroys (status 4, +0x144 = 1 at the birth tick) are exactly those where PosZ <= FloorHeight at the return ([0, 0, 0, 0, 0, 0, 0]); IsOnGround stays 0 at the return :: [0, 0, 0, 0, 0, 0, 0]
+PASS cliff_hb2: every strike row (destroyed newborns included) equals the key row (the +0x144 of the destroyed newborns excepted, compared just above: the DLL never writes IsOnGround at the birth) :: rows 266 diffs [] ents 7/7
+PASS P7/P9 cliff_hb8: the births the key destroys (status 4, +0x144 = 1 at the birth tick) are exactly those where PosZ <= FloorHeight at the return ([0, 0, 0, 0, 0, 0, 0]); IsOnGround stays 0 at the return :: [0, 0, 0, 0, 0, 0, 0]
+PASS cliff_hb8: every strike row (destroyed newborns included) equals the key row (the +0x144 of the destroyed newborns excepted, compared just above: the DLL never writes IsOnGround at the birth) :: rows 266 diffs [] ents 7/7
+PASS P7/P9 cliff_hb9: the births the key destroys (status 4, +0x144 = 1 at the birth tick) are exactly those where PosZ <= FloorHeight at the return ([0, 0, 0, 1, 0, 0, 1]); IsOnGround stays 0 at the return :: [0, 0, 0, 1, 0, 0, 1]
+PASS cliff_hb9: every strike row (destroyed newborns included) equals the key row (the +0x144 of the destroyed newborns excepted, compared just above: the DLL never writes IsOnGround at the birth) :: rows 192 diffs [] ents 7/7
+PASS P7/P9 cliff_hb9_gateoff: the births the key destroys (status 4, +0x144 = 1 at the birth tick) are exactly those where PosZ <= FloorHeight at the return ([0, 1, 0, 0, 0, 1, 1, 0]); IsOnGround stays 0 at the return :: [0, 1, 0, 0, 0, 1, 1, 0]
+PASS cliff_hb9_gateoff: every strike row (destroyed newborns included) equals the key row (the +0x144 of the destroyed newborns excepted, compared just above: the DLL never writes IsOnGround at the birth) :: rows 193 diffs [] ents 8/8
+PASS P10 cliff_hb9: the destroyed newborns have the status 4 in the row of their birth tick ((72, 102)) :: [72, 102]
+PASS P10 cliff_hb9: no effect and no sound in the whole run :: effects [] sounds []
+PASS P10 cliff_hb9: the slots of the births = the key (a destroyed newborn's slot is taken again by the next birth) :: [1, 2, 3, 4, 1, 2, 3]
+PASS P10 cliff_hb9_gateoff: the destroyed newborns have the status 4 in the row of their birth tick ((42, 82, 92)) :: [42, 82, 92]
+PASS P10 cliff_hb9_gateoff: no effect and no sound in the whole run :: effects [] sounds []
+PASS P10 cliff_hb9_gateoff: the slots of the births = the key (a destroyed newborn's slot is taken again by the next birth) :: [1, 2, 2, 3, 1, 4, 2, 2]
+PASS P10 cliff_hb9_gateoff: the slot 2 of the birth at 42 is taken again at 52, and the slot 2 of 92 at 102
+INFO cast_gateoff: 304 rows, 0 differ; births [32, 42, 52, 62, 72, 82, 92, 102]
+INFO cast_t2: births [42, 52, 62, 72, 82, 92, 102], last strike ends [79, 89, 99, 109, 119, 129, 139]
+INFO cast_t3: births [42, 52, 62, 72, 82, 92, 102], last strike ends [79, 89, 99, 109, 119, 129, 139]
+
+SUMMARY: 50 clauses, 0 FAIL []

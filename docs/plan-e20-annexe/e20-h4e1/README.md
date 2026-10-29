@@ -16,3 +16,5 @@ Left out: the critic's full rerun of the 42 keys (`keys_rerun/`, byte-identical 
 copy of the stale keys (`keys_stale/`, the same as `disc/stale/`) and its regenerated vector file (`vec_regen.json`, SHA-1 identical to
 `disc/vec/vec_wind1_80035EB0.json`). The scripts read the binary at the absolute path they name (outside the repository) and write next to
 themselves: rerun them from a copy, never in place. `SHA1SUMS` lists every file here.
+
+- `t0/` (2026-10-29): the T0 of the slice (no code): `results.md` (the verdict), `predictions.md` (written before the probes), `key_facts.py` (the expected values read in the keys), `mapping.md` and `mapping_scan.py` (the words and the rules of the adapter, `+0x144` by the rule of the host of D-H4E1-5), `probes/` (the throwaway probe test kept as `.cs.txt`, the comparison and the rows), `replay/` (the manifests and logs of the two runs of every replay), `list_d.txt`, `suite/`. Its own `SHA1SUMS`.
