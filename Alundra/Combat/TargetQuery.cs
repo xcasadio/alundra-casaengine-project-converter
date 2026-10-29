@@ -91,6 +91,12 @@ public static class TargetQuery
         return count;
     }
 
+    /// <summary>
+    /// E20.h4e1 (D-H4E1-3): the key the query writes for <paramref name="entity"/> seen from <paramref name="caller"/> (the squared distance, <see cref="Key"/>), as the SIGNED 32-bit word the wind tome 1 compares (<c>(int) key &lt; 0x6401</c>): at the corner dx = dy = -32 768 px the key is 2^31, negative as an <see cref="int"/>, and the target is kept, as the binary does.
+    /// Additive: the contract of <see cref="Find"/> does not change.
+    /// </summary>
+    public static int DistanceKey(EntityScriptProxy caller, EntityScriptProxy entity) => 0x6401; // skeleton of the tests-first commit
+
     /// <summary>The squared distance on the two axes modulo 2^32, each difference taken on 32 bits then shifted arithmetically by 16 (the positions are 16.16).</summary>
     private static uint Key(EntityScriptProxy entity, EntityScriptProxy caller)
     {

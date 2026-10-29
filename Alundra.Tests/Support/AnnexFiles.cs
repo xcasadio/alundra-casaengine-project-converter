@@ -198,6 +198,9 @@ internal static class AnnexFiles
     /// <summary>E20.h4d2 T1: a file of the annex <c>docs/plan-e20-annexe/e20-h4d2/</c> (the vectors of the fire tome 1 in <c>disc/vec/</c>: the cancellation, E3 and C63, replayed by T0), found above the test binaries.</summary>
     public static string FireTome1Annex(string relative) => WaterDropAnnex("e20-h4d2/" + relative);
 
+    /// <summary>E20.h4e1 T1: a file of the annex <c>docs/plan-e20-annexe/e20-h4e1/</c> (the 42 keys of the discovery in <c>disc/keys/</c>, the 12 keys of the critic in <c>critic/critic_keys/</c>, the 800 vectors of the pilot in <c>disc/vec/</c>, the table in <c>t1/</c>), found above the test binaries.</summary>
+    public static string WindTome1Annex(string relative) => WaterDropAnnex("e20-h4e1/" + relative);
+
     /// <summary>E20.h4c2 T1: a vector file of the h4b bricks (<c>docs/plan-e20-annexe/e20-h4b/bin/vec/</c>: E13, the camera step), the real code of the binary replayed from an empty memory.</summary>
     public static string H4bVector(string name) => WaterDropAnnex("e20-h4b/bin/vec/" + name);
 

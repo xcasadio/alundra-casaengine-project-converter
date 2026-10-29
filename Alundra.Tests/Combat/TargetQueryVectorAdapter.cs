@@ -22,6 +22,7 @@ internal static class TargetQueryVectorAdapter
     private const long CountWord = 0x80134360;
     private const long FifthArgument = 0x801FFF10;
     private const long OutputPointers = 0x800CC058;
+    private const long OutputKeys = 0x800CC158;
 
     internal sealed class Vector
     {
@@ -39,6 +40,9 @@ internal static class TargetQueryVectorAdapter
 
         /// <summary>The slots the real code wrote in the pointer array, in order.</summary>
         public List<int> RealSlots = new();
+
+        /// <summary>E20.h4e1 (q1): the keys the real code wrote in the key array, in the order of <see cref="RealSlots"/> (the 32-bit words as signed integers).</summary>
+        public List<int> RealKeys = new();
     }
 
     internal static string FindUp(string relativePath)
@@ -183,6 +187,7 @@ internal static class TargetQueryVectorAdapter
         for (var k = 0; k < returned; k++)
         {
             vector.RealSlots.Add((int)((writes[(OutputPointers + 4 * k, 4)] - EntityBase) / EntityStride));
+            vector.RealKeys.Add(unchecked((int)(uint)writes[(OutputKeys + 4 * k, 4)]));
         }
 
         return vector;
