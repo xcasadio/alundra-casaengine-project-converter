@@ -1,0 +1,82 @@
+# E20.h1 T1 phase A - the new tests on the SKELETON of InstantItems.cs (the five starts answer 1 and do nothing)
+# 79 tests: 71 red, 8 green (the green ones are the six guards V1 of the existing bodies of HeroHeals, the class counts of the vectors, and the list of the 36 keys)
+
+RED 	Alundra.Tests.Hero.InstantItemsTests.E1Brew_EightRingsAlternating2And0_ThenEightSparksAlternating0And2
+RED 	Alundra.Tests.Hero.InstantItemsTests.E1Herb_OneGlowOfTheAnimation0_AtTheHero_ZPlusTheFirstBand_ForceZ0x20000
+RED 	Alundra.Tests.Hero.InstantItemsTests.E1LargeCrystal_EightRingsOfTheAnimation2
+RED 	Alundra.Tests.Hero.InstantItemsTests.E1LargePotion_EightRingsOfTheAnimation0_OnTheEllipse_TheTablesOfTheBinary
+RED 	Alundra.Tests.Hero.InstantItemsTests.E1SmallPotion_FourSparksOfTheAnimation0_TwoDrawsEach
+RED 	Alundra.Tests.Hero.InstantItemsTests.E1_ARefusalQueuesNoEffectAndDrawsNothing_WhileTheSuccessQueuesThem
+RED 	Alundra.Tests.Hero.InstantItemsTests.E2_AFullReservoir_CreatesNothing_AndTheSparksDrawNothing
+RED 	Alundra.Tests.Hero.InstantItemsTests.E2_KFreeSlots_GiveKCreations_AndTwoDrawsPerSparkObtained
+RED 	Alundra.Tests.Hero.InstantItemsTests.G1Brew_Draws16_AndLeavesTheGeneratorOfTheKey
+RED 	Alundra.Tests.Hero.InstantItemsTests.G1Herb_DrawsNothing_AndLeavesTheGeneratorOfTheKey
+RED 	Alundra.Tests.Hero.InstantItemsTests.G1LargeCrystal_DrawsNothing_AndLeavesTheGeneratorOfTheKey
+RED 	Alundra.Tests.Hero.InstantItemsTests.G1LargePotion_DrawsNothing_AndLeavesTheGeneratorOfTheKey
+RED 	Alundra.Tests.Hero.InstantItemsTests.G1SmallPotion_Draws8_AndLeavesTheGeneratorOfTheKey
+RED 	Alundra.Tests.Hero.InstantItemsTests.RBrewMinus_AtFullLifeAndMagic_PlaysTheSound3_AndConsumesNothing
+RED 	Alundra.Tests.Hero.InstantItemsTests.RBrewPlus_FillsWhatIsLow_TheThreeCombinationsThatHeal_PlaysTheSound48_AndConsumesOne
+RED 	Alundra.Tests.Hero.InstantItemsTests.RExtractMinus_AtFullMagic_PlaysTheSound3_AndConsumesNothing
+RED 	Alundra.Tests.Hero.InstantItemsTests.RExtractPlus_FillsTheMagic_PlaysTheSound48_AndConsumesOne
+RED 	Alundra.Tests.Hero.InstantItemsTests.RHerbMinus_AtFullLife_PlaysTheSound3_AndConsumesNothing
+RED 	Alundra.Tests.Hero.InstantItemsTests.RHerbPlus_HealsMaxOfFiveAndAQuarter_UpToTheMaximum_PlaysTheSound49_AndConsumesOne
+RED 	Alundra.Tests.Hero.InstantItemsTests.RHud_NoStartSnapsTheDisplayedLifeAndMagic
+RED 	Alundra.Tests.Hero.InstantItemsTests.RLargePotionMinus_AtFullLife_PlaysTheSound3_AndConsumesNothing
+RED 	Alundra.Tests.Hero.InstantItemsTests.RLargePotionPlus_FillsTheLife_PlaysTheSound50_AndConsumesOne
+RED 	Alundra.Tests.Hero.InstantItemsTests.RNu_AHeroWhoHasNotPulledItsLife_IsRefusedTheLifeHeals_AndTheBrewHealsTheMagicAlone
+RED 	Alundra.Tests.Hero.InstantItemsTests.ROrderBrew_BothAreHealed_TheCountNotYetDropped_AtTheSound
+RED 	Alundra.Tests.Hero.InstantItemsTests.ROrderHerb_TheLifeIsHealed_TheCountNotYetDropped_AtTheSound
+RED 	Alundra.Tests.Hero.InstantItemsTests.ROrderLargeCrystal_TheMagicIsHealed_TheCountNotYetDropped_AtTheSound
+RED 	Alundra.Tests.Hero.InstantItemsTests.ROrderLargePotion_TheLifeIsHealed_TheCountNotYetDropped_AtTheSound
+RED 	Alundra.Tests.Hero.InstantItemsTests.ROrderSmallPotion_TheLifeIsHealed_TheCountNotYetDropped_AtTheSound
+RED 	Alundra.Tests.Hero.InstantItemsTests.RSmallPotionMinus_AtFullLife_PlaysTheSound3_AndConsumesNothing
+RED 	Alundra.Tests.Hero.InstantItemsTests.RSmallPotionPlus_HealsMaxOfTenAndAHalf_UpToTheMaximum_PlaysTheSound49_AndConsumesOne
+GREEN	Alundra.Tests.Hero.InstantItemsVectorTests.TheBinaryOnlyVectors_AreTheOnesOfT0_ByClass
+GREEN	Alundra.Tests.Hero.InstantItemsVectorTests.V1_Brew_ReplaysTheVectorsOfTheBinary
+GREEN	Alundra.Tests.Hero.InstantItemsVectorTests.V1_Herb_ReplaysTheVectorsOfTheBinary
+GREEN	Alundra.Tests.Hero.InstantItemsVectorTests.V1_LargeCrystal_TheExtract_ReplaysTheVectorsOfTheBinary
+GREEN	Alundra.Tests.Hero.InstantItemsVectorTests.V1_LargeHeart_TheWater1_ReplaysTheVectorsOfTheBinary
+GREEN	Alundra.Tests.Hero.InstantItemsVectorTests.V1_LargePotion_ReplaysTheVectorsOfTheBinary
+GREEN	Alundra.Tests.Hero.InstantItemsVectorTests.V1_SmallPotion_ReplaysTheVectorsOfTheBinary
+RED 	Alundra.Tests.Hero.InstantItemsVectorTests.V2_StartBrew_ReplaysTheVectorsOfTheBinary
+RED 	Alundra.Tests.Hero.InstantItemsVectorTests.V2_StartHerb_ReplaysTheVectorsOfTheBinary
+RED 	Alundra.Tests.Hero.InstantItemsVectorTests.V2_StartLargeCrystal_TheExtract_ReplaysTheVectorsOfTheBinary
+RED 	Alundra.Tests.Hero.InstantItemsVectorTests.V2_StartLargePotion_ReplaysTheVectorsOfTheBinary
+RED 	Alundra.Tests.Hero.InstantItemsVectorTests.V2_StartSmallPotion_ReplaysTheVectorsOfTheBinary
+RED 	Alundra.Tests.Hero.InstantItemsWorldTests.TheKey_IsReplayedTickByTick_ByTheStartOfTheSeam(name: &quot;cureale_hp10_mp1&quot;)
+RED 	Alundra.Tests.Hero.InstantItemsWorldTests.TheKey_IsReplayedTickByTick_ByTheStartOfTheSeam(name: &quot;cureale_hp10_mp4_refused&quot;)
+RED 	Alundra.Tests.Hero.InstantItemsWorldTests.TheKey_IsReplayedTickByTick_ByTheStartOfTheSeam(name: &quot;cureale_hp3_mp1&quot;)
+RED 	Alundra.Tests.Hero.InstantItemsWorldTests.TheKey_IsReplayedTickByTick_ByTheStartOfTheSeam(name: &quot;cureale_hp3_mp4&quot;)
+RED 	Alundra.Tests.Hero.InstantItemsWorldTests.TheKey_IsReplayedTickByTick_ByTheStartOfTheSeam(name: &quot;cureale_pool_5_free&quot;)
+RED 	Alundra.Tests.Hero.InstantItemsWorldTests.TheKey_IsReplayedTickByTick_ByTheStartOfTheSeam(name: &quot;elixir_hp3_mp4_refused&quot;)
+RED 	Alundra.Tests.Hero.InstantItemsWorldTests.TheKey_IsReplayedTickByTick_ByTheStartOfTheSeam(name: &quot;elixir_mp0of4&quot;)
+RED 	Alundra.Tests.Hero.InstantItemsWorldTests.TheKey_IsReplayedTickByTick_ByTheStartOfTheSeam(name: &quot;elixir_mp1of3&quot;)
+RED 	Alundra.Tests.Hero.InstantItemsWorldTests.TheKey_IsReplayedTickByTick_ByTheStartOfTheSeam(name: &quot;elixir_mp1of4&quot;)
+RED 	Alundra.Tests.Hero.InstantItemsWorldTests.TheKey_IsReplayedTickByTick_ByTheStartOfTheSeam(name: &quot;elixir_mp4of4_refused&quot;)
+RED 	Alundra.Tests.Hero.InstantItemsWorldTests.TheKey_IsReplayedTickByTick_ByTheStartOfTheSeam(name: &quot;herb_circle_held_30&quot;)
+RED 	Alundra.Tests.Hero.InstantItemsWorldTests.TheKey_IsReplayedTickByTick_ByTheStartOfTheSeam(name: &quot;herb_deepwater_rest&quot;)
+RED 	Alundra.Tests.Hero.InstantItemsWorldTests.TheKey_IsReplayedTickByTick_ByTheStartOfTheSeam(name: &quot;herb_deepwater_swim&quot;)
+RED 	Alundra.Tests.Hero.InstantItemsWorldTests.TheKey_IsReplayedTickByTick_ByTheStartOfTheSeam(name: &quot;herb_hp10of10_refused&quot;)
+RED 	Alundra.Tests.Hero.InstantItemsWorldTests.TheKey_IsReplayedTickByTick_ByTheStartOfTheSeam(name: &quot;herb_hp3of10&quot;)
+RED 	Alundra.Tests.Hero.InstantItemsWorldTests.TheKey_IsReplayedTickByTick_ByTheStartOfTheSeam(name: &quot;herb_hp3of24&quot;)
+RED 	Alundra.Tests.Hero.InstantItemsWorldTests.TheKey_IsReplayedTickByTick_ByTheStartOfTheSeam(name: &quot;herb_hp3of25_odd&quot;)
+RED 	Alundra.Tests.Hero.InstantItemsWorldTests.TheKey_IsReplayedTickByTick_ByTheStartOfTheSeam(name: &quot;herb_hp3of40&quot;)
+RED 	Alundra.Tests.Hero.InstantItemsWorldTests.TheKey_IsReplayedTickByTick_ByTheStartOfTheSeam(name: &quot;herb_hp8of10_cap&quot;)
+RED 	Alundra.Tests.Hero.InstantItemsWorldTests.TheKey_IsReplayedTickByTick_ByTheStartOfTheSeam(name: &quot;herb_jump&quot;)
+RED 	Alundra.Tests.Hero.InstantItemsWorldTests.TheKey_IsReplayedTickByTick_ByTheStartOfTheSeam(name: &quot;herb_last_one_then_none&quot;)
+RED 	Alundra.Tests.Hero.InstantItemsWorldTests.TheKey_IsReplayedTickByTick_ByTheStartOfTheSeam(name: &quot;herb_pool_full&quot;)
+RED 	Alundra.Tests.Hero.InstantItemsWorldTests.TheKey_IsReplayedTickByTick_ByTheStartOfTheSeam(name: &quot;herb_two_uses&quot;)
+RED 	Alundra.Tests.Hero.InstantItemsWorldTests.TheKey_IsReplayedTickByTick_ByTheStartOfTheSeam(name: &quot;herb_walk_east&quot;)
+RED 	Alundra.Tests.Hero.InstantItemsWorldTests.TheKey_IsReplayedTickByTick_ByTheStartOfTheSeam(name: &quot;lpotion_hp10of10_refused&quot;)
+RED 	Alundra.Tests.Hero.InstantItemsWorldTests.TheKey_IsReplayedTickByTick_ByTheStartOfTheSeam(name: &quot;lpotion_hp1of24&quot;)
+RED 	Alundra.Tests.Hero.InstantItemsWorldTests.TheKey_IsReplayedTickByTick_ByTheStartOfTheSeam(name: &quot;lpotion_hp3of10&quot;)
+RED 	Alundra.Tests.Hero.InstantItemsWorldTests.TheKey_IsReplayedTickByTick_ByTheStartOfTheSeam(name: &quot;lpotion_pool_3_free&quot;)
+RED 	Alundra.Tests.Hero.InstantItemsWorldTests.TheKey_IsReplayedTickByTick_ByTheStartOfTheSeam(name: &quot;spotion_hp10of10_refused&quot;)
+RED 	Alundra.Tests.Hero.InstantItemsWorldTests.TheKey_IsReplayedTickByTick_ByTheStartOfTheSeam(name: &quot;spotion_hp3of10&quot;)
+RED 	Alundra.Tests.Hero.InstantItemsWorldTests.TheKey_IsReplayedTickByTick_ByTheStartOfTheSeam(name: &quot;spotion_hp3of19&quot;)
+RED 	Alundra.Tests.Hero.InstantItemsWorldTests.TheKey_IsReplayedTickByTick_ByTheStartOfTheSeam(name: &quot;spotion_hp3of25_odd&quot;)
+RED 	Alundra.Tests.Hero.InstantItemsWorldTests.TheKey_IsReplayedTickByTick_ByTheStartOfTheSeam(name: &quot;spotion_hp3of30&quot;)
+RED 	Alundra.Tests.Hero.InstantItemsWorldTests.TheKey_IsReplayedTickByTick_ByTheStartOfTheSeam(name: &quot;spotion_pool_2_free&quot;)
+RED 	Alundra.Tests.Hero.InstantItemsWorldTests.TheKey_IsReplayedTickByTick_ByTheStartOfTheSeam(name: &quot;spotion_pool_full&quot;)
+RED 	Alundra.Tests.Hero.InstantItemsWorldTests.TheKey_IsReplayedTickByTick_ByTheStartOfTheSeam(name: &quot;spotion_two_uses&quot;)
+GREEN	Alundra.Tests.Hero.InstantItemsWorldTests.TheThirtySixKeys_AreThere_ThirtyOfTheDiscoveryAndSixOfT0
