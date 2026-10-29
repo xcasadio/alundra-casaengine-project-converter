@@ -1,0 +1,7 @@
+  Échoué Alundra.Tests.Ai.Items.WindTome1ProductionTests.P4_AnInterruptionAtTheTick60_TheKeyOfHurt60GateOffHolds_TheItemFreedAt60_NoMoreBirth_TheStrikesAlreadyBornGoOn [1 s]
+  Échoué Alundra.Tests.Ai.Items.WindTome1ProductionTests.P3_OneTargetNear_TheKeyOfOneNearFixGateHolds_TheFirstStrikeFallsOnIt_TheLastTargetIsItsCase [1 s]
+  Échoué Alundra.Tests.Ai.Items.WindTome1ProductionTests.P2_WithTheTableOfTheEntitiesFull_NoStrikeIsBorn_NoException_TheDrawsMade_TheItemFreedAt129_TheKeyOfFullTableGateOffHolds [1 s]
+  Échoué Alundra.Tests.Ai.Items.WindTome1ProductionTests.P1_RondWithTheTome49_TheKeyOfW1bHoldsThroughTheEntriesOfTheObject_EightStrikesTheFirstAtTheTick32_TheHeroIn0x34At102_TheItemFreedAt129_TheMag
+  Échoué Alundra.Tests.Ai.Items.WindTome1ProductionTests.P6_TheCliffOf9Bytes_TheKeyOfCliffHb9GateOffHolds_ThroughTheEntries_TheNewbornsOfThe42_82_92AreDestroyedAtTheirBirth [775 ms]
+Échoué!  - échec :     5, réussite :     1, ignorée(s) :     0, total :     6, durée : 5 s - Alundra.Tests.dll (net9.0)
+  (P5 green: 5 red, 1 green of 6)

@@ -97,6 +97,10 @@ internal sealed class WindTome1Run : IDisposable
     internal static WindTome1Run ForKey(string name, WindTome1Key key, Settings settings, Func<int, int, CutBench.Cell>? cell = null)
         => new(name, key.Info, settings, cell, install: true);
 
+    /// <summary>The bench of a key through the PRODUCTION path (E20.h4e1 T2): the scenario is the key's, the three seams of h0a are NOT installed, so the three entries of the item <c>0x31</c> in <see cref="PlayerManager"/> alone run the tome, with the settings of production.</summary>
+    internal static WindTome1Run ForKeyInProduction(string name, WindTome1Key key, Func<int, int, CutBench.Cell>? cell = null)
+        => new(name, key.Info, new Settings(WindTome1Ai.ProductionStrikeDuringPose, TargetQuery.InclusiveBound, TargetQuery.SortThreshold), cell, install: false);
+
     /// <summary>The bench with no scenario of a key and no seam (the tests that spawn what they need themselves).</summary>
     internal static WindTome1Run Bare(string name, int heroX = 100, int heroY = 100)
         => new(name, null, NoTarget(), null, install: false, heroX, heroY);
