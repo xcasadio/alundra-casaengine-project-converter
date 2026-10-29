@@ -238,6 +238,10 @@ public static class TestSaves
         // south): press the Circle (the bomb is born in the hands, the fuse runs 241 ticks), walk, jump with it, throw it with the Square (34.5 px east or west, 23 px north or south; walk west first to cut the bushes). Stand off the throw: facing south the
         // bomb lands half a pixel inside the zone of its own explosion and hurts you (Q-H3B-1, as the original). At most three bombs are in the world at once.
         new Preset("bombe-m14", "test-bombe-m14", 14, 31, 43, 1, [], [], [], Loadout(), Weapon: 1, Item: 35),
+
+        // E20.h1 T2 (docs/plan-e20-heros.md section 1.30.5, Q-H1-1 answered A on 2026-10-22): the five instant items in the bag. Map 14 (the Beannoids arena), tile (31, 43), level 1: the cell of `herbe-m14` and `bombe-m14`. The weapon loadout with the brew (item 39) added, so the bag holds the herb (36, nine), the large potion (37), the magic extract (38),
+        // the brew (39) and the small potion (41); the herb on the Circle, the basic sword, life 3 of 10 and magic 1 of 4. Press the Circle: the life rises (the herb gives 5 at least, a quarter of the maximum), the sound, the rings or sparks, one herb less; change the object by the menu to drink the others; at full life or magic the sound 3 and nothing consumed.
+        new Preset("heal-m14", "test-heal-m14", 14, 31, 43, 1, [], [], [], Loadout(39), Weapon: 1, Item: 36, Hp: 3, HpMax: 10, Mp: 1, MpMax: 4),
     ];
 
     /// <summary>Finds a preset by its exact name.</summary>

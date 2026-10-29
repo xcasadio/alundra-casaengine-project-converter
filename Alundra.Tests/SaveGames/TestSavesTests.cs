@@ -116,10 +116,13 @@ public sealed class TestSavesTests : IDisposable
     // E20.h3b T3 (docs/plan-e20-heros.md section 1.30.3): the recipe of the bomb in the hands, the last of the table. `bombe-m14`: the map 14, tile (31, 43, 1) (the cell of `herbe-m14`), the weapon loadout (the bomb 35 among its items), the bomb on the Circle, the basic sword, life 10 of 10.
     private const string BombPresetName = "bombe-m14";
 
+    // E20.h1 T2 (docs/plan-e20-heros.md section 1.30.5, Q-H1-1 answered A): the recipe of the five instant items, the last of the table. `heal-m14`: the map 14, tile (31, 43, 1) (the cell of `bombe-m14`), the weapon loadout with the brew added (so the five items are in the bag), the herb on the Circle, the basic sword, life 3 of 10, magic 1 of 4.
+    private const string HealPresetName = "heal-m14";
+
     // E20.c2c T1 (docs/plan-e20-heros.md section 1.12.2, D-C2C-1): the four armour presets, on the cell of `blessure-m15`, listed after the two presets of the hurt hero.
     private static readonly string[] ArmourPresetNames = ["blessure-m15-tissu", "blessure-m15-cuir", "blessure-m15-ancienne", "blessure-m15-argent"];
 
-    private static readonly string[] AllPresetNames = [Day3.Name, Day4.Name, .. WeaponPresetNames, SwimPresetName, WallPresetName, .. PickupPresetNames, GrassPresetName, ElevatorPresetName, BarricadePresetName, LiftPresetName, LiftPlatformPresetName, C4Map22PresetName, C4Map70PresetName, .. ChestPresetNames, LegendM14PresetName, LegendM7PresetName, .. HurtPresetNames, .. ArmourPresetNames, OlenPresetName, TorchPresetName, DropsPresetName, BombPresetName];
+    private static readonly string[] AllPresetNames = [Day3.Name, Day4.Name, .. WeaponPresetNames, SwimPresetName, WallPresetName, .. PickupPresetNames, GrassPresetName, ElevatorPresetName, BarricadePresetName, LiftPresetName, LiftPlatformPresetName, C4Map22PresetName, C4Map70PresetName, .. ChestPresetNames, LegendM14PresetName, LegendM7PresetName, .. HurtPresetNames, .. ArmourPresetNames, OlenPresetName, TorchPresetName, DropsPresetName, BombPresetName, HealPresetName];
 
     public static TheoryData<string> WeaponNames => new([.. WeaponPresetNames, GrassPresetName, LegendM14PresetName]);
 
@@ -135,7 +138,7 @@ public sealed class TestSavesTests : IDisposable
     }
 
     [Fact]
-    public void TheThirtyFivePresets_AreListed_InTheOrderOfTheTable()
+    public void TheThirtySixPresets_AreListed_InTheOrderOfTheTable()
     {
         Assert.Equal(AllPresetNames, TestSaves.Presets.Select(p => p.Name));
         Assert.Equal(AllPresetNames.Length, TestSaves.Presets.Count);
@@ -691,6 +694,24 @@ public sealed class TestSavesTests : IDisposable
         Assert.All(save.GameFlags, word => Assert.Equal(0u, word));
         Assert.Equal(1, (int)save.NumberOfItems[71]);
         Assert.Equal(((short)10, (short)10, (short)1, (short)35), (save.Hp, save.HpMax, save.WeaponId, save.ItemId));
+        Assert.True(save.TryValidate(rules, out var error), error);
+    }
+
+    [Fact]
+    public void TheHealPreset_IsTheWeaponLoadoutWithTheBrew_OnTheCellOfTheBombPreset_WithTheHerbOnTheCircle_AndNoFlag()
+    {
+        var rules = RealRules();
+        var save = Build(HealPresetName);
+
+        // Map 14, tile (31, 43), level 1: the cell of `bombe-m14` and `herbe-m14`.
+        Assert.Equal(14, save.InitialMapId);
+        Assert.Equal((31, 43, 1), (save.CameraTileX, save.CameraTileY, save.CameraTileZ));
+        Assert.Equal((31, 43, 1), (TestSaves.Presets.Single(p => p.Name == BombPresetName).TileX, TestSaves.Presets.Single(p => p.Name == BombPresetName).TileY, TestSaves.Presets.Single(p => p.Name == BombPresetName).TileZ));
+
+        // No flag; the five instant items owned (raw index 2 * item + 1): the herb 36 (73, nine), the large potion 37 (75), the extract 38 (77), the brew 39 (79), the small potion 41 (83); the herb on the Circle; the basic sword; life 3 of 10 and magic 1 of 4.
+        Assert.All(save.GameFlags, word => Assert.Equal(0u, word));
+        Assert.Equal((9, 1, 1, 1, 1), ((int)save.NumberOfItems[73], (int)save.NumberOfItems[75], (int)save.NumberOfItems[77], (int)save.NumberOfItems[79], (int)save.NumberOfItems[83]));
+        Assert.Equal(((short)3, (short)10, (short)1, (short)4, (short)1, (short)36), (save.Hp, save.HpMax, save.Mp, save.MpMax, save.WeaponId, save.ItemId));
         Assert.True(save.TryValidate(rules, out var error), error);
     }
 

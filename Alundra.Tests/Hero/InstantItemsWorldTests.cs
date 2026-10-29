@@ -23,10 +23,16 @@ public sealed class InstantItemsWorldTests
 
     [Theory]
     [MemberData(nameof(Keys))]
-    public void TheKey_IsReplayedTickByTick_ByTheStartOfTheSeam(string name)
+    public void TheKey_IsReplayedTickByTick_ByTheStartOfTheSeam(string name) => AssertReplayed(name, production: false);
+
+    /// <summary>
+    /// Replays the key and compares every row (E20.h1 T1 for the seam, T2 for the table of production: <paramref name="production"/> leaves <c>ItemStartForTests</c> empty, so the start is the entry of
+    /// <c>PlayerManager.StartItem</c>).
+    /// </summary>
+    internal static void AssertReplayed(string name, bool production)
     {
         var key = InstantItemsKey.Load(name);
-        using var run = new InstantItemsRun(key);
+        using var run = new InstantItemsRun(key, production);
         run.Go();
         Assert.Equal(key.Ticks, run.Rows.Count);
 

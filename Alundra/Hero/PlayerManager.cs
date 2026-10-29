@@ -1127,6 +1127,17 @@ public static class PlayerManager
     /// <summary>E20.h4d1 (phase B): the fire tome 2, the item <c>0x30</c>; its start is the start of the tomes of h4a (<see cref="TomeStart"/>), its driver and its cancellation are <see cref="FireTome2Ai"/>'s (the other tomes stay named stubs).</summary>
     private const uint FireTome2Item = 0x30;
 
+    /// <summary>E20.h1 (phase B): the five instant items, whose start is <see cref="InstantItems"/>'s: the herb <c>0x24</c>, the large potion <c>0x25</c>, the magic extract <c>0x26</c>, the brew <c>0x27</c> and the small potion <c>0x29</c> (never in use: no driver, no cancellation).</summary>
+    private const uint HerbItem = 0x24;
+
+    private const uint LargePotionItem = 0x25;
+
+    private const uint ExtractItem = 0x26;
+
+    private const uint BrewItem = 0x27;
+
+    private const uint SmallPotionItem = 0x29;
+
     /// <summary>E20.h4e1 (phase B): the wind tome 1, the item <c>0x31</c>; its start is the start of the tomes of h4a (<see cref="TomeStart"/>), its driver and its cancellation are <see cref="WindTome1Ai"/>'s (the other tomes stay named stubs).</summary>
     private const uint WindTome1Item = 0x31;
 
@@ -1147,7 +1158,7 @@ public static class PlayerManager
             return 1;
         }
 
-        var answer = ItemStartForTests is { } start ? start(player, item) : item == BombItem ? BombAi.Start(player) : item == EarthTome1Item || item == EarthTome2Item || item == FireTome1Item || item == FireTome2Item || item == WindTome1Item ? TomeStart(player, item) : ItemStartStub(item);
+        var answer = ItemStartForTests is { } start ? start(player, item) : item == BombItem ? BombAi.Start(player) : item == HerbItem ? InstantItems.StartHerb(player, item) : item == LargePotionItem ? InstantItems.StartLargePotion(player, item) : item == ExtractItem ? InstantItems.StartLargeCrystal(player, item) : item == BrewItem ? InstantItems.StartBrew(player, item) : item == SmallPotionItem ? InstantItems.StartSmallPotion(player, item) : item == EarthTome1Item || item == EarthTome2Item || item == FireTome1Item || item == FireTome2Item || item == WindTome1Item ? TomeStart(player, item) : ItemStartStub(item);
         if (answer == 0)
         {
             player.ItemInUse = item;

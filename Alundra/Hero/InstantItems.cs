@@ -53,9 +53,9 @@ internal static class InstantItems
 
     private static int Drink(EntityScriptProxy player, uint item, Func<EntityScriptProxy, GameState, bool> canDrink, Action<IEntityWorldContext, GameState, EntityScriptProxy> heal, int soundId)
     {
-        if (player.ScriptHost is not { } host || host is not IEntityWorldContext world)
+        if (player.ScriptHost is not { } host)
         {
-            return 1; // a bare entity with no world: nothing to heal, nothing to consume
+            return 1; // a bare entity with no host: nothing to test, nothing to consume
         }
 
         var state = host.GameState;
@@ -63,6 +63,11 @@ internal static class InstantItems
         {
             host.SoundPlayer?.PlaySfx(RefusalSoundId);
             return 1;
+        }
+
+        if (host is not IEntityWorldContext world)
+        {
+            return 1; // a host with no world (a bench of the oracle): nothing to create the effects in, nothing consumed
         }
 
         heal(world, state, player);
