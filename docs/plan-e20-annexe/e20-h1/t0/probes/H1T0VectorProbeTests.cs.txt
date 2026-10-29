@@ -1,0 +1,156 @@
+#nullable enable
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Text;
+using System.Text.Json;
+using Alundra.Entities;
+using Alundra.Hero;
+using Alundra.Rendering.Effects;
+using Alundra.Rng;
+using Alundra.Session;
+using Alundra.Tests.Rendering.Effects;
+using Alundra.Tests.Rng;
+using Alundra.Tests.Support;
+using Xunit;
+
+namespace Alundra.Tests.Probes;
+
+/// <summary>E20.h1 T0 (i) THROWAWAY probe: the six existing bodies of HeroHeals against the 1 806 vectors of the six heals (the adapter of D-H1-7), the replayable ones (a0 = the hero, a pool that answers a prefix of obtained creations). Never committed as code.</summary>
+[Collection(RandomStaticStateCollection.Name)]
+public sealed class H1T0VectorProbeTests : IDisposable
+{
+    private static readonly string Out = Environment.GetEnvironmentVariable("H1_OUT") ?? Path.GetTempPath();
+    private static readonly string VecDir = Environment.GetEnvironmentVariable("H1_VEC") ?? "";
+    private static readonly EffectBank Bank = EffectGolden.BankOf(SaveGameDirectorTestSupport.FindProjectRoot(), 476);
+
+    private const long Hero = 0x80127D30;
+    private const long Stats = 0x801E1000;
+
+    public H1T0VectorProbeTests() => GameRandom.Reset();
+
+    public void Dispose() => GameRandom.Reset();
+
+    private static readonly (string Tag, string Name, Action<PickupHost, GameState, EntityScriptProxy> Body)[] Bodies =
+    {
+        ("80032E50", "Herb", (h, s, e) => HeroHeals.Herb(h, s, e)),
+        ("80032F84", "LargeHeart", (h, s, e) => HeroHeals.LargeHeart(h, s, e)),
+        ("800330FC", "SmallPotion", (h, s, e) => HeroHeals.SmallPotion(h, s, e)),
+        ("80033274", "LargePotion", (h, s, e) => HeroHeals.LargePotion(h, s, e)),
+        ("800336F0", "LargeCrystal", (h, s, e) => HeroHeals.LargeCrystal(h, s, e)),
+        ("80033A2C", "Brew", (h, s, e) => HeroHeals.Brew(h, s, e)),
+    };
+
+    private static long L(JsonElement e) => e.GetInt64();
+
+    [Fact]
+    public void ReplayTheHealVectors()
+    {
+        var report = new StringBuilder();
+        var failures = 0;
+        foreach (var (tag, name, body) in Bodies)
+        {
+            var file = Directory.GetFiles(VecDir, "*_" + tag + ".json").Single();
+            using var doc = JsonDocument.Parse(File.ReadAllText(file));
+            var played = 0;
+            var skipped = 0;
+            foreach (var v in doc.RootElement.GetProperty("vectors").EnumerateArray())
+            {
+                var args = v.GetProperty("args").EnumerateArray().Select(L).ToArray();
+                var stubs = v.GetProperty("stubs").TryGetProperty("0x8003bdd8", out var s0) ? s0.EnumerateArray().Select(L).ToArray() : Array.Empty<long>();
+                var obtained = stubs.Select(x => x != 0 ? 1 : 0).ToArray();
+                if (args[0] != Hero || !obtained.SequenceEqual(obtained.OrderByDescending(x => x)))
+                {
+                    skipped++;
+                    continue;
+                }
+
+                played++;
+                var reads = new Dictionary<(long, int), long>();
+                foreach (var r in v.GetProperty("reads").EnumerateArray())
+                {
+                    reads[(L(r[0]), (int)L(r[1]))] = L(r[2]);
+                }
+
+                var writes = new Dictionary<(long, int), long>();
+                foreach (var w in v.GetProperty("writes").EnumerateArray())
+                {
+                    writes[(L(w[0]), (int)L(w[1]))] = L(w[2]);
+                }
+
+                long Read(long a, int n, long dflt = 0) => reads.TryGetValue((a, n), out var x) ? x : dflt;
+                var host = new PickupHost { Stage = new EffectStage() };
+                host.Stage.Load(Bank);
+                var state = new GameState();
+                var hp = (int)Read(Hero + 0x14, 4);
+                var hero = new EntityScriptProxy
+                {
+                    Hp = hp,
+                    HpMax = (int)Read(Hero + 0x18, 4),
+                    PosX = (int)Read(Hero + 0x114, 4),
+                    PosY = (int)Read(Hero + 0x118, 4),
+                    PosZ = unchecked((int)Read(Hero + 0x11C, 4) - 1),
+                    LifePulledFromStats = true,
+                };
+                state.PlayerStats.Mp = (short)Read(Stats + 4, 2);
+                state.PlayerStats.MpMax = (short)Read(Stats + 6, 2);
+                host.Hero = hero;
+                var free = obtained.Count(x => x == 1);
+                if (obtained.Length > 0)
+                {
+                    for (var i = 0; i < EffectReservoir.SlotCount - free; i++)
+                    {
+                        Assert.NotNull(host.Stage.Reservoir.Create(false, 14, 0, 0, 0, 0));
+                    }
+                }
+
+                var before = host.Stage.Reservoir.ActiveSlots.Select(x => x.Index).ToHashSet();
+                GameRandom.RandomSeed = unchecked((uint)Read(0x80098708, 4));
+                body(host, state, hero);
+                host.Stage.RunFrame(0, Array.Empty<bool>());
+                var made = host.Stage.Reservoir.ActiveSlots.Where(x => !before.Contains(x.Index)).OrderBy(x => x.Index).ToList();
+
+                var problems = new List<string>();
+                var wantHp = writes.TryGetValue((Hero + 0x14, 4), out var wh) ? (int)wh : hp;
+                if (hero.Hp != wantHp) problems.Add($"hp {hero.Hp} want {wantHp}");
+                var wantMp = writes.TryGetValue((Stats + 4, 2), out var wm) ? (short)wm : (short)Read(Stats + 4, 2);
+                if (state.PlayerStats.Mp != wantMp) problems.Add($"mp {state.PlayerStats.Mp} want {wantMp}");
+                var wantSeed = writes.TryGetValue((0x80098708, 4), out var ws) ? unchecked((uint)ws) : unchecked((uint)Read(0x80098708, 4));
+                if (unchecked((uint)GameRandom.RandomSeed) != wantSeed) problems.Add($"seed {unchecked((uint)GameRandom.RandomSeed)} want {wantSeed}");
+                var calls = v.GetProperty("calls").EnumerateArray().Where(c => c[0].GetString() == "0x8003bdd8").Select(c => c[1].EnumerateArray().Select(L).ToArray()).ToList();
+                var calledObtained = calls.Where((c, i) => stubs[i] != 0).ToList();
+                if (made.Count != calledObtained.Count) problems.Add($"created {made.Count} want {calledObtained.Count}");
+                else
+                {
+                    for (var i = 0; i < made.Count; i++)
+                    {
+                        var p = stubs.Where(x => x != 0).ElementAt(i);
+                        long Field(int off, long dflt) => writes.TryGetValue((p + off, 4), out var x) ? x : dflt;
+                        var c = calledObtained[i];
+                        var want = new long[] { c[2], Field(0x3C, c[3]), Field(0x40, c[4]), Field(0x44, c[5]), Field(0x54, 0), Field(0x58, 0), Field(0x5C, 0) };
+                        var got = new long[] { made[i].TargetAnimation, made[i].X, made[i].Y, made[i].Z, made[i].ForceX, made[i].ForceY, made[i].ForceZ };
+                        if (!want.Select(x => unchecked((int)x)).SequenceEqual(got.Select(x => unchecked((int)x))))
+                        {
+                            problems.Add($"effect {i} got ({string.Join(",", got)}) want ({string.Join(",", want)})");
+                            break;
+                        }
+                    }
+                }
+
+                if (problems.Count > 0)
+                {
+                    failures++;
+                    report.AppendLine($"FAIL {name} vector {v.GetProperty("id").GetInt32()}: {string.Join("; ", problems)}");
+                }
+            }
+
+            report.AppendLine($"{name} ({tag}): replayed {played}, skipped {skipped} (a0 not the hero or a non-prefix pool)");
+        }
+
+        report.AppendLine("failures " + failures);
+        Directory.CreateDirectory(Out);
+        File.WriteAllText(Path.Combine(Out, "vector_replay.txt"), report.ToString());
+        Assert.Equal(0, failures);
+    }
+}

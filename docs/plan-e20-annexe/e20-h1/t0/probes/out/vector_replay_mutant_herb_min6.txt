@@ -1,0 +1,69 @@
+FAIL Herb vector 24: hp 6 want 5
+FAIL Herb vector 25: hp 7 want 6
+FAIL Herb vector 26: hp 8 want 7
+FAIL Herb vector 33: hp 6 want 5
+FAIL Herb vector 34: hp 7 want 6
+FAIL Herb vector 35: hp 9 want 8
+FAIL Herb vector 42: hp 6 want 5
+FAIL Herb vector 43: hp 7 want 6
+FAIL Herb vector 44: hp 10 want 9
+FAIL Herb vector 51: hp 6 want 5
+FAIL Herb vector 52: hp 7 want 6
+FAIL Herb vector 53: hp 8 want 7
+FAIL Herb vector 54: hp 11 want 10
+FAIL Herb vector 61: hp 6 want 5
+FAIL Herb vector 62: hp 7 want 6
+FAIL Herb vector 63: hp 8 want 7
+FAIL Herb vector 64: hp 9 want 8
+FAIL Herb vector 65: hp 12 want 11
+FAIL Herb vector 73: hp 6 want 5
+FAIL Herb vector 74: hp 7 want 6
+FAIL Herb vector 75: hp 13 want 12
+FAIL Herb vector 76: hp 14 want 13
+FAIL Herb vector 77: hp 15 want 14
+FAIL Herb vector 78: hp 18 want 17
+FAIL Herb vector 85: hp 6 want 5
+FAIL Herb vector 86: hp 7 want 6
+FAIL Herb vector 87: hp 14 want 13
+FAIL Herb vector 88: hp 15 want 14
+FAIL Herb vector 89: hp 16 want 15
+FAIL Herb vector 90: hp 19 want 18
+FAIL Herb vector 97: hp 6 want 5
+FAIL Herb vector 98: hp 7 want 6
+FAIL Herb vector 99: hp 15 want 14
+FAIL Herb vector 100: hp 16 want 15
+FAIL Herb vector 101: hp 17 want 16
+FAIL Herb vector 102: hp 20 want 19
+FAIL Herb vector 109: hp 6 want 5
+FAIL Herb vector 110: hp 7 want 6
+FAIL Herb vector 111: hp 16 want 15
+FAIL Herb vector 112: hp 17 want 16
+FAIL Herb vector 113: hp 18 want 17
+FAIL Herb vector 114: hp 21 want 20
+FAIL Herb vector 121: hp 6 want 5
+FAIL Herb vector 122: hp 7 want 6
+FAIL Herb vector 123: hp 17 want 16
+FAIL Herb vector 124: hp 18 want 17
+FAIL Herb vector 125: hp 19 want 18
+FAIL Herb vector 126: hp 22 want 21
+FAIL Herb vector 133: hp 6 want 5
+FAIL Herb vector 134: hp 7 want 6
+FAIL Herb vector 135: hp 18 want 17
+FAIL Herb vector 136: hp 19 want 18
+FAIL Herb vector 137: hp 20 want 19
+FAIL Herb vector 138: hp 23 want 22
+FAIL Herb vector 240: hp -1 want -2
+FAIL Herb vector 244: hp -2 want -3
+FAIL Herb vector 249: hp -4 want -5
+FAIL Herb vector 256: hp -5 want -6
+FAIL Herb vector 263: hp -6 want -7
+FAIL Herb vector 270: hp -9 want -10
+FAIL Herb vector 294: hp -2147483642 want -2147483643
+FAIL Herb vector 295: hp 1 want 0
+Herb (80032E50): replayed 298, skipped 3 (a0 not the hero or a non-prefix pool)
+LargeHeart (80032F84): replayed 159, skipped 142 (a0 not the hero or a non-prefix pool)
+SmallPotion (800330FC): replayed 163, skipped 138 (a0 not the hero or a non-prefix pool)
+LargePotion (80033274): replayed 138, skipped 163 (a0 not the hero or a non-prefix pool)
+LargeCrystal (800336F0): replayed 137, skipped 164 (a0 not the hero or a non-prefix pool)
+Brew (80033A2C): replayed 137, skipped 164 (a0 not the hero or a non-prefix pool)
+failures 62

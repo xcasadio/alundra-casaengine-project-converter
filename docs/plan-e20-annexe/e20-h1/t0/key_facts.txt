@@ -1,0 +1,36 @@
+cureale_hp10_mp1             uses [(1, [48])]              refusals []       effects 16  draws 16   final hp 10/10 mp 4/4 count 0
+cureale_hp10_mp4_refused     uses []                       refusals [1]      effects 0   draws 0    final hp 10/10 mp 4/4 count 1
+cureale_hp3_mp1              uses [(1, [48])]              refusals []       effects 16  draws 16   final hp 10/10 mp 4/4 count 0
+cureale_hp3_mp4              uses [(1, [48])]              refusals []       effects 16  draws 16   final hp 10/10 mp 4/4 count 0
+cureale_pool_5_free          uses [(1, [48])]              refusals []       effects 5   draws 0    final hp 10/10 mp 4/4 count 0
+elixir_hp3_mp4_refused       uses []                       refusals [1]      effects 0   draws 0    final hp 3/10 mp 4/4 count 1
+elixir_mp0of4                uses [(1, [48])]              refusals []       effects 8   draws 0    final hp 10/10 mp 4/4 count 0
+elixir_mp1of3                uses [(1, [48])]              refusals []       effects 8   draws 0    final hp 10/10 mp 3/3 count 0
+elixir_mp1of4                uses [(1, [48])]              refusals []       effects 8   draws 0    final hp 10/10 mp 4/4 count 0
+elixir_mp4of4_refused        uses []                       refusals [1]      effects 0   draws 0    final hp 10/10 mp 4/4 count 1
+herb_circle_held_30          uses [(1, [49])]              refusals []       effects 1   draws 0    final hp 8/10 mp 4/4 count 2
+herb_deepwater_rest          uses [(10, [49])]             refusals []       effects 1   draws 0    final hp 8/10 mp 4/4 count 1
+herb_deepwater_swim          uses [(20, [49])]             refusals []       effects 1   draws 0    final hp 8/10 mp 4/4 count 1
+herb_hp10of10_refused        uses []                       refusals [1]      effects 0   draws 0    final hp 10/10 mp 4/4 count 2
+herb_hp3of10                 uses [(1, [49])]              refusals []       effects 1   draws 0    final hp 8/10 mp 4/4 count 1
+herb_hp3of24                 uses [(1, [49])]              refusals []       effects 1   draws 0    final hp 9/24 mp 4/4 count 1
+herb_hp3of25_odd             uses [(1, [49])]              refusals []       effects 1   draws 0    final hp 9/25 mp 4/4 count 1
+herb_hp3of40                 uses [(1, [49])]              refusals []       effects 1   draws 0    final hp 13/40 mp 4/4 count 1
+herb_hp8of10_cap             uses [(1, [49])]              refusals []       effects 1   draws 0    final hp 10/10 mp 4/4 count 1
+herb_jump                    uses [(6, [49])]              refusals []       effects 1   draws 0    final hp 8/10 mp 4/4 count 1
+herb_last_one_then_none      uses [(1, [49])]              refusals [30]     effects 1   draws 0    final hp 3/10 mp 4/4 count 0
+herb_pool_full               uses [(1, [49])]              refusals []       effects 0   draws 0    final hp 8/10 mp 4/4 count 1
+herb_two_uses                uses [(1, [49]), (30, [49])]  refusals []       effects 2   draws 0    final hp 8/10 mp 4/4 count 1
+herb_walk_east               uses [(30, [49])]             refusals []       effects 1   draws 0    final hp 8/10 mp 4/4 count 1
+lpotion_hp10of10_refused     uses []                       refusals [1]      effects 0   draws 0    final hp 10/10 mp 4/4 count 1
+lpotion_hp1of24              uses [(1, [50])]              refusals []       effects 8   draws 0    final hp 24/24 mp 4/4 count 0
+lpotion_hp3of10              uses [(1, [50])]              refusals []       effects 8   draws 0    final hp 10/10 mp 4/4 count 0
+lpotion_pool_3_free          uses [(1, [50])]              refusals []       effects 3   draws 0    final hp 10/10 mp 4/4 count 0
+spotion_hp10of10_refused     uses []                       refusals [1]      effects 0   draws 0    final hp 10/10 mp 4/4 count 1
+spotion_hp3of10              uses [(1, [49])]              refusals []       effects 4   draws 8    final hp 10/10 mp 4/4 count 0
+spotion_hp3of19              uses [(1, [49])]              refusals []       effects 4   draws 8    final hp 13/19 mp 4/4 count 0
+spotion_hp3of25_odd          uses [(1, [49])]              refusals []       effects 4   draws 8    final hp 15/25 mp 4/4 count 0
+spotion_hp3of30              uses [(1, [49])]              refusals []       effects 4   draws 8    final hp 18/30 mp 4/4 count 0
+spotion_pool_2_free          uses [(1, [49])]              refusals []       effects 2   draws 4    final hp 10/10 mp 4/4 count 0
+spotion_pool_full            uses [(1, [49])]              refusals []       effects 0   draws 0    final hp 10/10 mp 4/4 count 0
+spotion_two_uses             uses [(1, [49])]              refusals [35]     effects 4   draws 8    final hp 3/30 mp 4/4 count 0

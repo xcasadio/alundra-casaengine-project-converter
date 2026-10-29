@@ -1,0 +1,7 @@
+Herb (80032E50): replayed 298, skipped 3 (a0 not the hero or a non-prefix pool)
+LargeHeart (80032F84): replayed 159, skipped 142 (a0 not the hero or a non-prefix pool)
+SmallPotion (800330FC): replayed 163, skipped 138 (a0 not the hero or a non-prefix pool)
+LargePotion (80033274): replayed 138, skipped 163 (a0 not the hero or a non-prefix pool)
+LargeCrystal (800336F0): replayed 137, skipped 164 (a0 not the hero or a non-prefix pool)
+Brew (80033A2C): replayed 137, skipped 164 (a0 not the hero or a non-prefix pool)
+failures 0

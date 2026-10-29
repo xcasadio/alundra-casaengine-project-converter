@@ -1,0 +1,281 @@
+#nullable enable
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.IO;
+using System.Linq;
+using System.Reflection;
+using System.Text;
+using System.Text.Json;
+using Alundra.Audio;
+using Alundra.Entities;
+using Alundra.Hero;
+using Alundra.Maps;
+using Alundra.Rendering.Effects;
+using Alundra.Rng;
+using Alundra.Session;
+using Alundra.Tests.Audio;
+using Alundra.Tests.Support;
+using Alundra.Transitions;
+using Xunit;
+
+namespace Alundra.Tests.Probes;
+
+/// <summary>E20.h1 T0 THROWAWAY probes P1 to P5 (never committed as code; kept as .cs.txt in the annex). The five starts are a throwaway port (ItemStartForTests) written from the plan's facts; the rows are written to H1_OUT and compared with the keys by cmp_probe.py.</summary>
+[Collection(MusicPlayerSingletonCollection.Name)]
+public sealed class H1T0ProbeTests : IDisposable
+{
+    private static readonly string Out = Environment.GetEnvironmentVariable("H1_OUT") ?? Path.GetTempPath();
+    private static readonly string KeysDirs = Environment.GetEnvironmentVariable("H1_KEYS") ?? "";
+
+    public H1T0ProbeTests()
+    {
+        CultureInfo.CurrentCulture = CultureInfo.InvariantCulture;
+        GameState.Instance.ResetForTests();
+        WarpDirector.Instance.ResetForTests();
+    }
+
+    public void Dispose()
+    {
+        PlayerManager.ItemStartForTests = null;
+        PlayerManager.ItemDriverForTests = null;
+        PlayerManager.ItemCancelForTests = null;
+        GameState.Instance.ResetForTests();
+        WarpDirector.Instance.ResetForTests();
+    }
+
+    private sealed class Sounds : ISoundPlayer
+    {
+        internal readonly List<int> Played = new();
+        public void PlaySfx(int sfxId) => Played.Add(sfxId);
+        public void RemixVoice(int sfxId, int left, int right) { }
+        public void FlushFrameSounds() { }
+        public void StopAllSfx() { }
+    }
+
+    private static uint State() => unchecked((uint)GameRandom.RandomSeed);
+
+    private static int Steps(uint from, uint to)
+    {
+        var s = from;
+        for (var k = 0; k <= 64; k++)
+        {
+            if (s == to)
+            {
+                return k;
+            }
+
+            s = unchecked(s * 0x7D2B89DDu + 0xE06A02E7u);
+        }
+
+        return -1;
+    }
+
+    private static void RunKey(string file, bool applyNow, string outDir)
+    {
+        using var doc = JsonDocument.Parse(File.ReadAllText(file));
+        var root = doc.RootElement;
+        var name = root.GetProperty("label").GetString()!;
+        var a = root.GetProperty("args");
+        var item = root.GetProperty("item").GetInt32();
+        var hp = a.GetProperty("hp").GetInt32();
+        var hpMax = a.GetProperty("hpmax").ValueKind == JsonValueKind.Null ? 10 : a.GetProperty("hpmax").GetInt32();
+        var mp = a.GetProperty("mp").GetInt32();
+        var mpMax = a.GetProperty("mpmax").GetInt32();
+        var count = a.GetProperty("count").GetInt32();
+        var ticks = a.GetProperty("ticks").GetInt32();
+        var presses = a.GetProperty("presses").EnumerateArray().Select(x => x.GetInt32()).ToHashSet();
+        int? freeSlots = a.GetProperty("free_slots").ValueKind == JsonValueKind.Null ? null : a.GetProperty("free_slots").GetInt32();
+        var relower = new Dictionary<int, (int Hp, int Mp)>();
+        if (a.GetProperty("relower").ValueKind == JsonValueKind.Object)
+        {
+            foreach (var p in a.GetProperty("relower").EnumerateObject())
+            {
+                var v = p.Value.EnumerateArray().Select(x => x.GetInt32()).ToArray();
+                relower[int.Parse(p.Name, CultureInfo.InvariantCulture)] = (v[0], v[1]);
+            }
+        }
+
+        var seed = unchecked((uint)a.GetProperty("seed").GetInt64());
+        GameState.Instance.LowHpAlarmCounter = 0; // a session global (0x80098F2C), 0 at the start of every key
+        var heard = new Sounds();
+        using var arena = new HitArena("h1t0-" + name, 100, 100, new List<int[]>(), 24, 0);
+        SyntheticField.Install(arena.Arc, null);
+        var keep = new HashSet<EntityScriptProxy> { arena.Hero };
+        foreach (var other in arena.Arc.Entities.Where(e => !keep.Contains(e)).ToList())
+        {
+            other.Status = EntityStatus.FlagToDestroy;
+        }
+
+        arena.Arc.Proxy.RecycleDestroyedEntities();
+        typeof(WorldProxy).GetField("<SoundPlayer>k__BackingField", BindingFlags.Instance | BindingFlags.NonPublic)!.SetValue(arena.Arc.Proxy, heard);
+        for (var i = 0; i < count; i++)
+        {
+            arena.Arc.Give(item);
+        }
+
+        arena.Arc.SetMp(mpMax, mp);
+        PlayerManager.SetCurrentItemId(GameState.Instance, (uint)item);
+        var world = (IEntityWorldContext)arena.Arc.Proxy;
+        var stage = arena.Arc.Proxy.EffectStage!;
+        var hero = arena.Hero;
+        hero.HpMax = hpMax;
+        hero.Hp = hp;
+
+        // the pool: fill the reservoir up to 128 - K active slots (K = the free slots of the key), at the head of the run
+        if (freeSlots is { } free)
+        {
+            while (stage.Reservoir.ActiveCount < EffectReservoir.SlotCount - free)
+            {
+                Assert.NotNull(stage.Reservoir.Create(false, 14, 0, 0, 0, 0));
+            }
+        }
+
+        var before = stage.Reservoir.ActiveSlots.Select(s => (s.Index, s.Generation)).ToHashSet();
+        var createdNow = new List<string>();
+
+        void Collect(List<string> into)
+        {
+            foreach (var s in stage.Reservoir.ActiveSlots.Where(s => !before.Contains((s.Index, s.Generation))).OrderBy(s => s.Index).ToList())
+            {
+                before.Add((s.Index, s.Generation));
+                into.Add(string.Join(",", s.TargetAnimation, s.X, s.Y, s.Z, s.ForceX, s.ForceY, s.ForceZ));
+            }
+        }
+
+        PlayerManager.ItemStartForTests = (player, it) =>
+        {
+            var host = player.ScriptHost!;
+            var state = host.GameState;
+            var ok = it switch
+            {
+                0x24 or 0x25 or 0x29 => player.Hp < player.HpMax,
+                0x26 => state.PlayerStats.Mp < state.PlayerStats.MpMax,
+                0x27 => player.Hp < player.HpMax || state.PlayerStats.Mp < state.PlayerStats.MpMax,
+                _ => false,
+            };
+            if (!ok)
+            {
+                host.SoundPlayer?.PlaySfx(3);
+                return 1;
+            }
+
+            int sound;
+            switch (it)
+            {
+                case 0x24: HeroHeals.Herb(world, state, player); sound = 49; break;
+                case 0x25: HeroHeals.LargePotion(world, state, player); sound = 50; break;
+                case 0x26: HeroHeals.LargeCrystal(world, state, player); sound = 48; break;
+                case 0x27: HeroHeals.Brew(world, state, player); sound = 48; break;
+                default: HeroHeals.SmallPotion(world, state, player); sound = 49; break;
+            }
+
+            if (applyNow)
+            {
+                stage.RunFrame(0, Array.Empty<bool>());
+                Collect(createdNow);
+            }
+
+            host.SoundPlayer?.PlaySfx(sound);
+            PlayerManager.UseItem(state, (int)it);
+            return 1;
+        };
+
+        var rows = new StringBuilder();
+        var stateBefore = 0u;
+        arena.BeforeTick = tick =>
+        {
+            if (tick == 1)
+            {
+                GameRandom.RandomSeed = seed;
+            }
+
+            if (relower.TryGetValue(tick, out var lo))
+            {
+                hero.Hp = lo.Hp;
+                PlayerManager.SetPlayerMp(GameState.Instance, (short)lo.Mp);
+            }
+
+            heard.Played.Clear();
+            createdNow.Clear();
+            stateBefore = State();
+        };
+        arena.AfterTick = tick =>
+        {
+            var s = GameState.Instance.PlayerStats;
+            var b = new StringBuilder();
+            b.Append("{\"t\":").Append(tick).Append(",\"hp\":").Append(hero.Hp).Append(",\"hpmax\":").Append(hero.HpMax);
+            b.Append(",\"stats_hp\":").Append(s.Hp).Append(",\"stats_hpmax\":").Append(s.HpMax).Append(",\"mp\":").Append(s.Mp).Append(",\"mpmax\":").Append(s.MpMax);
+            b.Append(",\"count\":").Append(GameState.Instance.NumberOfItems[item * 2 + 1]);
+            b.Append(",\"sounds\":[").Append(string.Join(",", heard.Played)).Append(']');
+            b.Append(",\"now\":[").Append(string.Join(",", createdNow.Select(x => "[" + x + "]"))).Append(']');
+            b.Append(",\"pos\":[").Append(hero.PosX).Append(',').Append(hero.PosY).Append(',').Append(hero.PosZ).Append(']');
+            b.Append('}');
+            rows.AppendLine(b.ToString());
+        };
+
+        var frames = new StringBuilder();
+        arena.Begin();
+        for (var t = 1; t <= ticks; t++)
+        {
+            uint hold = presses.Contains(t) ? PadState.Circle : 0;
+            arena.Frame(hold, 1);
+            var after = new List<string>();
+            Collect(after);
+            frames.AppendLine(string.Join(";", t, State(), Steps(stateBefore, State()), string.Join("|", after)));
+        }
+
+        Directory.CreateDirectory(outDir);
+        File.WriteAllText(Path.Combine(outDir, name + ".rows.jsonl"), rows.ToString());
+        File.WriteAllText(Path.Combine(outDir, name + ".frames.txt"), frames.ToString());
+        PlayerManager.ItemStartForTests = null;
+    }
+
+    private static IEnumerable<string> KeyFiles()
+    {
+        foreach (var dir in KeysDirs.Split(';', StringSplitOptions.RemoveEmptyEntries))
+        {
+            foreach (var f in Directory.GetFiles(dir, "key_*_pf.json").OrderBy(x => x, StringComparer.Ordinal))
+            {
+                var label = JsonDocument.Parse(File.ReadAllText(f)).RootElement.GetProperty("label").GetString()!;
+                if (!label.Contains("deepwater") && label != "herb_jump" && label != "herb_walk_east")
+                {
+                    yield return f;
+                }
+            }
+        }
+    }
+
+    [Fact]
+    public void KeysVariantA()
+    {
+        foreach (var f in KeyFiles())
+        {
+            RunKey(f, false, Path.Combine(Out, "A"));
+        }
+    }
+
+    [Fact]
+    public void KeysVariantB()
+    {
+        foreach (var f in KeyFiles())
+        {
+            RunKey(f, true, Path.Combine(Out, "B"));
+        }
+    }
+
+    [Fact]
+    public void P5_Sounds()
+    {
+        var bank = new SfxBank(ProjectRootFinder.Find());
+        Directory.CreateDirectory(Out);
+        var lines = new List<string>();
+        foreach (var id in new[] { 3, 48, 49, 50, 400 })
+        {
+            var ok = bank.TryResolve(id, null, out _);
+            lines.Add($"{id} resolves={ok}");
+        }
+
+        File.WriteAllText(Path.Combine(Out, "p5.txt"), string.Join("\n", lines) + "\n");
+    }
+}

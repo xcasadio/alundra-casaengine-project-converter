@@ -1,0 +1,47 @@
+Série de tests pour D:\development\repo\alundra-casaengine-project-converter\Alundra.Tests\bin\Release\net9.0-windows\Alundra.Tests.dll (.NETCoreApp,Version=v9.0)
+Au total, 1 fichiers de test ont correspondu au modèle spécifié.
+[xUnit.net 00:00:01.44]     Alundra.Tests.Items.ItemEffectsTests.TheEffects_AfterTheApplicationOfTheQueue_AreTheKeysOfTheOracle_InTheOrderOfTheQueue_AndTheGeneratorEndsWhereTheOracleEnds [FAIL]
+[xUnit.net 00:00:01.46]     Alundra.Tests.Items.ItemEffectsTests.TheEffects_AreEmittedOnTheQueue_AndNeitherTheReservoirNorTheGeneratorMovesBeforeTheStageAppliesIt_ThenBoth_Move [FAIL]
+  Échoué Alundra.Tests.Items.ItemEffectsTests.TheEffects_AfterTheApplicationOfTheQueue_AreTheKeysOfTheOracle_InTheOrderOfTheQueue_AndTheGeneratorEndsWhereTheOracleEnds [4 ms]
+  Message d'erreur :
+   item 0x24 state {
+    "item": 36,
+    "count": 9,
+    "hp": 10,
+    "hpmax": 10,
+    "mp": 0,
+    "mpmax": 4,
+    "money": 1,
+    "pending": 0,
+    "seed": 929884645,
+    "hero": [
+     1193046,
+     7903932,
+     3932161
+    ],
+    "free": null
+   }: 0 effects created, the oracle 1
+  Arborescence des appels de procédure :
+     at Alundra.Tests.Items.ItemEffectsTests.TheEffects_AfterTheApplicationOfTheQueue_AreTheKeysOfTheOracle_InTheOrderOfTheQueue_AndTheGeneratorEndsWhereTheOracleEnds() in D:\development\repo\alundra-casaengine-project-converter\Alundra.Tests\Items\ItemEffectsTests.cs:line 198
+   at System.RuntimeMethodHandle.InvokeMethod(Object target, Void** arguments, Signature sig, Boolean isConstructor)
+   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+  Échoué Alundra.Tests.Items.ItemEffectsTests.TheEffects_AreEmittedOnTheQueue_AndNeitherTheReservoirNorTheGeneratorMovesBeforeTheStageAppliesIt_ThenBoth_Move [3 ms]
+  Message d'erreur :
+   Assert.Equal() Failure: Values differ
+Expected: 1
+Actual:   0
+  Arborescence des appels de procédure :
+     at Alundra.Tests.Items.ItemEffectsTests.TheEffects_AreEmittedOnTheQueue_AndNeitherTheReservoirNorTheGeneratorMovesBeforeTheStageAppliesIt_ThenBoth_Move() in D:\development\repo\alundra-casaengine-project-converter\Alundra.Tests\Items\ItemEffectsTests.cs:line 174
+   at System.RuntimeMethodHandle.InvokeMethod(Object target, Void** arguments, Signature sig, Boolean isConstructor)
+   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+[xUnit.net 00:00:01.48]     Alundra.Tests.Items.ItemEffectsTests.AFullInventory_DrinksTheHerbAtOnce_AnInventoryWithRoomKeepsIt [FAIL]
+  Échoué Alundra.Tests.Items.ItemEffectsTests.AFullInventory_DrinksTheHerbAtOnce_AnInventoryWithRoomKeepsIt [< 1 ms]
+  Message d'erreur :
+   Assert.Single() Failure: The collection was empty
+  Arborescence des appels de procédure :
+     at Alundra.Tests.Items.ItemEffectsTests.AFullInventory_DrinksTheHerbAtOnce_AnInventoryWithRoomKeepsIt() in D:\development\repo\alundra-casaengine-project-converter\Alundra.Tests\Items\ItemEffectsTests.cs:line 234
+   at System.RuntimeMethodHandle.InvokeMethod(Object target, Void** arguments, Signature sig, Boolean isConstructor)
+   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+Message du collecteur de données 'Blame' : Tous les tests ont fini de s'exécuter. Le fichier de séquence ne sera pas généré.
+
+Échoué!  - échec :     3, réussite :   485, ignorée(s) :     0, total :   488, durée : 1 m 55 s - Alundra.Tests.dll (net9.0)

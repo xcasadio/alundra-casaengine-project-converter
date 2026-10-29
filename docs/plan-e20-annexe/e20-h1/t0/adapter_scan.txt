@@ -1,0 +1,36 @@
+classes of addresses read or written, with their member:
+  EffectSlot.ForceX                        10563 accesses
+  EffectSlot.ForceY                        10563 accesses
+  EffectSlot.ForceZ                        10738 accesses
+  EffectSlot.X                             12624 accesses
+  EffectSlot.Y                             12624 accesses
+  GameRandom.RandomSeed                    1976 accesses
+  GameState.NumberOfItems[2 * item + 1]    641 accesses
+  NativeEffects.BurstTableX                6912 accesses
+  NativeEffects.BurstTableY                6912 accesses
+  PlayerManager.ItemsCount (99)            338 accesses
+  PlayerStats.Mp                           906 accesses
+  PlayerStats.MpMax                        838 accesses
+  hero EntityScriptProxy.Hp                3110 accesses
+  hero EntityScriptProxy.HpMax             1904 accesses
+  hero EntityScriptProxy.PosX              2149 accesses
+  hero EntityScriptProxy.PosY              2149 accesses
+  hero EntityScriptProxy.PosZ + 1          2149 accesses
+  other EntityScriptProxy.Hp               24 accesses
+  other EntityScriptProxy.HpMax            15 accesses
+  pointer to NumberOfItems                 323 accesses
+  pointer to PlayerStats                   838 accesses
+UNMAPPED: 0 []
+vectors per file: total and per reason (a vector may carry several):
+  vec_cureale_heal_80033A2C.json        301 {'replayable': 137, 'pool_nonprefix': 161, 'a0_not_hero': 3}
+  vec_cureale_start_800347D4.json       189 {'replayable': 114, 'pool_nonprefix': 72, 'table_size': 3}
+  vec_elixir_heal_800336F0.json         301 {'replayable': 137, 'pool_nonprefix': 161, 'a0_not_hero': 3}
+  vec_elixir_start_80034760.json         47 {'replayable': 37, 'pool_nonprefix': 7, 'table_size': 3}
+  vec_herb_heal_80032E50.json           301 {'replayable': 298, 'a0_not_hero': 3}
+  vec_herb_start_80034680.json           75 {'replayable': 72, 'table_size': 3}
+  vec_lpotion_heal_80033274.json        301 {'replayable': 138, 'pool_nonprefix': 160, 'a0_not_hero': 3}
+  vec_lpotion_start_800346F0.json        75 {'replayable': 58, 'pool_nonprefix': 14, 'table_size': 3}
+  vec_spotion_heal_800330FC.json        301 {'replayable': 163, 'pool_nonprefix': 135, 'a0_not_hero': 3}
+  vec_spotion_start_80034870.json        75 {'replayable': 56, 'pool_nonprefix': 16, 'table_size': 3}
+  vec_water1_heal_80032F84.json         301 {'replayable': 159, 'pool_nonprefix': 139, 'a0_not_hero': 3}
+totals {'all': 2267, 'replayable': 1369, 'pool_nonprefix': 865, 'a0_not_hero': 18, 'table_size': 15}

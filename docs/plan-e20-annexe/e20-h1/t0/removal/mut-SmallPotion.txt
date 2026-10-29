@@ -1,0 +1,55 @@
+Série de tests pour D:\development\repo\alundra-casaengine-project-converter\Alundra.Tests\bin\Release\net9.0-windows\Alundra.Tests.dll (.NETCoreApp,Version=v9.0)
+Au total, 1 fichiers de test ont correspondu au modèle spécifié.
+[xUnit.net 00:00:45.39]     Alundra.Tests.Ai.Objects.PickupAiPlacedTests.P6_TheSparksOfThePickup_AreOnTheQueue_TheReservoirIsEmptyAndNoNumberIsDrawnBeforeTheStageRuns_ThenTheyAreCreated [FAIL]
+  Échoué Alundra.Tests.Ai.Objects.PickupAiPlacedTests.P6_TheSparksOfThePickup_AreOnTheQueue_TheReservoirIsEmptyAndNoNumberIsDrawnBeforeTheStageRuns_ThenTheyAreCreated [8 ms]
+  Message d'erreur :
+   the queue is applied by the stage
+  Arborescence des appels de procédure :
+     at Alundra.Tests.Ai.Objects.PickupAiPlacedTests.P6_TheSparksOfThePickup_AreOnTheQueue_TheReservoirIsEmptyAndNoNumberIsDrawnBeforeTheStageRuns_ThenTheyAreCreated() in D:\development\repo\alundra-casaengine-project-converter\Alundra.Tests\Ai\Objects\PickupAiPlacedTests.cs:line 486
+   at System.RuntimeMethodHandle.InvokeMethod(Object target, Void** arguments, Signature sig, Boolean isConstructor)
+   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+[xUnit.net 00:01:54.00]     Alundra.Tests.Items.ItemEffectsTests.ThePotionsAndTheBrew_AreUsedOnTheSpotWhenTheInventoryHoldsTheMaximum_AndKeptOtherwise(item: 41) [FAIL]
+  Échoué Alundra.Tests.Items.ItemEffectsTests.ThePotionsAndTheBrew_AreUsedOnTheSpotWhenTheInventoryHoldsTheMaximum_AndKeptOtherwise(item: 41) [< 1 ms]
+  Message d'erreur :
+   Assert.NotEmpty() Failure: Collection was empty
+  Arborescence des appels de procédure :
+     at Alundra.Tests.Items.ItemEffectsTests.ThePotionsAndTheBrew_AreUsedOnTheSpotWhenTheInventoryHoldsTheMaximum_AndKeptOtherwise(Int32 item) in D:\development\repo\alundra-casaengine-project-converter\Alundra.Tests\Items\ItemEffectsTests.cs:line 255
+   at System.RuntimeMethodHandle.InvokeMethod(Object target, Void** arguments, Signature sig, Boolean isConstructor)
+   at System.Reflection.MethodBaseInvoker.InvokeDirectByRefWithFewArgs(Object obj, Span`1 copyOfArgs, BindingFlags invokeAttr)
+[xUnit.net 00:01:54.00]     Alundra.Tests.Items.ItemEffectsTests.TheEffects_AfterTheApplicationOfTheQueue_AreTheKeysOfTheOracle_InTheOrderOfTheQueue_AndTheGeneratorEndsWhereTheOracleEnds [FAIL]
+[xUnit.net 00:01:54.01]     Alundra.Tests.Items.ItemEffectsTests.TheEffects_AreEmittedOnTheQueue_AndNeitherTheReservoirNorTheGeneratorMovesBeforeTheStageAppliesIt_ThenBoth_Move [FAIL]
+  Échoué Alundra.Tests.Items.ItemEffectsTests.TheEffects_AfterTheApplicationOfTheQueue_AreTheKeysOfTheOracle_InTheOrderOfTheQueue_AndTheGeneratorEndsWhereTheOracleEnds [3 ms]
+  Message d'erreur :
+   item 0x29 state {
+    "item": 41,
+    "count": 1,
+    "hp": 0,
+    "hpmax": 23,
+    "mp": 1,
+    "mpmax": 1,
+    "money": 1,
+    "pending": 5,
+    "seed": 3471883812,
+    "hero": [
+     0,
+     0,
+     0
+    ],
+    "free": 3
+   }: 0 effects created, the oracle 3
+  Arborescence des appels de procédure :
+     at Alundra.Tests.Items.ItemEffectsTests.TheEffects_AfterTheApplicationOfTheQueue_AreTheKeysOfTheOracle_InTheOrderOfTheQueue_AndTheGeneratorEndsWhereTheOracleEnds() in D:\development\repo\alundra-casaengine-project-converter\Alundra.Tests\Items\ItemEffectsTests.cs:line 198
+   at System.RuntimeMethodHandle.InvokeMethod(Object target, Void** arguments, Signature sig, Boolean isConstructor)
+   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+  Échoué Alundra.Tests.Items.ItemEffectsTests.TheEffects_AreEmittedOnTheQueue_AndNeitherTheReservoirNorTheGeneratorMovesBeforeTheStageAppliesIt_ThenBoth_Move [2 ms]
+  Message d'erreur :
+   Assert.Equal() Failure: Values differ
+Expected: 3
+Actual:   0
+  Arborescence des appels de procédure :
+     at Alundra.Tests.Items.ItemEffectsTests.TheEffects_AreEmittedOnTheQueue_AndNeitherTheReservoirNorTheGeneratorMovesBeforeTheStageAppliesIt_ThenBoth_Move() in D:\development\repo\alundra-casaengine-project-converter\Alundra.Tests\Items\ItemEffectsTests.cs:line 174
+   at System.RuntimeMethodHandle.InvokeMethod(Object target, Void** arguments, Signature sig, Boolean isConstructor)
+   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+Message du collecteur de données 'Blame' : Tous les tests ont fini de s'exécuter. Le fichier de séquence ne sera pas généré.
+
+Échoué!  - échec :     4, réussite :   484, ignorée(s) :     0, total :   488, durée : 1 m 55 s - Alundra.Tests.dll (net9.0)

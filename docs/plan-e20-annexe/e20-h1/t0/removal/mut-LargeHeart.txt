@@ -1,0 +1,39 @@
+Série de tests pour D:\development\repo\alundra-casaengine-project-converter\Alundra.Tests\bin\Release\net9.0-windows\Alundra.Tests.dll (.NETCoreApp,Version=v9.0)
+Au total, 1 fichiers de test ont correspondu au modèle spécifié.
+[xUnit.net 00:01:54.55]     Alundra.Tests.Items.ItemEffectsTests.TheEffects_AfterTheApplicationOfTheQueue_AreTheKeysOfTheOracle_InTheOrderOfTheQueue_AndTheGeneratorEndsWhereTheOracleEnds [FAIL]
+  Échoué Alundra.Tests.Items.ItemEffectsTests.TheEffects_AfterTheApplicationOfTheQueue_AreTheKeysOfTheOracle_InTheOrderOfTheQueue_AndTheGeneratorEndsWhereTheOracleEnds [4 ms]
+  Message d'erreur :
+   item 0x56 state {
+    "item": 86,
+    "count": 0,
+    "hp": 22,
+    "hpmax": 23,
+    "mp": 3,
+    "mpmax": 4,
+    "money": 366,
+    "pending": 27,
+    "seed": 2473117696,
+    "hero": [
+     0,
+     0,
+     0
+    ],
+    "free": null
+   }: 0 effects created, the oracle 4
+  Arborescence des appels de procédure :
+     at Alundra.Tests.Items.ItemEffectsTests.TheEffects_AfterTheApplicationOfTheQueue_AreTheKeysOfTheOracle_InTheOrderOfTheQueue_AndTheGeneratorEndsWhereTheOracleEnds() in D:\development\repo\alundra-casaengine-project-converter\Alundra.Tests\Items\ItemEffectsTests.cs:line 198
+   at System.RuntimeMethodHandle.InvokeMethod(Object target, Void** arguments, Signature sig, Boolean isConstructor)
+   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+[xUnit.net 00:01:54.55]     Alundra.Tests.Items.ItemEffectsTests.TheEffects_AreEmittedOnTheQueue_AndNeitherTheReservoirNorTheGeneratorMovesBeforeTheStageAppliesIt_ThenBoth_Move [FAIL]
+  Échoué Alundra.Tests.Items.ItemEffectsTests.TheEffects_AreEmittedOnTheQueue_AndNeitherTheReservoirNorTheGeneratorMovesBeforeTheStageAppliesIt_ThenBoth_Move [2 ms]
+  Message d'erreur :
+   Assert.Equal() Failure: Values differ
+Expected: 4
+Actual:   0
+  Arborescence des appels de procédure :
+     at Alundra.Tests.Items.ItemEffectsTests.TheEffects_AreEmittedOnTheQueue_AndNeitherTheReservoirNorTheGeneratorMovesBeforeTheStageAppliesIt_ThenBoth_Move() in D:\development\repo\alundra-casaengine-project-converter\Alundra.Tests\Items\ItemEffectsTests.cs:line 174
+   at System.RuntimeMethodHandle.InvokeMethod(Object target, Void** arguments, Signature sig, Boolean isConstructor)
+   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+Message du collecteur de données 'Blame' : Tous les tests ont fini de s'exécuter. Le fichier de séquence ne sera pas généré.
+
+Échoué!  - échec :     2, réussite :   486, ignorée(s) :     0, total :   488, durée : 1 m 55 s - Alundra.Tests.dll (net9.0)
