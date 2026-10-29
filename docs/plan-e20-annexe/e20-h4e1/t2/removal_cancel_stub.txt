@@ -1,0 +1,2 @@
+cancel_stub 0
+['Réussi!  - échec\xa0:     0, réussite\xa0:   174, ignorée(s)\xa0:     0, total\xa0:   174, durée\xa0: 1 m 3 s - Alundra.Tests.dll (net9.0)']

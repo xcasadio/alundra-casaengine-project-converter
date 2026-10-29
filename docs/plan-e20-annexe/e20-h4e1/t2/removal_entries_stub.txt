@@ -1,0 +1,7 @@
+entries_stub 5
+   Ai.Items.WindTome1ProductionTests.P1_RondWithTheTome49_TheKeyOfW1bHoldsThroughTheEntriesOfTheObject_EightStrikesTheFirstAtTheTick32_TheHeroIn0x34At102_TheItemFreedAt129_TheMagic3
+   Ai.Items.WindTome1ProductionTests.P2_WithTheTableOfTheEntitiesFull_NoStrikeIsBorn_NoException_TheDrawsMade_TheItemFreedAt129_TheKeyOfFullTableGateOffHolds
+   Ai.Items.WindTome1ProductionTests.P3_OneTargetNear_TheKeyOfOneNearFixGateHolds_TheFirstStrikeFallsOnIt_TheLastTargetIsItsCase
+   Ai.Items.WindTome1ProductionTests.P4_AnInterruptionAtTheTick60_TheKeyOfHurt60GateOffHolds_TheItemFreedAt60_NoMoreBirth_TheStrikesAlreadyBornGoOn
+   Ai.Items.WindTome1ProductionTests.P6_TheCliffOf9Bytes_TheKeyOfCliffHb9GateOffHolds_ThroughTheEntries_TheNewbornsOfThe42_82_92AreDestroyedAtTheirBirth
+['Échoué!  - échec\xa0:     5, réussite\xa0:   169, ignorée(s)\xa0:     0, total\xa0:   174, durée\xa0: 1 m 3 s - Alundra.Tests.dll (net9.0)']

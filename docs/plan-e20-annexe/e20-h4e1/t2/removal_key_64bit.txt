@@ -1,0 +1,4 @@
+key_64bit 2
+   Ai.Items.WindTome1DriverTests.D1_ThePilot_EightHundredVectorsOfTheOracle_AreReplayed_AnswerPhaseAnimationItemLastTargetBirthsGeneratorKeysAndTheCancellationOfTheGuard
+   Combat.TargetQueryDistanceKeyTests.Q1_DistanceKey_AtTheCornerOfMinus32768Pixels_IsTheNegativeInteger2Pow31_AndTheOrdinaryKeysAreTheSquaredDistance
+['Échoué!  - échec\xa0:     2, réussite\xa0:   172, ignorée(s)\xa0:     0, total\xa0:   174, durée\xa0: 1 m 2 s - Alundra.Tests.dll (net9.0)']
