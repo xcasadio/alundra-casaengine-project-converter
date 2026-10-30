@@ -12,6 +12,7 @@ using Alundra.Hero;
 using Alundra.Items;
 using Alundra.Maps;
 using Alundra.Physics;
+using Alundra.Rendering.Effects;
 using Alundra.Session;
 using Alundra.Tests.Support;
 using World = CasaEngine.Framework.Scene.World.World;
@@ -90,6 +91,9 @@ internal sealed class SandCapeWorld
     internal List<(int Tick, int Sfx)> Heard { get; } = new();
 
     internal int Tick { get; private set; }
+
+    /// <summary>E20.e2 (w5): the effect stage of the montage, when a test attaches one (<see cref="AttachEffectStage"/>); run once at the end of every tick, as the world does.</summary>
+    internal EffectStage? Stage { get; private set; }
 
     internal EntityScriptProxy Hero => Rig.Hero;
 
@@ -214,6 +218,11 @@ internal sealed class SandCapeWorld
         Tick++;
         Sounds.Requests.Clear();
         Rig.Step(hold, pressed);
+        if (Stage != null)
+        {
+            Stage.RunFrame(1, new[] { false });
+            Hero.FrameCounter += 1; // the frame counter (+0x1C) of the world's loop, which the sand cadences read: 0 at the first tick (as the montage of the run)
+        }
         foreach (var sfx in Sounds.Requests)
         {
             Heard.Add((Tick, sfx));
@@ -239,6 +248,16 @@ internal sealed class SandCapeWorld
         Step(Circle, Circle);
         IdleUntil(73);
         return this;
+    }
+
+    /// <summary>Gives the host an effect stage over <paramref name="bank"/> (the dust of the steps is queued on it by the hero and created by its frame).</summary>
+    internal EffectStage AttachEffectStage(string bankRoot, int map)
+    {
+        var stage = new EffectStage();
+        stage.Load(Alundra.Tests.Rendering.Effects.EffectGolden.BankOf(bankRoot, map));
+        Rig.Host.EffectStage = stage;
+        Stage = stage;
+        return stage;
     }
 
     /// <summary>Puts the hero at (<paramref name="x"/>, <paramref name="y"/>) pixels, at its height (a warp: the root of the entity and the position of the proxy).</summary>

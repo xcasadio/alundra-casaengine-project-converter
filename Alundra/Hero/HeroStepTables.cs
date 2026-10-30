@@ -6,7 +6,7 @@ namespace Alundra.Hero;
 /// E20.e2 (docs/plan-e20-heros.md section 1.27c, D-E2-2): the five halfword tables of <c>CreatePlayerAnimationEffects</c> (<c>0x8002FB14</c>) of ALUN_CD.EXE (France): the sounds of the walk, of the landing and of the run by slope, and the two
 /// tables of the dust (the ground and the water). The file offset of an address is <c>0x800 + address - 0x80020000</c>; the tests compare each table word by word with the executable.
 /// <para>
-/// The two dust tables share one layout (32 halfwords): [0..3] the masks of the preparation by rank, [4..7] its scales by rank, [8..15] the range and the base of X by facing (pairs), [16..23] those of Y, [24] and [25] the range and the base
+/// The two dust tables share one layout (32 halfwords): [0..3] the masks of the preparation by rank, [4..7] its scales by rank, [8..15] the range and the base of X by facing (pairs), [18..25] those of Y (the facing 3 reads the words 24 and 25, which are also the Z's), [24] and [25] the range and the base
 /// of Z of the preparation, [26] the cadence mask of the run, [27] and [28] the factors of the run and of the slide (shift 8), [29] and [30] the range and the base of the lift of the run, [31] unused.
 /// </para>
 /// </summary>

@@ -6,8 +6,11 @@ using Xunit;
 using Alundra.Entities;
 using Alundra.Combat;
 using Alundra.Hero;
+using Alundra.Rendering.Effects;
+using Alundra.Rng;
 using Alundra.Session;
 using Alundra.Tests.Audio;
+using Alundra.Tests.Dialogues;
 using Alundra.Tests.Support;
 using static Alundra.Tests.Hero.SandCapeWorld;
 
@@ -32,6 +35,8 @@ public sealed class SandCapeWorldTests : IDisposable
         PlayerManager.ItemDriverForTests = null;
         PlayerManager.ItemCancelForTests = null;
         PlayerManager.ItemStubCallsForTests = null;
+        NativeEffects.StepDustCreatedForTests = null;
+        GameRandom.Reset();
         GameState.Instance.ResetForTests();
     }
 
@@ -261,6 +266,65 @@ public sealed class SandCapeWorldTests : IDisposable
         Assert.Equal(new[] { 3 }, w.SoundsAt(1));
         Assert.Equal(0u, w.Rows[1].Item);
         Assert.Equal(0u, w.Rows[1].State);
+    }
+
+    // -----------------------------------------------------------------------------------------
+    // E20.e2 (w5): the dust of the sand states, through the real entries of the cape.
+    // -----------------------------------------------------------------------------------------
+
+    /// <summary>The dust created at each tick, as (tick, effect, X, Y, Z) in 16.16, told by the dedicated seam of the steps (never by the seam of the effects).</summary>
+    private static List<(int Tick, int Id, int X, int Y, int Z)> RecordDust(SandCapeWorld w)
+    {
+        var dust = new List<(int Tick, int Id, int X, int Y, int Z)>();
+        w.AttachEffectStage(SaveGameDirectorTestSupport.FindProjectRoot(), 163);
+        GameRandom.RandomSeed = 0x12345678u;
+        NativeEffects.StepDustCreatedForTests = slot => dust.Add((w.Tick, slot.TargetEffect, slot.X, slot.Y, slot.Z));
+        return dust;
+    }
+
+    /// <summary>
+    /// W5 under the cape (the walk): the cape walk (0x23, the ticks 74 to 121) creates the sand cloud (the effect 7 of the map, at the floor + 1) every 8th value of the frame counter, so at the ticks 81, 89, ..., 121; none in the plunge (0x20), none in the rest (0x22). The cloud is born within 0xC0000 on X and 0x80000 on Y of the hero, its upward force is 0x10000 to 0x20000. The probe of the verifier of E20.e2 and the real entries
+    /// of the cape (the Circle, then the Right) give these ticks; the numbers drawn are the oracle's business (the forced states of <c>HeroStepEffectsTests.W5</c>).
+    /// </summary>
+    [Fact]
+    public void W5_TheCapeWalk_CreatesTheSandCloud_EveryEightTicks_NoneInThePlungeNorInTheRest()
+    {
+        var w = Build(Sand);
+        var dust = RecordDust(w);
+
+        w.Dive();
+        w.Hold(Right, 48);
+        w.IdleUntil(140);
+
+        Assert.True(w.StateIs(0x23, 74, 121));
+        Assert.Equal(new[] { 81, 89, 97, 105, 113, 121 }, dust.Select(d => d.Tick).ToArray());
+        Assert.All(dust, d =>
+        {
+            Assert.Equal(7, d.Id);
+            Assert.Equal(1, d.Z); // the floor (0) + 1, as every effect of the steps (D-E2-7, corrected by T1)
+            Assert.Equal(0x23u, w.Rows[d.Tick].State);
+            var xs = new[] { w.Rows[d.Tick - 1].PosX, w.Rows[d.Tick].PosX };
+            Assert.InRange(d.X, xs.Min() - 0xC0000, xs.Max() + 0xC0000);
+            Assert.InRange(d.Y, w.Rows[d.Tick].PosY - 0x80000, w.Rows[d.Tick].PosY + 0x80000);
+        });
+    }
+
+    /// <summary>W5 under the cape (the dash): the dash (0x24, the ticks 74 to 89) creates the sand cloud every 4th value of the frame counter, so at the ticks 77, 81, 85 and 89 (the frame counter is the tick - 1).</summary>
+    [Fact]
+    public void W5_TheCapeDash_CreatesTheSandCloud_EveryFourTicks()
+    {
+        var w = Build(Sand);
+        var dust = RecordDust(w);
+
+        w.Dive();
+        w.Step(Right | Cross, Cross);
+        w.Hold(Right, 15);
+        w.IdleUntil(100);
+
+        Assert.True(w.StateIs(0x24, 74, 89));
+        Assert.Equal(new[] { 77, 81, 85, 89 }, dust.Select(d => d.Tick).ToArray());
+        Assert.All(dust, d => Assert.Equal(7, d.Id));
+        Assert.All(dust, d => Assert.Equal(1, d.Z));
     }
 
     // -----------------------------------------------------------------------------------------

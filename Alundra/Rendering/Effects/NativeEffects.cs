@@ -388,8 +388,7 @@ public static class NativeEffects
     }
 
     // -----------------------------------------------------------------------------------------------------------------------------------------------------------------------------
-    // E20.e2 (docs/plan-e20-heros.md section 1.27c, D-E2-3): the dust of the steps of the hero (CreatePlayerAnimationEffects, 0x8002FB14). T1 SKELETON: the creators below do nothing yet (T2 gives them the
-    // bodies of the binary); the tests of T1 are red against them. Each takes what the binary reads at its site and carries its own gates; the caller only queues it (EffectStage.Emit) at the tick of the call.
+    // E20.e2 (docs/plan-e20-heros.md section 1.27c, D-E2-3): the dust of the steps of the hero (CreatePlayerAnimationEffects, 0x8002FB14). The creators below carry the bodies of the binary (T2). Each takes what the binary reads at its site and carries its own gates; the caller only queues it (EffectStage.Emit) at the tick of the call.
     // -----------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
     /// <summary>The global effect of the splash the steps make on the sloped grounds 1, 2 and 4 (the water) and in the dive (<c>0x8002FC4C</c>, <c>0x8003001C</c>, ...): bank 0, effect 6.</summary>

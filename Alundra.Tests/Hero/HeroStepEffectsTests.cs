@@ -232,6 +232,45 @@ public sealed class HeroStepEffectsTests : IDisposable
     }
 
     // ---------------------------------------------------------------------------------------------------------------------------------------------------------------
+    // (a1) the axes of the forces, from the body to the creator: a hero pushed on Y alone throws its clouds on Y alone
+    // ---------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+    /// <summary>
+    /// The run (state 0x03) Down throws its clouds along Y only (the force of the hero is on Y, the oracle's row <c>x7/X7-run-down</c> is [0, -64512, z]) and the dive (0x28) Down its splashes opposite to the push (<c>-force / 4</c>, <c>x7/X7-dive-down</c> is [0, -22528, 0]): the creators are tested with a force on Y at their own level, this
+    /// is the call of the body (it passes the force X where the creator reads X, and the Y where it reads Y).
+    /// </summary>
+    [Theory]
+    [InlineData("g1/R1-T+D", 0x03u, 7)]
+    [InlineData("w3/W3-dive-dir-D", 0x28u, 6)]
+    public void A1_AHeroPushedOnYAlone_ThrowsItsDustOnYAlone_FromTheBodyToTheCreator(string name, uint state, int effect)
+    {
+        var trace = RunOracleTrace.Load(name);
+        var montage = RunMontage.Start(trace);
+        var forces = new List<(int X, int Y)>();
+        var inner = NativeEffects.StepDustCreatedForTests;
+        NativeEffects.StepDustCreatedForTests = slot =>
+        {
+            inner?.Invoke(slot);
+            if (montage.Hero.TargetAnimationId == state && slot.TargetEffect == effect)
+            {
+                forces.Add((slot.ForceX, slot.ForceY));
+            }
+        };
+
+        for (var tick = 1; tick <= LastTickBeforeTheHurt(trace); tick++)
+        {
+            montage.Tick((uint)trace.Hold[tick]);
+        }
+
+        Assert.NotEmpty(forces);
+        Assert.All(forces, f =>
+        {
+            Assert.Equal(0, f.X);
+            Assert.True(f.Y < 0, $"the force on Y is {f.Y}");
+        });
+    }
+
+    // ---------------------------------------------------------------------------------------------------------------------------------------------------------------
     // (w5) the sand, by a forced state (X3 of the oracle poked the state and a force at every tick)
     // ---------------------------------------------------------------------------------------------------------------------------------------------------------------
 
