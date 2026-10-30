@@ -1,0 +1,19 @@
+Série de tests pour C:\Users\casad\AppData\Local\Temp\claude\D--development-repo-alundra-casaengine-project-converter\b00d1a72-420d-4acc-ab34-0c25fbdad3a1\scratchpad\vh4e2a\iso\Alundra.Tests\bin\Release\net9.0-windows\Alundra.Tests.dll (.NETCoreApp,Version=v9.0)
+Au total, 1 fichiers de test ont correspondu au modèle spécifié.
+  Échoué Alundra.Tests.Events.ScriptHelperDirectionTests.GetDirectionToTarget_WitnessWithoutIntMinValue_EqualsTheBinarysRoutine [34 ms]
+  Message d'erreur :
+   251 mismatches out of 37046: (-2147483647, -1073741824) binary 10 port 11; (-2147483647, 1073741824) binary 6 port 5; (-1073741824, -2147483647) binary 14 port 13; (-1073741824, 2147483647) binary 2 port 3; (-1073741823, -536870912) binary 10 port 11; (-1073741823, 536870912) binary 6 port 5; (-536870912, -1073741823) binary 14 port 13; (-536870912, 1073741823) binary 2 port 3; (-536870911, -268435456) binary 10 port 11; (-536870911, 268435456) binary 6 port 5; (-268435456, -536870911) binary 14 port 13; (-268435456, 536870911) binary 2 port 3; (-268435455, -134217728) binary 10 port 11; (-268435455, 134217728) binary 6 port 5; (-134217728, -268435455) binary 14 port 13; (-134217728, 268435455) binary 2 port 3; (-134217727, -67108864) binary 10 port 11; (-134217727, 67108864) binary 6 port 5; (-67108864, -134217727) binary 14 port 13; (-67108864, 134217727) binary 2 port 3
+  Arborescence des appels de procédure :
+     at Alundra.Tests.Events.ScriptHelperDirectionTests.GetDirectionToTarget_WitnessWithoutIntMinValue_EqualsTheBinarysRoutine() in C:\Users\casad\AppData\Local\Temp\claude\D--development-repo-alundra-casaengine-project-converter\b00d1a72-420d-4acc-ab34-0c25fbdad3a1\scratchpad\vh4e2a\iso\Alundra.Tests\Events\ScriptHelperDirectionTests.cs:line 80
+   at System.RuntimeMethodHandle.InvokeMethod(Object target, Void** arguments, Signature sig, Boolean isConstructor)
+   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+Message du collecteur de données 'Blame' : Tous les tests ont fini de s'exécuter. Le fichier de séquence ne sera pas généré.
+  Échoué Alundra.Tests.Events.ScriptHelperDirectionTests.GetDirectionToTarget_EqualsTheBinarysRoutine_OnEveryVector [19 ms]
+  Message d'erreur :
+   251 mismatches out of 39277: (-2147483647, -1073741824) binary 10 port 11; (-2147483647, 1073741824) binary 6 port 5; (-1073741824, -2147483647) binary 14 port 13; (-1073741824, 2147483647) binary 2 port 3; (-1073741823, -536870912) binary 10 port 11; (-1073741823, 536870912) binary 6 port 5; (-536870912, -1073741823) binary 14 port 13; (-536870912, 1073741823) binary 2 port 3; (-536870911, -268435456) binary 10 port 11; (-536870911, 268435456) binary 6 port 5; (-268435456, -536870911) binary 14 port 13; (-268435456, 536870911) binary 2 port 3; (-268435455, -134217728) binary 10 port 11; (-268435455, 134217728) binary 6 port 5; (-134217728, -268435455) binary 14 port 13; (-134217728, 268435455) binary 2 port 3; (-134217727, -67108864) binary 10 port 11; (-134217727, 67108864) binary 6 port 5; (-67108864, -134217727) binary 14 port 13; (-67108864, 134217727) binary 2 port 3
+  Arborescence des appels de procédure :
+     at Alundra.Tests.Events.ScriptHelperDirectionTests.GetDirectionToTarget_EqualsTheBinarysRoutine_OnEveryVector() in C:\Users\casad\AppData\Local\Temp\claude\D--development-repo-alundra-casaengine-project-converter\b00d1a72-420d-4acc-ab34-0c25fbdad3a1\scratchpad\vh4e2a\iso\Alundra.Tests\Events\ScriptHelperDirectionTests.cs:line 71
+   at System.RuntimeMethodHandle.InvokeMethod(Object target, Void** arguments, Signature sig, Boolean isConstructor)
+   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+
+Échoué!  - échec :     2, réussite :     9, ignorée(s) :     0, total :    11, durée : 97 ms - Alundra.Tests.dll (net9.0)

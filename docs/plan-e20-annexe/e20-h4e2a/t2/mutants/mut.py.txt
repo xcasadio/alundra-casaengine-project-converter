@@ -1,0 +1,41 @@
+import subprocess,sys,os,re
+B=sys.argv[1]; iso=os.path.join(B,'iso'); f=os.path.join(iso,'Alundra','Events','ScriptHelper.cs')
+SK='-p:CustomAfterMicrosoftCommonTargets=C:/Users/casad/AppData/Local/Temp/claude/D--development-repo-alundra-casaengine-project-converter/b00d1a72-420d-4acc-ab34-0c25fbdad3a1/scratchpad/e20e0a3b-exec/skipcopy.targets'
+orig=open(f,'rb').read()
+repo=r'D:\development\repo\alundra-casaengine-project-converter'
+old=subprocess.check_output(['git','-C',repo,'show','c97fb0d0:Alundra/Events/ScriptHelper.cs'])
+M=[('red-before',None),
+('signed-max',[('var greatest = ux < uy ? uy : ux;','var greatest = (int)ux < (int)uy ? uy : ux;',1)]),
+('arith-x',[('ux >>= div;','ux = (uint)((int)ux >> div);',1)]),
+('arith-y',[('uy >>= div;','uy = (uint)((int)uy >> div);',1)]),
+('abs',[('var ux = x < 0 ? unchecked((uint)-x) : (uint)x;','var ux = (uint)System.Math.Abs(x);',1)]),
+('no-neg-y',[('var uy = y < 0 ? unchecked((uint)-y) : (uint)y;','var uy = (uint)y;',1)]),
+('threshold-le',[('if (val < greatest)','if (val <= greatest)',1),('while (val < greatest)','while (val <= greatest)',1)]),
+('swap',[('(uy << 4) + ux','(ux << 4) + uy',1)]),
+('y-below-0',[('if (y < 1)','if (y < 0)',1)]),
+]
+def run(name):
+    b=subprocess.run(['dotnet','build','Alundra.Tests/Alundra.Tests.csproj','-c','Release',SK,'-v','q','--nologo'],cwd=iso,capture_output=True,text=True,encoding='utf8',errors='replace')
+    if b.returncode: print(name,'BUILD FAIL',b.stdout[-800:]); return
+    t=subprocess.run(['dotnet','test','Alundra.Tests/Alundra.Tests.csproj','-c','Release','--no-build',SK,'--filter','FullyQualifiedName~ScriptHelperDirectionTests','--blame-hang-timeout','60s'],cwd=iso,capture_output=True,text=True,encoding='utf8',errors='replace')
+    o=t.stdout
+    open(os.path.join(B,'mut_%s.txt'%name),'w',encoding='utf8').write(o)
+    print(name,'|',o.strip().splitlines()[-1][:110])
+    fails=re.findall(r'^\s*(?:Échec|Failed)\s+(\S+)',o,re.M)
+    print('   failed:',[x.split('.')[-1][:80] for x in fails])
+    print('   counts:',sorted(set(re.findall(r'(\d+) mismatches out of (\d+)',o))))
+try:
+  sel=sys.argv[2:] 
+  for name,reps in M:
+    if sel and name not in sel: continue
+    s=orig
+    if reps is None: s=old
+    else:
+        for a,b_,n in reps:
+            assert s.count(a.encode())==n,(name,a)
+            s=s.replace(a.encode(),b_.encode())
+    open(f,'wb').write(s)
+    run(name)
+    open(f,'wb').write(orig)
+finally:
+    open(f,'wb').write(orig)

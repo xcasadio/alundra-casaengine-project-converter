@@ -15021,7 +15021,15 @@ les trois entrées `0x31`.
 - **Retour arrière** : la phase B retire les trois entrées ; la phase A retire le fichier, le champ, `DistanceKey`, et la fonction du compte si elle
   vient de h4e1.
 
-#### 1.31.7a E20.h4e2a — La direction aux différences extrêmes : `GetDirectionToTarget` comme le binaire ⏳ (détaillée le 2026-10-30, révision 0 relue : REVISE ; révision 1 du 2026-10-30 relue : **READY**, `plan-verifier` frais ; ordre de l'auteur du 2026-10-30, D-E20-95 ; ferme O-H4E2-1 ; thème 2, après E20.h2 et avant E20.i2b)
+#### 1.31.7a E20.h4e2a — La direction aux différences extrêmes : `GetDirectionToTarget` comme le binaire ✅ (**faite et CONFIRMED le 2026-10-30**, `bf7dbeda` à `e1cde940` et la clôture, O-H4E2-1 fermé, rien ne se voit en jeu ; détaillée le 2026-10-30, révision 0 relue : REVISE ; révision 1 du 2026-10-30 relue : **READY**, `plan-verifier` frais ; ordre de l'auteur du 2026-10-30, D-E20-95 ; ferme O-H4E2-1 ; thème 2, après E20.h2 et avant E20.i2b)
+
+**Écarts de l'exécution (2026-10-30, acceptés par la session principale, `docs/plan-e20-annexe/e20-h4e2a/`).**
+- **T2 n'a rien versé** : l'executor a rendu « Waiting for the partitions to finish », et le workflow a enchaîné. Les suites et les mutants sont ceux du premier verifier, sur une copie isolée
+  du même code, versés à `t2/` ; la session principale a construit le Debug dans le dépôt, en dernier (`cmp` identique, 11 tests sur 11). Le workflow reprend désormais une étape sans `DONE` et
+  interdit l'arrière-plan aux executors.
+- **Mesures** : (d1) rouge avec exactement 2 220 écarts, (d2) rouge sur les neuf cas, (d3) vert avant et après ; 8 338 tests, zéro échec, en Release et en Debug (8 327 + 11, aucun test existant
+  déplacé, la liste prédite vide) ; 7 mutants tués par (d1), `y < 0` l'équivalent déclaré. Le mutant `Math.Abs` n'a été appliqué qu'à X (1 071 écarts au lieu de 2 231) ; il est tué.
+- **Verifiers** : le premier (la tranche, le code contre le désassemblage) : CONFIRMED ; le second (les épingles, le périmètre) : CONFIRMED sur son périmètre, en notant T2 non versée, ce qui est fait.
 
 **Révision 1 (2026-10-30).** La relecture de la révision 0 (REVISE) a relevé un blocage, corrigé : le modèle du port tel qu'il est ne repliait pas
 l'indice sur 32 bits ; il annonçait une exception pour `(0, int.MinValue)` là où le C# déborde sans bruit et rend 24. Le total (2 220), le SHA-1 des
@@ -15074,25 +15082,25 @@ exact, sur ordre de l'auteur, avant le vent 2, dont 44 vecteurs passent par cett
 
 ##### Tâches
 
-- ⏳ **T0 — Annexe, vecteurs, liste prédite** (aucun code ; commit de docs) : le HEAD de départ et la suite entière en Release (copie neutralisée) à
+- ✅ **T0 — Annexe, vecteurs, liste prédite** (fait le 2026-10-30, `bf7dbeda` ; aucun code ; commit de docs) : le HEAD de départ et la suite entière en Release (copie neutralisée) à
   zéro échec, sinon arrêt ; verser `t2-next/h4e2a/` (`gen_dirto.py`, `check_fix.py`, `check_fix.txt`, `run1/`) à `docs/plan-e20-annexe/e20-h4e2a/`,
   rejouer `gen_dirto.py` et `check_fix.py` depuis des copies, deux exécutions, le SHA-1 et le manifeste égaux à ceux du fait ci-dessus ; (a) lire
   l'oracle `atan` et écrire qu'aucune ligne n'a de composante `int.MinValue` (si l'une en a, ce test est dans la liste prédite) ; (b) rechercher
   `MinValue` et `GetDirectionToTarget` dans tout `Alundra.Tests` et écrire que rien ne fixe le comportement actuel à `int.MinValue` ; (c) la
   liste prédite des tests déplacés : **vide**.
-- ⏳ **T1 — Tests d'abord, rouges avant, puis le code** : dans le fichier neuf, par le lecteur de vecteurs des tests d'`Alundra.Tests/Ai/Items/`
+- ✅ **T1 — Tests d'abord, rouges avant, puis le code** (fait le 2026-10-30, `bb880d43`, `65db8818`, `e1cde940`) : dans le fichier neuf, par le lecteur de vecteurs des tests d'`Alundra.Tests/Ai/Items/`
   (nommé par T0) : (d1) les 39 277 vecteurs en un seul test, chaque résultat comparé, une exception comptée comme un écart ; rouge avant avec
   exactement 2 220 écarts (le test les écrit dans son message) ; (d2) les neuf cas nommés du manifeste en `Theory` : `(int.MinValue, 0)` → 8,
   `(0, int.MinValue)` → 16, `(int.MinValue, int.MinValue)` → 12, `(int.MinValue, 1)` → 8, `(1, int.MinValue)` → 16, `(int.MinValue, -1)` → 8,
   `(-1, int.MinValue)` → 16, `(int.MinValue, int.MaxValue)` → 4, `(int.MaxValue, int.MinValue)` → 20 ; tous rouges avant ; (d3) le témoin : les
   37 046 vecteurs sans composante `int.MinValue`, **verts avant et après** ; un commit de tests ; puis le code (D-H4E2A-1), verts ; un commit
   de code.
-- ⏳ **T2 — Suites, mutants** : la suite entière en Release (copie neutralisée) puis en Debug en dernier, zéro échec, sept partitions disjointes
+- ✅ **T2 — Suites, mutants** (fait le 2026-10-30, `t2/`, voir les écarts) : la suite entière en Release (copie neutralisée) puis en Debug en dernier, zéro échec, sept partitions disjointes
   comme `docs/plan-e20-annexe/e20-h4e1/t2/suite/part.sh` ; les traces de la 389 restaurées si besoin ; `cmp` ; `check_names.py --rules` ; au moins
   7 mutants réels du C#, chacun appliqué par script, la suite ciblée lancée (Release, copie neutralisée), puis annulé (`git diff` vide après chacun),
   chacun tué par (d1) : le plus grand en signé ; le décalage arithmétique de X, de Y ; `Math.Abs` ; l'opposé de Y retiré ; le seuil `<=` ; X et Y
   échangés. Équivalent déclaré : `y < 0` au lieu de `y < 1`. Résultats dans `docs/plan-e20-annexe/e20-h4e2a/t2/`, commit de docs.
-- ⏳ **T3 — Verifiers frais** (la session principale) : un sur la tranche, un sur les épingles.
+- ✅ **T3 — Verifiers frais** (la session principale) : un sur la tranche, un sur les épingles (fait le 2026-10-30 : CONFIRMED, CONFIRMED).
 
 ##### Acceptation
 
@@ -16379,7 +16387,7 @@ en production. **B** : les trois entrées `0x2E`.
 | Q-H4F1-2 | (2026-10-29, E20.h4f1, en termes de jeu) Les orbes de l'eau 1 éclatent au premier contact d'un mur, d'une marche de 16 px, du bord de la carte ou d'un ennemi pendant leur ronde : près d'un bord, les trois orbes sont perdus de 22 à 46 images après leur naissance. (A, défaut) comme l'original ; (B) les orbes ne meurent pas au décor (les drapeaux du sprite changés, un écart sans preuve de défaut). **Défaut pris** par la règle de l'auteur du 2026-10-25 (D-E20-83) | défaut A (D-H4F1-10) |
 | Q-H4F1-3 | (2026-10-29, E20.h4f1, en termes de jeu) Tenir Rond pendant la ronde des orbes gèle leur compte à rebours : les orbes vivent tant que Rond est tenu, et l'objet reste en cours (le menu Start refusé) d'autant. (A, défaut) comme l'original ; (B) plafonner la prolongation (un écart sans preuve de défaut). **Défaut pris** par la règle de l'auteur du 2026-10-25 (D-E20-83) | défaut A (D-H4F1-10) |
 | Q-H4F1-R | (2026-10-29, E20.h4f1, à l'auteur) La tranche de l'eau 1 a eu trois relectures REVISE (révisions 0, 1 et 2, la dernière de clôture) ; la révision 3 corrige les deux points de la clôture (la couture de l'annulation conditionnée par l'objet en cours, comme le feu 1 ; la preuve de retrait du pilote définie et la cloche placée par T0) et n'est pas relue. La règle met la tranche en pause de relecture ; elle ne bloque rien avant son tour (après h4e2, D-E20-89). Une relecture neuve de la révision 3 sur ton ordre, ou la reprise sans relecture (les deux verifiers frais de fin de tranche restent) ? | levée par D-E20-93 (2026-10-29 : « continue et enchaine aussi les autres taches de maniere autonome », lu comme une relecture neuve : READY) |
-| O-H4E2-1 | (2026-10-29, critique d'h4e2 C1) Le port `ScriptHelper.GetDirectionToTarget` de la DLL (`Alundra/Events/ScriptHelper.cs:77`) compare en signé et décale en arithmétique là où le binaire (`0x8002E814`) compare en non signé et décale en logique : pour une composante égale à `int.MinValue` (une différence de 32 768 px) il lève ou rend une autre direction (24 ou 8) quand le binaire rend 16 (lu au HEAD, `:77-138` ; mesuré par la sonde P13b d'h4e2). Inatteignable en jeu (cartes de 1 248 px au plus) ; il a d'autres appelants | **à corriger**, ordre de l'auteur du 2026-10-30 (D-E20-95) : E20.h4e2a, §1.31.7a |
+| O-H4E2-1 | (2026-10-29, critique d'h4e2 C1) Le port `ScriptHelper.GetDirectionToTarget` de la DLL (`Alundra/Events/ScriptHelper.cs:77`) compare en signé et décale en arithmétique là où le binaire (`0x8002E814`) compare en non signé et décale en logique : pour une composante égale à `int.MinValue` (une différence de 32 768 px) il lève ou rend une autre direction (24 ou 8) quand le binaire rend 16 (lu au HEAD, `:77-138` ; mesuré par la sonde P13b d'h4e2). Inatteignable en jeu (cartes de 1 248 px au plus) ; il a d'autres appelants | **fermé le 2026-10-30** par E20.h4e2a (§1.31.7a, D-E20-95) : le port égale le binaire sur 39 277 vecteurs |
 | Q-H4F2-1 | (2026-10-29, E20.h4f2, en termes de jeu) L'eau 2 lâche trois orbes à 7,04 s puis trois autres à 7,84 s. Dans l'original, si le joueur tient Rond à partir de l'image qui suit l'un des deux départs, ces orbes sont relancés à chaque image dans une direction tirée au hasard, montent tout droit et retombent bien plus tard (en tenant 0,16 s depuis 7,06 s, les trois premiers retombent à 8,14 s au lieu de 7,84 s) ; à 7,86 s, le même appui lance en plus un nouveau tome (un PM de moins). (A, défaut) corriger : les orbes ne partent qu'une fois (la correction de l'eau 1, sans code neuf) ; (B) reproduire. **Défaut pris** par la règle de l'auteur du 2026-10-25 (D-E20-83) et sa règle des défauts avérés (corriger) | défaut A (D-H4F2-4) |
 | Q-H4F2-2 | (2026-10-29, E20.h4f2, en termes de jeu) Entre 2,84 s et 7,84 s environ, si un dialogue ou une scène verrouille Alundra, tous les orbes disparaissent dans un petit éclat, y compris ceux en plein vol entre 7,04 s et 7,84 s (en eau 1 ce cas n'existe pas : l'objet y est libéré avant le vol). (A, défaut) comme l'original ; (B) épargner les orbes en vol (un test de statut de plus, un écart sans preuve de défaut). **Défaut pris** (D-E20-83) | défaut A (D-H4F2-5) |
 | Q-H4F2-3 | (2026-10-29, E20.h4f2, critique §4.1, en termes de jeu) Après 7,86 s, les trois derniers orbes volent encore jusqu'à 8,64 s et le joueur peut relancer l'eau 2 ; si Alundra est touchée (ou verrouillée) pendant la pose de ce deuxième lancer, les orbes encore en vol du premier éclatent d'un coup. (A, défaut) comme l'original (rare, sans coût visible) ; (B) n'annuler que les orbes du lancer en cours (un écart sans preuve de défaut). **Défaut pris** (D-E20-83) | défaut A (D-H4F2-5) |

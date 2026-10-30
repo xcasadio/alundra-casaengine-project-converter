@@ -1,0 +1,45 @@
+Série de tests pour C:\Users\casad\AppData\Local\Temp\claude\D--development-repo-alundra-casaengine-project-converter\b00d1a72-420d-4acc-ab34-0c25fbdad3a1\scratchpad\vh4e2a\iso\Alundra.Tests\bin\Release\net9.0-windows\Alundra.Tests.dll (.NETCoreApp,Version=v9.0)
+Au total, 1 fichiers de test ont correspondu au modèle spécifié.
+  Échoué Alundra.Tests.Events.ScriptHelperDirectionTests.GetDirectionToTarget_AtIntMinValue_GivesTheBinarysDirection(x: -2147483648, y: 0, expected: 8) [< 1 ms]
+  Message d'erreur :
+   System.IndexOutOfRangeException : Index was outside the bounds of the array.
+  Arborescence des appels de procédure :
+     at Alundra.Events.ScriptHelper.GetDirectionToTarget(Int32 x, Int32 y) in C:\Users\casad\AppData\Local\Temp\claude\D--development-repo-alundra-casaengine-project-converter\b00d1a72-420d-4acc-ab34-0c25fbdad3a1\scratchpad\vh4e2a\iso\Alundra\Events\ScriptHelper.cs:line 79
+   at Alundra.Tests.Events.ScriptHelperDirectionTests.GetDirectionToTarget_AtIntMinValue_GivesTheBinarysDirection(Int32 x, Int32 y, UInt32 expected) in C:\Users\casad\AppData\Local\Temp\claude\D--development-repo-alundra-casaengine-project-converter\b00d1a72-420d-4acc-ab34-0c25fbdad3a1\scratchpad\vh4e2a\iso\Alundra.Tests\Events\ScriptHelperDirectionTests.cs:line 95
+   at InvokeStub_ScriptHelperDirectionTests.GetDirectionToTarget_AtIntMinValue_GivesTheBinarysDirection(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithFewArgs(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Échoué Alundra.Tests.Events.ScriptHelperDirectionTests.GetDirectionToTarget_AtIntMinValue_GivesTheBinarysDirection(x: -2147483648, y: 2147483647, expected: 4) [< 1 ms]
+  Message d'erreur :
+   Assert.Equal() Failure: Values differ
+Expected: 4
+Actual:   5
+  Arborescence des appels de procédure :
+     at Alundra.Tests.Events.ScriptHelperDirectionTests.GetDirectionToTarget_AtIntMinValue_GivesTheBinarysDirection(Int32 x, Int32 y, UInt32 expected) in C:\Users\casad\AppData\Local\Temp\claude\D--development-repo-alundra-casaengine-project-converter\b00d1a72-420d-4acc-ab34-0c25fbdad3a1\scratchpad\vh4e2a\iso\Alundra.Tests\Events\ScriptHelperDirectionTests.cs:line 95
+   at InvokeStub_ScriptHelperDirectionTests.GetDirectionToTarget_AtIntMinValue_GivesTheBinarysDirection(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithFewArgs(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Échoué Alundra.Tests.Events.ScriptHelperDirectionTests.GetDirectionToTarget_AtIntMinValue_GivesTheBinarysDirection(x: -2147483648, y: -1, expected: 8) [< 1 ms]
+  Message d'erreur :
+   System.IndexOutOfRangeException : Index was outside the bounds of the array.
+  Arborescence des appels de procédure :
+     at Alundra.Events.ScriptHelper.GetDirectionToTarget(Int32 x, Int32 y) in C:\Users\casad\AppData\Local\Temp\claude\D--development-repo-alundra-casaengine-project-converter\b00d1a72-420d-4acc-ab34-0c25fbdad3a1\scratchpad\vh4e2a\iso\Alundra\Events\ScriptHelper.cs:line 79
+   at Alundra.Tests.Events.ScriptHelperDirectionTests.GetDirectionToTarget_AtIntMinValue_GivesTheBinarysDirection(Int32 x, Int32 y, UInt32 expected) in C:\Users\casad\AppData\Local\Temp\claude\D--development-repo-alundra-casaengine-project-converter\b00d1a72-420d-4acc-ab34-0c25fbdad3a1\scratchpad\vh4e2a\iso\Alundra.Tests\Events\ScriptHelperDirectionTests.cs:line 95
+   at InvokeStub_ScriptHelperDirectionTests.GetDirectionToTarget_AtIntMinValue_GivesTheBinarysDirection(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithFewArgs(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+Message du collecteur de données 'Blame' : Tous les tests ont fini de s'exécuter. Le fichier de séquence ne sera pas généré.
+  Échoué Alundra.Tests.Events.ScriptHelperDirectionTests.GetDirectionToTarget_AtIntMinValue_GivesTheBinarysDirection(x: -2147483648, y: 1, expected: 8) [< 1 ms]
+  Message d'erreur :
+   System.IndexOutOfRangeException : Index was outside the bounds of the array.
+  Arborescence des appels de procédure :
+     at Alundra.Events.ScriptHelper.GetDirectionToTarget(Int32 x, Int32 y) in C:\Users\casad\AppData\Local\Temp\claude\D--development-repo-alundra-casaengine-project-converter\b00d1a72-420d-4acc-ab34-0c25fbdad3a1\scratchpad\vh4e2a\iso\Alundra\Events\ScriptHelper.cs:line 79
+   at Alundra.Tests.Events.ScriptHelperDirectionTests.GetDirectionToTarget_AtIntMinValue_GivesTheBinarysDirection(Int32 x, Int32 y, UInt32 expected) in C:\Users\casad\AppData\Local\Temp\claude\D--development-repo-alundra-casaengine-project-converter\b00d1a72-420d-4acc-ab34-0c25fbdad3a1\scratchpad\vh4e2a\iso\Alundra.Tests\Events\ScriptHelperDirectionTests.cs:line 95
+   at InvokeStub_ScriptHelperDirectionTests.GetDirectionToTarget_AtIntMinValue_GivesTheBinarysDirection(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithFewArgs(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Échoué Alundra.Tests.Events.ScriptHelperDirectionTests.GetDirectionToTarget_EqualsTheBinarysRoutine_OnEveryVector [19 ms]
+  Message d'erreur :
+   704 mismatches out of 39277: (-2147483648, -2147483647) binary 12 port 11; (-2147483648, -1073741823) binary 10 port 9; (-2147483648, -536870911) binary 9 port 8; (-2147483648, -268435456) binary 9 port 8; (-2147483648, -268435455) binary 8 port IndexOutOfRangeException; (-2147483648, -134217728) binary 8 port IndexOutOfRangeException; (-2147483648, -134217727) binary 8 port IndexOutOfRangeException; (-2147483648, -67108864) binary 8 port IndexOutOfRangeException; (-2147483648, -67108863) binary 8 port IndexOutOfRangeException; (-2147483648, -33554432) binary 8 port IndexOutOfRangeException; (-2147483648, -33554431) binary 8 port IndexOutOfRangeException; (-2147483648, -16777216) binary 8 port IndexOutOfRangeException; (-2147483648, -16777215) binary 8 port IndexOutOfRangeException; (-2147483648, -8388608) binary 8 port IndexOutOfRangeException; (-2147483648, -8388607) binary 8 port IndexOutOfRangeException; (-2147483648, -4194304) binary 8 port IndexOutOfRangeException; (-2147483648, -4194303) binary 8 port IndexOutOfRangeException; (-2147483648, -2097152) binary 8 port IndexOutOfRangeException; (-2147483648, -2097151) binary 8 port IndexOutOfRangeException; (-2147483648, -1048576) binary 8 port IndexOutOfRangeException
+  Arborescence des appels de procédure :
+     at Alundra.Tests.Events.ScriptHelperDirectionTests.GetDirectionToTarget_EqualsTheBinarysRoutine_OnEveryVector() in C:\Users\casad\AppData\Local\Temp\claude\D--development-repo-alundra-casaengine-project-converter\b00d1a72-420d-4acc-ab34-0c25fbdad3a1\scratchpad\vh4e2a\iso\Alundra.Tests\Events\ScriptHelperDirectionTests.cs:line 71
+   at System.RuntimeMethodHandle.InvokeMethod(Object target, Void** arguments, Signature sig, Boolean isConstructor)
+   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+
+Échoué!  - échec :     5, réussite :     6, ignorée(s) :     0, total :    11, durée : 100 ms - Alundra.Tests.dll (net9.0)
