@@ -1,0 +1,18 @@
+# probe A: the real map 159 loaded by ArcRun, no frame run
+frames run: 0
+hero (WorldProxy.AdoptPlayerPawn): MapGravityRaw=3 MapZViscosityRaw=256
+entities other than the hero: 10
+entities with (3, 256): 10; with other values: 0
+  record=3 sprite=35 pos=(924,184) words=(3,256) flags=0x3323E4
+  record=4 sprite=35 pos=(1164,184) words=(3,256) flags=0x3323E4
+  record=5 sprite=35 pos=(900,216) words=(3,256) flags=0x3323E4
+  record=6 sprite=35 pos=(1092,264) words=(3,256) flags=0x3323E4
+  record=7 sprite=35 pos=(876,328) words=(3,256) flags=0x3323E4
+  record=8 sprite=35 pos=(1164,360) words=(3,256) flags=0x3323E4
+  record=9 sprite=35 pos=(828,456) words=(3,256) flags=0x3323E4
+  record=10 sprite=35 pos=(1116,600) words=(3,256) flags=0x3323E4
+  record=11 sprite=35 pos=(924,616) words=(3,256) flags=0x3323E4
+  record=12 sprite=35 pos=(1044,776) words=(3,256) flags=0x3323E4
+tileMap property SlideEffectId: 1
+tileMap property Gravity: 3
+tileMap property ZViscosity: 256

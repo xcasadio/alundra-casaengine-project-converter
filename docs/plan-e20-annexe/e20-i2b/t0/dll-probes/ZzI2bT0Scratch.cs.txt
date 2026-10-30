@@ -1,0 +1,258 @@
+#nullable enable
+// E20.i2b T0 (c): THROWAWAY probes of the DLL. Never committed. Predictions: docs/plan-e20-annexe/e20-i2b/t0/out/probes_predictions.txt (written before the first run).
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Text;
+using System.Text.RegularExpressions;
+using Xunit;
+using CasaEngine.Engine.Physics;
+using Microsoft.Xna.Framework;
+using Alundra.Entities;
+using Alundra.Hero;
+using Alundra.Physics;
+using Alundra.Session;
+using Alundra.Transitions;
+using Alundra.Tests.Audio;
+using Alundra.Tests.Support;
+
+namespace Alundra.Tests.Hero;
+
+[Collection(MusicPlayerSingletonCollection.Name)]
+public sealed class ZzI2bT0Scratch : IDisposable
+{
+    private const string Dir = "C:/Users/casad/AppData/Local/Temp/claude/D--development-repo-alundra-casaengine-project-converter/b00d1a72-420d-4acc-ab34-0c25fbdad3a1/scratchpad/i2b/";
+    private const string FieldFile = "D:/development/repo/alundra-casaengine-project-converter/docs/plan-e20-annexe/e20-i2b/t0/oracle/out/field_key.txt";
+    private readonly string _previousProjectPath = CasaEngine.Engine.Environment.EngineEnvironment.ProjectPath;
+
+    public ZzI2bT0Scratch()
+    {
+        GameState.Instance.ResetForTests();
+        WarpDirector.Instance.ResetForTests();
+    }
+
+    public void Dispose()
+    {
+        CasaEngine.Engine.Environment.EngineEnvironment.ProjectPath = _previousProjectPath;
+        GameState.Instance.ResetForTests();
+        WarpDirector.Instance.ResetForTests();
+    }
+
+    [Fact]
+    public void ProbeA_Map159_SitesOfTheMapWords()
+    {
+        var sb = new StringBuilder();
+        var spec = new ArcSpec("i2bT0-A", "Fairy cave", "Fairy cave (underwater)-159", Array.Empty<int>(), 8, 6, 0, 20000, RealController: true, Prefabs: true);
+        using var arc = new ArcRun(spec);
+        sb.AppendLine("# probe A: the real map 159 loaded by ArcRun, no frame run");
+        sb.AppendLine($"frames run: {arc.Frame}");
+        sb.AppendLine($"hero (WorldProxy.AdoptPlayerPawn): MapGravityRaw={arc.Hero.MapGravityRaw} MapZViscosityRaw={arc.Hero.MapZViscosityRaw}");
+        var born = arc.Entities.Where(e => !ReferenceEquals(e, arc.Hero)).ToList();
+        sb.AppendLine($"entities other than the hero: {born.Count}");
+        var withWords = born.Where(e => e.MapGravityRaw == 3 && e.MapZViscosityRaw == 256).ToList();
+        sb.AppendLine($"entities with (3, 256): {withWords.Count}; with other values: {born.Count - withWords.Count}");
+        foreach (var e in born.Take(12))
+        {
+            sb.AppendLine($"  record={e.EntityRefId} sprite={e.SpriteTableIndex} pos=({e.PosX >> 16},{e.PosY >> 16}) words=({e.MapGravityRaw},{e.MapZViscosityRaw}) flags=0x{e.Flags:X}");
+        }
+
+        var tm = Directory.GetFiles("D:/development/repo/alundra-casaengine-project-converter/alundra-project/Maps/Fairy cave/Fairy cave (underwater)-159/tilemap", "*.tileMap").Single();
+        var text = File.ReadAllText(tm);
+        foreach (var key in new[] { "SlideEffectId", "Gravity", "ZViscosity" })
+        {
+            var m = Regex.Match(text, "\"" + key + "\"\\s*:\\s*\"?(-?\\d+)\"?");
+            sb.AppendLine($"tileMap property {key}: {(m.Success ? m.Groups[1].Value : "absent")}");
+        }
+
+        File.WriteAllText(Dir + "dll_probeA.txt", sb.ToString());
+        Assert.Equal(0, arc.Frame);
+    }
+
+    // ---------------------------------------------------------------------------------------------
+    // Probe B
+    // ---------------------------------------------------------------------------------------------
+
+    private static CellsCollisionField FieldOfTheKey(StringBuilder? check = null)
+    {
+        var wk = new int[52, 60];
+        var gp = new int[52, 60];
+        var sl = new int[52, 60];
+        var hb = new int[52, 60];
+        var rows = 0;
+        foreach (var line in File.ReadAllLines(FieldFile))
+        {
+            if (!line.StartsWith("row "))
+            {
+                continue;
+            }
+
+            var parts = line.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+            var row = int.Parse(parts[1]);
+            for (var col = 0; col < 52; col++)
+            {
+                var c = Convert.ToUInt32(parts[2 + col], 16);
+                wk[col, row] = (int)(c >> 24) & 0xFF;
+                gp[col, row] = (int)(c >> 16) & 0xFF;
+                sl[col, row] = (int)(c >> 8) & 0xFF;
+                hb[col, row] = (int)c & 0xFF;
+            }
+
+            rows++;
+        }
+
+        Assert.Equal(60, rows);
+        var field = FlatCells.Create(52, 60, (x, y) => (wk[x, y], hb[x, y]), (x, y) => gp[x, y], (x, y) => sl[x, y]);
+        // the field read back, cell by cell, against the file
+        var bad = 0;
+        for (var row = 0; row < 60; row++)
+        {
+            for (var col = 0; col < 52; col++)
+            {
+                var p = new Vector3(col * 24 + 3, row * 16 + 3, 0);
+                if (field.SampleRawWalkability(p) != wk[col, row] || field.SampleGroundProperty(p) != gp[col, row] || field.SampleRawCellHeight(p) != hb[col, row])
+                {
+                    bad++;
+                }
+            }
+        }
+
+        check?.AppendLine($"field of the key built from field_key.txt: 52 x 60 cells, cells read back different from the file: {bad}");
+        Assert.Equal(0, bad);
+        return field;
+    }
+
+    private static string Corners(CellsCollisionField field, int px, int py)
+    {
+        // the four corners of the box 21 x 15 of the hero and of the prefab crate: offset (-10, -7), size (21, 15)
+        var xs = new[] { px - 10, px + 10 };
+        var ys = new[] { py - 7, py + 7 };
+        var sb = new List<string>();
+        foreach (var y in ys)
+        {
+            foreach (var x in xs)
+            {
+                var p = new Vector3(x, y, 0);
+                sb.Add($"{field.SampleRawWalkability(p):X2}.{field.SampleGroundProperty(p):X2}.{field.SampleRawCellHeight(p):X2}");
+            }
+        }
+
+        return string.Join("|", sb);
+    }
+
+    private static string Row(string scene, string who, int k, CellsCollisionField field, EntityScriptProxy e, int beforeX, int beforeY)
+    {
+        var px = e.PosX >> 16;
+        var py = e.PosY >> 16;
+        var stepX = e.PosX - beforeX;
+        var stepY = e.PosY - beforeY;
+        var arrivalX = (long)beforeX + e.AdjustedForceX;
+        var arrivalY = (long)beforeY + e.AdjustedForceY;
+        var wall = (e.ForceAdjusted != 0 || stepX != e.AdjustedForceX || stepY != e.AdjustedForceY) ? 1 : 0;
+        return $"{scene} {who} k={k} vram={e.CombinedVramFlagsOR & 0x28:X} wall={wall} clamp13C={e.ForceAdjusted} corners={Corners(field, px, py)} "
+               + $"margin_x={arrivalX - e.NegModX}/{e.ScreenClipX - arrivalX} margin_y={arrivalY - e.NegModY}/{e.ScreenClipY - arrivalY} "
+               + $"floor={e.FloorHeight} terr={e.TerrainHeight} pos=({e.PosX},{e.PosY},{e.PosZ}) F=({e.ForceX},{e.ForceY}) adj=({e.AdjustedForceX},{e.AdjustedForceY}) step=({stepX},{stepY})";
+    }
+
+    [Theory]
+    [InlineData(1)]
+    [InlineData(2)]
+    [InlineData(3)]
+    public void ProbeB_C1_Hero(int ticksPerFrame)
+    {
+        var sb = new StringBuilder();
+        var field = FieldOfTheKey(sb);
+        var counts = new List<EntityScriptProxy>();
+        ScriptedMotion.ProbeKinematicCalls = counts;
+        try
+        {
+            var rig = CarryRig.Build(ticksPerFrame, t => t <= 30 ? PadState.Right : 0u, field: field, heroX: 100f, heroY: 100f);
+            var hero = rig.Hero;
+            var beforeX = hero.PosX;
+            var beforeY = hero.PosY;
+            sb.AppendLine($"# c1 DLL today (no shift) at {ticksPerFrame} ticks per frame: hero from ({beforeX >> 16},{beforeY >> 16}); columns as the oracle ctx; k = tick; kin = the number of calls of RunOneKinematicTick for the hero in this tick");
+            for (var tick = 1; tick <= 40; tick++)
+            {
+                var before = counts.Count;
+                var bx = hero.PosX;
+                var by = hero.PosY;
+                rig.Run(1);
+                var kin = counts.Skip(before).Count(e => ReferenceEquals(e, hero));
+                sb.AppendLine(Row("c1", "hero", tick, field, hero, bx, by) + $" kin={kin} dX={hero.PosX - beforeX} dY={hero.PosY - beforeY}");
+            }
+        }
+        finally
+        {
+            ScriptedMotion.ProbeKinematicCalls = null;
+        }
+
+        File.WriteAllText(Dir + $"dll_probeB_c1_{ticksPerFrame}.txt", sb.ToString());
+    }
+
+    [Theory]
+    [InlineData(1, false)]
+    [InlineData(2, false)]
+    [InlineData(3, false)]
+    [InlineData(1, true)]
+    [InlineData(2, true)]
+    [InlineData(3, true)]
+    public void ProbeB_C2_Crate(int ticksPerFrame, bool words159)
+    {
+        var sb = new StringBuilder();
+        var field = FieldOfTheKey(sb);
+        var counts = new List<EntityScriptProxy>();
+        ScriptedMotion.ProbeKinematicCalls = counts;
+        try
+        {
+            var throwAt = int.MaxValue;
+            var rig = CarryRig.Build(ticksPerFrame, t => t >= throwAt ? PadState.Square : 0u, field: field, kineticHero: true);
+            var crate = rig.AddCrate(109, 100, 32, sizeX: 21, sizeY: 15, sizeZ: 16, offsetX: -10, offsetY: -7, prefabBody: true);
+            crate.MapGravityRaw = words159 ? 3 : 128;
+            crate.MapZViscosityRaw = words159 ? 256 : 4096;
+            crate.AnimSetsByAnim = new Dictionary<int, AnimSetEntry>
+            {
+                [0] = new AnimSetEntry { Anim = 0, Speed = 0 },
+                [1] = new AnimSetEntry { Anim = 1, Speed = 256, IsZForceApplied = 1024 },
+                [3] = new AnimSetEntry { Anim = 3, Speed = 128, IsZForceApplied = 1024 },
+                [4] = new AnimSetEntry { Anim = 4, Speed = 384, IsZForceApplied = 1024 },
+            };
+            CarryScenes.StandWithTheObject(rig);
+            rig.RunLiftableProgram = true;
+            throwAt = rig.Tick + 2;
+            var hero = rig.Hero;
+            sb.AppendLine($"# c2 DLL today (no shift) at {ticksPerFrame} ticks per frame: the hero and the crate; k = tick - T (T = the tick of the Square = the oracle tick 61); k = -1 is the last tick in the hands (the origin of the displacement)");
+            {
+                var before = counts.Count;
+                var cx = crate.PosX;
+                var cy = crate.PosY;
+                var hx = hero.PosX;
+                var hy = hero.PosY;
+                rig.Run(1);
+                sb.AppendLine(Row("c2", "crate", -1, field, crate, cx, cy) + $" kin={counts.Skip(before).Count(e => ReferenceEquals(e, crate))} dX=0 dY=0 ground={crate.IsOnGround} carried={(crate.PlatformEntity != null ? 1 : 0)}");
+                sb.AppendLine(Row("c2", "hero", -1, field, hero, hx, hy) + $" kin={counts.Skip(before).Count(e => ReferenceEquals(e, hero))}");
+            }
+            var startX = crate.PosX;
+            var startY = crate.PosY;
+            sb.AppendLine($"origin (end of k=-1): crate ({startX},{startY}) = oracle (7143424,6553600): {startX == 7143424 && startY == 6553600}");
+            for (var k = 0; k <= 80; k++)
+            {
+                var before = counts.Count;
+                var cx = crate.PosX;
+                var cy = crate.PosY;
+                var hx = hero.PosX;
+                var hy = hero.PosY;
+                rig.Run(1);
+                var kinCrate = counts.Skip(before).Count(e => ReferenceEquals(e, crate));
+                var kinHero = counts.Skip(before).Count(e => ReferenceEquals(e, hero));
+                sb.AppendLine(Row("c2", "crate", k, field, crate, cx, cy) + $" kin={kinCrate} dX={crate.PosX - startX} dY={crate.PosY - startY} ground={crate.IsOnGround} carried={(crate.PlatformEntity != null ? 1 : 0)}");
+                sb.AppendLine(Row("c2", "hero", k, field, hero, hx, hy) + $" kin={kinHero}");
+            }
+        }
+        finally
+        {
+            ScriptedMotion.ProbeKinematicCalls = null;
+        }
+
+        File.WriteAllText(Dir + $"dll_probeB_c2{(words159 ? "w" : "")}_{ticksPerFrame}.txt", sb.ToString());
+    }
+}

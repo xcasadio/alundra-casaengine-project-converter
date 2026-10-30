@@ -1,0 +1,17 @@
+# E20.i2b T0 (c): the three words of the map header, read in ALUN_CD.EXE (France): the header is [0x800E4334] (lw at 0x80036904 / 0x80036B1C / 0x8003673C, fn 0x80036830 / 0x80036354)
+# Gravity: lhu 4(header)
+80036904: 8C444334  lw $a0, 0x4334($v0)
+80036908: 00000000  nop 
+8003690C: 94820004  lhu $v0, 4($a0)
+80036B1C: 8C444334  lw $a0, 0x4334($v0)
+80036B20: 00000000  nop 
+80036B24: 94820004  lhu $v0, 4($a0)
+# ZViscosity: lhu 6(header)
+80036918: 00621823  subu $v1, $v1, $v0
+8003691C: 94820006  lhu $v0, 6($a0)
+80036B30: 00621823  subu $v1, $v1, $v0
+80036B34: 94820006  lhu $v0, 6($a0)
+# SlideEffectId: lb 8(header), signed byte, the ONE reader (e20-i2-disc/reading/out_scan_4334.txt: 22 readers of [0x800E4334], none other reads +8)
+8003673C: 8C424334  lw $v0, 0x4334($v0)
+80036740: 00651821  addu $v1, $v1, $a1
+80036744: 80440008  lb $a0, 8($v0)

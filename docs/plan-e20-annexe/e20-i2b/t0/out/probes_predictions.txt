@@ -1,0 +1,17 @@
+# E20.i2b T0 (c): predictions of the two probes of the DLL, written BEFORE the probes were run (2026-10-30)
+
+Probe A (the real map 159, loaded, no tick: ArcRun on zone "Fairy cave", world "Fairy cave (underwater)-159", no OneFrame):
+  A1. the hero adopted by WorldProxy.AdoptPlayerPawn has MapGravityRaw 3 and MapZViscosityRaw 256.
+  A2. the tile map's property SlideEffectId reads "1" (the export), Gravity "3", ZViscosity "256".
+  A3. at least one entity other than the hero, born by EntitySpawnFactory from a record of the map at the load, has MapGravityRaw 3 and MapZViscosityRaw 256
+      (the sites EntitySpawnFactory.cs ApplySpawnInitialization: ResolveMapGravitySettings at the birth).
+  A4. every entity of the map that has a tileMapData at its birth has them: no entity of the load has other values than (3, 256).
+  A5. no tick runs: the frame counter of the arc is 0.
+
+Probe B (CarryRig, the scenes c1 and c2 of the key, at 1, 2 and 3 ticks per frame, with the temporary counter on RunOneKinematicTick):
+  B1. c1: the hero passes through RunOneKinematicTick once at EVERY tick 1..40.
+  B2. c2: the hero passes through RunOneKinematicTick at every tick; the crate passes through it at every tick of its free flight (K = 0 .. E - 61) and NOT at the last tick
+      in the hands (K = -1: the object follows the hero by FollowCarrier / the carry code).
+  B3. the field of the key (52 x 60 cells, every cell of the file read back as zero) is the one of the montage: every sampled corner cell of every compared tick reads (walkability 0, ground property 0, height 0)
+      and the vram flags (+0x180 bits 0x20 and 0x08, CombinedVramFlagsOR) of the hero and of the crate are 0, the floor 0 and the terrain height 0 / 1 as the oracle; no wall (ForceAdjusted 0); the margin to the map bounds is strictly positive.
+  B4. with the shift NOT implemented (the DLL today), the displacement per tick of the hero (c1) and of the crate (c2) equals the oracle key 'ref' (SlideEffectId 0) tick for tick: the montage is the oracle's apart from the shift.

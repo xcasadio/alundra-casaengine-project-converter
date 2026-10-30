@@ -1,0 +1,4 @@
+c1 159: 40 rows
+c2 159: crate 60..124 (landing None), crate at the throw tick (7143424,6553600)
+c1 ref: 40 rows
+c2 ref: crate 60..82 (landing 83), crate at the throw tick (7143424,6553600)

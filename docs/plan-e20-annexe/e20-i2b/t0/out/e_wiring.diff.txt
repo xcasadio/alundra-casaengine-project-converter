@@ -1,0 +1,76 @@
+diff --git a/Alundra/Entities/EntityScriptProxy.cs b/Alundra/Entities/EntityScriptProxy.cs
+index 8bb2ae70..b43c3d73 100644
+--- a/Alundra/Entities/EntityScriptProxy.cs
++++ b/Alundra/Entities/EntityScriptProxy.cs
+@@ -343,6 +343,7 @@ public partial class EntityScriptProxy : GameplayProxy, IEffectAnchor
+     public int ForceZ;//rise/fall speed
+     public int TargetForceX, TargetForceY;
+     public int ForceX, ForceY;
++    public int SlideEffectId; // E20.i2b T0(e) TEMPORARY wiring, reverted
+     public int PreviousAdjustedForceX;//?cc
+     public int PreviousAdjustedForceY;//?d0
+     public int ForceStepX, ForceStepY;//d4,d8
+diff --git a/Alundra/Entities/Spawning/EntitySpawnFactory.cs b/Alundra/Entities/Spawning/EntitySpawnFactory.cs
+index 11e013f6..4b1dddc8 100644
+--- a/Alundra/Entities/Spawning/EntitySpawnFactory.cs
++++ b/Alundra/Entities/Spawning/EntitySpawnFactory.cs
+@@ -705,6 +705,7 @@ internal static class EntitySpawnFactory
+         if (tileMapData != null)
+         {
+             (proxy.MapGravity, proxy.MapMaxFallSpeed, proxy.MapGravityRaw, proxy.MapZViscosityRaw) = ResolveMapGravitySettings(tileMapData);
++            proxy.SlideEffectId = ResolveSlideEffectIdTemp(tileMapData); // E20.i2b T0(e) TEMPORARY wiring, reverted
+         }
+ 
+         if (proxy.Controller != null && tileMapData != null)
+@@ -885,6 +886,7 @@ internal static class EntitySpawnFactory
+         value = 0;
+         return false;
+     }
++    internal static int ResolveSlideEffectIdTemp(TileMapData t) { t.CustomProperties.TryGetValue("SlideEffectId", out var r); int.TryParse(r, out var v); return (sbyte)v; } // E20.i2b T0(e) TEMPORARY wiring, reverted
+     internal static (float Gravity, float MaxFallSpeed, int GravityRaw, int ZViscosityRaw) ResolveMapGravitySettings(TileMapData tileMapData)
+     {
+         tileMapData.CustomProperties.TryGetValue("Gravity", out var gravityRaw);
+diff --git a/Alundra/Maps/WorldProxy.cs b/Alundra/Maps/WorldProxy.cs
+index 1982c502..ce09a123 100644
+--- a/Alundra/Maps/WorldProxy.cs
++++ b/Alundra/Maps/WorldProxy.cs
+@@ -2263,6 +2263,7 @@ public class WorldProxy : GameplayProxy, IEntityWorldContext, IScriptHost
+         // spawn paths above), which the hero does not go through (it never calls EvaluateEntitySupport at
+         // all - E2 drives it through PlayerManager instead).
+         proxy.TerrainHeight = proxy.ComputeTerrainHeight();
++        proxy.SlideEffectId = EntitySpawnFactory.ResolveSlideEffectIdTemp(tileMapData); // E20.i2b T0(e) TEMPORARY wiring, reverted
+ 
+         // E3.d ("DLL - adoption", docs/plan-e3-collisions.md): overrides the converter-exported
+         // Gravity/MaxFallSpeed/WalkabilityMask - the only three CharacterControllerSettings the
+diff --git a/Alundra/Physics/ScriptedMotion.cs b/Alundra/Physics/ScriptedMotion.cs
+index 84f45962..dcc27278 100644
+--- a/Alundra/Physics/ScriptedMotion.cs
++++ b/Alundra/Physics/ScriptedMotion.cs
+@@ -640,8 +640,13 @@ internal static class ScriptedMotion
+ 
+         // PhysicsEngine.ApplyEntityForces (PhysicsEngine.cs:1514-1547), flat-ground-only - see this
+         // method's own doc for what stays out.
+-        entity.AdjustedForceX = entity.ForceX;
+-        entity.AdjustedForceY = entity.ForceY;
++        { // E20.i2b T0(e) TEMPORARY wiring, reverted
++            var tsh = entity.SlideEffectId & 31;
++            entity.AdjustedForceX = unchecked((entity.ForceX >> tsh) + entity.PreviousAdjustedForceX);
++            entity.AdjustedForceY = unchecked((entity.ForceY >> tsh) + entity.PreviousAdjustedForceY);
++            entity.PreviousAdjustedForceX = 0;
++            entity.PreviousAdjustedForceY = 0;
++        }
+         entity.FinalForceX = entity.AdjustedForceX;
+         entity.FinalForceY = entity.AdjustedForceY;
+         entity.FinalForceZ = entity.ForceZ;
+@@ -808,6 +813,11 @@ internal static class ScriptedMotion
+         }
+ 
+         PlanForce(carrier, KeyAnimationOf(carrier), commit: false, out adjustedX, out adjustedY);
++        { // E20.i2b T0(e) TEMPORARY wiring, reverted
++            var tsh = carrier.SlideEffectId & 31;
++            adjustedX = unchecked((adjustedX >> tsh) + carrier.PreviousAdjustedForceX);
++            adjustedY = unchecked((adjustedY >> tsh) + carrier.PreviousAdjustedForceY);
++        }
+     }
+ 
+     /// <summary>The result of <see cref="ClampStepToMapEdge"/>: the step to take on each axis and whether an edge bounded it.</summary>

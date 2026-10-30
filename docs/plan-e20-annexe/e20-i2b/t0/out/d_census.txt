@@ -1,0 +1,6 @@
+tile map files: 483
+SlideEffectId values: {'0': 481, '1': 2}
+files without the property: 0 []
+SlideEffectId != 0:
+  Fairy cave (underwater)-159.tileMap SlideEffectId=1 Gravity=3 ZViscosity=256
+  Fairy cave (underwater)-160.tileMap SlideEffectId=1 Gravity=3 ZViscosity=256

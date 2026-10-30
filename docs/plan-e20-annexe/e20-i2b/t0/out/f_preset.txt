@@ -1,0 +1,8 @@
+map 159: Gravity 3 ZViscosity 256 SlideEffectId 1 ; cells 3120 (52 x 60)
+start tile (34, 22): (walkability, ground property, slope byte, height) = (0, 0, 4, 1) ; level 1
+row 22, columns 34..43 (10 cells = 240 px to the east of the tile): all identical to the start tile
+3 x 3 around the tile: all identical (flat, level, no current)
+the cells under the hero box (offset -10..+10, -7..+7 around the centre of the tile row 22, y = 353..367) are all in row 22
+walkability bits: 0x08 water: 0 ; 0x20 ice: 0 ; slope byte 0x40 (current): 0 ; 0x80 (lock): 0 ; ground property: 0
+slope byte of EVERY cell of the map: [4] (no current, no lock on the map 159, as the census of e20-i2-disc)
+entities of the map (probe A, out/dll/dll_probeA.txt): 10 crates; crates inside the strip (x 840..1031, y 352..367, box 24): []

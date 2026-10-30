@@ -1,0 +1,13 @@
+cos256[i] == sin256[(i+64)&255] for all i: True
+sin256 odd symmetry sin[i+128] == -sin[i]: True
+sin256 mirror sin[128-i]... sin[64+k]==sin[64-k]: True
+sin256[i] == trunc(256*sin(2*pi*i/256)): True
+sin256[i] == round(256*sin(2*pi*i/256)): False
+   mismatches 120 first [2, 3, 6, 7, 8, 16, 17, 20] [(12, 13), (18, 19), (37, 38), (43, 44)]
+sin256[i] == floor(256*sin(2*pi*i/256)): False
+   mismatches 126 first [129, 130, 131, 132, 133, 134, 135, 136] [(-6, -7), (-12, -13), (-18, -19), (-25, -26)]
+dir32 x == trunc(-768 sin(2 pi d/32)): False ; y == trunc(512 cos): False
+dir32 x == round(-768 sin(2 pi d/32)): False ; y == round(512 cos): True
+slide tables: X nonzero idx [4, 5, 6, 7, 8, 9, 10, 11] Y nonzero idx [1, 2, 5, 6, 9, 10, 13, 14]
+DLL AnimationTables.OffsetXList: found 32 values equal to the binary table: True
+DLL AnimationTables.OffsetYList: found 32 values equal to the binary table: True

@@ -1,0 +1,83 @@
+== the 32 words of the slide tables, read in ALUN_CD.EXE (SHA-1 a705f8dab665645af5dfaf8fb348c7926b5caa58) ==
+idx  addr X     raw X      X (int32)    | addr Y     raw Y      Y (int32)   
+0    0x80028B94 0x00000000 0            | 0x80028BD4 0x00000000 0           
+1    0x80028B98 0x00000000 0            | 0x80028BD8 0xFFFF6000 -40960      
+2    0x80028B9C 0x00000000 0            | 0x80028BDC 0x0000A000 40960       
+3    0x80028BA0 0x00000000 0            | 0x80028BE0 0x00000000 0           
+4    0x80028BA4 0xFFFF1000 -61440       | 0x80028BE4 0x00000000 0           
+5    0x80028BA8 0xFFFF1000 -61440       | 0x80028BE8 0xFFFF6000 -40960      
+6    0x80028BAC 0xFFFF1000 -61440       | 0x80028BEC 0x0000A000 40960       
+7    0x80028BB0 0xFFF10000 -983040      | 0x80028BF0 0x00000000 0           
+8    0x80028BB4 0x0000F000 61440        | 0x80028BF4 0x00000000 0           
+9    0x80028BB8 0x0000F000 61440        | 0x80028BF8 0xFFFF6000 -40960      
+10   0x80028BBC 0x0000F000 61440        | 0x80028BFC 0x0000A000 40960       
+11   0x80028BC0 0x000F0000 983040       | 0x80028C00 0x00000000 0           
+12   0x80028BC4 0x00000000 0            | 0x80028C04 0x00000000 0           
+13   0x80028BC8 0x00000000 0            | 0x80028C08 0xFFFF6000 -40960      
+14   0x80028BCC 0x00000000 0            | 0x80028C0C 0x0000A000 40960       
+15   0x80028BD0 0x00000000 0            | 0x80028C10 0x00000000 0           
+tables.json slide_x == the EXE words: True ; slide_y: True
+X nonzero idx [4, 5, 6, 7, 8, 9, 10, 11] ; Y nonzero idx [1, 2, 5, 6, 9, 10, 13, 14]
+
+== the 200 vectors: +0x13C written (clamp) in 163 ; not written in 37 ==
+ids without clamp == the 37 of the plan: True
+the model reproduces +0xDC/+0xE0 and the zeroed push on 37 of the 37 vectors (the real function, no mutant): True
+
+== the 37 vectors without clamp (id idx sh_byte->sh  F_X F_Y  push_X push_Y  -> adjX adjY) ==
+id  12 idx 14 sh_byte  128 (signed -128) sh  0  F     -720201     -124436  push     3270902     3270902  ->     2550701     3187426
+id  14 idx  3 sh_byte  183 (signed  -73) sh 23  F  2147483647 -2147483648  push           0     3512365  ->         255     3512109
+id  15 idx 11 sh_byte  127 (signed  127) sh 31  F           0           0  push           0     -196608  ->           0     -196608
+id  22 idx 14 sh_byte    4 (signed    4) sh  4  F      697212    29790353  push           0           0  ->       43575     1864457
+id  27 idx  0 sh_byte   31 (signed   31) sh 31  F   156580580     -208221  push           0    -2221640  ->           0    -2221641
+id  29 idx  7 sh_byte  127 (signed  127) sh 31  F           0 -2147483648  push      196608           0  ->      196607          -1
+id  30 idx 15 sh_byte    0 (signed    0) sh  0  F           0 -2147483648  push      196608 -2147483648  ->      196608           0
+id  33 idx 10 sh_byte  224 (signed  -32) sh  0  F     -733169           0  push      131072      196608  ->     -540657      237568
+id  37 idx  5 sh_byte  102 (signed  102) sh  6  F     -920390 -2147483648  push      131072           0  ->      115730    33553792
+id  41 idx 11 sh_byte   32 (signed   32) sh  0  F     -339764 -2147483648  push      131072  2147483647  ->      774348          -1
+id  44 idx  0 sh_byte   31 (signed   31) sh 31  F  2147483647           0  push      131072     -196608  ->      131072     -196608
+id  45 idx 12 sh_byte  127 (signed  127) sh 31  F  1821608718   521976104  push     -196608      196608  ->     -196608      196608
+id  48 idx  8 sh_byte   31 (signed   31) sh 31  F  2147483647           0  push     -131072           0  ->     -131073           0
+id  49 idx  6 sh_byte    0 (signed    0) sh  0  F           0      637721  push      131072      131072  ->       69632      809753
+id  51 idx  9 sh_byte   31 (signed   31) sh 31  F           0 -2147483648  push           0      131072  ->           0      131072
+id  56 idx  4 sh_byte  123 (signed  123) sh 27  F  -155842508   535865522  push      131072           0  ->      131070           3
+id  58 idx  5 sh_byte  214 (signed  -42) sh 22  F  -929484927     -188116  push     4073664           0  ->     4073442          -1
+id  60 idx 15 sh_byte    0 (signed    0) sh  0  F      709002           0  push     -131072    -2471297  ->      577930    -2471297
+id  66 idx  8 sh_byte  127 (signed  127) sh 31  F       37486           0  push     -196608           0  ->     -196608           0
+id  71 idx  1 sh_byte    1 (signed    1) sh  1  F     -181568           0  push           0     -131072  ->      -90784     -151552
+id  78 idx 14 sh_byte   31 (signed   31) sh 31  F  -849365036      611886  push           0      196608  ->          -1      196608
+id  85 idx  2 sh_byte    1 (signed    1) sh  1  F     -982733           0  push     -131072     3461945  ->     -622439     3482425
+id 101 idx  5 sh_byte    1 (signed    1) sh  1  F     -566031           0  push      131072      196608  ->     -182664      176128
+id 102 idx  1 sh_byte  245 (signed  -11) sh 21  F           0  -699033081  push     -196608           0  ->     -196608        -334
+id 126 idx 13 sh_byte  127 (signed  127) sh 31  F      248206   178512984  push      196608      131072  ->      196608      131072
+id 127 idx 12 sh_byte  127 (signed  127) sh 31  F      -14509           0  push      131072           0  ->      131071           0
+id 135 idx  7 sh_byte   31 (signed   31) sh 31  F     -684005 -2147483648  push      131072      196608  ->      131071      196607
+id 140 idx  7 sh_byte   26 (signed   26) sh 26  F  2147483647       70758  push    -3875971           0  ->    -3875940           0
+id 154 idx 14 sh_byte    0 (signed    0) sh  0  F      504842 -2147483648  push      131072  2147483647  ->      635914       40959
+id 167 idx 14 sh_byte    4 (signed    4) sh  4  F           0    -1003728  push      196608      131072  ->      196608       70899
+id 171 idx 13 sh_byte  127 (signed  127) sh 31  F           0           0  push      196608      131072  ->      196608      131071
+id 174 idx  0 sh_byte    4 (signed    4) sh  4  F           0 -2010778635  push      131072     -131072  ->      131072  -125804737
+id 176 idx 13 sh_byte   31 (signed   31) sh 31  F           0           0  push      196608     -131072  ->      196608     -131073
+id 180 idx  3 sh_byte   32 (signed   32) sh  0  F      -86100           0  push     -131072           0  ->     -217172           0
+id 186 idx  0 sh_byte  224 (signed  -32) sh  0  F      754505           0  push    -2924953           0  ->    -2170448           0
+id 192 idx 13 sh_byte  127 (signed  127) sh 31  F           0 -2147483648  push           0           0  ->           0           0
+id 194 idx  0 sh_byte   31 (signed   31) sh 31  F           0     -599535  push     -160093      131072  ->     -160093      131071
+
+== counts quoted by the plan (T2 mutant list) ==
+index >= 8: 19 (plan: 19)
+negative force (F alone) and non-zero shift: 18 (plan: 18); negative F+table and non-zero shift: 20
+two different pushes: 33 (plan: 33)
+
+== for each mutant of T2 that the 37 vectors can kill: the vectors that kill it (output differs from the real function) ==
+push_shifted         the push shifted with the force                      kills 26 vectors: [14, 15, 27, 29, 37, 44, 45, 48, 51, 56, 58, 66, 71, 78, 85, 101, 102, 126, 127, 135, 140, 167, 171, 174, 176, 194]
+push_not_zeroed      the push not zeroed after use                        kills 35 vectors: [12, 14, 15, 27, 29, 30, 33, 37, 41, 44, 45, 48, 49, 51, 56, 58, 60, 66, 71, 78, 85, 101, 102, 126, 127, 135, 140, 154, 167, 171, 174, 176, 180, 186, 194]
+idx3bits             the table index taken on 3 bits (& 7)                kills 12 vectors: [12, 22, 30, 33, 41, 48, 60, 154, 167, 171, 176, 192]
+tables_xy_swapped    the X and Y tables swapped                           kills 20 vectors: [12, 22, 29, 33, 37, 41, 48, 49, 51, 71, 85, 101, 102, 135, 140, 154, 167, 171, 176, 192]
+table_after_shift    the table added after the shift                      kills 21 vectors: [15, 22, 29, 37, 48, 51, 56, 58, 66, 71, 78, 85, 101, 102, 126, 135, 140, 167, 171, 176, 192]
+logical_shift        logical shift in place of the arithmetic one         kills 19 vectors: [14, 27, 29, 37, 48, 56, 58, 71, 78, 85, 101, 102, 127, 135, 167, 171, 174, 176, 194]
+push_xy_swapped      the X and Y pushes swapped                           kills 33 vectors: [14, 15, 27, 29, 30, 33, 37, 41, 44, 45, 48, 51, 56, 58, 60, 66, 71, 78, 85, 101, 102, 126, 127, 135, 140, 154, 167, 171, 174, 176, 180, 186, 194]
+
+equivalents (declared by the plan, revision 1):
+  sh_unsigned_byte: the low 5 bits of the byte are the same read signed or unsigned, on the 200 vectors: True
+  sh_no_mask: equivalent by the C# language rule (the count of an int shift is masked by 31 by the language), not by a vector.
+shift_byte values seen in the 37 vectors: [0, 1, 4, 26, 31, 32, 102, 123, 127, 128, 183, 214, 224, 245]
+(w3), (w1a), (w1b), (w2), (w2b), (w4) mutants are killed by DLL tests, not by vectors.

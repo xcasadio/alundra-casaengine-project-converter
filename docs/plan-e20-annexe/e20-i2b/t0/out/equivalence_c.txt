@@ -1,0 +1,33 @@
+field_key.txt: 3120 cells; distinct cell values: [(0, 0, 0, 0)]
+--- ticks per frame 1 ---
+c1 hero: 40 compared ticks (1..40), min margins over both sides [x lo, x hi, y lo, y hi] = [5938176, 69722112, 6094848, 55836672]: all strictly positive True
+  [DLL crate with the words of the map 159: gravity 3, viscosity 256]
+c2/c2w crate: 64 compared ticks (61..124), min margins over both sides [x lo, x hi, y lo, y hi] = [6537216, 67633152, 6094848, 55836672]: all strictly positive True
+c2 hero: ticks 61..124: one call of RunOneKinematicTick per tick on the DLL side: True
+c2 crate k=-1 (the last tick in the hands): RunOneKinematicTick calls 0; origin DLL (7143424,6553600) = oracle (7143424,6553600)
+  [DLL crate with the words of the map 10: gravity 128, viscosity 4096 (lands at k 22)]
+c2/c2 crate: 22 compared ticks (61..82), min margins over both sides [x lo, x hi, y lo, y hi] = [6537216, 71761920, 6094848, 55836672]: all strictly positive True
+c2 hero: ticks 61..124: one call of RunOneKinematicTick per tick on the DLL side: True
+c2 crate k=-1 (the last tick in the hands): RunOneKinematicTick calls 0; origin DLL (7143424,6553600) = oracle (7143424,6553600)
+--- ticks per frame 2 ---
+c1 hero: 40 compared ticks (1..40), min margins over both sides [x lo, x hi, y lo, y hi] = [5938176, 69722112, 6094848, 55836672]: all strictly positive True
+  [DLL crate with the words of the map 159: gravity 3, viscosity 256]
+c2/c2w crate: 64 compared ticks (61..124), min margins over both sides [x lo, x hi, y lo, y hi] = [6537216, 67633152, 6094848, 55836672]: all strictly positive True
+c2 hero: ticks 61..124: one call of RunOneKinematicTick per tick on the DLL side: True
+c2 crate k=-1 (the last tick in the hands): RunOneKinematicTick calls 0; origin DLL (7143424,6553600) = oracle (7143424,6553600)
+  [DLL crate with the words of the map 10: gravity 128, viscosity 4096 (lands at k 22)]
+c2/c2 crate: 22 compared ticks (61..82), min margins over both sides [x lo, x hi, y lo, y hi] = [6537216, 71761920, 6094848, 55836672]: all strictly positive True
+c2 hero: ticks 61..124: one call of RunOneKinematicTick per tick on the DLL side: True
+c2 crate k=-1 (the last tick in the hands): RunOneKinematicTick calls 0; origin DLL (7143424,6553600) = oracle (7143424,6553600)
+--- ticks per frame 3 ---
+c1 hero: 40 compared ticks (1..40), min margins over both sides [x lo, x hi, y lo, y hi] = [5938176, 69722112, 6094848, 55836672]: all strictly positive True
+  [DLL crate with the words of the map 159: gravity 3, viscosity 256]
+c2/c2w crate: 64 compared ticks (61..124), min margins over both sides [x lo, x hi, y lo, y hi] = [6537216, 67633152, 6094848, 55836672]: all strictly positive True
+c2 hero: ticks 61..124: one call of RunOneKinematicTick per tick on the DLL side: True
+c2 crate k=-1 (the last tick in the hands): RunOneKinematicTick calls 0; origin DLL (7143424,6553600) = oracle (7143424,6553600)
+  [DLL crate with the words of the map 10: gravity 128, viscosity 4096 (lands at k 22)]
+c2/c2 crate: 22 compared ticks (61..82), min margins over both sides [x lo, x hi, y lo, y hi] = [6537216, 71761920, 6094848, 55836672]: all strictly positive True
+c2 hero: ticks 61..124: one call of RunOneKinematicTick per tick on the DLL side: True
+c2 crate k=-1 (the last tick in the hands): RunOneKinematicTick calls 0; origin DLL (7143424,6553600) = oracle (7143424,6553600)
+
+VERDICT: EQUIVALENT (0 difference)
