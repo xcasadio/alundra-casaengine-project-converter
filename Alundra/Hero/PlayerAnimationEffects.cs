@@ -263,6 +263,13 @@ internal static class PlayerAnimationEffects
             case 0x2A:
                 Emit(player, r => NativeEffects.CreateRunDust(r, dust, state, slope, counter, forceX, forceY, x, y, z));
                 break;
+            case 0x28:
+                Emit(player, r => NativeEffects.CreateSwimDashSplash(r, counter, forceX, forceY, x, y, z));
+                break;
+            case 0x23:
+            case 0x24:
+                Emit(player, r => NativeEffects.CreateSandDust(r, dust, state, counter, x, y, z));
+                break;
         }
     }
 

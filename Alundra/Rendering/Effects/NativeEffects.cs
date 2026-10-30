@@ -482,6 +482,20 @@ public static class NativeEffects
     /// </summary>
     public static void CreateSwimDashSplash(EffectReservoir reservoir, int frameCounter, int forceX, int forceY, int x, int y, int z)
     {
+        if ((frameCounter & 7) != 0)
+        {
+            return;
+        }
+
+        var slot = reservoir.Create(false, SplashEffect, 0, x, y, z);
+        if (slot == null)
+        {
+            return;
+        }
+
+        slot.ForceX = -forceX / 4;
+        slot.ForceY = -forceY / 4;
+        StepDustCreatedForTests?.Invoke(slot);
     }
 
     /// <summary>
@@ -490,6 +504,27 @@ public static class NativeEffects
     /// </summary>
     public static void CreateSandDust(EffectReservoir reservoir, int dustEffect, uint state, int frameCounter, int x, int y, int z)
     {
+        unchecked
+        {
+            if ((frameCounter & (state == 0x23 ? 7 : 3)) != 0)
+            {
+                return;
+            }
+
+            var slot = reservoir.Create(false, dustEffect, 0, x, y, z);
+            if (slot == null)
+            {
+                return;
+            }
+
+            var r1 = (uint)GameRandom.Next();
+            var r2 = (uint)GameRandom.Next();
+            var r3 = (uint)GameRandom.Next();
+            slot.X += -0xC0000 + Hi(r1, 0x180001);
+            slot.Y += -0x80000 + Hi(r2, 0x100001);
+            slot.ForceZ += 0x10000 + Hi(r3, 0x10001);
+            StepDustCreatedForTests?.Invoke(slot);
+        }
     }
 
     /// <summary>
