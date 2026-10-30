@@ -1,4 +1,4 @@
-a55eef91ae8a0bfa045622675524b4cff8cac787 *./README.md
+3a7f9dff4ecf8d88f72ce984a659a41dcb431f03 *./README.md
 42ff4ca0be13768f7fca7a0d1377d13ae97826da *./oracle/base/hmodel.py
 9fb3b5f8c8193c1f9cdeca1ea21c53adaee948de *./oracle/base/hmut.py
 ad1eab5e1efd1bda3f255c360795b496238c9053 *./oracle/base/hscen.py
@@ -975,3 +975,7 @@ fe7d5cfbdf0edf8fdcf6312691503ff486552551 *./t1/validation/E2ZProbe.out.txt
 f695d5a902e1df2403b8879bb8e864bf38dbcb56 *./t1/validation/E2ZProbeTests.cs.txt
 0fb4fa68180fbfd791608360e8ef43c5a0ff7261 *./t1/validation/validation-impl.patch.txt
 6dd420f44ab649e1ced39214724d9fd0eec94860 *./t1/validation/with-validation-impl.summary.txt
+c803642de10413878304fa634fffdae187ca267c *./t2/results.md
+9785b186e2cd8d6adc3d2854e720472cf0be68bb *./t2/suite/after-T2a-before-test-rewrites.failing-tests.txt
+1714a61c166511c27429f183db69d5dcb9e0584a *./t2/suite/after-T2b.failing-tests.txt
+57aecec0e737db01e8347f1b48f0fd29979021c5 *./t2/suite/summary.txt
