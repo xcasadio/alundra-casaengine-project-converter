@@ -242,6 +242,15 @@ public static class TestSaves
         // E20.h1 T2 (docs/plan-e20-heros.md section 1.30.5, Q-H1-1 answered A on 2026-10-22): the five instant items in the bag. Map 14 (the Beannoids arena), tile (31, 43), level 1: the cell of `herbe-m14` and `bombe-m14`. The weapon loadout with the brew (item 39) added, so the bag holds the herb (36, nine), the large potion (37), the magic extract (38),
         // the brew (39) and the small potion (41); the herb on the Circle, the basic sword, life 3 of 10 and magic 1 of 4. Press the Circle: the life rises (the herb gives 5 at least, a quarter of the maximum), the sound, the rings or sparks, one herb less; change the object by the menu to drink the others; at full life or magic the sound 3 and nothing consumed.
         new Preset("heal-m14", "test-heal-m14", 14, 31, 43, 1, [], [], [], Loadout(39), Weapon: 1, Item: 36, Hp: 3, HpMax: 10, Mp: 1, MpMax: 4),
+
+        // E20.h2 T3 (docs/plan-e20-heros.md section 1.30.6, D-H2-3): the sand cape in the bag, five cells of sand. Each is a flat, level 3x3 of sand without a current (docs/plan-e20-annexe/e20-h2/t0/preset/check_presets.txt): the map 402 (9, 16, 1), the map 450 (20, 46, 2), the map 19 (44, 40, 2: a block
+        // without a current, not the cell (46, 30), which is on one), the map 26 (7, 34, 1) and the map 406 (12, 10, 1). The weapon loadout with the cape (item 0x20) added, the cape on the Circle, the basic sword, life 10 of 10. A save cannot carry the direction (always south): press the Circle on the sand
+        // (the plunge, 72 ticks), walk and dash under the sand, aim at an edge (the stop), press the Circle again to come out (72 ticks), the Circle on the grass is refused (the sound 3), the Start menu is refused under the sand.
+        new Preset("cape-m402", "test-cape-m402", 402, 9, 16, 1, [], [], [], Loadout(0x20), Weapon: 1, Item: 0x20),
+        new Preset("cape-m450", "test-cape-m450", 450, 20, 46, 2, [], [], [], Loadout(0x20), Weapon: 1, Item: 0x20),
+        new Preset("cape-m19", "test-cape-m19", 19, 44, 40, 2, [], [], [], Loadout(0x20), Weapon: 1, Item: 0x20),
+        new Preset("cape-m26", "test-cape-m26", 26, 7, 34, 1, [], [], [], Loadout(0x20), Weapon: 1, Item: 0x20),
+        new Preset("cape-m406", "test-cape-m406", 406, 12, 10, 1, [], [], [], Loadout(0x20), Weapon: 1, Item: 0x20),
     ];
 
     /// <summary>Finds a preset by its exact name.</summary>

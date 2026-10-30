@@ -271,6 +271,22 @@ with the sound 24 at the landing); the fuse is 241 ticks, then the bomb explodes
 the hands and hurts Alundra (10 to 5 hearts); thrown to the south and left standing it lands half a pixel inside the zone of its own explosion and hurts him too (Q-H3B-1, as the original). At most three bombs are in the world at once: a fourth start is refused with the
 sound 3 until the first bomb has left. A bomb carried into deep water, or held when the control is locked, goes out in smoke.
 
+### Sand cape presets (E20.h2)
+
+For the sand cape (docs/plan-e20-heros.md section 1.30.6, "E20.h2"): five cells of sand, each with the cape (item 0x20) owned and on the Circle, the weapon loadout of the other presets, the basic sword, life 10/10 and no flag. Each cell is a flat, level 3x3 of sand without a current
+(docs/plan-e20-annexe/e20-h2/t0/preset/check_presets.txt; the cell (46, 30) of the map 19 is on a current and is not used).
+
+| Preset | Map, tile, z | Flag | Owned | Equipped |
+|---|---|---|---|---|
+| `cape-m402` | 402, (9, 16), 1 | none | the kit, the weapon loadout, the cape 0x20 | the basic sword, the cape on the Circle |
+| `cape-m450` | 450, (20, 46), 2 | none | the same | the same |
+| `cape-m19` | 19, (44, 40), 2 | none | the same | the same |
+| `cape-m26` | 26, (7, 34), 1 | none | the same | the same |
+| `cape-m406` | 406, (12, 10), 1 | none | the same | the same |
+
+A save does not carry the direction (always south). Press the Circle on the sand: Alundra plunges (72 ticks, sound 15) and stays under the sand while the cape is in use. Under the sand she walks (slow) or dashes (Triangle, Cross or Square), only on sand at her own level: the edge of the
+sand, a step down and a step up stop her; the diagonals slide along the edge. Press the Circle at rest to come out (72 ticks); the Circle on the grass or while an entity covers the box is refused with the sound 3, and so is the Start menu under the sand.
+
 ## What a save cannot carry
 
 - the temporary flags (id 0x8000 and above): the tool refuses them;
