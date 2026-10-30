@@ -17,7 +17,7 @@ namespace Alundra.Tests.Hero;
 /// <summary>
 /// E20.h1 T1 (docs/plan-e20-heros.md section 1.30.5, D-H1-7): the vectors of the real code of <c>ALUN_CD.EXE</c> (France), replayed on the DLL by the adapter addresses to members of the annex README. (v1) one test per heal (six: the herb, the water 1, the small
 /// potion, the large potion, the extract, the brew): <see cref="HeroHeals"/> exists since E20.e0c, so these are GUARDS, green before and after the code of h1, each killed by a mutant of T3. (v2) one test per start (five): <see cref="InstantItems"/>, red on the
-/// skeleton. Both replay "the vectors minus the binary-only ones" (<see cref="InstantItemsVectors"/>: the size of the inventory table, another entity than the hero, a pool that answers a creation after a refusal) and pin the number replayed, so that a classification
+/// skeleton. Both replay "the vectors minus the binary-only ones" (<see cref="InstantItemsVectors"/>: the size of the inventory table, another entity than the hero) in full, and the pool_nonprefix ones (a pool that answers a creation after a refusal, unreachable by a reservoir) on what does not depend on the pool (life, magic, count, sounds, answer; not the effects nor the generator), and pin both numbers, so that a classification
 /// that drifts cannot empty a test. What is compared, from the vector's own <c>writes</c>: the life of the entity, the magic of the stats, the count of the item, the low 32 bits of the generator, the effects created (animation, position, forces) and, for a start, the
 /// sounds in order and the answer 1.
 /// </summary>
@@ -94,18 +94,30 @@ public sealed class InstantItemsVectorTests : IDisposable
 
     // ---- (v1) the six heals ----
 
-    private static void ReplayHeal(string tag, int expectedReplayed, Action<PickupHost, GameState, EntityScriptProxy> body)
+    private static void ReplayHeal(string tag, int expectedReplayed, int expectedPartial, Action<PickupHost, GameState, EntityScriptProxy> body)
     {
         var failures = new List<string>();
         var played = 0;
+        var partial = 0;
         foreach (var v in InstantItemsVectors.Load(tag))
         {
-            if (v.ClassOf(heal: true) != InstantItemsVectors.Replayable)
+            var cls = v.ClassOf(heal: true);
+            if (cls != InstantItemsVectors.Replayable && cls != InstantItemsVectors.PoolNonPrefix)
             {
                 continue;
             }
 
-            played++;
+            // A pool_nonprefix vector (a creation answered after a refusal, unreachable by a reservoir) is compared on what does not depend on the pool: life and magic (D-H1-7 amendment F1).
+            var poolFree = cls == InstantItemsVectors.PoolNonPrefix;
+            if (poolFree)
+            {
+                partial++;
+            }
+            else
+            {
+                played++;
+            }
+
             var host = new PickupHost { Stage = new EffectStage() };
             host.Stage.Load(Bank);
             var state = new GameState();
@@ -143,13 +155,17 @@ public sealed class InstantItemsVectorTests : IDisposable
                 problems.Add($"mp {state.PlayerStats.Mp} want {wantMp}");
             }
 
-            var wantSeed = unchecked((uint)v.Written(InstantItemsVectors.GeneratorWord, 4, v.Read(InstantItemsVectors.GeneratorWord, 4)));
-            if (unchecked((uint)GameRandom.RandomSeed) != wantSeed)
+            if (!poolFree)
             {
-                problems.Add($"seed {unchecked((uint)GameRandom.RandomSeed)} want {wantSeed}");
+                var wantSeed = unchecked((uint)v.Written(InstantItemsVectors.GeneratorWord, 4, v.Read(InstantItemsVectors.GeneratorWord, 4)));
+                if (unchecked((uint)GameRandom.RandomSeed) != wantSeed)
+                {
+                    problems.Add($"seed {unchecked((uint)GameRandom.RandomSeed)} want {wantSeed}");
+                }
+
+                problems.AddRange(CompareEffects(v, made));
             }
 
-            problems.AddRange(CompareEffects(v, made));
             if (problems.Count > 0)
             {
                 failures.Add($"vector {v.Id} ({v.Label}): {string.Join("; ", problems)}");
@@ -157,50 +173,63 @@ public sealed class InstantItemsVectorTests : IDisposable
         }
 
         Assert.Equal(expectedReplayed, played);
+        Assert.Equal(expectedPartial, partial);
         Assert.True(failures.Count == 0, failures.Count + " vector(s) differ:\n" + string.Join("\n", failures.Take(10)));
     }
 
     [Fact]
     public void V1_Herb_ReplaysTheVectorsOfTheBinary()
-        => ReplayHeal("80032E50", 298, (h, s, e) => HeroHeals.Herb(h, s, e));
+        => ReplayHeal("80032E50", 298, 0, (h, s, e) => HeroHeals.Herb(h, s, e));
 
     [Fact]
     public void V1_LargeHeart_TheWater1_ReplaysTheVectorsOfTheBinary()
-        => ReplayHeal("80032F84", 159, (h, s, e) => HeroHeals.LargeHeart(h, s, e));
+        => ReplayHeal("80032F84", 159, 139, (h, s, e) => HeroHeals.LargeHeart(h, s, e));
 
     [Fact]
     public void V1_SmallPotion_ReplaysTheVectorsOfTheBinary()
-        => ReplayHeal("800330FC", 163, (h, s, e) => HeroHeals.SmallPotion(h, s, e));
+        => ReplayHeal("800330FC", 163, 135, (h, s, e) => HeroHeals.SmallPotion(h, s, e));
 
     [Fact]
     public void V1_LargePotion_ReplaysTheVectorsOfTheBinary()
-        => ReplayHeal("80033274", 138, (h, s, e) => HeroHeals.LargePotion(h, s, e));
+        => ReplayHeal("80033274", 138, 160, (h, s, e) => HeroHeals.LargePotion(h, s, e));
 
     [Fact]
     public void V1_LargeCrystal_TheExtract_ReplaysTheVectorsOfTheBinary()
-        => ReplayHeal("800336F0", 137, (h, s, e) => HeroHeals.LargeCrystal(h, s, e));
+        => ReplayHeal("800336F0", 137, 161, (h, s, e) => HeroHeals.LargeCrystal(h, s, e));
 
     [Fact]
     public void V1_Brew_ReplaysTheVectorsOfTheBinary()
-        => ReplayHeal("80033A2C", 137, (h, s, e) => HeroHeals.Brew(h, s, e));
+        => ReplayHeal("80033A2C", 137, 161, (h, s, e) => HeroHeals.Brew(h, s, e));
 
     // ---- (v2) the five starts ----
 
-    private static void ReplayStart(string tag, int expectedReplayed, Func<EntityScriptProxy, uint, int> start)
+    private static void ReplayStart(string tag, int expectedReplayed, int expectedPartial, Func<EntityScriptProxy, uint, int> start)
     {
         using var bench = new InstantItemsBench("v2-" + tag);
         var failures = new List<string>();
         var played = 0;
+        var partial = 0;
         var stats = InstantItemsBench.Stats;
         var hero = bench.Hero;
         foreach (var v in InstantItemsVectors.Load(tag))
         {
-            if (v.ClassOf(heal: false) != InstantItemsVectors.Replayable)
+            var cls = v.ClassOf(heal: false);
+            if (cls != InstantItemsVectors.Replayable && cls != InstantItemsVectors.PoolNonPrefix)
             {
                 continue;
             }
 
-            played++;
+            // A pool_nonprefix vector is compared on what does not depend on the pool: answer, life, magic, count, sounds (D-H1-7 amendment F1).
+            var poolFree = cls == InstantItemsVectors.PoolNonPrefix;
+            if (poolFree)
+            {
+                partial++;
+            }
+            else
+            {
+                played++;
+            }
+
             var item = unchecked((int)(uint)v.Args[0]);
             var inTable = item >= 0 && item < PlayerManager.ItemsCount;
             var count0 = (short)v.Read(InstantItemsVectors.InventoryBase + (4L * item) + 2, 2);
@@ -253,10 +282,13 @@ public sealed class InstantItemsVectorTests : IDisposable
                 }
             }
 
-            var wantSeed = unchecked((uint)v.Written(InstantItemsVectors.GeneratorWord, 4, v.Read(InstantItemsVectors.GeneratorWord, 4)));
-            if (unchecked((uint)GameRandom.RandomSeed) != wantSeed)
+            if (!poolFree)
             {
-                problems.Add($"seed {unchecked((uint)GameRandom.RandomSeed)} want {wantSeed}");
+                var wantSeed = unchecked((uint)v.Written(InstantItemsVectors.GeneratorWord, 4, v.Read(InstantItemsVectors.GeneratorWord, 4)));
+                if (unchecked((uint)GameRandom.RandomSeed) != wantSeed)
+                {
+                    problems.Add($"seed {unchecked((uint)GameRandom.RandomSeed)} want {wantSeed}");
+                }
             }
 
             if (!bench.Sounds.Requests.SequenceEqual(v.Sounds))
@@ -264,7 +296,11 @@ public sealed class InstantItemsVectorTests : IDisposable
                 problems.Add($"sounds [{string.Join(",", bench.Sounds.Requests)}] want [{string.Join(",", v.Sounds)}]");
             }
 
-            problems.AddRange(CompareEffects(v, bench.Created(before)));
+            if (!poolFree)
+            {
+                problems.AddRange(CompareEffects(v, bench.Created(before)));
+            }
+
             if (problems.Count > 0)
             {
                 failures.Add($"vector {v.Id} ({v.Label}): {string.Join("; ", problems)}");
@@ -277,23 +313,23 @@ public sealed class InstantItemsVectorTests : IDisposable
 
     [Fact]
     public void V2_StartHerb_ReplaysTheVectorsOfTheBinary()
-        => ReplayStart("80034680", 72, InstantItems.StartHerb);
+        => ReplayStart("80034680", 72, 0, InstantItems.StartHerb);
 
     [Fact]
     public void V2_StartLargePotion_ReplaysTheVectorsOfTheBinary()
-        => ReplayStart("800346F0", 58, InstantItems.StartLargePotion);
+        => ReplayStart("800346F0", 58, 14, InstantItems.StartLargePotion);
 
     [Fact]
     public void V2_StartLargeCrystal_TheExtract_ReplaysTheVectorsOfTheBinary()
-        => ReplayStart("80034760", 37, InstantItems.StartLargeCrystal);
+        => ReplayStart("80034760", 37, 7, InstantItems.StartLargeCrystal);
 
     [Fact]
     public void V2_StartBrew_ReplaysTheVectorsOfTheBinary()
-        => ReplayStart("800347D4", 114, InstantItems.StartBrew);
+        => ReplayStart("800347D4", 114, 72, InstantItems.StartBrew);
 
     [Fact]
     public void V2_StartSmallPotion_ReplaysTheVectorsOfTheBinary()
-        => ReplayStart("80034870", 56, InstantItems.StartSmallPotion);
+        => ReplayStart("80034870", 56, 16, InstantItems.StartSmallPotion);
 
     /// <summary>The classes of the binary-only vectors are the ones T0 counted (the annex <c>t0/vector_classes.tsv</c>), so that a drift of the classification shows.</summary>
     [Fact]
