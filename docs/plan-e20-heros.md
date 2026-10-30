@@ -3858,7 +3858,23 @@ d'histoire qui bouge ; un besoin de toucher au moteur ; un test qui boucle.
 **Retour arrière.** Retirer l'appel de la fonction du tick du héros (le bit n'est plus jamais posé : Alundra nage partout, l'état
 d'aujourd'hui) ; puis le pseudo-bit et la lecture de `BlockedCorners`.
 
-#### 1.14.3 E20.i2b — La fonction des forces : la table de glissement, le décalage `SlideEffectId` et la poussée (O-E19-31, Q-H4-3) ⏳ (détaillée le 2026-10-25 ; thème 2, après i2a, avant h4e2 et h4f1 ; révisions 0 et 1 relues : REVISE ; révision 2 du 2026-10-25 après disposition, REVISE à la relecture de clôture : **en pause de relecture** ; révision 3 écrite ; reprise sur ordre de l'auteur, Q-I2B-P, puis D-E20-88 ; la révision 3 relue le 2026-10-27 (nouvelle époque) : REVISE ; révision 4 relue : REVISE ; révision 4.1 du 2026-10-27 après disposition, **READY** à la relecture de clôture, `plan-verifier` frais)
+#### 1.14.3 E20.i2b — La fonction des forces : la table de glissement, le décalage `SlideEffectId` et la poussée (O-E19-31, Q-H4-3) ✅ (**faite et CONFIRMED le 2026-10-30**, `e0b07ba0` à `47a39987` et la clôture, ADR-0115, O-E19-31 fermé, recette de l'auteur due : `glissement-m159` ; détaillée le 2026-10-25 ; thème 2, après i2a, avant h4e2 et h4f1 ; révisions 0 et 1 relues : REVISE ; révision 2 du 2026-10-25 après disposition, REVISE à la relecture de clôture : **en pause de relecture** ; révision 3 écrite ; reprise sur ordre de l'auteur, Q-I2B-P, puis D-E20-88 ; la révision 3 relue le 2026-10-27 (nouvelle époque) : REVISE ; révision 4 relue : REVISE ; révision 4.1 du 2026-10-27 après disposition, **READY** à la relecture de clôture, `plan-verifier` frais)
+
+**Écarts de l'exécution (2026-10-30, acceptés par la session principale, `docs/plan-e20-annexe/e20-i2b/`).**
+- **T1 a déjà fait une passe de T2** : son executor a lancé la suite et les mutants avant de rendre (`t1/results.md`) ; T2 a tout rejoué sur le même code, avec les mêmes chiffres, et versé
+  l'ADR (`t2/`). Rien n'est perdu, rien n'a été compté deux fois.
+- **Le front du Carré** : le « T » de (c2) est le tick 61 de l'oracle (le tick 60, la caisse dans les mains, ne donne que l'origine) ; les ticks comparés vont du 61 au 124. Avec les mots de la
+  159 la caisse n'atterrit jamais avant T + 64.
+- **La pente de la 159** : toutes ses cases ont l'octet de pente 4, le champ de la clé 0. La table reste inerte (l'indice vient du courant et du verrou, aucun sur la 159) et une sonde du verifier
+  sur la vraie 159, héros sur la case du préréglage, Droite tenue 40 frames, mesure `F` 159 744, `adj` 79 872, sans blocage : `docs/test-saves.md` est vrai au tick près.
+- **Mesures** : 8 409 tests, zéro échec, en Release et en Debug (8 338 + 71, sept partitions) ; 62 tests rouges au squelette ; 13 mutants réels tués par le test nommé, aucun survivant ; les trois
+  équivalents déclarés non lancés. Tests existants déplacés : la liste des préréglages seule (le Fact renommé `TheFortyTwoPresets_…`, les théories héritent de la ligne), comme T0 (e) l'a prédit.
+- **Verifiers** : le premier (la tranche, le listing de `0x800366FC` relu dans l'exécutable, 11 mutations à lui, rouge reproduit) : CONFIRMED ; le second (les épingles, le périmètre, 8 409 par
+  passes disjointes, les traces de la 389 identiques) : CONFIRMED.
+- **Différés (P4, sans correction)** : `TheOtherPresets_LeaveTheDeathCounterAtZero` énumère aussi les préréglages sans que T0 (e) le nomme (une itération de plus, corps inchangé) ; le commentaire
+  E20.c2c détaché de son tableau par l'insertion de `SlidePresetName` (`TestSavesTests.cs:125-129`) ; le journal brut de la suite de T0 (e) n'est pas versé, seul le diff du câblage et le résultat
+  le sont (la suite à 8 409 sur le vrai code couvre le même risque).
+- **Après les verifiers**, la session principale a reconstruit le Debug dans le dépôt, en dernier : `cmp` de la DLL du projet identique.
 
 **Révision 1 (2026-10-25).** La relecture de la révision 0 (REVISE) a relevé cinq blocages, corrigés (FIX) : (1) (f1) comparait une fonction
 sans serrage à des vecteurs pris après le serrage (163 sur 200) et ne disait pas d'où vient la force F des vecteurs de la passe : (f1) ne
@@ -3961,7 +3977,7 @@ est en place pour les courants (i2c), inerte tant que `+0x188` vaut 0.
 (h4e2, h4f1) ; le moteur.
 
 **Tâches.**
-- ⏳ **T0 — Oracle, inventaire** (commit de docs ; la lecture est versée par i2a). (b) les 32 mots des tables relus dans l'exécutable, versés ;
+- ✅ **T0 — Oracle, inventaire** (fait le 2026-10-30, `e0b07ba0` ; commit de docs ; la lecture est versée par i2a). (b) les 32 mots des tables relus dans l'exécutable, versés ;
   rejouer depuis des copies `docs/plan-e20-annexe/e20-h4b/bin/vec/vec_push_800366FC.json` (200 vecteurs) et `tables.json` ; la liste versée des
   **37 vecteurs sans serrage** (ceux dont l'écriture de `+0x13C` ne vaut pas 1 : ids 12, 14, 15, 22, 27, 29, 30, 33, 37, 41, 44, 45, 48, 49,
   51, 56, 58, 60, 66, 71, 78, 85, 101, 102, 126, 127, 135, 140, 154, 167, 171, 174, 176, 180, 186, 192, 194) avec, pour chaque mutant de T2,
@@ -3986,7 +4002,7 @@ est en place pour les courants (i2c), inerte tant que `+0x188` vaut 0.
   versé en `.txt`) : la liste prédite (attendue : le test de liste des
   préréglages et, peut-être, aucun autre ; à surveiller : `HeroObjectTopsTests.cs:494-512`, les tests de dépôt sur la 159 qui posent la gravité à
   la main) ; (f) la case du préréglage.
-- ⏳ **T1 — Tests d'abord** (rouges avant) : (f1) la fonction pure contre les 37 vecteurs sans serrage de T0 (b), chaque mot
+- ✅ **T1 — Tests d'abord** (fait le 2026-10-30, `72a05d0b`, `b83f5aa7`, `7b2d4c9c`, `24cac472` ; rouges avant) : (f1) la fonction pure contre les 37 vecteurs sans serrage de T0 (b), chaque mot
   tiré du vecteur : F = les mots lus `+0xC4/+0xC8`, la poussée `+0xCC/+0xD0`, l'indice `+0x188 & 0xF`, `sh` = `shift_byte & 31`, la table lue
   dans `0x80028B94`/`0x80028BD4` ; attendus : les mots écrits `+0xDC/+0xE0` et `+0xCC/+0xD0` remis à 0 ; (f2) les tables contre l'exécutable, mot à mot ; (f3) `sh` signé `& 31` : 1 divise par deux, la poussée non décalée
   (vecteurs nommés) ; (w1a) (révision 4 ; sans tick) l'export réel de la 159 chargé :
@@ -4002,7 +4018,7 @@ est en place pour les courants (i2c), inerte tant que `+0x188` vaut 0.
   (`FollowCarrier`), garde sa poussée (ni consommée ni remise à zéro), tuée par le mutant « `FollowCarrier` remet la poussée à zéro » ; témoin vert avant et après :
   (w4) sur une carte à `SlideEffectId` 0 et sans poussée, `adj = F` partout (les arcs de la chaîne inchangés), tué par le mutant « décalage de 1
   partout » ; puis le code ; le préréglage et son test de contenu.
-- ⏳ **T2 — Suites, mutants, ADR.** La suite entière en Release (copie neutralisée) puis en Debug en dernier, zéro échec, partitions disjointes ;
+- ✅ **T2 — Suites, mutants, ADR** (fait le 2026-10-30, `47a39987`, ADR-0115). La suite entière en Release (copie neutralisée) puis en Debug en dernier, zéro échec, partitions disjointes ;
   `cmp` ; `check_names.py --rules` ; au moins 11 mutants réels, chacun tué par le test qu'il nomme (les vecteurs nommés par T0 (b)) : la poussée
   décalée ((f1), (f3)) ; la poussée non remise à zéro ((f1), (w2)) ; `FollowCarrier` qui remet la poussée à zéro (le témoin (w2b)) ; l'indice de
   table pris sur 3 bits ((f1) : 19 des 37 vecteurs ont un indice ≥ 8) ; X et Y des tables échangés ((f2), (f1)) ; la table ajoutée après le
@@ -4013,7 +4029,7 @@ est en place pour les courants (i2c), inerte tant que `+0x188` vaut 0.
   scènes) ; un décalage de 1 partout (le témoin (w4)) ; **équivalents déclarés** (révision 1) : `sh` lu non
   signé et `SlideEffectId` lu non signé (les 5 bits bas d'un octet sont les mêmes signé ou non), `sh` sans `& 31` (le décalage d'un `int` en
   C# masque déjà le compte par 31) ; un ADR neuf (numéro libre recompté).
-- ⏳ **T3 — Verifiers frais** (la session principale) : un sur la tranche, un sur les épingles.
+- ✅ **T3 — Verifiers frais** (la session principale) : un sur la tranche, un sur les épingles (fait le 2026-10-30 : CONFIRMED, CONFIRMED).
 
 **Acceptation.** Les sorties de T0 (b) et (c) identiques sur deux exécutions ; (f1) à (f3), les deux assertions rouges de (w1a), (w1b), (w2) et
 (w3) rouges avant et verts après ; les appuis de (w1a), (w2b) et (w4) verts avant et après, (w2b) et (w4) chacun tué par son mutant ;
