@@ -9,5 +9,6 @@ Annex of `docs/plan-e20-heros.md` section 1.27c. `../e20-e2-disc/` is the readin
 
 - `t1/`: the T1 of the slice (tests first, red before, on a skeleton): `results.md` (the verdict, the tests, the red and green lists, the existing tests that move, the deviations and the findings of the plan), `gen.py` (the generator of the rows of the pure tests, from the logs of T0), `oracle-x9/` (the new oracle key X9 for (f1), `../oracle/e2_extra.py x9`), `suite/` (the seven partitions against the skeleton: the counts and the failing tests), `validation/` (the throwaway implementation of the bodies that turned the new tests green, as a patch, never committed as code; the probe of the Z of an entity; the partitions that show the 27 cases of T0 (e) moving).
 - `t2/`: the T2 of the slice (the code in three commits `042b412b`, `9df30764`, `9912b8eb`): `results.md` (the verdict, the commits, the 27 existing cases that moved and how each was rewritten, the deviations, the measures), `suite/` (the counts of the partitions after each step, the failing tests after T2a and after T2b).
+- `t4/`: the correction after the verifier (commit `b43d76bd`): `results.md` (F1 the cape cases of (w5), A1 the axes of the forces, A2 deferred, A4 comments), `mut/fmut.py` (the real mutants, applied by script and undone).
 
 `SHA1SUMS` lists every file here except itself.

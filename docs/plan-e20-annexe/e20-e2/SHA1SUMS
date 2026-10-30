@@ -1,4 +1,4 @@
-3a7f9dff4ecf8d88f72ce984a659a41dcb431f03 *./README.md
+1b524e3e1d3ad5838b2d49e38f62a2e01014c1e6 *./README.md
 42ff4ca0be13768f7fca7a0d1377d13ae97826da *./oracle/base/hmodel.py
 9fb3b5f8c8193c1f9cdeca1ea21c53adaee948de *./oracle/base/hmut.py
 ad1eab5e1efd1bda3f255c360795b496238c9053 *./oracle/base/hscen.py
@@ -979,3 +979,11 @@ c803642de10413878304fa634fffdae187ca267c *./t2/results.md
 9785b186e2cd8d6adc3d2854e720472cf0be68bb *./t2/suite/after-T2a-before-test-rewrites.failing-tests.txt
 1714a61c166511c27429f183db69d5dcb9e0584a *./t2/suite/after-T2b.failing-tests.txt
 57aecec0e737db01e8347f1b48f0fd29979021c5 *./t2/suite/summary.txt
+ad83e54b6a064acd78105eeb3b343521e399acd2 *./t3/mutants/killers.txt
+fe6f6f722a43373abd9497305f47e306339c3a7a *./t3/mutants/mut.py
+7ae09b68c1d14e9f250e54bcc9b40d0b6095ffe3 *./t3/mutants/results.log
+56501179af323afd18be2bd0feb4f16cf8a42741 *./t3/results.md
+b237e56aa52aca2b9a60c901cc8d31551dc5dfb0 *./t3/suite/part.sh
+74e9a1066536b6c465342030b922e144ad5ca6b7 *./t3/suite/summary.txt
+fd3b85dd188cba6abca9045d4510180c15d10a72 *./t4/mut/fmut.py
+57b731d3dffeebb42f984f5156b0561ef311784b *./t4/results.md
