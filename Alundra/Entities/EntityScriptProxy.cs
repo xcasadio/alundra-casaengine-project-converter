@@ -625,6 +625,9 @@ public partial class EntityScriptProxy : GameplayProxy, IEffectAnchor
     /// <summary>See <see cref="MapGravityRaw"/>'s own doc - the matching raw <c>ZViscosity</c> half.</summary>
     public int MapZViscosityRaw;
 
+    /// <summary>E20.i2b (D-I2B-5): the signed byte <c>SlideEffectId</c> of the header of the map (<c>[[0x800E4334] + 8]</c>), the shift of the forces pass (<see cref="SlideForce"/>); 0 on every map but the 159 and the 160. Posed at the same two sites as <see cref="MapGravityRaw"/> and <see cref="MapZViscosityRaw"/>. Not copied by <see cref="Clone"/>, like them.</summary>
+    public sbyte SlideEffectId;
+
     /// <summary>
     /// Engine-only, not part of the original struct: set by <see cref="EvaluateEntitySupport"/> to whether
     /// THIS tick's own evaluation actually found and pinned a support (true right after the "if found"

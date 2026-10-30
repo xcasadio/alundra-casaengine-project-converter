@@ -123,9 +123,12 @@ public sealed class TestSavesTests : IDisposable
     private static readonly (string Name, int Map, int TileX, int TileY, int TileZ)[] CapePresets = [("cape-m402", 402, 9, 16, 1), ("cape-m450", 450, 20, 46, 2), ("cape-m19", 19, 44, 40, 2), ("cape-m26", 26, 7, 34, 1), ("cape-m406", 406, 12, 10, 1)];
 
     // E20.c2c T1 (docs/plan-e20-heros.md section 1.12.2, D-C2C-1): the four armour presets, on the cell of `blessure-m15`, listed after the two presets of the hurt hero.
+    // E20.i2b T1 (docs/plan-e20-heros.md section 1.14.3, D-I2B-7, Q-I2-6 answered A): the preset of the slide, the last of the table. `glissement-m159`: the map 159 (Fairy cave, underwater: SlideEffectId 1), tile (34, 22, 1), the new game's kit and no flag. The cell is the T0 (f) cell of docs/plan-e20-annexe/e20-i2b/t0/out/f_preset.txt.
+    private const string SlidePresetName = "glissement-m159";
+
     private static readonly string[] ArmourPresetNames = ["blessure-m15-tissu", "blessure-m15-cuir", "blessure-m15-ancienne", "blessure-m15-argent"];
 
-    private static readonly string[] AllPresetNames = [Day3.Name, Day4.Name, .. WeaponPresetNames, SwimPresetName, WallPresetName, .. PickupPresetNames, GrassPresetName, ElevatorPresetName, BarricadePresetName, LiftPresetName, LiftPlatformPresetName, C4Map22PresetName, C4Map70PresetName, .. ChestPresetNames, LegendM14PresetName, LegendM7PresetName, .. HurtPresetNames, .. ArmourPresetNames, OlenPresetName, TorchPresetName, DropsPresetName, BombPresetName, HealPresetName, .. CapePresets.Select(c => c.Name)];
+    private static readonly string[] AllPresetNames = [Day3.Name, Day4.Name, .. WeaponPresetNames, SwimPresetName, WallPresetName, .. PickupPresetNames, GrassPresetName, ElevatorPresetName, BarricadePresetName, LiftPresetName, LiftPlatformPresetName, C4Map22PresetName, C4Map70PresetName, .. ChestPresetNames, LegendM14PresetName, LegendM7PresetName, .. HurtPresetNames, .. ArmourPresetNames, OlenPresetName, TorchPresetName, DropsPresetName, BombPresetName, HealPresetName, .. CapePresets.Select(c => c.Name), SlidePresetName];
 
     public static TheoryData<string> WeaponNames => new([.. WeaponPresetNames, GrassPresetName, LegendM14PresetName]);
 
@@ -141,7 +144,7 @@ public sealed class TestSavesTests : IDisposable
     }
 
     [Fact]
-    public void TheFortyOnePresets_AreListed_InTheOrderOfTheTable()
+    public void TheFortyTwoPresets_AreListed_InTheOrderOfTheTable()
     {
         Assert.Equal(AllPresetNames, TestSaves.Presets.Select(p => p.Name));
         Assert.Equal(AllPresetNames.Length, TestSaves.Presets.Count);
@@ -738,6 +741,25 @@ public sealed class TestSavesTests : IDisposable
             Assert.Equal(((short)10, (short)10, (short)1, (short)0x20), (save.Hp, save.HpMax, save.WeaponId, save.ItemId));
             Assert.True(save.TryValidate(rules, out var error), error);
         }
+    }
+
+    [Fact]
+    public void TheSlidePreset_IsTheNewGameOnTheCellOfTheMap159_WithNoFlag()
+    {
+        var rules = RealRules();
+        var save = Build(SlidePresetName);
+
+        // Map 159 (Fairy cave, underwater: SlideEffectId 1), tile (34, 22), level 1: a flat, level, walkable cell with no water, ice, current or lock, identical to the 3 x 3 around it and to the ten cells to its east (T0 (f), docs/plan-e20-annexe/e20-i2b/t0/out/f_preset.txt).
+        Assert.Equal(159, save.InitialMapId);
+        Assert.Equal((34, 22, 1), (save.CameraTileX, save.CameraTileY, save.CameraTileZ));
+
+        // No flag, the new game's counters (items 1, 17 and 25: raw indices 3, 35, 51), nothing else, the basic sword in hand, life 10 of 10.
+        Assert.All(save.GameFlags, word => Assert.Equal(0u, word));
+        var expectedCounts = new int[256];
+        expectedCounts[3] = expectedCounts[35] = expectedCounts[51] = 1;
+        Assert.Equal(expectedCounts, save.NumberOfItems.Select(c => (int)c));
+        Assert.Equal(((short)10, (short)10), (save.Hp, save.HpMax));
+        Assert.True(save.TryValidate(rules, out var error), error);
     }
 
     [Fact]
