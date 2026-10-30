@@ -1,0 +1,4 @@
+maps 483
+C (byte +0xA) histogram: [(7, 483)]
+C=7: 483 maps; first [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]
+(SlideEffectId, BalanceLevel): [((0, 2), 481), ((1, 2), 2)]

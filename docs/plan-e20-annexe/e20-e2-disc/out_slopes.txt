@@ -1,0 +1,84 @@
+# P-s1walk: ground property -> hero slope 1 (word 0x200), Right only 40 ticks
+t  1 01>01 fc=1   slope=1 fx=  79872 fy=      0 fz=      0 b0=0 draws=0  snd0
+t 17 01>01 fc=17  slope=1 fx= 159744 fy=      0 fz=      0 b0=0 draws=0  snd20
+t 31 01>01 fc=31  slope=1 fx= 159744 fy=      0 fz=      0 b0=1 draws=0  snd0
+t 33 01>01 fc=33  slope=1 fx= 159744 fy=      0 fz=      0 b0=1 draws=0  snd20
+
+# P-s1run: hero slope 1, Triangle + Right 70 ticks then released
+t  1 29>29 fc=1   slope=1 fx=      0 fy=      0 fz=      0 b0=0 draws=0  snd0
+t  9 29>29 fc=9   slope=1 fx=      0 fy=      0 fz=      0 b0=0 draws=0  snd21
+t 17 29>29 fc=17  slope=1 fx=      0 fy=      0 fz=      0 b0=0 draws=0  snd21
+t 25 29>29 fc=25  slope=1 fx=      0 fy=      0 fz=      0 b0=1 draws=0  snd21
+t 26 03>03 fc=26  slope=1 fx=  64512 fy=      0 fz=      0 b0=1 draws=0  snd13
+t 33 03>03 fc=33  slope=1 fx= 258048 fy=      0 fz=      0 b0=1 draws=1  snd21 FX6@(7972864,6553600,1)[F=-64512,0,0] callctx(state=03 fc=32 b0=1 face=3 slope=1 hfx=258048 hfy=0)
+t 41 03>03 fc=41  slope=1 fx= 258048 fy=      0 fz=      0 b0=1 draws=1  snd21 FX6@(10037248,6553600,1)[F=-64512,0,0] callctx(state=03 fc=40 b0=1 face=3 slope=1 hfx=258048 hfy=0)
+t 49 03>03 fc=49  slope=1 fx= 258048 fy=      0 fz=      0 b0=1 draws=1  snd21 FX6@(12101632,6553600,1)[F=-64512,0,0] callctx(state=03 fc=48 b0=1 face=3 slope=1 hfx=258048 hfy=0)
+t 57 03>03 fc=57  slope=1 fx= 258048 fy=      0 fz=      0 b0=2 draws=1  snd21 FX6@(14166016,6553600,1)[F=-64512,0,0] callctx(state=03 fc=56 b0=2 face=3 slope=1 hfx=258048 hfy=0)
+t 65 03>03 fc=65  slope=1 fx= 258048 fy=      0 fz=      0 b0=2 draws=1  snd21 FX6@(16230400,6553600,1)[F=-64512,0,0] callctx(state=03 fc=64 b0=2 face=3 slope=1 hfx=258048 hfy=0)
+t 71 2A>2A fc=71  slope=1 fx= 249984 fy=      0 fz=      0 b0=2 draws=0  snd14
+t 73 2A>2A fc=73  slope=1 fx= 233856 fy=      0 fz=      0 b0=2 draws=1  FX6@(18270592,6553600,1)[F=0,0,0] callctx(state=2A fc=72 b0=2 face=3 slope=1 hfx=241920 hfy=0)
+t 81 2A>2A fc=81  slope=1 fx= 169344 fy=      0 fz=      0 b0=2 draws=1  FX6@(19915648,6553600,1)[F=0,0,0] callctx(state=2A fc=80 b0=2 face=3 slope=1 hfx=177408 hfy=0)
+t 87 00>00 fc=87  slope=1 fx=  64512 fy=      0 fz=      0 b0=3 draws=0  snd0
+
+# P-s1jump: hero slope 1, Cross at tick 1: the landing
+t  1 2B>2B fc=1   slope=0 fx=      0 fy=      0 fz= 327680 b0=0 draws=0  snd10
+t  2 2D>2D fc=2   slope=0 fx=      0 fy=      0 fz= 294912 b0=0 draws=0  snd0
+t 22 00>00 fc=22  slope=1 fx=      0 fy=      0 fz=      0 b0=0 draws=0  snd21 snd0 FX6@(40894464,31457280,1)[F=0,0,0] callctx(state=2D fc=21 b0=0 face=3 slope=1 hfx=0 hfy=0)
+
+# P-s2walk: ground property -> hero slope 2 (word 0x400), Right only 40 ticks
+t  1 01>01 fc=1   slope=2 fx=  79872 fy=      0 fz=      0 b0=0 draws=0  snd0
+t 17 01>01 fc=17  slope=2 fx= 159744 fy=      0 fz=      0 b0=0 draws=0  snd18
+t 31 01>01 fc=31  slope=2 fx= 159744 fy=      0 fz=      0 b0=1 draws=0  snd0
+t 33 01>01 fc=33  slope=2 fx= 159744 fy=      0 fz=      0 b0=1 draws=0  snd18
+
+# P-s2run: hero slope 2, Triangle + Right 70 ticks then released
+t  1 29>29 fc=1   slope=2 fx=      0 fy=      0 fz=      0 b0=0 draws=0  snd0
+t  9 29>29 fc=9   slope=2 fx=      0 fy=      0 fz=      0 b0=0 draws=0  snd19
+t 17 29>29 fc=17  slope=2 fx=      0 fy=      0 fz=      0 b0=0 draws=0  snd19
+t 25 29>29 fc=25  slope=2 fx=      0 fy=      0 fz=      0 b0=1 draws=0  snd19
+t 26 03>03 fc=26  slope=2 fx=  64512 fy=      0 fz=      0 b0=1 draws=0  snd13
+t 33 03>03 fc=33  slope=2 fx= 258048 fy=      0 fz=      0 b0=1 draws=1  snd19 FX6@(7972864,6553600,1)[F=-64512,0,0] callctx(state=03 fc=32 b0=1 face=3 slope=2 hfx=258048 hfy=0)
+t 41 03>03 fc=41  slope=2 fx= 258048 fy=      0 fz=      0 b0=1 draws=1  snd19 FX6@(10037248,6553600,1)[F=-64512,0,0] callctx(state=03 fc=40 b0=1 face=3 slope=2 hfx=258048 hfy=0)
+t 49 03>03 fc=49  slope=2 fx= 258048 fy=      0 fz=      0 b0=1 draws=1  snd19 FX6@(12101632,6553600,1)[F=-64512,0,0] callctx(state=03 fc=48 b0=1 face=3 slope=2 hfx=258048 hfy=0)
+t 57 03>03 fc=57  slope=2 fx= 258048 fy=      0 fz=      0 b0=2 draws=1  snd19 FX6@(14166016,6553600,1)[F=-64512,0,0] callctx(state=03 fc=56 b0=2 face=3 slope=2 hfx=258048 hfy=0)
+t 65 03>03 fc=65  slope=2 fx= 258048 fy=      0 fz=      0 b0=2 draws=1  snd19 FX6@(16230400,6553600,1)[F=-64512,0,0] callctx(state=03 fc=64 b0=2 face=3 slope=2 hfx=258048 hfy=0)
+t 71 2A>2A fc=71  slope=2 fx= 249984 fy=      0 fz=      0 b0=2 draws=0  snd14
+t 73 2A>2A fc=73  slope=2 fx= 233856 fy=      0 fz=      0 b0=2 draws=1  FX6@(18270592,6553600,1)[F=0,0,0] callctx(state=2A fc=72 b0=2 face=3 slope=2 hfx=241920 hfy=0)
+t 81 2A>2A fc=81  slope=2 fx= 169344 fy=      0 fz=      0 b0=2 draws=1  FX6@(19915648,6553600,1)[F=0,0,0] callctx(state=2A fc=80 b0=2 face=3 slope=2 hfx=177408 hfy=0)
+t 87 00>00 fc=87  slope=2 fx=  64512 fy=      0 fz=      0 b0=3 draws=0  snd0
+
+# P-s3walk: ground property -> hero slope 3 (word 0x600), Right only 40 ticks
+t  1 01>01 fc=1   slope=3 fx=  79872 fy=      0 fz=      0 b0=0 draws=0  snd0
+t 17 01>01 fc=17  slope=3 fx= 159744 fy=      0 fz=      0 b0=0 draws=0  snd16
+t 31 01>01 fc=31  slope=3 fx= 159744 fy=      0 fz=      0 b0=1 draws=0  snd0
+t 33 01>01 fc=33  slope=3 fx= 159744 fy=      0 fz=      0 b0=1 draws=0  snd16
+
+# P-s3run: hero slope 3, Triangle + Right 70 ticks then released
+t  1 29>29 fc=1   slope=3 fx=      0 fy=      0 fz=      0 b0=0 draws=0  snd0
+t  9 29>29 fc=9   slope=3 fx=      0 fy=      0 fz=      0 b0=0 draws=0  snd16
+t 17 29>29 fc=17  slope=3 fx=      0 fy=      0 fz=      0 b0=0 draws=0  snd16
+t 25 29>29 fc=25  slope=3 fx=      0 fy=      0 fz=      0 b0=1 draws=0  snd16
+t 26 03>03 fc=26  slope=3 fx=  64512 fy=      0 fz=      0 b0=1 draws=0  snd13
+t 29 03>03 fc=29  slope=3 fx= 258048 fy=      0 fz=      0 b0=1 draws=1  FX7@(6940672,6553600,1)[F=-96768,0,39939] callctx(state=03 fc=28 b0=1 face=3 slope=3 hfx=193536 hfy=0)
+t 33 03>03 fc=33  slope=3 fx= 258048 fy=      0 fz=      0 b0=1 draws=1  snd16 FX7@(7972864,6553600,1)[F=-129024,0,21097] callctx(state=03 fc=32 b0=1 face=3 slope=3 hfx=258048 hfy=0)
+t 37 03>03 fc=37  slope=3 fx= 258048 fy=      0 fz=      0 b0=1 draws=1  FX7@(9005056,6553600,1)[F=-129024,0,28331] callctx(state=03 fc=36 b0=1 face=3 slope=3 hfx=258048 hfy=0)
+t 41 03>03 fc=41  slope=3 fx= 258048 fy=      0 fz=      0 b0=1 draws=1  snd16 FX7@(10037248,6553600,1)[F=-129024,0,38879] callctx(state=03 fc=40 b0=1 face=3 slope=3 hfx=258048 hfy=0)
+t 45 03>03 fc=45  slope=3 fx= 258048 fy=      0 fz=      0 b0=1 draws=1  FX7@(11069440,6553600,1)[F=-129024,0,24291] callctx(state=03 fc=44 b0=1 face=3 slope=3 hfx=258048 hfy=0)
+t 49 03>03 fc=49  slope=3 fx= 258048 fy=      0 fz=      0 b0=1 draws=1  snd16 FX7@(12101632,6553600,1)[F=-129024,0,37362] callctx(state=03 fc=48 b0=1 face=3 slope=3 hfx=258048 hfy=0)
+t 53 03>03 fc=53  slope=3 fx= 258048 fy=      0 fz=      0 b0=1 draws=1  FX7@(13133824,6553600,1)[F=-129024,0,30099] callctx(state=03 fc=52 b0=1 face=3 slope=3 hfx=258048 hfy=0)
+t 57 03>03 fc=57  slope=3 fx= 258048 fy=      0 fz=      0 b0=2 draws=1  snd16 FX7@(14166016,6553600,1)[F=-129024,0,46305] callctx(state=03 fc=56 b0=2 face=3 slope=3 hfx=258048 hfy=0)
+t 61 03>03 fc=61  slope=3 fx= 258048 fy=      0 fz=      0 b0=2 draws=1  FX7@(15198208,6553600,1)[F=-129024,0,46695] callctx(state=03 fc=60 b0=2 face=3 slope=3 hfx=258048 hfy=0)
+t 65 03>03 fc=65  slope=3 fx= 258048 fy=      0 fz=      0 b0=2 draws=1  snd16 FX7@(16230400,6553600,1)[F=-129024,0,21453] callctx(state=03 fc=64 b0=2 face=3 slope=3 hfx=258048 hfy=0)
+t 69 03>03 fc=69  slope=3 fx= 258048 fy=      0 fz=      0 b0=2 draws=1  FX7@(17262592,6553600,1)[F=-129024,0,27990] callctx(state=03 fc=68 b0=2 face=3 slope=3 hfx=258048 hfy=0)
+t 71 2A>2A fc=71  slope=3 fx= 249984 fy=      0 fz=      0 b0=2 draws=0  snd14
+t 73 2A>2A fc=73  slope=3 fx= 233856 fy=      0 fz=      0 b0=2 draws=1  FX7@(18270592,6553600,1)[F=30240,0,34284] callctx(state=2A fc=72 b0=2 face=3 slope=3 hfx=241920 hfy=0)
+t 77 2A>2A fc=77  slope=3 fx= 201600 fy=      0 fz=      0 b0=2 draws=1  FX7@(19157632,6553600,1)[F=26208,0,46784] callctx(state=2A fc=76 b0=2 face=3 slope=3 hfx=209664 hfy=0)
+t 81 2A>2A fc=81  slope=3 fx= 169344 fy=      0 fz=      0 b0=2 draws=1  FX7@(19915648,6553600,1)[F=22176,0,23369] callctx(state=2A fc=80 b0=2 face=3 slope=3 hfx=177408 hfy=0)
+t 85 2A>2A fc=85  slope=3 fx= 137088 fy=      0 fz=      0 b0=2 draws=1  FX7@(20544640,6553600,1)[F=18144,0,38243] callctx(state=2A fc=84 b0=2 face=3 slope=3 hfx=145152 hfy=0)
+t 87 00>00 fc=87  slope=3 fx=  64512 fy=      0 fz=      0 b0=3 draws=0  snd0
+
+# P-s3jump: hero slope 3, Cross at tick 1: the landing
+t  1 2B>2B fc=1   slope=0 fx=      0 fy=      0 fz= 327680 b0=0 draws=0  snd10
+t  2 2D>2D fc=2   slope=0 fx=      0 fy=      0 fz= 294912 b0=0 draws=0  snd0
+t 22 00>00 fc=22  slope=3 fx=      0 fy=      0 fz=      0 b0=0 draws=6  snd17 snd0 FX7@(40894464,31457280,1)[F=43029,-46683,0] callctx(state=2D fc=21 b0=0 face=3 slope=3 hfx=0 hfy=0) FX7@(40894464,31457280,1)[F=-26619,24445,0] callctx(state=2D fc=21 b0=0 face
+

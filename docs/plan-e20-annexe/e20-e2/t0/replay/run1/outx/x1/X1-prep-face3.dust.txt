@@ -1,0 +1,172 @@
+# X1-prep-face3: Triangle + a diagonal held 170 ticks from the facing 3 (the preparation never ends: b0 grows)
+# start rng 12345678; one line per tick; FX<id>#<slot>@(x,y,z of the slot)[forces +0x54,+0x58,+0x5C]; ctx = the hero at the call
+t  1 URT   29>29 fc=1   b0=0 face=3 sl=0 F=(0,0,0) rng 12345678>12345678 d=0 snd0
+t  2 URT   29>29 fc=2   b0=0 face=3 sl=0 F=(0,0,0) rng 12345678>12345678 d=0 
+t  3 URT   29>29 fc=3   b0=0 face=3 sl=0 F=(0,0,0) rng 12345678>12345678 d=0 
+t  4 URT   29>29 fc=4   b0=0 face=3 sl=0 F=(0,0,0) rng 12345678>12345678 d=0 
+t  5 URT   29>29 fc=5   b0=0 face=3 sl=0 F=(0,0,0) rng 12345678>12345678 d=0 
+t  6 URT   29>29 fc=6   b0=0 face=3 sl=0 F=(0,0,0) rng 12345678>12345678 d=0 
+t  7 URT   29>29 fc=7   b0=0 face=3 sl=0 F=(0,0,0) rng 12345678>12345678 d=0 
+t  8 URT   29>29 fc=8   b0=0 face=3 sl=0 F=(0,0,0) rng 12345678>12345678 d=0 
+t  9 URT   29>29 fc=9   b0=0 face=3 sl=0 F=(0,0,0) rng 12345678>12345678 d=0 snd12
+t 10 URT   29>29 fc=10  b0=0 face=3 sl=0 F=(0,0,0) rng 12345678>12345678 d=0 
+t 11 URT   29>29 fc=11  b0=0 face=3 sl=0 F=(0,0,0) rng 12345678>12345678 d=0 
+t 12 URT   29>29 fc=12  b0=0 face=3 sl=0 F=(0,0,0) rng 12345678>12345678 d=0 
+t 13 URT   29>29 fc=13  b0=0 face=3 sl=0 F=(0,0,0) rng 12345678>12345678 d=0 
+t 14 URT   29>29 fc=14  b0=0 face=3 sl=0 F=(0,0,0) rng 12345678>12345678 d=0 
+t 15 URT   29>29 fc=15  b0=0 face=3 sl=0 F=(0,0,0) rng 12345678>12345678 d=0 
+t 16 URT   29>29 fc=16  b0=0 face=3 sl=0 F=(0,0,0) rng 12345678>12345678 d=0 
+t 17 URT   29>29 fc=17  b0=0 face=3 sl=0 F=(0,0,0) rng 12345678>12345678 d=0 snd12
+t 18 URT   29>29 fc=18  b0=0 face=3 sl=0 F=(0,0,0) rng 12345678>12345678 d=0 
+t 19 URT   29>29 fc=19  b0=0 face=3 sl=0 F=(0,0,0) rng 12345678>12345678 d=0 
+t 20 URT   29>29 fc=20  b0=0 face=3 sl=0 F=(0,0,0) rng 12345678>12345678 d=0 
+t 21 URT   29>29 fc=21  b0=0 face=3 sl=0 F=(0,0,0) rng 12345678>12345678 d=0 
+t 22 URT   29>29 fc=22  b0=0 face=3 sl=0 F=(0,0,0) rng 12345678>12345678 d=0 
+t 23 URT   29>29 fc=23  b0=0 face=3 sl=0 F=(0,0,0) rng 12345678>12345678 d=0 
+t 24 URT   29>29 fc=24  b0=0 face=3 sl=0 F=(0,0,0) rng 12345678>12345678 d=0 
+t 25 URT   29>29 fc=25  b0=1 face=3 sl=0 F=(0,0,0) rng 12345678>12345678 d=0 snd12
+t 26 URT   29>29 fc=26  b0=1 face=3 sl=0 F=(0,0,0) rng 12345678>12345678 d=0 
+t 27 URT   29>29 fc=27  b0=1 face=3 sl=0 F=(0,0,0) rng 12345678>12345678 d=0 
+t 28 URT   29>29 fc=28  b0=1 face=3 sl=0 F=(0,0,0) rng 12345678>12345678 d=0 
+t 29 URT   29>29 fc=29  b0=1 face=3 sl=0 F=(0,0,0) rng 12345678>12345678 d=0 
+t 30 URT   29>29 fc=30  b0=1 face=3 sl=0 F=(0,0,0) rng 12345678>12345678 d=0 
+t 31 URT   29>29 fc=31  b0=1 face=3 sl=0 F=(0,0,0) rng 12345678>12345678 d=0 
+t 32 URT   29>29 fc=32  b0=1 face=3 sl=0 F=(0,0,0) rng 12345678>12345678 d=0 
+t 33 URT   29>29 fc=33  b0=1 face=3 sl=0 F=(0,0,0) rng 12345678>5D571F09 d=3 snd12 FX7#0@(40894464,31457280,1)[F=-3061,9370,11179] ctx(state=29 fc=32 b0=1 face=3 slope=0 hfx=0 hfy=0)
+t 34 URT   29>29 fc=34  b0=1 face=3 sl=0 F=(0,0,0) rng 5D571F09>5D571F09 d=0 
+t 35 URT   29>29 fc=35  b0=1 face=3 sl=0 F=(0,0,0) rng 5D571F09>5D571F09 d=0 
+t 36 URT   29>29 fc=36  b0=1 face=3 sl=0 F=(0,0,0) rng 5D571F09>5D571F09 d=0 
+t 37 URT   29>29 fc=37  b0=1 face=3 sl=0 F=(0,0,0) rng 5D571F09>5D571F09 d=0 
+t 38 URT   29>29 fc=38  b0=1 face=3 sl=0 F=(0,0,0) rng 5D571F09>5D571F09 d=0 
+t 39 URT   29>29 fc=39  b0=1 face=3 sl=0 F=(0,0,0) rng 5D571F09>5D571F09 d=0 
+t 40 URT   29>29 fc=40  b0=1 face=3 sl=0 F=(0,0,0) rng 5D571F09>5D571F09 d=0 
+t 41 URT   29>29 fc=41  b0=1 face=3 sl=0 F=(0,0,0) rng 5D571F09>A3E4185E d=3 snd12 FX7#1@(40894464,31457280,1)[F=-6242,10169,13437] ctx(state=29 fc=40 b0=1 face=3 slope=0 hfx=0 hfy=0)
+t 42 URT   29>29 fc=42  b0=1 face=3 sl=0 F=(0,0,0) rng A3E4185E>A3E4185E d=0 
+t 43 URT   29>29 fc=43  b0=1 face=3 sl=0 F=(0,0,0) rng A3E4185E>A3E4185E d=0 
+t 44 URT   29>29 fc=44  b0=1 face=3 sl=0 F=(0,0,0) rng A3E4185E>A3E4185E d=0 
+t 45 URT   29>29 fc=45  b0=1 face=3 sl=0 F=(0,0,0) rng A3E4185E>A3E4185E d=0 
+t 46 URT   29>29 fc=46  b0=1 face=3 sl=0 F=(0,0,0) rng A3E4185E>A3E4185E d=0 
+t 47 URT   29>29 fc=47  b0=1 face=3 sl=0 F=(0,0,0) rng A3E4185E>A3E4185E d=0 
+t 48 URT   29>29 fc=48  b0=1 face=3 sl=0 F=(0,0,0) rng A3E4185E>A3E4185E d=0 
+t 49 URT   29>29 fc=49  b0=2 face=3 sl=0 F=(0,0,0) rng A3E4185E>ECCE7F87 d=3 snd12 FX7#2@(40894464,31457280,1)[F=-32581,15673,15770] ctx(state=29 fc=48 b0=1 face=3 slope=0 hfx=0 hfy=0)
+t 50 URT   29>29 fc=50  b0=2 face=3 sl=0 F=(0,0,0) rng ECCE7F87>ECCE7F87 d=0 
+t 51 URT   29>29 fc=51  b0=2 face=3 sl=0 F=(0,0,0) rng ECCE7F87>ECCE7F87 d=0 
+t 52 URT   29>29 fc=52  b0=2 face=3 sl=0 F=(0,0,0) rng ECCE7F87>ECCE7F87 d=0 
+t 53 URT   29>29 fc=53  b0=2 face=3 sl=0 F=(0,0,0) rng ECCE7F87>ECCE7F87 d=0 
+t 54 URT   29>29 fc=54  b0=2 face=3 sl=0 F=(0,0,0) rng ECCE7F87>ECCE7F87 d=0 
+t 55 URT   29>29 fc=55  b0=2 face=3 sl=0 F=(0,0,0) rng ECCE7F87>ECCE7F87 d=0 
+t 56 URT   29>29 fc=56  b0=2 face=3 sl=0 F=(0,0,0) rng ECCE7F87>ECCE7F87 d=0 
+t 57 URT   29>29 fc=57  b0=2 face=3 sl=0 F=(0,0,0) rng ECCE7F87>8BD96DD4 d=3 snd12 FX7#3@(40894464,31457280,1)[F=-87781,16640,19001] ctx(state=29 fc=56 b0=2 face=3 slope=0 hfx=0 hfy=0)
+t 58 URT   29>29 fc=58  b0=2 face=3 sl=0 F=(0,0,0) rng 8BD96DD4>8BD96DD4 d=0 
+t 59 URT   29>29 fc=59  b0=2 face=3 sl=0 F=(0,0,0) rng 8BD96DD4>8BD96DD4 d=0 
+t 60 URT   29>29 fc=60  b0=2 face=3 sl=0 F=(0,0,0) rng 8BD96DD4>8BD96DD4 d=0 
+t 61 URT   29>29 fc=61  b0=2 face=3 sl=0 F=(0,0,0) rng 8BD96DD4>8BD96DD4 d=0 
+t 62 URT   29>29 fc=62  b0=2 face=3 sl=0 F=(0,0,0) rng 8BD96DD4>8BD96DD4 d=0 
+t 63 URT   29>29 fc=63  b0=2 face=3 sl=0 F=(0,0,0) rng 8BD96DD4>8BD96DD4 d=0 
+t 64 URT   29>29 fc=64  b0=2 face=3 sl=0 F=(0,0,0) rng 8BD96DD4>8BD96DD4 d=0 
+t 65 URT   29>29 fc=65  b0=2 face=3 sl=0 F=(0,0,0) rng 8BD96DD4>AAC6E9D5 d=3 snd12 FX7#4@(40894464,31457280,1)[F=26209,14907,20485] ctx(state=29 fc=64 b0=2 face=3 slope=0 hfx=0 hfy=0)
+t 66 URT   29>29 fc=66  b0=2 face=3 sl=0 F=(0,0,0) rng AAC6E9D5>AAC6E9D5 d=0 
+t 67 URT   29>29 fc=67  b0=2 face=3 sl=0 F=(0,0,0) rng AAC6E9D5>AAC6E9D5 d=0 
+t 68 URT   29>29 fc=68  b0=2 face=3 sl=0 F=(0,0,0) rng AAC6E9D5>AAC6E9D5 d=0 
+t 69 URT   29>29 fc=69  b0=2 face=3 sl=0 F=(0,0,0) rng AAC6E9D5>AAC6E9D5 d=0 
+t 70 URT   29>29 fc=70  b0=2 face=3 sl=0 F=(0,0,0) rng AAC6E9D5>AAC6E9D5 d=0 
+t 71 URT   29>29 fc=71  b0=2 face=3 sl=0 F=(0,0,0) rng AAC6E9D5>AAC6E9D5 d=0 
+t 72 URT   29>29 fc=72  b0=2 face=3 sl=0 F=(0,0,0) rng AAC6E9D5>AAC6E9D5 d=0 
+t 73 URT   29>29 fc=73  b0=3 face=3 sl=0 F=(0,0,0) rng AAC6E9D5>6091BC5A d=3 snd12 FX7#5@(40894464,31457280,1)[F=-105382,21812,16923] ctx(state=29 fc=72 b0=2 face=3 slope=0 hfx=0 hfy=0)
+t 74 URT   29>29 fc=74  b0=3 face=3 sl=0 F=(0,0,0) rng 6091BC5A>6091BC5A d=0 
+t 75 URT   29>29 fc=75  b0=3 face=3 sl=0 F=(0,0,0) rng 6091BC5A>6091BC5A d=0 
+t 76 URT   29>29 fc=76  b0=3 face=3 sl=0 F=(0,0,0) rng 6091BC5A>6091BC5A d=0 
+t 77 URT   29>29 fc=77  b0=3 face=3 sl=0 F=(0,0,0) rng 6091BC5A>A2571973 d=3 FX7#6@(40894464,31457280,1)[F=13164,26770,26774] ctx(state=29 fc=76 b0=3 face=3 slope=0 hfx=0 hfy=0)
+t 78 URT   29>29 fc=78  b0=3 face=3 sl=0 F=(0,0,0) rng A2571973>A2571973 d=0 
+t 79 URT   29>29 fc=79  b0=3 face=3 sl=0 F=(0,0,0) rng A2571973>A2571973 d=0 
+t 80 URT   29>29 fc=80  b0=3 face=3 sl=0 F=(0,0,0) rng A2571973>A2571973 d=0 
+t 81 URT   29>29 fc=81  b0=3 face=3 sl=0 F=(0,0,0) rng A2571973>2F116D70 d=3 snd12 FX7#7@(40894464,31457280,1)[F=-135521,23330,19396] ctx(state=29 fc=80 b0=3 face=3 slope=0 hfx=0 hfy=0)
+t 82 URT   29>29 fc=82  b0=3 face=3 sl=0 F=(0,0,0) rng 2F116D70>2F116D70 d=0 
+t 83 URT   29>29 fc=83  b0=3 face=3 sl=0 F=(0,0,0) rng 2F116D70>2F116D70 d=0 
+t 84 URT   29>29 fc=84  b0=3 face=3 sl=0 F=(0,0,0) rng 2F116D70>2F116D70 d=0 
+t 85 URT   29>29 fc=85  b0=3 face=3 sl=0 F=(0,0,0) rng 2F116D70>4252DDE1 d=3 FX7#8@(40894464,31457280,1)[F=30596,28480,20628] ctx(state=29 fc=84 b0=3 face=3 slope=0 hfx=0 hfy=0)
+t 86 URT   29>29 fc=86  b0=3 face=3 sl=0 F=(0,0,0) rng 4252DDE1>4252DDE1 d=0 
+t 87 URT   29>29 fc=87  b0=3 face=3 sl=0 F=(0,0,0) rng 4252DDE1>4252DDE1 d=0 
+t 88 URT   29>29 fc=88  b0=3 face=3 sl=0 F=(0,0,0) rng 4252DDE1>4252DDE1 d=0 
+t 89 URT   29>29 fc=89  b0=3 face=3 sl=0 F=(0,0,0) rng 4252DDE1>3F904E96 d=3 snd12 FX7#9@(40894464,31457280,1)[F=-27276,22895,20452] ctx(state=29 fc=88 b0=3 face=3 slope=0 hfx=0 hfy=0)
+t 90 URT   29>29 fc=90  b0=3 face=3 sl=0 F=(0,0,0) rng 3F904E96>3F904E96 d=0 
+t 91 URT   29>29 fc=91  b0=3 face=3 sl=0 F=(0,0,0) rng 3F904E96>3F904E96 d=0 
+t 92 URT   29>29 fc=92  b0=3 face=3 sl=0 F=(0,0,0) rng 3F904E96>3F904E96 d=0 
+t 93 URT   29>29 fc=93  b0=3 face=3 sl=0 F=(0,0,0) rng 3F904E96>9918FA9F d=3 FX7#10@(40894464,31457280,1)[F=-65094,23958,26182] ctx(state=29 fc=92 b0=3 face=3 slope=0 hfx=0 hfy=0)
+t 94 URT   29>29 fc=94  b0=3 face=3 sl=0 F=(0,0,0) rng 9918FA9F>9918FA9F d=0 
+t 95 URT   29>29 fc=95  b0=3 face=3 sl=0 F=(0,0,0) rng 9918FA9F>9918FA9F d=0 
+t 96 URT   29>29 fc=96  b0=3 face=3 sl=0 F=(0,0,0) rng 9918FA9F>9918FA9F d=0 
+t 97 URT   29>29 fc=97  b0=4 face=3 sl=0 F=(0,0,0) rng 9918FA9F>0EAEF14C d=3 snd12 FX7#11@(40894464,31457280,1)[F=-119189,21721,17323] ctx(state=29 fc=96 b0=3 face=3 slope=0 hfx=0 hfy=0)
+t 98 URT   29>29 fc=98  b0=4 face=3 sl=0 F=(0,0,0) rng 0EAEF14C>0EAEF14C d=0 
+t 99 URT   29>29 fc=99  b0=4 face=3 sl=0 F=(0,0,0) rng 0EAEF14C>0EAEF14C d=0 
+t100 URT   29>29 fc=100 b0=4 face=3 sl=0 F=(0,0,0) rng 0EAEF14C>0EAEF14C d=0 
+t101 URT   29>29 fc=101 b0=4 face=3 sl=0 F=(0,0,0) rng 0EAEF14C>718E072D d=3 FX7#12@(40894464,31457280,1)[F=15683,26505,29564] ctx(state=29 fc=100 b0=4 face=3 slope=0 hfx=0 hfy=0)
+t102 URT   29>29 fc=102 b0=4 face=3 sl=0 F=(0,0,0) rng 718E072D>718E072D d=0 
+t103 URT   29>29 fc=103 b0=4 face=3 sl=0 F=(0,0,0) rng 718E072D>718E072D d=0 
+t104 URT   29>29 fc=104 b0=4 face=3 sl=0 F=(0,0,0) rng 718E072D>718E072D d=0 
+t105 URT   29>29 fc=105 b0=4 face=3 sl=0 F=(0,0,0) rng 718E072D>310D0B12 d=3 snd12 FX7#13@(40894464,31457280,1)[F=-161834,24289,24404] ctx(state=29 fc=104 b0=4 face=3 slope=0 hfx=0 hfy=0)
+t106 URT   29>29 fc=106 b0=4 face=3 sl=0 F=(0,0,0) rng 310D0B12>310D0B12 d=0 
+t107 URT   29>29 fc=107 b0=4 face=3 sl=0 F=(0,0,0) rng 310D0B12>310D0B12 d=0 
+t108 URT   29>29 fc=108 b0=4 face=3 sl=0 F=(0,0,0) rng 310D0B12>310D0B12 d=0 
+t109 URT   29>29 fc=109 b0=4 face=3 sl=0 F=(0,0,0) rng 310D0B12>DA7C4F0B d=3 FX7#14@(40894464,31457280,1)[F=24597,36029,37959] ctx(state=29 fc=108 b0=4 face=3 slope=0 hfx=0 hfy=0)
+t110 URT   29>29 fc=110 b0=4 face=3 sl=0 F=(0,0,0) rng DA7C4F0B>DA7C4F0B d=0 
+t111 URT   29>29 fc=111 b0=4 face=3 sl=0 F=(0,0,0) rng DA7C4F0B>DA7C4F0B d=0 
+t112 URT   29>29 fc=112 b0=4 face=3 sl=0 F=(0,0,0) rng DA7C4F0B>DA7C4F0B d=0 
+t113 URT   29>29 fc=113 b0=4 face=3 sl=0 F=(0,0,0) rng DA7C4F0B>BB58D568 d=3 snd12 FX7#15@(40894464,31457280,1)[F=-21239,21635,35468] ctx(state=29 fc=112 b0=4 face=3 slope=0 hfx=0 hfy=0)
+t114 URT   29>29 fc=114 b0=4 face=3 sl=0 F=(0,0,0) rng BB58D568>BB58D568 d=0 
+t115 URT   29>29 fc=115 b0=4 face=3 sl=0 F=(0,0,0) rng BB58D568>BB58D568 d=0 
+t116 URT   29>29 fc=116 b0=4 face=3 sl=0 F=(0,0,0) rng BB58D568>BB58D568 d=0 
+t117 URT   29>29 fc=117 b0=4 face=3 sl=0 F=(0,0,0) rng BB58D568>B6D0B1B9 d=3 FX7#16@(40894464,31457280,1)[F=6506,39875,35105] ctx(state=29 fc=116 b0=4 face=3 slope=0 hfx=0 hfy=0)
+t118 URT   29>29 fc=118 b0=4 face=3 sl=0 F=(0,0,0) rng B6D0B1B9>B6D0B1B9 d=0 
+t119 URT   29>29 fc=119 b0=4 face=3 sl=0 F=(0,0,0) rng B6D0B1B9>B6D0B1B9 d=0 
+t120 URT   29>29 fc=120 b0=4 face=3 sl=0 F=(0,0,0) rng B6D0B1B9>B6D0B1B9 d=0 
+t121 URT   29>29 fc=121 b0=5 face=3 sl=0 F=(0,0,0) rng B6D0B1B9>532F6DCE d=3 snd12 FX7#17@(40894464,31457280,1)[F=-45351,40699,27135] ctx(state=29 fc=120 b0=4 face=3 slope=0 hfx=0 hfy=0)
+t122 URT   29>29 fc=122 b0=5 face=3 sl=0 F=(0,0,0) rng 532F6DCE>532F6DCE d=0 
+t123 URT   29>29 fc=123 b0=5 face=3 sl=0 F=(0,0,0) rng 532F6DCE>532F6DCE d=0 
+t124 URT   29>29 fc=124 b0=5 face=3 sl=0 F=(0,0,0) rng 532F6DCE>532F6DCE d=0 
+t125 URT   29>29 fc=125 b0=5 face=3 sl=0 F=(0,0,0) rng 532F6DCE>486C82B7 d=3 FX7#18@(40894464,31457280,1)[F=-159626,28015,26274] ctx(state=29 fc=124 b0=5 face=3 slope=0 hfx=0 hfy=0)
+t126 URT   29>29 fc=126 b0=5 face=3 sl=0 F=(0,0,0) rng 486C82B7>486C82B7 d=0 
+t127 URT   29>29 fc=127 b0=5 face=3 sl=0 F=(0,0,0) rng 486C82B7>486C82B7 d=0 
+t128 URT   29>29 fc=128 b0=5 face=3 sl=0 F=(0,0,0) rng 486C82B7>486C82B7 d=0 
+t129 URT   29>29 fc=129 b0=5 face=3 sl=0 F=(0,0,0) rng 486C82B7>CD6635C4 d=3 snd12 FX7#19@(40894464,31457280,1)[F=7469,31191,36912] ctx(state=29 fc=128 b0=5 face=3 slope=0 hfx=0 hfy=0)
+t130 URT   29>29 fc=130 b0=5 face=3 sl=0 F=(0,0,0) rng CD6635C4>CD6635C4 d=0 
+t131 URT   29>29 fc=131 b0=5 face=3 sl=0 F=(0,0,0) rng CD6635C4>CD6635C4 d=0 
+t132 URT   29>29 fc=132 b0=5 face=3 sl=0 F=(0,0,0) rng CD6635C4>CD6635C4 d=0 
+t133 URT   29>29 fc=133 b0=5 face=3 sl=0 F=(0,0,0) rng CD6635C4>08846985 d=3 FX7#20@(40894464,31457280,1)[F=-30389,28048,21161] ctx(state=29 fc=132 b0=5 face=3 slope=0 hfx=0 hfy=0)
+t134 URT   29>29 fc=134 b0=5 face=3 sl=0 F=(0,0,0) rng 08846985>08846985 d=0 
+t135 URT   29>29 fc=135 b0=5 face=3 sl=0 F=(0,0,0) rng 08846985>08846985 d=0 
+t136 URT   29>29 fc=136 b0=5 face=3 sl=0 F=(0,0,0) rng 08846985>08846985 d=0 
+t137 URT   29>29 fc=137 b0=5 face=3 sl=0 F=(0,0,0) rng 08846985>449532CA d=3 snd12 FX7#21@(40894464,31457280,1)[F=1471,36268,25966] ctx(state=29 fc=136 b0=5 face=3 slope=0 hfx=0 hfy=0)
+t138 URT   29>29 fc=138 b0=5 face=3 sl=0 F=(0,0,0) rng 449532CA>449532CA d=0 
+t139 URT   29>29 fc=139 b0=5 face=3 sl=0 F=(0,0,0) rng 449532CA>449532CA d=0 
+t140 URT   29>29 fc=140 b0=5 face=3 sl=0 F=(0,0,0) rng 449532CA>449532CA d=0 
+t141 URT   29>29 fc=141 b0=5 face=3 sl=0 F=(0,0,0) rng 449532CA>DFC441A3 d=3 FX7#22@(40894464,31457280,1)[F=-161929,25644,38382] ctx(state=29 fc=140 b0=5 face=3 slope=0 hfx=0 hfy=0)
+t142 URT   29>29 fc=142 b0=5 face=3 sl=0 F=(0,0,0) rng DFC441A3>DFC441A3 d=0 
+t143 URT   29>29 fc=143 b0=5 face=3 sl=0 F=(0,0,0) rng DFC441A3>DFC441A3 d=0 
+t144 URT   29>29 fc=144 b0=5 face=3 sl=0 F=(0,0,0) rng DFC441A3>DFC441A3 d=0 
+t145 URT   29>29 fc=145 b0=6 face=3 sl=0 F=(0,0,0) rng DFC441A3>6EFA6E60 d=3 snd12 FX7#23@(40894464,31457280,1)[F=-14070,21903,29358] ctx(state=29 fc=144 b0=5 face=3 slope=0 hfx=0 hfy=0)
+t146 URT   29>29 fc=146 b0=6 face=3 sl=0 F=(0,0,0) rng 6EFA6E60>6EFA6E60 d=0 
+t147 URT   29>29 fc=147 b0=6 face=3 sl=0 F=(0,0,0) rng 6EFA6E60>6EFA6E60 d=0 
+t148 URT   29>29 fc=148 b0=6 face=3 sl=0 F=(0,0,0) rng 6EFA6E60>6EFA6E60 d=0 
+t149 URT   29>29 fc=149 b0=6 face=3 sl=0 F=(0,0,0) rng 6EFA6E60>BDAFFA91 d=3 FX7#24@(40894464,31457280,1)[F=-155713,23636,35655] ctx(state=29 fc=148 b0=6 face=3 slope=0 hfx=0 hfy=0)
+t150 URT   29>29 fc=150 b0=6 face=3 sl=0 F=(0,0,0) rng BDAFFA91>BDAFFA91 d=0 
+t151 URT   29>29 fc=151 b0=6 face=3 sl=0 F=(0,0,0) rng BDAFFA91>BDAFFA91 d=0 
+t152 URT   29>29 fc=152 b0=6 face=3 sl=0 F=(0,0,0) rng BDAFFA91>BDAFFA91 d=0 
+t153 URT   29>29 fc=153 b0=6 face=3 sl=0 F=(0,0,0) rng BDAFFA91>BD0E5606 d=3 snd12 FX7#25@(40894464,31457280,1)[F=-13650,32573,35605] ctx(state=29 fc=152 b0=6 face=3 slope=0 hfx=0 hfy=0)
+t154 URT   29>29 fc=154 b0=6 face=3 sl=0 F=(0,0,0) rng BD0E5606>BD0E5606 d=0 
+t155 URT   29>29 fc=155 b0=6 face=3 sl=0 F=(0,0,0) rng BD0E5606>BD0E5606 d=0 
+t156 URT   29>29 fc=156 b0=6 face=3 sl=0 F=(0,0,0) rng BD0E5606>BD0E5606 d=0 
+t157 URT   29>29 fc=157 b0=6 face=3 sl=0 F=(0,0,0) rng BD0E5606>F9F977CF d=3 FX7#26@(40894464,31457280,1)[F=-150880,26451,40478] ctx(state=29 fc=156 b0=6 face=3 slope=0 hfx=0 hfy=0)
+t158 URT   29>29 fc=158 b0=6 face=3 sl=0 F=(0,0,0) rng F9F977CF>F9F977CF d=0 
+t159 URT   29>29 fc=159 b0=6 face=3 sl=0 F=(0,0,0) rng F9F977CF>F9F977CF d=0 
+t160 URT   29>29 fc=160 b0=6 face=3 sl=0 F=(0,0,0) rng F9F977CF>F9F977CF d=0 
+t161 URT   29>29 fc=161 b0=6 face=3 sl=0 F=(0,0,0) rng F9F977CF>02611B3C d=3 snd12 FX7#27@(40894464,31457280,1)[F=-91526,28969,20670] ctx(state=29 fc=160 b0=6 face=3 slope=0 hfx=0 hfy=0)
+t162 URT   29>29 fc=162 b0=6 face=3 sl=0 F=(0,0,0) rng 02611B3C>02611B3C d=0 
+t163 URT   29>29 fc=163 b0=6 face=3 sl=0 F=(0,0,0) rng 02611B3C>02611B3C d=0 
+t164 URT   29>29 fc=164 b0=6 face=3 sl=0 F=(0,0,0) rng 02611B3C>02611B3C d=0 
+t165 URT   29>29 fc=165 b0=6 face=3 sl=0 F=(0,0,0) rng 02611B3C>A3C370DD d=3 FX7#28@(40894464,31457280,1)[F=4701,26740,33581] ctx(state=29 fc=164 b0=6 face=3 slope=0 hfx=0 hfy=0)
+t166 URT   29>29 fc=166 b0=6 face=3 sl=0 F=(0,0,0) rng A3C370DD>A3C370DD d=0 
+t167 URT   29>29 fc=167 b0=6 face=3 sl=0 F=(0,0,0) rng A3C370DD>A3C370DD d=0 
+t168 URT   29>29 fc=168 b0=6 face=3 sl=0 F=(0,0,0) rng A3C370DD>A3C370DD d=0 
+t169 URT   29>29 fc=169 b0=7 face=3 sl=0 F=(0,0,0) rng A3C370DD>28991382 d=3 snd12 FX7#29@(40894464,31457280,1)[F=-9931,21962,23727] ctx(state=29 fc=168 b0=6 face=3 slope=0 hfx=0 hfy=0)
+t170 URT   29>29 fc=170 b0=7 face=3 sl=0 F=(0,0,0) rng 28991382>28991382 d=0 

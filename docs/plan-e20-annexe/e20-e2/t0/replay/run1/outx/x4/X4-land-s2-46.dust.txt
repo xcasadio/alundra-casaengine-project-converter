@@ -1,0 +1,6 @@
+# X4-land-s2-46: state poked to 0x46 at tick 1, the hero on the ground of the word 0x400 (hero slope 2), nothing held, 4 ticks
+# start rng 12345678; one line per tick; FX<id>#<slot>@(x,y,z of the slot)[forces +0x54,+0x58,+0x5C]; ctx = the hero at the call
+t  1 -     00>00 fc=1   b0=0 face=3 sl=2 F=(0,0,0) rng 12345678>12345678 d=0 snd19 FX6#0@(40894464,31457280,1)[F=0,0,0] ctx(state=46 fc=0 b0=0 face=3 slope=2 hfx=0 hfy=0)
+t  2 -     00>00 fc=2   b0=0 face=3 sl=2 F=(0,0,0) rng 12345678>12345678 d=0 
+t  3 -     00>00 fc=3   b0=0 face=3 sl=2 F=(0,0,0) rng 12345678>12345678 d=0 
+t  4 -     00>00 fc=4   b0=0 face=3 sl=2 F=(0,0,0) rng 12345678>12345678 d=0 

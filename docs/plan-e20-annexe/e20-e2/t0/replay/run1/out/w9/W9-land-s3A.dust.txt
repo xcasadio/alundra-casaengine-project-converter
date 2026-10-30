@@ -1,0 +1,8 @@
+# W9-land-s3A: dry ground, target animation 0x3A at the start, no pad, 6 ticks
+# start rng 12345678; one line per tick; FX<id>#<slot>@(x,y,z of the slot)[forces +0x54,+0x58,+0x5C]; ctx = the hero at the call
+t  1 -     00>00 fc=1   b0=0 face=2 sl=0 F=(0,0,0) rng 12345678>12345678 d=0 snd0
+t  2 -     00>00 fc=2   b0=0 face=2 sl=0 F=(0,0,0) rng 12345678>12345678 d=0 
+t  3 -     00>00 fc=3   b0=0 face=2 sl=0 F=(0,0,0) rng 12345678>12345678 d=0 
+t  4 -     00>00 fc=4   b0=0 face=2 sl=0 F=(0,0,0) rng 12345678>12345678 d=0 
+t  5 -     00>00 fc=5   b0=0 face=2 sl=0 F=(0,0,0) rng 12345678>12345678 d=0 
+t  6 -     00>00 fc=6   b0=0 face=2 sl=0 F=(0,0,0) rng 12345678>12345678 d=0 

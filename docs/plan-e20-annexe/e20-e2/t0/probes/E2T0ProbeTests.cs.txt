@@ -1,0 +1,261 @@
+#nullable enable
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Text;
+using Xunit;
+using Alundra.Entities;
+using Alundra.Hero;
+using Alundra.Rendering.Effects;
+using Alundra.Rng;
+using Alundra.Session;
+using Alundra.Tests.Rendering.Effects;
+using Alundra.Tests.Support;
+using Alundra.Tests.Rng;
+using World = CasaEngine.Framework.Scene.World.World;
+
+namespace Alundra.Tests.Probes;
+
+/// <summary>THROWAWAY (E20.e2 T0 (d)): the probes P1 to P4 of docs/plan-e20-heros.md section 1.27c. Never committed as code; the rows go to the folder named by E2_OUT.</summary>
+[Collection(RandomStaticStateCollection.Name)]
+public sealed class E2T0ProbeTests : IDisposable
+{
+    private readonly string _previousProjectPath = CasaEngine.Engine.Environment.EngineEnvironment.ProjectPath;
+
+    public E2T0ProbeTests()
+    {
+        GameState.Instance.ResetForTests();
+    }
+
+    public void Dispose()
+    {
+        NativeEffects.CreatedForTests = null;
+        PlayerAnimationEffects.StubCallsForTests = null;
+        PlayerAnimationEffects.ProbeForTests = null;
+        CasaEngine.Engine.Environment.EngineEnvironment.ProjectPath = _previousProjectPath;
+        GameState.Instance.ResetForTests();
+    }
+
+    private static string Out => Environment.GetEnvironmentVariable("E2_OUT") ?? throw new InvalidOperationException("E2_OUT is not set");
+
+    private static void Write(string name, StringBuilder sb)
+    {
+        Directory.CreateDirectory(Out);
+        File.WriteAllText(Path.Combine(Out, name), sb.ToString().Replace("\r\n", "\n"));
+    }
+
+    private static string Short(IEnumerable<(int Mode, string Stub, uint State)> calls)
+        => string.Join(" ", calls.Select(c => $"m{c.Mode}:{c.Stub.Replace("Player", "").Replace("Effects", "")}@{c.State:X2}"));
+
+    // ---------------------------------------------------------------- P1
+    private static void P1Trace(StringBuilder sb, string name, Func<RunMontage, int, uint>? pad = null, Action<RunMontage, int>? before = null, int lastTick = int.MaxValue)
+    {
+        var trace = RunOracleTrace.Load(name);
+        var m = RunMontage.Start(trace);
+        var calls = new List<(int Mode, string Stub, uint State)>();
+        PlayerAnimationEffects.StubCallsForTests = calls;
+        sb.AppendLine($"# {name}");
+        var last = Math.Min(trace.Ticks, lastTick);
+        for (var t = 1; t <= last; t++)
+        {
+            before?.Invoke(m, t);
+            calls.Clear();
+            m.Tick(pad?.Invoke(m, t) ?? (uint)trace.Hold[t]);
+            var oracle = string.Join(",", trace.Journal(t).Select(j => j.Kind == "sound" ? $"snd{j.Id}" : $"fx{j.Id}"));
+            if (calls.Count > 0 || oracle.Length > 0)
+            {
+                sb.AppendLine($"t{t,3} state-after={m.Hero.TargetAnimationId:X2} calls=[{Short(calls)}] dll-sounds=[{string.Join(",", m.Sounds.Requests)}] oracle-journal=[{oracle}]");
+            }
+        }
+
+        PlayerAnimationEffects.StubCallsForTests = null;
+    }
+
+    [Fact]
+    public void P1_TheThreePartsAtTheTicksOfTheKeys()
+    {
+        var sb = new StringBuilder();
+        P1Trace(sb, "g1/R1-T+R");
+        P1Trace(sb, "g1/R1-cross-with-T");
+        P1Trace(sb, "g6/R6-drop-32px");
+        Write("P1-mode0.txt", sb);
+    }
+
+    [Fact]
+    public void P1_Mode1_TheLockedBranch()
+    {
+        var sb = new StringBuilder();
+        // The run locked from tick 40 to 59 (ControlLocked), free before and after.
+        P1Trace(sb, "g1/R1-T+R", before: (m, t) => m.Rig.Host.GameState.PlayerControlFlags = t >= 40 && t <= 59 ? GameState.PlayerControlBits.ControlLocked : 0u, lastTick: 70);
+        // A landing state (0x2C) on the ground: the lock from tick 1 to 6, free from 7, as the oracle's X5-lock-landing-2C.
+        var trace = RunOracleTrace.Load("g1/R1-T+R");
+        var mm = RunMontage.Start(trace);
+        var calls = new List<(int Mode, string Stub, uint State)>();
+        PlayerAnimationEffects.StubCallsForTests = calls;
+        sb.AppendLine("# landing state 0x2C posed on the ground, lock 1-6");
+        mm.Hero.TargetAnimationId = 0x2C;
+        for (var t = 1; t <= 14; t++)
+        {
+            mm.Rig.Host.GameState.PlayerControlFlags = t <= 6 ? GameState.PlayerControlBits.ControlLocked : 0u;
+            calls.Clear();
+            mm.Tick(0);
+            sb.AppendLine($"t{t,3} state-after={mm.Hero.TargetAnimationId:X2} calls=[{Short(calls)}] dll-sounds=[{string.Join(",", mm.Sounds.Requests)}]");
+        }
+
+        Write("P1-mode1.txt", sb);
+    }
+
+    // ---------------------------------------------------------------- P2
+    [Fact]
+    public void P2_TheFloorPlusOne_OnABareGround_AndOnAnEntity()
+    {
+        var sb = new StringBuilder();
+        var total = 0;
+        var diff = 0;
+        foreach (var group in new[] { "g1", "g2", "g3", "g4" })
+        {
+            foreach (var name in RunOracleTrace.NamesOf(group))
+            {
+                var trace = RunOracleTrace.Load(name);
+                var m = RunMontage.Start(trace);
+                var first = new List<string>();
+                var count = 0;
+                for (var t = 1; t <= trace.Ticks; t++)
+                {
+                    m.Tick((uint)trace.Hold[t]);
+                    var dll = m.Hero.FloorHeight + 1;
+                    var oracle = (int)trace.Col("floor", t);
+                    total++;
+                    if (dll != oracle)
+                    {
+                        diff++;
+                        count++;
+                        if (first.Count < 3)
+                        {
+                            first.Add($"t{t}: dll+1={dll} oracle={oracle}");
+                        }
+                    }
+                }
+
+                if (count > 0)
+                {
+                    sb.AppendLine($"{name}: {count} ticks differ; {string.Join("; ", first)}");
+                }
+            }
+        }
+
+        sb.AppendLine($"bare ground: {total} ticks compared, {diff} differ");
+
+        // On an entity: the platform of the montage of UH-14 (a hero resting on a box). The DLL: FloorHeight == PosZ + ModZ + Depth + 1 of the platform.
+        var rig = JumpHeroRig.Build(x: 156.25f, freePad: true);
+        var platform = ContactWorld.AddEntity(rig.World, rig.Host, "Platform", 100, 92, 0, 44, 0, 0, 24, 16, 16);
+        platform.LogicContextEntity = platform.OwnerEntity!;
+        rig.Hero.PosZ = 16 << 16;
+        rig.Hero.PushLogicalPositionToRoot();
+        for (var settle = 0; settle < 4; settle++)
+        {
+            rig.Step();
+        }
+
+        var top = platform.PosZ + platform.ModZ + platform.Depth + 1;
+        sb.AppendLine($"entity: hero.FloorHeight={rig.Hero.FloorHeight} hero.PosZ={rig.Hero.PosZ} platform PosZ={platform.PosZ} ModZ={platform.ModZ} Depth={platform.Depth} top+1={top} floor-(PosZ+ModZ+Depth)={rig.Hero.FloorHeight - (platform.PosZ + platform.ModZ + platform.Depth)}");
+        Write("P2.txt", sb);
+    }
+
+    // ---------------------------------------------------------------- P3
+    private static (int Tick, int Mode, uint State, int TickFacing, int AnimationDirection) Probe(RunMontage m, int tick, int mode)
+        => (tick, mode, m.Hero.TargetAnimationId, PlayerManager.TickFacing(m.Hero), m.Hero.AnimationDirection);
+
+    [Fact]
+    public void P3_TickFacing_AtTheSite()
+    {
+        var sb = new StringBuilder();
+
+        // one tick per frame: the preparation held on a diagonal, then turned at tick 32 (the oracle's X8-f1-right-to-left-at32: facing 2 at the call of tick 33)
+        foreach (var turnAt in new[] { 0, 32 })
+        {
+            var trace = RunOracleTrace.Load("g1/R1-T+UR");
+            var leftHold = (uint)RunOracleTrace.Load("g1/R1-T+UL").Hold[1];
+            var m = RunMontage.Start(trace);
+            var tick = 0;
+            var rows = new List<(int Tick, int Mode, uint State, int TickFacing, int AnimationDirection)>();
+            PlayerAnimationEffects.ProbeForTests = (p, mode) => rows.Add(Probe(m, tick, mode));
+            sb.AppendLine($"# 1 tick per frame, g1/R1-T+UR pad (Triangle + Up + Right), turned to Triangle + Up + Left at tick {(turnAt == 0 ? "never" : turnAt.ToString())}");
+            for (tick = 1; tick <= 45; tick++)
+            {
+                var hold = turnAt != 0 && tick >= turnAt ? leftHold : (uint)trace.Hold[tick];
+                m.Tick(hold);
+            }
+
+            foreach (var r in rows.Where(r => r.State == 0x29 && (r.Tick >= 30 && r.Tick <= 36 || r.Tick == 41)))
+            {
+                sb.AppendLine($"t{r.Tick,3} mode {r.Mode} state {r.State:X2} TickFacing={r.TickFacing} AnimationDirection={r.AnimationDirection}");
+            }
+
+            sb.AppendLine($"every call of the state 0x29 has TickFacing == AnimationDirection: {rows.Where(r => r.State == 0x29).All(r => r.TickFacing == r.AnimationDirection)}");
+        }
+
+        // two ticks per frame: held UR for the frames 1 to 16 (ticks 1 to 32), UL from the frame 17 (ticks 33, 34)
+        {
+            var trace = RunOracleTrace.Load("g1/R1-T+UR");
+            var m = RunMontage.Start(trace);
+            var tick = 0;
+            var rows = new List<(int Tick, int Mode, uint State, int TickFacing, int AnimationDirection)>();
+            PlayerAnimationEffects.ProbeForTests = (p, mode) => rows.Add(Probe(m, ++tick, mode));
+            sb.AppendLine("# 2 ticks per frame, Triangle + Up + Right for the frames 1-16 (ticks 1-32), Triangle + Up + Left from the frame 17 (ticks 33-34)");
+            var left = (uint)RunOracleTrace.Load("g1/R1-T+UL").Hold[1];
+            for (var frame = 1; frame <= 22; frame++)
+            {
+                m.Tick(frame <= 16 ? (uint)trace.Hold[1] : left, ticks: 2);
+            }
+
+            foreach (var r in rows.Where(r => r.Tick >= 29 && r.Tick <= 40))
+            {
+                sb.AppendLine($"t{r.Tick,3} mode {r.Mode} state {r.State:X2} TickFacing={r.TickFacing} AnimationDirection={r.AnimationDirection}{(r.TickFacing != r.AnimationDirection ? "   DIFFER" : "")}");
+            }
+        }
+
+        Write("P3.txt", sb);
+    }
+
+    // ---------------------------------------------------------------- P4
+    [Fact]
+    public void P4_TheOrderOfTheDrawsOfAQueuedCreation()
+    {
+        var sb = new StringBuilder();
+        var root = SaveGameDirectorTestSupport.FindProjectRoot();
+        var stage = new EffectStage();
+        stage.Load(EffectGolden.BankOf(root, 163));
+        EffectSlot? spark = null;
+        NativeEffects.CreatedForTests = s => spark = s;
+        GameRandom.RandomSeed = 0x12345678;
+        static ulong Lcg(ulong x) => (x * 0x7D2B89DD + 0xE06A02E7) & 0xFFFFFFFF;
+        var s0 = GameRandom.RandomSeed & 0xFFFFFFFF;
+        stage.Emit(reservoir => NativeEffects.CreateChargeSpark(reservoir, 1000, 2000, 3000, 0, 0, 0, null));
+        var afterEmit = GameRandom.RandomSeed & 0xFFFFFFFF;
+        var direct = GameRandom.Next();
+        var afterDirect = GameRandom.RandomSeed & 0xFFFFFFFF;
+        stage.RunFrame(1, new bool[1]);
+        var afterApply = GameRandom.RandomSeed & 0xFFFFFFFF;
+        var s1 = Lcg(s0);
+        var s2 = Lcg(s1);
+        var s3 = Lcg(s2);
+        sb.AppendLine($"s0={s0:X8} afterEmit={afterEmit:X8} direct={direct:X8} afterDirect={afterDirect:X8} afterApply={afterApply:X8}");
+        sb.AppendLine($"unchanged by the emission: {afterEmit == s0}; direct draw is the first number: {(direct & 0xFFFFFFFF) == s1 && afterDirect == s1}; the application draws two more: {afterApply == s3}");
+        if (spark != null)
+        {
+            var r1 = (uint)s2;
+            var r2 = (uint)s3;
+            var jx = (int)(((ulong)r1 * 0x60001) >> 32) - 0x30000;
+            var jy = (int)(((ulong)r2 * 0x40001) >> 32) - 0x20000;
+            sb.AppendLine($"the spark's jitter comes from the draws 2 and 3: ForceX={spark.ForceX} (expected {-jx}) ForceY={spark.ForceY} (expected {-jy})");
+        }
+        else
+        {
+            sb.AppendLine("no spark created");
+        }
+
+        Write("P4.txt", sb);
+    }
+}

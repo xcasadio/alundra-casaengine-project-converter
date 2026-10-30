@@ -1,0 +1,14 @@
+# W6-poke-state: all water, holy sword, no pad; before tick 3 the harness writes charge counter 45, pending-shot pointer 0x80127000, aura pointer 0x80127D30 (a pointer to the hero itself)
+# start rng 12345678; one line per tick; FX<id>#<slot>@(x,y,z of the slot)[forces +0x54,+0x58,+0x5C]; ctx = the hero at the call
+t  1 -     1D>1D fc=1   b0=0 face=3 sl=4 F=(0,0,0) rng 12345678>12345678 d=0 
+t  2 -     1D>1D fc=2   b0=0 face=3 sl=4 F=(0,0,0) rng 12345678>12345678 d=0 
+t  3 -     1D>1D fc=3   b0=0 face=3 sl=4 F=(0,0,0) rng 12345678>12345678 d=0 
+t  4 -     1D>1D fc=4   b0=0 face=3 sl=4 F=(0,0,0) rng 12345678>12345678 d=0 
+t  5 -     1D>1D fc=5   b0=0 face=3 sl=4 F=(0,0,0) rng 12345678>12345678 d=0 
+t  6 -     1D>1D fc=6   b0=0 face=3 sl=4 F=(0,0,0) rng 12345678>12345678 d=0 
+t  7 -     1D>1D fc=7   b0=0 face=3 sl=4 F=(0,0,0) rng 12345678>12345678 d=0 
+t  8 -     1D>1D fc=8   b0=0 face=3 sl=4 F=(0,0,0) rng 12345678>12345678 d=0 
+t  9 -     1D>1D fc=9   b0=0 face=3 sl=4 F=(0,0,0) rng 12345678>12345678 d=0 
+t 10 -     1D>1D fc=10  b0=0 face=3 sl=4 F=(0,0,0) rng 12345678>12345678 d=0 
+t 11 -     1D>1D fc=11  b0=0 face=3 sl=4 F=(0,0,0) rng 12345678>12345678 d=0 
+t 12 -     1D>1D fc=12  b0=0 face=3 sl=4 F=(0,0,0) rng 12345678>12345678 d=0 

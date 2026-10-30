@@ -1,0 +1,92 @@
+# X6-full-prep: reservoir with 0 free slots: the preparation held on a diagonal, 90 ticks
+# start rng 12345678; one line per tick; FX<id>#<slot>@(x,y,z of the slot)[forces +0x54,+0x58,+0x5C]; ctx = the hero at the call
+t  1 URT   29>29 fc=1   b0=0 face=3 sl=0 F=(0,0,0) rng 12345678>12345678 d=0 snd0
+t  2 URT   29>29 fc=2   b0=0 face=3 sl=0 F=(0,0,0) rng 12345678>12345678 d=0 
+t  3 URT   29>29 fc=3   b0=0 face=3 sl=0 F=(0,0,0) rng 12345678>12345678 d=0 
+t  4 URT   29>29 fc=4   b0=0 face=3 sl=0 F=(0,0,0) rng 12345678>12345678 d=0 
+t  5 URT   29>29 fc=5   b0=0 face=3 sl=0 F=(0,0,0) rng 12345678>12345678 d=0 
+t  6 URT   29>29 fc=6   b0=0 face=3 sl=0 F=(0,0,0) rng 12345678>12345678 d=0 
+t  7 URT   29>29 fc=7   b0=0 face=3 sl=0 F=(0,0,0) rng 12345678>12345678 d=0 
+t  8 URT   29>29 fc=8   b0=0 face=3 sl=0 F=(0,0,0) rng 12345678>12345678 d=0 
+t  9 URT   29>29 fc=9   b0=0 face=3 sl=0 F=(0,0,0) rng 12345678>12345678 d=0 snd12
+t 10 URT   29>29 fc=10  b0=0 face=3 sl=0 F=(0,0,0) rng 12345678>12345678 d=0 
+t 11 URT   29>29 fc=11  b0=0 face=3 sl=0 F=(0,0,0) rng 12345678>12345678 d=0 
+t 12 URT   29>29 fc=12  b0=0 face=3 sl=0 F=(0,0,0) rng 12345678>12345678 d=0 
+t 13 URT   29>29 fc=13  b0=0 face=3 sl=0 F=(0,0,0) rng 12345678>12345678 d=0 
+t 14 URT   29>29 fc=14  b0=0 face=3 sl=0 F=(0,0,0) rng 12345678>12345678 d=0 
+t 15 URT   29>29 fc=15  b0=0 face=3 sl=0 F=(0,0,0) rng 12345678>12345678 d=0 
+t 16 URT   29>29 fc=16  b0=0 face=3 sl=0 F=(0,0,0) rng 12345678>12345678 d=0 
+t 17 URT   29>29 fc=17  b0=0 face=3 sl=0 F=(0,0,0) rng 12345678>12345678 d=0 snd12
+t 18 URT   29>29 fc=18  b0=0 face=3 sl=0 F=(0,0,0) rng 12345678>12345678 d=0 
+t 19 URT   29>29 fc=19  b0=0 face=3 sl=0 F=(0,0,0) rng 12345678>12345678 d=0 
+t 20 URT   29>29 fc=20  b0=0 face=3 sl=0 F=(0,0,0) rng 12345678>12345678 d=0 
+t 21 URT   29>29 fc=21  b0=0 face=3 sl=0 F=(0,0,0) rng 12345678>12345678 d=0 
+t 22 URT   29>29 fc=22  b0=0 face=3 sl=0 F=(0,0,0) rng 12345678>12345678 d=0 
+t 23 URT   29>29 fc=23  b0=0 face=3 sl=0 F=(0,0,0) rng 12345678>12345678 d=0 
+t 24 URT   29>29 fc=24  b0=0 face=3 sl=0 F=(0,0,0) rng 12345678>12345678 d=0 
+t 25 URT   29>29 fc=25  b0=1 face=3 sl=0 F=(0,0,0) rng 12345678>12345678 d=0 snd12
+t 26 URT   29>29 fc=26  b0=1 face=3 sl=0 F=(0,0,0) rng 12345678>12345678 d=0 
+t 27 URT   29>29 fc=27  b0=1 face=3 sl=0 F=(0,0,0) rng 12345678>12345678 d=0 
+t 28 URT   29>29 fc=28  b0=1 face=3 sl=0 F=(0,0,0) rng 12345678>12345678 d=0 
+t 29 URT   29>29 fc=29  b0=1 face=3 sl=0 F=(0,0,0) rng 12345678>12345678 d=0 
+t 30 URT   29>29 fc=30  b0=1 face=3 sl=0 F=(0,0,0) rng 12345678>12345678 d=0 
+t 31 URT   29>29 fc=31  b0=1 face=3 sl=0 F=(0,0,0) rng 12345678>12345678 d=0 
+t 32 URT   29>29 fc=32  b0=1 face=3 sl=0 F=(0,0,0) rng 12345678>12345678 d=0 
+t 33 URT   29>29 fc=33  b0=1 face=3 sl=0 F=(0,0,0) rng 12345678>12345678 d=0 snd12 REFUSED(id=7)
+t 34 URT   29>29 fc=34  b0=1 face=3 sl=0 F=(0,0,0) rng 12345678>12345678 d=0 
+t 35 URT   29>29 fc=35  b0=1 face=3 sl=0 F=(0,0,0) rng 12345678>12345678 d=0 
+t 36 URT   29>29 fc=36  b0=1 face=3 sl=0 F=(0,0,0) rng 12345678>12345678 d=0 
+t 37 URT   29>29 fc=37  b0=1 face=3 sl=0 F=(0,0,0) rng 12345678>12345678 d=0 
+t 38 URT   29>29 fc=38  b0=1 face=3 sl=0 F=(0,0,0) rng 12345678>12345678 d=0 
+t 39 URT   29>29 fc=39  b0=1 face=3 sl=0 F=(0,0,0) rng 12345678>12345678 d=0 
+t 40 URT   29>29 fc=40  b0=1 face=3 sl=0 F=(0,0,0) rng 12345678>12345678 d=0 
+t 41 URT   29>29 fc=41  b0=1 face=3 sl=0 F=(0,0,0) rng 12345678>12345678 d=0 snd12 REFUSED(id=7)
+t 42 URT   29>29 fc=42  b0=1 face=3 sl=0 F=(0,0,0) rng 12345678>12345678 d=0 
+t 43 URT   29>29 fc=43  b0=1 face=3 sl=0 F=(0,0,0) rng 12345678>12345678 d=0 
+t 44 URT   29>29 fc=44  b0=1 face=3 sl=0 F=(0,0,0) rng 12345678>12345678 d=0 
+t 45 URT   29>29 fc=45  b0=1 face=3 sl=0 F=(0,0,0) rng 12345678>12345678 d=0 
+t 46 URT   29>29 fc=46  b0=1 face=3 sl=0 F=(0,0,0) rng 12345678>12345678 d=0 
+t 47 URT   29>29 fc=47  b0=1 face=3 sl=0 F=(0,0,0) rng 12345678>12345678 d=0 
+t 48 URT   29>29 fc=48  b0=1 face=3 sl=0 F=(0,0,0) rng 12345678>12345678 d=0 
+t 49 URT   29>29 fc=49  b0=2 face=3 sl=0 F=(0,0,0) rng 12345678>12345678 d=0 snd12 REFUSED(id=7)
+t 50 URT   29>29 fc=50  b0=2 face=3 sl=0 F=(0,0,0) rng 12345678>12345678 d=0 
+t 51 URT   29>29 fc=51  b0=2 face=3 sl=0 F=(0,0,0) rng 12345678>12345678 d=0 
+t 52 URT   29>29 fc=52  b0=2 face=3 sl=0 F=(0,0,0) rng 12345678>12345678 d=0 
+t 53 URT   29>29 fc=53  b0=2 face=3 sl=0 F=(0,0,0) rng 12345678>12345678 d=0 
+t 54 URT   29>29 fc=54  b0=2 face=3 sl=0 F=(0,0,0) rng 12345678>12345678 d=0 
+t 55 URT   29>29 fc=55  b0=2 face=3 sl=0 F=(0,0,0) rng 12345678>12345678 d=0 
+t 56 URT   29>29 fc=56  b0=2 face=3 sl=0 F=(0,0,0) rng 12345678>12345678 d=0 
+t 57 URT   29>29 fc=57  b0=2 face=3 sl=0 F=(0,0,0) rng 12345678>12345678 d=0 snd12 REFUSED(id=7)
+t 58 URT   29>29 fc=58  b0=2 face=3 sl=0 F=(0,0,0) rng 12345678>12345678 d=0 
+t 59 URT   29>29 fc=59  b0=2 face=3 sl=0 F=(0,0,0) rng 12345678>12345678 d=0 
+t 60 URT   29>29 fc=60  b0=2 face=3 sl=0 F=(0,0,0) rng 12345678>12345678 d=0 
+t 61 URT   29>29 fc=61  b0=2 face=3 sl=0 F=(0,0,0) rng 12345678>12345678 d=0 
+t 62 URT   29>29 fc=62  b0=2 face=3 sl=0 F=(0,0,0) rng 12345678>12345678 d=0 
+t 63 URT   29>29 fc=63  b0=2 face=3 sl=0 F=(0,0,0) rng 12345678>12345678 d=0 
+t 64 URT   29>29 fc=64  b0=2 face=3 sl=0 F=(0,0,0) rng 12345678>12345678 d=0 
+t 65 URT   29>29 fc=65  b0=2 face=3 sl=0 F=(0,0,0) rng 12345678>12345678 d=0 snd12 REFUSED(id=7)
+t 66 URT   29>29 fc=66  b0=2 face=3 sl=0 F=(0,0,0) rng 12345678>12345678 d=0 
+t 67 URT   29>29 fc=67  b0=2 face=3 sl=0 F=(0,0,0) rng 12345678>12345678 d=0 
+t 68 URT   29>29 fc=68  b0=2 face=3 sl=0 F=(0,0,0) rng 12345678>12345678 d=0 
+t 69 URT   29>29 fc=69  b0=2 face=3 sl=0 F=(0,0,0) rng 12345678>12345678 d=0 
+t 70 URT   29>29 fc=70  b0=2 face=3 sl=0 F=(0,0,0) rng 12345678>12345678 d=0 
+t 71 URT   29>29 fc=71  b0=2 face=3 sl=0 F=(0,0,0) rng 12345678>12345678 d=0 
+t 72 URT   29>29 fc=72  b0=2 face=3 sl=0 F=(0,0,0) rng 12345678>12345678 d=0 
+t 73 URT   29>29 fc=73  b0=3 face=3 sl=0 F=(0,0,0) rng 12345678>12345678 d=0 snd12 REFUSED(id=7)
+t 74 URT   29>29 fc=74  b0=3 face=3 sl=0 F=(0,0,0) rng 12345678>12345678 d=0 
+t 75 URT   29>29 fc=75  b0=3 face=3 sl=0 F=(0,0,0) rng 12345678>12345678 d=0 
+t 76 URT   29>29 fc=76  b0=3 face=3 sl=0 F=(0,0,0) rng 12345678>12345678 d=0 
+t 77 URT   29>29 fc=77  b0=3 face=3 sl=0 F=(0,0,0) rng 12345678>12345678 d=0 REFUSED(id=7)
+t 78 URT   29>29 fc=78  b0=3 face=3 sl=0 F=(0,0,0) rng 12345678>12345678 d=0 
+t 79 URT   29>29 fc=79  b0=3 face=3 sl=0 F=(0,0,0) rng 12345678>12345678 d=0 
+t 80 URT   29>29 fc=80  b0=3 face=3 sl=0 F=(0,0,0) rng 12345678>12345678 d=0 
+t 81 URT   29>29 fc=81  b0=3 face=3 sl=0 F=(0,0,0) rng 12345678>12345678 d=0 snd12 REFUSED(id=7)
+t 82 URT   29>29 fc=82  b0=3 face=3 sl=0 F=(0,0,0) rng 12345678>12345678 d=0 
+t 83 URT   29>29 fc=83  b0=3 face=3 sl=0 F=(0,0,0) rng 12345678>12345678 d=0 
+t 84 URT   29>29 fc=84  b0=3 face=3 sl=0 F=(0,0,0) rng 12345678>12345678 d=0 
+t 85 URT   29>29 fc=85  b0=3 face=3 sl=0 F=(0,0,0) rng 12345678>12345678 d=0 REFUSED(id=7)
+t 86 URT   29>29 fc=86  b0=3 face=3 sl=0 F=(0,0,0) rng 12345678>12345678 d=0 
+t 87 URT   29>29 fc=87  b0=3 face=3 sl=0 F=(0,0,0) rng 12345678>12345678 d=0 
+t 88 URT   29>29 fc=88  b0=3 face=3 sl=0 F=(0,0,0) rng 12345678>12345678 d=0 
+t 89 URT   29>29 fc=89  b0=3 face=3 sl=0 F=(0,0,0) rng 12345678>12345678 d=0 snd12 REFUSED(id=7)
+t 90 URT   29>29 fc=90  b0=3 face=3 sl=0 F=(0,0,0) rng 12345678>12345678 d=0 

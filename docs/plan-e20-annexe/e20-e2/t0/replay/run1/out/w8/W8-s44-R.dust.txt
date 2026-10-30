@@ -1,0 +1,5 @@
+# W8-s44-R: start target animation 0x44, pad R, all water, boots level 2, 3 ticks
+# start rng 12345678; one line per tick; FX<id>#<slot>@(x,y,z of the slot)[forces +0x54,+0x58,+0x5C]; ctx = the hero at the call
+t  1 R     1D>1D fc=1   b0=0 face=3 sl=4 F=(0,0,0) rng 12345678>12345678 d=0 snd0
+t  2 R     0F>0F fc=2   b0=0 face=3 sl=4 F=(6912,0,0) rng 12345678>12345678 d=0 snd22
+t  3 R     0F>0F fc=3   b0=0 face=3 sl=4 F=(13824,0,0) rng 12345678>12345678 d=0 

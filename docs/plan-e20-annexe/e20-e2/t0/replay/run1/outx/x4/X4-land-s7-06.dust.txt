@@ -1,0 +1,6 @@
+# X4-land-s7-06: state poked to 0x06 at tick 1, the hero on the ground of the word 0xE00 (hero slope 7), nothing held, 4 ticks
+# start rng 12345678; one line per tick; FX<id>#<slot>@(x,y,z of the slot)[forces +0x54,+0x58,+0x5C]; ctx = the hero at the call
+t  1 -     00>00 fc=1   b0=0 face=3 sl=7 F=(0,0,0) rng 12345678>A3E4185E d=6 snd0 FX7#0@(40894464,31457280,1)[F=43029,-46683,0] ctx(state=06 fc=0 b0=0 face=3 slope=7 hfx=0 hfy=0) FX7#1@(40894464,31457280,1)[F=-26619,24445,0] ctx(state=06 fc=0 b0=0 face=3 slope=7 hfx=0 hfy=0) FX7#2@(40894464,31457280,1)[F=-50859,18376,0] ctx(state=06 fc=0 b0=0 face=3 slope=7 hfx=0 hfy=0)
+t  2 -     00>00 fc=2   b0=0 face=3 sl=7 F=(0,0,0) rng A3E4185E>A3E4185E d=0 
+t  3 -     00>00 fc=3   b0=0 face=3 sl=7 F=(0,0,0) rng A3E4185E>A3E4185E d=0 
+t  4 -     00>00 fc=4   b0=0 face=3 sl=7 F=(0,0,0) rng A3E4185E>A3E4185E d=0 

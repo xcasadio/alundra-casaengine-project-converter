@@ -1,0 +1,24 @@
+Série de tests pour D:\development\repo\alundra-casaengine-project-converter\Alundra.Tests\bin\Release\net9.0-windows\Alundra.Tests.dll (.NETCoreApp,Version=v9.0)
+Au total, 1 fichiers de test ont correspondu au modèle spécifié.
+[xUnit.net 00:00:29.64]     Alundra.Tests.Arcs.ShipCorridorArcTests.A5r_HoldingDownInPlace_TheShipRollsTheHeroOnce_ThenTheDownPushedPortalLeadsToMap391 [FAIL]
+  Échoué Alundra.Tests.Arcs.ShipCorridorArcTests.A5r_HoldingDownInPlace_TheShipRollsTheHeroOnce_ThenTheDownPushedPortalLeadsToMap391 [569 ms]
+  Message d'erreur :
+   Assert.Equal() Failure: Values differ
+Expected: 2
+Actual:   18
+  Arborescence des appels de procédure :
+     at Alundra.Tests.Arcs.ShipCorridorArcTests.A5r_HoldingDownInPlace_TheShipRollsTheHeroOnce_ThenTheDownPushedPortalLeadsToMap391() in D:\development\repo\alundra-casaengine-project-converter\Alundra.Tests\Arcs\ShipCorridorArcTests.cs:line 226
+   at System.RuntimeMethodHandle.InvokeMethod(Object target, Void** arguments, Signature sig, Boolean isConstructor)
+   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+[xUnit.net 00:00:39.20]     Alundra.Tests.Arcs.ShipBarricadeArcTests.B6_TheRollWhileCarrying_RecFiveStaysInTheHands_TheMeasuredPath(k: 3, liftImage: 75, standTick: 263, pollImage: 89) [FAIL]
+  Échoué Alundra.Tests.Arcs.ShipBarricadeArcTests.B6_TheRollWhileCarrying_RecFiveStaysInTheHands_TheMeasuredPath(k: 3, liftImage: 75, standTick: 263, pollImage: 89) [599 ms]
+  Message d'erreur :
+   roll+0 x: expected 653,6294, got 656,81591796875
+  Arborescence des appels de procédure :
+     at Alundra.Tests.Arcs.ShipBarricadeArcTests.AssertNear(Double expected, Double actual, String what) in D:\development\repo\alundra-casaengine-project-converter\Alundra.Tests\Arcs\ShipBarricadeArcTests.cs:line 497
+   at Alundra.Tests.Arcs.ShipBarricadeArcTests.B6_TheRollWhileCarrying_RecFiveStaysInTheHands_TheMeasuredPath(Int32 k, Int32 liftImage, Int32 standTick, Int32 pollImage) in D:\development\repo\alundra-casaengine-project-converter\Alundra.Tests\Arcs\ShipBarricadeArcTests.cs:line 981
+   at InvokeStub_ShipBarricadeArcTests.B6_TheRollWhileCarrying_RecFiveStaysInTheHands_TheMeasuredPath(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithFewArgs(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+Message du collecteur de données 'Blame' : Tous les tests ont fini de s'exécuter. Le fichier de séquence ne sera pas généré.
+
+Échoué!  - échec :     2, réussite :  2283, ignorée(s) :     0, total :  2285, durée : 5 m 43 s - Alundra.Tests.dll (net9.0)

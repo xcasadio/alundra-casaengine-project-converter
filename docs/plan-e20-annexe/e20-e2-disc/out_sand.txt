@@ -1,0 +1,4 @@
+# state poked to 0x23 with ForceX 100000 before tick 1, 17 ticks, nothing held
+t 1 state(call)=23 fc=0 draws=3 FX7 args(x,y,z)=(40894464,31457280,1) slot: pos=(41238693,31083820,1) F=(0,0,89431)
+# state poked to 0x24 with ForceX 100000 before tick 1, 17 ticks, nothing held
+t 1 state(call)=24 fc=0 draws=3 FX7 args(x,y,z)=(40894464,31457280,1) slot: pos=(41238693,31083820,1) F=(0,0,89431)

@@ -1,0 +1,206 @@
+Série de tests pour D:\development\repo\alundra-casaengine-project-converter\Alundra.Tests\bin\Release\net9.0-windows\Alundra.Tests.dll (.NETCoreApp,Version=v9.0)
+Au total, 1 fichiers de test ont correspondu au modèle spécifié.
+[xUnit.net 00:00:01.37]     Alundra.Tests.Hero.HeroJumpTests.UJSND_TheSoundOfASwitchIsAskedOnceAtTheTickOfTheSwitch_NeverForTheFlyOpcode_NorAtTheFirstSwitchOfAnArrival [FAIL]
+  Échoué Alundra.Tests.Hero.HeroJumpTests.UJSND_TheSoundOfASwitchIsAskedOnceAtTheTickOfTheSwitch_NeverForTheFlyOpcode_NorAtTheFirstSwitchOfAnArrival [3 ms]
+  Message d'erreur :
+   Assert.Equal() Failure: Collections differ
+           ↓ (pos 0)
+Expected: [10]
+Actual:   [11, 10]
+           ↑ (pos 0)
+  Arborescence des appels de procédure :
+     at Alundra.Tests.Hero.HeroJumpTests.UJSND_TheSoundOfASwitchIsAskedOnceAtTheTickOfTheSwitch_NeverForTheFlyOpcode_NorAtTheFirstSwitchOfAnArrival() in D:\development\repo\alundra-casaengine-project-converter\Alundra.Tests\Hero\HeroJumpTests.cs:line 268
+   at System.RuntimeMethodHandle.InvokeMethod(Object target, Void** arguments, Signature sig, Boolean isConstructor)
+   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+[xUnit.net 00:00:23.39]     Alundra.Tests.Hero.HeroItemUseTests.A7_AnEdgeOfTheCircle_InAStateThatCallsTryUseItem_StartsTheItem(state: 20) [FAIL]
+[xUnit.net 00:00:23.39]     Alundra.Tests.Hero.HeroItemUseTests.A7_AnEdgeOfTheCircle_InAStateThatCallsTryUseItem_StartsTheItem(state: 66) [FAIL]
+[xUnit.net 00:00:23.39]     Alundra.Tests.Hero.HeroItemUseTests.A7_AnEdgeOfTheCircle_InAStateThatCallsTryUseItem_StartsTheItem(state: 22) [FAIL]
+  Échoué Alundra.Tests.Hero.HeroItemUseTests.A7_AnEdgeOfTheCircle_InAStateThatCallsTryUseItem_StartsTheItem(state: 20) [< 1 ms]
+  Message d'erreur :
+   Assert.Empty() Failure: Collection was not empty
+Collection: [11]
+  Arborescence des appels de procédure :
+     at Alundra.Tests.Hero.HeroItemUseTests.A7_AnEdgeOfTheCircle_InAStateThatCallsTryUseItem_StartsTheItem(UInt32 state) in D:\development\repo\alundra-casaengine-project-converter\Alundra.Tests\Hero\HeroItemUseTests.cs:line 551
+   at System.RuntimeMethodHandle.InvokeMethod(Object target, Void** arguments, Signature sig, Boolean isConstructor)
+   at System.Reflection.MethodBaseInvoker.InvokeDirectByRefWithFewArgs(Object obj, Span`1 copyOfArgs, BindingFlags invokeAttr)
+  Échoué Alundra.Tests.Hero.HeroItemUseTests.A7_AnEdgeOfTheCircle_InAStateThatCallsTryUseItem_StartsTheItem(state: 66) [< 1 ms]
+  Message d'erreur :
+   Assert.Empty() Failure: Collection was not empty
+Collection: [11]
+  Arborescence des appels de procédure :
+     at Alundra.Tests.Hero.HeroItemUseTests.A7_AnEdgeOfTheCircle_InAStateThatCallsTryUseItem_StartsTheItem(UInt32 state) in D:\development\repo\alundra-casaengine-project-converter\Alundra.Tests\Hero\HeroItemUseTests.cs:line 551
+   at InvokeStub_HeroItemUseTests.A7_AnEdgeOfTheCircle_InAStateThatCallsTryUseItem_StartsTheItem(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithOneArg(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Échoué Alundra.Tests.Hero.HeroItemUseTests.A7_AnEdgeOfTheCircle_InAStateThatCallsTryUseItem_StartsTheItem(state: 22) [< 1 ms]
+  Message d'erreur :
+   Assert.Empty() Failure: Collection was not empty
+Collection: [11]
+  Arborescence des appels de procédure :
+     at Alundra.Tests.Hero.HeroItemUseTests.A7_AnEdgeOfTheCircle_InAStateThatCallsTryUseItem_StartsTheItem(UInt32 state) in D:\development\repo\alundra-casaengine-project-converter\Alundra.Tests\Hero\HeroItemUseTests.cs:line 551
+   at InvokeStub_HeroItemUseTests.A7_AnEdgeOfTheCircle_InAStateThatCallsTryUseItem_StartsTheItem(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithOneArg(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+[xUnit.net 00:00:23.40]     Alundra.Tests.Hero.HeroItemUseTests.A7_AnEdgeOfTheCircle_InAStateThatCallsTryUseItem_StartsTheItem(state: 41) [FAIL]
+[xUnit.net 00:00:23.40]     Alundra.Tests.Hero.HeroItemUseTests.A7_AnEdgeOfTheCircle_InAStateThatCallsTryUseItem_StartsTheItem(state: 6) [FAIL]
+[xUnit.net 00:00:23.40]     Alundra.Tests.Hero.HeroItemUseTests.A7_AnEdgeOfTheCircle_InAStateThatCallsTryUseItem_StartsTheItem(state: 2) [FAIL]
+[xUnit.net 00:00:23.40]     Alundra.Tests.Hero.HeroItemUseTests.A7_AnEdgeOfTheCircle_InAStateThatCallsTryUseItem_StartsTheItem(state: 31) [FAIL]
+[xUnit.net 00:00:23.40]     Alundra.Tests.Hero.HeroItemUseTests.A7_AnEdgeOfTheCircle_InAStateThatCallsTryUseItem_StartsTheItem(state: 44) [FAIL]
+  Échoué Alundra.Tests.Hero.HeroItemUseTests.A7_AnEdgeOfTheCircle_InAStateThatCallsTryUseItem_StartsTheItem(state: 41) [< 1 ms]
+  Message d'erreur :
+   Assert.Empty() Failure: Collection was not empty
+Collection: [12]
+  Arborescence des appels de procédure :
+     at Alundra.Tests.Hero.HeroItemUseTests.A7_AnEdgeOfTheCircle_InAStateThatCallsTryUseItem_StartsTheItem(UInt32 state) in D:\development\repo\alundra-casaengine-project-converter\Alundra.Tests\Hero\HeroItemUseTests.cs:line 551
+   at InvokeStub_HeroItemUseTests.A7_AnEdgeOfTheCircle_InAStateThatCallsTryUseItem_StartsTheItem(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithOneArg(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Échoué Alundra.Tests.Hero.HeroItemUseTests.A7_AnEdgeOfTheCircle_InAStateThatCallsTryUseItem_StartsTheItem(state: 6) [< 1 ms]
+  Message d'erreur :
+   Assert.Empty() Failure: Collection was not empty
+Collection: [11]
+  Arborescence des appels de procédure :
+     at Alundra.Tests.Hero.HeroItemUseTests.A7_AnEdgeOfTheCircle_InAStateThatCallsTryUseItem_StartsTheItem(UInt32 state) in D:\development\repo\alundra-casaengine-project-converter\Alundra.Tests\Hero\HeroItemUseTests.cs:line 551
+   at InvokeStub_HeroItemUseTests.A7_AnEdgeOfTheCircle_InAStateThatCallsTryUseItem_StartsTheItem(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithOneArg(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Échoué Alundra.Tests.Hero.HeroItemUseTests.A7_AnEdgeOfTheCircle_InAStateThatCallsTryUseItem_StartsTheItem(state: 2) [< 1 ms]
+  Message d'erreur :
+   Assert.Empty() Failure: Collection was not empty
+Collection: [11]
+  Arborescence des appels de procédure :
+     at Alundra.Tests.Hero.HeroItemUseTests.A7_AnEdgeOfTheCircle_InAStateThatCallsTryUseItem_StartsTheItem(UInt32 state) in D:\development\repo\alundra-casaengine-project-converter\Alundra.Tests\Hero\HeroItemUseTests.cs:line 551
+   at InvokeStub_HeroItemUseTests.A7_AnEdgeOfTheCircle_InAStateThatCallsTryUseItem_StartsTheItem(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithOneArg(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Échoué Alundra.Tests.Hero.HeroItemUseTests.A7_AnEdgeOfTheCircle_InAStateThatCallsTryUseItem_StartsTheItem(state: 31) [< 1 ms]
+  Message d'erreur :
+   Assert.Empty() Failure: Collection was not empty
+Collection: [11]
+  Arborescence des appels de procédure :
+     at Alundra.Tests.Hero.HeroItemUseTests.A7_AnEdgeOfTheCircle_InAStateThatCallsTryUseItem_StartsTheItem(UInt32 state) in D:\development\repo\alundra-casaengine-project-converter\Alundra.Tests\Hero\HeroItemUseTests.cs:line 551
+   at InvokeStub_HeroItemUseTests.A7_AnEdgeOfTheCircle_InAStateThatCallsTryUseItem_StartsTheItem(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithOneArg(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Échoué Alundra.Tests.Hero.HeroItemUseTests.A7_AnEdgeOfTheCircle_InAStateThatCallsTryUseItem_StartsTheItem(state: 44) [< 1 ms]
+  Message d'erreur :
+   Assert.Empty() Failure: Collection was not empty
+Collection: [11]
+  Arborescence des appels de procédure :
+     at Alundra.Tests.Hero.HeroItemUseTests.A7_AnEdgeOfTheCircle_InAStateThatCallsTryUseItem_StartsTheItem(UInt32 state) in D:\development\repo\alundra-casaengine-project-converter\Alundra.Tests\Hero\HeroItemUseTests.cs:line 551
+   at InvokeStub_HeroItemUseTests.A7_AnEdgeOfTheCircle_InAStateThatCallsTryUseItem_StartsTheItem(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithOneArg(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+[xUnit.net 00:00:23.40]     Alundra.Tests.Hero.HeroItemUseTests.A7_AnEdgeOfTheCircle_InAStateThatCallsTryUseItem_StartsTheItem(state: 45) [FAIL]
+[xUnit.net 00:00:23.41]     Alundra.Tests.Hero.HeroItemUseTests.A7_AnEdgeOfTheCircle_InAStateThatCallsTryUseItem_StartsTheItem(state: 11) [FAIL]
+[xUnit.net 00:00:23.41]     Alundra.Tests.Hero.HeroItemUseTests.A7_AnEdgeOfTheCircle_InAStateThatCallsTryUseItem_StartsTheItem(state: 75) [FAIL]
+  Échoué Alundra.Tests.Hero.HeroItemUseTests.A7_AnEdgeOfTheCircle_InAStateThatCallsTryUseItem_StartsTheItem(state: 45) [< 1 ms]
+  Message d'erreur :
+   Assert.Empty() Failure: Collection was not empty
+Collection: [11]
+  Arborescence des appels de procédure :
+     at Alundra.Tests.Hero.HeroItemUseTests.A7_AnEdgeOfTheCircle_InAStateThatCallsTryUseItem_StartsTheItem(UInt32 state) in D:\development\repo\alundra-casaengine-project-converter\Alundra.Tests\Hero\HeroItemUseTests.cs:line 551
+   at InvokeStub_HeroItemUseTests.A7_AnEdgeOfTheCircle_InAStateThatCallsTryUseItem_StartsTheItem(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithOneArg(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Échoué Alundra.Tests.Hero.HeroItemUseTests.A7_AnEdgeOfTheCircle_InAStateThatCallsTryUseItem_StartsTheItem(state: 11) [< 1 ms]
+  Message d'erreur :
+   Assert.Empty() Failure: Collection was not empty
+Collection: [11]
+  Arborescence des appels de procédure :
+     at Alundra.Tests.Hero.HeroItemUseTests.A7_AnEdgeOfTheCircle_InAStateThatCallsTryUseItem_StartsTheItem(UInt32 state) in D:\development\repo\alundra-casaengine-project-converter\Alundra.Tests\Hero\HeroItemUseTests.cs:line 551
+   at InvokeStub_HeroItemUseTests.A7_AnEdgeOfTheCircle_InAStateThatCallsTryUseItem_StartsTheItem(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithOneArg(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Échoué Alundra.Tests.Hero.HeroItemUseTests.A7_AnEdgeOfTheCircle_InAStateThatCallsTryUseItem_StartsTheItem(state: 75) [< 1 ms]
+  Message d'erreur :
+   Assert.Empty() Failure: Collection was not empty
+Collection: [11]
+  Arborescence des appels de procédure :
+     at Alundra.Tests.Hero.HeroItemUseTests.A7_AnEdgeOfTheCircle_InAStateThatCallsTryUseItem_StartsTheItem(UInt32 state) in D:\development\repo\alundra-casaengine-project-converter\Alundra.Tests\Hero\HeroItemUseTests.cs:line 551
+   at InvokeStub_HeroItemUseTests.A7_AnEdgeOfTheCircle_InAStateThatCallsTryUseItem_StartsTheItem(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithOneArg(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+[xUnit.net 00:00:23.41]     Alundra.Tests.Hero.HeroItemUseTests.A7_AnEdgeOfTheCircle_InAStateThatCallsTryUseItem_StartsTheItem(state: 48) [FAIL]
+[xUnit.net 00:00:23.41]     Alundra.Tests.Hero.HeroItemUseTests.A7_AnEdgeOfTheCircle_InAStateThatCallsTryUseItem_StartsTheItem(state: 23) [FAIL]
+[xUnit.net 00:00:23.41]     Alundra.Tests.Hero.HeroItemUseTests.A7_AnEdgeOfTheCircle_InAStateThatCallsTryUseItem_StartsTheItem(state: 65) [FAIL]
+[xUnit.net 00:00:23.41]     Alundra.Tests.Hero.HeroItemUseTests.A7_AnEdgeOfTheCircle_InAStateThatCallsTryUseItem_StartsTheItem(state: 38) [FAIL]
+[xUnit.net 00:00:23.41]     Alundra.Tests.Hero.HeroItemUseTests.A7_AnEdgeOfTheCircle_InAStateThatCallsTryUseItem_StartsTheItem(state: 43) [FAIL]
+  Échoué Alundra.Tests.Hero.HeroItemUseTests.A7_AnEdgeOfTheCircle_InAStateThatCallsTryUseItem_StartsTheItem(state: 48) [< 1 ms]
+  Message d'erreur :
+   Assert.Empty() Failure: Collection was not empty
+Collection: [11]
+  Arborescence des appels de procédure :
+     at Alundra.Tests.Hero.HeroItemUseTests.A7_AnEdgeOfTheCircle_InAStateThatCallsTryUseItem_StartsTheItem(UInt32 state) in D:\development\repo\alundra-casaengine-project-converter\Alundra.Tests\Hero\HeroItemUseTests.cs:line 551
+   at InvokeStub_HeroItemUseTests.A7_AnEdgeOfTheCircle_InAStateThatCallsTryUseItem_StartsTheItem(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithOneArg(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Échoué Alundra.Tests.Hero.HeroItemUseTests.A7_AnEdgeOfTheCircle_InAStateThatCallsTryUseItem_StartsTheItem(state: 23) [< 1 ms]
+  Message d'erreur :
+   Assert.Empty() Failure: Collection was not empty
+Collection: [11]
+  Arborescence des appels de procédure :
+     at Alundra.Tests.Hero.HeroItemUseTests.A7_AnEdgeOfTheCircle_InAStateThatCallsTryUseItem_StartsTheItem(UInt32 state) in D:\development\repo\alundra-casaengine-project-converter\Alundra.Tests\Hero\HeroItemUseTests.cs:line 551
+   at InvokeStub_HeroItemUseTests.A7_AnEdgeOfTheCircle_InAStateThatCallsTryUseItem_StartsTheItem(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithOneArg(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Échoué Alundra.Tests.Hero.HeroItemUseTests.A7_AnEdgeOfTheCircle_InAStateThatCallsTryUseItem_StartsTheItem(state: 65) [< 1 ms]
+  Message d'erreur :
+   Assert.Empty() Failure: Collection was not empty
+Collection: [11]
+  Arborescence des appels de procédure :
+     at Alundra.Tests.Hero.HeroItemUseTests.A7_AnEdgeOfTheCircle_InAStateThatCallsTryUseItem_StartsTheItem(UInt32 state) in D:\development\repo\alundra-casaengine-project-converter\Alundra.Tests\Hero\HeroItemUseTests.cs:line 551
+   at InvokeStub_HeroItemUseTests.A7_AnEdgeOfTheCircle_InAStateThatCallsTryUseItem_StartsTheItem(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithOneArg(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Échoué Alundra.Tests.Hero.HeroItemUseTests.A7_AnEdgeOfTheCircle_InAStateThatCallsTryUseItem_StartsTheItem(state: 38) [< 1 ms]
+  Message d'erreur :
+   Assert.Empty() Failure: Collection was not empty
+Collection: [11]
+  Arborescence des appels de procédure :
+     at Alundra.Tests.Hero.HeroItemUseTests.A7_AnEdgeOfTheCircle_InAStateThatCallsTryUseItem_StartsTheItem(UInt32 state) in D:\development\repo\alundra-casaengine-project-converter\Alundra.Tests\Hero\HeroItemUseTests.cs:line 551
+   at InvokeStub_HeroItemUseTests.A7_AnEdgeOfTheCircle_InAStateThatCallsTryUseItem_StartsTheItem(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithOneArg(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Échoué Alundra.Tests.Hero.HeroItemUseTests.A7_AnEdgeOfTheCircle_InAStateThatCallsTryUseItem_StartsTheItem(state: 43) [< 1 ms]
+  Message d'erreur :
+   Assert.Empty() Failure: Collection was not empty
+Collection: [11]
+  Arborescence des appels de procédure :
+     at Alundra.Tests.Hero.HeroItemUseTests.A7_AnEdgeOfTheCircle_InAStateThatCallsTryUseItem_StartsTheItem(UInt32 state) in D:\development\repo\alundra-casaengine-project-converter\Alundra.Tests\Hero\HeroItemUseTests.cs:line 551
+   at InvokeStub_HeroItemUseTests.A7_AnEdgeOfTheCircle_InAStateThatCallsTryUseItem_StartsTheItem(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithOneArg(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+[xUnit.net 00:00:23.42]     Alundra.Tests.Hero.HeroItemUseTests.A7_AnEdgeOfTheCircle_InAStateThatCallsTryUseItem_StartsTheItem(state: 70) [FAIL]
+  Échoué Alundra.Tests.Hero.HeroItemUseTests.A7_AnEdgeOfTheCircle_InAStateThatCallsTryUseItem_StartsTheItem(state: 70) [< 1 ms]
+  Message d'erreur :
+   Assert.Empty() Failure: Collection was not empty
+Collection: [11]
+  Arborescence des appels de procédure :
+     at Alundra.Tests.Hero.HeroItemUseTests.A7_AnEdgeOfTheCircle_InAStateThatCallsTryUseItem_StartsTheItem(UInt32 state) in D:\development\repo\alundra-casaengine-project-converter\Alundra.Tests\Hero\HeroItemUseTests.cs:line 551
+   at InvokeStub_HeroItemUseTests.A7_AnEdgeOfTheCircle_InAStateThatCallsTryUseItem_StartsTheItem(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithOneArg(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+[xUnit.net 00:00:23.42]     Alundra.Tests.Hero.HeroItemUseTests.A7_AnEdgeOfTheCircle_InAStateThatCallsTryUseItem_StartsTheItem(state: 21) [FAIL]
+[xUnit.net 00:00:23.42]     Alundra.Tests.Hero.HeroItemUseTests.A7_AnEdgeOfTheCircle_InAStateThatCallsTryUseItem_StartsTheItem(state: 10) [FAIL]
+[xUnit.net 00:00:23.42]     Alundra.Tests.Hero.HeroItemUseTests.A7_AnEdgeOfTheCircle_InAStateThatCallsTryUseItem_StartsTheItem(state: 46) [FAIL]
+[xUnit.net 00:00:23.42]     Alundra.Tests.Hero.HeroItemUseTests.A7_AnEdgeOfTheCircle_InAStateThatCallsTryUseItem_StartsTheItem(state: 47) [FAIL]
+  Échoué Alundra.Tests.Hero.HeroItemUseTests.A7_AnEdgeOfTheCircle_InAStateThatCallsTryUseItem_StartsTheItem(state: 21) [< 1 ms]
+  Message d'erreur :
+   Assert.Empty() Failure: Collection was not empty
+Collection: [11]
+  Arborescence des appels de procédure :
+     at Alundra.Tests.Hero.HeroItemUseTests.A7_AnEdgeOfTheCircle_InAStateThatCallsTryUseItem_StartsTheItem(UInt32 state) in D:\development\repo\alundra-casaengine-project-converter\Alundra.Tests\Hero\HeroItemUseTests.cs:line 551
+   at InvokeStub_HeroItemUseTests.A7_AnEdgeOfTheCircle_InAStateThatCallsTryUseItem_StartsTheItem(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithOneArg(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Échoué Alundra.Tests.Hero.HeroItemUseTests.A7_AnEdgeOfTheCircle_InAStateThatCallsTryUseItem_StartsTheItem(state: 10) [< 1 ms]
+  Message d'erreur :
+   Assert.Empty() Failure: Collection was not empty
+Collection: [11]
+  Arborescence des appels de procédure :
+     at Alundra.Tests.Hero.HeroItemUseTests.A7_AnEdgeOfTheCircle_InAStateThatCallsTryUseItem_StartsTheItem(UInt32 state) in D:\development\repo\alundra-casaengine-project-converter\Alundra.Tests\Hero\HeroItemUseTests.cs:line 551
+   at InvokeStub_HeroItemUseTests.A7_AnEdgeOfTheCircle_InAStateThatCallsTryUseItem_StartsTheItem(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithOneArg(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Échoué Alundra.Tests.Hero.HeroItemUseTests.A7_AnEdgeOfTheCircle_InAStateThatCallsTryUseItem_StartsTheItem(state: 46) [< 1 ms]
+  Message d'erreur :
+   Assert.Empty() Failure: Collection was not empty
+Collection: [11]
+  Arborescence des appels de procédure :
+     at Alundra.Tests.Hero.HeroItemUseTests.A7_AnEdgeOfTheCircle_InAStateThatCallsTryUseItem_StartsTheItem(UInt32 state) in D:\development\repo\alundra-casaengine-project-converter\Alundra.Tests\Hero\HeroItemUseTests.cs:line 551
+   at InvokeStub_HeroItemUseTests.A7_AnEdgeOfTheCircle_InAStateThatCallsTryUseItem_StartsTheItem(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithOneArg(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Échoué Alundra.Tests.Hero.HeroItemUseTests.A7_AnEdgeOfTheCircle_InAStateThatCallsTryUseItem_StartsTheItem(state: 47) [< 1 ms]
+  Message d'erreur :
+   Assert.Empty() Failure: Collection was not empty
+Collection: [11]
+  Arborescence des appels de procédure :
+     at Alundra.Tests.Hero.HeroItemUseTests.A7_AnEdgeOfTheCircle_InAStateThatCallsTryUseItem_StartsTheItem(UInt32 state) in D:\development\repo\alundra-casaengine-project-converter\Alundra.Tests\Hero\HeroItemUseTests.cs:line 551
+   at InvokeStub_HeroItemUseTests.A7_AnEdgeOfTheCircle_InAStateThatCallsTryUseItem_StartsTheItem(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithOneArg(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+Message du collecteur de données 'Blame' : Tous les tests ont fini de s'exécuter. Le fichier de séquence ne sera pas généré.
+
+Échoué!  - échec :    22, réussite :  1310, ignorée(s) :     0, total :  1332, durée : 1 m 10 s - Alundra.Tests.dll (net9.0)

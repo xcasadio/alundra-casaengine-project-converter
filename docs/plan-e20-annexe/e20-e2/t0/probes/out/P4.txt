@@ -1,0 +1,3 @@
+s0=12345678 afterEmit=12345678 direct=B806E07F afterDirect=B806E07F afterApply=5D571F09
+unchanged by the emission: True; direct draw is the first number: True; the application draws two more: True
+the spark's jitter comes from the draws 2 and 3: ForceX=140048 (expected 140048) ForceY=35492 (expected 35492)

@@ -1,0 +1,15 @@
+diff --git a/Alundra/Hero/PlayerAnimationEffects.cs b/Alundra/Hero/PlayerAnimationEffects.cs
+index bcedb192..0369bc05 100644
+--- a/Alundra/Hero/PlayerAnimationEffects.cs
++++ b/Alundra/Hero/PlayerAnimationEffects.cs
+@@ -53,8 +53,10 @@ internal static class PlayerAnimationEffects
+     /// <summary>
+     /// <c>CreatePlayerAnimationEffects(mode)</c>. <paramref name="mode"/> is <see cref="FreeMode"/> or <see cref="LockedMode"/>.
+     /// </summary>
++    [ThreadStatic] internal static Action<EntityScriptProxy, int>? ProbeForTests;
+     internal static void Create(EntityScriptProxy player, int mode)
+     {
++        ProbeForTests?.Invoke(player, mode);
+         var state = player.TargetAnimationId;
+ 
+         // 0x8002FB14-0x8002FDC8: the first dispatch. The states that are in neither list fall to 0x8002FDC8.

@@ -1,0 +1,233 @@
+diff --git a/Alundra/Hero/PlayerAnimationEffects.cs b/Alundra/Hero/PlayerAnimationEffects.cs
+index bcedb192..e748e1ca 100644
+--- a/Alundra/Hero/PlayerAnimationEffects.cs
++++ b/Alundra/Hero/PlayerAnimationEffects.cs
+@@ -206,13 +206,225 @@ internal static class PlayerAnimationEffects
+     // -----------------------------------------------------------------------------------------
+ 
+     /// <summary>Stub (E20.e2) of the run's steps and dust, <c>0x8002FB6C-0x8002FDC4</c> (state <c>0x29</c>): the sound of the slope every 8 ticks (<c>+0x1C</c> and 7) and the dust effects. Not ported.</summary>
+-    private static void PlayerRunStepEffects(EntityScriptProxy player, int mode) => Record(mode, RunStepStubName, player);
++    private static void PlayerRunStepEffects(EntityScriptProxy player, int mode)
++    {
++        Record(mode, RunStepStubName, player);
++        TempRun(player);
++    }
+ 
+     /// <summary>Stub (E20.e2) of the steps and the walk cycle, <c>0x8002FE24-0x800301D4</c> (a force on X or Y, the states of <see cref="IsWalkStepState"/>): the sound of the slope, the dust, their phase gates on <c>+0x1C</c>. Called at every tick that reaches it; the gates are inside. Not ported.</summary>
+-    private static void PlayerWalkStepEffects(EntityScriptProxy player, int mode) => Record(mode, WalkStepStubName, player);
++    private static void PlayerWalkStepEffects(EntityScriptProxy player, int mode)
++    {
++        Record(mode, WalkStepStubName, player);
++        TempWalk(player);
++    }
+ 
+     /// <summary>Stub (E20.e2) of the landing, <c>0x80030224-0x800303CC</c>: the sound of the slope (11 on a flat ground) and the dust effect 7 (<c>0x8003BDD8</c>, which draws in the generator). Called only when the hero lands (the guards are ported in <see cref="Create"/>). Not ported.</summary>
+-    private static void PlayerLandingEffects(EntityScriptProxy player, int mode) => Record(mode, LandingStubName, player);
++    private static void PlayerLandingEffects(EntityScriptProxy player, int mode)
++    {
++        Record(mode, LandingStubName, player);
++        TempLand(player);
++    }
++
++    // ---- THROWAWAY WIRING of E20.e2 T0 (e): the inventory by execution. Never committed. ----
++    private static readonly short[] TempLandT = { 7, 7, 3, 3, 256, 384, 512, 640, 384, -192, 384, -192, 384, -96, 384, -288, 256, -192, 256, -64, 256, -128, 256, -128, 32, 32, 3, -128, 32, 32767, 16384, 0 };
++    private static readonly short[] TempWaterT = { 15, 15, 7, 7, 256, 320, 384, 448, 192, -96, 192, -96, 192, 0, 192, -192, 128, -128, 128, 0, 128, -64, 128, -64, 0, 0, 7, -64, 0, 0, 0, 0 };
++    private static readonly int[] TempWalkSnd = { 0, 20, 18, 16, 0, 0, 0, 0 };
++    private static readonly int[] TempRunSnd = { 12, 21, 19, 16, 21, 0, 12, 0 };
++    private static readonly int[] TempLandSnd = { 11, 21, 19, 17, 21, 0, 11, 0 };
++    private const int TempDust = 7;
++
++    private static bool TempWater(int slope) => slope is 1 or 2 or 4;
++
++    private static void TempSnd(EntityScriptProxy p, int id)
++    {
++        if (id > 0)
++        {
++            p.ScriptHost?.SoundPlayer?.PlaySfx(id);
++        }
++    }
++
++    private static int TempHi(ulong r, ulong k) => unchecked((int)(((uint)r * k) >> 32));
++
++    private static void TempEmit(EntityScriptProxy p, Action<Alundra.Rendering.Effects.EffectReservoir> op)
++    {
++        if (p.ScriptHost?.EffectStage is { } stage)
++        {
++            stage.Emit(op);
++        }
++    }
++
++    private static void TempRun(EntityScriptProxy p)
++    {
++        var slope = p.Slope_18c & 7;
++        var fc = p.FrameCounter;
++        if ((fc & 7) == 0)
++        {
++            TempSnd(p, TempRunSnd[slope]);
++        }
++
++        var n = Math.Min(p.AnimCompleteCounter - 1, 3);
++        if (n < 0)
++        {
++            return;
++        }
++
++        var water = TempWater(slope);
++        var t = water ? TempWaterT : TempLandT;
++        var id = water ? 6 : TempDust;
++        if ((t[n] & fc) != 0)
++        {
++            return;
++        }
++
++        var face = PlayerManager.TickFacing(p) & 3;
++        var t2 = t[4 + n];
++        int x = p.PosX, y = p.PosY, z = p.FloorHeight + 1;
++        TempEmit(p, r =>
++        {
++            var s = r.Create(false, id, 0, x, y, z);
++            if (s == null)
++            {
++                return;
++            }
++
++            unchecked
++            {
++                var r1 = Alundra.Rng.GameRandom.Next();
++                var r2 = Alundra.Rng.GameRandom.Next();
++                var r3 = Alundra.Rng.GameRandom.Next();
++                s.ForceX = t[9 + 2 * face] * t2 + TempHi(r1, (ulong)(t[8 + 2 * face] * t2 + 1));
++                s.ForceY = t[19 + 2 * face] * t2 + TempHi(r2, (ulong)(t[18 + 2 * face] * t2 + 1));
++                s.ForceZ = t[25] * t2 + TempHi(r3, (ulong)(t[24] * t2 + 1));
++            }
++        });
++    }
++
++    private static void TempWalk(EntityScriptProxy p)
++    {
++        var slope = p.Slope_18c & 7;
++        var fc = p.FrameCounter;
++        var state = p.TargetAnimationId;
++        var water = TempWater(slope);
++        var t = water ? TempWaterT : TempLandT;
++        int x = p.PosX, y = p.PosY, z = p.FloorHeight + 1;
++        int fx = p.ForceX, fy = p.ForceY;
++        switch (state)
++        {
++            case 0x01:
++            case 0x07:
++                if ((fc & 0xF) == 0)
++                {
++                    TempSnd(p, TempWalkSnd[slope]);
++                }
++
++                break;
++            case 0x03:
++            case 0x04:
++            case 0x2A:
++                if (state == 0x03 && (fc & 7) == 0)
++                {
++                    TempSnd(p, TempRunSnd[slope]);
++                }
++
++                if ((fc & t[26]) != 0)
++                {
++                    break;
++                }
++
++                var m = state == 0x03 ? t[27] : t[28];
++                var id = water ? 6 : TempDust;
++                TempEmit(p, r =>
++                {
++                    var s = r.Create(false, id, 0, x, y, z);
++                    if (s == null)
++                    {
++                        return;
++                    }
++
++                    unchecked
++                    {
++                        var r1 = Alundra.Rng.GameRandom.Next();
++                        s.ForceX = (fx * m) >> 8;
++                        s.ForceY = (fy * m) >> 8;
++                        s.ForceZ = t[30] + TempHi(r1, (ulong)(t[29] + 1));
++                    }
++                });
++                break;
++            case 0x28:
++                if ((fc & 7) == 0)
++                {
++                    TempEmit(p, r =>
++                    {
++                        var s = r.Create(false, 6, 0, x, y, z);
++                        if (s != null)
++                        {
++                            s.ForceX = -fx / 4;
++                            s.ForceY = -fy / 4;
++                        }
++                    });
++                }
++
++                break;
++            case 0x23:
++            case 0x24:
++                if ((fc & (state == 0x23 ? 7 : 3)) == 0)
++                {
++                    TempEmit(p, r =>
++                    {
++                        var s = r.Create(false, TempDust, 0, x, y, z);
++                        if (s == null)
++                        {
++                            return;
++                        }
++
++                        unchecked
++                        {
++                            var r1 = Alundra.Rng.GameRandom.Next();
++                            var r2 = Alundra.Rng.GameRandom.Next();
++                            var r3 = Alundra.Rng.GameRandom.Next();
++                            s.X += -0xC0000 + TempHi(r1, 0x180001);
++                            s.Y += -0x80000 + TempHi(r2, 0x100001);
++                            s.ForceZ += 0x10000 + TempHi(r3, 0x10001);
++                        }
++                    });
++                }
++
++                break;
++        }
++    }
++
++    private static void TempLand(EntityScriptProxy p)
++    {
++        var slope = p.Slope_18c & 7;
++        TempSnd(p, TempLandSnd[slope]);
++        int x = p.PosX, y = p.PosY, z = p.FloorHeight + 1;
++        if (TempWater(slope))
++        {
++            TempEmit(p, r => r.Create(false, 6, 0, x, y, z));
++            return;
++        }
++
++        TempEmit(p, r =>
++        {
++            for (var i = 0; i < 3; i++)
++            {
++                var s = r.Create(false, TempDust, 0, x, y, z);
++                if (s == null)
++                {
++                    continue;
++                }
++
++                unchecked
++                {
++                    var r1 = Alundra.Rng.GameRandom.Next();
++                    var r2 = Alundra.Rng.GameRandom.Next();
++                    s.ForceX = TempHi(r1, 0x30001) - 0x18000;
++                    s.ForceY = TempHi(r2, 0x20001) - 0x10000;
++                }
++            }
++        });
++    }
+ 
+     /// <summary>
+     /// The grass cut, <c>0x8002FDC0</c> (the call <c>0x8003A7B0</c> with the hero), called at every tick of an attack state (the 15 states of <see cref="IsGrassCutState"/>, both modes): the journal of the call, then the port

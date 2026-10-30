@@ -1,0 +1,13 @@
+DIFF g7/tackle/R7-tackle-s36
+DIFF g7/tackle/R7-tackle-s38
+DIFF g7/tackle/R7-tackle-s40
+DIFF g7/tackle/R7-tackle-s42
+DIFF g7/tackle/R7-tackle-s44
+DIFF g7/tackle/R7-tackle-s46
+DIFF g7/tackle/R7-tackle-s48
+DIFF g7/tackle/R7-tackle-s50
+DIFF g7/tackle/R7-tackle-s52
+DIFF g7/tackle/R7-tackle-s54
+DIFF g7/tackle/R7-tackle-s56
+DIFF g7/tackle/R7-tackle-s58
+DIFF g7/tackle/R7-tackle-s60

@@ -1,0 +1,37 @@
+Série de tests pour D:\development\repo\alundra-casaengine-project-converter\Alundra.Tests\bin\Release\net9.0-windows\Alundra.Tests.dll (.NETCoreApp,Version=v9.0)
+Au total, 1 fichiers de test ont correspondu au modèle spécifié.
+[xUnit.net 00:01:30.66]     Alundra.Tests.Hero.SandCapeWorldTests.C4_TheCircleInMoving_PlungesAtOnce_TheForceFallsToNil_TheHeroDoesNotMove [FAIL]
+  Échoué Alundra.Tests.Hero.SandCapeWorldTests.C4_TheCircleInMoving_PlungesAtOnce_TheForceFallsToNil_TheHeroDoesNotMove [3 ms]
+  Message d'erreur :
+   Assert.Equal() Failure: Collections differ
+           ↓ (pos 0)
+Expected: [15]
+Actual:   [16, 15]
+           ↑ (pos 0)
+  Arborescence des appels de procédure :
+     at Alundra.Tests.Hero.SandCapeWorldTests.C4_TheCircleInMoving_PlungesAtOnce_TheForceFallsToNil_TheHeroDoesNotMove() in D:\development\repo\alundra-casaengine-project-converter\Alundra.Tests\Hero\SandCapeWorldTests.cs:line 212
+   at System.RuntimeMethodHandle.InvokeMethod(Object target, Void** arguments, Signature sig, Boolean isConstructor)
+   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+[xUnit.net 00:02:04.00]     Alundra.Tests.Hero.FlailBounceTests.FSteelAir_AHitAtTick8_BouncesTo0x26_ThenLands_LandingStubCalledAtTick22 [FAIL]
+  Échoué Alundra.Tests.Hero.FlailBounceTests.FSteelAir_AHitAtTick8_BouncesTo0x26_ThenLands_LandingStubCalledAtTick22 [3 ms]
+  Message d'erreur :
+   1 differences with the oracle; the first ones:
+F-steel-air tick 22 sounds: dll [11], oracle []
+  Arborescence des appels de procédure :
+     at Alundra.Tests.Hero.FlailBounceTests.AssertEqualToOracle(MontageResult result) in D:\development\repo\alundra-casaengine-project-converter\Alundra.Tests\Hero\FlailBounceTests.cs:line 673
+   at Alundra.Tests.Hero.FlailBounceTests.FSteelAir_AHitAtTick8_BouncesTo0x26_ThenLands_LandingStubCalledAtTick22() in D:\development\repo\alundra-casaengine-project-converter\Alundra.Tests\Hero\FlailBounceTests.cs:line 735
+   at System.RuntimeMethodHandle.InvokeMethod(Object target, Void** arguments, Signature sig, Boolean isConstructor)
+   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+[xUnit.net 00:02:04.04]     Alundra.Tests.Hero.FlailBounceTests.FIronAir_AHitAtTick8_BouncesTo0x1F_Then0x2D_AndTheJumpLandsAtTick22_LandingStubCalledThere [FAIL]
+  Échoué Alundra.Tests.Hero.FlailBounceTests.FIronAir_AHitAtTick8_BouncesTo0x1F_Then0x2D_AndTheJumpLandsAtTick22_LandingStubCalledThere [1 ms]
+  Message d'erreur :
+   1 differences with the oracle; the first ones:
+F-iron-air tick 22 sounds: dll [11], oracle []
+  Arborescence des appels de procédure :
+     at Alundra.Tests.Hero.FlailBounceTests.AssertEqualToOracle(MontageResult result) in D:\development\repo\alundra-casaengine-project-converter\Alundra.Tests\Hero\FlailBounceTests.cs:line 673
+   at Alundra.Tests.Hero.FlailBounceTests.FIronAir_AHitAtTick8_BouncesTo0x1F_Then0x2D_AndTheJumpLandsAtTick22_LandingStubCalledThere() in D:\development\repo\alundra-casaengine-project-converter\Alundra.Tests\Hero\FlailBounceTests.cs:line 721
+   at System.RuntimeMethodHandle.InvokeMethod(Object target, Void** arguments, Signature sig, Boolean isConstructor)
+   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+Message du collecteur de données 'Blame' : Tous les tests ont fini de s'exécuter. Le fichier de séquence ne sera pas généré.
+
+Échoué!  - échec :     3, réussite :   902, ignorée(s) :     0, total :   905, durée : 2 m 3 s - Alundra.Tests.dll (net9.0)

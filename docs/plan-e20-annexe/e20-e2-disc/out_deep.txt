@@ -1,0 +1,23 @@
+# P-deep: all deep water (word 0x800), swim boots, Triangle + Right 70 ticks (swim dash 0x28)
+t  1 1D>1D fc=1   slope=4 fx=      0 fy=      0 fz=      0 b0=0 draws=0  snd0
+t  2 0F>0F fc=2   slope=4 fx=   6912 fy=      0 fz=      0 b0=0 draws=0  snd22
+t 20 28>28 fc=20  slope=4 fx= 135168 fy=      0 fz=      0 b0=0 draws=0  snd21
+t 25 28>28 fc=25  slope=4 fx= 135168 fy=      0 fz=      0 b0=0 draws=0  FX6@(42731520,31457280,1)[F=-33792,0,0] callctx(state=28 fc=24 b0=0 face=3 slope=4 hfx=135168 hfy=0)
+t 33 28>28 fc=33  slope=4 fx= 135168 fy=      0 fz=      0 b0=0 draws=0  FX6@(43812864,31457280,1)[F=-33792,0,0] callctx(state=28 fc=32 b0=0 face=3 slope=4 hfx=135168 hfy=0)
+t 41 28>28 fc=41  slope=4 fx= 135168 fy=      0 fz=      0 b0=0 draws=0  FX6@(44894208,31457280,1)[F=-33792,0,0] callctx(state=28 fc=40 b0=0 face=3 slope=4 hfx=135168 hfy=0)
+t 49 28>28 fc=49  slope=4 fx= 135168 fy=      0 fz=      0 b0=0 draws=0  FX6@(45975552,31457280,1)[F=-33792,0,0] callctx(state=28 fc=48 b0=0 face=3 slope=4 hfx=135168 hfy=0)
+t 57 28>28 fc=57  slope=4 fx= 135168 fy=      0 fz=      0 b0=0 draws=0  FX6@(47056896,31457280,1)[F=-33792,0,0] callctx(state=28 fc=56 b0=0 face=3 slope=4 hfx=135168 hfy=0)
+t 62 1D>1D fc=62  slope=4 fx= 118272 fy=      0 fz=      0 b0=1 draws=0  snd0
+t 63 0F>0F fc=63  slope=4 fx= 117792 fy=      0 fz=      0 b0=1 draws=0  snd22
+
+# P-prep-diag: Triangle + Up + Right (a diagonal: the preparation never ends), 70 ticks
+t  1 29>29 fc=1   slope=0 fx=      0 fy=      0 fz=      0 b0=0 draws=0  snd0
+t  9 29>29 fc=9   slope=0 fx=      0 fy=      0 fz=      0 b0=0 draws=0  snd12
+t 17 29>29 fc=17  slope=0 fx=      0 fy=      0 fz=      0 b0=0 draws=0  snd12
+t 25 29>29 fc=25  slope=0 fx=      0 fy=      0 fz=      0 b0=1 draws=0  snd12
+t 33 29>29 fc=33  slope=0 fx=      0 fy=      0 fz=      0 b0=1 draws=3  snd12 FX7@(40894464,31457280,1)[F=-3061,9370,11179] callctx(state=29 fc=32 b0=1 face=3 slope=0 hfx=0 hfy=0)
+t 41 29>29 fc=41  slope=0 fx=      0 fy=      0 fz=      0 b0=1 draws=3  snd12 FX7@(40894464,31457280,1)[F=-6242,10169,13437] callctx(state=29 fc=40 b0=1 face=3 slope=0 hfx=0 hfy=0)
+t 49 29>29 fc=49  slope=0 fx=      0 fy=      0 fz=      0 b0=2 draws=3  snd12 FX7@(40894464,31457280,1)[F=-32581,15673,15770] callctx(state=29 fc=48 b0=1 face=3 slope=0 hfx=0 hfy=0)
+t 57 29>29 fc=57  slope=0 fx=      0 fy=      0 fz=      0 b0=2 draws=3  snd12 FX7@(40894464,31457280,1)[F=-87781,16640,19001] callctx(state=29 fc=56 b0=2 face=3 slope=0 hfx=0 hfy=0)
+t 65 29>29 fc=65  slope=0 fx=      0 fy=      0 fz=      0 b0=2 draws=3  snd12 FX7@(40894464,31457280,1)[F=26209,14907,20485] callctx(state=29 fc=64 b0=2 face=3 slope=0 hfx=0 hfy=0)
+

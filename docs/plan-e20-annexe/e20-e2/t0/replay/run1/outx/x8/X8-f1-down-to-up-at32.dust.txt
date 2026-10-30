@@ -1,0 +1,42 @@
+# X8-f1-down-to-up-at32: facing 0, Triangle + DR held, the pad changed to Triangle + UR at tick 32 (the first cloud of the preparation is born at tick 33), 40 ticks
+# start rng 12345678; one line per tick; FX<id>#<slot>@(x,y,z of the slot)[forces +0x54,+0x58,+0x5C]; ctx = the hero at the call
+t  1 RDT   29>29 fc=1   b0=0 face=0 sl=0 F=(0,0,0) rng 12345678>12345678 d=0 snd0
+t  2 RDT   29>29 fc=2   b0=0 face=0 sl=0 F=(0,0,0) rng 12345678>12345678 d=0 
+t  3 RDT   29>29 fc=3   b0=0 face=0 sl=0 F=(0,0,0) rng 12345678>12345678 d=0 
+t  4 RDT   29>29 fc=4   b0=0 face=0 sl=0 F=(0,0,0) rng 12345678>12345678 d=0 
+t  5 RDT   29>29 fc=5   b0=0 face=0 sl=0 F=(0,0,0) rng 12345678>12345678 d=0 
+t  6 RDT   29>29 fc=6   b0=0 face=0 sl=0 F=(0,0,0) rng 12345678>12345678 d=0 
+t  7 RDT   29>29 fc=7   b0=0 face=0 sl=0 F=(0,0,0) rng 12345678>12345678 d=0 
+t  8 RDT   29>29 fc=8   b0=0 face=0 sl=0 F=(0,0,0) rng 12345678>12345678 d=0 
+t  9 RDT   29>29 fc=9   b0=0 face=0 sl=0 F=(0,0,0) rng 12345678>12345678 d=0 snd12
+t 10 RDT   29>29 fc=10  b0=0 face=0 sl=0 F=(0,0,0) rng 12345678>12345678 d=0 
+t 11 RDT   29>29 fc=11  b0=0 face=0 sl=0 F=(0,0,0) rng 12345678>12345678 d=0 
+t 12 RDT   29>29 fc=12  b0=0 face=0 sl=0 F=(0,0,0) rng 12345678>12345678 d=0 
+t 13 RDT   29>29 fc=13  b0=0 face=0 sl=0 F=(0,0,0) rng 12345678>12345678 d=0 
+t 14 RDT   29>29 fc=14  b0=0 face=0 sl=0 F=(0,0,0) rng 12345678>12345678 d=0 
+t 15 RDT   29>29 fc=15  b0=0 face=0 sl=0 F=(0,0,0) rng 12345678>12345678 d=0 
+t 16 RDT   29>29 fc=16  b0=0 face=0 sl=0 F=(0,0,0) rng 12345678>12345678 d=0 
+t 17 RDT   29>29 fc=17  b0=0 face=0 sl=0 F=(0,0,0) rng 12345678>12345678 d=0 snd12
+t 18 RDT   29>29 fc=18  b0=0 face=0 sl=0 F=(0,0,0) rng 12345678>12345678 d=0 
+t 19 RDT   29>29 fc=19  b0=0 face=0 sl=0 F=(0,0,0) rng 12345678>12345678 d=0 
+t 20 RDT   29>29 fc=20  b0=0 face=0 sl=0 F=(0,0,0) rng 12345678>12345678 d=0 
+t 21 RDT   29>29 fc=21  b0=0 face=0 sl=0 F=(0,0,0) rng 12345678>12345678 d=0 
+t 22 RDT   29>29 fc=22  b0=0 face=0 sl=0 F=(0,0,0) rng 12345678>12345678 d=0 
+t 23 RDT   29>29 fc=23  b0=0 face=0 sl=0 F=(0,0,0) rng 12345678>12345678 d=0 
+t 24 RDT   29>29 fc=24  b0=0 face=0 sl=0 F=(0,0,0) rng 12345678>12345678 d=0 
+t 25 RDT   29>29 fc=25  b0=1 face=0 sl=0 F=(0,0,0) rng 12345678>12345678 d=0 snd12
+t 26 RDT   29>29 fc=26  b0=1 face=0 sl=0 F=(0,0,0) rng 12345678>12345678 d=0 
+t 27 RDT   29>29 fc=27  b0=1 face=0 sl=0 F=(0,0,0) rng 12345678>12345678 d=0 
+t 28 RDT   29>29 fc=28  b0=1 face=0 sl=0 F=(0,0,0) rng 12345678>12345678 d=0 
+t 29 RDT   29>29 fc=29  b0=1 face=0 sl=0 F=(0,0,0) rng 12345678>12345678 d=0 
+t 30 RDT   29>29 fc=30  b0=1 face=0 sl=0 F=(0,0,0) rng 12345678>12345678 d=0 
+t 31 RDT   29>29 fc=31  b0=1 face=0 sl=0 F=(0,0,0) rng 12345678>12345678 d=0 
+t 32 URT   29>29 fc=32  b0=1 face=1 sl=0 F=(0,0,0) rng 12345678>12345678 d=0 snd0
+t 33 URT   29>29 fc=33  b0=1 face=1 sl=0 F=(0,0,0) rng 12345678>5D571F09 d=3 snd12 FX7#0@(40894464,31457280,1)[F=21515,-23342,11179] ctx(state=29 fc=32 b0=1 face=1 slope=0 hfx=0 hfy=0)
+t 34 URT   29>29 fc=34  b0=1 face=1 sl=0 F=(0,0,0) rng 5D571F09>5D571F09 d=0 
+t 35 URT   29>29 fc=35  b0=1 face=1 sl=0 F=(0,0,0) rng 5D571F09>5D571F09 d=0 
+t 36 URT   29>29 fc=36  b0=1 face=1 sl=0 F=(0,0,0) rng 5D571F09>5D571F09 d=0 
+t 37 URT   29>29 fc=37  b0=1 face=1 sl=0 F=(0,0,0) rng 5D571F09>5D571F09 d=0 
+t 38 URT   29>29 fc=38  b0=1 face=1 sl=0 F=(0,0,0) rng 5D571F09>5D571F09 d=0 
+t 39 URT   29>29 fc=39  b0=1 face=1 sl=0 F=(0,0,0) rng 5D571F09>5D571F09 d=0 
+t 40 URT   29>29 fc=40  b0=1 face=1 sl=0 F=(0,0,0) rng 5D571F09>5D571F09 d=0 
