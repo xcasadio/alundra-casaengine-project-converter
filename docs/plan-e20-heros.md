@@ -394,6 +394,14 @@ ADR-0058) :
     (la carte 14) ; elles entrent dans l'ordre du thème 2 après h4f1 : …, h4e2, h4f1, h4f2, h3e1, h3e2, puis la fusion (h3e n'était pas dans
     l'ordre de D-E20-89 : une lecture de la session principale, les arcs vérifiant sur les vraies cartes les usages de la bombe livrés par
     h3a et h3b ; à confirmer par l'auteur) ; (3) leurs questions prennent le défaut (D-E20-83).
+  - **D-E20-94** (2026-10-30, ordre de l'auteur : « continue et dis moi si tu as des questions ? ») — La reprise d'**E20.h4f2** (Q-H4F2-R) est
+    lue comme celle d'h4f1 (D-E20-93 (1)) : une relecture neuve de sa révision 3, une époque neuve, non une reprise sans relecture. Elle rend
+    REVISE : la colonne de la poussée des tests de monde, héritée d'h4f1, comparait une valeur lue avant la consommation au mot `cc`/`d0`,
+    nul en fin de tick dans toutes les clés d'h4f1 et d'h4f2. h4f1 (révision 3.1) et h4f2 (révision 4) sont corrigées ensemble et relues
+    ensemble ; h4e2 n'a pas ce défaut, ses clés portent une colonne `push` propre.
+  - **D-E20-95** (2026-10-30, réponses de l'auteur : « 1 garde », « 2 corriges ») — (1) les arcs **h3e1** et **h3e2** restent dans le thème 2, après
+    h4f2 : le « à confirmer par l'auteur » de D-E20-93 (2) est levé ; (2) **O-H4E2-1 se corrige** : la tranche **E20.h4e2a** (§1.31.7a), après h2 et
+    avant i2b. Ordre du thème 2 : h2, h4e2a, i2b, eC, e2, h3c, h3d, h4e2, h4f1, h4f2, h3e1, h3e2, puis la fusion.
 
 Règles reconduites : `ALUN_CD.EXE` (France) tranche sur la décompilation, qui se lit et ne se corrige
 pas ; un défaut avéré de l'original se corrige ; tout écart du port est documenté dans le code et ici.
@@ -11985,7 +11993,7 @@ avec `barricade-m392` : se caler contre le haut de la porte, pousser la caisse b
 - **Recette de l'auteur** (non bloquante) : `barricade-m392` : se caler contre le haut de la porte, pousser la caisse basse, la soulever, la
   lancer, passer ; `porter-plateforme-m72` : attendre la plateforme et y monter.
 
-### 1.30 E20.h0 et E20.h3 — Le cadre de l'usage d'un objet, la bombe et les haricots ⏳ (détaillée le 2026-10-18 ; h0a, A362, h3a et h3b **faites et CONFIRMED** le 2026-10-26 ; h1 (§1.30.5) **faite et CONFIRMED** le 2026-10-30 ; les suivantes à leur section)
+### 1.30 E20.h0 et E20.h3 — Le cadre de l'usage d'un objet, la bombe et les haricots ⏳ (détaillée le 2026-10-18 ; h0a, A362, h3a et h3b **faites et CONFIRMED** le 2026-10-26 ; h1 (§1.30.5) et h2 (§1.30.6) **faites et CONFIRMED** le 2026-10-30 ; les suivantes à leur section)
 
 **Provenance.** Lecture au binaire du cadre et des tomes du 2026-10-17 (`docs/plan-e20-annexe/e20-h4/`, `report.md` §1 et `check.md`) ; lecture
 au binaire de la bombe et des haricots du 2026-10-18 et sa critique adverse (`docs/plan-e20-annexe/e20-h3/bin/report.md`,
@@ -13425,7 +13433,39 @@ verts. B (T2) : les cinq entrées ; les tests de production, sans couture, rouge
 - **Budget** : un `executor` par phase, deux tentatives ; `plan-verifier` avant ; deux verifiers frais après.
 - **Retour arrière** : rendre les cinq entrées à leurs bouchons ; la phase A reste inerte.
 
-#### 1.30.6 E20.h2 — La cape de sable (objet `0x20`, états `0x20` à `0x24`) ⏳ (détaillée le 2026-10-25 ; thème 2 ; ferme O-H-1 ; révisions 0 et 1 relues : REVISE ; révision 2 relue à la clôture : REVISE ; en pause de relecture jusqu'à D-E20-88 ; la révision 3 relue le 2026-10-26 (la relecture accordée par D-E20-81 après h0a) : REVISE ; révision 4 relue le 2026-10-27 (la reprise de D-E20-88, nouvelle époque) : REVISE ; révision 5 du 2026-10-27, **READY** à la deuxième relecture de l'époque, `plan-verifier` frais)
+#### 1.30.6 E20.h2 — La cape de sable (objet `0x20`, états `0x20` à `0x24`) ✅ (**faite et CONFIRMED le 2026-10-30**, `37daed4a` à `c2483abe`, ADR-0114 ; la cape jouable en production par le Rond ; O-H-1 fermé ; recette de l'auteur à faire ; détaillée le 2026-10-25 ; thème 2 ; ferme O-H-1 ; révisions 0 et 1 relues : REVISE ; révision 2 relue à la clôture : REVISE ; en pause de relecture jusqu'à D-E20-88 ; la révision 3 relue le 2026-10-26 (la relecture accordée par D-E20-81 après h0a) : REVISE ; révision 4 relue le 2026-10-27 (la reprise de D-E20-88, nouvelle époque) : REVISE ; révision 5 du 2026-10-27, **READY** à la deuxième relecture de l'époque, `plan-verifier` frais)
+
+**Écarts de l'exécution (2026-10-30, acceptés par la session principale, `docs/plan-e20-annexe/e20-h2/t0/`, `t1/`, `t2/`, `t3/`).**
+- **D-H2-9** (P3, disposition de l'avis du second verifier) — Les diagonales contre F1 et F2 égalent l'oracle à l'unité brute jusqu'au tick où l'axe
+  libre touche le mur ; à ce tick la DLL et le binaire diffèrent du pas de la recherche par moitiés, puis le décalage reste constant (22 464,
+  24 583, 11 776 et −11 771 unités brutes, moins de 0,4 px), `TheDiagonalWalk_AgainstTheEdge_IsTheOracle_UpToTheOneStepOfTheWallSlide`. Ce n'est pas
+  l'arrêt « un scénario qui diverge » : les ticks sont égaux, les valeurs de `xThen`, `yThen`, `endX` et `endY` sont celles des traces X4, et l'écart
+  est celui que D-E20-80 garde (la division conjointe du pas n'est pas portée, O-E19-42, D-E19-58), le même que `HeroDeepWaterWallTests` épingle ;
+  la cape n'y est pour rien.
+- **D-H2-10** — T0 : les « deux escaliers » de la carte 402 sont les cases de sable (5,10) et (6,10), hauteur 3, octet de pente 5 : la cape s'arrête à
+  y = 153 en descendant et à y = 199 en montant ; les cases `gp 70` essayées d'abord sont plates. La règle de terrain par le champ a besoin du pied :
+  le moteur sonde à pied + hauteur de pas, `RefreshHeroWalkabilityMask` donne donc au champ la hauteur de pas du héros (lue en `reach - StepHeight`).
+  P2 s'est révélée fausse dans le détail : sur la diagonale droite de F2 la condition de niveau de `BlockedCorners` ne change rien (la règle du champ
+  bloque le pas et `BlockedCorners` ne nourrit que le glissement et `ForceAdjusted`) ; la clé F2' (la marche partielle en diagonale) les sépare et
+  tue m17. Deux clés ajoutées : X4 (les diagonales), X5 (F2').
+- **D-H2-11** — La liste prédite de T0 (f) (cinq tests) égale la liste mesurée : `HeroItemUseTests.A4_…` (le bouchon passe à `0x1F`), `A6_…` (la
+  ligne `0x20` reste vraie, l'état étant hors de la table ; une ligne `0x3C` s'ajoute), `PlayerManagerTests.MovePlayer_AirStillOnTheGround_…` (`0x20` →
+  `0x39`), `InstantItemsProductionTests.P7_…` (`(0x20, true)` → `(0x20, false)`), `TheThirtySixPresets_…` → `TheFortyOnePresets_…` ; aucune clé inscrite,
+  les cinq sommes du registre n'ont pas bougé. T2 s'était arrêtée après la partition 3, le câblage non commité : T3 a fini les partitions, écrit
+  `t2/results.md` et commité (`b6d7d8e3`) avant ses propres tâches.
+- **Mutants** : 17 réels par T3, tous tués ; 22 par le premier verifier, 20 tués, 2 survivants (O-H2-2). Le mutant « la vitesse sans la division par
+  deux », que `t3/results.md` dit sans site en C#, en a un (`ScriptedMotion.cs:776`, antérieur à la tranche) : le premier verifier l'a appliqué, il
+  est tué par `TheDash_…Halved…`, C2 et C3.
+- **Suites** : 8 327 tests, zéro échec, en Release (copie neutralisée) et en Debug, sept partitions (635, 332, 598, 1 332, 905, 2 274, 2 251) ; rejouées
+  par le premier verifier ; 41 préréglages (`cape-m402`, `cape-m450`, `cape-m19`, `cape-m26`, `cape-m406`) ; `check_names.py --rules` : 0 ; le moteur,
+  le convertisseur et les données sans diff.
+- **Vraies cartes** (un test `ArcRun` jetable du premier verifier, retiré, `scratchpad/h2-verif/realmap.txt`) : le masque `0x10041` → `0x30041` au tick
+  du départ, le plongeon 72 ticks, la marche 49 152 par tick et le son 11 tous les 32 ticks, la ruée 110 592 et le son 17, la sortie 72 ticks, l'objet
+  libéré, le bit retombé, la marche libre : sur 402, 450, 19 et 26 ; sur 406 le héros entre dans un portail avant la ruée (reproduit sans la cape). Le
+  changement de carte réel n'est pas rejoué : lu au code (le pion neuf par monde), le test force `ItemInUse = 0`. La cape n'a pas été jouée dans l'exécutable.
+- **Reportés** : O-H2-2 (P3, deux chemins sans test), le cas « juste après une escalade » de la garde de la gravité (P4 ; `RefreshHeroWalkabilityMask`
+  n'écrit ni la gravité ni la vitesse de chute), le libellé « 51 états » de `StatesWithAnItemCall` (P4).
+- **Verifiers** : le premier (la tranche, le binaire désassemblé à part) : CONFIRMED ; le second (les épingles, le périmètre) : CONFIRMED.
 
 **Provenance.** Lecture seule du 2026-10-24 (HEAD `86d421b5` ; `report-main.md` et le critique frais `critic-main.md`, CONFIRMÉ avec des
 corrections reprises ici, dans le scratchpad de la session principale `scratchpad/t2-cape/`, à verser par T0 à
@@ -13551,7 +13591,7 @@ ses tables, `docs/test-saves.md` ; les tests ; l'annexe `docs/plan-e20-annexe/e2
 l'invulnérabilité se teste à la passe de coups) ; le moteur.
 
 **Tâches.**
-- ⏳ **T0 — Versement, oracle, sondes** (commit de docs). (a) Les prérequis ; (b) verser la lecture (`scratchpad/t2-cape/`, sans les copies
+- ✅ **T0 — Versement, oracle, sondes** (fait le 2026-10-30, `37daed4a` ; commit de docs). (a) Les prérequis ; (b) verser la lecture (`scratchpad/t2-cape/`, sans les copies
   d'annexes et les `__pycache__`) à `docs/plan-e20-annexe/e20-h2-disc/` ; (c) les clés de l'oracle rejouées depuis une copie (le départ, la
   sortie et ses bornes, le pilote, les chronologies C1 à C5, les vitesses, les terrains F1 à F4) ; plus : le coin mixte (un coin de sable contre
   de l'eau profonde au même niveau), le son 11 de chaque cycle de `0x23`, les deux escaliers de la carte 402 que la cape ne franchit pas ; (d)
@@ -13565,10 +13605,10 @@ l'invulnérabilité se teste à la passe de coups) ; le moteur.
   carte 450 (20, 46, 2), carte 19 (44, 40, 2 : un bloc sans courant ; pas (46, 30), qui est sur un courant), carte 26 (7, 34, 1), carte 406
   (12, 10, 1) ; (f) la liste prédite des tests déplacés (au moins `HeroItemUseTests.A4_…`, qui prend la cape `0x20` comme exemple de
   bouchon et en prend un autre, recompté au HEAD).
-- ⏳ **T1 — Phase A, tests d'abord** (rouges avant, puis verts ; aucun changement de production) : le départ (la grille pente 0 à 7 × états 0, 1, 2,
+- ✅ **T1 — Phase A, tests d'abord** (fait le 2026-10-30, `410c34c8`, `55797ae9` ; rouges avant, puis verts ; aucun changement de production) : le départ (la grille pente 0 à 7 × états 0, 1, 2,
   `0x2B`) ; la sortie (les 12 lignes d'état et de force ; la pente non testée) ; la boucle (les bornes de X, Y, Z ; les filtres ; les bornes de
   boucle) ; le pilote.
-- ⏳ **T2 — Phase B, tests de monde rouges avant** (le vrai contrôleur) : la gravité et la vitesse de chute du héros (`Settings.Gravity`,
+- ✅ **T2 — Phase B, tests de monde rouges avant** (fait le 2026-10-30, `a7fc4464`, `b6d7d8e3` ; le vrai contrôleur) : la gravité et la vitesse de chute du héros (`Settings.Gravity`,
   `MaxFallSpeed`) inchangées après plusieurs ticks sous le sable et après la sortie, au sol et juste après une escalade (vert avant et après,
   une garde) ; (révision 5) le bit suit `ItemInUse` au même tick : posé dans le mouvement du tick du départ, retiré dans celui du tick où
   l'enveloppe libère l'objet ; **un verrou du contrôle posé avant un tick, sous le sable : à ce tick, la branche verrouillée de `MovePlayer`
@@ -13582,7 +13622,7 @@ l'invulnérabilité se teste à la passe de coups) ; le moteur.
   sur l'herbe, pendant la ruée, quand une entité recouvre la boîte : le son 3) ; le verrou du
   contrôle qui remonte Alundra sans l'animation de sortie ; l'eau profonde ; l'invulnérabilité et la traversée d'une entité ; puis le
   câblage (les entrées de table, les cinq états, la règle de terrain) ; verts. Les exemples « état non porté » réécrits (D-H2-8).
-- ⏳ **T3 — Préréglages, suites, mutants, ADR** : les préréglages de T0 (e) et leurs tables ; la suite entière en Release (copie neutralisée) puis
+- ✅ **T3 — Préréglages, suites, mutants, ADR** (fait le 2026-10-30, `d0c5e8ec`, `c2483abe`, ADR-0114) : les préréglages de T0 (e) et leurs tables ; la suite entière en Release (copie neutralisée) puis
   en Debug en dernier, zéro échec, partitions disjointes ; les traces de la 389 ; `cmp` ; `check_names.py --rules` ; au moins 12 mutants réels,
   tous tués (la pente 3 en 2 ; l'état < 2 en ≤ 2 ; la sortie qui teste la pente ; un filtre de la boucle retiré ; `AnimFlags` au lieu de
   `HitAnimByte` ; le recouvrement symétrique ; le pilote qui n'annule pas en l'air ; la règle de terrain attachée à l'état au lieu de l'objet ;
@@ -13592,7 +13632,7 @@ l'invulnérabilité se teste à la passe de coups) ; le moteur.
   test du verrou, le héros déplacé hors du sable au tick même de l'annulation, ou par celui de la libération au bord du sable si T0 (d) l'a
   choisi) ; `ResyncControllerFromFlags` qui ne garde pas le bit de la cape (tué par le test de l'opcode de drapeaux) ; `BlockedCorners` sans
   la condition de niveau de la cape (tué par les tests de diagonale)) ; un ADR neuf ; O-H-1 fermé.
-- ⏳ **T4 — Verifiers frais** (la session principale) : un sur la tranche, un sur les épingles.
+- ✅ **T4 — Verifiers frais** (la session principale) : un sur la tranche, un sur les épingles (fait le 2026-10-30 : CONFIRMED, CONFIRMED).
 
 **Acceptation.** Les sorties de T0 (c) identiques ; les tests de T1 et T2 rouges avant leur phase et verts après (nommés) ; la suite en Release et
 en Debug, zéro échec ; les tests déplacés ⊂ la liste de T0 (f), chacun réécrit par dérivation ; le moteur, le convertisseur et les données sans
@@ -13608,7 +13648,7 @@ l'oracle qui diverge au-delà d'une épingle de tick ; un test hors de la liste 
 **Retour arrière.** La phase B se retire seule (les entrées de table et les états : la cape ne fait plus rien) ; la phase A ne change aucun
 comportement.
 
-### 1.31 E20.h4 — Les magies des tomes ⏳ (h4a, h4b1, h4c1, h4c2, h4d1, h4d2 et h4e1 **faites et CONFIRMED** du 2026-10-27 au 2026-10-29, §1.31.1 à §1.31.7 ; h4b1b abandonnée ; h4b2 fondue dans E20.i2 ; h4e2 et h4f1 **READY**, détaillées le 2026-10-29 au §1.31.8 et au §1.31.9 ; h4f2 détaillée le 2026-10-29 au §1.31.10, en pause de relecture, Q-H4F2-R)
+### 1.31 E20.h4 — Les magies des tomes ⏳ (h4a, h4b1, h4c1, h4c2, h4d1, h4d2 et h4e1 **faites et CONFIRMED** du 2026-10-27 au 2026-10-29, §1.31.1 à §1.31.7 ; h4b1b abandonnée ; h4b2 fondue dans E20.i2 ; h4e2 et h4f1 **READY**, détaillées le 2026-10-29 au §1.31.8 et au §1.31.9 ; h4f2 détaillée le 2026-10-29 au §1.31.10, révision 4 en relecture, D-E20-94)
 
 **Provenance.** Lecture au binaire du cadre et des tomes du 2026-10-17 et sa critique (`docs/plan-e20-annexe/e20-h4/`, `report.md` et `check.md`,
 la critique faisant foi : aucun fait de comportement réfuté ; D13, le sprite 154, la portée de Q-H4-2 et du §6 corrigés ; ses statistiques de
@@ -13667,7 +13707,7 @@ la contre-vérification faisant foi). Le cadre (h0a, §1.30.1) est un prérequis
 | **h4e1** vent 1 | Pilote `0x80035EB0`, la clé de distance de la requête (`DistanceKey`), le plancher de naissance ; **détaillée au §1.31.7** | h0a, h4a, h4b1 ; Q-H4E1-1, Q-H4B-2, -3 (défauts retenus) |
 | **h4e2** vent 2 | Pilote `0x80036218`, C65 (type 24 ; le 154 non inscrit, Q-H4E2-1), les tables 256, son annulation `0x80034EC4` ; **détaillée au §1.31.8** | h4a, h4b1, h4d1, h4d2, h4e1, E20.i2b (ex-h4b2, D-E20-61) ; Q-H4E2-1, -2, -3 (défauts retenus) |
 | **h4f1** eau 1 | Pilote `0x80035790`, C75 (type 19), le soin `0x80032F84`, les accès en mot à `+0x280..+0x290`, les drapeaux, son annulation `0x80034C54` ; **détaillée au §1.31.9, READY** (D-E20-93) | h4a, h4b1, h4d2, h4e1, h4e2 (les tables 256), E20.i2b (ex-h4b2, D-E20-61) ; Q-H4F1-1, -2, -3 (défauts retenus) |
-| **h4f2** eau 2 | La table de six orbes, le soin `0x80033274` (partagé avec la potion de h1), l'argument d'objet du pilote partagé, l'objet `0x2E` ; **détaillée au §1.31.10, en pause de relecture** (Q-H4F2-R) | h4f1, h1 (l'ordre de D-E20-89) ; Q-H4F2-1 à -4 (défauts retenus) |
+| **h4f2** eau 2 | La table de six orbes, le soin `0x80033274` (partagé avec la potion de h1), l'argument d'objet du pilote partagé, l'objet `0x2E` ; **détaillée au §1.31.10, révision 4 en relecture** (D-E20-94) | h4f1, h1 (l'ordre de D-E20-89) ; Q-H4F2-1 à -4 (défauts retenus) |
 
 ---
 
@@ -14940,6 +14980,93 @@ les trois entrées `0x31`.
 - **Retour arrière** : la phase B retire les trois entrées ; la phase A retire le fichier, le champ, `DistanceKey`, et la fonction du compte si elle
   vient de h4e1.
 
+#### 1.31.7a E20.h4e2a — La direction aux différences extrêmes : `GetDirectionToTarget` comme le binaire ⏳ (détaillée le 2026-10-30, révision 0 relue : REVISE ; révision 1 du 2026-10-30 relue : **READY**, `plan-verifier` frais ; ordre de l'auteur du 2026-10-30, D-E20-95 ; ferme O-H4E2-1 ; thème 2, après E20.h2 et avant E20.i2b)
+
+**Révision 1 (2026-10-30).** La relecture de la révision 0 (REVISE) a relevé un blocage, corrigé : le modèle du port tel qu'il est ne repliait pas
+l'indice sur 32 bits ; il annonçait une exception pour `(0, int.MinValue)` là où le C# déborde sans bruit et rend 24. Le total (2 220), le SHA-1 des
+vecteurs et le rouge de (d2) ne bougent pas ; la répartition et les cas nommés du manifeste sont remesurés.
+
+**Portée.** Le port `ScriptHelper.GetDirectionToTarget` (`Alundra/Events/ScriptHelper.cs:77`) compare en signé et décale en arithmétique là où la
+routine du binaire `0x8002E814` compare en non signé et décale en logique. Pour une composante égale à `int.MinValue` (deux positions à 32 768 px
+l'une de l'autre) il lève ou rend une autre direction. **Rien ne change à l'écran** : les cartes font au plus 1 248 px. La tranche rend le port
+exact, sur ordre de l'auteur, avant le vent 2, dont 44 vecteurs passent par cette valeur (critique d'h4e2, C1).
+
+**Faits** (lus au HEAD `252c3163` ; mesurés le 2026-10-30, `t2-next/h4e2a/`, versés par T0).
+- **Le binaire** (`docs/plan-e20-annexe/e20-h4e2/disc/lst/dirto_8002E814.txt`) : les signes en signé (`slti a1, 1`, `bgez a0`, `bgez a1`) ; les
+  opposés par `negu`, qui laisse `0x80000000` tel quel ; ensuite tout en non signé : le plus grand par `sltu`, la boucle des 29 seuils de
+  `0x80022688` par `sltu`, les deux décalages par `srlv`, l'indice `(a1 << 4) + a0` dans les 256 demi-mots de `0x80022488`.
+- **La DLL** (`:81-117`) : `x < y` en signé sur les opposés, `x >>= div` et `y >>= div` arithmétiques ; `(uint)greatest` n'est non signé que dans
+  la boucle des seuils ; `y * 16 + x` se calcule en `int` et déborde sans bruit (aucun `CheckForOverflowUnderflow` dans les projets), si bien que
+  `y = int.MinValue` et `|x| ≤ 0x7F` donnent la ligne 0 de la table sans lever, comme le fait « La direction » d'h4e2 le dit déjà. Le commentaire
+  de la fonction porte une adresse fausse (« 0x8003c... ») ; `DirectionTable` et `DivTable` portent déjà les bonnes (`0x80022488`, `0x80022688`).
+- **Les vecteurs** (`gen_dirto.py`, le vrai code par l'interpréteur MIPS de l'annexe d'h4e2, `disc/vech/`, deux exécutions au même manifeste) :
+  39 277 vecteurs `[x, y, direction]` (les paires de bords des seuils, une grille de pixels, 20 000 tirages à toutes les échelles, 2 000 à une
+  composante `int.MinValue`), SHA-1 `56b459593012fbc91d8ba2ebed6e2e0aed39477c` ; 2 231 ont une composante `int.MinValue`.
+- **L'écart mesuré** par un modèle Python du port tel qu'il est, l'indice replié sur 32 bits (révision 1) : **2 220 vecteurs faux** (1 309 lèvent,
+  911 rendent une autre direction), **0 hors de `int.MinValue`**. Les 11 autres vecteurs à `int.MinValue` tombent juste par hasard. Les cas nommés
+  du manifeste s'accordent avec P13b d'h4e2 : `(0, int.MinValue)` et `(1, int.MinValue)` rendent 24, `(−1, int.MinValue)` rend 8, le binaire 16.
+- **Le correctif** écrit en Python comme le C# le lira (`check_fix.py`) : 0 écart sur les 39 277. Mutants du modèle : le plus grand en signé 2 230
+  écarts ; le décalage arithmétique de X 704, de Y 1 161 ; `Math.Abs` 2 231 ; l'opposé de Y retiré 15 353 ; le seuil `<=` 251 ; X et Y échangés
+  34 555 ; `y < 0` au lieu de `y < 1` **0** (équivalent : la ligne 0 de la table vaut 0, comme l'a relevé h4e2).
+- **Les appelants de production** (dix sites, aucun touché) : `HeroInjury.cs:44`, `:47` ; `EventProgramRunner.cs:916`, `:3103`, `:3480` ;
+  `EnemyHelpers.cs:211`, `:240` ; `BeannoideAi.cs:199` ; `MurutaAi.cs:364` ; `FireTome1Ai.cs:212`. Une différence vaut `int.MinValue` seulement pour
+  deux positions à 32 768 px, hors de toute carte. Aucune entrée hors de `int.MinValue` ne change : le test (d3) le fixe.
+- **Les tests existants** : `EnemyHelpersTests.GetDirectionToTarget_EqualsTheBinarysDirectionRoutine_OnEveryState` (l'oracle `atan` d'E14.a0b) ne
+  contient aucune composante `int.MinValue` à lire par T0 (a) ; aucun test du dépôt ne fixe l'exception actuelle (recherche de `MinValue` faite
+  dans `Alundra.Tests/Ai`, `Hero`, `Events`) ; T0 (b) le refait sur tout `Alundra.Tests`.
+
+**Décisions.**
+- **D-H4E2A-1** — Le correctif tient dans `GetDirectionToTarget`, signature inchangée (`int x, int y`, `uint` en retour) : les grandeurs lues en
+  non signé après les signes (`x < 0 ? unchecked((uint)-x) : (uint)x`, de même pour Y), le plus grand comparé en non signé, les deux décalages
+  logiques, l'indice calculé sur les `uint`. Aucun appelant touché, aucune table touchée. L'adresse du commentaire est corrigée en `0x8002E814`
+  (le nettoyage local que la tâche demande : le commentaire dit « bit-for-bit »).
+- **D-H4E2A-2** — Aucun ADR : un écart de portage corrigé, ni architecture, ni format, ni API (la signature ne bouge pas). D-E20-95 et ce plan
+  en tiennent lieu.
+- **D-H4E2A-3** — E20.h4e2 reste écrite telle quelle : D-H4E2-5 classe chaque vecteur par le résultat de la DLL, sa sonde P13b mesure ; après cette
+  tranche, aucun vecteur n'est classé `binary_only`, sans changement de son texte. Son test (k2) à `dy = int.MinValue` continue de ne pas
+  affirmer la direction.
+
+**Hors périmètre.** Les appelants ; les autres fonctions de direction ; `EnemyHelpers.QuarterTurnTable` ; h4e2.
+
+**Fichiers.** `Alundra/Events/ScriptHelper.cs` ; un fichier de tests neuf (`Alundra.Tests/Events/ScriptHelperDirectionTests.cs`) ;
+`docs/plan-e20-annexe/e20-h4e2a/` ; ce plan.
+
+##### Tâches
+
+- ⏳ **T0 — Annexe, vecteurs, liste prédite** (aucun code ; commit de docs) : le HEAD de départ et la suite entière en Release (copie neutralisée) à
+  zéro échec, sinon arrêt ; verser `t2-next/h4e2a/` (`gen_dirto.py`, `check_fix.py`, `check_fix.txt`, `run1/`) à `docs/plan-e20-annexe/e20-h4e2a/`,
+  rejouer `gen_dirto.py` et `check_fix.py` depuis des copies, deux exécutions, le SHA-1 et le manifeste égaux à ceux du fait ci-dessus ; (a) lire
+  l'oracle `atan` et écrire qu'aucune ligne n'a de composante `int.MinValue` (si l'une en a, ce test est dans la liste prédite) ; (b) rechercher
+  `MinValue` et `GetDirectionToTarget` dans tout `Alundra.Tests` et écrire que rien ne fixe le comportement actuel à `int.MinValue` ; (c) la
+  liste prédite des tests déplacés : **vide**.
+- ⏳ **T1 — Tests d'abord, rouges avant, puis le code** : dans le fichier neuf, par le lecteur de vecteurs des tests d'`Alundra.Tests/Ai/Items/`
+  (nommé par T0) : (d1) les 39 277 vecteurs en un seul test, chaque résultat comparé, une exception comptée comme un écart ; rouge avant avec
+  exactement 2 220 écarts (le test les écrit dans son message) ; (d2) les neuf cas nommés du manifeste en `Theory` : `(int.MinValue, 0)` → 8,
+  `(0, int.MinValue)` → 16, `(int.MinValue, int.MinValue)` → 12, `(int.MinValue, 1)` → 8, `(1, int.MinValue)` → 16, `(int.MinValue, -1)` → 8,
+  `(-1, int.MinValue)` → 16, `(int.MinValue, int.MaxValue)` → 4, `(int.MaxValue, int.MinValue)` → 20 ; tous rouges avant ; (d3) le témoin : les
+  37 046 vecteurs sans composante `int.MinValue`, **verts avant et après** ; un commit de tests ; puis le code (D-H4E2A-1), verts ; un commit
+  de code.
+- ⏳ **T2 — Suites, mutants** : la suite entière en Release (copie neutralisée) puis en Debug en dernier, zéro échec, sept partitions disjointes
+  comme `docs/plan-e20-annexe/e20-h4e1/t2/suite/part.sh` ; les traces de la 389 restaurées si besoin ; `cmp` ; `check_names.py --rules` ; au moins
+  7 mutants réels du C#, chacun appliqué par script, la suite ciblée lancée (Release, copie neutralisée), puis annulé (`git diff` vide après chacun),
+  chacun tué par (d1) : le plus grand en signé ; le décalage arithmétique de X, de Y ; `Math.Abs` ; l'opposé de Y retiré ; le seuil `<=` ; X et Y
+  échangés. Équivalent déclaré : `y < 0` au lieu de `y < 1`. Résultats dans `docs/plan-e20-annexe/e20-h4e2a/t2/`, commit de docs.
+- ⏳ **T3 — Verifiers frais** (la session principale) : un sur la tranche, un sur les épingles.
+
+##### Acceptation
+
+- (d1) rouge avant avec exactement 2 220 écarts, (d2) rouge avant, (d3) vert avant et après ; (d1) et (d2) verts après ; aucun appelant, aucune
+  table, le moteur, le convertisseur et les données sans diff ; la suite à zéro échec en Release et en Debug ; aucun test existant ne bouge ;
+  `cmp` de la DLL ; traces inchangées ; O-H4E2-1 fermé.
+- **Recette de l'auteur** : aucune ; rien ne se voit en jeu, l'écart n'existe qu'à 32 768 px.
+
+##### Arrêts, budget, retour arrière
+
+- **Arrêts** : le HEAD de départ sans zéro échec ; le SHA-1 ou le manifeste de T0 différent ; un écart compté autre que 2 220 avant le code ; (d3)
+  rouge avant ou après ; un test existant qui bouge ou une trace qui change ; un besoin de toucher à un appelant ou à une table.
+- **Budget** : un `executor`, deux tentatives ; `plan-verifier` avant ; deux verifiers frais après.
+- **Retour arrière** : le commit de code ; le fichier de tests.
+
 #### 1.31.8 E20.h4e2 — Le vent 2 : le pilote `0x80036218`, la tornade C65 et l'annulation `0x80034EC4` ⏳ (détaillée le 2026-10-29, révision 0 ; thème 2, après E20.h3d et avant E20.h4f1, D-E20-89 ; défauts de Q-H4E2-1 à Q-H4E2-3 pris par la règle de l'auteur du 2026-10-25, D-E20-83 ; révision 0 relue : REVISE ; révision 1 relue : READY ; révision 1.1 du 2026-10-29, nouvelle époque, **READY** à la relecture de clôture, `plan-verifier` frais)
 
 **Révision 1 (2026-10-29).** La relecture de la révision 0 (REVISE) a relevé deux blocages, corrigés (FIX) : (1) la sonde P13b prédisait que
@@ -15301,7 +15428,7 @@ trois entrées `0x32` et `WindTome2Ai.Register` dans `CreateForProduction`.
 - **Retour arrière** : la phase B (les trois entrées et l'appel) ; la phase A : le fichier, le créateur d'effets et la classe des tables (si
   h4f1 ne l'a pas encore reprise).
 
-#### 1.31.9 E20.h4f1 — L'eau 1 : le pilote `0x80035790`, les orbes C75, le soin `0x80032F84` et l'annulation `0x80034C54` ⏳ (détaillée le 2026-10-29, révision 0 ; thème 2, après E20.h4e2 et avant E20.h4f2, D-E20-89 ; défauts de Q-H4F1-1 à Q-H4F1-3 pris par la règle de l'auteur du 2026-10-25, D-E20-83 ; révision 0 relue : REVISE ; révision 1 relue : REVISE ; révision 2 du 2026-10-29 après disposition, relue à la clôture : REVISE ; révision 3 relue le 2026-10-29 par la relecture neuve de D-E20-93 (Q-H4F1-R levée, nouvelle époque) : **READY**, `plan-verifier` frais)
+#### 1.31.9 E20.h4f1 — L'eau 1 : le pilote `0x80035790`, les orbes C75, le soin `0x80032F84` et l'annulation `0x80034C54` ⏳ (détaillée le 2026-10-29, révision 0 ; thème 2, après E20.h4e2 et avant E20.h4f2, D-E20-89 ; défauts de Q-H4F1-1 à Q-H4F1-3 pris par la règle de l'auteur du 2026-10-25, D-E20-83 ; révision 0 relue : REVISE ; révision 1 relue : REVISE ; révision 2 du 2026-10-29 après disposition, relue à la clôture : REVISE ; révision 3 relue le 2026-10-29 par la relecture neuve de D-E20-93 (Q-H4F1-R levée, nouvelle époque) : **READY**, `plan-verifier` frais ; révision 3.1 du 2026-10-30, la colonne de la poussée, D-E20-94, relue avec la révision 4 d'h4f2)
 
 **Révision 1 (2026-10-29).** La relecture de la révision 0 (REVISE) a relevé deux blocages, corrigés (FIX) : (1) les tests de monde
 passaient, après la phase B, par le gestionnaire de production (`ReleaseOnce` vrai, les réglages de production) : le banc remplace le
@@ -15338,6 +15465,13 @@ comparé. La règle du plafond d'une époque (deux REVISE, une relecture de clô
 **READY**, sans blocage. La découverte d'h4f2 (§1.31.10, critique C7) demande que le pilote prenne l'argument d'objet : h4f2 l'ajoute par
 une surcharge à laquelle les entrées d'h4f1 délèguent avec `0x2D` (D-H4F2-2), sans changer cette tranche ni ses tests ; si h4f1 l'écrit
 déjà, h4f2 le reprend tel quel.
+
+**Révision 3.1 (2026-10-30, D-E20-94).** La relecture neuve de la révision 3 d'h4f2 a relevé un défaut de la colonne qu'h4f2 reprend d'ici,
+retrouvé sur les clés : `cc`/`d0` valent 0 à chaque tick des clés d'h4f1 (la poussée est consommée et remise à 0 au même tick) et aucune
+colonne `push` n'y existe, contrairement aux clés d'h4e2. Une poussée lue après la passe des événements n'a donc aucune valeur de clé en
+face, et (w1) à (w10) s'arrêteraient au premier tick d'orbite. T1 bis lit le mot `+0xCC/+0xD0` à la fin du tick, après sa consommation,
+et le compare à `cc`/`d0` (0) ; la poussée se compare par `AdjustedForceX/Y` à `dc`/`e0`, déjà dans les colonnes (P20) ; le gestionnaire
+de test ne relève plus rien. (k1), sur `vec_c75_8007BD8C.json`, n'est pas touché : il compare les écritures de C75, avant la consommation.
 
 **Provenance.** Découverte en lecture seule du 2026-10-29 au HEAD `ab73d797` (`docs/plan-e20-annexe/e20-h4f1/disc/report.md`, le message final
 de l'agent, gardé tel quel) et sa critique fraîche (`critic/check.md`, lue au HEAD `c153d50b`, **elle fait foi**) : tous les faits porteurs
@@ -15505,7 +15639,7 @@ moteur.
 **Phases.** **A1** : les accesseurs, le champ, `Cancel`, `OrbTick` et leurs tests unitaires ; **A2** : `Drive`, ses tests et les tests de monde
 (R-EL-4 : les trois coutures de h0a, `ItemDriverForTests` = `WaterTome1Ai.Drive`, `ItemCancelForTests` = `WaterTome1Ai.Cancel` ; le banc remplace le
 registre du runner par un registre vide et y inscrit, par ligne de la table des clés, un gestionnaire de test qui appelle la surcharge
-interne d'`OrbTick` avec les trois réglages de la ligne (`InclusiveBound`, `SortThreshold`, `ReleaseOnce`) et relève la poussée à son retour
+interne d'`OrbTick` avec les trois réglages de la ligne (`InclusiveBound`, `SortThreshold`, `ReleaseOnce`), sans relevé : aucune clé ne porte la poussée (révision 3.1)
 (le précédent `Alundra.Tests/Ai/Items/FireTome1Run.cs:149-161`, D-H4D2-10 ; révision 1) ; le chemin de production reste aux tests (p)) ; A1 et A2 inertes en production. **B** : les trois entrées `0x2D` et
 `WaterTome1Ai.Register` dans `CreateForProduction`.
 
@@ -15619,7 +15753,7 @@ interne d'`OrbTick` avec les trois réglages de la ligne (`InclusiveBound`, `Sor
   `+0x290 = durée − compteur`) ; puis les tests de monde (banc R-EL-4 ; les blocs 25 posés de classe A aux premières cases libres avec `Hp =
   5000` ; les réglages de la table des clés ; **colonnes comparées** : le héros (l'animation, X, Y, Z, `ForceX/Y`), l'objet (`inuse`, `phase`,
   `counter`, le compteur de soin, `mp`), par orbe le statut, le type, les drapeaux, X, Y, Z, les forces, les animations, la direction, la rangée,
-  les mots `+0x274` à `+0x290`, la poussée `+0xCC/+0xD0` (lue après la passe des événements), `AdjustedForceX/Y`, `ForceAdjusted`, le sol, la pente,
+  les mots `+0x274` à `+0x290`, le mot `+0xCC/+0xD0` lu à la fin du tick, après sa consommation (`cc`/`d0`, 0 dans toutes les clés ; révision 3.1), `AdjustedForceX/Y` (`dc`/`e0`, la poussée elle-même, P20), `ForceAdjusted`, le sol, la pente,
   `+0x1CC`/`+0x1D0`, les boîtes de coup, l'attaque ; par cible le statut, X, Y, `+0x1CC`/`+0x1D0`, la touche ; le compte ; le générateur ; les
   touches ; les événements (les effets, les sons) ; **jamais `id`, `count` ni `ident`** ; les PV des blocs ne se comparent pas, D-H4D2-11 ; les PV du
   héros se comparent) : (w1) `cast_pf`, `cast_pf_seedB`, `cast_hpcap_pf`, `cast_hpbig_pf` ; (w2) les neuf clés de cibles en mode binaire ; (w2c) les
@@ -15696,7 +15830,7 @@ interne d'`OrbTick` avec les trois réglages de la ligne (`InclusiveBound`, `Sor
 - **Retour arrière** : la phase B (les trois entrées et l'appel) ; la phase A : le fichier, le champ et les accesseurs (la classe des tables
   reste à h4e2).
 
-#### 1.31.10 E20.h4f2 — L'eau 2 : la table `0x8002357C`, le soin plein `0x80033274` et l'objet `0x2E` ⏳ (détaillée le 2026-10-29, révision 0 ; thème 2, après E20.h4f1, D-E20-89 ; défauts de Q-H4F2-1 à Q-H4F2-4 pris par la règle de l'auteur du 2026-10-25, D-E20-83 ; révision 0 relue : REVISE ; révision 1 relue : REVISE ; révision 2 du 2026-10-30 après disposition, relue à la clôture : REVISE ; **révision 3 écrite, non relue : en pause de relecture**, Q-H4F2-R)
+#### 1.31.10 E20.h4f2 — L'eau 2 : la table `0x8002357C`, le soin plein `0x80033274` et l'objet `0x2E` ⏳ (détaillée le 2026-10-29, révision 0 ; thème 2, après E20.h4f1, D-E20-89 ; défauts de Q-H4F2-1 à Q-H4F2-4 pris par la règle de l'auteur du 2026-10-25, D-E20-83 ; révision 0 relue : REVISE ; révision 1 relue : REVISE ; révision 2 du 2026-10-30 après disposition, relue à la clôture : REVISE ; révision 3 relue le 2026-10-30 par la relecture neuve de D-E20-94 (Q-H4F2-R levée, nouvelle époque) : REVISE ; **révision 4 du 2026-10-30, en relecture**)
 
 **Révision 1 (2026-10-30).** La relecture de la révision 0 (REVISE) a relevé trois blocages, corrigés (FIX) : (1) la sonde des murs
 portait le mauvais numéro (P10 est la sonde des cibles) : la règle à deux branches de R-EL-5 est écrite sur P11, les bords et le relief,
@@ -15721,6 +15855,11 @@ corrigé : (k1) comparait la poussée rendue par `OrbTick` au mot `+0xCC/+0xD0` 
 la poussée elle-même pendant toute la vie de l'orbe (la sonde P20 d'h4f1). En passant : `walk_west_to_edge` appartient au seul (w6) ; le
 mutant « `p3` sur 16 bits non signés » est tué par (d1) et (w1), pas par (k1), qui prend ses mots d'entrée dans la clé. La règle du plafond
 d'une époque (deux REVISE, une relecture de clôture) met la tranche en pause de relecture : Q-H4F2-R.
+
+**Révision 4 (2026-10-30, D-E20-94).** La relecture neuve de la révision 3 (REVISE, la première de l'époque) a relevé un blocage, corrigé : les
+colonnes comparées reprises d'h4f1 gardaient « la poussée `+0xCC/+0xD0` (lue après la passe des événements) », qu'aucune clé ne porte (`cc`/`d0`
+valent 0 à chaque tick des 85 clés ; aucune colonne `push`), le défaut que la révision 3 n'avait corrigé que pour (k1). La colonne d'h4f1 est
+corrigée à sa source (sa révision 3.1) et T1 nomme ici le moment de lecture et la colonne de clé.
 
 **Provenance.** Découverte en lecture seule du 2026-10-29 au HEAD `1d3b049f` (`docs/plan-e20-annexe/e20-h4f2/disc/report.md`, le message final
 de l'agent, gardé tel quel) et sa critique fraîche (`critic/check.md`, lue au même HEAD, **elle fait foi**) : tous les faits porteurs CONFIRMÉS par
@@ -15922,7 +16061,7 @@ en production. **B** : les trois entrées `0x2E`.
   orbes à `r` fixe (p0 = p1, p2 = 0), les petits à angle de naissance négatif et sens inverse ; les mots du tick S (le reste à la C : −216, −251,
   −30) puis l'angle normalisé au premier C75 (34, 255, 220) ; (s1) le son : `0x30` une fois au tick du soin, jamais `0x31`, à pleine vie aussi ;
   l'ordre, le soin puis le son (un faux `ISoundPlayer` qui lit les PV à l'appel, le patron `r-ordre` de h1) ; puis les tests de monde (banc
-  R-EL-4 d'h4f1 rendu générique sur l'objet ; les réglages de la table des clés ; les colonnes comparées d'h4f1, §1.31.9 T1 bis, avec le
+  R-EL-4 d'h4f1 rendu générique sur l'objet ; les réglages de la table des clés ; les colonnes comparées d'h4f1, §1.31.9 T1 bis (révision 3.1 : le mot `+0xCC/+0xD0` lu à la fin du tick, après sa consommation, comparé à `cc`/`d0`, 0 ; la poussée comparée par `AdjustedForceX/Y` à `dc`/`e0` ; aucune valeur lue avant la consommation n'est comparée à `cc`/`d0`), avec le
   compteur de soin ; jamais `id`, `count` ni `ident` ; les PV des blocs ne se comparent pas, ceux du héros si ; `LowHpAlarmCounter` remis à 0 en
   tête de chaque test) : (w1) les sept clés de base (dont `cast_hpover`) et `cast_hp1of1` ; (w2) les 12 clés de cibles en mode binaire ; (w2c)
   les quatre `_qfix` aux réglages de production ; (w3) `walk_east`, `walk_south_west`, `walk_north_into_wall` et `jump240` (le mur par R-EL-5) ; (w4) les clés du Rond (le défaut
@@ -16041,7 +16180,8 @@ en production. **B** : les trois entrées `0x2E`.
 | Q-H1-P | (2026-10-25, E20.h1, à l'auteur) La tranche des cinq soins (Herbe, Potions, Extrait, Breuvage), READY depuis le 2026-10-18, a été révisée pour D-E20-50, D-E20-78 et le code d'e0c ; sa relecture de clôture a rendu REVISE (deux corrections de texte : citer vos réponses, et les vrais noms des corps de soin) ; la règle arrête là. Une révision 4 est écrite. Ouvrir une relecture au début du thème 2 ? Défaut proposé : oui **Réponse de l'auteur (2026-10-25)** : « prend toutes les réponses défaut » : oui (D-E20-81). | Tranché le 2026-10-25 (D-E20-81) |
 | Q-H1-P2 | (2026-10-26, E20.h1, à l'auteur) La relecture des cinq soins que tu avais accordée après h0a (D-E20-81) a rendu REVISE sur deux points de texte : le plan faisait encore réécrire à h1 les effets des soins (les anneaux, les étincelles) alors qu'ils existent depuis le ramassage des soins (e0c), et une preuve de retrait oubliait les tests de ce ramassage. Rien ne change en jeu. La révision 5 corrige les deux points ; elle n'est pas relue. Proposition : une relecture de la révision 5. Défaut : oui, une relecture **Réponse de l'auteur (2026-10-26)** : « Aucune » : la tranche reste en pause, pas de relecture (D-E20-84). | Tranché le 2026-10-26 (D-E20-84) : en pause |
 | Q-G1C-P | (2026-10-26, E20.g1c, à l'auteur) L'« ombre du contact » (sur une caisse, un Carré au bon tick donne l'épée au lieu de soulever la caisse voisine, comme l'original) s'est arrêtée à sa première étape : cinq valeurs que lit le binaire manquent à la DLL. La révision 3 les a tranchées ; sa relecture de clôture a rendu REVISE (le repère de hauteur du binaire, une unité au-dessus de celui de la DLL, n'était pas nommé ; une seconde sortie du mode de debug « sans collision » n'était pas tranchée) ; la règle arrête là. La révision 4 corrige les deux points ; elle n'est pas relue. Rien ne change en jeu tant qu'elle n'est pas faite (le Carré sur une caisse soulève la voisine un tick trop tôt). Proposition : une relecture de la révision 4. Défaut : oui, une relecture **Réponse de l'auteur (2026-10-26)** : « Aucune » : la tranche reste en pause, pas de relecture (D-E20-84). | Tranché le 2026-10-26 (D-E20-84) : en pause |
-| O-H2-1 | (2026-10-25, relevé par la clôture de h2) `ResyncControllerFromFlags` commence par `ApplyGravitySettingsToController`, qui met la gravité et la vitesse de chute à 0 : quand un opcode de drapeaux (`0x16`/`0x17`, `0x62`/`0x63`) vise le héros, sa chute serait coupée ; à vérifier au T0 de h2 (un écart préexistant, hors cape) | E20.h2 T0 |
+| O-H2-1 | (2026-10-25, relevé par la clôture de h2) `ResyncControllerFromFlags` commence par `ApplyGravitySettingsToController`, qui met la gravité et la vitesse de chute à 0 : quand un opcode de drapeaux (`0x16`/`0x17`, `0x62`/`0x63`) vise le héros, sa chute serait coupée ; confirmé au T0 de h2 (`e20-h2/t0/results.md`) : un écart préexistant, hors cape, ni corrigé ni visé par une tranche ; la garde `TheGravityAndTheMaxFallSpeedOfTheHero_AreUntouched_…` couvre la cape seule | hors tranche, à l'auteur |
+| O-H2-2 | (2026-10-30, premier verifier de h2, P3) Deux chemins conformes au binaire sans test qui les tue : `pad.ButtonsHold` à la place de `pad.ButtonsJustPressed` dans la ruée (`PlayerManager.cs:1323`, le mutant `v08` : Croix tenue plus de 16 ticks ne doit donner qu'une ruée) ; `LeaveSandCape` retiré de `SandCapeEnterTick` (le mutant `v19` : un verrou posé pendant le plongeon doit ramener l'attente au tick suivant) | un test par chemin, à la prochaine tranche qui touche la cape ; rien ne bouge en jeu |
 | Q-G1A-1 | (2026-10-17) Avec D-E20-39, aucun objet n'arrive dans les mains avant g3 et g1b : veut-on voir porter ou lancer quelque chose en jeu plus tôt ? (A, défaut) non, g1a et g2a restent invisibles jusque-là ; (B) par h3 (la bombe et les haricots naissent portés ; demande h0, h1 et leurs gestionnaires) ; (C) un geste de test qui met une caisse dans les mains **Réponse de l'auteur (2026-10-22)** : le défaut (A) : confirmé. | Tranché le 2026-10-22 |
 | Q-G1A-2 | (2026-10-17) Touché, mort ou sur une case de sortie avec un objet : dans l'original l'objet tombe et se brise ; en attendant E20.c2b et E18, le héros garderait la caisse dans les mains. Acceptable ? **Réponse de l'auteur (2026-10-22)** : « oui » : accepté. | Tranché le 2026-10-22 |
 | Q-G1A-3 | (2026-10-17) Un objet lancé ne blesse, avant E14.b, que les cibles dont le gestionnaire D est porté (Beannoïde, Muruta) : confirmer **Réponse de l'auteur (2026-10-22)** : « oui » : confirmé. | Tranché le 2026-10-22 |
@@ -16153,12 +16293,12 @@ en production. **B** : les trois entrées `0x2E`.
 | Q-H4F1-2 | (2026-10-29, E20.h4f1, en termes de jeu) Les orbes de l'eau 1 éclatent au premier contact d'un mur, d'une marche de 16 px, du bord de la carte ou d'un ennemi pendant leur ronde : près d'un bord, les trois orbes sont perdus de 22 à 46 images après leur naissance. (A, défaut) comme l'original ; (B) les orbes ne meurent pas au décor (les drapeaux du sprite changés, un écart sans preuve de défaut). **Défaut pris** par la règle de l'auteur du 2026-10-25 (D-E20-83) | défaut A (D-H4F1-10) |
 | Q-H4F1-3 | (2026-10-29, E20.h4f1, en termes de jeu) Tenir Rond pendant la ronde des orbes gèle leur compte à rebours : les orbes vivent tant que Rond est tenu, et l'objet reste en cours (le menu Start refusé) d'autant. (A, défaut) comme l'original ; (B) plafonner la prolongation (un écart sans preuve de défaut). **Défaut pris** par la règle de l'auteur du 2026-10-25 (D-E20-83) | défaut A (D-H4F1-10) |
 | Q-H4F1-R | (2026-10-29, E20.h4f1, à l'auteur) La tranche de l'eau 1 a eu trois relectures REVISE (révisions 0, 1 et 2, la dernière de clôture) ; la révision 3 corrige les deux points de la clôture (la couture de l'annulation conditionnée par l'objet en cours, comme le feu 1 ; la preuve de retrait du pilote définie et la cloche placée par T0) et n'est pas relue. La règle met la tranche en pause de relecture ; elle ne bloque rien avant son tour (après h4e2, D-E20-89). Une relecture neuve de la révision 3 sur ton ordre, ou la reprise sans relecture (les deux verifiers frais de fin de tranche restent) ? | levée par D-E20-93 (2026-10-29 : « continue et enchaine aussi les autres taches de maniere autonome », lu comme une relecture neuve : READY) |
-| O-H4E2-1 | (2026-10-29, critique d'h4e2 C1) Le port `ScriptHelper.GetDirectionToTarget` de la DLL (`Alundra/Events/ScriptHelper.cs:77`) compare en signé et décale en arithmétique là où le binaire (`0x8002E814`) compare en non signé et décale en logique : pour une composante égale à `int.MinValue` (une différence de 32 768 px) il lève ou rend une autre direction (24 ou 8) quand le binaire rend 16 (lu au HEAD, `:77-138` ; mesuré par la sonde P13b d'h4e2). Inatteignable en jeu (cartes de 1 248 px au plus) ; il a d'autres appelants : à corriger hors des tranches des tomes, sur ordre de l'auteur | hors tranche ; P13b d'h4e2 le confirme ou le ferme |
+| O-H4E2-1 | (2026-10-29, critique d'h4e2 C1) Le port `ScriptHelper.GetDirectionToTarget` de la DLL (`Alundra/Events/ScriptHelper.cs:77`) compare en signé et décale en arithmétique là où le binaire (`0x8002E814`) compare en non signé et décale en logique : pour une composante égale à `int.MinValue` (une différence de 32 768 px) il lève ou rend une autre direction (24 ou 8) quand le binaire rend 16 (lu au HEAD, `:77-138` ; mesuré par la sonde P13b d'h4e2). Inatteignable en jeu (cartes de 1 248 px au plus) ; il a d'autres appelants | **à corriger**, ordre de l'auteur du 2026-10-30 (D-E20-95) : E20.h4e2a, §1.31.7a |
 | Q-H4F2-1 | (2026-10-29, E20.h4f2, en termes de jeu) L'eau 2 lâche trois orbes à 7,04 s puis trois autres à 7,84 s. Dans l'original, si le joueur tient Rond à partir de l'image qui suit l'un des deux départs, ces orbes sont relancés à chaque image dans une direction tirée au hasard, montent tout droit et retombent bien plus tard (en tenant 0,16 s depuis 7,06 s, les trois premiers retombent à 8,14 s au lieu de 7,84 s) ; à 7,86 s, le même appui lance en plus un nouveau tome (un PM de moins). (A, défaut) corriger : les orbes ne partent qu'une fois (la correction de l'eau 1, sans code neuf) ; (B) reproduire. **Défaut pris** par la règle de l'auteur du 2026-10-25 (D-E20-83) et sa règle des défauts avérés (corriger) | défaut A (D-H4F2-4) |
 | Q-H4F2-2 | (2026-10-29, E20.h4f2, en termes de jeu) Entre 2,84 s et 7,84 s environ, si un dialogue ou une scène verrouille Alundra, tous les orbes disparaissent dans un petit éclat, y compris ceux en plein vol entre 7,04 s et 7,84 s (en eau 1 ce cas n'existe pas : l'objet y est libéré avant le vol). (A, défaut) comme l'original ; (B) épargner les orbes en vol (un test de statut de plus, un écart sans preuve de défaut). **Défaut pris** (D-E20-83) | défaut A (D-H4F2-5) |
 | Q-H4F2-3 | (2026-10-29, E20.h4f2, critique §4.1, en termes de jeu) Après 7,86 s, les trois derniers orbes volent encore jusqu'à 8,64 s et le joueur peut relancer l'eau 2 ; si Alundra est touchée (ou verrouillée) pendant la pose de ce deuxième lancer, les orbes encore en vol du premier éclatent d'un coup. (A, défaut) comme l'original (rare, sans coût visible) ; (B) n'annuler que les orbes du lancer en cours (un écart sans preuve de défaut). **Défaut pris** (D-E20-83) | défaut A (D-H4F2-5) |
 | Q-H4F2-4 | (2026-10-29, E20.h4f2, critique §2, en termes de jeu) L'eau 2 rend toute la vie, avec ses huit anneaux et son son, même quand Alundra est déjà à pleine vie, alors que la grande potion refuse de se boire à pleine vie. (A, défaut) comme l'original ; (B) ne rien jouer à pleine vie (un écart sans preuve de défaut). **Défaut pris** (D-E20-83) | défaut A (D-H4F2-5) |
-| Q-H4F2-R | (2026-10-30, E20.h4f2, à l'auteur) La tranche de l'eau 2 a eu trois relectures REVISE (révisions 0, 1 et 2, la dernière de clôture) ; la révision 3 corrige le point de la clôture (le test de C75 comparait la poussée à un mot toujours nul en fin de tick ; il la compare à la poussée consommée, `AdjustedForceX/Y`) et n'est pas relue. La règle met la tranche en pause de relecture ; elle ne bloque rien avant son tour (après h4f1, D-E20-93). Une relecture neuve de la révision 3 sur ton ordre, ou la reprise sans relecture (les deux verifiers frais de fin de tranche restent) ? | à l'auteur ; en pause d'ici là |
+| Q-H4F2-R | (2026-10-30, E20.h4f2, à l'auteur) La tranche de l'eau 2 a eu trois relectures REVISE (révisions 0, 1 et 2, la dernière de clôture) ; la révision 3 corrige le point de la clôture (le test de C75 comparait la poussée à un mot toujours nul en fin de tick ; il la compare à la poussée consommée, `AdjustedForceX/Y`) et n'est pas relue. La règle met la tranche en pause de relecture ; elle ne bloque rien avant son tour (après h4f1, D-E20-93). Une relecture neuve de la révision 3 sur ton ordre, ou la reprise sans relecture (les deux verifiers frais de fin de tranche restent) ? | **levée le 2026-10-30** par une relecture neuve (D-E20-94) |
 | Q-H3E-1 | (2026-10-29, E20.h3e1, en termes de jeu) La roche secrète de la carte 10 donne 5 pièces chaque fois qu'on la fait sauter, et on peut recommencer en quittant la carte et en y revenant (la bombe est infinie). (A, défaut) comme l'original ; (B) une seule fois par partie (un drapeau posé, un écart sans preuve de défaut). **Défaut pris** (D-E20-83) | défaut A (D-H3E-2) |
 | Q-H3E-2 | (2026-10-29, E20.h3e1, en termes de jeu) Sur la carte 10, la bombe arrive dans le sac sans message ni son, et il faut l'équiper au menu. (A, défaut) comme l'original ; (B) un message « Bombe obtenue » (un écart visible). **Défaut pris** (D-E20-83) | défaut A (D-H3E-2) |
 | Q-H3E-3 | (2026-10-29, E20.h3e1, en termes de jeu ; critique 4.1 ; révisée le 2026-10-30 sur les mesures) Un préréglage pour essayer la roche : (A, défaut) `roche-m10`, sur la carte 10 à la case (6, 27), à l'ouest de la roche : la bombe posée sans bouger y tombe juste trop court ; après un demi-pas vers la roche, le lancer l'ouvre sans blesser Alundra ; un pas de plus (la case (7, 27)) et elle est blessée par sa propre bombe ; le don déjà fait et la bombe au Rond ; (B) sans la bombe, pour voir le don puis l'équiper ; (C) aucun préréglage. Coût de A et B : le test de la liste des préréglages bouge. **Défaut pris** (D-E20-83) | défaut A (D-H3E-4) |
@@ -16177,7 +16317,7 @@ en production. **B** : les trois entrées `0x2E`.
 | Q-H3-6 | (2026-10-18) h3a en tête de h3 (D30, E12, `(E, 19)`) et l'arc A362 avant h3a ? Défaut : oui (la critique : le couvercle réagit sans D30 ni E12) **Réponse de l'auteur (2026-10-22)** : le défaut : confirmé. | Tranché le 2026-10-22 |
 | Q-H3-7 | (2026-10-18) La racine destructible (D32, sprite 253, deux placements, carte 8, hors chaîne) : dans h3a ou à E14 ? Défaut : la laisser **Réponse de l'auteur (2026-10-22)** : le défaut : confirmé. | Tranché le 2026-10-22 |
 | Q-H3-8 | (2026-10-18) Les sons éventuels des effets 2, 6, 8, 9, 12 ne sont pas décodés (comme Q-H4-5) ; h3b compare les sons du code seuls (T0 (f)) | le portage de l'interpréteur d'effets (hors E20.h) |
-| O-H-1 | (2026-10-18) La cape de sable (objet `0x20`, états `0x20` à `0x24`, pilote `0x80035260`) n'est dans aucune tranche ; ses deux sites `jal 0x8002ED64` attendent son port | E20.h2 (§1.30.6, détaillée le 2026-10-25) |
+| O-H-1 | (2026-10-18) La cape de sable (objet `0x20`, états `0x20` à `0x24`, pilote `0x80035260`) n'est dans aucune tranche ; ses deux sites `jal 0x8002ED64` attendent son port | **fermé le 2026-10-30** par E20.h2 (§1.30.6, ADR-0114) |
 | O-H-2 | (2026-10-18) La case de sortie (`+0x188 & 0x80`, l'annulation `0x80032770` puis le mode 1) n'est pas portée : `TileAttributes` n'est jamais écrit | à placer (E19 ou E20.c2b) |
 | O-H-3 | (2026-10-18) Le second site de garde `0x8002BB94` (Start + Select, la potion de secours) n'a pas d'équivalent dans la DLL. **Lu au binaire le 2026-10-18 (E20.h1)** : ce n'est pas une potion de secours mais le geste Start + Select tenu 121 images, qui consomme un Breuvage de soin s'il y en a un puis tue le héros ; il relève d'E18 (Q-H1-2) ; la décompilation commente l'écriture de `+0x1CC = 0x78` **Fermé le 2026-10-22** : le geste n'est pas porté (Q-H1-2, D-E20-50). | Tranché le 2026-10-22 (D-E20-50) |
 | O-H-5 | (2026-10-18) Un soin ramassé que le sac refuse (Herbe à 9, potions à 1) est bu sur place dans l'original (`0x80033F00`, C255) : à ajouter à E20.e0c à sa prochaine révision (Q-H1-3) **Précisé le 2026-10-22** : Q-H1-3 (B) ajoute le coffre (`0x82`) à h1 (D-E20-51) ; le ramassage (C255) reste à e0c, qui le porte déjà avec `GiveItem` (l'Herbe « utilisée si l'inventaire est plein », §1.26) et l'étend aux objets posés à sa révision (D-E20-47). **Révision 3 d'e0c (2026-10-22)** : D-E0C-10 couvre le soin sur place de tous les objets posés ; la ligne se ferme avec l'exécution d'e0c. | E20.e0c |
