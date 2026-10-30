@@ -445,6 +445,23 @@ public class WorldProxy : GameplayProxy, IEntityWorldContext, IScriptHost
 
     int IScriptHost.TileCutEffectIndex => TileCutEffectIndex;
 
+    /// <summary>The name of the map property that carries the byte 0xA of the header (exported since E20.eC, ADR-0116).</summary>
+    internal const string DustEffectPropertyName = "DustEffectId";
+
+    /// <summary>The effect of the dust when the map does not say (the byte 0xA of the header is 7 on the 483 maps).</summary>
+    internal const int DefaultDustEffectIndex = 7;
+
+    /// <summary>E20.e2 (D-E2-4): the effect of the dust of the steps, the property <c>DustEffectId</c> of the map, read once at the map load; 7 when it is missing. T1 skeleton: nothing reads the property yet.</summary>
+    internal int DustEffectIndex = DefaultDustEffectIndex;
+
+    int IScriptHost.DustEffectIndex => DustEffectIndex;
+
+    /// <summary>
+    /// E20.e2 (D-E2-4): the effect of the dust of a map, its property <see cref="DustEffectPropertyName"/>; <see cref="DefaultDustEffectIndex"/> when the map or the property is missing or not a number.
+    /// T1 skeleton: the property is not read yet, the default answers.
+    /// </summary>
+    internal static int ResolveDustEffectIndex(TileMapData? tileMapData) => DefaultDustEffectIndex;
+
     /// <summary>
     /// E20.c1b K2 (docs/plan-e20-heros.md section 1.6): the three equipment records (<c>0x80146E00-0x80146E14</c>), one set per world. The hero's tick fills them (<see cref="PlayerManager"/>, <c>UpdateItemEffectState</c>
     /// steps 2 to 5); they are emptied when the map is loaded (<c>InitializeItems</c> <c>0x80044520</c>), here with the threshold.

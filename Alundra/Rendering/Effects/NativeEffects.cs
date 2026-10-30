@@ -386,6 +386,62 @@ public static class NativeEffects
         }
     }
 
+    // -----------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+    // E20.e2 (docs/plan-e20-heros.md section 1.27c, D-E2-3): the dust of the steps of the hero (CreatePlayerAnimationEffects, 0x8002FB14). T1 SKELETON: the creators below do nothing yet (T2 gives them the
+    // bodies of the binary); the tests of T1 are red against them. Each takes what the binary reads at its site and carries its own gates; the caller only queues it (EffectStage.Emit) at the tick of the call.
+    // -----------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+    /// <summary>The global effect of the splash the steps make on the sloped grounds 1, 2 and 4 (the water) and in the dive (<c>0x8002FC4C</c>, <c>0x8003001C</c>, ...): bank 0, effect 6.</summary>
+    public const int SplashEffect = 6;
+
+    /// <summary>
+    /// E20.e2 test seam, per thread: told each effect of the dust of the steps (the clouds and the splashes of the run, the preparation, the slide, the dive, the sand and the landing) once it is created and its fields are written,
+    /// before the update of its tick. The creators of the steps notify THIS seam and never <see cref="CreatedForTests"/>, which fourteen other benches read without a filter on the identifier (D-E2-8).
+    /// </summary>
+    [System.ThreadStatic]
+    internal static System.Action<EffectSlot>? StepDustCreatedForTests;
+
+    /// <summary>
+    /// The dust of the preparation of the run (state <c>0x29</c>, <c>0x8002FB6C-0x8002FDC4</c>, the part after the sound): <c>n = min(endCounter - 1, 3)</c> (nothing when negative); the effect (<see cref="SplashEffect"/> on the slopes 1, 2 and 4,
+    /// else <paramref name="dustEffect"/>) is created when <c>mask[n] &amp; frameCounter == 0</c> (the table of the ground or of the water, <see cref="HeroStepTables"/>), at (<paramref name="x"/>, <paramref name="y"/>, <paramref name="z"/>) in the binary's
+    /// frame of Z; ONLY IF created, three numbers are drawn and give its three forces from the table row of <paramref name="facing"/> (the facing at the head of the tick) and the rank <c>n</c>. A full reservoir creates nothing and draws nothing.
+    /// </summary>
+    public static void CreateSprintPrepareDust(EffectReservoir reservoir, int dustEffect, int slope, int frameCounter, int endCounter, int facing, int x, int y, int z)
+    {
+    }
+
+    /// <summary>
+    /// The dust of the run (<paramref name="state"/> <c>0x03</c>), of the charge (<c>0x04</c>) and of the slide (<c>0x2A</c>) (<c>0x8002FE68-0x8002FFE4</c>, the part after the sound): one effect (<see cref="SplashEffect"/> on the slopes 1, 2 and 4,
+    /// else <paramref name="dustEffect"/>) every 4 ticks on the ground and every 8 on the water (<paramref name="frameCounter"/> and the cadence mask of the table); ONLY IF created, one number is drawn: the forces are
+    /// <c>(force * m) &gt;&gt; 8</c> on X and Y (m of the run, or of the charge and slide, by table and slope) and <c>FZ = base + hi(r * (range + 1))</c>.
+    /// </summary>
+    public static void CreateRunDust(EffectReservoir reservoir, int dustEffect, uint state, int slope, int frameCounter, int forceX, int forceY, int x, int y, int z)
+    {
+    }
+
+    /// <summary>
+    /// The splash of the swim dash (state <c>0x28</c>, <c>0x8002FFE4-0x80030074</c>): the effect <see cref="SplashEffect"/> every 8 ticks (<paramref name="frameCounter"/> and 7), its forces the hero's negated and divided by 4 (truncated toward zero). No number is drawn.
+    /// </summary>
+    public static void CreateSwimDashSplash(EffectReservoir reservoir, int frameCounter, int forceX, int forceY, int x, int y, int z)
+    {
+    }
+
+    /// <summary>
+    /// The dust of the sand (<paramref name="state"/> <c>0x23</c> every 8 ticks, <c>0x24</c> every 4, <c>0x80030074-0x800301D4</c>): the effect <paramref name="dustEffect"/> (no test of zero), ONLY IF created three numbers are drawn:
+    /// the position is moved by <c>-0xC0000 + hi(r1 * 0x180001)</c> on X and <c>-0x80000 + hi(r2 * 0x100001)</c> on Y (positions, not forces) and the force on Z is <c>0x10000 + hi(r3 * 0x10001)</c>.
+    /// </summary>
+    public static void CreateSandDust(EffectReservoir reservoir, int dustEffect, uint state, int frameCounter, int x, int y, int z)
+    {
+    }
+
+    /// <summary>
+    /// The dust of the landing (<c>0x80030224-0x800303CC</c>, the part after the sound): on the slopes 1, 2 and 4 one <see cref="SplashEffect"/> without force or number; else three effects <paramref name="dustEffect"/>, each, ONLY IF created,
+    /// with two numbers for its forces <c>hi(r1 * 0x30001) - 0x18000</c> and <c>hi(r2 * 0x20001) - 0x10000</c> (six numbers at most).
+    /// </summary>
+    public static void CreateLandingDust(EffectReservoir reservoir, int dustEffect, int slope, int x, int y, int z)
+    {
+    }
+
     /// <summary>The global effect of a hit: the spark (<c>0x8003BDD8(0, 9, 0, x, y, z)</c>, bank 0, effect 9).</summary>
     private const int HitSparkEffect = 9;
 

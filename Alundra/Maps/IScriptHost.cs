@@ -155,6 +155,12 @@ public interface IScriptHost
     int TileCutEffectIndex => 2;
 
     /// <summary>
+    /// E20.e2 (docs/plan-e20-heros.md section 1.27c, D-E2-4): the global effect of the dust of the steps, the byte 0xA of the map header (<c>[[0x800E4334] + 0xA]</c>), read once at the map load under the name <c>DustEffectId</c>
+    /// (exported since E20.eC, ADR-0116). 7 by default, as on the 483 maps. Read by the hero's steps, the run and the landing (the binary has five other readers, not ported). A default interface member, like <see cref="TileCutEffectIndex"/>.
+    /// </summary>
+    int DustEffectIndex => 7;
+
+    /// <summary>
     /// E20.c1b K2 (docs/plan-e20-heros.md section 1.6): this world's three equipment records (<c>0x80146E00-0x80146E14</c>), which the hero's <see cref="PlayerManager.MovePlayer"/> fills at every tick
     /// (<c>UpdateItemEffectState</c> steps 2 to 5). A default interface member, null like <see cref="BalanceTables"/>: a host without the seam keeps no equipment.
     /// </summary>
