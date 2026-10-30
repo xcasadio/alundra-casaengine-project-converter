@@ -1,0 +1,41 @@
+MUTANT m02-state-lt2-to-le2
+FILE Alundra/Hero/SandCape.cs
+--- diff ---
+diff --git a/Alundra/Hero/SandCape.cs b/Alundra/Hero/SandCape.cs
+index 272eaacb..874add3e 100644
+--- a/Alundra/Hero/SandCape.cs
++++ b/Alundra/Hero/SandCape.cs
+@@ -54,7 +54,7 @@ internal static class SandCape
+     {
+         if (player.ItemInUse == 0)
+         {
+-            if (player.Slope_18c == SandSlope && player.TargetAnimationId < 2)
++            if (player.Slope_18c == SandSlope && player.TargetAnimationId <= 2)
+             {
+                 player.TargetAnimationId = EnterAnimationId;
+                 return 0;
+
+--- summary ---
+Au total, 1 fichiers de test ont correspondu au modèle spécifié.
+Nombre total de tests : 376
+Réussi(s) : 375
+Non réussi(s) : 1
+Durée totale : 8,3391 Secondes
+--- raw tail ---
+[xUnit.net 00:00:07.81]   Finished:    Alundra.Tests
+Message du collecteur de données 'Blame' : Tous les tests ont fini de s'exécuter. Le fichier de séquence ne sera pas généré.
+  Réussi Alundra.Tests.Hero.HeroItemUseTests.A6_AStateThatIsNotInTheTableOfTheStatesWithoutHandler_DoesNotCancelTheItem_OnTheGroundAndInTheDeepWater(state: 57) [< 1 ms]
+  Réussi Alundra.Tests.Hero.HeroItemUseTests.A3_AnotherItemInUse_IsRefusedWithTheSound3_TheSameItemInUse_IsStartedAgainWithoutSound_AndRestartsTheCounter [< 1 ms]
+  Réussi Alundra.Tests.Hero.HeroItemUseTests.A5_TheDriverOfTheItemSeesTheCounterAtZeroAtItsFirstCall_TheTickAfterTheStart_AndAtOneAtTheSecond [< 1 ms]
+  Réussi Alundra.Tests.Hero.HeroItemUseTests.A5_TheItemStaysInUseWhileTheDriverAnswersZero_AndIsFreedAtTheTickItAnswersNonZero [< 1 ms]
+  Réussi Alundra.Tests.Hero.HeroItemUseTests.A9_TheHeroOfANewMap_HasNoItemInUse_TheHeroOfTheMapBeforeHadOne [908 ms]
+  Réussi Alundra.Tests.Hero.HeroItemUseTests.A1_TheCircleHeldWithoutAnEdge_TriesNothing_AnEdgeTriesTheItem [< 1 ms]
+  Réussi Alundra.Tests.Hero.HeroItemUseTests.A6_TheLockedBranchCancelsTheItem_TheItemSeesItselfInUse_ThenItIsFreed_WithoutAnItemNothingIsCalled [< 1 ms]
+
+Nombre total de tests : 376
+     Réussi(s) : 375
+     Non réussi(s) : 1
+ Durée totale : 8,3391 Secondes
+--- failed ---
+Alundra.Tests.Hero.SandCapeTests.S1_TheFirstUse_StartsOnlyOnTheSlope3_FromTheIdleOrTheMoving_ElseTheSound3
+--- tree clean after revert: True ---

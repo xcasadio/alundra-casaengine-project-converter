@@ -1,0 +1,47 @@
+MUTANT m10-rule-lifted-never-by-refresh
+FILE Alundra/Hero/PlayerManager.cs
+--- diff ---
+diff --git a/Alundra/Hero/PlayerManager.cs b/Alundra/Hero/PlayerManager.cs
+index 12525528..da7bdbce 100644
+--- a/Alundra/Hero/PlayerManager.cs
++++ b/Alundra/Hero/PlayerManager.cs
+@@ -2494,7 +2494,7 @@ public static class PlayerManager
+         // (this function runs in the physics pass, after it, whatever its exit) and before the movement; the field is told the step height of the hero, which the engine adds to the foot when it samples a corner.
+         settings.WalkabilityMask = hero.ItemInUse == SandCapeItem
+             ? settings.WalkabilityMask | CellsCollisionField.SandCapeWallMaskBit
+-            : settings.WalkabilityMask & ~CellsCollisionField.SandCapeWallMaskBit;
++            : settings.WalkabilityMask;
+         if (hero.ReadCollisionField() is CellsCollisionField field)
+         {
+             field.SandCapeStepHeight = settings.StepHeight;
+
+--- summary ---
+Au total, 1 fichiers de test ont correspondu au modèle spécifié.
+Nombre total de tests : 376
+Réussi(s) : 366
+Non réussi(s) : 10
+Durée totale : 8,3582 Secondes
+--- raw tail ---
+[xUnit.net 00:00:07.84]   Finished:    Alundra.Tests
+Message du collecteur de données 'Blame' : Tous les tests ont fini de s'exécuter. Le fichier de séquence ne sera pas généré.
+  Réussi Alundra.Tests.Hero.HeroItemUseTests.A6_AStateThatIsNotInTheTableOfTheStatesWithoutHandler_DoesNotCancelTheItem_OnTheGroundAndInTheDeepWater(state: 57) [< 1 ms]
+  Réussi Alundra.Tests.Hero.HeroItemUseTests.A3_AnotherItemInUse_IsRefusedWithTheSound3_TheSameItemInUse_IsStartedAgainWithoutSound_AndRestartsTheCounter [< 1 ms]
+  Réussi Alundra.Tests.Hero.HeroItemUseTests.A5_TheDriverOfTheItemSeesTheCounterAtZeroAtItsFirstCall_TheTickAfterTheStart_AndAtOneAtTheSecond [< 1 ms]
+  Réussi Alundra.Tests.Hero.HeroItemUseTests.A5_TheItemStaysInUseWhileTheDriverAnswersZero_AndIsFreedAtTheTickItAnswersNonZero [< 1 ms]
+  Réussi Alundra.Tests.Hero.HeroItemUseTests.A9_TheHeroOfANewMap_HasNoItemInUse_TheHeroOfTheMapBeforeHadOne [934 ms]
+  Réussi Alundra.Tests.Hero.HeroItemUseTests.A1_TheCircleHeldWithoutAnEdge_TriesNothing_AnEdgeTriesTheItem [< 1 ms]
+  Réussi Alundra.Tests.Hero.HeroItemUseTests.A6_TheLockedBranchCancelsTheItem_TheItemSeesItselfInUse_ThenItIsFreed_WithoutAnItemNothingIsCalled [< 1 ms]
+
+Nombre total de tests : 376
+     Réussi(s) : 366
+     Non réussi(s) : 10
+ Durée totale : 8,3582 Secondes
+--- failed ---
+Alundra.Tests.Hero.SandCapeTerrainTests.ALockOfTheControl_AtTheBorder_FreesTheHeroAtTheSameTick
+Alundra.Tests.Hero.SandCapeTerrainTests.AfterAChangeOfMap_TheItemInUseIsGone_AndNothingConfinesTheHero
+Alundra.Tests.Hero.SandCapeTerrainTests.AfterTheExit_AlundraWalksFromTheSandOntoTheGrass_AndTheRightHeldAtTheReleaseTickMovesAtOnce
+Alundra.Tests.Hero.SandCapeWorldTests.C2_TheWalkTheStopAndTheExit_AreTheOracle_TickForTick
+Alundra.Tests.Hero.SandCapeWorldTests.InTheDeepWater_TheCapeIsCancelled_AndTheHeroFloats
+Alundra.Tests.Hero.SandCapeWorldTests.TheBit_IsPosedAtTheTickOfTheStart_AndDroppedAtTheTickOfTheRelease
+Alundra.Tests.Hero.SandCapeWorldTests.TheLockOfTheControl_RaisesAlundra_WithoutTheAnimationOfTheExit
+--- tree clean after revert: True ---

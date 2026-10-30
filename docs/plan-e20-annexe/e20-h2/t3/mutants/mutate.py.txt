@@ -1,0 +1,45 @@
+import subprocess, sys, re, os
+R='D:/development/repo/alundra-casaengine-project-converter'
+SK='C:/Users/casad/AppData/Local/Temp/claude/D--development-repo-alundra-casaengine-project-converter/b00d1a72-420d-4acc-ab34-0c25fbdad3a1/scratchpad/e20e0a3b-exec/skipcopy.targets'
+OUT=R+'/docs/plan-e20-annexe/e20-h2/t3/mutants'
+F='Alundra/Hero/SandCape.cs'; C='Alundra/Physics/CellsCollisionField.cs'; P='Alundra/Hero/PlayerManager.cs'; E='Alundra/Entities/EntityScriptProxy.cs'; S='Alundra/Physics/ScriptedMotion.cs'
+M={
+ 'm01-slope3to2':(F,'private const int SandSlope = 3;','private const int SandSlope = 2;'),
+ 'm02-state-lt2-to-le2':(F,'player.TargetAnimationId < 2)','player.TargetAnimationId <= 2)'),
+ 'm03-exit-tests-slope':(F,'&& player.IsOnGround != 0\n','&& player.IsOnGround != 0 && player.Slope_18c == SandSlope\n'),
+ 'm04-filter-blockedby-removed':(F,'|| entity.BlockedByEntity != null\n',''),
+ 'm05-animflags-for-hitanimbyte':(F,'(entity.HitAnimByte & NoEntityCollisionBit)','(entity.AnimFlags & NoEntityCollisionBit)'),
+ 'm06-overlap-symmetric':(F,'return d >= 0 ? d < entityWidth + 1 : -d < heroWidth + 1;','return (d >= 0 ? d : -d) < entityWidth + 1;'),
+ 'm07-driver-no-cancel-in-air':(F,'if (player.IsOnGround == 0 || player.Slope_18c == DeepWaterSlope)','if (player.Slope_18c == DeepWaterSlope)'),
+ 'm08-lower-accepted':(C,'MathF.Abs(groundHeight - (worldPosition.Z - SandCapeStepHeight)) < 0.01f','groundHeight - (worldPosition.Z - SandCapeStepHeight) < 0.01f'),
+ 'm09-rule-on-state-not-item':(P,'settings.WalkabilityMask = hero.ItemInUse == SandCapeItem\n','settings.WalkabilityMask = hero.TargetAnimationId is >= 0x20 and <= 0x24\n'),
+ 'm10-rule-lifted-never-by-refresh':(P,': settings.WalkabilityMask & ~CellsCollisionField.SandCapeWallMaskBit;',': settings.WalkabilityMask;'),
+ 'm11-rule-for-any-entity':(C,'if ((walkabilityMask & SandCapeWallMaskBit) != 0)\n','if ((walkabilityMask & SandCapeWallMaskBit) != 0 || SandCapeStepHeight != 0f)\n'),
+ 'm12-refresh-calls-resync':(P,'        if (hero.ReadCollisionField() is CellsCollisionField field)','        hero.ResyncControllerFromFlags();\n        if (hero.ReadCollisionField() is CellsCollisionField field)'),
+ 'm13-dash-without-front':(P,'(pad.ButtonsJustPressed & SwimDiveButtons) != 0 ? SandCape.DashAnimationId','(buttonsHold & SwimDiveButtons) != 0 ? SandCape.DashAnimationId'),
+ 'm14-sound3-forgotten':(F,'        player.ScriptHost?.SoundPlayer?.PlaySfx(RefusalSoundId);\n',''),
+ 'm15-site-refresh-after-tickplayer':(P,'        RefreshHeroWalkabilityMask(player, player.ScriptHost?.GameState);\n        ScriptedMotion.TickPlayer(player, ticks);','        ScriptedMotion.TickPlayer(player, ticks);\n        RefreshHeroWalkabilityMask(player, player.ScriptHost?.GameState);'),
+ 'm16-resync-drops-the-bit':(E,'(CellsCollisionField.DeepWaterWallMaskBit | CellsCollisionField.SandCapeWallMaskBit)','(CellsCollisionField.DeepWaterWallMaskBit)'),
+ 'm17-blockedcorners-no-level':(S,'(mask & CellsCollisionField.SandCapeWallMaskBit) != 0 ? reach : 0f','0f'),
+}
+FILTER=os.environ.get('MFILTER','FullyQualifiedName~SandCape|FullyQualifiedName~HeroItemUse|FullyQualifiedName~InstantItemsProduction|FullyQualifiedName~PlayerManagerTests')
+def sh(cmd,**k): return subprocess.run(cmd,capture_output=True,text=True,encoding='utf-8',errors='replace',**k)
+for mid in sys.argv[1:]:
+    f,old,new=M[mid]; path=R+'/'+f
+    raw=open(path,encoding='utf-8',newline='').read()
+    crlf='\r\n' in raw
+    o=old.replace('\n','\r\n' if crlf else '\n'); n=new.replace('\n','\r\n' if crlf else '\n')
+    assert raw.count(o)==1,(mid,raw.count(o))
+    open(path,'w',encoding='utf-8',newline='').write(raw.replace(o,n))
+    try:
+        d=sh(['git','-C',R,'diff','--',f]).stdout
+        r=sh(['dotnet','test','Alundra.Tests','-c','Release','-p:CustomAfterMicrosoftCommonTargets='+SK,'--filter',FILTER,'--blame-hang-timeout','60s','--logger','console;verbosity=normal'],cwd=R)
+    finally:
+        sh(['git','-C',R,'checkout','--',f])
+    clean=sh(['git','-C',R,'diff','--','Alundra','Alundra.Tests']).stdout==''
+    out=r.stdout
+    failed=sorted(set(m.group(2).split('(')[0] for m in re.finditer(r'^\s+(\S+)\s+(Alundra\.Tests\.\S+)',out,re.M) if not m.group(1).startswith('R')))
+    tail=[l.strip() for l in out.splitlines() if 'total' in l.lower() or 'Non r' in l or 'Réussi(s)' in l]
+    open(f'{OUT}/{mid}.txt','w',encoding='utf-8').write('MUTANT '+mid+'\nFILE '+f+'\n--- diff ---\n'+d+'\n--- summary ---\n'+'\n'.join(tail)+'\n--- raw tail ---\n'+'\n'.join(out.splitlines()[-14:])+'\n--- failed ---\n'+'\n'.join(failed)+f'\n--- tree clean after revert: {clean} ---\n')
+    print(mid,'KILLED' if bool(failed) else 'SURVIVED',len(failed),'clean' if clean else 'DIRTY',tail[-1:] )
+    sys.stdout.flush()

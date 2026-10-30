@@ -1,0 +1,41 @@
+MUTANT m12-refresh-calls-resync
+FILE Alundra/Hero/PlayerManager.cs
+--- diff ---
+diff --git a/Alundra/Hero/PlayerManager.cs b/Alundra/Hero/PlayerManager.cs
+index 12525528..65b600a5 100644
+--- a/Alundra/Hero/PlayerManager.cs
++++ b/Alundra/Hero/PlayerManager.cs
+@@ -2495,6 +2495,7 @@ public static class PlayerManager
+         settings.WalkabilityMask = hero.ItemInUse == SandCapeItem
+             ? settings.WalkabilityMask | CellsCollisionField.SandCapeWallMaskBit
+             : settings.WalkabilityMask & ~CellsCollisionField.SandCapeWallMaskBit;
++        hero.ResyncControllerFromFlags();
+         if (hero.ReadCollisionField() is CellsCollisionField field)
+         {
+             field.SandCapeStepHeight = settings.StepHeight;
+
+--- summary ---
+Au total, 1 fichiers de test ont correspondu au modèle spécifié.
+Nombre total de tests : 376
+Réussi(s) : 374
+Non réussi(s) : 2
+Durée totale : 8,3014 Secondes
+--- raw tail ---
+[xUnit.net 00:00:07.77]   Finished:    Alundra.Tests
+Message du collecteur de données 'Blame' : Tous les tests ont fini de s'exécuter. Le fichier de séquence ne sera pas généré.
+  Réussi Alundra.Tests.Hero.HeroItemUseTests.A6_AStateThatIsNotInTheTableOfTheStatesWithoutHandler_DoesNotCancelTheItem_OnTheGroundAndInTheDeepWater(state: 57) [< 1 ms]
+  Réussi Alundra.Tests.Hero.HeroItemUseTests.A3_AnotherItemInUse_IsRefusedWithTheSound3_TheSameItemInUse_IsStartedAgainWithoutSound_AndRestartsTheCounter [< 1 ms]
+  Réussi Alundra.Tests.Hero.HeroItemUseTests.A5_TheDriverOfTheItemSeesTheCounterAtZeroAtItsFirstCall_TheTickAfterTheStart_AndAtOneAtTheSecond [< 1 ms]
+  Réussi Alundra.Tests.Hero.HeroItemUseTests.A5_TheItemStaysInUseWhileTheDriverAnswersZero_AndIsFreedAtTheTickItAnswersNonZero [< 1 ms]
+  Réussi Alundra.Tests.Hero.HeroItemUseTests.A9_TheHeroOfANewMap_HasNoItemInUse_TheHeroOfTheMapBeforeHadOne [905 ms]
+  Réussi Alundra.Tests.Hero.HeroItemUseTests.A1_TheCircleHeldWithoutAnEdge_TriesNothing_AnEdgeTriesTheItem [< 1 ms]
+  Réussi Alundra.Tests.Hero.HeroItemUseTests.A6_TheLockedBranchCancelsTheItem_TheItemSeesItselfInUse_ThenItIsFreed_WithoutAnItemNothingIsCalled [< 1 ms]
+
+Nombre total de tests : 376
+     Réussi(s) : 374
+     Non réussi(s) : 2
+ Durée totale : 8,3014 Secondes
+--- failed ---
+Alundra.Tests.Hero.SandCapeWorldTests.<TheGravityAndTheMaxFallSpeedOfTheHero_AreUntouched_ThroughTheWholeCape>g__Check|14_0
+Alundra.Tests.Hero.SandCapeWorldTests.TheGravityAndTheMaxFallSpeedOfTheHero_AreUntouched_ThroughTheWholeCape
+--- tree clean after revert: True ---

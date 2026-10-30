@@ -1,0 +1,45 @@
+MUTANT m11-rule-for-any-entity
+FILE Alundra/Physics/CellsCollisionField.cs
+--- diff ---
+diff --git a/Alundra/Physics/CellsCollisionField.cs b/Alundra/Physics/CellsCollisionField.cs
+index 380135af..fcf84bcb 100644
+--- a/Alundra/Physics/CellsCollisionField.cs
++++ b/Alundra/Physics/CellsCollisionField.cs
+@@ -204,7 +204,7 @@ public sealed class CellsCollisionField : ICollisionField
+         var tileFlags = walkability | ((uint)groundProperty << 8);
+         var isWalkable = (tileFlags & walkabilityMask) == 0
+             && !((walkabilityMask & DeepWaterWallMaskBit) != 0 && (tileFlags & 0xE00) == 0x800); // E20.i2a: the wall of the deep water (D-I2A-1)
+-        if ((walkabilityMask & SandCapeWallMaskBit) != 0)
++        if ((walkabilityMask & SandCapeWallMaskBit) != 0 || SandCapeStepHeight != 0f)
+         {
+             // E20.h2 (D-H2-6): under the cape only sand at the level of the foot is open (binary 0x80037488: not sand, higher or lower is a wall).
+             isWalkable = isWalkable && (tileFlags & 0xE00) == 0x600 && MathF.Abs(groundHeight - (worldPosition.Z - SandCapeStepHeight)) < 0.01f;
+
+--- summary ---
+Au total, 1 fichiers de test ont correspondu au modèle spécifié.
+Nombre total de tests : 376
+Réussi(s) : 366
+Non réussi(s) : 10
+Durée totale : 8,0882 Secondes
+--- raw tail ---
+  Réussi Alundra.Tests.Hero.PlayerManagerTests.Tick_LongStall_CapsCatchUpAtFourTicksPerFrame [< 1 ms]
+[xUnit.net 00:00:07.56]   Finished:    Alundra.Tests
+Message du collecteur de données 'Blame' : Tous les tests ont fini de s'exécuter. Le fichier de séquence ne sera pas généré.
+  Réussi Alundra.Tests.Hero.PlayerManagerTests.Tick_NoAnimSetForCurrentAnimation_TreatsSpeedAsZero_NoMovement [< 1 ms]
+  Réussi Alundra.Tests.Hero.PlayerManagerTests.Tick_AccumulatesSubStepElapsedTime_RunsWholeTicksOnly [< 1 ms]
+  Réussi Alundra.Tests.Hero.PlayerManagerTests.MovePlayer_AirStillOnTheGround_GoesBackToMoving_AnUnportedAnimationIsLeftUnchanged [< 1 ms]
+  Réussi Alundra.Tests.Hero.PlayerManagerTests.MovePlayer_MovingPadReleased_BecomesIdle [< 1 ms]
+  Réussi Alundra.Tests.Hero.PlayerManagerTests.MovePlayer_LoadingMapInTheAir_WithADirectionHeld_Gives0x2D_AndLeavesTheSwitch [< 1 ms]
+  Réussi Alundra.Tests.Hero.PlayerManagerTests.MovePlayer_LoadingMapWhileInputBlocked_StaysLoadingMap [< 1 ms]
+
+Nombre total de tests : 376
+     Réussi(s) : 366
+     Non réussi(s) : 10
+ Durée totale : 8,0882 Secondes
+--- failed ---
+Alundra.Tests.Hero.SandCapeTerrainTests.ALockOfTheControl_AtTheBorder_FreesTheHeroAtTheSameTick
+Alundra.Tests.Hero.SandCapeTerrainTests.AfterAChangeOfMap_TheItemInUseIsGone_AndNothingConfinesTheHero
+Alundra.Tests.Hero.SandCapeTerrainTests.AfterTheExit_AlundraWalksFromTheSandOntoTheGrass_AndTheRightHeldAtTheReleaseTickMovesAtOnce
+Alundra.Tests.Hero.SandCapeTerrainTests.AnNpcOrAnEnemy_OnTheSameSand_IsNotConfined_WhileAlundraIsUnderTheSand
+Alundra.Tests.Hero.SandCapeTerrainTests.TheSameWalk_WithoutTheCape_LeavesTheSand
+--- tree clean after revert: True ---

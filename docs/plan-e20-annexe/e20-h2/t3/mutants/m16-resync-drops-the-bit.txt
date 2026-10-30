@@ -1,0 +1,41 @@
+MUTANT m16-resync-drops-the-bit
+FILE Alundra/Entities/EntityScriptProxy.cs
+--- diff ---
+diff --git a/Alundra/Entities/EntityScriptProxy.cs b/Alundra/Entities/EntityScriptProxy.cs
+index 8bb2ae70..f3bf01b9 100644
+--- a/Alundra/Entities/EntityScriptProxy.cs
++++ b/Alundra/Entities/EntityScriptProxy.cs
+@@ -715,7 +715,7 @@ public partial class EntityScriptProxy : GameplayProxy, IEffectAnchor
+ 
+         // E20.i2a (D-I2A-2): the pseudo-bit of the wall of the deep water is not a function of the flags, it is the hero's own function of the tick (PlayerManager.RefreshHeroWalkabilityMask): a resync keeps the one it finds.
+         // E20.h2 (D-H2-6): the same for the bit of the sand cape, which the same function writes for the hero alone.
+-        Controller.Settings.WalkabilityMask = CellsCollisionField.WalkabilityMaskFor(Flags) | (Controller.Settings.WalkabilityMask & (CellsCollisionField.DeepWaterWallMaskBit | CellsCollisionField.SandCapeWallMaskBit));
++        Controller.Settings.WalkabilityMask = CellsCollisionField.WalkabilityMaskFor(Flags) | (Controller.Settings.WalkabilityMask & (CellsCollisionField.DeepWaterWallMaskBit));
+     }
+ 
+     /// <summary>
+
+--- summary ---
+Au total, 1 fichiers de test ont correspondu au modèle spécifié.
+Nombre total de tests : 376
+Réussi(s) : 375
+Non réussi(s) : 1
+Durée totale : 8,1653 Secondes
+--- raw tail ---
+  Réussi Alundra.Tests.Hero.PlayerManagerTests.Tick_LongStall_CapsCatchUpAtFourTicksPerFrame [< 1 ms]
+[xUnit.net 00:00:07.64]   Finished:    Alundra.Tests
+Message du collecteur de données 'Blame' : Tous les tests ont fini de s'exécuter. Le fichier de séquence ne sera pas généré.
+  Réussi Alundra.Tests.Hero.PlayerManagerTests.Tick_NoAnimSetForCurrentAnimation_TreatsSpeedAsZero_NoMovement [< 1 ms]
+  Réussi Alundra.Tests.Hero.PlayerManagerTests.Tick_AccumulatesSubStepElapsedTime_RunsWholeTicksOnly [< 1 ms]
+  Réussi Alundra.Tests.Hero.PlayerManagerTests.MovePlayer_AirStillOnTheGround_GoesBackToMoving_AnUnportedAnimationIsLeftUnchanged [< 1 ms]
+  Réussi Alundra.Tests.Hero.PlayerManagerTests.MovePlayer_MovingPadReleased_BecomesIdle [< 1 ms]
+  Réussi Alundra.Tests.Hero.PlayerManagerTests.MovePlayer_LoadingMapInTheAir_WithADirectionHeld_Gives0x2D_AndLeavesTheSwitch [< 1 ms]
+  Réussi Alundra.Tests.Hero.PlayerManagerTests.MovePlayer_LoadingMapWhileInputBlocked_StaysLoadingMap [< 1 ms]
+
+Nombre total de tests : 376
+     Réussi(s) : 375
+     Non réussi(s) : 1
+ Durée totale : 8,1653 Secondes
+--- failed ---
+Alundra.Tests.Hero.SandCapeTerrainTests.AnOpcodeOfFlags_AimedAtTheHero_KeepsTheConfinement
+--- tree clean after revert: True ---

@@ -1,0 +1,44 @@
+MUTANT m06-overlap-symmetric
+FILE Alundra/Hero/SandCape.cs
+--- diff ---
+diff --git a/Alundra/Hero/SandCape.cs b/Alundra/Hero/SandCape.cs
+index 272eaacb..6b9968a3 100644
+--- a/Alundra/Hero/SandCape.cs
++++ b/Alundra/Hero/SandCape.cs
+@@ -116,7 +116,7 @@ internal static class SandCape
+     private static bool Overlaps(int heroPos, int entityPos, int heroWidth, int entityWidth)
+     {
+         var d = heroPos - entityPos;
+-        return d >= 0 ? d < entityWidth + 1 : -d < heroWidth + 1;
++        return (d >= 0 ? d : -d) < entityWidth + 1;
+     }
+ 
+     /// <summary>
+
+--- summary ---
+Au total, 1 fichiers de test ont correspondu au modèle spécifié.
+Nombre total de tests : 376
+Réussi(s) : 369
+Non réussi(s) : 7
+Durée totale : 8,3442 Secondes
+--- raw tail ---
+  Réussi Alundra.Tests.Hero.PlayerManagerTests.Tick_LongStall_CapsCatchUpAtFourTicksPerFrame [< 1 ms]
+[xUnit.net 00:00:07.80]   Finished:    Alundra.Tests
+Message du collecteur de données 'Blame' : Tous les tests ont fini de s'exécuter. Le fichier de séquence ne sera pas généré.
+  Réussi Alundra.Tests.Hero.PlayerManagerTests.Tick_NoAnimSetForCurrentAnimation_TreatsSpeedAsZero_NoMovement [< 1 ms]
+  Réussi Alundra.Tests.Hero.PlayerManagerTests.Tick_AccumulatesSubStepElapsedTime_RunsWholeTicksOnly [< 1 ms]
+  Réussi Alundra.Tests.Hero.PlayerManagerTests.MovePlayer_AirStillOnTheGround_GoesBackToMoving_AnUnportedAnimationIsLeftUnchanged [< 1 ms]
+  Réussi Alundra.Tests.Hero.PlayerManagerTests.MovePlayer_MovingPadReleased_BecomesIdle [< 1 ms]
+  Réussi Alundra.Tests.Hero.PlayerManagerTests.MovePlayer_LoadingMapInTheAir_WithADirectionHeld_Gives0x2D_AndLeavesTheSwitch [< 1 ms]
+  Réussi Alundra.Tests.Hero.PlayerManagerTests.MovePlayer_LoadingMapWhileInputBlocked_StaysLoadingMap [< 1 ms]
+
+Nombre total de tests : 376
+     Réussi(s) : 369
+     Non réussi(s) : 7
+ Durée totale : 8,3442 Secondes
+--- failed ---
+Alundra.Tests.Hero.SandCapeOverlapTests.O1_TheOverlapOnX_IsAsymmetric_AndSemiOpen
+Alundra.Tests.Hero.SandCapeOverlapTests.O2_TheOverlapOnY_IsAsymmetric_AndSemiOpen
+Alundra.Tests.Hero.SandCapeOverlapTests.O3_TheOverlapOnZ_IsAsymmetric_AndSemiOpen
+Alundra.Tests.Hero.SandCapeOverlapTests.O5_TheOverlap_ReadsThePositionPlusTheOffset_OnBothSides
+--- tree clean after revert: True ---

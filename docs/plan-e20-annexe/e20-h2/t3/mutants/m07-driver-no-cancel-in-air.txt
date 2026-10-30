@@ -1,0 +1,42 @@
+MUTANT m07-driver-no-cancel-in-air
+FILE Alundra/Hero/SandCape.cs
+--- diff ---
+diff --git a/Alundra/Hero/SandCape.cs b/Alundra/Hero/SandCape.cs
+index 272eaacb..865052ea 100644
+--- a/Alundra/Hero/SandCape.cs
++++ b/Alundra/Hero/SandCape.cs
+@@ -129,7 +129,7 @@ internal static class SandCape
+             return 1;
+         }
+ 
+-        if (player.IsOnGround == 0 || player.Slope_18c == DeepWaterSlope)
++        if (player.Slope_18c == DeepWaterSlope)
+         {
+             PlayerManager.CancelItemMode(player);
+             return 1;
+
+--- summary ---
+Au total, 1 fichiers de test ont correspondu au modèle spécifié.
+Nombre total de tests : 376
+Réussi(s) : 374
+Non réussi(s) : 2
+Durée totale : 7,2733 Secondes
+--- raw tail ---
+Message du collecteur de données 'Blame' : Tous les tests ont fini de s'exécuter. Le fichier de séquence ne sera pas généré.
+  Réussi Alundra.Tests.Hero.HeroItemUseTests.A6_AStateThatIsNotInTheTableOfTheStatesWithoutHandler_DoesNotCancelTheItem_OnTheGroundAndInTheDeepWater(state: 0) [< 1 ms]
+  Réussi Alundra.Tests.Hero.HeroItemUseTests.A6_AStateThatIsNotInTheTableOfTheStatesWithoutHandler_DoesNotCancelTheItem_OnTheGroundAndInTheDeepWater(state: 57) [< 1 ms]
+  Réussi Alundra.Tests.Hero.HeroItemUseTests.A3_AnotherItemInUse_IsRefusedWithTheSound3_TheSameItemInUse_IsStartedAgainWithoutSound_AndRestartsTheCounter [< 1 ms]
+  Réussi Alundra.Tests.Hero.HeroItemUseTests.A5_TheDriverOfTheItemSeesTheCounterAtZeroAtItsFirstCall_TheTickAfterTheStart_AndAtOneAtTheSecond [< 1 ms]
+  Réussi Alundra.Tests.Hero.HeroItemUseTests.A5_TheItemStaysInUseWhileTheDriverAnswersZero_AndIsFreedAtTheTickItAnswersNonZero [< 1 ms]
+  Réussi Alundra.Tests.Hero.HeroItemUseTests.A9_TheHeroOfANewMap_HasNoItemInUse_TheHeroOfTheMapBeforeHadOne [844 ms]
+  Réussi Alundra.Tests.Hero.HeroItemUseTests.A1_TheCircleHeldWithoutAnEdge_TriesNothing_AnEdgeTriesTheItem [< 1 ms]
+  Réussi Alundra.Tests.Hero.HeroItemUseTests.A6_TheLockedBranchCancelsTheItem_TheItemSeesItselfInUse_ThenItIsFreed_WithoutAnItemNothingIsCalled [< 1 ms]
+
+Nombre total de tests : 376
+     Réussi(s) : 374
+     Non réussi(s) : 2
+ Durée totale : 7,2733 Secondes
+--- failed ---
+Alundra.Tests.Hero.SandCapeTests.D1_TheDriver_AnswersByTheStateTheGroundAndTheDeepWater
+Alundra.Tests.Hero.SandCapeTests.D2_TheCancellationOfTheDriver_KeepsTheForcesAndTheCarried
+--- tree clean after revert: True ---

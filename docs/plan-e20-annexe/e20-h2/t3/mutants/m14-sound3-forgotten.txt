@@ -1,0 +1,50 @@
+MUTANT m14-sound3-forgotten
+FILE Alundra/Hero/SandCape.cs
+--- diff ---
+diff --git a/Alundra/Hero/SandCape.cs b/Alundra/Hero/SandCape.cs
+index 272eaacb..3d006e1c 100644
+--- a/Alundra/Hero/SandCape.cs
++++ b/Alundra/Hero/SandCape.cs
+@@ -70,7 +70,6 @@ internal static class SandCape
+             return 0;
+         }
+ 
+-        player.ScriptHost?.SoundPlayer?.PlaySfx(RefusalSoundId);
+         return 1;
+     }
+ 
+
+--- summary ---
+Au total, 1 fichiers de test ont correspondu au modèle spécifié.
+Nombre total de tests : 376
+Réussi(s) : 329
+Non réussi(s) : 47
+Durée totale : 8,3170 Secondes
+--- raw tail ---
+  Réussi Alundra.Tests.Hero.PlayerManagerTests.Tick_LongStall_CapsCatchUpAtFourTicksPerFrame [< 1 ms]
+[xUnit.net 00:00:07.78]   Finished:    Alundra.Tests
+Message du collecteur de données 'Blame' : Tous les tests ont fini de s'exécuter. Le fichier de séquence ne sera pas généré.
+  Réussi Alundra.Tests.Hero.PlayerManagerTests.Tick_NoAnimSetForCurrentAnimation_TreatsSpeedAsZero_NoMovement [< 1 ms]
+  Réussi Alundra.Tests.Hero.PlayerManagerTests.Tick_AccumulatesSubStepElapsedTime_RunsWholeTicksOnly [< 1 ms]
+  Réussi Alundra.Tests.Hero.PlayerManagerTests.MovePlayer_AirStillOnTheGround_GoesBackToMoving_AnUnportedAnimationIsLeftUnchanged [< 1 ms]
+  Réussi Alundra.Tests.Hero.PlayerManagerTests.MovePlayer_MovingPadReleased_BecomesIdle [< 1 ms]
+  Réussi Alundra.Tests.Hero.PlayerManagerTests.MovePlayer_LoadingMapInTheAir_WithADirectionHeld_Gives0x2D_AndLeavesTheSwitch [< 1 ms]
+  Réussi Alundra.Tests.Hero.PlayerManagerTests.MovePlayer_LoadingMapWhileInputBlocked_StaysLoadingMap [< 1 ms]
+
+Nombre total de tests : 376
+     Réussi(s) : 329
+     Non réussi(s) : 47
+ Durée totale : 8,3170 Secondes
+--- failed ---
+Alundra.Tests.Hero.SandCapeOverlapTests.E1_TheExit_IsRefusedByAnEntityOnTheBox_AndGoesThroughWhenItIsOff
+Alundra.Tests.Hero.SandCapeOverlapTests.E2_ARefusedExit_PlaysTheSound3Once
+Alundra.Tests.Hero.SandCapeTests.AssertExit
+Alundra.Tests.Hero.SandCapeTests.S1_TheFirstUse_StartsOnlyOnTheSlope3_FromTheIdleOrTheMoving_ElseTheSound3
+Alundra.Tests.Hero.SandCapeTests.S2_TheSecondUse_ExitsOnlyFromTheRestState_OnTheGround_WithNilFinalForces_ElseTheSound3
+Alundra.Tests.Hero.SandCapeTests.S4_WithTheCapeInUse_TheStateZeroOnTheSlope3_DoesNotStartAPlunge
+Alundra.Tests.Hero.SandCapeWorldTests.C2_TheExitIsRefused_WhileTheForceIsNotNil_TheSound3_NothingElse
+Alundra.Tests.Hero.SandCapeWorldTests.C3_TheDash_AndTheRefusalsOfTheExit_AreTheOracle_TickForTick
+Alundra.Tests.Hero.SandCapeWorldTests.C5_TheCircleInThePlunge_IsTheSound3_NothingElse
+Alundra.Tests.Hero.SandCapeWorldTests.C6_TheCircleOnTheGrass_IsTheSound3_TheHeroStaysIdle
+Alundra.Tests.Hero.SandCapeWorldTests.TheExit_IsRefused_WhileAnEntityCoversTheBox_AndAcceptedOnceItIsGone
+--- tree clean after revert: True ---

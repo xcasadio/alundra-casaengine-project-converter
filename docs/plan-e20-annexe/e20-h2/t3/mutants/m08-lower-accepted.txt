@@ -1,0 +1,44 @@
+MUTANT m08-lower-accepted
+FILE Alundra/Physics/CellsCollisionField.cs
+--- diff ---
+diff --git a/Alundra/Physics/CellsCollisionField.cs b/Alundra/Physics/CellsCollisionField.cs
+index 380135af..93e9b496 100644
+--- a/Alundra/Physics/CellsCollisionField.cs
++++ b/Alundra/Physics/CellsCollisionField.cs
+@@ -207,7 +207,7 @@ public sealed class CellsCollisionField : ICollisionField
+         if ((walkabilityMask & SandCapeWallMaskBit) != 0)
+         {
+             // E20.h2 (D-H2-6): under the cape only sand at the level of the foot is open (binary 0x80037488: not sand, higher or lower is a wall).
+-            isWalkable = isWalkable && (tileFlags & 0xE00) == 0x600 && MathF.Abs(groundHeight - (worldPosition.Z - SandCapeStepHeight)) < 0.01f;
++            isWalkable = isWalkable && (tileFlags & 0xE00) == 0x600 && groundHeight - (worldPosition.Z - SandCapeStepHeight) < 0.01f;
+         }
+ 
+         var surfaceTag = _surfaceTagCache[groundProperty & 0xFF];
+
+--- summary ---
+Au total, 1 fichiers de test ont correspondu au modèle spécifié.
+Nombre total de tests : 376
+Réussi(s) : 370
+Non réussi(s) : 6
+Durée totale : 8,1851 Secondes
+--- raw tail ---
+  Réussi Alundra.Tests.Hero.PlayerManagerTests.Tick_LongStall_CapsCatchUpAtFourTicksPerFrame [< 1 ms]
+[xUnit.net 00:00:07.65]   Finished:    Alundra.Tests
+Message du collecteur de données 'Blame' : Tous les tests ont fini de s'exécuter. Le fichier de séquence ne sera pas généré.
+  Réussi Alundra.Tests.Hero.PlayerManagerTests.Tick_NoAnimSetForCurrentAnimation_TreatsSpeedAsZero_NoMovement [< 1 ms]
+  Réussi Alundra.Tests.Hero.PlayerManagerTests.Tick_AccumulatesSubStepElapsedTime_RunsWholeTicksOnly [< 1 ms]
+  Réussi Alundra.Tests.Hero.PlayerManagerTests.MovePlayer_AirStillOnTheGround_GoesBackToMoving_AnUnportedAnimationIsLeftUnchanged [< 1 ms]
+  Réussi Alundra.Tests.Hero.PlayerManagerTests.MovePlayer_MovingPadReleased_BecomesIdle [< 1 ms]
+  Réussi Alundra.Tests.Hero.PlayerManagerTests.MovePlayer_LoadingMapInTheAir_WithADirectionHeld_Gives0x2D_AndLeavesTheSwitch [< 1 ms]
+  Réussi Alundra.Tests.Hero.PlayerManagerTests.MovePlayer_LoadingMapWhileInputBlocked_StaysLoadingMap [< 1 ms]
+
+Nombre total de tests : 376
+     Réussi(s) : 370
+     Non réussi(s) : 6
+ Durée totale : 8,1851 Secondes
+--- failed ---
+Alundra.Tests.Hero.SandCapeTerrainTests.AnNpcOrAnEnemy_OnTheSameSand_IsNotConfined_WhileAlundraIsUnderTheSand
+Alundra.Tests.Hero.SandCapeTerrainTests.TheDiagonalWalk_AgainstTheEdge_IsTheOracle_UpToTheOneStepOfTheWallSlide
+Alundra.Tests.Hero.SandCapeTerrainTests.TheHero_UnderTheSand_StopsAtTheEdgeOfTheSandAtItsLevel
+Alundra.Tests.Hero.SandCapeTerrainTests.TheWalkAlongAPartialStepDown_SlidesNorthAlongTheStep_AndGoesOn
+--- tree clean after revert: True ---

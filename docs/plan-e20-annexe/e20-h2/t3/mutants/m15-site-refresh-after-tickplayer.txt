@@ -1,0 +1,43 @@
+MUTANT m15-site-refresh-after-tickplayer
+FILE Alundra/Hero/PlayerManager.cs
+--- diff ---
+diff --git a/Alundra/Hero/PlayerManager.cs b/Alundra/Hero/PlayerManager.cs
+index 12525528..ab0dca28 100644
+--- a/Alundra/Hero/PlayerManager.cs
++++ b/Alundra/Hero/PlayerManager.cs
+@@ -2467,8 +2467,8 @@ public static class PlayerManager
+ 
+     public static void Tick(EntityScriptProxy player, int ticks)
+     {
+-        RefreshHeroWalkabilityMask(player, player.ScriptHost?.GameState);
+         ScriptedMotion.TickPlayer(player, ticks);
++        RefreshHeroWalkabilityMask(player, player.ScriptHost?.GameState);
+     }
+ 
+     /// <summary>
+
+--- summary ---
+Au total, 1 fichiers de test ont correspondu au modèle spécifié.
+Nombre total de tests : 376
+Réussi(s) : 374
+Non réussi(s) : 2
+Durée totale : 8,3451 Secondes
+--- raw tail ---
+  Réussi Alundra.Tests.Hero.PlayerManagerTests.Tick_LongStall_CapsCatchUpAtFourTicksPerFrame [< 1 ms]
+[xUnit.net 00:00:07.81]   Finished:    Alundra.Tests
+Message du collecteur de données 'Blame' : Tous les tests ont fini de s'exécuter. Le fichier de séquence ne sera pas généré.
+  Réussi Alundra.Tests.Hero.PlayerManagerTests.Tick_NoAnimSetForCurrentAnimation_TreatsSpeedAsZero_NoMovement [< 1 ms]
+  Réussi Alundra.Tests.Hero.PlayerManagerTests.Tick_AccumulatesSubStepElapsedTime_RunsWholeTicksOnly [< 1 ms]
+  Réussi Alundra.Tests.Hero.PlayerManagerTests.MovePlayer_AirStillOnTheGround_GoesBackToMoving_AnUnportedAnimationIsLeftUnchanged [< 1 ms]
+  Réussi Alundra.Tests.Hero.PlayerManagerTests.MovePlayer_MovingPadReleased_BecomesIdle [< 1 ms]
+  Réussi Alundra.Tests.Hero.PlayerManagerTests.MovePlayer_LoadingMapInTheAir_WithADirectionHeld_Gives0x2D_AndLeavesTheSwitch [< 1 ms]
+  Réussi Alundra.Tests.Hero.PlayerManagerTests.MovePlayer_LoadingMapWhileInputBlocked_StaysLoadingMap [< 1 ms]
+
+Nombre total de tests : 376
+     Réussi(s) : 374
+     Non réussi(s) : 2
+ Durée totale : 8,3451 Secondes
+--- failed ---
+Alundra.Tests.Hero.SandCapeTerrainTests.ALockOfTheControl_AtTheBorder_FreesTheHeroAtTheSameTick
+Alundra.Tests.Hero.SandCapeTerrainTests.AfterTheExit_AlundraWalksFromTheSandOntoTheGrass_AndTheRightHeldAtTheReleaseTickMovesAtOnce
+--- tree clean after revert: True ---

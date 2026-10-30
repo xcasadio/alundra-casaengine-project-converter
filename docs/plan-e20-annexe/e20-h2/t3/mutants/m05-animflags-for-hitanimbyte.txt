@@ -1,0 +1,42 @@
+MUTANT m05-animflags-for-hitanimbyte
+FILE Alundra/Hero/SandCape.cs
+--- diff ---
+diff --git a/Alundra/Hero/SandCape.cs b/Alundra/Hero/SandCape.cs
+index 272eaacb..db6ee190 100644
+--- a/Alundra/Hero/SandCape.cs
++++ b/Alundra/Hero/SandCape.cs
+@@ -96,7 +96,7 @@ internal static class SandCape
+                 || entity.BlockedByEntity != null
+                 || entity.PlatformEntity != null
+                 || (entity.Flags & EntityFlags.Collidable) == 0
+-                || (entity.HitAnimByte & NoEntityCollisionBit) != 0)
++                || (entity.AnimFlags & NoEntityCollisionBit) != 0)
+             {
+                 continue;
+             }
+
+--- summary ---
+Au total, 1 fichiers de test ont correspondu au modèle spécifié.
+Nombre total de tests : 376
+Réussi(s) : 374
+Non réussi(s) : 2
+Durée totale : 8,2890 Secondes
+--- raw tail ---
+[xUnit.net 00:00:07.76]   Finished:    Alundra.Tests
+Message du collecteur de données 'Blame' : Tous les tests ont fini de s'exécuter. Le fichier de séquence ne sera pas généré.
+  Réussi Alundra.Tests.Hero.HeroItemUseTests.A6_AStateThatIsNotInTheTableOfTheStatesWithoutHandler_DoesNotCancelTheItem_OnTheGroundAndInTheDeepWater(state: 57) [< 1 ms]
+  Réussi Alundra.Tests.Hero.HeroItemUseTests.A3_AnotherItemInUse_IsRefusedWithTheSound3_TheSameItemInUse_IsStartedAgainWithoutSound_AndRestartsTheCounter [< 1 ms]
+  Réussi Alundra.Tests.Hero.HeroItemUseTests.A5_TheDriverOfTheItemSeesTheCounterAtZeroAtItsFirstCall_TheTickAfterTheStart_AndAtOneAtTheSecond [< 1 ms]
+  Réussi Alundra.Tests.Hero.HeroItemUseTests.A5_TheItemStaysInUseWhileTheDriverAnswersZero_AndIsFreedAtTheTickItAnswersNonZero [< 1 ms]
+  Réussi Alundra.Tests.Hero.HeroItemUseTests.A9_TheHeroOfANewMap_HasNoItemInUse_TheHeroOfTheMapBeforeHadOne [955 ms]
+  Réussi Alundra.Tests.Hero.HeroItemUseTests.A1_TheCircleHeldWithoutAnEdge_TriesNothing_AnEdgeTriesTheItem [< 1 ms]
+  Réussi Alundra.Tests.Hero.HeroItemUseTests.A6_TheLockedBranchCancelsTheItem_TheItemSeesItselfInUse_ThenItIsFreed_WithoutAnItemNothingIsCalled [< 1 ms]
+
+Nombre total de tests : 376
+     Réussi(s) : 374
+     Non réussi(s) : 2
+ Durée totale : 8,2890 Secondes
+--- failed ---
+Alundra.Tests.Hero.SandCapeOverlapTests.F4_TheHitAnimByteBit0x80_ExemptsTheEntity
+Alundra.Tests.Hero.SandCapeOverlapTests.F5_TheLoop_ReadsHitAnimByte_NotAnimFlags
+--- tree clean after revert: True ---
