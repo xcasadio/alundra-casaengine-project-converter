@@ -35,3 +35,16 @@ The vector reader pattern for T1 is in `Alundra.Tests/Ai/Items/` (`*Vectors.cs`,
 ## (c) Predicted list of moved existing tests
 
 **Empty.**
+
+## T1 - tests first, then the code
+
+Test file: `Alundra.Tests/Events/ScriptHelperDirectionTests.cs` (self-contained reader of `run1/vec_dirto_8002E814.json`). Release, neutralised copy,
+`--filter ScriptHelperDirectionTests`, 11 tests.
+
+Before the code (commit of tests): 10 failed, 1 passed.
+- (d1) `GetDirectionToTarget_EqualsTheBinarysRoutine_OnEveryVector`: red, **exactly 2 220 mismatches out of 39 277** (message of the test).
+- (d2) `GetDirectionToTarget_AtIntMinValue_GivesTheBinarysDirection`: nine cases, all red (IndexOutOfRangeException or 24/8/0 instead of the binary's direction).
+- (d3) `GetDirectionToTarget_WitnessWithoutIntMinValue_EqualsTheBinarysRoutine` (37 046 vectors): green.
+
+After the code (D-H4E2A-1, `Alundra/Events/ScriptHelper.cs` only, comment address corrected to `0x8002E814`): 11/11 green. Targeted run with
+`EnemyHelpersTests`, `EventProgramRunnerTests`, `FireTome1AiTests`: 319 green, 0 failures. No existing test moved. T2 (full suites, mutants) not done in this pass.
