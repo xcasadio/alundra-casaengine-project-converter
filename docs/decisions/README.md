@@ -129,3 +129,4 @@ This folder records the architecture decisions of this repository: architecture,
 | ADR-0113 | The five instant items are starts that heal through the bodies of E20.e0c on the entity with no fall back on the stats, and are never in use | Accepted | 2026-10-30 |
 | ADR-0114 | The sand cape confines the hero through a second pseudo-bit of the walkability mask, read from the item in use each tick, and keeps the engine untouched | Accepted | 2026-10-30 |
 | ADR-0115 | The force function of the binary is a pure physics function with the slide tables, the per-entity slide effect shift and the push consumed once | Accepted | 2026-10-30 |
+| ADR-0116 | The map header's byte 0xA is exported as `DustEffectId`, renamed at the source | Accepted | 2026-10-30 |
