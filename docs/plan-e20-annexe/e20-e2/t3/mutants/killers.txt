@@ -1,0 +1,32 @@
+M01 [] 13 | HeroStepArena.W1_TheRunOnTheRealWorld ; HeroStepEffects.G1_TheDustOfAHeroWhoRunsThenLands ; HeroStepEffects.M1_TheDustAndTheStepSounds ; HeroStepEffects.W3_TheRunUnderTheLock ; PlayerAnimationEffects.C2_ACreationOfTheTickIsAppliedAfterTheDirectDrawsOfTheSameTick ; PlayerAnimationEffects.C2_TheCloudOfTheRun ; PlayerAnimationEffects.D1_OnAHostWhoseDustIsNine ; PlayerAnimationEffects.D1_OnTheDefaultHost ; PlayerAnimationEffects.Z1_OnABareGround ; StepDustEffect.RunDust_TheCadence ; StepDustEffect.RunDust_TheCloudOrTheSplash ; StepDustEffect.TheEffectOfTheMap_IsTheOneTheCreatorsMake ; StepDustEffe
+M02 [] 1 | StepDustEffect.RunDust_TheCloudOrTheSplash
+M03 [] 2 | StepDustEffect.RunDust_TheCloudOrTheSplash ; StepDustEffect.TwoFreeSlots_TheRun
+M04 [] 2 | StepDustEffect.RunDust_TheCloudOrTheSplash ; StepDustEffect.TwoFreeSlots_TheRun
+M05 [] 4 | StepDustEffect.PrepareDust_TheCloudOrTheSplash ; StepDustEffect.PrepareDust_TheGate ; StepDustEffect.RunDust_TheCadence ; StepDustEffect.RunDust_TheCloudOrTheSplash
+M06 [] 6 | HeroStepArena.W1_TheRunOnTheRealWorld ; HeroStepEffects.F1_InAFrameOfTwoTicks ; HeroStepEffects.G1_TheDustOfAHeroWhoRunsThenLands ; HeroStepEffects.M1_TheDustAndTheStepSounds ; StepDustEffect.PrepareDust_TheCloudOrTheSplash ; StepDustEffect.PrepareDust_TheGate
+M07 [] 12 | HeroStepArena.W2_TheLandingAfterAJump ; HeroStepEffects.G1_TheDustOfAHeroWhoRunsThenLands ; HeroStepEffects.M1_TheDustAndTheStepSounds ; HeroStepEffects.W3_ALandingStateUnderTheLock ; PlayerAnimationEffects.C2_TheCloudsOfTheLanding ; PlayerAnimationEffects.D1_OnAHostWhoseDustIsNine ; PlayerAnimationEffects.D1_OnTheDefaultHost ; PlayerAnimationEffects.Z1_OnABareGround ; PlayerAnimationEffects.Z1_OnASolidEntity ; StepDustEffect.LandingDust_ThreeCloudsOrOneSplash ; StepDustEffect.TheDedicatedSeam_IsToldEachEffectOnceItsFieldsAreWritten ; StepDustEffect.TheEffectOfTheMap_IsTheOneTheCreatorsMake
+M08 [] 2 | StepDustEffect.FullReservoir_NoCreator ; StepDustEffect.TwoFreeSlots_TheLanding
+M09 [] 2 | StepDustEffect.FullReservoir_NoCreator ; StepDustEffect.TwoFreeSlots_TheRun
+M10 [] 4 | PlayerAnimationEffects.S1_TheSoundOfTheLanding ; PlayerAnimationEffects.S1_TheSoundOfThePreparation ; PlayerAnimationEffects.S1_TheSoundOfTheRun ; PlayerAnimationEffects.S1_TheSoundOfTheWalk
+M11 [] 6 | HeroStepArena.W1_TheRunOnTheRealWorld ; HeroStepEffects.M1_TheDustAndTheStepSounds ; HeroStepEffects.W3_TheRunUnderTheLock ; PlayerAnimationEffects.S1_TheLockedMode ; PlayerAnimationEffects.S1_TheSoundOfTheRun ; PlayerAnimationEffects.S1_TheSoundOfTheWalk
+M12 [] 1 | HeroStepEffects.F1_InAFrameOfTwoTicks
+M13 [] 5 | HeroStepArena.W1_TheRunOnTheRealWorld ; HeroStepArena.W2_TheLandingAfterAJump ; HeroStepEffects.M1_TheDustAndTheStepSounds ; PlayerAnimationEffects.Z1_OnABareGround ; PlayerAnimationEffects.Z1_OnASolidEntity
+M14 [] 1 | PlayerAnimationEffects.D1_OnAHostWhoseDustIsNine
+M15 [] 1 | StepDustEffect.SwimDashSplash_IsTheRowOfTheOracle
+M16 [] 1 | StepDustEffect.SandDust_IsTheRowOfTheOracle
+M17 [] 2 | HeroStepEffects.W3_TheRunUnderTheLock ; PlayerAnimationEffects.S1_TheLockedMode
+M18 [] 2 | HeroStepEffects.W3_ALandingStateUnderTheLock ; PlayerAnimationEffects.S1_TheLockedMode
+M19 [] 2 | HeroStepEffects.G1_TheDustOfAHeroWhoRunsThenLands ; StepDustEffect.TheDedicatedSeam_IsToldEachEffectOnceItsFieldsAreWritten
+M20 [] 7 | PlayerAnimationEffects.C2_ACreationOfTheTickIsAppliedAfterTheDirectDrawsOfTheSameTick ; PlayerAnimationEffects.C2_TheCloudOfTheRun ; PlayerAnimationEffects.C2_TheCloudsOfTheLanding ; PlayerAnimationEffects.D1_OnAHostWhoseDustIsNine ; PlayerAnimationEffects.D1_OnTheDefaultHost ; PlayerAnimationEffects.Z1_OnABareGround ; PlayerAnimationEffects.Z1_OnASolidEntity
+M21 [] 3 | StepDustEffect.PrepareDust_TheCloudOrTheSplash ; StepDustEffect.PrepareDust_TheGate ; StepDustEffect.TheEffectOfTheMap_IsTheOneTheCreatorsMake
+M22 [] 2 | HeroStepEffects.W5_TheSandStates ; StepDustEffect.SandDust_TheCadence
+M23 [] 3 | HeroStepEffects.M1_TheDustAndTheStepSounds ; HeroStepEffects.W4_TheSwimDash ; StepDustEffect.SwimDashSplash_TheCadence
+M24 [] 1 | PlayerAnimationEffects.S1_TheSoundOfTheWalk
+M25 [] 9 | HeroStepEffects.M1_TheDustAndTheStepSounds ; HeroStepEffects.W3_ALandingStateUnderTheLock ; PlayerAnimationEffects.C2_TheCloudsOfTheLanding ; PlayerAnimationEffects.D1_OnAHostWhoseDustIsNine ; PlayerAnimationEffects.D1_OnTheDefaultHost ; PlayerAnimationEffects.S1_TheLockedMode ; PlayerAnimationEffects.S1_TheSoundOfTheLanding ; PlayerAnimationEffects.Z1_OnABareGround ; PlayerAnimationEffects.Z1_OnASolidEntity
+M26 [] 4 | HeroStepEffects.M1_TheDustAndTheStepSounds ; PlayerAnimationEffects.D1_OnAHostWhoseDustIsNine ; StepDustEffect.LandingDust_ThreeCloudsOrOneSplash ; StepDustEffect.TheEffectOfTheMap_IsTheOneTheCreatorsMake
+M27 [] 3 | WorldProxyDustEffect.D1_ResolveDustEffectIndex ; WorldProxyDustEffect.D1_TheEffectOfTheCutAndTheEffectOfTheDust ; WorldProxyDustEffect.D1_TheWorldReadsTheRealExportedProperty
+M28 [] 3 | HeroStepArena.W1_TheRunOnTheRealWorld ; HeroStepEffects.M1_TheDustAndTheStepSounds ; PlayerAnimationEffects.S1_TheSoundOfThePreparation
+M29 [] 9 | HeroStepArena.W1_TheRunOnTheRealWorld ; HeroStepEffects.M1_TheDustAndTheStepSounds ; HeroStepEffects.W3_TheRunUnderTheLock ; HeroStepTables.T1a_TheWalkSounds ; HeroStepTables.T1c_TheRunSounds ; PlayerAnimationEffects.S1_TheLockedMode ; PlayerAnimationEffects.S1_TheSoundOfThePreparation ; PlayerAnimationEffects.S1_TheSoundOfTheRun ; PlayerAnimationEffects.S1_TheSoundOfTheWalk
+M30 [] 1 | StepDustEffect.SandDust_IsTheRowOfTheOracle
+M31 [] 2 | HeroStepEffects.F1_InAFrameOfTwoTicks ; StepDustEffect.PrepareDust_TheCloudOrTheSplash
+M32 [] 1 | StepDustEffect.FullReservoir_NoCreator
