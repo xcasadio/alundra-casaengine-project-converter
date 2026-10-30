@@ -251,6 +251,10 @@ public static class TestSaves
         new Preset("cape-m19", "test-cape-m19", 19, 44, 40, 2, [], [], [], Loadout(0x20), Weapon: 1, Item: 0x20),
         new Preset("cape-m26", "test-cape-m26", 26, 7, 34, 1, [], [], [], Loadout(0x20), Weapon: 1, Item: 0x20),
         new Preset("cape-m406", "test-cape-m406", 406, 12, 10, 1, [], [], [], Loadout(0x20), Weapon: 1, Item: 0x20),
+
+        // E20.i2b T1 (docs/plan-e20-heros.md section 1.14.3, D-I2B-7, Q-I2-6 answered A): the slide of the maps 159 and 160 (SlideEffectId 1: everything the physics integrates goes half as fast on the horizontal). Map 159 (Fairy cave, underwater), tile (34, 22), level 1, the new game's kit and no flag: a flat,
+        // level, walkable cell with no water, ice, current or lock, identical to the 3 x 3 around it and to the ten cells to its east, and no crate of the map in that strip (docs/plan-e20-annexe/e20-i2b/t0/out/f_preset.txt). A save cannot carry the direction (always south): walk east and watch the pace, half of that on the map 14.
+        new Preset("glissement-m159", "test-glissement-m159", 159, 34, 22, 1, [], [], [], []),
     ];
 
     /// <summary>Finds a preset by its exact name.</summary>

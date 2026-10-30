@@ -287,6 +287,17 @@ For the sand cape (docs/plan-e20-heros.md section 1.30.6, "E20.h2"): five cells 
 A save does not carry the direction (always south). Press the Circle on the sand: Alundra plunges (72 ticks, sound 15) and stays under the sand while the cape is in use. Under the sand she walks (slow) or dashes (Triangle, Cross or Square), only on sand at her own level: the edge of the
 sand, a step down and a step up stop her; the diagonals slide along the edge. Press the Circle at rest to come out (72 ticks); the Circle on the grass or while an entity covers the box is refused with the sound 3, and so is the Start menu under the sand.
 
+### Slide preset (E20.i2b)
+
+For the forces pass of the maps whose header carries a `SlideEffectId` of 1, the maps 159 and 160 (docs/plan-e20-heros.md section 1.14.3, "E20.i2b"): everything the physics integrates goes half as fast on the horizontal (the force is shifted right by one before the step).
+
+| Preset | Map, tile, z | Flag | Owned | Equipped |
+|---|---|---|---|---|
+| `glissement-m159` | 159 (Fairy cave, underwater), (34, 22), 1 | none | the kit's items 1, 17, 25 | the basic sword |
+
+A save does not carry the direction (always south). The cell is flat, level and walkable, without water, ice, current or lock, identical to the 3 x 3 around it and to the ten cells to its east (docs/plan-e20-annexe/e20-i2b/t0/out/f_preset.txt), and no crate of the map stands in that strip. Walk east: Alundra goes 79 872 raw units
+(1.22 pixels) per tick at her steady pace instead of 159 744 (2.44 pixels) as on the map 14, and she drifts half as far after the release.
+
 ## What a save cannot carry
 
 - the temporary flags (id 0x8000 and above): the tool refuses them;
