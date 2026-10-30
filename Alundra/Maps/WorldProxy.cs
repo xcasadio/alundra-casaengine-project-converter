@@ -451,16 +451,16 @@ public class WorldProxy : GameplayProxy, IEntityWorldContext, IScriptHost
     /// <summary>The effect of the dust when the map does not say (the byte 0xA of the header is 7 on the 483 maps).</summary>
     internal const int DefaultDustEffectIndex = 7;
 
-    /// <summary>E20.e2 (D-E2-4): the effect of the dust of the steps, the property <c>DustEffectId</c> of the map, read once at the map load; 7 when it is missing. T1 skeleton: nothing reads the property yet.</summary>
+    /// <summary>E20.e2 (D-E2-4): the effect of the dust of the steps, the property <c>DustEffectId</c> of the map, read once at the map load (<see cref="ResolveDustEffectIndex"/>); 7 when it is missing.</summary>
     internal int DustEffectIndex = DefaultDustEffectIndex;
 
     int IScriptHost.DustEffectIndex => DustEffectIndex;
 
     /// <summary>
     /// E20.e2 (D-E2-4): the effect of the dust of a map, its property <see cref="DustEffectPropertyName"/>; <see cref="DefaultDustEffectIndex"/> when the map or the property is missing or not a number.
-    /// T1 skeleton: the property is not read yet, the default answers.
     /// </summary>
-    internal static int ResolveDustEffectIndex(TileMapData? tileMapData) => DefaultDustEffectIndex;
+    internal static int ResolveDustEffectIndex(TileMapData? tileMapData)
+        => tileMapData != null && tileMapData.CustomProperties.TryGetValue(DustEffectPropertyName, out var raw) && int.TryParse(raw, out var effect) ? effect : DefaultDustEffectIndex;
 
     /// <summary>
     /// E20.c1b K2 (docs/plan-e20-heros.md section 1.6): the three equipment records (<c>0x80146E00-0x80146E14</c>), one set per world. The hero's tick fills them (<see cref="PlayerManager"/>, <c>UpdateItemEffectState</c>
@@ -1012,6 +1012,7 @@ public class WorldProxy : GameplayProxy, IEntityWorldContext, IScriptHost
         _tileMapData = tileMapData;
         BalanceThreshold = BalanceTables.ResolveThreshold(tileMapData); // E20.c1a C1: the threshold of the balance chain, before any entity is created.
         TileCutEffectIndex = TileEffect.ResolveCutEffectIndex(tileMapData); // E20.e S-E6: the byte 9 of the header, read once.
+        DustEffectIndex = ResolveDustEffectIndex(tileMapData);
         EquipmentRecords.Clear(); // E20.c1b K2: 0x80044520 zeroes the three equipment pointers at every map load.
 
         // D-T-3 (docs/plan-transitions-carte.md, slice T1): the session carrier's own map-entry

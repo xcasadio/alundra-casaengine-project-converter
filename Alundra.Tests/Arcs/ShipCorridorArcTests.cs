@@ -5,9 +5,11 @@ using System.Linq;
 using Xunit;
 using static Alundra.Tests.Arcs.ArcChecks;
 using Alundra.Session;
+using Alundra.Entities;
 using Alundra.Events;
 using Alundra.Hero;
 using Alundra.Rng;
+using Alundra.Rendering.Effects;
 using Alundra.Cameras;
 using Alundra.Transitions;
 using Alundra.Dialogues;
@@ -45,6 +47,12 @@ public sealed class ShipCorridorArcTests
         public int? ResultAt107;
         public int? ResultAt114;
         public uint? DirectionAfter120;
+
+        /// <summary>E20.e2: the word of the generator after the draw of the ship's roll (<c>0x0C @119</c>), and the draws the hero's dust made before it (counted by <see cref="HeroDustDrawCounter"/>).</summary>
+        public ulong? SeedAfterTheRoll;
+        public int? FrameOfTheRoll;
+        public int HeroDustDrawsBeforeTheRoll;
+        public HeroDustDrawCounter? DustCounter;
 
         /// <summary>E19.k1 K3: the camera sway after every frame (the arc has no camera, so only the state of the sway).</summary>
         public readonly Dictionary<int, (int Flag, int SpeedX, int SpeedY, int LimitX, int LimitY, int OffsetX, int OffsetY, int ReachX, int ReachY)> SwayAfterFrame = new();
@@ -87,6 +95,11 @@ public sealed class ShipCorridorArcTests
                     break;
                 case 114 when t.Opcode == 0x70 && ResultAt114 == null:
                     ResultAt114 = arc.Hero.EventProgramState.Result;
+                    break;
+                case 119 when t.Opcode == 0x0C && SeedAfterTheRoll == null:
+                    SeedAfterTheRoll = GameRandom.RandomSeed;
+                    FrameOfTheRoll = arc.Frame;
+                    HeroDustDrawsBeforeTheRoll = DustCounter?.Draws ?? 0;
                     break;
                 case 120 when t.Opcode == 0x08 && DirectionAfter120 == null:
                     DirectionAfter120 = arc.Hero.TargetDirection;
@@ -189,6 +202,8 @@ public sealed class ShipCorridorArcTests
     {
         using var arc = new ArcRun(Spec("A5r"));
         var samples = new Samples();
+        using var dust = new HeroDustDrawCounter();
+        samples.DustCounter = dust;
 
         RunPart1(arc, samples);
         Assert.Equal(205, arc.Frame);
@@ -223,23 +238,38 @@ public sealed class ShipCorridorArcTests
         Assert.Equal(1, samples.ResultAt107);
         Assert.Equal(1, samples.ResultAt114);
         Assert.True(arc.Has(B, 118, 0x10));
-        Assert.Equal(0x02u, samples.DirectionAfter120);
+
+        // E20.e2: the ship's roll is one draw of the stream (0x0C @119, the top two bits choose the cardinal direction, the 0x08 @120 adds 2). The stream takes one step per tick (the frame function, 220 frames before the roll) and one per
+        // number drawn: since the clouds of the run of the hero are real, they draw (here 3 clouds of one number each, counted by the state of the step part), so the roll is the 220 + 3 + 1 = 224th step, whose top bits are 1:
+        // the cardinal 0x10 (0x12 after the turn), no longer the 221st step of a hero that draws nothing (top bits 0, the cardinal 0, the 0x02 this test used to write).
+        Assert.True(samples.HeroDustDrawsBeforeTheRoll > 0, "the dust of the run draws no number");
+        var seed = (uint)samples.SeedAfterTheRoll!.Value;
+        Assert.Equal(samples.FrameOfTheRoll!.Value + samples.HeroDustDrawsBeforeTheRoll + 1, HeroDustDrawCounter.StepsOfTheStream(seed));
+        Assert.Equal((AnimationTables.CardinalDirectionTable[(int)(seed >> 30)] + 2u) & 0x1F, samples.DirectionAfter120);
+        Assert.Equal(0x12u, samples.DirectionAfter120);
         AssertFrame(arc, B, 124, 225);
 
         // Frames 221 to 225: the control is locked (0x04, read at the end of the frame before: the 0x11 of frame 225 comes after the
-        // push of that frame) and the roll moves the hero (X decreases, Y increases).
+        // push of that frame) and the roll moves the hero.
         for (var frame = 221; frame <= 225; frame++)
         {
             Assert.Equal(GameState.PlayerControlBits.ControlLocked, flagsAtTheEndOfFrame[frame - 1]);
-            Assert.True(heroAtTheEndOfFrame[frame].X < heroAtTheEndOfFrame[frame - 1].X, $"frame {frame}: PosX does not decrease");
-            Assert.True(heroAtTheEndOfFrame[frame].Y > heroAtTheEndOfFrame[frame - 1].Y, $"frame {frame}: PosY does not grow");
         }
 
-        // E20.a (D-E20-11): the map program locks the control at frame 220 and the hero, which now moves AFTER the map events of the tick, takes the roll force from that tick
-        // (logged: forces -30576/102440, -61152/98384 x4 from 220 instead of from 221), so at 225 it has done 6 roll ticks instead of 5; the roll's Y force (98384-102440) is
-        // below the straight walk's (106496) it replaces, hence a smaller Y with a larger X shift. The unlock of frame 225 (0x11 @124) precedes the hero's tick, so the last tick
-        // uses the ramp-down force (-30576, 102440).
-        Assert.Equal((50492832, 16298384), heroAtTheEndOfFrame[225]);
+        // E20.e2: the direction of the roll is no longer the 0x02 this test used to write, but the 0x12 (see above): the other side of the corridor's axis, X increases and Y decreases on the four steady ticks of the roll (221 to 224), and Y grows
+        // again on the last tick (225, the ramp-down force).
+        for (var frame = 221; frame <= 224; frame++)
+        {
+            Assert.True(heroAtTheEndOfFrame[frame].X > heroAtTheEndOfFrame[frame - 1].X, $"frame {frame}: PosX does not grow");
+            Assert.True(heroAtTheEndOfFrame[frame].Y < heroAtTheEndOfFrame[frame - 1].Y, $"frame {frame}: PosY does not decrease");
+        }
+
+        // E20.a (D-E20-11): the map program locks the control at frame 220 and the hero, which now moves AFTER the map events of the tick, takes the roll force from that tick, so at 225 it has done 6 roll ticks instead of 5. The forces of the
+        // roll in the direction 0x12 are those of the direction 0x02 negated on both axes (the opposite cardinal: X +-61152, Y -+98384 when steady); the first tick and the last blend the roll with the walk Down that is held (106496 on Y, 0 on X):
+        // half the sum on each axis (X 30576, Y (106496 - 98384) / 2 = 4056). So the hero, which stood at the end of frame 219 at (50798592, 15699968), ends frame 225 after 30576 + 4 * 61152 + 30576 on X and 4056 + 4 * -98384 + 4056 on Y.
+        // The unlock of frame 225 (0x11 @124) precedes the hero's tick, so the last tick uses the ramp-down force.
+        Assert.Equal((50798592, 15699968), heroAtTheEndOfFrame[219]);
+        Assert.Equal((50798592 + 30576 + 4 * 61152 + 30576, 15699968 + 4056 + 4 * -98384 + 4056), heroAtTheEndOfFrame[225]);
 
         Assert.Equal(239, arc.Frame); // the departure happened during frame 238, before the next poll (241).
         Assert.Equal(1, arc.Trace.Count(t => t.Slot == B && t.Pc == 107 && t.Opcode == 0x2F));

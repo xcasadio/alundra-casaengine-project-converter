@@ -340,14 +340,14 @@ public static class PlayerManager
             return;
         }
 
-        // PlayerManager.cs:38-57 (locked branch): CreatePlayerAnimationEffects(1) (E20.f2: the skeleton, binary 0x80031BDC; its stubs do nothing yet), UpdatePlayerCarriedEntity(1) (E20.g1a: ported, below),
+        // PlayerManager.cs:38-57 (locked branch): CreatePlayerAnimationEffects(1) (E20.f2 then E20.e2: binary 0x80031BDC; the steps, the dust and the landing are ported), UpdatePlayerCarriedEntity(1) (E20.g1a: ported, below),
         // AnimateWarpEffect, and the ForcedSequence facing resolution are ALL no-ops on a fresh New Game -
         // nothing ported yet drives warp effects, or forced-sequence facing (an object in the hands is only reached through PutInHands) - so the rest of
         // this branch is a deliberate no-op: the player simply does not move or change animation while
         // g_playerControlFlags carries any of ControlLocked/MessageBox/ForcedSequence.
         if (!DebugIgnoreControlLock && (state.PlayerControlFlags & GameState.PlayerControlBits.InputBlockedMask) != 0)
         {
-            PlayerAnimationEffects.Create(player, PlayerAnimationEffects.LockedMode);
+            PlayerAnimationEffects.Create(player, PlayerAnimationEffects.LockedMode, tickFacing);
 
             // E20.f1a, binary 0x80031BE8-0x80031BF8, right after CreatePlayerAnimationEffects(1) (0x80031BDC): the locked branch clears the charge timer (0x80031BEC) and the pending-spawn pointer (0x80031BF8), so a
             // charge or a shot pending when a lock begins fires nothing at the unlock. The aura's handle is left as it is: the binary does not touch it here (a stale handle is recreated or released by the aura code with its generation number, E20.f1b).
@@ -372,9 +372,9 @@ public static class PlayerManager
         }
 
         // PlayerManager.cs:59-60 (free branch header), binary 0x80031C38. E20.f2: CreatePlayerAnimationEffects(0) comes right after the gravity flag (0x80031C3C) and before the entry of the damage
-        // (0x80031C44, E20.c2) and the second call of the item driver (0x80031CC4): the flail bounce is real, the steps, the landing, the grass cut and the low-life alarm are named stubs.
+        // (0x80031C44, E20.c2) and the second call of the item driver (0x80031CC4): the flail bounce, the steps, the dust, the landing, the grass cut and the low-life alarm are real (E20.e2 for the steps, the dust and the landing).
         player.Flags |= EntityFlags.Gravity;
-        PlayerAnimationEffects.Create(player, PlayerAnimationEffects.FreeMode);
+        PlayerAnimationEffects.Create(player, PlayerAnimationEffects.FreeMode, tickFacing);
 
         // E20.c2b D-C2B-4, binary 0x80031C44 (the entry) and 0x80031C58-0x80031C9C (the hurt block): any answer but -1, a toucher or a hazard cell, replaces everything below (attack, jump, ladder: F10 of the discovery) and ends the tick
         // without the test of the death (0x80031CA8, E18).

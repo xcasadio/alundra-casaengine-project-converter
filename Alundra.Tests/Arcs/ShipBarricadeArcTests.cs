@@ -6,6 +6,7 @@ using Xunit;
 using Alundra.Entities;
 using Alundra.Events;
 using Alundra.Hero;
+using Alundra.Rng;
 using Alundra.Session;
 using Alundra.Transitions;
 using Alundra.Tests.Audio;
@@ -47,6 +48,12 @@ public sealed class ShipBarricadeArcTests
         private int _anchor = -1;
         public int Tick = -1;
         public int Rolls;
+
+        /// <summary>E20.e2: the word of the generator after the draw of the ship's roll (<c>0x0C @119</c>) and the tick of it.</summary>
+        public uint SeedAfterTheRoll;
+        public int TickOfTheRollDraw = -1;
+        public HeroDustDrawCounter? Dust;
+        public int DustDrawsAtTheRoll;
         private readonly List<int> _actualPolls = new();
         public Action<int>? AfterTick;
 
@@ -81,6 +88,13 @@ public sealed class ShipBarricadeArcTests
                 if (t.Pc == 107 && t.Opcode == 0x2F)
                 {
                     _actualPolls.Add(t.Frame);
+                }
+
+                if (t.Pc == 119 && t.Opcode == 0x0C && TickOfTheRollDraw < 0)
+                {
+                    SeedAfterTheRoll = (uint)GameRandom.RandomSeed;
+                    TickOfTheRollDraw = Tick;
+                    DustDrawsAtTheRoll = Dust?.Draws ?? 0;
                 }
 
                 if (t.Pc == 118 && t.Opcode == 0x10)
@@ -927,7 +941,8 @@ public sealed class ShipBarricadeArcTests
     [InlineData(3, 75, 263, 89)]
     public void B6_TheRollWhileCarrying_RecFiveStaysInTheHands_TheMeasuredPath(int k, int liftImage, int standTick, int pollImage)
     {
-        using var pilot = new Pilot(k, "A5l-b6-k" + k);
+        using var dust = new HeroDustDrawCounter();
+        using var pilot = new Pilot(k, "A5l-b6-k" + k) { Dust = dust };
 
         var run = Lift(pilot, 657.0, 312.0, 64, PadState.Up, 5);
         Assert.Equal(liftImage, run.SquareImage);
@@ -971,15 +986,40 @@ public sealed class ShipBarricadeArcTests
         Assert.All(rows, row => Assert.Equal(64.0, row.Z));
         Assert.Equal(EntityStatus.Normal, pilot.Rec(5).Status);
 
-        // The measured path of the hero (the value pinned: the lock is 5 ticks at k = 1, 2; the random draw of the roll moves the hero at k = 3).
+        // E20.e2 (D-E0B-8): the direction of the roll, derived. The ship's roll (0x0C @119, then 0x08 [2]) is one draw of the stream: the top two bits choose the cardinal (0, 0x10, 0x08, 0x18), plus 2. The stream takes one step per
+        // tick and one per number drawn; the same arc with a hero whose dust draws nothing (the HEAD before E20.e2) has the draw at the step 269 (k = 1, 2) and 268 (k = 3), whose top bits are 0 in the three cases (the direction 0x02, the path
+        // this test used to pin). The clouds of the run of the hero are real since E20.e2 and draw (counted by the state of the step part that queued each: three numbers here), so the draw is the step 272 (k = 1, 2: top bits 0, the
+        // same direction, the same path) and 271 (k = 3: top bits 3, the cardinal 0x18, so the direction 0x1A).
+        Assert.True(pilot.DustDrawsAtTheRoll > 0, "the dust of the run draws no number");
+        Assert.Equal((k == 3 ? 268 : 269) + pilot.DustDrawsAtTheRoll, HeroDustDrawCounter.StepsOfTheStream(pilot.SeedAfterTheRoll));
+        var direction = (AnimationTables.CardinalDirectionTable[(int)(pilot.SeedAfterTheRoll >> 30)] + 2) & 0x1Fu;
+        Assert.Equal(k == 3 ? 0x1Au : 0x02u, direction);
+
+        // The measured path of the hero. The lock is 5 ticks at k = 1, 2 (the draw gives the same direction as before; the hero is held still). At k = 3 the roll moves the hero at once: the force of a tick is the target of the
+        // direction, OffsetXList[d] * speed, OffsetYList[d] * speed (PlanForce), with the speed 208 that A5r measures (61152 = 294 * 208 on X, 98384 = 473 * 208 on Y for the direction 0x02). The first tick adds it to the walk Left that is held
+        // (OffsetXList[8] * 208 = -2.4375 px), the four next are the roll alone (the control is locked), then the walk Left alone, until the east face of the crates (x = 657.000, the stop of E20.g3).
         if (k == 3)
         {
-            double[] xs = [653.6294, 652.6963, 651.7632, 650.8301, 649.8970, 647.4595, 645.0220, 642.5845, 640.1470, 637.7095, 635.2720, 632.8345, 630.3970];
-            double[] ys = [296.5012, 297.0, 297.0, 297.0, 297.0, 297.0, 297.0, 297.0, 297.0, 297.0, 297.0, 297.0, 297.0];
+            const double Speed = 208.0 / 65536.0;
+            var rollX = AnimationTables.OffsetXList[direction] * Speed;
+            var rollY = AnimationTables.OffsetYList[direction] * Speed;
+            var walkLeftX = AnimationTables.OffsetXList[8] * Speed;
+            Assert.Equal(-2.4375, walkLeftX);
+            double x = 657.0, y = 295.0;
             for (var i = 0; i < 13; i++)
             {
-                AssertNear(xs[i], rows[i].X, $"roll+{i} x");
-                AssertNear(ys[i], rows[i].Y, $"roll+{i} y");
+                if (i < 5)
+                {
+                    x += rollX + (i == 0 ? walkLeftX : 0.0);
+                    y += rollY;
+                }
+                else
+                {
+                    x = Math.Max(657.0, x + walkLeftX);
+                }
+
+                AssertNear(x, rows[i].X, $"roll+{i} x");
+                AssertNear(y, rows[i].Y, $"roll+{i} y");
                 Assert.Equal(7, rows[i].Anim);
             }
         }
@@ -995,7 +1035,7 @@ public sealed class ShipBarricadeArcTests
         }
 
         Assert.Equal(5, pilot.Carried());
-        AssertNear(k == 3 ? 627.9595 : 635.0625, pilot.X, "end x");
-        Assert.Equal(k == 3 ? 297.0 : 295.0, pilot.Y);
+        AssertNear(k == 3 ? 657.0 : 635.0625, pilot.X, "end x");
+        AssertNear(k == 3 ? 295.0 + 5 * 208.0 * AnimationTables.OffsetYList[0x1A] / 65536.0 : 295.0, pilot.Y, "end y");
     }
 }

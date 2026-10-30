@@ -209,7 +209,8 @@ public sealed class SandCapeWorldTests : IDisposable
         Assert.Equal(0, w.Rows[14].FinalForceX);
         Assert.Equal(7591936, w.Rows[14].PosX);
         Assert.Equal(7591936, w.Rows[130].PosX);
-        Assert.Equal(new[] { 15 }, w.SoundsAt(14));
+        // E20.e2: the walk (state 0x01, counter 0 at the tick 14: every 16 ticks) asks the sound of its slope first, 16 on the slope 3 of the sand (0x800227F4, HeroStepTables.WalkSoundBySlope), then the cape asks its 15.
+        Assert.Equal(new[] { 16, 15 }, w.SoundsAt(14));
         Assert.True(w.ItemIs(0, 0, 13));
         Assert.True(w.ItemIs(Cape, 14, 130));
     }

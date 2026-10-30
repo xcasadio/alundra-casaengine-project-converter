@@ -1,5 +1,6 @@
 #nullable enable
 
+using System;
 using Alundra.Rng;
 using Alundra.Audio;
 
@@ -401,6 +402,12 @@ public static class NativeEffects
     [System.ThreadStatic]
     internal static System.Action<EffectSlot>? StepDustCreatedForTests;
 
+    private static bool IsWaterSlope(int slope) => slope is 1 or 2 or 4;
+
+    private static short[] DustTable(int slope) => IsWaterSlope(slope) ? Alundra.Hero.HeroStepTables.WaterDust : Alundra.Hero.HeroStepTables.GroundDust;
+
+    private static int Hi(uint r, long k) => unchecked((int)(((ulong)r * (ulong)k) >> 32));
+
     /// <summary>
     /// The dust of the preparation of the run (state <c>0x29</c>, <c>0x8002FB6C-0x8002FDC4</c>, the part after the sound): <c>n = min(endCounter - 1, 3)</c> (nothing when negative); the effect (<see cref="SplashEffect"/> on the slopes 1, 2 and 4,
     /// else <paramref name="dustEffect"/>) is created when <c>mask[n] &amp; frameCounter == 0</c> (the table of the ground or of the water, <see cref="HeroStepTables"/>), at (<paramref name="x"/>, <paramref name="y"/>, <paramref name="z"/>) in the binary's
@@ -408,6 +415,36 @@ public static class NativeEffects
     /// </summary>
     public static void CreateSprintPrepareDust(EffectReservoir reservoir, int dustEffect, int slope, int frameCounter, int endCounter, int facing, int x, int y, int z)
     {
+        unchecked
+        {
+            var n = Math.Min(endCounter - 1, 3);
+            if (n < 0)
+            {
+                return;
+            }
+
+            var t = DustTable(slope);
+            if ((t[n] & frameCounter) != 0)
+            {
+                return;
+            }
+
+            var slot = reservoir.Create(false, IsWaterSlope(slope) ? SplashEffect : dustEffect, 0, x, y, z);
+            if (slot == null)
+            {
+                return;
+            }
+
+            var scale = t[4 + n];
+            var face = facing & 3;
+            var r1 = (uint)GameRandom.Next();
+            var r2 = (uint)GameRandom.Next();
+            var r3 = (uint)GameRandom.Next();
+            slot.ForceX = t[9 + 2 * face] * scale + Hi(r1, t[8 + 2 * face] * scale + 1);
+            slot.ForceY = t[19 + 2 * face] * scale + Hi(r2, t[18 + 2 * face] * scale + 1);
+            slot.ForceZ = t[25] * scale + Hi(r3, t[24] * scale + 1);
+            StepDustCreatedForTests?.Invoke(slot);
+        }
     }
 
     /// <summary>
@@ -417,6 +454,27 @@ public static class NativeEffects
     /// </summary>
     public static void CreateRunDust(EffectReservoir reservoir, int dustEffect, uint state, int slope, int frameCounter, int forceX, int forceY, int x, int y, int z)
     {
+        unchecked
+        {
+            var t = DustTable(slope);
+            if ((frameCounter & t[26]) != 0)
+            {
+                return;
+            }
+
+            var slot = reservoir.Create(false, IsWaterSlope(slope) ? SplashEffect : dustEffect, 0, x, y, z);
+            if (slot == null)
+            {
+                return;
+            }
+
+            var m = state == 0x03 ? t[27] : t[28];
+            var r1 = (uint)GameRandom.Next();
+            slot.ForceX = (forceX * m) >> 8;
+            slot.ForceY = (forceY * m) >> 8;
+            slot.ForceZ = t[30] + Hi(r1, t[29] + 1);
+            StepDustCreatedForTests?.Invoke(slot);
+        }
     }
 
     /// <summary>

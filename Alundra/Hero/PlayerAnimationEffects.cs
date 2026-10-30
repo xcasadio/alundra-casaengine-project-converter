@@ -6,6 +6,8 @@ using Alundra.Session;
 using Alundra.Combat;
 using Alundra.Physics;
 using Alundra.Entities;
+using Alundra.Rendering.Effects;
+using Alundra.Maps;
 
 namespace Alundra.Hero;
 
@@ -19,9 +21,11 @@ namespace Alundra.Hero;
 /// <item><description>The third, on <c>state - 2</c> (table <c>0x80022A74</c>, <c>0x800301D8-0x800303D0</c>): the landing (<c>0x8003020C</c>), and the latch <c>0x800A8F30</c> that the other states clear (<c>0x800303D0</c>).</description></item>
 /// <item><description>The end (<c>0x800303D8</c>), mode 0 only (<c>bnez $s5</c>): the alarm of the low life (<c>0x800303DC-0x80030430</c>), then the flail bounce (<c>0x80030434-0x80030654</c>).</description></item>
 /// </list>
-/// <b>Ported for real</b>: the dispatch (which part runs for which state, with the guards of the landing), the flail bounce and the grass cut (<see cref="PlayerGrassCut"/>, E20.e: it records its call, then calls <see cref="Alundra.Cells.TileEffect.Trigger"/>). <b>Named stubs</b> (empty bodies, each records its call for the tests; the alarm records its call too but is no stub): the steps and
-/// the walk cycle (<see cref="PlayerRunStepEffects"/>, <see cref="PlayerWalkStepEffects"/>, whose own phase gates on <c>+0x1C</c> and the slope tables are inside the stub) and the landing sound and dust
-/// (<see cref="PlayerLandingEffects"/>), the three for E20.e2; the alarm of the low life (<see cref="PlayerLowHpAlarm"/>) is ported for real by E20.c2a T4, with the life of the hero entity.
+/// <b>Ported for real</b>: the dispatch (which part runs for which state, with the guards of the landing), the flail bounce, the grass cut (<see cref="PlayerGrassCut"/>, E20.e: it records its call, then calls <see cref="Alundra.Cells.TileEffect.Trigger"/>),
+/// the steps and the dust of the run (<see cref="PlayerRunStepEffects"/>, the preparation <c>0x29</c>; <see cref="PlayerWalkStepEffects"/>, the walk, the run, the charge, the slide, the dive and the sand) and the landing
+/// (<see cref="PlayerLandingEffects"/>), the three for E20.e2 (docs/plan-e20-heros.md section 1.27c): each records its call for the tests (the historical names of the stubs), plays the sound of the slope for an identifier above 0
+/// and queues the creation of the dust on the effect stage (<see cref="NativeEffects"/>), so the draws of its numbers come at the application of the queue; the alarm of the low life (<see cref="PlayerLowHpAlarm"/>) is ported for real by E20.c2a T4,
+/// with the life of the hero entity. The dust of the pass <c>0x80038E84</c> (shadows, rings of the water, the small dust of the slope 3) is the theme 3's.
 /// </summary>
 internal static class PlayerAnimationEffects
 {
@@ -51,16 +55,19 @@ internal static class PlayerAnimationEffects
     internal static List<(int Mode, string Stub, uint State)>? StubCallsForTests;
 
     /// <summary>
-    /// <c>CreatePlayerAnimationEffects(mode)</c>. <paramref name="mode"/> is <see cref="FreeMode"/> or <see cref="LockedMode"/>.
+    /// <c>CreatePlayerAnimationEffects(mode)</c>. <paramref name="mode"/> is <see cref="FreeMode"/> or <see cref="LockedMode"/>. <paramref name="tickFacing"/> is the direction at the head of the tick (<see cref="PlayerManager.TickFacing"/>, the binary's
+    /// <c>+0x98</c> at the call, D-E2-6) that <see cref="PlayerManager"/> computed in <c>MovePlayer</c>; a caller without it gets the same value computed here. The forces of the preparation's dust follow it, never <c>AnimationDirection</c>
+    /// (written at the end of the frame).
     /// </summary>
-    internal static void Create(EntityScriptProxy player, int mode)
+    internal static void Create(EntityScriptProxy player, int mode, int? tickFacing = null)
     {
         var state = player.TargetAnimationId;
+        var facing = tickFacing ?? PlayerManager.TickFacing(player);
 
         // 0x8002FB14-0x8002FDC8: the first dispatch. The states that are in neither list fall to 0x8002FDC8.
         if (state == RunStateId)
         {
-            PlayerRunStepEffects(player, mode);
+            PlayerRunStepEffects(player, mode, facing);
         }
         else if (IsGrassCutState(state))
         {
@@ -70,7 +77,7 @@ internal static class PlayerAnimationEffects
         // 0x8002FDCC-0x8002FDE8: the second dispatch is skipped (0x800301D8) when both horizontal forces are zero.
         if ((player.ForceX != 0 || player.ForceY != 0) && IsWalkStepState(state))
         {
-            PlayerWalkStepEffects(player, mode);
+            PlayerWalkStepEffects(player, mode, facing);
         }
 
         // 0x800301D8-0x800303D0: the third dispatch.
@@ -202,17 +209,83 @@ internal static class PlayerAnimationEffects
         state is 0x02 or 0x06 or 0x0A or 0x0B or 0x14 or 0x15 or 0x16 or 0x17 or 0x1F or 0x26 or 0x2B or 0x2C or 0x2D or 0x2E or 0x2F or 0x30 or 0x41 or 0x42 or 0x46 or 0x4B;
 
     // -----------------------------------------------------------------------------------------
-    // The named stubs.
+    // The steps, the dust and the landing (E20.e2).
     // -----------------------------------------------------------------------------------------
 
-    /// <summary>Stub (E20.e2) of the run's steps and dust, <c>0x8002FB6C-0x8002FDC4</c> (state <c>0x29</c>): the sound of the slope every 8 ticks (<c>+0x1C</c> and 7) and the dust effects. Not ported.</summary>
-    private static void PlayerRunStepEffects(EntityScriptProxy player, int mode) => Record(mode, RunStepStubName, player);
+    /// <summary>
+    /// The preparation of the run, <c>0x8002FB6C-0x8002FDC4</c> (state <c>0x29</c>): the sound of the slope of <see cref="HeroStepTables.RunSoundBySlope"/> every 8 ticks (<c>+0x1C</c> and 7), no force required, then the dust
+    /// (<see cref="NativeEffects.CreateSprintPrepareDust"/>, queued).
+    /// </summary>
+    private static void PlayerRunStepEffects(EntityScriptProxy player, int mode, int facing)
+    {
+        Record(mode, RunStepStubName, player);
+        var slope = player.Slope_18c & 7;
+        var counter = player.FrameCounter;
+        if ((counter & 7) == 0)
+        {
+            Sound(player, HeroStepTables.RunSoundBySlope[slope]);
+        }
 
-    /// <summary>Stub (E20.e2) of the steps and the walk cycle, <c>0x8002FE24-0x800301D4</c> (a force on X or Y, the states of <see cref="IsWalkStepState"/>): the sound of the slope, the dust, their phase gates on <c>+0x1C</c>. Called at every tick that reaches it; the gates are inside. Not ported.</summary>
-    private static void PlayerWalkStepEffects(EntityScriptProxy player, int mode) => Record(mode, WalkStepStubName, player);
+        var (dust, x, y, z, end) = (DustOf(player), player.PosX, player.PosY, FloorOf(player), player.AnimCompleteCounter);
+        Emit(player, r => NativeEffects.CreateSprintPrepareDust(r, dust, slope, counter, end, facing, x, y, z));
+    }
 
-    /// <summary>Stub (E20.e2) of the landing, <c>0x80030224-0x800303CC</c>: the sound of the slope (11 on a flat ground) and the dust effect 7 (<c>0x8003BDD8</c>, which draws in the generator). Called only when the hero lands (the guards are ported in <see cref="Create"/>). Not ported.</summary>
+    /// <summary>
+    /// The steps and the walk cycle, <c>0x8002FE24-0x800301D4</c> (a force on X or Y, the states of <see cref="IsWalkStepState"/>): the walk (<c>0x01</c>, <c>0x07</c>) plays the sound of the slope every 16 ticks and no dust; the run (<c>0x03</c>) the
+    /// sound every 8 ticks and the dust; the charge (<c>0x04</c>) and the slide (<c>0x2A</c>) the dust alone; the dive (<c>0x28</c>) the splash; the sand (<c>0x23</c>, <c>0x24</c>) its dust. The phase gates on <c>+0x1C</c> are the creators' (D-E2-3).
+    /// </summary>
+    private static void PlayerWalkStepEffects(EntityScriptProxy player, int mode, int facing)
+    {
+        Record(mode, WalkStepStubName, player);
+        var state = player.TargetAnimationId;
+        var slope = player.Slope_18c & 7;
+        var counter = player.FrameCounter;
+        var (dust, x, y, z, forceX, forceY) = (DustOf(player), player.PosX, player.PosY, FloorOf(player), player.ForceX, player.ForceY);
+        switch (state)
+        {
+            case 0x01:
+            case 0x07:
+                if ((counter & 0xF) == 0)
+                {
+                    Sound(player, HeroStepTables.WalkSoundBySlope[slope]);
+                }
+
+                break;
+            case 0x03:
+                if ((counter & 7) == 0)
+                {
+                    Sound(player, HeroStepTables.RunSoundBySlope[slope]);
+                }
+
+                Emit(player, r => NativeEffects.CreateRunDust(r, dust, state, slope, counter, forceX, forceY, x, y, z));
+                break;
+            case 0x04:
+            case 0x2A:
+                Emit(player, r => NativeEffects.CreateRunDust(r, dust, state, slope, counter, forceX, forceY, x, y, z));
+                break;
+        }
+    }
+
+    /// <summary>Stub (E20.e2 T2b) of the landing, <c>0x80030224-0x800303CC</c>: the sound of the slope (11 on a flat ground) and the dust effect 7. Called only when the hero lands (the guards are in <see cref="Create"/>). Not ported yet.</summary>
     private static void PlayerLandingEffects(EntityScriptProxy player, int mode) => Record(mode, LandingStubName, player);
+
+    /// <summary>The effect of the dust of the map (<c>[[0x800E4334] + 0xA]</c>, D-E2-4).</summary>
+    private static int DustOf(EntityScriptProxy player) => player.ScriptHost?.DustEffectIndex ?? WorldProxy.DefaultDustEffectIndex;
+
+    /// <summary>The Z of an effect: the ground under the feet plus one raw unit (the binary's <c>+0x134</c>, the <c>+1</c> of ADR-0026), on a bare ground and on a solid entity alike (D-E2-7, corrected by the measure of E20.e2 T1).</summary>
+    private static int FloorOf(EntityScriptProxy player) => player.FloorHeight + 1;
+
+    /// <summary>A sound is asked for an identifier above 0 only (the <c>blez</c> of <c>PlaySound</c>, <c>0x800490FC</c>; D-E2-5).</summary>
+    private static void Sound(EntityScriptProxy player, int id)
+    {
+        if (id > 0)
+        {
+            player.ScriptHost?.SoundPlayer?.PlaySfx(id);
+        }
+    }
+
+    /// <summary>Queues a creation on the effect stage (no handle, like the other clouds): its draws come at the application of the queue (D-E2-3).</summary>
+    private static void Emit(EntityScriptProxy player, Action<EffectReservoir> operation) => player.ScriptHost?.EffectStage?.Emit(operation);
 
     /// <summary>
     /// The grass cut, <c>0x8002FDC0</c> (the call <c>0x8003A7B0</c> with the hero), called at every tick of an attack state (the 15 states of <see cref="IsGrassCutState"/>, both modes): the journal of the call, then the port
