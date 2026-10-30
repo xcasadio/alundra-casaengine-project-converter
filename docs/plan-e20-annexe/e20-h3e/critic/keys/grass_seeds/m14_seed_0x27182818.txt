@@ -1,0 +1,11 @@
+bomb born at (684, 696), slot 0x80127fc4 ; table free (0 blocks added, 1 slots in use besides the hero) ; bush cells of the real map 14 in columns 24-32, rows 38-47: 27 ; K = 5 ; seed 0x27182818
+k  +1 rng0=27182818 rng1=27182818 draws=0 bomb(st,tanim,box)=(3, 1, 0) snd=[46]
+k +17 rng0=8E2D3668 rng1=8E2D3668 draws=0 bomb(st,tanim,box)=(3, 1, 1)
+k +18 rng0=BB07A2AF rng1=32761AFA draws=1 bomb(st,tanim,box)=(3, 1, 1) cut=[(28, 43)] fx=[(2, 684.0, 696.0, 16.0)] snd=[31]
+k +21 rng0=AA500293 rng1=1DB75FB7 draws=4 bomb(st,tanim,box)=(3, 1, 1) cut=[(27, 42), (27, 44), (29, 42)] fx=[(2, 660.0, 680.0, 16.0), (2, 708.0, 680.0, 16.0), (2, 660.0, 712.0, 16.0)] snd=[84, 31, 31, 31] NEW(slot,type,kind274,x,y,z)=[(2, 99, 1, 660.0, 680.0, 16.0)]
+k +32 rng0=D4A844EC rng1=D4A844EC draws=0 bomb(st,tanim,box)=(3, 1, 0)
+k +53 rng0=854245D7 rng1=854245D7 draws=0 bomb(st,tanim,box)=(4, 1, 0)
+k +54 rng0=181D5C82 rng1=181D5C82 draws=0 bomb(st,tanim,box)=(0, 0, 0)
+cells cut, sorted (col,row): [(27, 42), (27, 44), (28, 43), (29, 42)] count 4
+entities born after the status 3 (k, (slot,type,kind,x,y,z)): [(21, (2, 99, 1, 660.0, 680.0, 16.0))]
+hero hp 10

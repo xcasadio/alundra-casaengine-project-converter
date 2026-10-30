@@ -1,0 +1,5 @@
+PHASE 1 (first load): K=246 ; 0x95 run returned 1 t271 (K+25) ; 0x8E t271 (K+25) ; 0x8F/0x8B t296 (K+50) ; 0x5B/0x5E t297 (K+51) ; 0x8D pass t324 (K+78) ; child landed t323 (K+77) at (171.00, 440.00) ; money 0 -> 5 at t354 (K+108) ; block program pc at the end 6464
+reload: block respawned in slot 1 (record 104, program index byte -53, pc cell 0x0), map events re-initialised
+PHASE 2 (after the reload): K=246 ; 0x95 run returned 1 t271 (K+25) ; 0x8E t271 (K+25) ; 0x8F/0x8B t296 (K+50) ; 0x5B/0x5E t297 (K+51) ; 0x8D pass t324 (K+78) ; child landed t323 (K+77) at (171.00, 440.00) ; money 5 -> 10 at t354 (K+108) ; block program pc at the end 6464
+money after phase 1: 5 ; after phase 2: 10
+uninitialised reads: 0

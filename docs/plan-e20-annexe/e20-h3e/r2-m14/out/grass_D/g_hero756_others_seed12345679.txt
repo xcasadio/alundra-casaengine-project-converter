@@ -1,0 +1,13 @@
+SETUP the real placements spawned before the bomb: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20]
+SETUP map 14 real cells ; hero (756, 696, z 16.0) tile (31, 43) ; bomb (684, 696, z 16) tile (28, 43) slot 0x8012b354 ; bush cells of the whole map: 179 ; K = 5 ; seed 0x12345679 ; per-frame step on ; slots in use besides the hero: 21
+k  +1 rng0=12345679 rng1=12345679 draws=0 bomb(st,tanim,box)=(3, 1, 0) hero(hp)=10 snd=[46]
+k +17 rng0=A4B58A09 rng1=A4B58A09 draws=0 bomb(st,tanim,box)=(3, 1, 1) hero(hp)=10
+k +18 rng0=CC83FDAC rng1=A9010C63 draws=1 bomb(st,tanim,box)=(3, 1, 1) hero(hp)=10 cut=[(28, 43)] fx=[(5, 684.0, 696.0, 16.0)] snd=[31]
+k +21 rng0=BF184420 rng1=2F562CD4 draws=4 bomb(st,tanim,box)=(3, 1, 1) hero(hp)=10 cut=[(27, 42), (27, 44), (29, 42)] fx=[(5, 660.0, 680.0, 16.0), (5, 708.0, 680.0, 16.0), (5, 660.0, 712.0, 16.0)] snd=[84, 31, 31, 31] NEW(slot,type,st,kind274,x,y,z)=[(22, 101, 1, 1, 660.0, 680.0, 16.0)]
+k +32 rng0=9F82919D rng1=9F82919D draws=0 bomb(st,tanim,box)=(3, 1, 0) hero(hp)=10
+k +53 rng0=98CE2374 rng1=98CE2374 draws=0 bomb(st,tanim,box)=(4, 1, 0) hero(hp)=10
+k +54 rng0=B3D3B20B rng1=B3D3B20B draws=0 bomb(st,tanim,box)=(0, 0, 0) hero(hp)=10
+cells cut (k, (col,row)): [(18, (28, 43)), (21, (27, 42)), (21, (27, 44)), (21, (29, 42))]
+cells cut, sorted (col,row): [(27, 42), (27, 44), (28, 43), (29, 42)] count 4
+entities born after the status 3 (k, (slot,type,st,kind,x,y,z)): [(21, (22, 101, 1, 1, 660.0, 680.0, 16.0))]
+hero hp 10 -> 10 ; first change None

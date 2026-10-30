@@ -1,0 +1,11 @@
+seed 12345678
+ticks run 286 K 246 rng changes 8
+(190, None, '12345678', '24D2C78A')
+(198, None, '24D2C78A', 'AFBE9EAC')
+(206, None, 'AFBE9EAC', 'A3E4185E')
+(214, None, 'A3E4185E', 'E9C2B520')
+(222, None, 'E9C2B520', '279A5972')
+(230, None, '279A5972', '8BD96DD4')
+(238, None, '8BD96DD4', '3693FEC6')
+(272, 26, '3693FEC6', '6C88769D')
+uninit 0

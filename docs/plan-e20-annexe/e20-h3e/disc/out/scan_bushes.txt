@@ -1,0 +1,32 @@
+chain map 389: cuttable cells 0 of 3120
+chain map 390: cuttable cells 0 of 3120
+chain map 476: cuttable cells 0 of 3120
+chain map 478: cuttable cells 103 of 3120
+chain map 392: cuttable cells 0 of 3120
+chain map 391: cuttable cells 0 of 3120
+chain map 416: cuttable cells 106 of 3120
+chain map 163: cuttable cells 0 of 3120
+chain map 162: cuttable cells 103 of 3120
+chain map 165: cuttable cells 0 of 3120
+chain map 164: cuttable cells 0 of 3120
+chain map 172: cuttable cells 0 of 3120
+chain map 169: cuttable cells 103 of 3120
+chain map 170: cuttable cells 0 of 3120
+chain map 171: cuttable cells 0 of 3120
+chain map 173: cuttable cells 0 of 3120
+chain map 174: cuttable cells 0 of 3120
+chain map 175: cuttable cells 0 of 3120
+chain map  10: cuttable cells 133 of 3120
+chain map 179: cuttable cells 0 of 3120
+chain map 176: cuttable cells 103 of 3120
+chain map 177: cuttable cells 0 of 3120
+chain map 178: cuttable cells 0 of 3120
+chain map 180: cuttable cells 0 of 3120
+chain map 181: cuttable cells 0 of 3120
+chain map 182: cuttable cells 0 of 3120
+chain map 135: cuttable cells 0 of 3120
+chain map 183: cuttable cells 103 of 3120
+chain map 184: cuttable cells 0 of 3120
+chain map 185: cuttable cells 0 of 3120
+map 14: (179, 3120)
+maps with cuttable cells: 165 of 483

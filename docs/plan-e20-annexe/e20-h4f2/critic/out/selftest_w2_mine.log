@@ -1,0 +1,89 @@
+driver     8603 vectors,  486 binary_only, comparable  8117 ; my model agrees on  8603 of  8603 (comparable  8117 of  8117)
+cancel      700 vectors,  183 binary_only, comparable   517 ; my model agrees on   700 of   700 (comparable   517 of   517)
+healfull   1785 vectors,  595 binary_only, comparable  1190 ; my model agrees on  1785 of  1785 (comparable  1190 of  1190)
+driver    tables swapped (0x2E reads the water-1 table)                                          killed by   452 of 8117 comparable vectors
+driver    0x2E reads the water-1 table (no table choice)                                         killed by   452 of 8117 comparable vectors
+driver    table of the water 2 at +14 (second record first)                                      killed by   135 of 8117 comparable vectors
+driver    spawn on tick <= counter                                                               killed by   731 of 8117 comparable vectors
+driver    spawn on tick >= counter - 1                                                           killed by    59 of 8117 comparable vectors
+driver    phase 0 without the guard                                                              killed by  1947 of 8117 comparable vectors
+driver    sentinel does not reset the heal counter                                               killed by   282 of 8117 comparable vectors
+driver    sentinel does not advance the phase                                                    killed by   282 of 8117 comparable vectors
+driver    phase 0 answers 1 at the sentinel                                                      killed by   282 of 8117 comparable vectors
+driver    phase 1 chained after the sentinel                                                     killed by   282 of 8117 comparable vectors
+driver    EQUIVALENT: the entry test of the table walk unsigned (the loop repeats the signed test and no record equals a negative counter) killed by     0 of 8117 comparable vectors
+driver    both comparisons of the table walk unsigned (a negative counter scans past the sentinel) killed by    31 of 8117 comparable vectors
+driver    the table walk stops at five records (the sixth birth is lost)                         killed by    65 of 8117 comparable vectors
+driver    orb Z + 8 px -> + 128 px                                                               killed by   328 of 8117 comparable vectors
+driver    orb born in page 1                                                                     killed by   328 of 8117 comparable vectors
+driver    orb sprite 18                                                                          killed by   328 of 8117 comparable vectors
+driver    +0x70 = 0xFE -> 0xFF                                                                   killed by   263 of 8117 comparable vectors
+driver    +0x280 = p3 x counter                                                                  killed by   263 of 8117 comparable vectors
+driver    +0x280 = p3 stored on 16 bits (sign lost)                                              killed by   149 of 8117 comparable vectors
+driver    +0x284 = 1 -> 0                                                                        killed by   263 of 8117 comparable vectors
+driver    +0x288 not cleared                                                                     killed by   263 of 8117 comparable vectors
+driver    angle: floor modulo instead of the C remainder                                         killed by   149 of 8117 comparable vectors
+driver    angle: positive modulo (& 255)                                                         killed by   149 of 8117 comparable vectors
+driver    angle: base + p3 (no counter)                                                          killed by   263 of 8117 comparable vectors
+driver    duration: dur only                                                                     killed by   263 of 8117 comparable vectors
+driver    p2 in the wrong word                                                                   killed by   263 of 8117 comparable vectors
+driver    p0 and p1 swapped                                                                      killed by   149 of 8117 comparable vectors
+driver    EQUIVALENT on the table of the executable (every p0 is positive): p0 read as unsigned 16 bits killed by     0 of 8117 comparable vectors
+driver    phase 1 without the guard                                                              killed by  2205 of 8117 comparable vectors
+driver    heal at 29                                                                             killed by   544 of 8117 comparable vectors
+driver    heal at >= 30                                                                          killed by   236 of 8117 comparable vectors
+driver    water-2 sound 0x30 -> 0x31                                                             killed by   518 of 8117 comparable vectors
+driver    water-2 sound missing                                                                  killed by   518 of 8117 comparable vectors
+driver    water-2 sound played twice                                                             killed by   518 of 8117 comparable vectors
+driver    water-2 heal missing (the sound only)                                                  killed by   518 of 8117 comparable vectors
+driver    water-2 heal applied to the first slot instead of the hero                             killed by   518 of 8117 comparable vectors
+driver    end of phase 1 at 59                                                                   killed by    25 of 8117 comparable vectors
+driver    end of phase 1 at 61                                                                   killed by    20 of 8117 comparable vectors
+driver    end of phase 1: animation 0x33                                                         killed by    94 of 8117 comparable vectors
+driver    end of phase 1 does not advance the phase                                              killed by    94 of 8117 comparable vectors
+driver    phase 2 waits for 0x33                                                                 killed by   430 of 8117 comparable vectors
+driver    phase 2: loop exclusive of the last slot                                               killed by    41 of 8117 comparable vectors
+driver    phase 2: type 0x14                                                                     killed by   576 of 8117 comparable vectors
+driver    phase 2: duration >= 0                                                                 killed by    66 of 8117 comparable vectors
+driver    phase 2: duration unsigned                                                             killed by   117 of 8117 comparable vectors
+driver    phase 2: status 2 required                                                             killed by   642 of 8117 comparable vectors
+driver    phase 2: empty table answers 0                                                         killed by   223 of 8117 comparable vectors
+driver    phase 2: sweep starts at the slot 2                                                    killed by   213 of 8117 comparable vectors
+driver    dispatch: phase 3 treated as phase 2                                                   killed by   311 of 8117 comparable vectors
+driver    guard accepts 0x34                                                                     killed by   593 of 8117 comparable vectors
+driver    guard ignores slope 4                                                                  killed by   543 of 8117 comparable vectors
+driver    guard accepts only 0x33                                                                killed by   729 of 8117 comparable vectors
+driver    guard does not answer 1                                                                killed by  4152 of 8117 comparable vectors
+driver    general cancel: the item 0x2E is not the water cancel                                  killed by  1048 of 8117 comparable vectors
+driver    general cancel does not free the item                                                  killed by  3027 of 8117 comparable vectors
+cancel    status 3 orbs also cancelled                                                           killed by   140 of 517 comparable vectors
+cancel    effect id 26 -> 25                                                                     killed by   147 of 517 comparable vectors
+cancel    effect variant 0 -> 2                                                                  killed by   147 of 517 comparable vectors
+cancel    type 19 -> 20                                                                          killed by   248 of 517 comparable vectors
+cancel    loop exclusive of the last slot                                                        killed by    33 of 517 comparable vectors
+cancel    orb not destroyed                                                                      killed by   147 of 517 comparable vectors
+cancel    effect at the position after the destruction (Z + 1)                                   killed by   147 of 517 comparable vectors
+cancel    no effect for the orb                                                                  killed by   147 of 517 comparable vectors
+cancel    EQUIVALENT: the count is read once, not at every turn                                  killed by     0 of 517 comparable vectors
+cancel    empty table (count 0) still scans slot 1                                               killed by    48 of 517 comparable vectors
+cancel    destroy: status 3 instead of 4                                                         killed by   147 of 517 comparable vectors
+cancel    destroy: trigger not set to -1                                                         killed by   147 of 517 comparable vectors
+healfull  Hp = HpMax - 1                                                                         killed by  1190 of 1190 comparable vectors
+healfull  Hp = min(HpMax, Hp + 10) (a partial heal)                                              killed by  1190 of 1190 comparable vectors
+healfull  Hp not written                                                                         killed by  1190 of 1190 comparable vectors
+healfull  seven rings                                                                            killed by  1190 of 1190 comparable vectors
+healfull  nine rings                                                                             killed by  1190 of 1190 comparable vectors
+healfull  ring force index (8 + 4k) -> (4k)                                                      killed by  1120 of 1190 comparable vectors
+healfull  ring offset index 4k -> 2k                                                             killed by  1050 of 1190 comparable vectors
+healfull  ring Z + 0x100000 (the small heal)                                                     killed by  1190 of 1190 comparable vectors
+healfull  ring animation 2                                                                       killed by  1190 of 1190 comparable vectors
+healfull  effect id 15                                                                           killed by  1190 of 1190 comparable vectors
+healfull  ring shift 11 -> 10                                                                    killed by   700 of 1190 comparable vectors
+healfull  Y offset uses the X table                                                              killed by   770 of 1190 comparable vectors
+healfull  force factor 448 -> 512                                                                killed by   840 of 1190 comparable vectors
+healfull  Z force 0x30000 -> 0x20000                                                             killed by  1120 of 1190 comparable vectors
+healfull  writes on a refused effect (null pointer)                                              killed by   840 of 1190 comparable vectors
+healfull  one draw per ring (the sparks)                                                         killed by  1120 of 1190 comparable vectors
+healfull  EQUIVALENT on the comparable domain: the rings are made at the entity healed, not at the hero killed by     0 of 1190 comparable vectors
+MUTANTS: 80 killed of 80 non-equivalent (4 declared equivalent)
+ALL NON-EQUIVALENT MUTANTS KILLED

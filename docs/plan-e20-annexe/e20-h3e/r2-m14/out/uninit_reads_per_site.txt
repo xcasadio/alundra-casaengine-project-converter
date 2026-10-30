@@ -1,0 +1,54 @@
+== rock x=316 walk=[] hp0=10 : baseline pickup (317, 4, 10) heal None
+   0x80152F08 (4 bytes; read at 0x80045008, bit 4 of the word)                    fill 0x00 : IDENTICAL ; pickup (317, 4, 10) heal None
+   0x80152F08 (4 bytes; read at 0x80045008, bit 4 of the word)                    fill 0xff : DIFFERENT ; pickup None heal None
+   0x80152F08 (4 bytes; read at 0x80045008, bit 4 of the word)                    fill 0x04 : DIFFERENT ; pickup None heal None
+   0x80152F08 (4 bytes; read at 0x80045008, bit 4 of the word)                    fill 0x5a : IDENTICAL ; pickup (317, 4, 10) heal None
+   0x801ECA3C (4 bytes; read at 0x80032B78, game-flag word read before the OR)    fill 0x00 : IDENTICAL ; pickup (317, 4, 10) heal None
+   0x801ECA3C (4 bytes; read at 0x80032B78, game-flag word read before the OR)    fill 0xff : IDENTICAL ; pickup (317, 4, 10) heal None
+   0x801ECA3C (4 bytes; read at 0x80032B78, game-flag word read before the OR)    fill 0x04 : IDENTICAL ; pickup (317, 4, 10) heal None
+   0x801ECA3C (4 bytes; read at 0x80032B78, game-flag word read before the OR)    fill 0x5a : IDENTICAL ; pickup (317, 4, 10) heal None
+   0x801EBBCA (2 bytes; read at 0x800816F0)                                       fill 0x00 : IDENTICAL ; pickup (317, 4, 10) heal None
+   0x801EBBCA (2 bytes; read at 0x800816F0)                                       fill 0xff : IDENTICAL ; pickup (317, 4, 10) heal None
+   0x801EBBCA (2 bytes; read at 0x800816F0)                                       fill 0x04 : IDENTICAL ; pickup (317, 4, 10) heal None
+   0x801EBBCA (2 bytes; read at 0x800816F0)                                       fill 0x5a : IDENTICAL ; pickup (317, 4, 10) heal None
+   0x801EBB40 (1 byte; read at 0x80081F18 and 0x80082010)                         fill 0x00 : IDENTICAL ; pickup (317, 4, 10) heal None
+   0x801EBB40 (1 byte; read at 0x80081F18 and 0x80082010)                         fill 0xff : CRASH of the emulated code (access outside the 2 MB RAM at 1f801814 (pc 8008a738)): the byte is read as an index or a pointer, not a flag
+   0x801EBB40 (1 byte; read at 0x80081F18 and 0x80082010)                         fill 0x04 : CRASH of the emulated code (access outside the 2 MB RAM at 1f801814 (pc 8008a738)): the byte is read as an index or a pointer, not a flag
+   0x801EBB40 (1 byte; read at 0x80081F18 and 0x80082010)                         fill 0x5a : CRASH of the emulated code (access outside the 2 MB RAM at 1f801814 (pc 8008a738)): the byte is read as an index or a pointer, not a flag
+   ordinary-play initialisation (all 11 bytes = 0 written by the harness): IDENTICAL to the baseline ; uninit sites 0
+== rock x=300 walk=[(320, 326, 'left')] hp0=10 : baseline pickup (323, 4, 7) heal (322, 7)
+   0x80152F08 (4 bytes; read at 0x80045008, bit 4 of the word)                    fill 0x00 : IDENTICAL ; pickup (323, 4, 7) heal (322, 7)
+   0x80152F08 (4 bytes; read at 0x80045008, bit 4 of the word)                    fill 0xff : DIFFERENT ; pickup None heal None
+   0x80152F08 (4 bytes; read at 0x80045008, bit 4 of the word)                    fill 0x04 : DIFFERENT ; pickup None heal None
+   0x80152F08 (4 bytes; read at 0x80045008, bit 4 of the word)                    fill 0x5a : IDENTICAL ; pickup (323, 4, 7) heal (322, 7)
+   0x801ECA3C (4 bytes; read at 0x80032B78, game-flag word read before the OR)    fill 0x00 : IDENTICAL ; pickup (323, 4, 7) heal (322, 7)
+   0x801ECA3C (4 bytes; read at 0x80032B78, game-flag word read before the OR)    fill 0xff : IDENTICAL ; pickup (323, 4, 7) heal (322, 7)
+   0x801ECA3C (4 bytes; read at 0x80032B78, game-flag word read before the OR)    fill 0x04 : IDENTICAL ; pickup (323, 4, 7) heal (322, 7)
+   0x801ECA3C (4 bytes; read at 0x80032B78, game-flag word read before the OR)    fill 0x5a : IDENTICAL ; pickup (323, 4, 7) heal (322, 7)
+   0x801EBBCA (2 bytes; read at 0x800816F0)                                       fill 0x00 : IDENTICAL ; pickup (323, 4, 7) heal (322, 7)
+   0x801EBBCA (2 bytes; read at 0x800816F0)                                       fill 0xff : IDENTICAL ; pickup (323, 4, 7) heal (322, 7)
+   0x801EBBCA (2 bytes; read at 0x800816F0)                                       fill 0x04 : IDENTICAL ; pickup (323, 4, 7) heal (322, 7)
+   0x801EBBCA (2 bytes; read at 0x800816F0)                                       fill 0x5a : IDENTICAL ; pickup (323, 4, 7) heal (322, 7)
+   0x801EBB40 (1 byte; read at 0x80081F18 and 0x80082010)                         fill 0x00 : IDENTICAL ; pickup (323, 4, 7) heal (322, 7)
+   0x801EBB40 (1 byte; read at 0x80081F18 and 0x80082010)                         fill 0xff : CRASH of the emulated code (access outside the 2 MB RAM at 1f801814 (pc 8008a738)): the byte is read as an index or a pointer, not a flag
+   0x801EBB40 (1 byte; read at 0x80081F18 and 0x80082010)                         fill 0x04 : CRASH of the emulated code (access outside the 2 MB RAM at 1f801814 (pc 8008a738)): the byte is read as an index or a pointer, not a flag
+   0x801EBB40 (1 byte; read at 0x80081F18 and 0x80082010)                         fill 0x5a : CRASH of the emulated code (access outside the 2 MB RAM at 1f801814 (pc 8008a738)): the byte is read as an index or a pointer, not a flag
+   ordinary-play initialisation (all 11 bytes = 0 written by the harness): IDENTICAL to the baseline ; uninit sites 0
+== rock x=324 walk=[] hp0=5 : baseline pickup (323, 4, 7) heal None
+   0x80152F08 (4 bytes; read at 0x80045008, bit 4 of the word)                    fill 0x00 : IDENTICAL ; pickup (323, 4, 7) heal None
+   0x80152F08 (4 bytes; read at 0x80045008, bit 4 of the word)                    fill 0xff : DIFFERENT ; pickup None heal None
+   0x80152F08 (4 bytes; read at 0x80045008, bit 4 of the word)                    fill 0x04 : DIFFERENT ; pickup None heal None
+   0x80152F08 (4 bytes; read at 0x80045008, bit 4 of the word)                    fill 0x5a : IDENTICAL ; pickup (323, 4, 7) heal None
+   0x801ECA3C (4 bytes; read at 0x80032B78, game-flag word read before the OR)    fill 0x00 : IDENTICAL ; pickup (323, 4, 7) heal None
+   0x801ECA3C (4 bytes; read at 0x80032B78, game-flag word read before the OR)    fill 0xff : IDENTICAL ; pickup (323, 4, 7) heal None
+   0x801ECA3C (4 bytes; read at 0x80032B78, game-flag word read before the OR)    fill 0x04 : IDENTICAL ; pickup (323, 4, 7) heal None
+   0x801ECA3C (4 bytes; read at 0x80032B78, game-flag word read before the OR)    fill 0x5a : IDENTICAL ; pickup (323, 4, 7) heal None
+   0x801EBBCA (2 bytes; read at 0x800816F0)                                       fill 0x00 : IDENTICAL ; pickup (323, 4, 7) heal None
+   0x801EBBCA (2 bytes; read at 0x800816F0)                                       fill 0xff : IDENTICAL ; pickup (323, 4, 7) heal None
+   0x801EBBCA (2 bytes; read at 0x800816F0)                                       fill 0x04 : IDENTICAL ; pickup (323, 4, 7) heal None
+   0x801EBBCA (2 bytes; read at 0x800816F0)                                       fill 0x5a : IDENTICAL ; pickup (323, 4, 7) heal None
+   0x801EBB40 (1 byte; read at 0x80081F18 and 0x80082010)                         fill 0x00 : IDENTICAL ; pickup (323, 4, 7) heal None
+   0x801EBB40 (1 byte; read at 0x80081F18 and 0x80082010)                         fill 0xff : CRASH of the emulated code (access outside the 2 MB RAM at 1f801814 (pc 8008a738)): the byte is read as an index or a pointer, not a flag
+   0x801EBB40 (1 byte; read at 0x80081F18 and 0x80082010)                         fill 0x04 : CRASH of the emulated code (access outside the 2 MB RAM at 1f801814 (pc 8008a738)): the byte is read as an index or a pointer, not a flag
+   0x801EBB40 (1 byte; read at 0x80081F18 and 0x80082010)                         fill 0x5a : CRASH of the emulated code (access outside the 2 MB RAM at 1f801814 (pc 8008a738)): the byte is read as an index or a pointer, not a flag
+   ordinary-play initialisation (all 11 bytes = 0 written by the harness): IDENTICAL to the baseline ; uninit sites 0

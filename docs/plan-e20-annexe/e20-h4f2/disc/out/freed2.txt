@@ -1,0 +1,85 @@
+cast                                     freed 393 | births [42, 62, 82, 102, 122, 142] | deaths [392, 392, 392, 432, 432, 432] | draws [(352, 3), (392, 3)] | sounds {'snd(48)': [172]}
+cast_seedB                               freed 393 | births [42, 62, 82, 102, 122, 142] | deaths [392, 392, 392, 432, 432, 432] | draws [(352, 3), (392, 3)] | sounds {'snd(48)': [172]}
+cast_hpfull                              freed 393 | births [42, 62, 82, 102, 122, 142] | deaths [392, 392, 392, 432, 432, 432] | draws [(352, 3), (392, 3)] | sounds {'snd(48)': [172]}
+cast_hpover                              freed 393 | births [42, 62, 82, 102, 122, 142] | deaths [392, 392, 392, 432, 432, 432] | draws [(352, 3), (392, 3)] | sounds {'snd(48)': [172]}
+cast_hpcap                               freed 393 | births [42, 62, 82, 102, 122, 142] | deaths [392, 392, 392, 432, 432, 432] | draws [(352, 3), (392, 3)] | sounds {'snd(48)': [172]}
+cast_hpbig                               freed 393 | births [42, 62, 82, 102, 122, 142] | deaths [392, 392, 392, 432, 432, 432] | draws [(352, 3), (392, 3)] | sounds {'snd(48)': [172]}
+cast_pm1                                 freed 393 | births [42, 62, 82, 102, 122, 142] | deaths [392, 392, 392, 432, 432, 432] | draws [(352, 3), (392, 3)] | sounds {'snd(48)': [172]}
+tgt_orbit_touch                          freed 229 | births [42, 62, 82, 102, 122, 142] | deaths [69, 94, 119, 144, 169, 194] | draws [(68, 9), (93, 9), (118, 9), (143, 9), (168, 9), (193, 9)] | sounds {'snd(48)': [172]}
+tgt_orbit_touch_south                    freed 229 | births [42, 62, 82, 102, 122, 142] | deaths [65, 90, 115, 147, 174, 202] | draws [(64, 9), (89, 9), (114, 9), (146, 9), (173, 9), (201, 9)] | sounds {'snd(48)': [172]}
+tgt_orbit_touch_far                      freed 268 | births [42, 62, 82, 102, 122, 142] | deaths [104, 129, 154, 179, 209, 267] | draws [(103, 9), (128, 9), (153, 9), (178, 9), (208, 9), (266, 9)] | sounds {'snd(48)': [172]}
+tgt_drop_near                            freed 393 | births [42, 62, 82, 102, 122, 142] | deaths [389, 392, 392, 429, 432, 432] | draws [(352, 1), (388, 9), (392, 3), (428, 9)] | sounds {'snd(48)': [172]}
+tgt_drop_near_hp50                       freed 393 | births [42, 62, 82, 102, 122, 142] | deaths [389, 392, 392, 429, 432, 432] | draws [(352, 1), (388, 9), (392, 3), (428, 9)] | sounds {'snd(48)': [172]}
+tgt_drop_far                             freed 393 | births [42, 62, 82, 102, 122, 142] | deaths [392, 392, 392, 432, 432, 432] | draws [(352, 3), (392, 3)] | sounds {'snd(48)': [172]}
+tgt_drop_edge119                         freed 393 | births [42, 62, 82, 102, 122, 142] | deaths [388, 392, 392, 429, 432, 432] | draws [(352, 2), (392, 1), (428, 9)] | sounds {'snd(48)': [172]}
+tgt_drop_edge121                         freed 393 | births [42, 62, 82, 102, 122, 142] | deaths [388, 392, 392, 429, 432, 432] | draws [(352, 2), (392, 1), (428, 9)] | sounds {'snd(48)': [172]}
+tgt_three                                freed 393 | births [42, 62, 82, 102, 122, 142] | deaths [92, 133, 174, 414, 427, 430] | draws [(91, 9), (132, 9), (173, 9)] | sounds {'snd(48)': [172]}
+tgt_two_wrong_order                      freed 393 | births [42, 62, 82, 102, 122, 142] | deaths [388, 389, 389, 419, 432, 432] | draws [(352, 2), (388, 18), (392, 3)] | sounds {'snd(48)': [172]}
+tgt_two_wrong_order_qfix                 freed 393 | births [42, 62, 82, 102, 122, 142] | deaths [389, 389, 392, 429, 432, 432] | draws [(388, 18), (392, 3), (428, 9)] | sounds {'snd(48)': [172]}
+tgt_topslot                              freed 393 | births [42, 62, 82, 102, 122, 142] | deaths [389, 392, 392, 414, 432, 432] | draws [(352, 3), (388, 9), (392, 3)] | sounds {'snd(48)': [172]}
+tgt_topslot_qfix                         freed 393 | births [42, 62, 82, 102, 122, 142] | deaths [389, 392, 392, 429, 432, 432] | draws [(352, 1), (388, 9), (392, 3), (428, 9)] | sounds {'snd(48)': [172]}
+tgt_vanish_before_release1               freed 393 | births [42, 62, 82, 102, 122, 142] | deaths [392, 392, 392, 432, 432, 432] | draws [(352, 3), (392, 3)] | sounds {'snd(48)': [172]}
+tgt_vanish_before_release2               freed 393 | births [42, 62, 82, 102, 122, 142] | deaths [389, 392, 392, 432, 432, 432] | draws [(352, 1), (388, 9), (392, 3)] | sounds {'snd(48)': [172]}
+tgt_drop_near_qfix                       freed 393 | births [42, 62, 82, 102, 122, 142] | deaths [389, 392, 392, 429, 432, 432] | draws [(352, 1), (388, 9), (392, 3), (428, 9)] | sounds {'snd(48)': [172]}
+tgt_three_qfix                           freed 393 | births [42, 62, 82, 102, 122, 142] | deaths [92, 133, 174, 414, 427, 430] | draws [(91, 9), (132, 9), (173, 9)] | sounds {'snd(48)': [172]}
+walk_east                                freed 393 | births [42, 62, 82, 102, 122, 142] | deaths [392, 392, 392, 432, 432, 432] | draws [(352, 3), (392, 3)] | sounds {'snd(48)': [172]}
+walk_south_west                          freed 300 | births [42, 62, 82, 102, 122, 142] | deaths [270, 274, 278, 285, 289, 299] | draws [] | sounds {'snd(48)': [172]}
+walk_north_into_wall                     freed 259 | births [42, 62, 82, 102, 122, 142] | deaths [111, 128, 144, 154, 197, 258] | draws [] | sounds {'snd(48)': [172]}
+walk_west_to_edge                        freed 267 | births [42, 62, 82, 102, 122, 142] | deaths [240, 247, 247, 254, 255, 266] | draws [] | sounds {'snd(48)': [172]}
+jump240                                  freed 393 | births [42, 62, 82, 102, 122, 142] | deaths [392, 392, 392, 432, 432, 432] | draws [(261, 6), (352, 3), (392, 3)] | sounds {'snd(48)': [172], 'snd(10)': [240], 'snd(11)': [261]}
+circle_tap_200                           freed 398 | births [42, 62, 82, 102, 122, 142] | deaths [397, 397, 397, 437, 437, 437] | draws [(357, 3), (397, 3)] | sounds {'snd(48)': [172], 'snd(3)': [200]}
+circle_hold_330_360                      freed 424 | births [42, 62, 82, 102, 122, 142] | deaths [423, 423, 423, 463, 463, 463] | draws [(383, 3), (423, 3)] | sounds {'snd(48)': [172], 'snd(3)': [330]}
+circle_hold_352_356                      freed 398 | births [42, 62, 82, 102, 122, 142] | deaths [397, 397, 397, 437, 437, 437] | draws [(357, 3), (397, 3)] | sounds {'snd(48)': [172], 'snd(3)': [352]}
+circle_hold_353_360                      freed 401 | births [42, 62, 82, 102, 122, 142] | deaths [407, 407, 407, 432, 440, 440] | draws [(352, 3), (353, 3), (354, 3), (355, 3), (356, 3), (357, 3), (358, 3), (359, 3), (360, 3), (400, 3)] | sounds {'snd(48)': [172], 'snd(3)': [353]}
+circle_hold_353_360_circfix              freed 401 | births [42, 62, 82, 102, 122, 142] | deaths [392, 392, 392, 423, 440, 440] | draws [(352, 3), (400, 3)] | sounds {'snd(48)': [172], 'snd(3)': [353]}
+circle_hold_392_396                      freed 398 | births [42, 62, 82, 102, 122, 142] | deaths [392, 392, 392, 437, 437, 437] | draws [(352, 3), (397, 3)] | sounds {'snd(48)': [172], 'snd(3)': [392]}
+circle_hold_393_400                      freed None | births [42, 62, 82, 102, 122, 142, 434] | deaths [392, 392, 392, 432, 442, 443] | draws [(352, 3), (392, 3), (393, 3), (394, 3), (395, 3), (396, 3), (397, 3), (398, 3), (399, 3), (400, 3)] | sounds {'snd(48)': [172]}
+circle_hold_393_400_circfix              freed None | births [42, 62, 82, 102, 122, 142, 434] | deaths [392, 392, 392, 432, 432, 432] | draws [(352, 3), (392, 3)] | sounds {'snd(48)': [172]}
+hurt10                                   freed 10 | births [] | deaths [] | draws [] | sounds {'snd(23)': [10]}
+hurt33                                   freed 33 | births [] | deaths [] | draws [] | sounds {'snd(23)': [33]}
+hurt34                                   freed 34 | births [] | deaths [] | draws [] | sounds {'snd(23)': [34]}
+hurt41                                   freed 41 | births [] | deaths [] | draws [] | sounds {'snd(23)': [41]}
+hurt42                                   freed 42 | births [] | deaths [] | draws [] | sounds {'snd(23)': [42]}
+hurt43                                   freed 43 | births [42] | deaths [43] | draws [] | sounds {'snd(23)': [43]}
+hurt62                                   freed 62 | births [42] | deaths [62] | draws [] | sounds {'snd(23)': [62]}
+hurt82                                   freed 82 | births [42, 62] | deaths [82, 82] | draws [] | sounds {'snd(23)': [82]}
+hurt83                                   freed 83 | births [42, 62, 82] | deaths [83, 83, 83] | draws [] | sounds {'snd(23)': [83]}
+hurt101                                  freed 101 | births [42, 62, 82] | deaths [101, 101, 101] | draws [] | sounds {'snd(23)': [101]}
+hurt102                                  freed 102 | births [42, 62, 82] | deaths [102, 102, 102] | draws [] | sounds {'snd(23)': [102]}
+hurt103                                  freed 103 | births [42, 62, 82, 102] | deaths [103, 103, 103, 103] | draws [] | sounds {'snd(23)': [103]}
+hurt122                                  freed 122 | births [42, 62, 82, 102] | deaths [122, 122, 122, 122] | draws [] | sounds {'snd(23)': [122]}
+hurt142                                  freed 142 | births [42, 62, 82, 102, 122] | deaths [142, 142, 142, 142, 142] | draws [] | sounds {'snd(23)': [142]}
+hurt143                                  freed 143 | births [42, 62, 82, 102, 122, 142] | deaths [143, 143, 143, 143, 143, 143] | draws [] | sounds {'snd(23)': [143]}
+hurt172                                  freed 172 | births [42, 62, 82, 102, 122, 142] | deaths [172, 172, 172, 172, 172, 172] | draws [] | sounds {'snd(23)': [172]}
+hurt173                                  freed 173 | births [42, 62, 82, 102, 122, 142] | deaths [173, 173, 173, 173, 173, 173] | draws [] | sounds {'snd(48)': [172], 'snd(23)': [173]}
+hurt202                                  freed 202 | births [42, 62, 82, 102, 122, 142] | deaths [202, 202, 202, 202, 202, 202] | draws [] | sounds {'snd(48)': [172], 'snd(23)': [202]}
+hurt203                                  freed None | births [42, 62, 82, 102, 122, 142] | deaths [] | draws [] | sounds {'snd(48)': [172], 'snd(23)': [203]}
+hurt300                                  freed None | births [42, 62, 82, 102, 122, 142] | deaths [] | draws [(352, 3)] | sounds {'snd(48)': [172], 'snd(23)': [300]}
+hurt352                                  freed 393 | births [42, 62, 82, 102, 122, 142] | deaths [392, 392, 392] | draws [(352, 3), (392, 3)] | sounds {'snd(48)': [172], 'snd(23)': [352]}
+hurt353                                  freed 393 | births [42, 62, 82, 102, 122, 142] | deaths [392, 392, 392] | draws [(352, 3), (392, 3)] | sounds {'snd(48)': [172], 'snd(23)': [353]}
+hurt392                                  freed 393 | births [42, 62, 82, 102, 122, 142] | deaths [392, 392, 392, 432, 432, 432] | draws [(352, 3), (392, 3)] | sounds {'snd(48)': [172], 'snd(23)': [392]}
+hurt393                                  freed 393 | births [42, 62, 82, 102, 122, 142] | deaths [392, 392, 392, 432, 432, 432] | draws [(352, 3), (392, 3)] | sounds {'snd(48)': [172], 'snd(23)': [393]}
+lock200                                  freed 200 | births [42, 62, 82, 102, 122, 142] | deaths [] | draws [] | sounds {'snd(48)': [172]}
+lock250                                  freed 250 | births [42, 62, 82, 102, 122, 142] | deaths [] | draws [] | sounds {'snd(48)': [172]}
+lock352                                  freed 352 | births [42, 62, 82, 102, 122, 142] | deaths [] | draws [] | sounds {'snd(48)': [172]}
+lock360                                  freed 360 | births [42, 62, 82, 102, 122, 142] | deaths [] | draws [(352, 3)] | sounds {'snd(48)': [172]}
+lock100_one_free                         freed 100 | births [42] | deaths [] | draws [] | sounds {}
+edge_west_x20                            freed 229 | births [42, 62, 82, 102, 122, 142] | deaths [58, 79, 100, 116, 134, 184] | draws [] | sounds {'snd(48)': [172]}
+edge_west_x50                            freed 393 | births [42, 62, 82, 102, 122, 142] | deaths [122, 144, 165, 413, 432, 432] | draws [(392, 3)] | sounds {'snd(48)': [172]}
+edge_west_x60                            freed 393 | births [42, 62, 82, 102, 122, 142] | deaths [392, 392, 392, 414, 432, 432] | draws [(352, 3), (392, 3)] | sounds {'snd(48)': [172]}
+edge_north_y10                           freed 229 | births [42, 62, 82, 102, 122, 142] | deaths [52, 72, 92, 123, 138, 153] | draws [] | sounds {'snd(48)': [172]}
+edge_north_y40                           freed 393 | births [42, 62, 82, 102, 122, 142] | deaths [371, 392, 392, 432, 432, 432] | draws [(352, 3), (392, 3)] | sounds {'snd(48)': [172]}
+edge_east_x1235                          freed 229 | births [42, 62, 82, 102, 122, 142] | deaths [68, 88, 90, 132, 146, 161] | draws [] | sounds {'snd(48)': [172]}
+edge_south_y950                          freed 229 | births [42, 62, 82, 102, 122, 142] | deaths [61, 83, 104, 108, 128, 172] | draws [] | sounds {'snd(48)': [172]}
+table_full                               freed 229 | births [] | deaths [] | draws [] | sounds {'snd(48)': [172]}
+table_1_free                             freed 353 | births [42] | deaths [392] | draws [(352, 1)] | sounds {'snd(48)': [172]}
+table_2_free                             freed 353 | births [42, 62] | deaths [392, 392] | draws [(352, 2)] | sounds {'snd(48)': [172]}
+table_3_free                             freed 353 | births [42, 62, 82] | deaths [392, 392, 392] | draws [(352, 3)] | sounds {'snd(48)': [172]}
+table_4_free                             freed 393 | births [42, 62, 82, 102] | deaths [392, 392, 392, 432] | draws [(352, 3), (392, 1)] | sounds {'snd(48)': [172]}
+table_5_free                             freed 393 | births [42, 62, 82, 102, 122] | deaths [392, 392, 392, 432, 432] | draws [(352, 3), (392, 2)] | sounds {'snd(48)': [172]}
+table_6_free                             freed 393 | births [42, 62, 82, 102, 122, 142] | deaths [392, 392, 392, 432, 432, 432] | draws [(352, 3), (392, 3)] | sounds {'snd(48)': [172]}
+wall_col5                                freed 229 | births [42, 62, 82, 102, 122, 142] | deaths [72, 92, 114, 135, 149, 164] | draws [] | sounds {'snd(48)': [172]}
+wall_col3                                freed 229 | births [42, 62, 82, 102, 122, 142] | deaths [44, 64, 84, 104, 124, 144] | draws [] | sounds {'snd(48)': [172]}
+step_hb1_col5_9                          freed 229 | births [42, 62, 82, 102, 122, 142] | deaths [72, 92, 114, 135, 149, 164] | draws [] | sounds {'snd(48)': [172]}
+water_cols5_12                           freed 393 | births [42, 62, 82, 102, 122, 142] | deaths [392, 392, 392, 432, 432, 432] | draws [(352, 3), (392, 3)] | sounds {'snd(48)': [172]}
+hero_in_water_cols3_5                    freed 2 | births [] | deaths [] | draws [] | sounds {}

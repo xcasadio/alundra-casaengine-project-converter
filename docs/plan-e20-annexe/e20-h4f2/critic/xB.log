@@ -1,0 +1,29 @@
+crit2_recast394_pf 40d489d43357940de7c25bdab3996dd8 uninit 0
+crit2_recast394_hurt400_pf a82561c88e996bbcfdb9644e6bd06b21 uninit 0
+crit2_recast394_lock400_pf d85f70aa2f738c887ffba8895bef02c8 uninit 0
+crit2_lock392_pf 1cab9b35bd12f99c0dc268d89dddfb69 uninit 0
+crit2_lock380_pf feaa4426a2f27c77ed5c67ddd2823622 uninit 0
+crit2_hold_1_300_pf 30414d8b1703c3c6fef9fb071fd2a71e uninit 0
+crit2_hold_1_300_circfix_pf 852482245f4e0ed8916e47985b9a9f6c uninit 0
+crit2_hold_375_400_pf ee5c5a4d1f86a54e1b902df3f0e603cb uninit 0
+crit2_hold_375_400_circfix_pf 6d2a6bf26d316fe75cb7e528c2a313ea uninit 0
+crit2_recast_late_pf 778baeaa14f3e81ba8fa7c3d4f16b0d8 uninit 0
+crit2_cast_hp1of1_pf 97715bee605d23b2855123267411ee26 uninit 0
+crit2_cast_hp0of12_pf 2c4d92ff4e86ef85ede4b3e063e3c4db uninit 0
+ic\w\h4o\water2_make_keys.py", line 165, in slim
+    json.dump(dict(scenario=name, meta=meta, target_slots=res['targets'], rows=rows), open(path, 'w'), sort_keys=True, separators=(',', ':'), default=str)
+                                                                                      ~~~~^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: 'C:/Users/casad/AppData/Local/Temp/claude/D--development-repo-alundra-casaengine-project-converter/b00d1a72-420d-4acc-ab34-0c25fbdad3a1/scratchpad/t2-next/h4f2-critic/xB\\crit2_lock392_pf.json'
+"""
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "C:\Users\casad\AppData\Local\Temp\claude\D--development-repo-alundra-casaengine-project-converter\b00d1a72-420d-4acc-ab34-0c25fbdad3a1\scratchpad\t2-next\h4f2-critic\w\h4o\crit_scen.py", line 53, in <module>
+    res = pool.map(work, todo, chunksize=1)
+  File "C:\Program Files\Python314\Lib\multiprocessing\pool.py", line 367, in map
+    return self._map_async(func, iterable, mapstar, chunksize).get()
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "C:\Program Files\Python314\Lib\multiprocessing\pool.py", line 774, in get
+    raise self._value
+FileNotFoundError: [Errno 2] No such file or directory: 'C:/Users/casad/AppData/Local/Temp/claude/D--development-repo-alundra-casaengine-project-converter/b00d1a72-420d-4acc-ab34-0c25fbdad3a1/scratchpad/t2-next/h4f2-critic/xB\\crit2_lock392_pf.json'

@@ -1,0 +1,16 @@
+8941c7b12f1e138b6ac1e0120f500d18307f8640 *FILES.txt
+22b8bbbf9c03c23f739e0f1fc8b2ebc4261bfaaa *run_all.sh
+9d81ca2041a6fb757885e8eca14392deb18cf6d7 *run_extra.sh
+62e4442d88a368abf49172e14761b556e5d37845 *bench/k_rock95.py
+bb7ffd01d121c181fc7f1de1d26c6af1c7fc9308 *bench/vec95.py
+f90809013fdc58962c4a91ce67cd3dc2f5458129 *bench/model_rock.py
+820e5e713959f820a302c0d7a2c8a9e5b5a25a95 *bench/k_bean_bomb.py
+2f11f6e8bb32b6d12768c7868c3b31b8fbfe73e7 *bench/k_grass_loot.py
+bbed05beae045034047f1c08caba726b00457f80 *bench/k_hop.py
+ccf0f623d0e9cdde29d4472c18f4bef6ca274551 *bench/k_child.py
+2d90def9aa4673f78924b587e5fea79be132c0c3 *bench/k_rock_throw.py
+4d685b759019b4ed5bcdbd0e5f210b1ced2bd508 *mapdump.py
+2e4992f5010d0fbf9a6c29862ba38d67936b678e *scan_flags.py
+4bd0ae127293f5c37908be08f2037e3e8e76f240 *scan_sprite.py
+c232c6c7b372f58daf935dfdea01105ab1a1308c *scan_bushes.py
+36f1f73713e7e138baf9eab350ed19ee7159933f *k_grass_real.py

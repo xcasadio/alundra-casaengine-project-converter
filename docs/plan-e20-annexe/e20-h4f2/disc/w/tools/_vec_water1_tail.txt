@@ -1,0 +1,39 @@
+def coverage(m, lo, hi):
+    pcs = set(range(lo, hi, 4))
+    return len(pcs & set(m.cov)), len(pcs)
+
+
+def flag_binary_only(vecs):
+    """a vector whose real run read a NON-ZERO +0x1B8 (attached active effect) or +0x28 (carrier) of an entity that DestroyEntityNoFx (0x8003A774) handled exercises two writes (+0x68 of the effect, +0x2C of the carrier)
+    that the DLL's single-argument DestroyEntity does not port: binary_only = true, the adapter of a C# test skips it (the world keys never reach it: the orbs have neither)"""
+    n = 0
+    watch = {}
+    for i in range(0, 64):
+        watch[F1.ent(i) + 0x1B8] = True
+        watch[F1.ent(i) + 0x28] = True
+    for v in vecs:
+        v['binary_only'] = bool(v.get('binary_only')) or any(a in watch and val != 0 for a, sz, val in v['reads'])
+        n += v['binary_only']
+    return n
+
+
+def save(name, fn, note, vecs):
+    nb = flag_binary_only(vecs)
+    print('  binary_only vectors (child / carrier pointers, or a heal on an entity that is not the hero):', nb, 'of', len(vecs))
+    path = os.path.join(OUT, name)
+    json.dump({'function': fn, 'note': note, 'vectors': vecs}, open(path, 'w'), sort_keys=True, separators=(',', ':'))
+    return path
+
+
+def replay_all(path):
+    d = json.load(open(path))
+    bad = 0
+    for v in d['vectors']:
+        ok, msg = V.replay(v, hooks=replay_hooks(v))
+        if not ok:
+            bad += 1
+            if bad <= 3:
+                print('  REPLAY FAIL', os.path.basename(path), v.get('id'), msg)
+    print('  replay from an EMPTY memory: %d/%d vectors reproduce the writes and the return value' % (len(d['vectors']) - bad, len(d['vectors'])))
+    return bad
+

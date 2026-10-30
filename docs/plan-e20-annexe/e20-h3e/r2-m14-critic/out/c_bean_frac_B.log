@@ -1,0 +1,16 @@
+bomb dx +33.0000 dy 0 : K+26
+bomb dx +33.2500 dy 0 : K+26
+bomb dx +33.5000 dy 0 : K+26
+bomb dx +33.7500 dy 0 : K+26
+bomb dx +33.9375 dy 0 : K+26
+bomb dx +34.0000 dy 0 : -
+bomb dx -33.0000 dy 0 : K+26
+bomb dx -33.5000 dy 0 : K+26
+bomb dx -33.9375 dy 0 : K+26
+bomb dx -34.0000 dy 0 : -
+bomb dx -34.0625 dy 0 : -
+bomb dx 0 dy +22.0000 : K+26
+bomb dx 0 dy +22.5000 : K+26
+bomb dx 0 dy +22.9375 : K+26
+bomb dx 0 dy +23.0000 : -
+bomb dx 0 dy +23.0625 : -

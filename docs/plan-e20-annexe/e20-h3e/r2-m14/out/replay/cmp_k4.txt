@@ -1,0 +1,1 @@
+replay/bean_bomb_centre.txt (this folder, run from the copied bench) == h3e/keys/runA/bean_bomb_centre.txt (the reading): IDENTICAL

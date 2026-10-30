@@ -1,0 +1,10 @@
+ONELINE x=324 K=t246 bomb_K=(282.6562, 408.0, 80.0) P=K+25 hurt=None hero_free=None landing=None 0x8D=KNone heal=None picked=('K+77', 4) hero_end=(246, 317.91, 408.0, 80.0, 2, 0, 10)
+ONELINE x=325 K=t246 bomb_K=(283.6562, 408.0, 80.0) P=K+25 hurt=None hero_free=None landing=None 0x8D=KNone heal=None picked=('K+77', 4) hero_end=(246, 318.91, 408.0, 80.0, 2, 0, 10)
+ONELINE x=326 K=t246 bomb_K=(284.6562, 408.0, 80.0) P=K+25 hurt=None hero_free=None landing=('K+77', 309.0, 408.0, 80.0) 0x8D=K+78 heal=None picked=('K+78', 4) hero_end=(246, 319.91, 408.0, 80.0, 2, 0, 10)
+ONELINE x=327 K=t246 bomb_K=(285.6562, 408.0, 80.0) P=K+25 hurt=None hero_free=None landing=('K+77', 309.0, 408.0, 80.0) 0x8D=K+78 heal=None picked=('K+78', 4) hero_end=(246, 320.91, 408.0, 80.0, 2, 0, 10)
+ONELINE x=328 K=t246 bomb_K=(286.6562, 408.0, 80.0) P=K+25 hurt=None hero_free=None landing=('K+77', 309.0, 408.0, 80.0) 0x8D=K+78 heal=None picked=('K+78', 4) hero_end=(246, 321.91, 408.0, 80.0, 2, 0, 10)
+ONELINE x=329 K=t246 bomb_K=(287.6562, 408.0, 80.0) P=K+27 hurt=None hero_free=None landing=('K+79', 309.0, 408.0, 80.0) 0x8D=K+80 heal=None picked=('K+81', 4) hero_end=(246, 322.91, 408.0, 80.0, 2, 0, 10)
+x=330 K=t246 bomb_K=(288.6562, 408.0, 80.0) bomb_rest=(289.40625, 408.0, 80.00001525878906, 72) 0x95 NEVER 1 (no program start) hero_hp_hist=[]
+x=331 K=t246 bomb_K=(289.6562, 408.0, 80.0) bomb_rest=(290.40625, 408.0, 80.00001525878906, 72) 0x95 NEVER 1 (no program start) hero_hp_hist=[]
+x=332 K=t246 bomb_K=(290.6562, 408.0, 80.0) bomb_rest=(291.40625, 408.0, 80.00001525878906, 72) 0x95 NEVER 1 (no program start) hero_hp_hist=[]
+x=333 K=t246 bomb_K=(291.6562, 408.0, 80.0) bomb_rest=(292.40625, 408.0, 80.00001525878906, 72) 0x95 NEVER 1 (no program start) hero_hp_hist=[]

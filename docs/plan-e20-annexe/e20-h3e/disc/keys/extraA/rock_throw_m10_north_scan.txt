@@ -1,0 +1,8 @@
+hero (252, 456) up: bomb at (252.00, 479.50) status 3 at t246 (throw at 50: full fuse) ; 0x95 first true after tick t272 (= K+26, seen by the program at K+27)
+hero (252, 462) up: bomb at (252.00, 480.50) status 3 at t246 (throw at 50: full fuse) ; 0x95 first true after tick tNone (= K+None, seen by the program at K+None)
+hero (252, 468) up: bomb at (252.00, 455.00) status 3 at t246 (throw at 50: full fuse) ; 0x95 first true after tick t263 (= K+17, seen by the program at K+18)
+hero (252, 474) up: bomb at (252.00, 455.00) status 3 at t246 (throw at 50: full fuse) ; 0x95 first true after tick t263 (= K+17, seen by the program at K+18)
+hero (252, 480) up: bomb at (252.00, 455.00) status 3 at t246 (throw at 50: full fuse) ; 0x95 first true after tick t263 (= K+17, seen by the program at K+18)
+hero (252, 486) up: bomb at (252.00, 458.44) status 3 at t246 (throw at 50: full fuse) ; 0x95 first true after tick t263 (= K+17, seen by the program at K+18)
+hero (252, 492) up: bomb at (252.00, 464.44) status 3 at t246 (throw at 50: full fuse) ; 0x95 first true after tick t263 (= K+17, seen by the program at K+18)
+hero (252, 498) up: bomb at (252.00, 470.44) status 3 at t246 (throw at 50: full fuse) ; 0x95 first true after tick t266 (= K+20, seen by the program at K+21)

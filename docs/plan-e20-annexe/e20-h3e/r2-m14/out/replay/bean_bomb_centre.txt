@@ -1,0 +1,32 @@
+Beannoid slot 0x80128258 type 335 hp 9  bomb slot 0x80127fc4  (dx +0 dy +0, start animation +0x88=0)
+k +1 bean st=2 hp=9 ta=2 ca=2 fl=0x103 dying=0 prot=0 touch=0x0 hitc=0 | bomb st=2 ta=0
+k +4 bean st=2 hp=9 ta=2 ca=2 fl=0x103 dying=0 prot=0 touch=0x0 hitc=0 | bomb st=3 ta=0
+k +5 bean st=2 hp=9 ta=2 ca=2 fl=0x103 dying=0 prot=0 touch=0x0 hitc=0 | bomb st=3 ta=1 | snd=[46]
+k+21 bean st=2 hp=9 ta=2 ca=2 fl=0x103 dying=0 prot=25 touch=0x80127fc4 hitc=0 | bomb st=3 ta=1 | rng 24D2C78A -> 5AAD3C51 (9 draws) | fx(3BDD8)=[(9, 300.0, 300.0, 4.0), (9, 300.0, 300.0, 4.0), (9, 300.0, 300.0, 4.0)]
+k+22 bean st=2 hp=0 ta=5 ca=5 fl=0x103 dying=1 prot=24 touch=0x0 hitc=0 | bomb st=3 ta=1 | pos=(302.12, 301.41, 0.00) | snd=[65]
+k+23 bean st=2 hp=0 ta=5 ca=5 fl=0x103 dying=1 prot=23 touch=0x0 hitc=0 | bomb st=3 ta=1 | pos=(304.24, 302.83, 0.00)
+k+24 bean st=2 hp=0 ta=5 ca=5 fl=0x103 dying=1 prot=22 touch=0x0 hitc=0 | bomb st=3 ta=1 | pos=(306.36, 304.24, 0.00)
+k+25 bean st=2 hp=0 ta=5 ca=5 fl=0x103 dying=1 prot=21 touch=0x0 hitc=0 | bomb st=3 ta=1 | pos=(308.48, 305.66, 0.00)
+k+26 bean st=2 hp=0 ta=7 ca=7 fl=0x103 dying=1 prot=20 touch=0x0 hitc=0 | bomb st=3 ta=1 | pos=(309.81, 306.54, 0.00)
+k+27 bean st=2 hp=0 ta=7 ca=7 fl=0x103 dying=1 prot=19 touch=0x0 hitc=0 | bomb st=3 ta=1 | pos=(311.14, 307.42, 0.00)
+k+28 bean st=2 hp=0 ta=7 ca=7 fl=0x103 dying=1 prot=18 touch=0x0 hitc=0 | bomb st=3 ta=1 | pos=(312.46, 308.31, 0.00)
+k+29 bean st=2 hp=0 ta=7 ca=7 fl=0x103 dying=1 prot=17 touch=0x0 hitc=0 | bomb st=3 ta=1 | pos=(313.79, 309.19, 0.00)
+k+30 bean st=2 hp=0 ta=7 ca=7 fl=0x103 dying=1 prot=16 touch=0x0 hitc=0 | bomb st=3 ta=1 | pos=(315.11, 310.08, 0.00)
+k+31 bean st=2 hp=0 ta=7 ca=7 fl=0x103 dying=1 prot=15 touch=0x0 hitc=0 | bomb st=3 ta=1 | pos=(316.44, 310.96, 0.00)
+k+32 bean st=2 hp=0 ta=7 ca=7 fl=0x103 dying=1 prot=14 touch=0x0 hitc=0 | bomb st=3 ta=1 | pos=(317.76, 311.84, 0.00)
+k+33 bean st=2 hp=0 ta=7 ca=7 fl=0x103 dying=1 prot=13 touch=0x0 hitc=0 | bomb st=3 ta=1 | pos=(319.09, 312.73, 0.00)
+k+34 bean st=2 hp=0 ta=7 ca=7 fl=0x103 dying=1 prot=12 touch=0x0 hitc=0 | bomb st=3 ta=1 | pos=(320.42, 313.61, 0.00)
+k+35 bean st=2 hp=0 ta=6 ca=6 fl=0x143 dying=1 prot=11 touch=0x0 hitc=0 | bomb st=3 ta=1 | snd=[64]
+k+36 bean st=2 hp=0 ta=6 ca=6 fl=0x143 dying=1 prot=10 touch=0x0 hitc=0 | bomb st=3 ta=1
+k+37 bean st=2 hp=0 ta=6 ca=6 fl=0x143 dying=1 prot=9 touch=0x0 hitc=0 | bomb st=3 ta=1
+k+38 bean st=2 hp=0 ta=6 ca=6 fl=0x143 dying=1 prot=8 touch=0x0 hitc=0 | bomb st=3 ta=1
+k+39 bean st=2 hp=0 ta=6 ca=6 fl=0x143 dying=1 prot=7 touch=0x0 hitc=0 | bomb st=3 ta=1
+k+40 bean st=2 hp=0 ta=6 ca=6 fl=0x143 dying=1 prot=6 touch=0x0 hitc=0 | bomb st=3 ta=1
+k+41 bean st=2 hp=0 ta=6 ca=6 fl=0x143 dying=1 prot=5 touch=0x0 hitc=0 | bomb st=3 ta=1
+k+42 bean st=2 hp=0 ta=6 ca=6 fl=0x143 dying=1 prot=4 touch=0x0 hitc=0 | bomb st=3 ta=1
+k+43 bean st=2 hp=0 ta=6 ca=6 fl=0x143 dying=1 prot=3 touch=0x0 hitc=0 | bomb st=3 ta=1
+k+44 bean st=4 hp=0 ta=6 ca=6 fl=0x143 dying=1 prot=2 touch=0x0 hitc=0 | bomb st=3 ta=1 | snd=[84] | fx(3BE74)=[(8, -32749.49, 0.0, 0.0)] | NEW slot3(type 99, st 1, kind +0x274=1, pos (320.42, 313.61, 0.00))
+k+45 bean st=0 hp=0 ta=0 ca=0 fl=0x0 dying=0 prot=0 touch=0x0 hitc=0 | bomb st=3 ta=1 | pos=(0.00, 0.00, 0.00)
+k+57 bean st=0 hp=0 ta=0 ca=0 fl=0x0 dying=0 prot=0 touch=0x0 hitc=0 | bomb st=4 ta=1
+k+58 bean st=0 hp=0 ta=0 ca=0 fl=0x0 dying=0 prot=0 touch=0x0 hitc=0 | bomb st=0 ta=0
+summary: bomb status 3 at k4; first touch k21; life 9 -> 0; the Beannoid status 4 at k44 and gone (0) at k45

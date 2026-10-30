@@ -1,0 +1,21 @@
+same    east 151 rest ('192.34', '440.00') vu K+27 hurt None
+same    east 152 rest ('193.34', '440.00') vu K+27 hurt None
+same    east 153 rest ('194.34', '440.00') vu K+27 hurt None
+same    east 155 rest ('196.34', '440.00') vu K+25 hurt None
+same    east 156 rest ('197.34', '440.00') vu K+25 hurt None
+same    east 157 rest ('198.34', '440.00') vu K+25 hurt None
+same    east 159 rest ('200.34', '440.00') vu K+25 hurt None
+same    east 160 rest ('201.34', '440.00') vu K+25 hurt None
+same    east 161 rest ('202.34', '440.00') vu K+21 hurt None
+same    east 163 rest ('204.34', '440.00') vu K+21 hurt None
+same    east 164 rest ('205.00', '440.00') vu K+21 hurt +27
+same    east 165 rest ('205.00', '440.00') vu K+21 hurt +25
+same    east 167 rest ('205.00', '440.00') vu K+21 hurt +25
+same    east 168 rest ('205.00', '440.00') vu K+21 hurt +25
+same    north 468 rest ('252.00', '455.00') vu K+18 hurt +18
+same    north 480 rest ('252.00', '455.00') vu K+18 hurt +25
+same    north 492 rest ('252.00', '464.44') vu K+18 hurt None
+same    north 498 rest ('252.00', '470.44') vu K+21 hurt None
+same    north 504 rest ('252.00', '476.44') vu K+25 hurt None
+same    north 510 rest ('252.00', '482.44') vu K- hurt None
+compared 20 departures: 0 mismatches

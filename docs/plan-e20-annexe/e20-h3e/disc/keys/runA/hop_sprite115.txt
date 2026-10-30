@@ -1,0 +1,19 @@
+child slot 0x80127fc4 type 115 status 2  z 0.0000 forceZ 0 anim 0  +0x274=0
+k+  1 z 4.000 px forceZ 262144 onground 0
+k+  2 z 7.500 px forceZ 229376 onground 0
+k+  3 z 10.500 px forceZ 196608 onground 0
+k+  4 z 13.000 px forceZ 163840 onground 0
+k+  5 z 15.000 px forceZ 131072 onground 0
+k+  6 z 16.500 px forceZ 98304 onground 0
+k+  7 z 17.500 px forceZ 65536 onground 0
+k+  8 z 18.000 px forceZ 32768 onground 0
+k+  9 z 18.000 px forceZ 0 onground 0
+k+ 10 z 17.500 px forceZ -32768 onground 0
+k+ 11 z 16.500 px forceZ -65536 onground 0
+k+ 12 z 15.000 px forceZ -98304 onground 0
+k+ 13 z 13.000 px forceZ -131072 onground 0
+k+ 14 z 10.500 px forceZ -163840 onground 0
+k+ 15 z 7.500 px forceZ -196608 onground 0
+k+ 16 z 4.000 px forceZ -229376 onground 0
+k+ 17 z 0.000 px forceZ -262144 onground 1
+landed at k+17 (IsOnGround), z 0.000

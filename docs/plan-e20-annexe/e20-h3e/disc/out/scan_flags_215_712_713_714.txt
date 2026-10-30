@@ -1,0 +1,48 @@
+map  10 B[1] pc   405 If flag on           flag 215
+map  10 B[2] pc   573 If flag off          flag 215
+map  10 B[8] pc   980 If flag on           flag 714
+map  10 B[8] pc   985 If flag off          flag 215
+map  10 B[8] pc   990 If flag off          flag 712
+map  10 B[8] pc   999 If flag off          flag 713
+map  10 B[10] pc  1336 If flag on           flag 215
+map  10 B[19] pc  2356 If flag on           flag 714
+map  10 B[19] pc  2361 If flag off          flag 215
+map  10 B[19] pc  2366 If flag off          flag 712
+map  10 C[18] pc  3160 If flag on           flag 713
+map  10 C[18] pc  3279 Flag on              flag 713
+map  15 F[3] pc   990 If flag on           flag 215
+map  95 B[2] pc   281 Flag on              flag 215
+map 135 B[3] pc   326 If flag off          flag 215
+map 135 B[4] pc   412 If flag on           flag 714
+map 135 B[4] pc   417 If flag off          flag 712
+map 135 C[6] pc  1343 Flag on              flag 714
+map 135 C[12] pc  2608 If flag on           flag 215
+map 135 F[4] pc  2848 If flag on           flag 215
+map 137 B[1] pc   116 If flag off          flag 712
+map 137 B[1] pc   151 If flag on           flag 714
+map 138 B[1] pc    92 Wait until flag on   flag 215
+map 143 A[4] pc   138 If flag on           flag 215
+map 144 B[1] pc   483 If flag off          flag 215
+map 241 B[5] pc   472 If flag on           flag 712
+map 241 B[7] pc   549 If flag off          flag 712
+map 242 B[1] pc    35 Flag on              flag 215
+map 246 C[4] pc   213 Flag on              flag 712
+map 249 B[1] pc   133 Flag off             flag 215
+map 258 B[6] pc   912 If flag off          flag 215
+map 258 C[5] pc  1847 If flag off          flag 215
+map 298 B[6] pc   999 If flag off          flag 215
+map 331 B[1] pc   405 If flag on           flag 215
+map 331 B[2] pc   573 If flag off          flag 215
+map 331 B[8] pc   980 If flag on           flag 714
+map 331 B[8] pc   985 If flag off          flag 215
+map 331 B[8] pc   990 If flag off          flag 712
+map 331 B[8] pc   999 If flag off          flag 713
+map 331 B[10] pc  1336 If flag on           flag 215
+map 331 B[19] pc  2356 If flag on           flag 714
+map 331 B[19] pc  2361 If flag off          flag 215
+map 331 B[19] pc  2366 If flag off          flag 712
+map 331 C[18] pc  3160 If flag on           flag 713
+map 331 C[18] pc  3279 Flag on              flag 713
+map 332 B[1] pc   176 If flag off          flag 215
+map 475 B[5] pc   613 If flag on           flag 215
+map 475 B[6] pc  1041 If flag on           flag 215

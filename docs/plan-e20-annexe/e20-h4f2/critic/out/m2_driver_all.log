@@ -1,0 +1,31 @@
+vec_water2_driver_80035790.json mut= none {'ok': 8603}
+vec_water2_driver_80035790.json mut= tab_swap {'ok': 8151, 'bad': 452}
+vec_water2_driver_80035790.json mut= snd31 {'ok': 8085, 'bad': 518}
+vec_water2_driver_80035790.json mut= excl {'ok': 8399, 'bad': 204}
+vec_water2_driver_80035790.json mut= rem_floor {'ok': 8454, 'bad': 149}
+vec_water2_driver_80035790.json mut= rem_nomod {'ok': 8340, 'bad': 263}
+vec_water2_driver_80035790.json mut= heal31 {'ok': 8071, 'bad': 518, 'unlisted': 14}
+vec_water2_driver_80035790.json mut= heal29 {'ok': 8059, 'unlisted': 26, 'bad': 518}
+vec_water2_driver_80035790.json mut= end61 {'ok': 8583, 'bad': 20}
+vec_water2_driver_80035790.json mut= end59 {'ok': 8578, 'bad': 25}
+vec_water2_driver_80035790.json mut= rings7 {'ok': 8085, 'bad': 518}
+vec_water2_driver_80035790.json mut= idx4 {'ok': 8139, 'bad': 464}
+vec_water2_driver_80035790.json mut= fz2 {'ok': 8139, 'bad': 464}
+vec_water2_driver_80035790.json mut= heal_half {'ok': 8085, 'unlisted': 518}
+vec_water2_driver_80035790.json mut= cancel_anystatus {'ok': 7574, 'unlisted': 1029}
+vec_water2_driver_80035790.json mut= p2excl {'ok': 8553, 'bad': 50}
+vec_water2_driver_80035790.json mut= p2ge {'ok': 8537, 'bad': 66}
+vec_water2_driver_80035790.json mut= p2cnt0 {'ok': 8603}
+vec_water2_driver_80035790.json mut= noslope {'ok': 7985, 'unlisted': 618}
+vec_water2_driver_80035790.json mut= anim3 {'ok': 7933, 'unlisted': 670}
+vec_water2_driver_80035790.json mut= table_all2e {'ok': 8603}
+vec_water2_driver_80035790.json mut= z0 {'ok': 8275, 'bad': 328}
+vec_water2_driver_80035790.json mut= dur_nocnt {'ok': 8340, 'bad': 263}
+vec_water2_driver_80035790.json mut= mode0 {'ok': 8340, 'bad': 263}
+vec_water2_driver_80035790.json mut= a70 {'ok': 8340, 'bad': 263}
+vec_water2_driver_80035790.json mut= p3zero {'ok': 8340, 'bad': 263}
+vec_water2_driver_80035790.json mut= None {'ok': 8603}
+vec_water1_driver_80035790.json mut= None {'ok': 4039, 'skip2d': 81}
+cancel {'ok': 700}
+[((2148695344,), 1190), ((2148696004,), 130), ((2148697324,), 122), ((2148696664,), 118)]
+heal {('ok', False, True): 1190, ('ok', True, False): 595}

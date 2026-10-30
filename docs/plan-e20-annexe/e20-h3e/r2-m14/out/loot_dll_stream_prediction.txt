@@ -1,0 +1,18 @@
+GameRandom.InitialSeed (Alundra/Rng/GameRandom.cs at 1d3b049f) = B017C93D ; ArcRun.ResetAll resets to it before the load and again after the load
+Beannoid creation rolls (header content code 0xFC), records 0..6 created in order with no other draw before (INFERENCE, to be confirmed by the probe that reads ContentsItemId):
+  record 0: word before B017C93D -> 1 draw(s) -> word after 35E36190 ; item 0x00 -> no drop
+  record 1: word before 35E36190 -> 2 draw(s) -> word after E4013D62 ; item 0x47 -> sprite type 101
+  record 2: word before E4013D62 -> 1 draw(s) -> word after 88CB7281 ; item 0x00 -> no drop
+  record 3: word before 88CB7281 -> 1 draw(s) -> word after 10FDE544 ; item 0x00 -> no drop
+  record 4: word before 10FDE544 -> 1 draw(s) -> word after 21B6529B ; item 0x00 -> no drop
+  record 5: word before 21B6529B -> 1 draw(s) -> word after 1C0D45B6 ; item 0x00 -> no drop
+  record 6: word before 1C0D45B6 -> 2 draw(s) -> word after ED780F38 ; item 0x47 -> sprite type 101
+
+If one earlier creation drew once (e.g. a code >= 0x80 entity before record 0), the sequence shifts; the probe fixes which. For reference, the roll of record 1 as a function of the draws consumed before it (k = number of earlier draws, 0..6):
+  k=0: item 0x00 (no drop), 1 draws
+  k=1: item 0x47 (type 101), 2 draws
+  k=2: item 0x54 (type 114), 2 draws
+  k=3: item 0x00 (no drop), 1 draws
+  k=4: item 0x00 (no drop), 1 draws
+  k=5: item 0x00 (no drop), 1 draws
+  k=6: item 0x00 (no drop), 1 draws

@@ -1,0 +1,52 @@
+orbs (id: birth tick, slot): {2: (42, '1'), 3: (62, '2'), 4: (82, '3'), 5: (102, '4'), 6: (122, '5'), 7: (142, '6')}
+--- orb id 2 slot 1 born at 42
+   t042 status 2 pos (6553600,6553600,524290) raw ; w280..w290 (8,1,0,64,310) ; cc,d0=(0,0) dc,e0=(0,0) ; fx,fy,fz=(0,0,0) ; anim 0/0 ; box [5898240, 6094848, 524290, 1310719, 917503, 1507327] ; atk 9/64 ; flags 0x32034
+   t043 status 2 pos (6601792,6547328,524289) raw ; w280..w290 (8,1,64,72,309) ; cc,d0=(0,0) dc,e0=(48192,-6272) ; fx,fy,fz=(0,0,-1) ; anim 0/0 ; box [5946432, 6088576, 524289, 1310719, 917503, 1507327] ; atk 9/64 ; flags 0x32034
+   t044 status 2 pos (6644224,6528768,524289) raw ; w280..w290 (8,1,128,80,308) ; cc,d0=(0,0) dc,e0=(42432,-18560) ; fx,fy,fz=(0,0,0) ; anim 0/0 ; box [5988864, 6070016, 524289, 1310719, 917503, 1507327] ; atk 9/64 ; flags 0x32034
+   release tick 352 : flags 0x32134 ForceZ(fz) 622592  push(cc,d0)=(0,0) draws 3 w290 0 dir_t 0
+   orbit last tick 351 ; radius max 3584 ; X offset range [-42.00, 42.00] px ; Y offset range [-28.00, 28.00] px ; animation 1 from tick 66 ; death tick 392
+   first tick at radius:  {64: 43, 1024: 58, 2048: 74, 3072: 90, 3584: 98}
+--- orb id 3 slot 2 born at 62
+   t062 status 2 pos (6553600,6553600,524290) raw ; w280..w290 (8,1,0,53,290) ; cc,d0=(0,0) dc,e0=(0,0) ; fx,fy,fz=(0,0,0) ; anim 0/0 ; box [5898240, 6094848, 524290, 1310719, 917503, 1507327] ; atk 9/64 ; flags 0x32034
+   t063 status 2 pos (6602560,6555904,524289) raw ; w280..w290 (8,1,64,61,289) ; cc,d0=(0,0) dc,e0=(48960,2304) ; fx,fy,fz=(0,0,-1) ; anim 0/0 ; box [5947200, 6097152, 524289, 1310719, 917503, 1507327] ; atk 9/64 ; flags 0x32034
+   t064 status 2 pos (6651136,6545664,524289) raw ; w280..w290 (8,1,128,69,288) ; cc,d0=(0,0) dc,e0=(48576,-10240) ; fx,fy,fz=(0,0,0) ; anim 0/0 ; box [5995776, 6086912, 524289, 1310719, 917503, 1507327] ; atk 9/64 ; flags 0x32034
+   release tick 352 : flags 0x32134 ForceZ(fz) 622592  push(cc,d0)=(0,0) draws 3 w290 0 dir_t 0
+   orbit last tick 351 ; radius max 3584 ; X offset range [-41.84, 41.84] px ; Y offset range [-27.89, 27.89] px ; animation 1 from tick 86 ; death tick 392
+   first tick at radius:  {64: 63, 1024: 78, 2048: 94, 3072: 110, 3584: 118}
+--- orb id 4 slot 3 born at 82
+   t082 status 2 pos (6553600,6553600,524290) raw ; w280..w290 (8,1,0,42,270) ; cc,d0=(0,0) dc,e0=(0,0) ; fx,fy,fz=(0,0,0) ; anim 0/0 ; box [5898240, 6094848, 524290, 1310719, 917503, 1507327] ; atk 9/64 ; flags 0x32034
+   t083 status 2 pos (6599872,6564608,524289) raw ; w280..w290 (8,1,64,50,269) ; cc,d0=(0,0) dc,e0=(46272,11008) ; fx,fy,fz=(0,0,-1) ; anim 0/0 ; box [5944512, 6105856, 524289, 1310719, 917503, 1507327] ; atk 9/64 ; flags 0x32034
+   t084 status 2 pos (6650752,6563072,524289) raw ; w280..w290 (8,1,128,58,268) ; cc,d0=(0,0) dc,e0=(50880,-1536) ; fx,fy,fz=(0,0,0) ; anim 0/0 ; box [5995392, 6104320, 524289, 1310719, 917503, 1507327] ; atk 9/64 ; flags 0x32034
+   release tick 352 : flags 0x32134 ForceZ(fz) 622592  push(cc,d0)=(0,0) draws 3 w290 0 dir_t 0
+   orbit last tick 351 ; radius max 3584 ; X offset range [-41.84, 41.84] px ; Y offset range [-27.89, 27.89] px ; animation 1 from tick 106 ; death tick 392
+   first tick at radius:  {64: 83, 1024: 98, 2048: 114, 3072: 130, 3584: 138}
+--- orb id 5 slot 4 born at 102
+   t102 status 2 pos (6553600,6553600,524290) raw ; w280..w290 (-6,1,0,-216,290) ; cc,d0=(0,0) dc,e0=(0,0) ; fx,fy,fz=(0,0,0) ; anim 0/0 ; box [5898240, 6094848, 524290, 1310719, 917503, 1507327] ; atk 9/64 ; flags 0x32034
+   t103 status 2 pos (6608032,6586432,524289) raw ; w280..w290 (-6,1,96,34,289) ; cc,d0=(0,0) dc,e0=(54432,32832) ; fx,fy,fz=(0,0,-1) ; anim 0/0 ; box [5952672, 6127680, 524289, 1310719, 917503, 1507327] ; atk 9/64 ; flags 0x32034
+   t104 status 2 pos (6646912,6629248,524289) raw ; w280..w290 (-6,1,192,28,288) ; cc,d0=(0,0) dc,e0=(38880,42816) ; fx,fy,fz=(0,0,0) ; anim 0/0 ; box [5991552, 6170496, 524289, 1310719, 917503, 1507327] ; atk 9/64 ; flags 0x32034
+   release tick 392 : flags 0x32134 ForceZ(fz) 622592  push(cc,d0)=(0,0) draws 3 w290 0 dir_t 0
+   orbit last tick 391 ; radius max 3072 ; X offset range [-33.00, 33.00] px ; Y offset range [-23.32, 23.32] px ; animation 1 from tick 126 ; death tick 432
+   first tick at radius:  {96: 103, 3072: 154, 2048: 186}
+--- orb id 6 slot 5 born at 122
+   t122 status 2 pos (6553600,6553600,524290) raw ; w280..w290 (-6,1,0,-251,270) ; cc,d0=(0,0) dc,e0=(0,0) ; fx,fy,fz=(0,0,0) ; anim 0/0 ; box [5898240, 6094848, 524290, 1310719, 917503, 1507327] ; atk 9/64 ; flags 0x32034
+   t123 status 2 pos (6551872,6602560,524289) raw ; w280..w290 (-6,1,96,255,269) ; cc,d0=(0,0) dc,e0=(-1728,48960) ; fx,fy,fz=(0,0,-1) ; anim 0/0 ; box [5896512, 6143808, 524289, 1310719, 917503, 1507327] ; atk 9/64 ; flags 0x32034
+   t124 status 2 pos (6528832,6650368,524289) raw ; w280..w290 (-6,1,192,249,268) ; cc,d0=(0,0) dc,e0=(-23040,47808) ; fx,fy,fz=(0,0,0) ; anim 0/0 ; box [5873472, 6191616, 524289, 1310719, 917503, 1507327] ; atk 9/64 ; flags 0x32034
+   release tick 392 : flags 0x32134 ForceZ(fz) 622592  push(cc,d0)=(0,0) draws 3 w290 0 dir_t 0
+   orbit last tick 391 ; radius max 3072 ; X offset range [-35.11, 35.11] px ; Y offset range [-21.91, 21.91] px ; animation 1 from tick 146 ; death tick 432
+   first tick at radius:  {96: 123, 3072: 174, 2048: 206}
+--- orb id 7 slot 6 born at 142
+   t142 status 2 pos (6553600,6553600,524290) raw ; w280..w290 (-6,1,0,-30,250) ; cc,d0=(0,0) dc,e0=(0,0) ; fx,fy,fz=(0,0,0) ; anim 0/0 ; box [5898240, 6094848, 524290, 1310719, 917503, 1507327] ; atk 9/64 ; flags 0x32034
+   t143 status 2 pos (6496864,6584704,524289) raw ; w280..w290 (-6,1,96,220,249) ; cc,d0=(0,0) dc,e0=(-56736,31104) ; fx,fy,fz=(0,0,-1) ; anim 0/0 ; box [5841504, 6125952, 524289, 1310719, 917503, 1507327] ; atk 9/64 ; flags 0x32034
+   t144 status 2 pos (6427456,6603904,524289) raw ; w280..w290 (-6,1,192,214,248) ; cc,d0=(0,0) dc,e0=(-69408,19200) ; fx,fy,fz=(0,0,0) ; anim 0/0 ; box [5772096, 6145152, 524289, 1310719, 917503, 1507327] ; atk 9/64 ; flags 0x32034
+   release tick 392 : flags 0x32134 ForceZ(fz) 622592  push(cc,d0)=(0,0) draws 3 w290 0 dir_t 0
+   orbit last tick 391 ; radius max 3072 ; X offset range [-34.60, 34.60] px ; Y offset range [-22.25, 22.25] px ; animation 1 from tick 166 ; death tick 432
+   first tick at radius:  {96: 143, 3072: 194, 2048: 226}
+item tick 1: inuse 0x2e phase 0 counter 0 heal 0 mp 3
+item tick 142: inuse 0x2e phase 1 counter 141 heal 0 mp 3
+item tick 202: inuse 0x2e phase 2 counter 201 heal 60 mp 3
+item tick 393: inuse 0x0 phase 2 counter 392 heal 60 mp 3
+hero animation 0x32 from tick 1
+hero animation 0x33 from tick 33
+hero animation 0x34 from tick 202
+heal tick events: ['fx(id=14,a2=0,x=6553600,y=6553600,z=524289)', 'fx(id=14,a2=0,x=6553600,y=6553600,z=524289)', 'fx(id=14,a2=0,x=6553600,y=6553600,z=524289)', 'fx(id=14,a2=0,x=6553600,y=6553600,z=524289)', 'fx(id=14,a2=0,x=6553600,y=6553600,z=524289)', 'fx(id=14,a2=0,x=6553600,y=6553600,z=524289)', 'fx(id=14,a2=0,x=6553600,y=6553600,z=524289)', 'fx(id=14,a2=0,x=6553600,y=6553600,z=524289)', 'snd(48)'] rng0 abeb2ff1 rng1 abeb2ff1 draws 0
+total draws over the key: 6

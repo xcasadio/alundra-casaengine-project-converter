@@ -1,0 +1,10 @@
+bean main (hero N)                                   uninit_reads: 0 distinct (pc, addr, size)
+bean hero W                                          uninit_reads: 0 distinct (pc, addr, size)
+bean edge dx+33                                      uninit_reads: 0 distinct (pc, addr, size)
+bean main, creation word 35E36190                    uninit_reads: 0 distinct (pc, addr, size)
+grass seed 12345679 hero 780                         uninit_reads: 1 distinct (pc, addr, size) FIRST: [((2147766280, 2148871944, 4), 15)]
+grass seed 12345678 hero 780 + real placements       uninit_reads: 0 distinct (pc, addr, size)
+rock 300 + walk                                      uninit_reads: 5 distinct (pc, addr, size) FIRST: [((2147691384, 2149501500, 4), 1), ((2147766280, 2148871944, 4), 21), ((2148013808, 2149497802, 2), 1), ((2148015896, 2149497664, 1), 1), ((2148016144, 2149497664, 1), 1)]
+rock 316                                             uninit_reads: 5 distinct (pc, addr, size) FIRST: [((2147691384, 2149501500, 4), 1), ((2147766280, 2148871944, 4), 15), ((2148013808, 2149497802, 2), 1), ((2148015896, 2149497664, 1), 1), ((2148016144, 2149497664, 1), 1)]
+rock 324 hp 5                                        uninit_reads: 5 distinct (pc, addr, size) FIRST: [((2147691384, 2149501500, 4), 1), ((2147766280, 2148871944, 4), 17), ((2148013808, 2149497802, 2), 1), ((2148015896, 2149497664, 1), 1), ((2148016144, 2149497664, 1), 1)]
+lid control (bomb 10 px south)                       uninit_reads: 0 distinct (pc, addr, size)

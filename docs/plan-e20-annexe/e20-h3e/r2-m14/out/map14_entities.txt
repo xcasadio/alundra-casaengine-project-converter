@@ -1,0 +1,26 @@
+[(25, 1), (30, 3), (79, 7), (115, 1), (136, 2), (144, 1), (153, 1), (199, 3), (238, 1), (243, 1), (252, 3), (254, 1)]
+0 type 79 xy (132, 424) tile (5, 26) H 10 en 1 C 0 A 0 Dt 0 cont 0 0
+1 type 79 xy (540, 552) tile (22, 34) H 6 en 1 C 0 A 0 Dt 0 cont 0 0
+2 type 79 xy (660, 456) tile (27, 28) H 10 en 1 C 0 A 0 Dt 0 cont 0 0
+3 type 79 xy (684, 744) tile (28, 46) H 2 en 1 C 0 A 0 Dt 0 cont 0 0
+4 type 79 xy (156, 504) tile (6, 31) H 10 en 1 C 0 A 0 Dt 0 cont 0 0
+5 type 79 xy (180, 840) tile (7, 52) H 8 en 1 C 0 A 0 Dt 0 cont 0 0
+6 type 79 xy (324, 488) tile (13, 30) H 10 en 1 C 0 A 0 Dt 0 cont 0 0
+7 type 199 xy (684, 760) tile (28, 47) H 10 en 1 C 0 A 0 Dt 0 cont 0 0
+8 type 199 xy (804, 824) tile (33, 51) H 10 en 1 C 0 A 0 Dt 0 cont 0 0
+9 type 199 xy (660, 840) tile (27, 52) H 10 en 1 C 0 A 0 Dt 0 cont 0 0
+10 type 252 xy (1044, 696) tile (43, 43) H 2 en 1 C 131 A 0 Dt 0 cont 0 0
+11 type 136 xy (1020, 744) tile (42, 46) H 0 en 1 C 0 A 0 Dt 0 cont 0 0
+12 type 136 xy (1068, 840) tile (44, 52) H 0 en 1 C 0 A 0 Dt 0 cont 0 0
+13 type 30 xy (504, 320) tile (21, 20) H 16 en 1 C 0 A 0 Dt 0 cont 36 1720
+14 type 25 xy (228, 408) tile (9, 25) H 20 en 1 C 142 A 0 Dt 0 cont 0 0
+15 type 144 xy (948, 840) tile (39, 52) H 2 en 1 C 129 A 0 Dt 0 cont 0 0
+16 type 254 xy (828, 808) tile (34, 50) H 2 en 1 C 0 A 0 Dt 0 cont 0 0
+17 type 238 xy (180, 232) tile (7, 14) H 18 en 1 C 0 A 0 Dt 0 cont 0 0
+18 type 153 xy (276, 216) tile (11, 13) H 10 en 1 C 0 A 0 Dt 0 cont 0 0
+19 type 30 xy (924, 696) tile (38, 43) H 12 en 1 C 0 A 0 Dt 0 cont 83 1665
+20 type 30 xy (1128, 784) tile (47, 49) H 2 en 1 C 0 A 0 Dt 0 cont 79 1351
+21 type 252 xy (1068, 696) tile (44, 43) H 2 en 1 C 131 A 0 Dt 0 cont 0 0
+22 type 252 xy (1056, 696) tile (44, 43) H 4 en 1 C 131 A 0 Dt 0 cont 0 0
+23 type 115 xy (228, 392) tile (9, 24) H 10 en 1 C 0 A 0 Dt 0 cont 0 0
+24 type 243 xy (480, 184) tile (20, 11) H 10 en 1 C 130 A 0 Dt 129 cont 0 0

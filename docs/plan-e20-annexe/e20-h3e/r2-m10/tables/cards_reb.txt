@@ -1,0 +1,50 @@
+**reb_190** (integrated key, hero (190, 440) right, flags [215, 712], events 1, K=246)
+
+| événement | t | K+ | Alundra x, y, z, PV, anim | bombe x, y, statut | Result | enfant x, y, z, statut, sol | argent | ligne |
+|---|---|---|---|---|---|---|---|---|
+| tick 4 : fin de l'appui, la bombe naît dans les mains | 4 | -242 | 196.09, 440.00, 0.00, PV 10, anim 5 | 196.09, 440.00, st 1 | 0 | - | 0 | dep_reb_190.tsv:6 |
+| tick 50 : Carré, le lancer | 50 | -196 | 196.09, 440.00, 0.00, PV 10, anim 9 | 197.59, 440.00, st 2 | 0 | - | 0 | dep_reb_190.tsv:52 |
+| la bombe au repos | 82 | -164 | 196.09, 440.00, 0.00, PV 10, anim 0 | 166.75, 440.00, st 2 | 0 | - | 0 | dep_reb_190.tsv:84 |
+| K : statut 3 de la bombe | 246 | +0 | 196.09, 440.00, 0.00, PV 10, anim 0 | 166.75, 440.00, st 3 | 0 | - | 0 | dep_reb_190.tsv:248 |
+| Alundra blessée | 271 | +25 | 199.09, 440.00, 0.00, PV 5, anim 49 | 166.75, 440.00, st 3 | 0 | - | 0 | dep_reb_190.tsv:273 |
+| bombe : statut 4 (fin de l'explosion) | 299 | +53 | 205.00, 440.00, 0.00, PV 5, anim 0 | 166.75, 440.00, st 4 | 0 | - | 0 | dep_reb_190.tsv:301 |
+| bombe : emplacement libre | 300 | +54 | 205.00, 440.00, 0.00, PV 5, anim 0 | 0.00, 0.00, st 0 | 0 | - | 0 | dep_reb_190.tsv:302 |
+| dernier tick du relevé | 396 | +150 | 205.00, 440.00, 0.00, PV 5, anim 0 | 0.00, 0.00, st 0 | 0 | - | 0 | dep_reb_190.tsv:398 |
+
+**reb_194** (integrated key, hero (194, 440) right, flags [215, 712], events 1, K=246)
+
+| événement | t | K+ | Alundra x, y, z, PV, anim | bombe x, y, statut | Result | enfant x, y, z, statut, sol | argent | ligne |
+|---|---|---|---|---|---|---|---|---|
+| tick 4 : fin de l'appui, la bombe naît dans les mains | 4 | -242 | 200.09, 440.00, 0.00, PV 10, anim 5 | 200.09, 440.00, st 1 | 0 | - | 0 | dep_reb_194.tsv:6 |
+| tick 50 : Carré, le lancer | 50 | -196 | 200.09, 440.00, 0.00, PV 10, anim 9 | 201.59, 440.00, st 2 | 0 | - | 0 | dep_reb_194.tsv:52 |
+| la bombe au repos | 81 | -165 | 200.09, 440.00, 0.00, PV 10, anim 0 | 166.75, 440.00, st 2 | 0 | - | 0 | dep_reb_194.tsv:83 |
+| K : statut 3 de la bombe | 246 | +0 | 200.09, 440.00, 0.00, PV 10, anim 0 | 166.75, 440.00, st 3 | 0 | - | 0 | dep_reb_194.tsv:248 |
+| Alundra blessée | 273 | +27 | 203.09, 440.00, 0.00, PV 5, anim 49 | 166.75, 440.00, st 3 | 0 | - | 0 | dep_reb_194.tsv:275 |
+| bombe : statut 4 (fin de l'explosion) | 299 | +53 | 205.00, 440.00, 0.00, PV 5, anim 0 | 166.75, 440.00, st 4 | 0 | - | 0 | dep_reb_194.tsv:301 |
+| bombe : emplacement libre | 300 | +54 | 205.00, 440.00, 0.00, PV 5, anim 0 | 0.00, 0.00, st 0 | 0 | - | 0 | dep_reb_194.tsv:302 |
+| dernier tick du relevé | 396 | +150 | 205.00, 440.00, 0.00, PV 5, anim 0 | 0.00, 0.00, st 0 | 0 | - | 0 | dep_reb_194.tsv:398 |
+
+**reb_198** (integrated key, hero (198, 440) right, flags [215, 712], events 1, K=246)
+
+| événement | t | K+ | Alundra x, y, z, PV, anim | bombe x, y, statut | Result | enfant x, y, z, statut, sol | argent | ligne |
+|---|---|---|---|---|---|---|---|---|
+| tick 4 : fin de l'appui, la bombe naît dans les mains | 4 | -242 | 204.09, 440.00, 0.00, PV 10, anim 5 | 204.09, 440.00, st 1 | 0 | - | 0 | dep_reb_198.tsv:6 |
+| tick 50 : Carré, le lancer | 50 | -196 | 204.09, 440.00, 0.00, PV 10, anim 9 | 205.00, 440.00, st 2 | 0 | - | 0 | dep_reb_198.tsv:52 |
+| la bombe au repos | 76 | -170 | 204.09, 440.00, 0.00, PV 10, anim 0 | 168.25, 440.00, st 2 | 0 | - | 0 | dep_reb_198.tsv:78 |
+| K : statut 3 de la bombe | 246 | +0 | 204.09, 440.00, 0.00, PV 10, anim 0 | 168.25, 440.00, st 3 | 0 | - | 0 | dep_reb_198.tsv:248 |
+| bombe : statut 4 (fin de l'explosion) | 299 | +53 | 204.09, 440.00, 0.00, PV 10, anim 0 | 168.25, 440.00, st 4 | 0 | - | 0 | dep_reb_198.tsv:301 |
+| bombe : emplacement libre | 300 | +54 | 204.09, 440.00, 0.00, PV 10, anim 0 | 0.00, 0.00, st 0 | 0 | - | 0 | dep_reb_198.tsv:302 |
+| dernier tick du relevé | 396 | +150 | 204.09, 440.00, 0.00, PV 10, anim 0 | 0.00, 0.00, st 0 | 0 | - | 0 | dep_reb_198.tsv:398 |
+
+**reb_202** (integrated key, hero (202, 440) right, flags [215, 712], events 1, K=246)
+
+| événement | t | K+ | Alundra x, y, z, PV, anim | bombe x, y, statut | Result | enfant x, y, z, statut, sol | argent | ligne |
+|---|---|---|---|---|---|---|---|---|
+| tick 4 : fin de l'appui, la bombe naît dans les mains | 4 | -242 | 205.00, 440.00, 0.00, PV 10, anim 5 | 205.00, 440.00, st 1 | 0 | - | 0 | dep_reb_202.tsv:6 |
+| tick 50 : Carré, le lancer | 50 | -196 | 205.00, 440.00, 0.00, PV 10, anim 9 | 205.00, 440.00, st 2 | 0 | - | 0 | dep_reb_202.tsv:52 |
+| la bombe au repos | 75 | -171 | 205.00, 440.00, 0.00, PV 10, anim 0 | 168.25, 440.00, st 2 | 0 | - | 0 | dep_reb_202.tsv:77 |
+| K : statut 3 de la bombe | 246 | +0 | 205.00, 440.00, 0.00, PV 10, anim 0 | 168.25, 440.00, st 3 | 0 | - | 0 | dep_reb_202.tsv:248 |
+| bombe : statut 4 (fin de l'explosion) | 299 | +53 | 205.00, 440.00, 0.00, PV 10, anim 0 | 168.25, 440.00, st 4 | 0 | - | 0 | dep_reb_202.tsv:301 |
+| bombe : emplacement libre | 300 | +54 | 205.00, 440.00, 0.00, PV 10, anim 0 | 0.00, 0.00, st 0 | 0 | - | 0 | dep_reb_202.tsv:302 |
+| dernier tick du relevé | 396 | +150 | 205.00, 440.00, 0.00, PV 10, anim 0 | 0.00, 0.00, st 0 | 0 | - | 0 | dep_reb_202.tsv:398 |
+

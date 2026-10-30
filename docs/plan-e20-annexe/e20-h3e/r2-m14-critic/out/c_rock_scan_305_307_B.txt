@@ -1,0 +1,3 @@
+ONELINE x=305 K=t246 bomb_K=(274.0, 408.0, 80.0) P=K+21 hurt=('K+25', 5) hero_free=('K+40', 332.0, 408.0) landing=('K+73', 309.0, 408.0, 80.0) 0x8D=K+74 heal=None picked=None hero_end=(286, 332.0, 408.0, 80.0, 2, 0, 5)
+ONELINE x=306 K=t246 bomb_K=(274.0, 408.0, 80.0) P=K+21 hurt=('K+25', 5) hero_free=('K+40', 333.0, 408.0) landing=('K+73', 309.0, 408.0, 80.0) 0x8D=K+74 heal=None picked=None hero_end=(286, 333.0, 408.0, 80.0, 2, 0, 5)
+ONELINE x=307 K=t246 bomb_K=(274.0, 408.0, 80.0) P=K+21 hurt=('K+25', 5) hero_free=('K+40', 334.0, 408.0) landing=('K+73', 309.0, 408.0, 80.0) 0x8D=K+74 heal=None picked=None hero_end=(286, 334.0, 408.0, 80.0, 2, 0, 5)

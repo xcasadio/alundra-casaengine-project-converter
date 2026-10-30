@@ -1,0 +1,11 @@
+hero 540 472 : no longer dormant (rec: (tick, target animation)): {} ; hero hp 10
+hero 540 632 : no longer dormant (rec: (tick, target animation)): {} ; hero hp 10
+hero 660 552 : no longer dormant (rec: (tick, target animation)): {} ; hero hp 10
+hero 420 552 : no longer dormant (rec: (tick, target animation)): {} ; hero hp 10
+hero 420 472 : no longer dormant (rec: (tick, target animation)): {} ; hero hp 10
+hero 660 472 : no longer dormant (rec: (tick, target animation)): {2: (2, 4)} ; hero hp 10
+hero 756 696 : no longer dormant (rec: (tick, target animation)): {3: (2, 4)} ; hero hp 10
+hero 780 696 : no longer dormant (rec: (tick, target animation)): {} ; hero hp 10
+hero 300 408 : no longer dormant (rec: (tick, target animation)): {} ; hero hp 10
+hero 339 408 : no longer dormant (rec: (tick, target animation)): {} ; hero hp 10
+hero 293 408 : no longer dormant (rec: (tick, target animation)): {} ; hero hp 10

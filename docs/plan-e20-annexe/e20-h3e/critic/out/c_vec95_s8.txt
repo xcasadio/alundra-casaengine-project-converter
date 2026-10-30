@@ -1,0 +1,3 @@
+own vectors 20000 seed 8: Result 1 in 3245, 0 in 16755; real vs own model differences: 0; vectors where the handler wrote outside Result: 0
+coverage of 0x800407C0..0x800409A4: 122 of 122 words; not reached: 
+second interpreter (mips.Cpu via interp2): 600 vectors replayed, 0 differ from the first interpreter

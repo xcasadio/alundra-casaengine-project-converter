@@ -1,0 +1,22 @@
+g_hero780_seed12345679             hero (780, 696)  seed 12345679 cuts [(18, (28, 43)), (21, (27, 42)), (21, (27, 44)), (21, (29, 42))] births(k,type,x,y,z) [(21, 101, 660.0, 680.0, 16.0)] hurt None hp_end 10
+g_hero780_seed12345678             hero (780, 696)  seed 12345678 cuts [(18, (28, 43)), (21, (27, 42)), (21, (27, 44)), (21, (29, 42))] births(k,type,x,y,z) [] hurt None hp_end 10
+g_hero780_seedDEADBEEF             hero (780, 696)  seed DEADBEEF cuts [(18, (28, 43)), (21, (27, 42)), (21, (27, 44)), (21, (29, 42))] births(k,type,x,y,z) [(21, 114, 660.0, 680.0, 16.0)] hurt None hp_end 10
+g_hero780_seed0BADF00D             hero (780, 696)  seed 0BADF00D cuts [(18, (28, 43)), (21, (27, 42)), (21, (27, 44)), (21, (29, 42))] births(k,type,x,y,z) [(21, 99, 660.0, 712.0, 16.0)] hurt None hp_end 10
+g_hero780_seed27182818             hero (780, 696)  seed 27182818 cuts [(18, (28, 43)), (21, (27, 42)), (21, (27, 44)), (21, (29, 42))] births(k,type,x,y,z) [(21, 99, 660.0, 680.0, 16.0)] hurt None hp_end 10
+g_hero756_seed12345679             hero (756, 696)  seed 12345679 cuts [(18, (28, 43)), (21, (27, 42)), (21, (27, 44)), (21, (29, 42))] births(k,type,x,y,z) [(21, 101, 660.0, 680.0, 16.0)] hurt None hp_end 10
+g_hero756_seed12345678             hero (756, 696)  seed 12345678 cuts [(18, (28, 43)), (21, (27, 42)), (21, (27, 44)), (21, (29, 42))] births(k,type,x,y,z) [] hurt None hp_end 10
+g_hero780_others_seed12345679      hero (780, 696)  seed 12345679 cuts [(18, (28, 43)), (21, (27, 42)), (21, (27, 44)), (21, (29, 42))] births(k,type,x,y,z) [(21, 101, 660.0, 680.0, 16.0)] hurt None hp_end 10
+g_hero780_others_seed12345678      hero (780, 696)  seed 12345678 cuts [(18, (28, 43)), (21, (27, 42)), (21, (27, 44)), (21, (29, 42))] births(k,type,x,y,z) [] hurt None hp_end 10
+g_hero756_others_seed12345679      hero (756, 696)  seed 12345679 cuts [(18, (28, 43)), (21, (27, 42)), (21, (27, 44)), (21, (29, 42))] births(k,type,x,y,z) [(21, 101, 660.0, 680.0, 16.0)] hurt None hp_end 10
+g_hero756_others_seed12345678      hero (756, 696)  seed 12345678 cuts [(18, (28, 43)), (21, (27, 42)), (21, (27, 44)), (21, (29, 42))] births(k,type,x,y,z) [] hurt None hp_end 10
+g_hero780_nopf_seed12345679        hero (780, 696)  seed 12345679 cuts [(18, (28, 43)), (21, (27, 42)), (21, (27, 44)), (21, (29, 42))] births(k,type,x,y,z) [(21, 100, 708.0, 680.0, 16.0), (21, 115, 660.0, 712.0, 16.0)] hurt None hp_end 10
+hurtscan_east dx=24 hero (708, 696) hurt (25, 5) hp_end 5
+hurtscan_east dx=30 hero (714, 696) hurt (25, 5) hp_end 5
+hurtscan_east dx=36 hero (720, 696) hurt None hp_end 10
+hurtscan_east dx=40 hero (724, 696) hurt None hp_end 10
+hurtscan_east dx=44 hero (728, 696) hurt None hp_end 10
+hurtscan_east dx=48 hero (732, 696) hurt None hp_end 10
+hurtscan_east dx=54 hero (738, 696) hurt None hp_end 10
+hurtscan_east dx=60 hero (744, 696) hurt None hp_end 10
+hurtscan_east dx=66 hero (750, 696) hurt None hp_end 10
+hurtscan_east dx=72 hero (756, 696) hurt None hp_end 10

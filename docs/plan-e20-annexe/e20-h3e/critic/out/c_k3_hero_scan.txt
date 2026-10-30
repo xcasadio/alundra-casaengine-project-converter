@@ -1,0 +1,28 @@
+hero (151, 440) right: bomb at (192.34, 440.00)  t272 (= K+26, seen by the program at K+27)    hero hp 10 -> 10, first change at tNone (= K+None) 
+
+hero (152, 440) right: bomb at (193.34, 440.00)  t272 (= K+26, seen by the program at K+27)    hero hp 10 -> 10, first change at tNone (= K+None) 
+
+hero (153, 440) right: bomb at (194.34, 440.00)  t272 (= K+26, seen by the program at K+27)    hero hp 10 -> 10, first change at tNone (= K+None) 
+
+hero (155, 440) right: bomb at (196.34, 440.00)  t270 (= K+24, seen by the program at K+25)    hero hp 10 -> 10, first change at tNone (= K+None) 
+
+hero (156, 440) right: bomb at (197.34, 440.00)  t270 (= K+24, seen by the program at K+25)    hero hp 10 -> 10, first change at tNone (= K+None) 
+
+hero (157, 440) right: bomb at (198.34, 440.00)  t270 (= K+24, seen by the program at K+25)    hero hp 10 -> 10, first change at tNone (= K+None) 
+
+hero (159, 440) right: bomb at (200.34, 440.00)  t270 (= K+24, seen by the program at K+25)    hero hp 10 -> 10, first change at tNone (= K+None) 
+
+hero (160, 440) right: bomb at (201.34, 440.00)  t270 (= K+24, seen by the program at K+25)    hero hp 10 -> 10, first change at tNone (= K+None) 
+
+hero (161, 440) right: bomb at (202.34, 440.00)  t266 (= K+20, seen by the program at K+21)    hero hp 10 -> 10, first change at tNone (= K+None) 
+
+hero (163, 440) right: bomb at (204.34, 440.00)  t266 (= K+20, seen by the program at K+21)    hero hp 10 -> 10, first change at tNone (= K+None) 
+
+hero (164, 440) right: bomb at (205.00, 440.00)  t266 (= K+20, seen by the program at K+21)    hero hp 10 -> 5, first change at t273 (= K+27) 
+
+hero (165, 440) right: bomb at (205.00, 440.00)  t266 (= K+20, seen by the program at K+21)    hero hp 10 -> 5, first change at t271 (= K+25) 
+
+hero (167, 440) right: bomb at (205.00, 440.00)  t266 (= K+20, seen by the program at K+21)    hero hp 10 -> 5, first change at t271 (= K+25) 
+
+hero (168, 440) right: bomb at (205.00, 440.00)  t266 (= K+20, seen by the program at K+21)    hero hp 10 -> 5, first change at t271 (= K+25) 
+

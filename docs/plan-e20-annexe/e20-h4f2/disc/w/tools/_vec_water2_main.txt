@@ -1,0 +1,29 @@
+def main():
+    R = random.Random(SEED)
+    total_err = 0
+    print('== driver 0x80035790 (item 0x2E)')
+    vecs, errs, m = gen_driver(R, 3000)
+    p = save('vec_water2_driver_80035790.json', '0x80035790', 'water-2 (item 0x2E) driver ; SpawnWarpEntity 0x80039F58 / CreateEffectEntity 0x8003BDD8 / PlaySoundEffect are journalling stubs (stub_spawn_ret = {type: pointer}, effect_mask = which effect calls return a slot) ; guard, general cancel, water cancel, the full heal 0x80033274 and DestroyEntityNoFx are the real code', vecs)
+    print('  vectors', len(vecs), 'model mismatches', len(errs), errs[:2])
+    print('  coverage driver %d/%d guard %d/%d cancel %d/%d destroyNoFx %d/%d healfull %d/%d' % (coverage(m, 0x80035790, 0x80035A84) + coverage(m, 0x800351B8, 0x80035204) + coverage(m, 0x80034C54, 0x80034D2C) + coverage(m, 0x8003A774, 0x8003A7B0) + coverage(m, 0x80033274, 0x800333AC)))
+    miss = sorted(set(range(0x80035790, 0x80035A84, 4)) - set(m.cov))
+    print('  driver words never executed:', [hex(a) for a in miss])
+    total_err += len(errs) + replay_all(p)
+    print('== cancel 0x80034C54')
+    vecs, errs, m = gen_cancel(R, 700)
+    p = save('vec_water2_cancel_80034C54.json', '0x80034C54', 'water cancel called directly ; CreateEffectEntity stubbed (journal, effect_mask) ; DestroyEntityNoFx real', vecs)
+    print('  vectors', len(vecs), 'model mismatches', len(errs), errs[:2])
+    print('  coverage cancel %d/%d destroyNoFx %d/%d' % (coverage(m, 0x80034C54, 0x80034D2C) + coverage(m, 0x8003A774, 0x8003A7B0)))
+    total_err += len(errs) + replay_all(p)
+    print('== heal_full 0x80033274')
+    vecs, errs, m = gen_heal_full(R)
+    p = save('vec_water2_heal_full_80033274.json', '0x80033274', 'water-2 full heal called directly ; CreateEffectEntity stubbed (journal, effect_mask)', vecs)
+    print('  vectors', len(vecs), 'model mismatches', len(errs), errs[:2])
+    print('  coverage heal_full %d/%d' % coverage(m, 0x80033274, 0x800333AC))
+    total_err += len(errs) + replay_all(p)
+    print('TOTAL problems', total_err)
+    sys.exit(1 if total_err else 0)
+
+
+if __name__ == '__main__':
+    main()

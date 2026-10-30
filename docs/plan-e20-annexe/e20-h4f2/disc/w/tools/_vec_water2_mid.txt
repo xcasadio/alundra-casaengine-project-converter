@@ -1,0 +1,157 @@
+# ============================================================ the driver 0x80035790, item 0x2E ============================================================
+BIRTH_TICKS = (40, 60, 80, 100, 120, 140)
+PREFIX_MASKS = [0xFFFFFFFF, 0] + [(1 << k) - 1 for k in range(1, 12)] + [0b0101, 0b1010, 0b1000, 0b110]   # ones then refusals ("a reservoir that fills up"), and four that no reservoir produces
+
+
+def gen_driver(R, n_random):
+    m = V.TM()
+    hook_stubs(m)
+    vecs, errs = [], []
+    cases = []
+    base = dict(item=0x2E, phase=0, counter=0, heal=0, anim=0x33, slope=0, inuse=0x2E, spawn=True, count=4, hp=(5, 12), mask=0xFFFFFFFF)
+    # (a) the table walk of the phase 0: every counter 0..200, the two animations of the cast, three counts of the table
+    for ctr in range(0, 201):
+        for anim in (0x32, 0x33):
+            cases.append(dict(base, counter=ctr, anim=anim, count=R.choice([0, 3, 9, 63])))
+    # (b) the births: the six ticks and their neighbours with the birth refused, and a negative / odd counter (the signed comparison)
+    for ctr in BIRTH_TICKS:
+        for d in (-1, 0, 1):
+            cases.append(dict(base, counter=ctr + d, spawn=False))
+    for ctr in (-1, -40, 0x80000000, 0xFFFF8000, 0x7FFFFFFF - 1000, 141, 142, 150, 159, 160, 255, 256, 1000, 0xFFFE):
+        cases.append(dict(base, counter=ctr))
+    # (c) the phase 1 : every heal counter 0..70 (the heal at the 30th, the end at the 60th), the hero life pairs, the masks of the eight rings
+    for heal in range(0, 71):
+        cases.append(dict(base, phase=1, counter=R.choice([150, 171, 200]), heal=heal, hp=(R.randrange(-5, 40), R.randrange(-5, 40)), mask=R.choice([0xFFFFFFFF, 0xFFFFFFFF, R.choice(PREFIX_MASKS)])))
+    for hp, hpmax in ((5, 12), (0, 12), (-3, 12), (11, 12), (12, 12), (13, 12), (1, 1), (0, 0), (0x7FFFFFF0, 0x7FFFFFFF), (0x7FFFFFFF, 0x7FFFFFFF), (-1, -5), (3, -5), (1, 9), (4, 6), (1, 2), (0x80000000, 0x7FFFFFFF), (0x7FFFFFFF, 0x80000000)):
+        for mask in PREFIX_MASKS:
+            cases.append(dict(base, phase=1, counter=170, heal=29, hp=(hp, hpmax), mask=mask))
+    # (d) the guard in the phases 0 and 1 : every animation, the slope, the item in use (0x2E : the water cancel ; 0x2D : the same function ; 0 : nothing ; 0x2B : the neutral entry)
+    for phase in (0, 1):
+        for anim in (0x31, 0x32, 0x33, 0x34, 0, 0x1D, 0x0F):
+            for slope in (0, 4, 1):
+                for inuse in (0x2E, 0x2D, 0, 0x2B):
+                    for mask in (0xFFFFFFFF, 0, 0b1, 0b111, 0b1011):
+                        for cnt in (0, 2, 6, 9, -1):
+                            cases.append(dict(base, phase=phase, anim=anim, slope=slope, inuse=inuse, counter=R.choice([40, 100, 150]), heal=R.choice([0, 29]) if phase == 1 else 0, count=cnt, mask=mask, spawn=R.random() < 0.8))
+    # (e) the phase 2 : no guard, the animation 0x34 holds, the sweep of the slots 1..count (included) for a type 0x13 with a duration above 0
+    for anim in (0x34, 0x33, 0, 0x32, 0x31):
+        for slope in (0, 4):
+            for cnt in (-1, 0, 1, 2, 3, 6, 7, 8, 9, 63):
+                for k in range(6):
+                    cases.append(dict(base, phase=2, anim=anim, slope=slope, count=cnt, inuse=R.choice([0x2E, 0x2D, 0])))
+    for ph in (3, -1, 0x7FFFFFFF, 0x80000000, 7):
+        for anim in (0x34, 0x33):
+            cases.append(dict(base, phase=ph, anim=anim))
+    # (f) random
+    for k in range(n_random):
+        cases.append(dict(item=0x2E, phase=R.choice([0, 0, 1, 1, 1, 2, 2, 3, -1]),
+                          counter=R.choice([0, 1, 39, 40, 41, 59, 60, 61, 79, 80, 81, 99, 100, 101, 119, 120, 121, 139, 140, 141, 200, 300, 0xFFFE, R.randrange(0, 400), -1, -40, 0x80000000, 0xFFFF8000]),
+                          heal=R.choice([0, 1, 28, 29, 30, 31, 58, 59, 60, 61, 0x7FFFFFFF, 0x80000000, R.getrandbits(32), R.randrange(0, 70)]),
+                          anim=R.choice([0x32, 0x33, 0x33, 0x34, 0x34, 0x31, 0, R.getrandbits(8)]), slope=R.choice([0, 0, 0, 4, 1, 4]), inuse=R.choice([0x2E, 0x2E, 0x2D, 0, 0x2B]),
+                          spawn=R.random() < 0.85, count=R.choice([0, 1, 2, 3, 6, 11, 40, -1, 63]), hp=(R.randrange(-5, 40), R.randrange(-5, 40)),
+                          mask=R.choice([0xFFFFFFFF, 0xFFFFFFFF, R.choice(PREFIX_MASKS), R.getrandbits(12)])))
+    n = 0
+    for c in cases:
+        if c['counter'] >= 0xFFFF and c['counter'] < 0x80000000 and c['phase'] == 0:
+            continue                                    # the table scan would run past the sentinel (documented, R5 of h4f1): not a case of the game
+        m.cfg['ecount'] = 0
+        prep_entities(m, R, c['count'] if c['count'] >= 0 else 0)
+        if c['count'] < 0:
+            m.poke(F1.COUNT, M32)
+        m.poke(F1.PHASE, c['phase'] & M32)
+        m.poke(F1.COUNTER, c['counter'] & M32)
+        m.poke(HEALCNT, c['heal'] & M32)
+        m.poke(F1.INUSE, c['inuse'])
+        m.poke(HERO + 0x88, c['anim'])
+        m.poke(HERO + 0x18C, c['slope'])
+        m.poke(HERO + 0x114, R.randrange(0, 1200 << 16) & M32)
+        m.poke(HERO + 0x118, R.randrange(0, 900 << 16) & M32)
+        m.poke(HERO + 0x11C, R.choice([1, 2, 0x10001, R.getrandbits(24)]))
+        m.poke(HERO + 0x14, c['hp'][0] & M32)
+        m.poke(HERO + 0x18, c['hp'][1] & M32)
+        m.poke(F1.RNG, R.choice([0x12345678, 0, 1, M32, R.getrandbits(32), R.getrandbits(32)]))
+        statuses = {i: m.peeks(ent(i) + 0x10) for i in range(1, 64)}   # the status of every slot BEFORE the call (the pilot never reads it: kept so that the classes of T0 can be counted)
+        orb = ent(13)                               # the entity the stub hands back (a fresh slot)
+        for off in (0x70, 0x274, 0x278, 0x27C, 0x280, 0x284, 0x288, 0x28C, 0x290):
+            m.poke(orb + off, 0x55AA0000 + off)
+        cfg = {0x13: orb if c['spawn'] else 0}
+
+        def model(view, c=c, cfg=cfg):
+            return W.driver(view, c['item'], lambda t: cfg[t])
+        vec, err, view = run_one(m, 0x80035790, (c['item'],), model, cfg, effect_mask=c['mask'], extra=dict(id=n, case=c, slot_status={str(i): statuses[i] for i in range(1, 64)}))
+        n += 1
+        if err:
+            errs.append((n, c, err))
+        vecs.append(vec)
+    return vecs, errs, m
+
+
+# ============================================================ the cancel 0x80034C54 (shared, remade with this seed) ============================================================
+def gen_cancel(R, n):
+    m = V.TM()
+    hook_stubs(m)
+    vecs, errs = [], []
+    for k in range(n):
+        count = R.choice([0, 1, 2, 3, 4, 5, 6, 7, 8, 11, 20, 63, -1])
+        prep_entities(m, R, count if count >= 0 else 0, w290=False)
+        if count < 0:
+            m.poke(F1.COUNT, M32)
+        mask = R.choice([0xFFFFFFFF, 0xFFFFFFFF, 0, 0b1, 0b11, 0b111, 0b1111, 0b11111, 0b111111, R.getrandbits(8)])
+        view = View(m, mask)
+        m.cfg['spawn'] = {}
+        m.cfg['effect_mask'] = mask
+        m.cfg['ecount'] = 0
+        W.cancel_water(view)
+        vec = V.run(m, 0x80034C54, ())
+        if mask != 0xFFFFFFFF:
+            vec['effect_mask'] = mask
+        err = compare(view, vec, None)
+        vec['id'] = k
+        if err:
+            errs.append((k, err))
+        vecs.append(vec)
+    return vecs, errs, m
+
+
+# ============================================================ the full heal 0x80033274 ============================================================
+def gen_heal_full(R):
+    m = V.TM()
+    hook_stubs(m)
+    vecs, errs = [], []
+    n = 0
+    vals = [(5, 12), (0, 12), (-3, 12), (11, 12), (12, 12), (13, 12), (1, 1), (0, 0), (0x7FFFFFF0, 0x7FFFFFFF), (0x7FFFFFFF, 0x7FFFFFFF), (-1, -5), (3, -5), (1, 9), (1, 10), (1, 11), (4, 6), (4, 7), (1, 2),
+            (0x80000000, 0x7FFFFFFF), (0x7FFFFFFF, 0x80000000), (-0x80000000, 0), (20, 40), (2, 40), (7, 8), (1, 3), (4, 12), (1, 40), (24, 24), (30, 30)]
+    for _ in range(6):
+        vals.append((R.randrange(-50, 120), R.randrange(-10, 120)))
+    for a0_is_hero in (True, True, False):
+        for hp, hpmax in vals:
+            for mask in PREFIX_MASKS:
+                prep_entities(m, R, 3, w290=False)
+                a0 = HERO if a0_is_hero else ent(R.randrange(1, 6))
+                m.poke(a0 + 0x14, hp & M32)
+                m.poke(a0 + 0x18, hpmax & M32)
+                m.poke(HERO + 0x114, R.randrange(0, 1200 << 16) & M32)
+                m.poke(HERO + 0x118, R.randrange(0, 900 << 16) & M32)
+                m.poke(HERO + 0x11C, R.choice([1, 2, 0x10001, R.getrandbits(24)]))
+                m.poke(F1.RNG, R.choice([0x12345678, 0, 1, M32, R.getrandbits(32), R.getrandbits(32)]))
+                for off in (0x3C, 0x40, 0x54, 0x58, 0x5C):
+                    m.poke(EFFECT_RET + off, R.getrandbits(32))
+                view = View(m, mask)
+                m.cfg['spawn'] = {}
+                m.cfg['effect_mask'] = mask
+                m.cfg['ecount'] = 0
+                W.heal_full(view, a0)
+                vec = V.run(m, 0x80033274, (a0,))
+                if mask != 0xFFFFFFFF:
+                    vec['effect_mask'] = mask
+                err = compare(view, vec, None)
+                vec['id'] = n
+                vec['a0_is_hero'] = a0_is_hero
+                vec['binary_only'] = not a0_is_hero
+                n += 1
+                if err:
+                    errs.append((n, err))
+                vecs.append(vec)
+    return vecs, errs, m
+
+

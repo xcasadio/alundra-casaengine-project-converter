@@ -1,0 +1,14 @@
+map 14: block at (228, 408, z 144.0 px), child sprite 115: slot 0x80127fc4, tile (9, 25) height byte 9 ; hero at (180, 408, z 80.0)
+0x5B: animation 1, direction 8 (resolver 0x8003CFC8 mode 3)  0x5E: ForceZ 0x200000
+k+  1 pos (225.00, 408.00, 148.000) onground 0 terrain 144.000 anim 1
+k+  2 pos (222.00, 408.00, 151.500) onground 0 terrain 144.000 anim 1
+k+  3 pos (219.00, 408.00, 154.500) onground 0 terrain 144.000 anim 1
+k+ 10 pos (198.00, 408.00, 161.500) onground 0 terrain 144.000 anim 1
+k+ 20 pos (168.00, 408.00, 129.000) onground 0 terrain 80.000 anim 1
+k+ 28 pos (147.00, 408.00, 80.000) onground 1 terrain 80.000 anim 0
+k+ 29 pos (147.00, 408.00, 80.000) onground 1 terrain 80.000 anim 0
+k+ 30 pos (147.00, 408.00, 80.000) onground 1 terrain 80.000 anim 0
+k+ 31 pos (147.00, 408.00, 80.000) onground 1 terrain 80.000 anim 0
+k+ 40 pos (147.00, 408.00, 80.000) onground 1 terrain 80.000 anim 0
+k+ 50 pos (147.00, 408.00, 80.000) onground 1 terrain 80.000 anim 0
+0x8D passes at the events pass of tick k+28 ; at rest: pos (147.00, 408.00, 80.000), tile (6, 25), terrain 80.0, status 2

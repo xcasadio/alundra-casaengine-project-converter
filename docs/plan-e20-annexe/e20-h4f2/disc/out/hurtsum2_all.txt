@@ -1,0 +1,450 @@
+== water2_hurt10_pf hurt 10 lock None
+  t001 item inuse=0x2e phase=0 counter=0 heal=0 hero anim=0x32 hp=4 mp=3
+  t010 item inuse=0x0 phase=0 counter=9 heal=0 hero anim=0x31 hp=4 mp=3
+  t010 events: others=snd(23) draws=0
+  last row: inuse=0x0 phase=0 count=0 anim=0x0 orbs alive=[]
+== water2_hurt33_pf hurt 33 lock None
+  t001 item inuse=0x2e phase=0 counter=0 heal=0 hero anim=0x32 hp=4 mp=3
+  t033 item inuse=0x0 phase=0 counter=32 heal=0 hero anim=0x31 hp=4 mp=3
+  t033 events: others=snd(23) draws=0
+  last row: inuse=0x0 phase=0 count=0 anim=0x0 orbs alive=[]
+== water2_hurt34_pf hurt 34 lock None
+  t001 item inuse=0x2e phase=0 counter=0 heal=0 hero anim=0x32 hp=4 mp=3
+  t034 item inuse=0x0 phase=0 counter=33 heal=0 hero anim=0x31 hp=4 mp=3
+  t034 events: others=snd(23) draws=0
+  last row: inuse=0x0 phase=0 count=0 anim=0x0 orbs alive=[]
+== water2_hurt41_pf hurt 41 lock None
+  t001 item inuse=0x2e phase=0 counter=0 heal=0 hero anim=0x32 hp=4 mp=3
+  t041 item inuse=0x0 phase=0 counter=40 heal=0 hero anim=0x31 hp=4 mp=3
+  t041 events: others=snd(23) draws=0
+  last row: inuse=0x0 phase=0 count=0 anim=0x0 orbs alive=[]
+== water2_hurt42_pf hurt 42 lock None
+  t001 item inuse=0x2e phase=0 counter=0 heal=0 hero anim=0x32 hp=4 mp=3
+  t042 item inuse=0x0 phase=0 counter=41 heal=0 hero anim=0x31 hp=4 mp=3
+  t042 events: others=snd(23) draws=0
+  last row: inuse=0x0 phase=0 count=0 anim=0x0 orbs alive=[]
+== water2_hurt43_pf hurt 43 lock None
+  t001 item inuse=0x2e phase=0 counter=0 heal=0 hero anim=0x32 hp=4 mp=3
+  t042 orb born slot 1
+  t043 item inuse=0x0 phase=0 counter=42 heal=0 hero anim=0x31 hp=4 mp=3
+  t043 orb slot 1 status 2 -> 4
+  t043 events: fx26 x1 first=fx(id=26,a2=0,x=6553600,y=6553600,z=524290) others=snd(23) draws=0
+  t044 orb gone slot 1 (last status 4)
+  last row: inuse=0x0 phase=0 count=0 anim=0x0 orbs alive=[]
+== water2_hurt62_pf hurt 62 lock None
+  t001 item inuse=0x2e phase=0 counter=0 heal=0 hero anim=0x32 hp=4 mp=3
+  t042 orb born slot 1
+  t062 item inuse=0x0 phase=0 counter=61 heal=0 hero anim=0x31 hp=4 mp=3
+  t062 orb slot 1 status 2 -> 4
+  t062 events: fx26 x1 first=fx(id=26,a2=0,x=5780224,y=6898944,z=524289) others=snd(23) draws=0
+  t063 orb gone slot 1 (last status 4)
+  last row: inuse=0x0 phase=0 count=0 anim=0x0 orbs alive=[]
+== water2_hurt82_pf hurt 82 lock None
+  t001 item inuse=0x2e phase=0 counter=0 heal=0 hero anim=0x32 hp=4 mp=3
+  t042 orb born slot 1
+  t062 orb born slot 2
+  t082 item inuse=0x0 phase=0 counter=81 heal=0 hero anim=0x31 hp=4 mp=3
+  t082 orb slot 1 status 2 -> 4
+  t082 orb slot 2 status 2 -> 4
+  t082 events: fx26 x2 first=fx(id=26,a2=0,x=6920512,y=5300608,z=524289) others=snd(23) draws=0
+  t083 orb gone slot 1 (last status 4)
+  t083 orb gone slot 2 (last status 4)
+  last row: inuse=0x0 phase=0 count=0 anim=0x0 orbs alive=[]
+== water2_hurt83_pf hurt 83 lock None
+  t001 item inuse=0x2e phase=0 counter=0 heal=0 hero anim=0x32 hp=4 mp=3
+  t042 orb born slot 1
+  t062 orb born slot 2
+  t082 orb born slot 3
+  t083 item inuse=0x0 phase=0 counter=82 heal=0 hero anim=0x31 hp=4 mp=3
+  t083 orb slot 1 status 2 -> 4
+  t083 orb slot 2 status 2 -> 4
+  t083 orb slot 3 status 2 -> 4
+  t083 events: fx26 x3 first=fx(id=26,a2=0,x=6553600,y=5242880,z=524289) others=snd(23) draws=0
+  t084 orb gone slot 1 (last status 4)
+  t084 orb gone slot 2 (last status 4)
+  t084 orb gone slot 3 (last status 4)
+  last row: inuse=0x0 phase=0 count=0 anim=0x0 orbs alive=[]
+== water2_hurt101_pf hurt 101 lock None
+  t001 item inuse=0x2e phase=0 counter=0 heal=0 hero anim=0x32 hp=4 mp=3
+  t042 orb born slot 1
+  t062 orb born slot 2
+  t082 orb born slot 3
+  t101 item inuse=0x0 phase=0 counter=100 heal=0 hero anim=0x31 hp=4 mp=3
+  t101 orb slot 1 status 2 -> 4
+  t101 orb slot 2 status 2 -> 4
+  t101 orb slot 3 status 2 -> 4
+  t101 events: fx26 x3 first=fx(id=26,a2=0,x=7596544,y=8245248,z=524289) others=snd(23) draws=0
+  t102 orb gone slot 1 (last status 4)
+  t102 orb gone slot 2 (last status 4)
+  t102 orb gone slot 3 (last status 4)
+  last row: inuse=0x0 phase=0 count=0 anim=0x0 orbs alive=[]
+== water2_hurt102_pf hurt 102 lock None
+  t001 item inuse=0x2e phase=0 counter=0 heal=0 hero anim=0x32 hp=4 mp=3
+  t042 orb born slot 1
+  t062 orb born slot 2
+  t082 orb born slot 3
+  t102 item inuse=0x0 phase=0 counter=101 heal=0 hero anim=0x31 hp=4 mp=3
+  t102 orb slot 1 status 2 -> 4
+  t102 orb slot 2 status 2 -> 4
+  t102 orb slot 3 status 2 -> 4
+  t102 events: fx26 x3 first=fx(id=26,a2=0,x=8080384,y=8073216,z=524289) others=snd(23) draws=0
+  t103 orb gone slot 1 (last status 4)
+  t103 orb gone slot 2 (last status 4)
+  t103 orb gone slot 3 (last status 4)
+  last row: inuse=0x0 phase=0 count=0 anim=0x0 orbs alive=[]
+== water2_hurt103_pf hurt 103 lock None
+  t001 item inuse=0x2e phase=0 counter=0 heal=0 hero anim=0x32 hp=4 mp=3
+  t042 orb born slot 1
+  t062 orb born slot 2
+  t082 orb born slot 3
+  t102 orb born slot 4
+  t103 item inuse=0x0 phase=0 counter=102 heal=0 hero anim=0x31 hp=4 mp=3
+  t103 orb slot 1 status 2 -> 4
+  t103 orb slot 2 status 2 -> 4
+  t103 orb slot 3 status 2 -> 4
+  t103 orb slot 4 status 2 -> 4
+  t103 events: fx26 x4 first=fx(id=26,a2=0,x=8499712,y=7851008,z=524289) others=snd(23) draws=0
+  t104 orb gone slot 1 (last status 4)
+  t104 orb gone slot 2 (last status 4)
+  t104 orb gone slot 3 (last status 4)
+  t104 orb gone slot 4 (last status 4)
+  last row: inuse=0x0 phase=0 count=0 anim=0x0 orbs alive=[]
+== water2_hurt122_pf hurt 122 lock None
+  t001 item inuse=0x2e phase=0 counter=0 heal=0 hero anim=0x32 hp=4 mp=3
+  t042 orb born slot 1
+  t062 orb born slot 2
+  t082 orb born slot 3
+  t102 orb born slot 4
+  t122 item inuse=0x0 phase=0 counter=121 heal=0 hero anim=0x31 hp=4 mp=3
+  t122 orb slot 1 status 2 -> 4
+  t122 orb slot 2 status 2 -> 4
+  t122 orb slot 3 status 2 -> 4
+  t122 orb slot 4 status 2 -> 4
+  t122 events: fx26 x4 first=fx(id=26,a2=0,x=3854848,y=6202368,z=524289) others=snd(23) draws=0
+  t123 orb gone slot 1 (last status 4)
+  t123 orb gone slot 2 (last status 4)
+  t123 orb gone slot 3 (last status 4)
+  t123 orb gone slot 4 (last status 4)
+  last row: inuse=0x0 phase=0 count=0 anim=0x0 orbs alive=[]
+== water2_hurt142_pf hurt 142 lock None
+  t001 item inuse=0x2e phase=0 counter=0 heal=0 hero anim=0x32 hp=4 mp=3
+  t042 orb born slot 1
+  t062 orb born slot 2
+  t082 orb born slot 3
+  t102 orb born slot 4
+  t122 orb born slot 5
+  t142 item inuse=0x0 phase=0 counter=141 heal=0 hero anim=0x31 hp=4 mp=3
+  t142 orb slot 1 status 2 -> 4
+  t142 orb slot 2 status 2 -> 4
+  t142 orb slot 3 status 2 -> 4
+  t142 orb slot 4 status 2 -> 4
+  t142 orb slot 5 status 2 -> 4
+  t142 events: fx26 x5 first=fx(id=26,a2=0,x=8833024,y=5535744,z=524289) others=snd(23) draws=0
+  t143 orb gone slot 1 (last status 4)
+  t143 orb gone slot 2 (last status 4)
+  t143 orb gone slot 3 (last status 4)
+  t143 orb gone slot 4 (last status 4)
+  t143 orb gone slot 5 (last status 4)
+  last row: inuse=0x0 phase=0 count=0 anim=0x0 orbs alive=[]
+== water2_hurt143_pf hurt 143 lock None
+  t001 item inuse=0x2e phase=0 counter=0 heal=0 hero anim=0x32 hp=4 mp=3
+  t042 orb born slot 1
+  t062 orb born slot 2
+  t082 orb born slot 3
+  t102 orb born slot 4
+  t122 orb born slot 5
+  t142 item inuse=0x2e phase=1 counter=141 heal=0 hero anim=0x33 hp=4 mp=3
+  t142 orb born slot 6
+  t143 item inuse=0x0 phase=1 counter=142 heal=0 hero anim=0x31 hp=4 mp=3
+  t143 orb slot 1 status 2 -> 4
+  t143 orb slot 2 status 2 -> 4
+  t143 orb slot 3 status 2 -> 4
+  t143 orb slot 4 status 2 -> 4
+  t143 orb slot 5 status 2 -> 4
+  t143 orb slot 6 status 2 -> 4
+  t143 events: fx26 x6 first=fx(id=26,a2=0,x=8499712,y=5256192,z=524289) others=snd(23) draws=0
+  t144 orb gone slot 1 (last status 4)
+  t144 orb gone slot 2 (last status 4)
+  t144 orb gone slot 3 (last status 4)
+  t144 orb gone slot 4 (last status 4)
+  t144 orb gone slot 5 (last status 4)
+  t144 orb gone slot 6 (last status 4)
+  last row: inuse=0x0 phase=1 count=0 anim=0x0 orbs alive=[]
+== water2_hurt172_pf hurt 172 lock None
+  t001 item inuse=0x2e phase=0 counter=0 heal=0 hero anim=0x32 hp=4 mp=3
+  t042 orb born slot 1
+  t062 orb born slot 2
+  t082 orb born slot 3
+  t102 orb born slot 4
+  t122 orb born slot 5
+  t142 item inuse=0x2e phase=1 counter=141 heal=0 hero anim=0x33 hp=4 mp=3
+  t142 orb born slot 6
+  t172 item inuse=0x0 phase=1 counter=171 heal=29 hero anim=0x31 hp=4 mp=3
+  t172 orb slot 1 status 2 -> 4
+  t172 orb slot 2 status 2 -> 4
+  t172 orb slot 3 status 2 -> 4
+  t172 orb slot 4 status 2 -> 4
+  t172 orb slot 5 status 2 -> 4
+  t172 orb slot 6 status 2 -> 4
+  t172 events: fx26 x6 first=fx(id=26,a2=0,x=9252352,y=6202368,z=524289) others=snd(23) draws=0
+  t173 orb gone slot 1 (last status 4)
+  t173 orb gone slot 2 (last status 4)
+  t173 orb gone slot 3 (last status 4)
+  t173 orb gone slot 4 (last status 4)
+  t173 orb gone slot 5 (last status 4)
+  t173 orb gone slot 6 (last status 4)
+  last row: inuse=0x0 phase=1 count=0 anim=0x0 orbs alive=[]
+== water2_hurt173_pf hurt 173 lock None
+  t001 item inuse=0x2e phase=0 counter=0 heal=0 hero anim=0x32 hp=4 mp=3
+  t042 orb born slot 1
+  t062 orb born slot 2
+  t082 orb born slot 3
+  t102 orb born slot 4
+  t122 orb born slot 5
+  t142 item inuse=0x2e phase=1 counter=141 heal=0 hero anim=0x33 hp=4 mp=3
+  t142 orb born slot 6
+  t172 events: others=fx14; fx14; fx14; fx14; fx14; fx14; fx14; fx14; snd(48) draws=0
+  t173 item inuse=0x0 phase=1 counter=172 heal=30 hero anim=0x31 hp=12 mp=3
+  t173 orb slot 1 status 2 -> 4
+  t173 orb slot 2 status 2 -> 4
+  t173 orb slot 3 status 2 -> 4
+  t173 orb slot 4 status 2 -> 4
+  t173 orb slot 5 status 2 -> 4
+  t173 orb slot 6 status 2 -> 4
+  t173 events: fx26 x6 first=fx(id=26,a2=0,x=9091072,y=5858304,z=524289) others=snd(23) draws=0
+  t174 orb gone slot 1 (last status 4)
+  t174 orb gone slot 2 (last status 4)
+  t174 orb gone slot 3 (last status 4)
+  t174 orb gone slot 4 (last status 4)
+  t174 orb gone slot 5 (last status 4)
+  t174 orb gone slot 6 (last status 4)
+  last row: inuse=0x0 phase=1 count=0 anim=0x0 orbs alive=[]
+== water2_hurt202_pf hurt 202 lock None
+  t001 item inuse=0x2e phase=0 counter=0 heal=0 hero anim=0x32 hp=4 mp=3
+  t042 orb born slot 1
+  t062 orb born slot 2
+  t082 orb born slot 3
+  t102 orb born slot 4
+  t122 orb born slot 5
+  t142 item inuse=0x2e phase=1 counter=141 heal=0 hero anim=0x33 hp=4 mp=3
+  t142 orb born slot 6
+  t172 events: others=fx14; fx14; fx14; fx14; fx14; fx14; fx14; fx14; snd(48) draws=0
+  t202 item inuse=0x0 phase=1 counter=201 heal=59 hero anim=0x31 hp=12 mp=3
+  t202 orb slot 1 status 2 -> 4
+  t202 orb slot 2 status 2 -> 4
+  t202 orb slot 3 status 2 -> 4
+  t202 orb slot 4 status 2 -> 4
+  t202 orb slot 5 status 2 -> 4
+  t202 orb slot 6 status 2 -> 4
+  t202 events: fx26 x6 first=fx(id=26,a2=0,x=9252352,y=6904832,z=524289) others=snd(23) draws=0
+  t203 orb gone slot 1 (last status 4)
+  t203 orb gone slot 2 (last status 4)
+  t203 orb gone slot 3 (last status 4)
+  t203 orb gone slot 4 (last status 4)
+  t203 orb gone slot 5 (last status 4)
+  t203 orb gone slot 6 (last status 4)
+  last row: inuse=0x0 phase=1 count=0 anim=0x0 orbs alive=[]
+== water2_hurt203_pf hurt 203 lock None
+  t001 item inuse=0x2e phase=0 counter=0 heal=0 hero anim=0x32 hp=4 mp=3
+  t042 orb born slot 1
+  t062 orb born slot 2
+  t082 orb born slot 3
+  t102 orb born slot 4
+  t122 orb born slot 5
+  t142 item inuse=0x2e phase=1 counter=141 heal=0 hero anim=0x33 hp=4 mp=3
+  t142 orb born slot 6
+  t172 events: others=fx14; fx14; fx14; fx14; fx14; fx14; fx14; fx14; snd(48) draws=0
+  t202 item inuse=0x2e phase=2 counter=201 heal=60 hero anim=0x34 hp=12 mp=3
+  t203 events: others=snd(23) draws=0
+  last row: inuse=0x2e phase=2 count=6 anim=0x0 orbs alive=['1', '2', '3', '4', '5', '6']
+== water2_hurt300_pf hurt 300 lock None
+  t001 item inuse=0x2e phase=0 counter=0 heal=0 hero anim=0x32 hp=4 mp=3
+  t042 orb born slot 1
+  t062 orb born slot 2
+  t082 orb born slot 3
+  t102 orb born slot 4
+  t122 orb born slot 5
+  t142 item inuse=0x2e phase=1 counter=141 heal=0 hero anim=0x33 hp=4 mp=3
+  t142 orb born slot 6
+  t172 events: others=fx14; fx14; fx14; fx14; fx14; fx14; fx14; fx14; snd(48) draws=0
+  t202 item inuse=0x2e phase=2 counter=201 heal=60 hero anim=0x34 hp=12 mp=3
+  t300 events: others=snd(23) draws=0
+  last row: inuse=0x2e phase=2 count=6 anim=0x0 orbs alive=['1', '2', '3', '4', '5', '6']
+== water2_hurt352_pf hurt 352 lock None
+  t001 item inuse=0x2e phase=0 counter=0 heal=0 hero anim=0x32 hp=4 mp=3
+  t042 orb born slot 1
+  t062 orb born slot 2
+  t082 orb born slot 3
+  t102 orb born slot 4
+  t122 orb born slot 5
+  t142 item inuse=0x2e phase=1 counter=141 heal=0 hero anim=0x33 hp=4 mp=3
+  t142 orb born slot 6
+  t172 events: others=fx14; fx14; fx14; fx14; fx14; fx14; fx14; fx14; snd(48) draws=0
+  t202 item inuse=0x2e phase=2 counter=201 heal=60 hero anim=0x34 hp=12 mp=3
+  t352 events: others=snd(23) draws=3
+  t392 orb slot 1 status 2 -> 4
+  t392 orb slot 2 status 2 -> 4
+  t392 orb slot 3 status 2 -> 4
+  t393 item inuse=0x0 phase=2 counter=392 heal=60 hero anim=0x0 hp=12 mp=3
+  t393 orb gone slot 1 (last status 4)
+  t393 orb gone slot 2 (last status 4)
+  t393 orb gone slot 3 (last status 4)
+  last row: inuse=0x0 phase=2 count=6 anim=0x0 orbs alive=['4', '5', '6']
+== water2_hurt353_pf hurt 353 lock None
+  t001 item inuse=0x2e phase=0 counter=0 heal=0 hero anim=0x32 hp=4 mp=3
+  t042 orb born slot 1
+  t062 orb born slot 2
+  t082 orb born slot 3
+  t102 orb born slot 4
+  t122 orb born slot 5
+  t142 item inuse=0x2e phase=1 counter=141 heal=0 hero anim=0x33 hp=4 mp=3
+  t142 orb born slot 6
+  t172 events: others=fx14; fx14; fx14; fx14; fx14; fx14; fx14; fx14; snd(48) draws=0
+  t202 item inuse=0x2e phase=2 counter=201 heal=60 hero anim=0x34 hp=12 mp=3
+  t353 events: others=snd(23) draws=0
+  t392 orb slot 1 status 2 -> 4
+  t392 orb slot 2 status 2 -> 4
+  t392 orb slot 3 status 2 -> 4
+  t393 item inuse=0x0 phase=2 counter=392 heal=60 hero anim=0x0 hp=12 mp=3
+  t393 orb gone slot 1 (last status 4)
+  t393 orb gone slot 2 (last status 4)
+  t393 orb gone slot 3 (last status 4)
+  last row: inuse=0x0 phase=2 count=6 anim=0x0 orbs alive=['4', '5', '6']
+== water2_hurt392_pf hurt 392 lock None
+  t001 item inuse=0x2e phase=0 counter=0 heal=0 hero anim=0x32 hp=4 mp=3
+  t042 orb born slot 1
+  t062 orb born slot 2
+  t082 orb born slot 3
+  t102 orb born slot 4
+  t122 orb born slot 5
+  t142 item inuse=0x2e phase=1 counter=141 heal=0 hero anim=0x33 hp=4 mp=3
+  t142 orb born slot 6
+  t172 events: others=fx14; fx14; fx14; fx14; fx14; fx14; fx14; fx14; snd(48) draws=0
+  t202 item inuse=0x2e phase=2 counter=201 heal=60 hero anim=0x34 hp=12 mp=3
+  t392 orb slot 1 status 2 -> 4
+  t392 orb slot 2 status 2 -> 4
+  t392 orb slot 3 status 2 -> 4
+  t392 events: others=snd(23) draws=3
+  t393 item inuse=0x0 phase=2 counter=392 heal=60 hero anim=0x31 hp=12 mp=3
+  t393 orb gone slot 1 (last status 4)
+  t393 orb gone slot 2 (last status 4)
+  t393 orb gone slot 3 (last status 4)
+  t432 orb slot 4 status 2 -> 4
+  t432 orb slot 5 status 2 -> 4
+  t432 orb slot 6 status 2 -> 4
+  t433 orb gone slot 4 (last status 4)
+  t433 orb gone slot 5 (last status 4)
+  t433 orb gone slot 6 (last status 4)
+  last row: inuse=0x0 phase=2 count=0 anim=0x0 orbs alive=[]
+== water2_hurt393_pf hurt 393 lock None
+  t001 item inuse=0x2e phase=0 counter=0 heal=0 hero anim=0x32 hp=4 mp=3
+  t042 orb born slot 1
+  t062 orb born slot 2
+  t082 orb born slot 3
+  t102 orb born slot 4
+  t122 orb born slot 5
+  t142 item inuse=0x2e phase=1 counter=141 heal=0 hero anim=0x33 hp=4 mp=3
+  t142 orb born slot 6
+  t172 events: others=fx14; fx14; fx14; fx14; fx14; fx14; fx14; fx14; snd(48) draws=0
+  t202 item inuse=0x2e phase=2 counter=201 heal=60 hero anim=0x34 hp=12 mp=3
+  t392 orb slot 1 status 2 -> 4
+  t392 orb slot 2 status 2 -> 4
+  t392 orb slot 3 status 2 -> 4
+  t393 item inuse=0x0 phase=2 counter=392 heal=60 hero anim=0x31 hp=12 mp=3
+  t393 orb gone slot 1 (last status 4)
+  t393 orb gone slot 2 (last status 4)
+  t393 orb gone slot 3 (last status 4)
+  t393 events: others=snd(23) draws=0
+  t432 orb slot 4 status 2 -> 4
+  t432 orb slot 5 status 2 -> 4
+  t432 orb slot 6 status 2 -> 4
+  t433 orb gone slot 4 (last status 4)
+  t433 orb gone slot 5 (last status 4)
+  t433 orb gone slot 6 (last status 4)
+  last row: inuse=0x0 phase=2 count=0 anim=0x0 orbs alive=[]
+== water2_lock200_pf hurt None lock general cancel at the head of the tick (INFERENCE on the site)
+  t001 item inuse=0x2e phase=0 counter=0 heal=0 hero anim=0x32 hp=4 mp=3
+  t042 orb born slot 1
+  t062 orb born slot 2
+  t082 orb born slot 3
+  t102 orb born slot 4
+  t122 orb born slot 5
+  t142 item inuse=0x2e phase=1 counter=141 heal=0 hero anim=0x33 hp=4 mp=3
+  t142 orb born slot 6
+  t172 events: others=fx14; fx14; fx14; fx14; fx14; fx14; fx14; fx14; snd(48) draws=0
+  t200 item inuse=0x0 phase=1 counter=198 heal=57 hero anim=0x0 hp=12 mp=3
+  t200 orb gone slot 1 (last status 2)
+  t200 orb gone slot 2 (last status 2)
+  t200 orb gone slot 3 (last status 2)
+  t200 orb gone slot 4 (last status 2)
+  t200 orb gone slot 5 (last status 2)
+  t200 orb gone slot 6 (last status 2)
+  t200 events: fx26 x6 first=fx(id=26,a2=0,x=8833024,y=7571456,z=524289) draws=0
+  last row: inuse=0x0 phase=1 count=0 anim=0x0 orbs alive=[]
+== water2_lock250_pf hurt None lock general cancel at the head of the tick (INFERENCE on the site)
+  t001 item inuse=0x2e phase=0 counter=0 heal=0 hero anim=0x32 hp=4 mp=3
+  t042 orb born slot 1
+  t062 orb born slot 2
+  t082 orb born slot 3
+  t102 orb born slot 4
+  t122 orb born slot 5
+  t142 item inuse=0x2e phase=1 counter=141 heal=0 hero anim=0x33 hp=4 mp=3
+  t142 orb born slot 6
+  t172 events: others=fx14; fx14; fx14; fx14; fx14; fx14; fx14; fx14; snd(48) draws=0
+  t202 item inuse=0x2e phase=2 counter=201 heal=60 hero anim=0x34 hp=12 mp=3
+  t250 item inuse=0x0 phase=2 counter=248 heal=60 hero anim=0x0 hp=12 mp=3
+  t250 orb gone slot 1 (last status 2)
+  t250 orb gone slot 2 (last status 2)
+  t250 orb gone slot 3 (last status 2)
+  t250 orb gone slot 4 (last status 2)
+  t250 orb gone slot 5 (last status 2)
+  t250 orb gone slot 6 (last status 2)
+  t250 events: fx26 x6 first=fx(id=26,a2=0,x=3854848,y=6202368,z=524289) draws=0
+  last row: inuse=0x0 phase=2 count=0 anim=0x0 orbs alive=[]
+== water2_lock352_pf hurt None lock general cancel at the head of the tick (INFERENCE on the site)
+  t001 item inuse=0x2e phase=0 counter=0 heal=0 hero anim=0x32 hp=4 mp=3
+  t042 orb born slot 1
+  t062 orb born slot 2
+  t082 orb born slot 3
+  t102 orb born slot 4
+  t122 orb born slot 5
+  t142 item inuse=0x2e phase=1 counter=141 heal=0 hero anim=0x33 hp=4 mp=3
+  t142 orb born slot 6
+  t172 events: others=fx14; fx14; fx14; fx14; fx14; fx14; fx14; fx14; snd(48) draws=0
+  t202 item inuse=0x2e phase=2 counter=201 heal=60 hero anim=0x34 hp=12 mp=3
+  t352 item inuse=0x0 phase=2 counter=350 heal=60 hero anim=0x0 hp=12 mp=3
+  t352 orb gone slot 1 (last status 2)
+  t352 orb gone slot 2 (last status 2)
+  t352 orb gone slot 3 (last status 2)
+  t352 orb gone slot 4 (last status 2)
+  t352 orb gone slot 5 (last status 2)
+  t352 orb gone slot 6 (last status 2)
+  t352 events: fx26 x6 first=fx(id=26,a2=0,x=5026816,y=8073216,z=524289) draws=0
+  last row: inuse=0x0 phase=2 count=0 anim=0x0 orbs alive=[]
+== water2_lock360_pf hurt None lock general cancel at the head of the tick (INFERENCE on the site)
+  t001 item inuse=0x2e phase=0 counter=0 heal=0 hero anim=0x32 hp=4 mp=3
+  t042 orb born slot 1
+  t062 orb born slot 2
+  t082 orb born slot 3
+  t102 orb born slot 4
+  t122 orb born slot 5
+  t142 item inuse=0x2e phase=1 counter=141 heal=0 hero anim=0x33 hp=4 mp=3
+  t142 orb born slot 6
+  t172 events: others=fx14; fx14; fx14; fx14; fx14; fx14; fx14; fx14; snd(48) draws=0
+  t202 item inuse=0x2e phase=2 counter=201 heal=60 hero anim=0x34 hp=12 mp=3
+  t360 item inuse=0x0 phase=2 counter=358 heal=60 hero anim=0x0 hp=12 mp=3
+  t360 orb gone slot 1 (last status 2)
+  t360 orb gone slot 2 (last status 2)
+  t360 orb gone slot 3 (last status 2)
+  t360 orb gone slot 4 (last status 2)
+  t360 orb gone slot 5 (last status 2)
+  t360 orb gone slot 6 (last status 2)
+  t360 events: fx26 x6 first=fx(id=26,a2=0,x=6568960,y=7868416,z=4587521) draws=0
+  last row: inuse=0x0 phase=2 count=0 anim=0x0 orbs alive=[]
+== water2_lock100_one_free_pf hurt None lock general cancel at the head of the tick (INFERENCE on the site)
+  t001 item inuse=0x2e phase=0 counter=0 heal=0 hero anim=0x32 hp=4 mp=3
+  t042 orb born slot 63
+  t100 item inuse=0x0 phase=0 counter=98 heal=0 hero anim=0x0 hp=4 mp=3
+  t100 orb gone slot 63 (last status 2)
+  t100 events: fx26 x1 first=fx(id=26,a2=0,x=7080448,y=8352768,z=524289) draws=0
+  last row: inuse=0x0 phase=0 count=62 anim=0x0 orbs alive=[]

@@ -1,0 +1,11 @@
+bomb born at (252, 200), slot 0x80127fc4 ; table free (0 blocks added, 1 slots in use besides the hero) ; bush cells: columns 8..12, rows 10..14 (25) ; K = 5 ; seed 0x12345678
+k  +1 rng0=12345678 rng1=12345678 draws=0 bomb(st,tanim,box)=(3, 1, 0) snd=[46]
+k +17 rng0=090BDCC8 rng1=090BDCC8 draws=0 bomb(st,tanim,box)=(3, 1, 1)
+k +18 rng0=C666A38F rng1=6091BC5A draws=1 bomb(st,tanim,box)=(3, 1, 1) cut=[(10, 12)] fx=[(2, 252.0, 200.0, 0.0)] snd=[31]
+k +21 rng0=A2571973 rng1=BCFF9042 draws=5 bomb(st,tanim,box)=(3, 1, 1) cut=[(9, 11), (9, 13), (11, 11), (11, 13)] fx=[(2, 228.0, 184.0, 0.0), (2, 276.0, 184.0, 0.0), (2, 228.0, 216.0, 0.0), (2, 276.0, 216.0, 0.0)] snd=[31, 31, 31, 84, 31] NEW(slot,type,kind274,x,y,z)=[(2, 100, 1, 276.0, 216.0, 0.0)]
+k +32 rng0=D055FD83 rng1=D055FD83 draws=0 bomb(st,tanim,box)=(3, 1, 0)
+k +53 rng0=C7C7C9E2 rng1=C7C7C9E2 draws=0 bomb(st,tanim,box)=(4, 1, 0)
+k +54 rng0=85E33D01 rng1=85E33D01 draws=0 bomb(st,tanim,box)=(0, 0, 0)
+cells cut, sorted (col,row): [(9, 11), (9, 13), (10, 12), (11, 11), (11, 13)] count 5
+entities born after the status 3 (k, (slot,type,kind,x,y,z)): [(21, (2, 100, 1, 276.0, 216.0, 0.0))]
+hero hp 10

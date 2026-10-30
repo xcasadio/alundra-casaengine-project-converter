@@ -387,6 +387,13 @@ ADR-0058) :
     l'interface d'apparition (`WorldProxy.SpawnEntityBySpriteIndex` : les rochers des tomes, l'objet lâché par une caisse brisée, les
     projectiles nés par ce chemin) garde la fraction de pixel de sa position de naissance, comme le binaire (`SpawnWarpEntity` recopie la
     position 16.16) ; aujourd'hui la DLL la pose au pixel entier. Une tranche dédiée, E20.e0a6 (§1.16.6), avant la reprise de h4c2.
+  - **D-E20-93** (2026-10-29, ordre de l'auteur : « continue et enchaine aussi les autres taches de maniere autonome ») — (1) **E20.h4f1** :
+    l'ordre est lu comme la reprise de la tranche en pause (Q-H4F1-R) par une relecture neuve de sa révision 3 (une époque neuve), non
+    comme une reprise sans relecture : relue par un `plan-verifier` frais, **READY** ; (2) **E20.h4f2** (l'eau 2) est détaillée (§1.31.10) ;
+    **E20.h3e** (les arcs de la bombe de l'esquisse §1.30.4) se détaille en deux tranches d'arcs de test seuls, h3e1 (la carte 10) et h3e2
+    (la carte 14) ; elles entrent dans l'ordre du thème 2 après h4f1 : …, h4e2, h4f1, h4f2, h3e1, h3e2, puis la fusion (h3e n'était pas dans
+    l'ordre de D-E20-89 : une lecture de la session principale, les arcs vérifiant sur les vraies cartes les usages de la bombe livrés par
+    h3a et h3b ; à confirmer par l'auteur) ; (3) leurs questions prennent le défaut (D-E20-83).
 
 Règles reconduites : `ALUN_CD.EXE` (France) tranche sur la décompilation, qui se lit et ne se corrige
 pas ; un défaut avéré de l'original se corrige ; tout écart du port est documenté dans le code et ici.
@@ -11978,7 +11985,7 @@ avec `barricade-m392` : se caler contre le haut de la porte, pousser la caisse b
 - **Recette de l'auteur** (non bloquante) : `barricade-m392` : se caler contre le haut de la porte, pousser la caisse basse, la soulever, la
   lancer, passer ; `porter-plateforme-m72` : attendre la plateforme et y monter.
 
-### 1.30 E20.h0 et E20.h3 — Le cadre de l'usage d'un objet, la bombe et les haricots ⏳ (détaillée le 2026-10-18 ; h0a, h3a et h1 (§1.30.5) **READY**, h3b en pause de relecture)
+### 1.30 E20.h0 et E20.h3 — Le cadre de l'usage d'un objet, la bombe et les haricots ⏳ (détaillée le 2026-10-18 ; h0a, A362, h3a et h3b **faites et CONFIRMED** le 2026-10-26 ; h1 (§1.30.5) **faite et CONFIRMED** le 2026-10-30 ; les suivantes à leur section)
 
 **Provenance.** Lecture au binaire du cadre et des tomes du 2026-10-17 (`docs/plan-e20-annexe/e20-h4/`, `report.md` §1 et `check.md`) ; lecture
 au binaire de la bombe et des haricots du 2026-10-18 et sa critique adverse (`docs/plan-e20-annexe/e20-h3/bin/report.md`,
@@ -12516,8 +12523,9 @@ plan, l'index des ADR et un ADR.
 
 - **h3c — les haricots** et **h3d — le pot magique** : **reprises par D-E20-88** (contre la réponse C de Q-H3-3) et détaillées le 2026-10-27
   aux §1.30.4a et §1.30.4b (D-E20-90 : le préréglage `haricots-m144`, le reste comme l'original).
-- **h3e — les arcs** : la carte 10 (le don de la bombe et la roche secrète `0x95`) ; une bombe contre un Beannoïde (un coup) ; l'herbe coupée ; la
-  blessure du héros par sa propre bombe (avec E20.c2b).
+- **h3e — les arcs** : détaillée le 2026-10-29 et le 2026-10-30 en deux tranches d'arcs de test seuls (D-E20-93, D-H3E-1) : **h3e1** (§1.30.4c),
+  la carte 10 (le don de la bombe et la roche secrète `0x95`, la blessure du héros par sa propre bombe), **READY** ; **h3e2** (§1.30.4d), la carte 14
+  (le Beannoïde en un coup, le couvercle, la roche et son cœur moyen, l'herbe et son butin), **READY**.
 
 **Questions de l'auteur** (défauts réversibles retenus en mode autonome ; §2) : Q-H3-1 à Q-H3-8.
 
@@ -12784,7 +12792,428 @@ se consigne ; l'ordre est partagé avec l'ascenseur de la carte 22) ; un nom ref
 
 **Retour arrière.** Retirer l'inscription (le pot redevient un bloc inerte) ; la phase A reste inerte.
 
-#### 1.30.5 E20.h1 — Les cinq objets instantanés : l'herbe, les deux potions, l'extrait et le breuvage ⏳ (détaillée le 2026-10-18 ; REVISE, REVISE, révisions 1 et 2, **READY** à la relecture de clôture, `31fc8b2` ; révision 3 du 2026-10-25 (D-E20-50, D-E20-78, e0c faite), relue à la clôture de la nouvelle époque : REVISE ; en pause de relecture jusqu'à D-E20-88 ; la révision 4 relue le 2026-10-26 (la relecture accordée par D-E20-81 après h0a) : REVISE ; révision 5 relue le 2026-10-27 (la reprise de D-E20-88, nouvelle époque) : REVISE ; révision 6 du 2026-10-27, **READY** à la deuxième relecture de l'époque, `plan-verifier` frais)
+#### 1.30.4c E20.h3e1 — Les arcs de la bombe sur la carte 10 : le don et la roche secrète `0x95` ⏳ (détaillée le 2026-10-29 ; révision 0 relue : REVISE ; révision 1 du 2026-10-30 sur le second tour de l'oracle, relue : REVISE ; révision 1.1 du 2026-10-30 après disposition, **READY** à la relecture de clôture, `plan-verifier` frais ; thème 2, après E20.h4f2, D-E20-93 ; défauts de Q-H3E-1 à Q-H3E-6 pris par la règle de l'auteur du 2026-10-25, D-E20-83)
+
+**Révision 1 (2026-10-30).** La relecture de la révision 0 (REVISE) a relevé quatre blocages, tous faute de mesures ; un second tour de l'oracle
+les lève (des clés intégrées, une par départ : la vraie roche, son programme C[75] lu par le vrai exécuteur, l'enfant, son saut et le ramassage
+réels, les 22 événements de la carte ; `e20-h3e/r2-m10/`, et sa critique fraîche `e20-h3e/r2-m10-critic/`, qui fait foi) : (1) le départ de (h1),
+(176, 440), est mesuré (la blessure à K + 21, le recul jusqu'à 149,00, l'enfant laissé au sol), et les plages de blessure sont réécrites
+mesurées (la tuile (7, 27), x = 180, comprise) ; (2) (r4c) part de (198, 440), mesuré (la bombe au repos à 168,25, Alundra indemne) ; (3) l'enfant
+est mesuré pour chaque arc : sans marche, toute ouverture indemne le fait ramasser en vol, d'où la marche d'éloignement écrite de (r2), le
+ramassage en vol de (r3a) et le retour à pied de (r3b) ; la règle du ramassage est écrite (le recouvrement des boîtes de la fin du tick
+précédent) ; (4) les rouges des mutations sont des noms de tests ou de lignes de théorie. En passant : le départ (156, 440) n'ouvre qu'avec l'appui
+de 3 ticks (immobile, la bombe tombe à 191,25, un pixel trop court) ; la position et le Carré de (r4a) sont écrits ; la roche ne se rouvre pas sans
+rechargement ((r4d)) ; les statuts de l'enfant après un ramassage ne sont pas mesurables sur l'oracle (la fenêtre de message n'y est pas
+modélisée) et ne sont pas affirmés.
+
+**Révision 1.1 (2026-10-30, disposition de la session principale après deux REVISE : FIX).** La relecture de la révision 1 a relevé un
+blocage, corrigé : dans la DLL, le gain d'un objet posé (`+0x274` = 0, `KindPlaced`) ouvre la boîte « … gagné ! » en mode 0, qui arrête les
+entités (`PickupAi.cs:53,62-64,227-262`), alors que l'oracle ne l'ouvre jamais (critique C3) ; (r5) et (r4d) faisaient suivre le gain de (r3b)
+d'une seconde phase : leur phase 1 est désormais celle de (r2a), sans gain (l'enfant au sol, `0x8D`, le programme sur `0xFF`), mesurée avec
+sa seconde phase par la session principale (`e20-h3e/r2-main/m10_reload_nopick.py`, deux passages identiques) ; dans chaque arc, le tick du
+gain est la dernière assertion ; P20 prédit l'état du dialogue au rechargement ; P13 retire l'enfant par le test au lieu d'un ramassage. En
+passant : M4 est placée sur le seul chemin de `0x8B` ; la manette de la phase 2 de (r4d) est écrite ; les sorties de T0a (a) se comparent par
+`cmp`, jamais par le nombre de fichiers ; le titre renvoie aux seules questions de cette tranche.
+
+**Provenance.** Premier tour (2026-10-29, au HEAD `1d3b049f`) : la lecture (`docs/plan-e20-annexe/e20-h3e/disc/report.md`) et sa critique
+(`critic/check.md`) : le bytecode, le rectangle `0x800407C0` (la formule de la DLL, `HitOpcodes.cs` et `HitPass.AxisOverlaps`, est la même), le don
+B[8] et les drapeaux. Second tour (2026-10-30, lecture seule) : `e20-h3e/r2-m10/report.md` (le message final de l'agent, gardé tel quel ;
+`tables/` ses tables par départ, chaque ligne citant `keys/A/<clé>.tsv:<ligne>`, la ligne valant t + 2) et `e20-h3e/r2-m10-critic/check.md` : 82 clés
+rejouées deux fois à l'octet, 349 lignes de tables vérifiées contre leurs fichiers (0 écart), la table maîtresse recalculée ; deux corrections
+(C1, une ouverture avec blessure par le nord fait ramasser l'enfant ; C2, la règle de ramassage) ; C3, les statuts après un ramassage non
+vérifiables ; les 14 enregistrements nés au chargement créés par la vraie fonction : clés identiques. La session principale (révision 1.1) :
+`e20-h3e/r2-main/reload_nopick_reload_A.txt` et `reload_nopick_noreload_A.txt` (= `_B`), la phase 1 sans gain de (r5) et de (r4d). Les deux tranches h3e1 (cette carte) et
+h3e2 (§1.30.4d) partagent cette annexe.
+
+**Prérequis.** Aucun prérequis de code : h3a (ADR-0100) et h3b (ADR-0103) faites, E20.e0c, E20.c1b (le `0x95` de la DLL, K4) et E19 ; la
+bombe `0x23` câblée en production. Ordre : après E20.h4f2 (D-E20-93) ; elle touche `Alundra/SaveGames/TestSaves.cs`, `docs/test-saves.md` et
+`Alundra.Tests/SaveGames/TestSavesTests.cs` (le préréglage de D-H3E-4), comme h1, h2 et h3c : jamais en même temps qu'elles, et T0 recompte
+le test de liste des préréglages au HEAD de départ ; aucune autre tranche ne tourne dans l'arbre.
+
+**But.** Un arc de test seul, comme E20.A362 : jouer sur la vraie carte 10 (« Overworld 2,1-10 ») et le vrai contrôleur ce que l'original
+fait, et l'épingler : le don silencieux de la bombe par l'automate B[8] ; la roche secrète (l'enregistrement 104 et son programme C[75]), qui
+s'ouvre quand une bombe explose dans son rectangle (`0x95`), secoue la caméra et fait sauter vers Alundra un sac de 5 pièces ; les lancers trop
+courts ou trop près qui n'ouvrent rien ; Alundra blessée par sa propre bombe quand elle la lance contre la roche de trop près.
+
+**Faits** (FAIT, MESURÉ ; t = 1 est la première trame après l'arrivée d'Alundra ; chaque trame passe d'abord les événements de carte, puis les
+huit passes du tick, `0x8002E100` puis `0x8002E108` ; K est le tick où la bombe passe au statut 3, 246 dans toutes les clés de la manette de
+référence : l'appui de 3 ticks vers le regard, Rond au tick 4, Carré au tick 50 ; « vu » est le tick où `0x95` renvoie 1 dans le programme).
+- **Le don** (premier tour ; `r2-m10` §6 (c)) : la carte 10 a 22 événements de carte qui couvrent toute la carte ; B[8] (octets 980 à 1131) : si
+  G714 levé → 1096 (une autre branche) ; si G215 baissé → fin ; si G712 baissé → fin ; puis `0x82 [35]` (donner l'objet `0x23`), l'enregistrement
+  34 activé, la boucle d'attente ; mesuré : **le `0x82` tourne à la trame 1**, avant les passes du tick 1 : sac vide, Result = 1 et le compte 0 → 1,
+  la bombe non équipée ; la bombe déjà au sac, Result = 0 et le compte reste 1 (`gift_bag0_G215_G712.txt`, `gift_bag1_G215_G712.txt`) ; G215
+  seul, G712 seul, G215 + G712 + G714, aucun drapeau : aucun `0x82` aux trames 1 à 6 (1 à 12 pour « aucun »), le compte 0 (`gift_bag0_*.txt`).
+  Le binaire `0x80034108` prend pour `0x23` la branche par défaut `0x80033EC8` : **ni son, ni message, ni équipement** ; la DLL : le cas par
+  défaut de `0x82` dans `EventProgramRunner` (`before < PlayerManager.AddOneItemIfUnlocked(…)`, `EventProgramRunner.cs:3193` au HEAD `f2a8dcb7`),
+  qui ne fait rien si `ItemTables` est nul (critique 4.6). G215 est levé par les cartes 95 et 242, G712 par la 246, G714 par la 135 : **le don
+  est inatteignable dans la chaîne portée** ; l'arc lève G215 et G712 lui-même, comme A362 lève G248.
+- **Les effets de bord des drapeaux** (critique 4.4) : G215 et G712 levés, les enregistrements 31 et 35 sont activés et B[19] lance la scène du
+  tutoriel si une entité enfant du joueur entre dans la zone de cases (26..42, 28..44), à l'est (x ≥ 624 px) : les arcs restent à l'ouest de la
+  colonne 26 ; mesuré : les entités 31 et 35 ne changent aucun chiffre (0 écart avec et sans), ni les 14 enregistrements à naître au chargement
+  (bit `0x40`) créés par la vraie fonction (`r2-m10-critic` §4, `keys/allspawn/`).
+- **La roche** : l'enregistrement 104 (bloc invisible, sprite global 25, (252, 440), z de naissance 160 px) et C[75] (octets 6412 à 6467) :
+  `0x2B` ; `0x62 [98, 128, 0, 1]` (`Gravity`) ; `0x95 [149, 9, 26, 0, 3, 3, 2, 8, 8, 3]` ; `0x4B` (faux → le programme redémarre) ; `0x8E [12, 12, 6,
+  2]` ; `Wait 24` ; `0x8F` ; `0x8B [128, 105]` ; `0x5B [137, 1, 96]` ; `0x5E [137, 0, 32]` ; `0x8D [137]` ; `0x59 [137, 0]` ; le code de recherche
+  137 = les entités dont `ParentEntity` est l'entité de référence ; l'enfant : le sprite global 100, l'objet `0x46` (5 pièces : `ItemEffects.ApplyItem`
+  → `PlayerManager.AddMoney(5)`, sans `AddOneItemIfUnlocked`). Mesuré (`r2-m10` §2, `keys/extraA/block_first_ticks.txt:3-24`) : le bloc naît au
+  statut 1 à la trame 1, son Break est consommé à la trame 2 ; dès la trame 3, `0x2B`, `0x62`, `0x95` et `0x4B` tournent à chaque tick jusqu'à
+  l'ouverture ; le bloc tombe de z = 160 à **64,00 et se pose à la trame 22** ; « vu » est le tick qui suit celui où la boîte mémorisée de la bombe
+  recouvre le rectangle (critique §4 : le recouvrement à la fin de K + 24, Result à 1 à K + 25 pour (156, 440)) ; le mot du balancement de la
+  caméra (`0x800E4338`) vaut 1 de vu à vu + 24 et 0 au tick de `0x8F` (vu + 25), les paramètres 12, 12, 6, 2 ; `0x8B` à vu + 25 (l'enfant à
+  (252, 440, z 64), statut 1), `0x5B` et `0x5E` à vu + 26 ; l'enfant touche le sol à `0x5E` + 26, en (171, 440) par l'est et (252, 494) par le sud,
+  et `0x8D` passe à `0x5E` + 27, avec `0x59` ; le programme reste ensuite sur `0xFF` (pc 6464) sans redémarrer, une seconde bombe n'y change rien
+  (`reload_noreload.txt`) ; **si l'enfant disparaît avant que `0x8D` passe** (un ramassage en vol), la recherche 137 ne trouve plus personne et
+  `0x8D` boucle pour toujours (pc 6456). Les cases de la roche : (9..11, 27), hauteur 4 (64 px), le mot `0x1001` (critique 3.1). Le programme ne pose
+  aucun drapeau : la roche se rouvre à chaque chargement (le rechargement, composé par le harnais selon une règle écrite dans `m10_reload.py` —
+  les emplacements vidés sauf Alundra, l'enregistrement 104 recréé par le vrai `0x8003A1B8`, les événements réinitialisés par le vrai `0x8003C510`,
+  Alundra remise à son pixel, les drapeaux gardés — rejoue tous les ticks de la première ouverture, `reload_reload.txt`).
+- **Le lancer contre la roche, par l'ouest** (MESURÉ, `r2-m10` §4, `tables/scan_digest.txt`, la critique CONFIRMÉ ; y = 440, regard à l'est ;
+  l'appui de 3 ticks avance Alundra de 6,09375 px) : départ x ≤ 150 → la bombe au repos ≤ 191,34, jamais ouverte ; 151-153 → vu K + 27 ; 154-160 →
+  K + 25 ; 161-163 → K + 21, tous indemnes ; **164-188** : la bombe contre la face ouest (205,00), vue K + 21, et **Alundra blessée 10 → 5**, à K + 27
+  (164), K + 25 (165-173), K + 21 (174-179), K + 18 (180-188), une seule fois, son recul de 33,09 px vers l'ouest (x de départ − 27,00) ; **189-206**
+  : la bombe rebondit (166,75, 168,25 ou 158,75), rien ne s'ouvre, Alundra blessée à K + 25 (189-191) ou K + 27 (192-194), indemne de 195 à 206.
+  Sans l'appui (Alundra immobile, déjà tournée à l'est) : la bombe au repos à x + 35,25 ; 150-156 jamais ; 157-159 K + 27 ; 160-166 K + 25 ; 167-169
+  K + 21 ; 170 K + 21 et blessée à K + 27. **Par le sud** (x = 252, regard vers le haut ; l'appui recule y de 4,06) : y 460-482 blessée ; 484-494 → vu
+  K + 18, indemne ; 496-500 → K + 21 ; 502-504 → K + 25 ; 506 → K + 27 ; ≥ 508 → jamais.
+- **Le ramassage** (MESURÉ, critique C1 et C2, `crit/pickrule.py` : 36 clés sur 36 et 18 sur 18) : le recouvrement des boîtes **mémorisées à la
+  fin du tick précédent** (Alundra : l'origine (x − 10, y − 7, z), la taille (21, 15, 32) ; l'enfant : (x − 6, y − 4, z), (12, 8, 8)) ; en positions,
+  strictement : −16 < Cx − Hx < 17, −11 < Cy − Hy < 12, −8 < Cz − Hz < 32 ; le verrou du menu (`0x80152F08`, bit de valeur 4) à 0. Sans marche,
+  toute ouverture indemne fait ramasser l'enfant en vol (156, 161, 163, sud 492 et 498 ; 153 au tick où il touche le sol) ; blessée par l'ouest
+  (164-181), Alundra le laisse au sol ; blessée par le sud, elle le ramasse. Les statuts de l'enfant après le gain (le statut 4, l'emplacement
+  libre) dépendent de la fenêtre de message, non modélisée par l'oracle (critique C3) : jamais affirmés ; dans la DLL, le gain d'un objet posé
+  (`+0x274` = 0) ouvre la boîte « … gagné ! » en mode 0, qui arrête les entités (`PickupAi.cs:53,62-64,227-262` au HEAD `f2a8dcb7`) : **le tick
+  du gain est la dernière assertion d'un arc, et aucun arc ne fait suivre un gain d'une autre phase**.
+- **Le générateur et les lectures** (critique §4) : aucun tirage après K dans (156, 440), (252, 492) et l'éloignement de (156, 440) ; les clés ne
+  dépendent pas de la graine (3 graines × 3 clés, le pas par image compris) ; zéro lecture non initialisée, trois mots de BSS à 0 (le mot du
+  menu : pas de menu).
+- **La DLL au HEAD** : aucun test ne charge B[8], le don ni la roche ; `HeroJumpArcTests.A10J`, `EntityContactArcTests.TA10v` et `TB9` chargent
+  déjà la carte 10 par `ArcRun` ; `ArcRun.InventoryTables` lit `ItemTables` du monde ; `CameraSway.Instance` est un singleton statique
+  (`WorldProxy.cs:706`) qu'un test qui le démarre doit remettre à zéro ; `HitOpcodes.TypeNibble` n'est appelé que par `IsTouchedByAttackType`
+  (`0x87`) et `AnyAttackerInRectangle` (`0x95`) (`HitOpcodes.cs:22-69` au HEAD `f2a8dcb7`) ; `HitOpcodesTests.Op95_*` épinglent déjà les bords en
+  unités brutes et le masque.
+
+**Décisions de la session.**
+- **D-H3E-1** (Q-H3E-5, défaut A) — Deux tranches, h3e1 (la carte 10) et h3e2 (la carte 14, §1.30.4d) ; des arcs de test seuls : aucun code de
+  production, pas d'ADR ; un manque révélé par une sonde est un arrêt.
+- **D-H3E-2** (Q-H3E-1, Q-H3E-2 et Q-H3E-4, défauts A) — Comme l'original : la roche se rouvre et redonne 5 pièces à chaque visite (et seulement
+  après un rechargement) ; le don est silencieux et n'équipe pas la bombe ; la bombe lancée de trop près rebondit et n'ouvre rien, d'un peu plus
+  loin elle ouvre mais blesse Alundra.
+- **D-H3E-3** (Q-H3E-6, défaut) — Les arcs lèvent G215 et G712 eux-mêmes ; les deux entités de plus (31 et 35) font partie de la carte ainsi
+  préparée ; aucun arc ne passe à l'est de la colonne 26 après le don.
+- **D-H3E-4** (Q-H3E-3, défaut A, révision 1) — Un préréglage `roche-m10` : la carte 10, la case (6, 27, 0) (x = 156 ; mesuré : la bombe posée
+  sans bouger tombe un pixel trop court, après l'appui de 3 ticks vers l'est la roche s'ouvre à K + 25 et Alundra reste indemne ; depuis la case
+  (7, 27), x = 180, elle est blessée à K + 18), G215 et G712 levés, la bombe au Rond (comme `bombe-m14` ; le don du chargement ne change alors
+  rien) ; le test de liste des préréglages change mécaniquement (D-E0D-12).
+- **D-H3E-5** — Les arcs arrivent par `ArcArrival` au pixel, le regard écrit ; la manette rejoue celle de la clé (l'appui de 3 ticks vers le
+  regard, Rond au tick 4, Carré au tick 50, puis la marche écrite de l'arc, aux ticks de sa clé) ; **chaque tick attendu est écrit dans le test
+  avant l'exécution**, recopié des clés de l'oracle (la règle de c1b-2 et d'A362) ; un soutien de test dans `Alundra.Tests/Support/ArcRun.cs` est
+  permis s'il est sans effet sur les appelants existants (le précédent D-A362-4 (3)), consigné dans l'annexe.
+
+**Périmètre.** `Alundra.Tests/Arcs/` (un fichier de test neuf, nom contrôlé par `check_names.py --rules`) ; au besoin
+`Alundra.Tests/Support/ArcRun.cs` (D-H3E-5) ; `Alundra/SaveGames/TestSaves.cs`, `docs/test-saves.md`, `Alundra.Tests/SaveGames/TestSavesTests.cs`
+(D-H3E-4) ; l'annexe `docs/plan-e20-annexe/e20-h3e/h3e1/` ; ce plan. Aucun autre fichier de production ; pas d'ADR.
+
+**Hors périmètre.** La carte 14 (h3e2) ; la scène de l'enregistrement 34 (C[18], les dialogues 146 à 151) ; la carte 331 (qui recopie B[8] et la
+roche) ; la fenêtre de message du ramassage et les statuts de l'enfant après le gain ; la mort d'Alundra (E18 : un seul coup reçu par arc) ; le
+moteur.
+
+**Tâches.**
+- ⏳ **T0 — Rejeu, chronologie écrite d'avance, sondes, fumée** (deux commits de docs, dans cet ordre). **T0a** (premier commit, avant toute
+  exécution de la carte 10 dans la DLL) : (a) rejouer depuis une copie de `e20-h3e/r2-m10/` (le chemin de tête de chaque lanceur, la variable `S`,
+  remis à la copie, seule modification) `run_all.sh` deux fois (`MANIFEST.md5` identique à celui de l'annexe), `run_scan.sh`, `run_nopress.sh` et
+  `bench/m10_block.py` (identiques à `keys/scanA`, `keys/nopressA`, `keys/extraA`), de `e20-h3e/r2-m10-critic/` `crit/pickrule.py` (36 sur 36,
+  18 sur 18) et de `e20-h3e/r2-main/` `m10_reload_nopick.py` dans ses deux modes (égaux à `reload_nopick_*_A.txt`) ; chaque sortie comparée à
+  l'octet (`cmp`), jamais par le nombre de fichiers ; (b) **la table des ticks attendus**, arc par arc, chaque valeur recopiée d'une ligne citée d'une clé de l'annexe (le fichier et sa
+  ligne ; aucune valeur interpolée ni écrite « environ ») : (g1) et (g5) `gift_bag0_G215_G712.txt`, `gift_bag1_G215_G712.txt` ; (g2) les quatre
+  `gift_bag0_*` ; (r1) `block_first_ticks.txt:3-24` ; (r2) `dep_wa_east_156.tsv`, `dep_wa_east_163.tsv`, `dep_wa_north_492.tsv` (les lignes de
+  `r2-m10` §5) ; (r3a) `dep_north_492.tsv` ; (r3b) `dep_wb_east_156.tsv` ; (r4a) `sword_north_252_480.txt:6-29` ; (r4b) `dep_east_150.tsv` ; (r4c)
+  `dep_reb_198.tsv` ; (r4d) `r2-main/reload_nopick_noreload_A.txt` ; (r5) `r2-main/reload_nopick_reload_A.txt` (sa phase 2 aussi ligne à ligne contre
+  `dep_wb_east_156.tsv`, la même manette) ; (h1) `dep_east_176.tsv:6,52,74,248,269,294,295,321,322,398`
+  (`tables/cards_east.txt`) ; écrite dans l'annexe ; (c) les rouges et les verts des quatre mutations de T2, au nom de test et de ligne de
+  théorie, chacun déduit de la définition de la mutation et de l'assertion nommée qu'elle fait tomber ; (d) la case du préréglage (D-H3E-4) et la
+  liste prédite (le test de liste des préréglages et les lignes de données de ses théories, le nom du Fact d'après le compte réel au HEAD
+  de départ ; rien d'autre). **T0b** (second commit) : (e) une fumée jetable (jamais commitée, versée en `.txt`) qui ne relève **aucun tick de
+  la table** : la carte 10 chargée par `ArcRun`, `ItemTables` non nul, G215 et G712 posés par le spec, quelques images à l'arrivée ; (f) les
+  sondes, prédiction écrite avant (une sonde contredite est un arrêt) : P1 (le don au tick 1, avant les passes ; un seul objet 35, ni son, ni
+  dialogue, la bombe non équipée ; rechargé, rien de plus), P2 (G714 levé, G215 baissé, G712 baissé : le pc 995 jamais atteint), P4 (le bloc 104
+  posé sur la roche, z 64,00 au tick 22, sans la traverser), P5 et P16 (`CameraSway.Instance` démarré à vu, arrêté à vu + 25, remis à zéro par le
+  test), P6 (l'enfant né par `0x8B` porte `ParentEntity` = le bloc ; le code 137 le trouve), P7 (l'ordre du tick de la DLL : les événements de carte
+  avant les passes des entités ; le tick 1 après `ArcArrival` est la trame 1 de l'oracle ; « vu » est le tick qui suit le recouvrement de la boîte
+  mémorisée de la bombe), P8 (le mot `0x1001` des cases (9..11, 27) dans le magasin de cases de la DLL), P9 (le ramassage de la DLL suit la règle
+  de C2 : les boîtes mémorisées du tick précédent, les inégalités strictes), P13 (le code 137 sans correspondance : dans la géométrie de (r2a), l'enfant
+  retiré par le test (son emplacement libéré) au tick qui suit `0x5E`, avant son atterrissage : `0x8D` reboucle à chaque tick jusqu'au tick 396
+  sans jamais passer, comme après le ramassage en vol de l'oracle, `dep_east_156.tsv`, le pc 6456 jusqu'au bout ; après `0x59`, le programme
+  reste sur `0xFF`, une bombe de plus ne le relance pas), P15 (`ItemTables` non nul), P19 (le recensement, à chaque tick
+  de chaque arc de T1, des entités qui passent tous les filtres de `AnyAttackerInRectangle` sauf le quartet et dont la boîte mémorisée recouvre le
+  rectangle : la bombe seule, et l'épée seule dans (r4a)), P20 (le rechargement d'`ArcRun` suit la règle de composition de `m10_reload.py` :
+  l'enregistrement 104 recréé, son programme au pc 0, les événements réinitialisés, les drapeaux gardés, Alundra à son pixel, regard à l'est ;
+  au premier tick de la phase 2, aucune boîte ouverte et aucune entité arrêtée, la phase 1 n'ayant pas de gain).
+- ⏳ **T1 — Les arcs et le préréglage** (un tick par image, la cadence des clés ; G215 et G712 levés sauf mention ; la bombe au Rond par le spec,
+  sauf (g1) à (g5) ; chaque étiquette est un Fact, ou une théorie dont chaque ligne est nommée en T0a (c)) : (g1) le don, le sac vide : le `0x82`
+  au tick 1, Result 1, le compte 0 → 1, la bombe non équipée, aucun `0x82` aux ticks 2 à 6 ; (g2) une théorie à quatre lignes (G215 seul, G712
+  seul, G215 + G712 + G714, aucun drapeau) : aucun `0x82` aux ticks 1 à 6 (1 à 12 pour « aucun »), le compte 0 ; (g5) la bombe déjà au sac et
+  équipée : le `0x82` au tick 1, Result 0, le compte 1, l'équipement inchangé ; (r1) le bloc : z de 160 à 64,00 au tick 22, posé sans traverser ;
+  (r2) une théorie à trois lignes, l'ouverture indemne et l'enfant laissé au sol par une marche d'éloignement écrite (Gauche tenue aux ticks 60
+  à 99 par l'est, Bas aux ticks 60 à 99 par le sud) : (r2a) le départ (156, 440), vu K + 25 ; (r2b) (163, 440), vu K + 21 ; (r2c) (252, 492)
+  regard vers le haut, vu K + 18 ; chacune : le repos de la bombe, K, vu, le mot du balancement de vu à vu + 24, `0x8F` et `0x8B` à vu + 25,
+  `0x5B` et `0x5E` à vu + 26, l'enfant au sol (171, 440) ou (252, 494) à vu + 52, `0x8D` et `0x59` à vu + 53, l'argent 0 et les PV 10 jusqu'au
+  tick 396 ; (r3) une théorie à deux lignes, Alundra ramasse l'enfant : (r3a) (252, 492) sans marche : vu K + 18, l'argent 0 → 5 à K + 67, l'enfant
+  en vol en (252, 488, z 22) au tick du gain, la dernière assertion ; (r3b) (156, 440), l'éloignement de (r2a) puis Droite tenue aux ticks
+  326 à 370 : l'enfant au sol à K + 77, `0x8D` à K + 78, l'argent 0 → 5 à K + 108, Alundra en (158,44, 440), la dernière assertion ; (r4a) l'épée : (252, 480) regard vers
+  le haut, sans appui, Carré au tick 4 : Result à 0 à chaque tick de 4 à 24 et le programme au pc 6413, avec la preuve du recouvrement dans le
+  test (à chacun de ces 21 ticks, la boîte mémorisée de l'épée recouvre le rectangle et son quartet vaut 1 ≠ 4) ; (r4b) (150, 440) : la bombe au
+  repos en 191,34 au tick 73, Result à 0 partout, la bombe explose quand même (le statut 4 à K + 53, libre à K + 54), PV 10 ; (r4c) (198, 440) : la
+  bombe rebondit et se repose en 168,25 au tick 76, Result à 0 partout, PV 10 ; (r4d) pas de seconde ouverture sans rechargement : la phase 1 de
+  (r2a) (sans gain : l'enfant au sol à K + 77, `0x8D` à K + 78, le programme sur `0xFF`, Alundra arrêtée en (88,97, 440)), jusqu'au tick 396 ; puis,
+  sans rechargement, la manette de référence rejouée, le temps remis à 1 au tick qui suit (l'appui de 3 ticks vers l'est, Rond au tick 4, Carré au
+  tick 50, Gauche tenue aux ticks 60 à 99), pendant 150 ticks après son K (K = 245) : `0x95` jamais exécuté par le programme, le pc 6464, ni
+  `0x8E` ni enfant nouveau, l'argent 0 ; (r5) le rechargement : la phase 1 de (r2a), la carte rechargée par `ArcRun` (P20), puis la manette de
+  (r3b) (l'éloignement puis le retour) : les ticks de la phase 2, relatifs au rechargement, égaux à ceux de (r3b) (K = 246, vu K + 25, `0x8B` à
+  K + 50, `0x5E` à K + 51, l'enfant au sol à K + 77, `0x8D` à K + 78), un second enfant, l'argent 0 → 5 à K + 108, la dernière assertion ; (h1) la blessure : (176, 440) sans marche : la bombe
+  contre la face à 205,00 (le tick de R-EL-5), vu K + 21 et Alundra blessée 10 → 5 au même tick (animation 49), son recul jusqu'à 149,00, `0x8B` à
+  K + 46, `0x5B` et `0x5E` à K + 47, l'enfant au sol en (171, 440) à K + 73, `0x8D` à K + 74, jamais ramassé (l'argent 0), les PV 5 jusqu'au tick
+  396 (un seul coup). Puis le préréglage `roche-m10`, sa ligne de liste et son test de contenu : la nouvelle partie, la carte 10, la case de T0a
+  (d), G215 et G712 levés, la bombe au Rond (rouge si un drapeau manque ou si la case change). La suite entière en Release (copie neutralisée)
+  puis en Debug en dernier, zéro échec ; `cmp` ; `check_names.py --rules`.
+- ⏳ **T2 — Verifier frais** (la session principale), avec quatre mutations jetables du HEAD de départ, appliquées par script et annulées (`git
+  diff` vide après chacune). **Portée des prédictions** : les tests du fichier de l'arc et le test de contenu du préréglage. Rouges et verts
+  prédits, exactement (T0a (c), écrits avant toute exécution) : **M1** `HitOpcodes.TypeNibbles[3]` de 4 à 5 (la bombe ne passe plus le quartet de
+  `0x95`) : rouges (r2a), (r2b), (r2c), (r3a), (r3b), (r4d), (r5), (h1) (chacun affirme un vu) ; verts (g1), les quatre lignes de (g2), (g5), (r1),
+  (r4a), (r4b), (r4c), le préréglage (la carte 10 n'a pas de `0x87` de type 3 sur ces chemins : T0a (c) le relit) ; **M2** dans `AnyAttackerInRectangle` seul,
+  `AttacksWithNibble(attacker, nibble)` (`HitOpcodes.cs:69`) remplacé par la même condition sans la comparaison du quartet (`HasFrameBox` et
+  l'attribut non nul gardés ; `0x87` inchangé) : rouge (r4a) (l'épée ouvre) ; verts tous les autres (P19 :
+  aucun autre attaquant dans le rectangle) ; **M3** dans le cas par défaut de `0x82` (`EventProgramRunner`, le portage de `0x80033EC8`), l'appel
+  d'`AddOneItemIfUnlocked` remplacé par `PlayerManager.GetNumberOfItem` (le compte inchangé) : rouge (g1) ; verts (g2), (g5) (Result 0 et le
+  compte 1 inchangés), les arcs de la roche (la bombe donnée par le spec, l'argent par `AddMoney`) et le préréglage ; **M4** dans le cas `0x8B` d'`EventProgramRunner`
+  (`EventProgramRunner.cs:2469`), le `ParentEntity` de l'entité rendue par `SpawnEntityNextToEntity` remis à null (la fabrique,
+  `EntitySpawnFactory.cs:659`, partagée avec `0x2D` et `0x8A`, inchangée) : rouges (r2a), (r2b), (r2c), (r3a), (r3b), (r4d), (r5), (h1) (chacun affirme le saut, le sol, `0x8D` ou le gain ;
+  `dep_mutP_east_156.txt:5-10` : l'enfant reste en (252, 440, z 64)) ; verts (g1), (g2), (g5), (r1), (r4a), (r4b), (r4c), le préréglage.
+
+**Acceptation.** Les sorties de T0a (a) identiques ; dans `git log`, le commit de T0a (la table (b)) précède celui de la fumée et tout lancement de
+la carte 10 ; (g1) à (h1) égaux à la table écrite d'avance ; les quatre mutations tuées, leurs rouges et leurs verts égaux aux prédictions, nom
+par nom ; la suite en Release et en Debug, zéro échec ; aucun test hors de la liste de T0a (d) déplacé ; moteur, convertisseur et données sans
+diff. **Recette de l'auteur** (non bloquante) : `roche-m10` : la bombe posée et lancée sans bouger tombe juste trop court (rien ne s'ouvre) ;
+avancer d'un demi-pas vers la roche, puis poser et lancer : la caméra tremble environ 0,4 s après l'explosion et un sac saute de la roche vers
+Alundra (5 pièces) ; un pas de plus vers la roche et Alundra est blessée par sa propre bombe (la roche s'ouvre quand même) ; collée à la roche,
+la bombe rebondit et rien ne s'ouvre ; une seconde bombe ne rouvre pas la roche ; sortir et revenir : la roche se rouvre.
+
+**Arrêts.** Un écart entre un arc et la table écrite d'avance (hors R-EL-5 sur le seul tick où la bombe touche la face de la roche) ; une sonde
+contredite ; un besoin de code de production ; un test hors de la liste prédite qui bouge ; une réponse de l'auteur autre que le défaut à Q-H3E-1
+à Q-H3E-6.
+
+**Budget.** Un `executor` pour T0 et T1 ; deux tentatives ; un `plan-verifier` avant, un verifier frais après.
+
+**Retour arrière.** Retirer le fichier de l'arc, le soutien d'`ArcRun` et le préréglage ; rien d'autre ne change.
+
+#### 1.30.4d E20.h3e2 — Les arcs de la bombe sur la carte 14 : le Beannoïde en un coup, le couvercle, la roche et l'herbe ⏳ (détaillée le 2026-10-29 ; révision 0 relue : REVISE ; révision 1 du 2026-10-30 sur le second tour de l'oracle, **READY** à la deuxième relecture, `plan-verifier` frais ; thème 2, après E20.h3e1, D-E20-93 ; défauts de Q-H3E-1 à Q-H3E-8 pris par la règle de l'auteur du 2026-10-25, D-E20-83)
+
+**Révision 1 (2026-10-30).** La relecture de la révision 0 (REVISE) a relevé quatre blocages, levés par un second tour de l'oracle sur les
+cellules réelles de la carte 14 (`e20-h3e/r2-m14/`, et sa critique fraîche `e20-h3e/r2-m14-critic/`, qui fait foi) et une mesure de la session
+principale (`e20-h3e/r2-main/`) : (1) chaque arc dit comment naît la bombe (posée par l'interface, la mèche réduite à 2, ou son statut 3 forcé,
+comme les clés), où sont Alundra (à 5 tuiles au moins de chaque Beannoïde : tous dormants, jamais blessée) et le Beannoïde (à son pixel), et cite
+la clé mesurée dans cette géométrie, recul compris ; le bord nord de la zone du Beannoïde, tronqué par une marche du terrain, est écrit tel quel ;
+(2) le butin du Beannoïde est le contenu tiré à sa création : `0x47` (le type 101) pour l'enregistrement 1 dans `ArcRun`, mesuré avec ce contenu et
+déjà épinglé par `BeannoideLootArcTests` ; (3) les départs de (h1) et de (s1) sont mesurés de bout en bout, cœur compris, en un seul relevé
+chacun (la graine posée à K, les PV de départ, la marche écrite) ; (4) chaque mutation est écrite au niveau du code, avec des rouges et des verts
+sans condition. En passant : le gain du cœur moyen vaut `max(1, PVmax / 4)` ; la même bombe coupe le buisson (12, 24) près de la roche, d'où la
+graine posée à K ; le préréglage `bombe-m14` réveille le Beannoïde de l'enregistrement 3 (les arcs de l'herbe partent de (780, 696)).
+
+**Provenance.** La lecture et la critique du premier tour (§1.30.4c, `docs/plan-e20-annexe/e20-h3e/`) ; le second tour (2026-10-30, lecture
+seule) : `e20-h3e/r2-m14/report.md` (le message final de l'agent, gardé tel quel) et `e20-h3e/r2-m14-critic/check.md` : toutes les valeurs
+rejouées à l'octet (372 fichiers sur 372), trois recommandations corrigées (le gain du cœur, les départs trop près d'un bord de palier, la hauteur
+de naissance de l'enfant, mesurée : 144,0) et des mesures ajoutées (les paliers des départs 296 à 333, l'enveloppe de ramassage, les bords
+fractionnaires, la marge de marche, le soin selon les PV max) ; `e20-h3e/r2-main/arc_rock_combined_A.txt` (= `_B`) : (h1) et (s1) exactement
+comme écrits ici, un relevé chacun.
+
+**Prérequis.** Aucun prérequis de code (ceux de h3e1) ; E14.a1b (le Beannoïde : A1, C1, D1 enregistrés, E1 = `DestroyEntity(e, −1)`) : l'arc
+**ne relève pas du thème 4** ; les types 392 (×2) et 455 (×3) de la carte 14 meurent d'un coup de bombe mais n'ont pas d'IA native : aucun arc ne
+s'appuie sur eux. Ordre : après h3e1 ; elle ne touche pas aux préréglages (`bombe-m14` existe) ; aucune autre tranche ne tourne dans l'arbre.
+
+**But.** Un arc de test seul : sur la vraie carte 14 (« Overworld 3,1-14 », l'arène des Beannoïdes), épingler la mort entière d'un Beannoïde
+d'un seul coup de bombe, le couvercle 243 détruit par la bombe, la roche de la 14 (le même programme, un plateau de 80 px, un cœur moyen pour
+enfant) approchée par l'est, et l'herbe coupée par la bombe avec son butin.
+
+**Faits** (FAIT, MESURÉ ; `r2-m14` §1 à §6, la critique §2 à §6 ; K le tick où la bombe est au statut 3 : t4 pour une mèche réduite à 2, t5 pour
+le statut forcé de l'herbe, t246 pour un lancer).
+- **La carte 14** : 7 Beannoïdes (enregistrements 0 à 6, page 79), le couvercle 243 (enregistrement 24, absent au chargement), la roche
+  (enregistrements 14 et 23), une cuvette de pot magique (type 409, enregistrement 18), 179 cases coupables. **Le couvercle** : B[6] l'active tant
+  que le drapeau 1786 est baissé ; C[2] le décale de (−4, −4), à (476, 180, z 80) ; D[1] `0x87 [135, 128, 3]` (le type 3, la bombe : `HitOpcodes.
+  TypeNibbles[3]`) lève 1786 et pose le statut 3 ; E19 (h3a) le détruit alors, le son `0xE6` et l'effet 11 ; 1786 n'est lu que par B[6] : un couvercle
+  détruit ne revient pas. Aucun arc ne lève 1786 : le couvercle est actif dans tous, jamais touché ailleurs que dans (l1), les bombes des autres
+  arcs à 193 px ou plus (`lid_arcs_A.txt:1-14`) ; une bombe posée 10 px au sud du couvercle le touche au tick 21 = K + 17 (`:10`, Alundra en (100,
+  100), regard vers le bas, `r2_lid_arcs.py:46-56`). L'oracle ne fait pas tourner l'interpréteur d'événements de la carte 14 : B[6], C[2] et C[14]
+  y sont joués d'après le bytecode.
+- **Le réveil** (FAIT, le binaire `0x80066154` et `BeannoideAi.cs:73` : `rel0 < 4 && rel1 < 4`, la différence de tuiles) : un Beannoïde dort tant
+  qu'Alundra est à 4 tuiles ou plus sur un axe ; mesuré : réveillé à 3, dormant à 4 (`B/SUMMARY.txt:47-52`) ; les sept dorment pour Alundra en (540,
+  472), (540, 632), (660, 552), (420, 552), (420, 472) et (780, 696) (`others_dormancy_by_hero.txt:1-5,8`) ; (756, 696), la case du préréglage
+  `bombe-m14`, réveille l'enregistrement 3 (`:7`).
+- **Le Beannoïde sous la bombe** (MESURÉ, `r2-m14` T1.1 à T1.6) : l'enregistrement 1 à son pixel (540, 552, z 48), la bombe née par l'interface
+  (`SpawnWarpEntity`, la page 0, le sprite global 2) à (540, 552, 48), sa mèche réduite à 2 (le statut 3 à t4), Alundra en (540, 472, z 96), PV 10 :
+  le premier contact (`+0x224`, trois étincelles de l'effet 9) à K + 17 ; D1 à K + 18 : la vie 9 → 0, l'animation 5, l'octet mourant à 1, le son 65,
+  le recul **loin d'Alundra** (`EnemyHelpers.HitReaction`, `GetDirectionToTarget(soi − héros)`) de (0, +2) par tick de K + 18 à K + 21, (0, +1,25) de
+  K + 22 à K + 28, (0, +0,249985) à K + 29, (0, +0,000015) à K + 30, jusqu'en (540, 569) ; l'animation 7 à K + 22 ; l'animation 6, les drapeaux `0x103`
+  → `0x143` et le son 64 à K + 31 ; le statut 4 à K + 40 : le son 84, l'effet 8, l'objet né à (540, 569, 48) (statut 1, `+0x274` = 1) ; la case libre
+  à K + 41 ; la bombe libre à K + 54 (`B/b1_main_heroN.txt`) ; un seul coup quelle que soit l'animation (0, 1, 3, 4 : K + 17 ; 7 : K + 20). La bombe à
+  20 px à l'ouest (520, 552), Alundra au nord : le contact à K + 20, D1 à K + 21, le recul toujours vers le sud, (0, +2) puis (0, +1,25), jusqu'en (540,
+  569), le statut 4 à K + 43, libre à K + 44 (`bean_bomb_west20_heroN.txt:4-35`). **Les bords** (Alundra au nord ; la bombe = le Beannoïde + (dx, dy) ;
+  `B/SUMMARY.txt:9-39`) : dx ±33 → le contact à K + 26, ±34 → aucun ; dy +22 → K + 26, +23 → aucun ; (±33, +22) → K + 26, (±34, +22) et (±33, +23) →
+  aucun ; touchés, D1 au contact + 1 et le statut 4 au contact + 23 ; **au nord, la marche du terrain** (la cellule (22, 32), hauteur 4) soulève la
+  bombe à z 64 dès y ≤ 534 : dy −17 → K + 24, dy −18 et au-delà → aucun ; partout Alundra reste à 10 PV ; touché ssi |dx| < 34 et |dy| < 23 sur la
+  différence réelle (`c_bean_frac_A.txt`).
+- **Le butin** (FAIT, le binaire : `0x80032A40`, appelée à la seule fin de `InitializeEntity`, tire le contenu et le range en `+0x3C` ; la mort
+  (`0x8003A59C` → `0x80032B90`) ne lit que `+0x3C`, ne tire rien, crée l'objet et joue le son 84 ; la DLL : `RollLootAtCreation` → `LootRoll.Roll`,
+  puis `LootDrop.SpawnContents`) : l'enregistrement 1 dans `ArcRun` (`GameRandom.InitialSeed = 0xB017C93D`, `Reset` avant et après le chargement)
+  a pour contenu `0x47`, le type 101 (`loot_sequence_A.txt:1-7`, le modèle et la critique égaux, `BeannoideLootArcTests.cs:28`) ; la chronologie
+  de (b1) avec ce contenu : le type 101 à (540, 569, 48) au statut 4 (`bean_main_dllcontent_A.txt:2,29,46`) ; le générateur changé après la
+  création ne change ni l'objet ni le son (`loot_indep_A.txt:1-6`) ; sans contenu, ni objet ni son 84 (`loot_death_A.txt:1`).
+- **La roche de la 14** : l'enregistrement 14, C[14] (octets 488 à 543), le programme de la 10 avec `0x95 [8, 24, 5, 3, 3, 2, 8, 8, 3]` (l'origine
+  (192, 384, 80), 72 × 48) ; les cases (8..10, 25), hauteur 9, sur un plateau de hauteur 5 ; C[14] pose `Gravity` à chaque tick : le bloc descend
+  de 160 à **144,0** en 8 ticks (critique 5.1, `c_block_settle_grav_A.txt:9-10`) — l'enfant naît à la hauteur du bloc, et une naissance à 152 ou
+  160 déplacerait l'atterrissage et le ramassage (`c_blockz_A.txt`) ; l'enfant : l'enregistrement 23, le sprite 115, l'objet `0x55` =
+  `HeroHeals.MediumHeart`, le gain `max(1, PVmax / 4)` (critique 4.1, `c_heal_hpmax_A.txt:1-9` : 2 pour PVmax 10). **Le lancer par l'est** (y =
+  408, regard à l'ouest, la manette de `c_k3_hero.py` : Gauche tenue aux ticks 1 à 3, Rond au tick 4, Carré au tick 50 ; critique 4.3) : la blessure
+  10 → 5 à K + 18 (≤ 298), K + 21 (299-304), K + 25 (305-311), K + 27 (312-314), aucune dès 315 ; vu K + 21 de 299 à 319, K + 25 de 320 à 328, K + 27 à
+  329, jamais dès 330. **Le buisson (12, 24)** est coupé par la même bombe (à K + 25 pour 300 à 312, à K + 21 pour 316 et 324) ; sans graine posée,
+  un objet peut y naître (critique 5.3) ; avec la graine `0x12345678` posée à K, aucun (`rock_births_and_cuts.txt:7-21`).
+- **L'herbe** (MESURÉ, `r2-m14` T3.1 ; `BombAi.CheckAndTriggerTileEffect` → `TileEffect.Trigger` → `LootDrop.SpawnRandomLoot(0xFF)`, le seul
+  appelant, le son 31 par case) : la bombe née par l'interface à (684, 696, z 16), son statut 3 forcé et la graine posée à la fin du tick 5 = K,
+  Alundra en (780, 696, z 16), tous les Beannoïdes dormants, jamais blessée : la case (28, 43) coupée à K + 18 (1 tirage, le son 31) ; (27, 42),
+  (27, 44), (29, 42) à K + 21 ; la graine `0x12345679` : 4 tirages à K + 21, les sons 84, 31, 31, 31, l'objet du type 101 à (660, 680, 16) ; la graine
+  `0x12345678` : 3 tirages, les sons 31, 31, 31, aucun objet ; la bombe libre à K + 54 ; l'identifiant de l'effet des cases dépend du banc (2 ou 5)
+  : jamais affirmé ; **le pas par image du générateur compte** (sans lui, deux objets) ; avec tous les placements réels de la carte, aucune autre
+  entité ne tire entre K et K + 21.
+- **La DLL au HEAD** : `W2_*` de `BombWorldTests` fixe le premier contact, la vie 9 → 0 et un seul changement de vie sur une arène synthétique,
+  pas la mort entière ; `BeannoideLootArcTests` (l'épée, la carte 14 ; le contenu `0x47`) et `BeannoideGrateArcTests.G116` ; `OlenBombLidArcTests`
+  (le couvercle de la 362, la chronologie qui suit le contact) ; `GameRandom.AdvanceFrame` (`WorldProxy.cs:3104`) ; `Damage.ResolveBalanceTarget` :
+  la réponse `r & 0xC0 == 0x40` tue (0), `0x80` et `0xC0` laissent la vie ; `ScriptHelper.GetDirectionToTarget(0, 0)` = 24 (y < 1 → la branche 2,
+  `DirectionTable[0]` = 0), la direction de l'est, alors que le sud vaut 0.
+
+**Décisions de la session.**
+- **D-H3E-6** (Q-H3E-7, défaut) — La roche de la 14 approchée par l'est (y = 408) : le Beannoïde 0 reste dormant, le 6 en (324, 488) aussi.
+- **D-H3E-7** (Q-H3E-8, défaut ; révision 1) — Un arc unique « blessée par sa propre bombe, puis le cœur moyen » : le départ en (300, 408) regard à
+  l'ouest, PV 10 (PVmax 10), la roche ouverte à K + 21, Alundra blessée 10 → 5 à K + 21, l'enfant au sol en (309, 408, 80) à K + 73 ; elle marche
+  vers lui (Gauche tenue aux ticks 320 à 326, de K + 74 à K + 80 ; une marche de 2 ticks suffit, `c_walkmargin_300.txt`) et ses PV montent de 5 à
+  7 à K + 76 (le gain de `HeroHeals.MediumHeart` au HEAD de départ, relu par T0).
+- **D-H3E-8** (révision 1) — Le Beannoïde reste à son pixel (l'enregistrement 1, (540, 552, 48)) ; la bombe naît par l'interface au pixel écrit,
+  sa mèche réduite à 2 (le statut 3 au tick 4 = K), comme les clés ; pour l'herbe, son statut 3 forcé à la fin du tick 5 = K ; Alundra posée par
+  `ArcArrival` au pixel écrit ; **aucune manette** dans ces arcs : l'exception à D-H3E-5.
+- **D-H3E-9** — Les arcs de la roche et de l'herbe posent la graine du générateur à la fin du tick K (`0x12345678`, ou `0x12345679` pour (g1)),
+  comme les clés ; le pas par image de la DLL est gardé ; les arcs du Beannoïde et du couvercle ne posent rien (leur issue ne dépend pas du
+  générateur).
+
+**Périmètre.** `Alundra.Tests/Arcs/` (un fichier de test neuf, nom contrôlé) ; au besoin `Alundra.Tests/Support/ArcRun.cs` (D-H3E-5 : la naissance
+de la bombe par l'interface, sa mèche, son statut forcé, la graine posée) ; l'annexe `docs/plan-e20-annexe/e20-h3e/h3e2/` ; ce plan. Aucun fichier de
+production ; pas d'ADR ; aucun préréglage.
+
+**Hors périmètre.** Les types 392 et 455 (E14) ; la cuvette du pot magique (h3d) ; la marche et l'attaque des Beannoïdes réveillés ; le lancer de
+la bombe vers un Beannoïde ou l'herbe (non mesuré) ; la mort d'Alundra (E18) ; le moteur.
+
+**Tâches.**
+- ⏳ **T0 — Chronologie écrite d'avance, sondes, fumée** (deux commits de docs, dans cet ordre). **T0a** (avant toute exécution de la carte 14
+  dans un arc neuf) : (a) rejouer depuis une copie `e20-h3e/r2-m14-critic/run_critic.sh A` et `run_loot.sh` (le chemin de tête, la variable `C`,
+  remis à la copie, seule modification), leurs sorties égales à celles de l'annexe et à `r2-m14/out/` (`md5sum -c r2-m14/out/MANIFEST.md5`), et
+  `e20-h3e/r2-main/arc_rock_combined.py` (égal à `arc_rock_combined_A.txt`) ; (b) **la table des ticks attendus**, chaque valeur recopiée d'une
+  ligne citée : (b1) `B/b1_main_heroN.txt` et `bean_main_dllcontent_A.txt` ; (b2) `B/SUMMARY.txt:9-39` ; (b4) `bean_bomb_west20_heroN.txt` ; (l1)
+  `lid_arcs_A.txt:10`, puis les ticks qui suivent le contact, ceux d'`OlenBombLidArcTests` (la clé d'h3a, relue au HEAD de départ) ; (s1) et (h1)
+  `arc_rock_combined_A.txt` ; (g1) et (g2) `G/g_hero780_seed12345679.txt`, `G/g_hero780_seed12345678.txt` ; écrite dans l'annexe ; (c) les rouges et
+  les verts des cinq mutations de T2, au nom de test et de ligne de théorie, déduits des définitions ; (d) la liste prédite (vide). **T0b** : (e)
+  une fumée jetable (versée en `.txt`) qui ne relève aucun tick de la table : la carte 14 chargée par `ArcRun`, 1786 baissé, le couvercle activé ;
+  (f) les sondes, prédiction écrite avant : P3 (`HitOpcodes.AnyAttackerInRectangle` contre les points de K1 sur le plateau de la 14, la bombe née
+  par l'interface : 0 écart ; la convention Z + 1, ADR-0026), P8 (le mot `0x1001` des cases (8..10, 25)), P10 (le couvercle : B[6] l'active, C[2]
+  le pose en (476, 180, 80), la bombe 10 px au sud → le contact à K + 17, puis D[1], 1786, le statut 3, détruit un tick après par E19, le son `0xE6`,
+  l'effet 11 ; rechargé, pas de couvercle), P12 (l'herbe réelle : les quatre cases de la grappe), P17 (les sept Beannoïdes présents et dormants
+  à chaque tick de chaque arc), P18 (la graine posée de sorte que le premier tirage du tick K + 1 parte d'elle, comme la clé, `r2_grass.py:49-96` ;
+  un seul pas par image entre les passes de deux ticks ; jusqu'à K + 21, les seuls tirages des cases coupées : le nombre de pas du générateur,
+  de la graine au pas par image qui suit les passes de K + 21, vaut 21 + d, d les tirages de la table, 5 pour `0x12345679` et 4 pour
+  `0x12345678` ; pour (s1) et (h1), aucun tirage entre K et la coupe du buisson hors d'elle), P21 (la bombe née par
+  l'interface au pixel, la mèche réduite à 2 : le statut 3 au tick 4 ; le statut forcé de l'herbe à la fin du tick 5), P22 (le contenu de
+  l'enregistrement 1 lu avant l'explosion : `0x47`), P23 (le bloc de la roche : `PosZ` de 160 à 144,0 en 8 ticks, 144,0 au tick de `0x8B`).
+- ⏳ **T1 — Les arcs** (un tick par image ; chaque étiquette est un Fact, ou une théorie dont chaque ligne est nommée en T0a (c)) : (b1) le Beannoïde
+  en un coup (D-H3E-8, la géométrie de `b1_main_heroN`) : le contact, D1, le son 65, le recul tick par tick, les animations 7 et 6, le son 64, le
+  statut 4, le son 84, l'effet 8, l'objet du type 101 à (540, 569, 48), la case libre, les six autres Beannoïdes dormants à la vie 9, Alundra à 10
+  PV ; (b2) une théorie, une ligne par bord de `B/SUMMARY.txt:9-39` (les douze bords est, ouest et sud, et le nord à −17 et −18) : touchés, le
+  contact et D1 (la vie 0) aux ticks de la ligne ; indemnes, aucun contact, la vie 9 jusqu'à K + 60 ; (b4) la bombe à 20 px à l'ouest
+  du Beannoïde : le contact à K + 20, le recul vers le sud tick par tick, le statut 4 à K + 43 ; (l1) le couvercle (P10) ; (s1) la roche par l'est,
+  le départ (324, 408), PV 5, la graine à K : la bombe à K en (282,6562, 408, 80), vu K + 25, l'enfant né à K + 50 en (228, 408, 144), `0x5B` et `0x5E` à
+  K + 51, ramassé en vol : les PV 5 → 7 à K + 76, Alundra jamais blessée, le buisson (12, 24) coupé à K + 21 sans objet ; (h1) l'arc de D-H3E-7, la
+  graine à K : la bombe à K en (274,0, 408, 80) (le tick de R-EL-5), vu et la blessure à K + 21, l'enfant né à K + 46 en (228, 408, 144), `0x5B` et
+  `0x5E` à K + 47, au sol en (309, 408, 80) à K + 73, `0x8D` à K + 74, la marche, les PV 5 → 7 à K + 76, le buisson coupé à K + 25 sans objet ; (g1)
+  l'herbe, la graine `0x12345679` : les quatre cases aux ticks de la table, le nombre de tirages (1 à K + 18, 4 à K + 21, lu sur l'état du
+  générateur comme P18), les sons 84 puis 31, 31, 31, l'objet du type 101 à (660, 680, 16) à K + 21 ; (g2) la graine `0x12345678` : les quatre cases,
+  les tirages 1 puis 3, aucun objet. La suite entière en Release (copie neutralisée) puis en Debug en dernier, zéro échec ; `cmp` ;
+  `check_names.py --rules`.
+- ⏳ **T2 — Verifier frais** (la session principale), avec cinq mutations jetables du HEAD de départ, appliquées par script et annulées (`git
+  diff` vide après chacune). **Portée** : les tests du fichier de l'arc. Rouges et verts prédits, exactement (T0a (c)) : **N1** dans
+  `Damage.ResolveBalanceTarget`, le cas `kind == 0x40` rend `hp` (l'effet de `0x80`) : rouges (b1), (b4) et les lignes touchées de (b2) (le Beannoïde
+  garde sa vie) ; verts les lignes indemnes de (b2), (l1) (le couvercle détruit par `0x87`), (s1) et (h1) (la blessure d'Alundra est un calcul de
+  dégâts, la réponse `kind == 0`), (g1), (g2) ; **N2** dans `EnemyHelpers.HitReaction`, le héros remplacé par l'entité qui touche (la direction
+  `GetDirectionToTarget(soi − attaquant)`) : rouges (b1) (le vecteur nul → 24, l'est, au lieu de 0, le sud) et (b4) ((+20, 0) → 24) ; verts (b2) (le
+  contact et la vie seuls), (l1), (s1), (h1), (g1), (g2) ; **N3** `BombLidAi.Register` retiré : rouge (l1) ; verts tous les autres (le couvercle,
+  sans son IA, reste une entité inerte à sa place, jamais touchée : `lid_arcs_A.txt:1-9` ; T0a (c) relit l'enregistrement) ; **N4**
+  `HitOpcodes.TypeNibbles[3]` de 4 à 5 : rouges (l1) (`0x87` de D[1]), (s1) et (h1) (`0x95`) ; verts (b1), (b2), (b4) (le contact de la passe des
+  coups ne lit pas le quartet : `TypeNibble` n'a que ses deux appelants), (g1), (g2) ; **N5** `LootDrop.SpawnRandomLoot` rend `false` à l'entrée,
+  avant tout tirage : rouges (g1) (les tirages et l'objet) et (g2) (les tirages) ; verts (b1) (son objet passe par `SpawnContents`), (b2), (b4), (l1),
+  (s1) et (h1) (le buisson y est affirmé coupé et sans objet, pas ses tirages).
+
+**Acceptation.** Les sorties de T0a (a) identiques ; le commit de T0a précède la fumée et tout lancement d'un arc neuf ; (b1) à (g2) égaux à la
+table écrite d'avance ; les cinq mutations tuées, leurs rouges et leurs verts égaux aux prédictions, nom par nom ; la suite en Release et en
+Debug, zéro échec ; aucun test existant déplacé ; moteur, convertisseur et données sans diff. **Recette de l'auteur** (non bloquante) :
+`bombe-m14` (le préréglage réveille le Beannoïde au sud-ouest : s'écarter d'une case vers l'est) : poser la bombe près d'un Beannoïde endormi
+(mort en un coup, une pièce lâchée) ; sur l'herbe (quatre touffes coupées) ; contre le couvercle (détruit) ; contre la roche depuis l'est, un peu
+loin (un cœur moyen saute vers Alundra et la soigne en vol) ou plus près (Alundra blessée, le cœur à ramasser à pied).
+
+**Arrêts.** Ceux de h3e1 ; un Beannoïde réveillé par l'arc hors de ce que la table écrit.
+
+**Budget.** Un `executor` pour T0 et T1 ; deux tentatives ; un `plan-verifier` avant, un verifier frais après.
+
+**Retour arrière.** Retirer le fichier de l'arc et le soutien d'`ArcRun` ; rien d'autre ne change.
+
+#### 1.30.5 E20.h1 — Les cinq objets instantanés : l'herbe, les deux potions, l'extrait et le breuvage ✅ (**faite et CONFIRMED le 2026-10-30**, `c3b05780` à `d07e51f5`, ADR-0113 ; les cinq objets instantanés jouables en production par le Rond ; recette de l'auteur à faire ; détaillée le 2026-10-18 ; REVISE, REVISE, révisions 1 et 2, **READY** à la relecture de clôture, `31fc8b2` ; révision 3 du 2026-10-25 (D-E20-50, D-E20-78, e0c faite), relue à la clôture de la nouvelle époque : REVISE ; en pause de relecture jusqu'à D-E20-88 ; la révision 4 relue le 2026-10-26 (la relecture accordée par D-E20-81 après h0a) : REVISE ; révision 5 relue le 2026-10-27 (la reprise de D-E20-88, nouvelle époque) : REVISE ; révision 6 du 2026-10-27, **READY** à la deuxième relecture de l'époque, `plan-verifier` frais)
+
+**Écarts de l'exécution (2026-10-29 et 2026-10-30, acceptés par la session principale, `docs/plan-e20-annexe/e20-h1/t0/`, `t1/`, `t2/`, `t3/`).**
+- **D-H1-8** (amendement de D-H1-7 ; le P2 du premier verifier, corrigé) — Une troisième classe de vecteurs, `pool_nonprefix` : 865 des 2 267
+  vecteurs font répondre au crochet de création une création après un refus, ce qu'aucun réservoir ne fait (dans la DLL,
+  `EffectReservoir.CreateCore` ne refuse que lorsque les 128 emplacements sont pris, `EffectReservoir.cs:343-358`, et rien ne libère un
+  emplacement pendant un soin) : ces réservoirs n'existent pas en jeu. T1 les sautait sans décision (le premier verifier : REFUTED, F1) ; la
+  reprise `ba607349` les rejoue sur tout ce que le réservoir ne touche pas (la réponse, la vie, la magie, le compte, les sons dans l'ordre) et
+  n'en écarte que les effets créés et le générateur (le nombre de tirages des étincelles suit les créations obtenues). Comptes épinglés :
+  1 369 rejoués en entier (soins 298, 159, 163, 138, 137, 137 ; départs 72, 58, 37, 114, 56), 865 en partie (soins 0, 139, 135, 160, 161, 161 ;
+  départs 0, 14, 7, 72, 16), 33 sautés (les 15 de taille de table, les 18 où `a0` n'est pas le héros) ; les réservoirs atteignables sont
+  couverts par les clés `*_pool_*`. Le second verifier (CONFIRMED) : trois mutations réelles tuées par plus de vecteurs qu'avant la reprise
+  (le son de la magie 48 → 47 : + 7 et + 72, les comptes partiels de l'extrait et du breuvage).
+- **D-H1-9** (P4) — Les effets lus après une image de jeu portent une mise à jour du réservoir (le Z de la lueur 1 179 649 au lieu de
+  1 048 577, sonde P2 de T0) : les tests de monde comparent les effets par `AfterOneUpdate`, une transformation déterministe et non une
+  tolérance ; les valeurs de création sont vérifiées par (e1) et (e2) avec `RunFrame(0)`. Le son 0 (« aucun son ») est retiré des deux côtés
+  de la comparaison des clés. Le compteur d'alarme de vie basse est un global de session : le banc remet
+  `GameState.Instance.LowHpAlarmCounter` à 0 (sans quoi le son 400 manque aux clés d'une vie au plus du cinquième du maximum).
+- **D-H1-10** (P4) — `InstantItems.Drink` teste le refus avant l'hôte du monde (T2) : le banc de l'oracle n'a pas de monde, et (o1) n'y
+  recevait pas le son 3 ; aucun test de T1 n'épinglait l'ordre ancien. Les gardes « il a bu » de `RHud_*`, `E2_*` et `G1X_*` lisent la vie
+  ou la magie (`AssertDrank`) au lieu du son, pour que la preuve de retrait de `PlaySfx` laisse verts les tests que l'acceptation veut verts.
+- **Le recensement de T0 (i)** : seize objets de `0x1F` à `0x32` hors des quatre trous : six câblés par d'autres tranches (`0x23`, `0x2B`,
+  `0x2C`, `0x2F`, `0x30`, `0x31`), inchangés ; les cinq de h1 ; cinq bouchons silencieux qui restent (`0x1F`, `0x20`, `0x2D`, `0x2E`, `0x32`),
+  et non dix. Aucun corps de `HeroHeals.cs` ne manquait ni ne contredisait un vecteur (1 032 sur 1 032).
+- **La liste prédite** : le Fact de liste s'appelait `TheThirtyFivePresets_…` (35 préréglages au HEAD de départ), renommé
+  `TheThirtySixPresets_…` ; `heal-m14` ajoute une ligne aux trois théories et étend la boucle de `TheOtherPresets_LeaveTheDeathCounterAtZero`
+  (rouge avant le préréglage, nom et assertion inchangés) ; `MagicSeedTests` ne rougit pour aucun corps, contrairement à T0 (e) ; aucun autre
+  test existant ne bouge.
+- **La preuve de retrait** tient telle que l'acceptation l'écrit (`t2/results.md`) : les cinq bouchons rendent rouges exactement P1 à P5,
+  les cinq P7 et les cinq O1 (15) ; `UseItem` retiré : 17, 7, 7, 8 et 11 tests pour `0x24` à `0x27` et `0x29` ; `PlaySfx` retiré : les mêmes
+  ensembles (`cmp`) ; les effets d'un soin retirés : 21, 13, 17, 10, 14 et 3 pour `Herb`, `LargePotion`, `SmallPotion`, `LargeCrystal`, `Brew`
+  et `LargeHeart`, dont les tests d'e0c (`ItemEffectsTests`, `HeroHealsTests.WithoutAnEffectStage_…`, `PickupAiPlacedTests.P6_…`) ; les refus
+  et les `*_pool_full` verts. Les ensembles `useitem` et `noemit` n'ont pas été rejoués après le changement des gardes (aucun test qu'ils
+  rendent rouges n'en dépend).
+- **Mutants** : 78 réels sur 106 candidats (28 quasi-doublons écartés) : 71 tués par les tests existants, 2 survivants (`stats-fallback`,
+  `nohost-answers-0`) tués par deux tests ajoutés (`3e72224b`), 5 équivalents prouvés (`t3/results.md` : `bound-61`, `bound-signed`, la vie
+  lue non signée, l'arrondi d'un maximum négatif, l'ordre des deux tests du Breuvage) ; la troisième borne, `0x63`, relève du même argument
+  et n'a pas été lancée.
+- **Suites** : la suite entière à zéro échec en Release (copie neutralisée) et en Debug au HEAD de T2 (8 133 tests), en Release au HEAD final
+  par le second verifier (8 135) ; depuis T2, seuls des fichiers de test ont changé, et le Debug a été construit en dernier (T3, 0 erreur ;
+  479 tests ciblés verts) ; `check_names.py --rules` : 0 ; `cmp` de `Alundra.dll` : identique ; le moteur, le convertisseur, les données,
+  `HeroHeals.cs` et `NativeEffects.cs` sans diff.
+- **Reportés** (P4) : les clés d'eau profonde ne vérifient pas l'état du héros (`0x1D` ou `0x0F`) au Rond, l'eau n'y est attestée que par le
+  son 22 et les positions exactes des effets ; le commentaire de `ItemStartStub` (`PlayerManager.cs`) nomme encore h1 parmi les tranches à venir.
+- **Verifiers** : le premier, sur les vecteurs, l'adaptateur, les clés et la production : REFUTED (F1, D-H1-8), tout le reste rejoué tenant
+  (13 mutations réelles tuées, la suite Release, le périmètre) ; la reprise `ba607349`, `d07e51f5` ; le second, sur la reprise : CONFIRMED.
 
 **Révision 3 (2026-10-25).** Trois faits ont changé depuis la relecture de clôture du 2026-10-18 :
 - **D-E20-78** (Q-H1-3 rouverte, l'erratum de D-E20-51) : un soin donné par `0x82` s'ajoute au sac sans être bu, et un coffre refuse l'objet sac
@@ -12896,7 +13325,7 @@ verts. B (T2) : les cinq entrées ; les tests de production, sans couture, rouge
 
 ##### Tâches
 
-- ⏳ **T0 — Annexe, oracle, sondes, liste prédite** (aucun code) : (a) rejouer depuis une copie `e20-h1/disc/oracle/run_all.sh` (les SHA-1 de
+- ✅ **T0 — Annexe, oracle, sondes, liste prédite** (fait le 2026-10-29, `c3b05780` ; aucun code) : (a) rejouer depuis une copie `e20-h1/disc/oracle/run_all.sh` (les SHA-1 de
   `out/SHA1SUMS_vectors_keys.txt` identiques) et `e20-h1/critic/c_replay.py` (2 649 sur 2 649) ; (b) **les clés ajoutées** par la copie de
   `keys_h1.py` et des montages de la critique (`critic/c_swim.py`, `c_move.py`), deux exécutions identiques : `herb_two_uses` (compte 3, PV
   rabaissés au tick 29), `spotion_hp3of19` (le minimum 10 : 3 → 13), `herb_walk_east` (la relation « X de l'effet = X du héros au début du
@@ -12922,7 +13351,7 @@ verts. B (T2) : les cinq entrées ; les tests de production, sans couture, rouge
   à l'annexe ; (p7) et la preuve de retrait s'écrivent d'après lui ; au HEAD du 2026-10-27, aucun test ne prend un soin pour exemple de
   bouchon hors des coutures (`HeroItemUseTests.A3_…` passe par les coutures, `A4_…` prend la cape) ; un test qui en prendrait un entre
   dans la liste prédite de (e).
-- ⏳ **T1 — Phase A** (tests d'abord ; chaque « sans effet » accolé à un positif ; tous les tests (r), (e1), (e2), (g1) appellent le départ ou le
+- ✅ **T1 — Phase A** (fait le 2026-10-29, `996c52fc`, `3b6ee656` ; tests d'abord ; chaque « sans effet » accolé à un positif ; tous les tests (r), (e1), (e2), (g1) appellent le départ ou le
   soin **directement**, jamais par la table) : (v1) un test par soin, six, sur son fichier de vecteurs moins les « binaire seul », par
   l'adaptateur (un écart sur un vecteur le rend rouge ; l'eau 1 par `LargeHeart`) ; (v2) un test par départ, cinq, de même ; (r-herbe+), (r-potionL+),
   (r-extrait+), (r-breuvage+), (r-potionS+) : le positif avec des montants calculés à la main (Herbe : PVmax ∈ {10, 19, 20, 23, 24, 25, 40, 50} à
@@ -12947,7 +13376,7 @@ verts. B (T2) : les cinq entrées ; les tests de production, sans couture, rouge
   image ; les événements égaux à la clé (les sons dans l'ordre, les effets en ensemble) ; la marche, le saut, l'eau profonde et la nage par leurs clés. Les clés de
   **refus** sont `herb_hp10of10_refused`, `lpotion_hp10of10_refused`, `spotion_hp10of10_refused`, `elixir_mp4of4_refused`,
   `elixir_hp3_mp4_refused`, `cureale_hp10_mp4_refused` ; les autres ont au moins un usage réussi (révision 1). Puis le code.
-- ⏳ **T2 — Phase B** : les cinq entrées de la table de h0a et le préréglage (Q-H1-1) ; (p1) à (p5) un test de production par objet, **une clé
+- ✅ **T2 — Phase B** (fait le 2026-10-30, `f2a8dcb7`, `f2c66458`) : les cinq entrées de la table de h0a et le préréglage (Q-H1-1) ; (p1) à (p5) un test de production par objet, **une clé
   chacun** : `herb_hp3of10`, `lpotion_hp3of10`, `elixir_mp1of4`, `cureale_hp3_mp1`, `spotion_hp3of10`, sans couture ; (p6) le préréglage se
   construit et ses épingles tiennent ; (p7) (révision 6) la table : les cinq entrées (`0x24` à `0x27`, `0x29`) sont les cinq
   départs ; les entrées que T0 (i) recense câblées par une autre tranche (`0x23`, la bombe d'E20.h3b : `BombAi.Start`, `Drive` et `Cancel` ;
@@ -12956,7 +13385,7 @@ verts. B (T2) : les cinq entrées ; les tests de production, sans couture, rouge
   promotion l'échange avant le refus ; critique C-2) ; **(o1)** les cinq traces d'oracle de T0 (h) (`W9-item24`, `-25`, `-26`, `-27`, `-29`)
   rejouées et comparées à l'identique, le son 3 ou le soin compris, par le même mécanisme que (o1) de h0a (§1.30.1 T2) et que la comparaison des
   `W9-circle-*` (`Alundra.Tests/AlundraHeroSwimTests.cs:666-673`) : rouge avant la phase B (le bouchon est silencieux), vert après (révision 2).
-- ⏳ **T3 — ADR, plan, verifiers frais** (deux : l'un sur les vecteurs et l'adaptateur, l'autre sur les clés et la production). Mutants du C# par
+- ✅ **T3 — ADR, plan, verifiers frais** (deux : l'un sur les vecteurs et l'adaptateur, l'autre sur les clés et la production ; fait le 2026-10-30, `3e72224b`, `db1780bb`, ADR-0113 ; le premier REFUTED (F1), la reprise `ba607349`, `d07e51f5`, le second CONFIRMED). Mutants du C# par
   script, au moins 40, tous tués, repris des 141 du modèle (`disc/oracle/out/mutants_out.txt`) : les minimums 5 et 10 (tués par (r-potionS) à 19
   et `spotion_hp3of19`), les diviseurs, le plafond, les sons, la consommation absente ou double, `<` → `<=`, `et`/`ou` du Breuvage, deux tirages
   par étincelle, une étincelle tirée sans effet obtenu, les indices d'anneau (le défaut de la décompilation de la Potion L), le décalage 11, le
@@ -13179,7 +13608,7 @@ l'oracle qui diverge au-delà d'une épingle de tick ; un test hors de la liste 
 **Retour arrière.** La phase B se retire seule (les entrées de table et les états : la cape ne fait plus rien) ; la phase A ne change aucun
 comportement.
 
-### 1.31 E20.h4 — Les magies des tomes ⏳ (h4a, h4b1, h4c1, h4c2, h4d1, h4d2 et h4e1 **faites et CONFIRMED** du 2026-10-27 au 2026-10-29, §1.31.1 à §1.31.7 ; h4b1b abandonnée ; h4b2 fondue dans E20.i2 ; h4e2 **READY** et h4f1 en pause de relecture, détaillées le 2026-10-29 au §1.31.8 et au §1.31.9 ; h4f2 esquissée)
+### 1.31 E20.h4 — Les magies des tomes ⏳ (h4a, h4b1, h4c1, h4c2, h4d1, h4d2 et h4e1 **faites et CONFIRMED** du 2026-10-27 au 2026-10-29, §1.31.1 à §1.31.7 ; h4b1b abandonnée ; h4b2 fondue dans E20.i2 ; h4e2 et h4f1 **READY**, détaillées le 2026-10-29 au §1.31.8 et au §1.31.9 ; h4f2 détaillée le 2026-10-29 au §1.31.10, en pause de relecture, Q-H4F2-R)
 
 **Provenance.** Lecture au binaire du cadre et des tomes du 2026-10-17 et sa critique (`docs/plan-e20-annexe/e20-h4/`, `report.md` et `check.md`,
 la critique faisant foi : aucun fait de comportement réfuté ; D13, le sprite 154, la portée de Q-H4-2 et du §6 corrigés ; ses statistiques de
@@ -13237,8 +13666,8 @@ la contre-vérification faisant foi). Le cadre (h0a, §1.30.1) est un prérequis
 | **h4d2** feu 1 | Pilote `0x80035A84`, C63 et E3 (type 23), la colonne (sprite 20, E1 en ligne), son annulation `0x80034D2C`, l'accès en mot à `+0x274` ; **détaillée au §1.31.6** | h0a, h4a, h4b1, h4c1 (donc f4, f5, f6a) ; Q-H4B-2, -3, Q-H4C1-1 (défauts retenus) ; Q-H4D2-1 (B, D-E20-57), Q-H4B-5 (propres aux tomes, D-E20-55) |
 | **h4e1** vent 1 | Pilote `0x80035EB0`, la clé de distance de la requête (`DistanceKey`), le plancher de naissance ; **détaillée au §1.31.7** | h0a, h4a, h4b1 ; Q-H4E1-1, Q-H4B-2, -3 (défauts retenus) |
 | **h4e2** vent 2 | Pilote `0x80036218`, C65 (type 24 ; le 154 non inscrit, Q-H4E2-1), les tables 256, son annulation `0x80034EC4` ; **détaillée au §1.31.8** | h4a, h4b1, h4d1, h4d2, h4e1, E20.i2b (ex-h4b2, D-E20-61) ; Q-H4E2-1, -2, -3 (défauts retenus) |
-| **h4f1** eau 1 | Pilote `0x80035790`, C75 (type 19), le soin `0x80032F84`, les accès en mot à `+0x280..+0x290`, les drapeaux, son annulation `0x80034C54` ; **détaillée au §1.31.9, en pause de relecture** (Q-H4F1-R) | h4a, h4b1, h4d2, h4e1, h4e2 (les tables 256), E20.i2b (ex-h4b2, D-E20-61) ; Q-H4F1-1, -2, -3 (défauts retenus) |
-| **h4f2** eau 2 | La table de six orbes, le soin `0x80033274` (partagé avec la potion de h1) | h4f1, h1 |
+| **h4f1** eau 1 | Pilote `0x80035790`, C75 (type 19), le soin `0x80032F84`, les accès en mot à `+0x280..+0x290`, les drapeaux, son annulation `0x80034C54` ; **détaillée au §1.31.9, READY** (D-E20-93) | h4a, h4b1, h4d2, h4e1, h4e2 (les tables 256), E20.i2b (ex-h4b2, D-E20-61) ; Q-H4F1-1, -2, -3 (défauts retenus) |
+| **h4f2** eau 2 | La table de six orbes, le soin `0x80033274` (partagé avec la potion de h1), l'argument d'objet du pilote partagé, l'objet `0x2E` ; **détaillée au §1.31.10, en pause de relecture** (Q-H4F2-R) | h4f1, h1 (l'ordre de D-E20-89) ; Q-H4F2-1 à -4 (défauts retenus) |
 
 ---
 
@@ -14872,7 +15301,7 @@ trois entrées `0x32` et `WindTome2Ai.Register` dans `CreateForProduction`.
 - **Retour arrière** : la phase B (les trois entrées et l'appel) ; la phase A : le fichier, le créateur d'effets et la classe des tables (si
   h4f1 ne l'a pas encore reprise).
 
-#### 1.31.9 E20.h4f1 — L'eau 1 : le pilote `0x80035790`, les orbes C75, le soin `0x80032F84` et l'annulation `0x80034C54` ⏳ (détaillée le 2026-10-29, révision 0 ; thème 2, après E20.h4e2 et avant E20.h4f2, D-E20-89 ; défauts de Q-H4F1-1 à Q-H4F1-3 pris par la règle de l'auteur du 2026-10-25, D-E20-83 ; révision 0 relue : REVISE ; révision 1 relue : REVISE ; révision 2 du 2026-10-29 après disposition, relue à la clôture : REVISE ; **révision 3 écrite, non relue : en pause de relecture**, Q-H4F1-R)
+#### 1.31.9 E20.h4f1 — L'eau 1 : le pilote `0x80035790`, les orbes C75, le soin `0x80032F84` et l'annulation `0x80034C54` ⏳ (détaillée le 2026-10-29, révision 0 ; thème 2, après E20.h4e2 et avant E20.h4f2, D-E20-89 ; défauts de Q-H4F1-1 à Q-H4F1-3 pris par la règle de l'auteur du 2026-10-25, D-E20-83 ; révision 0 relue : REVISE ; révision 1 relue : REVISE ; révision 2 du 2026-10-29 après disposition, relue à la clôture : REVISE ; révision 3 relue le 2026-10-29 par la relecture neuve de D-E20-93 (Q-H4F1-R levée, nouvelle époque) : **READY**, `plan-verifier` frais)
 
 **Révision 1 (2026-10-29).** La relecture de la révision 0 (REVISE) a relevé deux blocages, corrigés (FIX) : (1) les tests de monde
 passaient, après la phase B, par le gestionnaire de production (`ReleaseOnce` vrai, les réglages de production) : le banc remplace le
@@ -14904,6 +15333,11 @@ n'envoie à `0x80034C54` que `0x2D` et `0x2E` (ses indices 14 et 15 ; `0x2B` y e
 rien d'autre, comme h4e1) et T0 nomme le site qui libère l'objet au tick 2 de la cloche, qui place la clé d'un côté de la preuve. En passant :
 (p5) se compare à `_circfix` telle quelle ; les étincelles se lisent dans l'ordre du journal ; un masque « k créées puis refusées » est
 comparé. La règle du plafond d'une époque (deux REVISE, une relecture de clôture) met la tranche en pause de relecture : Q-H4F1-R.
+
+**Relecture neuve de la révision 3 (2026-10-29, D-E20-93).** Sur l'ordre de l'auteur, une époque neuve : un `plan-verifier` frais rend
+**READY**, sans blocage. La découverte d'h4f2 (§1.31.10, critique C7) demande que le pilote prenne l'argument d'objet : h4f2 l'ajoute par
+une surcharge à laquelle les entrées d'h4f1 délèguent avec `0x2D` (D-H4F2-2), sans changer cette tranche ni ses tests ; si h4f1 l'écrit
+déjà, h4f2 le reprend tel quel.
 
 **Provenance.** Découverte en lecture seule du 2026-10-29 au HEAD `ab73d797` (`docs/plan-e20-annexe/e20-h4f1/disc/report.md`, le message final
 de l'agent, gardé tel quel) et sa critique fraîche (`critic/check.md`, lue au HEAD `c153d50b`, **elle fait foi**) : tous les faits porteurs
@@ -15262,6 +15696,296 @@ interne d'`OrbTick` avec les trois réglages de la ligne (`InclusiveBound`, `Sor
 - **Retour arrière** : la phase B (les trois entrées et l'appel) ; la phase A : le fichier, le champ et les accesseurs (la classe des tables
   reste à h4e2).
 
+#### 1.31.10 E20.h4f2 — L'eau 2 : la table `0x8002357C`, le soin plein `0x80033274` et l'objet `0x2E` ⏳ (détaillée le 2026-10-29, révision 0 ; thème 2, après E20.h4f1, D-E20-89 ; défauts de Q-H4F2-1 à Q-H4F2-4 pris par la règle de l'auteur du 2026-10-25, D-E20-83 ; révision 0 relue : REVISE ; révision 1 relue : REVISE ; révision 2 du 2026-10-30 après disposition, relue à la clôture : REVISE ; **révision 3 écrite, non relue : en pause de relecture**, Q-H4F2-R)
+
+**Révision 1 (2026-10-30).** La relecture de la révision 0 (REVISE) a relevé trois blocages, corrigés (FIX) : (1) la sonde des murs
+portait le mauvais numéro (P10 est la sonde des cibles) : la règle à deux branches de R-EL-5 est écrite sur P11, les bords et le relief,
+avec ses valeurs, et (w8) et les arrêts la nomment ; (2) la liste « le tick 172 atteint en phase 1 » contenait `hurt172`, annulée avant le
+soin : la liste est celle des clés où le soin a lieu, et la preuve de retrait range `hurt172` parmi les vertes ; (3) la constante du son 48
+reposait sur l'arbre de h1 en cours, non commité au HEAD de la découverte : T0 (f) recense au HEAD de départ les constantes de valeur 48 et
+D-H4F2-3 écrit les deux branches et l'arrêt. En passant : la moitié « après la surcharge » de P19 passe en T1 ; `arsenal-b-m14` est relu au
+HEAD de départ ; les décomptes de classes sont attribués à leur source.
+
+**Révision 2 (2026-10-30, disposition de la session principale après deux REVISE : FIX).** La relecture de la révision 1 a relevé deux
+blocages, corrigés : (1) (k1) citait `c75_tuples` (1 686 appels), un script qui ne garde aucun appel et n'imprime qu'un résumé : il n'y a pas
+de fichier de vecteurs de C75 pour l'eau 2 ; (k1) se compare désormais à une source versée, la clé `water2_cast_pf.json`, tick par tick, et
+les deux mutants que la révision 1 lui confiait (`+0x28C` en reste positif, `p3` sur 16 bits non signés) sont rattachés aux tests qui
+lisent les mots de naissance ((d1), (w1)) ; (2) (w10) n'était pas rangé dans la preuve de retrait du soin et du son : son observable du soin
+est écrit (la hausse des PV et le son 48, tous deux comparés) et (w10) est rouge sous les deux retraits. En passant : les décomptes de classes
+séparés par fichier ; le banc garde `0x2D` par défaut ; P10 écrit la touche au 68 et la mort au 69 ; la cible du câblage temporaire de T0 (d)
+est nommée ; les noms des clés sont ceux de leurs fichiers.
+
+**Révision 3 (2026-10-30, écrite après la clôture REVISE, non relue).** La relecture de clôture de la révision 2 a relevé un blocage,
+corrigé : (k1) comparait la poussée rendue par `OrbTick` au mot `+0xCC/+0xD0` de la clé, qui vaut 0 à la fin de chaque tick dans les 85 clés
+(la poussée est consommée et remise à 0 au même tick) : (k1) la compare à `+0xDC/+0xE0` (`dc`/`e0`, `AdjustedForceX/Y`) de la fin du tick t,
+la poussée elle-même pendant toute la vie de l'orbe (la sonde P20 d'h4f1). En passant : `walk_west_to_edge` appartient au seul (w6) ; le
+mutant « `p3` sur 16 bits non signés » est tué par (d1) et (w1), pas par (k1), qui prend ses mots d'entrée dans la clé. La règle du plafond
+d'une époque (deux REVISE, une relecture de clôture) met la tranche en pause de relecture : Q-H4F2-R.
+
+**Provenance.** Découverte en lecture seule du 2026-10-29 au HEAD `1d3b049f` (`docs/plan-e20-annexe/e20-h4f2/disc/report.md`, le message final
+de l'agent, gardé tel quel) et sa critique fraîche (`critic/check.md`, lue au même HEAD, **elle fait foi**) : tous les faits porteurs CONFIRMÉS par
+son propre désassembleur et trois modèles écrits de zéro (le pilote, l'annulation, le soin : 1 785 vecteurs du soin sur 1 785, la récurrence
+d'orbite sur 84 375 ticks des 85 clés, 0 écart), les 85 clés, les trois fichiers de vecteurs et les 80 mutants du modèle rejoués à
+l'identique ; sept corrections (C1 le total de vecteurs, 11 088 et non 12 088 ; C2 le test des bouchons de h1 bouge ; C3 les bords qui
+libèrent l'objet au 229 sont quatre ; C4 la relance de D-W1 ne vient que d'un Rond tenu au tick qui suit un lâcher ; C5 la table fait
+43 demi-mots ; C6 h1 avant h4f2 est un ordre d'exécution, pas du code ; C7 l'argument d'objet du pilote) ; quatre manques comblés par
+12 clés neuves (`critic/xA/` ; l'interruption d'un deuxième lancer détruit les orbes en vol du premier ; les verrous à l'atterrissage ;
+le compteur de soin périmé à un nouveau lancer ; les mutants qui demandent une assertion précise).
+
+**Prérequis.** **E20.h4f1 faite** (`WaterTome1Ai` : `Table`, `Drive`, `Cancel`, `OrbTick` et leurs surcharges internes de D-H4F1-11,
+`ReleaseOnce` de D-H4F1-9, les accesseurs signés de `TomeWords`, le champ du compteur de soin de D-H4F1-3, `(C, 75)` inscrit pour le type 19 ;
+donc aussi h4e2 et E20.i2b, ses prérequis) ; **E20.h1 faite** (l'ordre de D-E20-89 : elle pose le test des bouchons silencieux, (p7) de
+§1.30.5, que h4f2 fait bouger, et, d'après son arbre en cours d'exécution, une constante privée de valeur 48 dans `InstantItems`, à recenser par T0 (f)) ; E20.e0c (`HeroHeals.LargePotion`) ;
+**l'ordre et l'arbre partagé** : h4f2 ne commence qu'après h4f1, finie et commitée, aucune autre tranche ne tourne dans l'arbre, et T0 nomme son
+HEAD de départ et y lance la suite entière (Release, copie neutralisée) avant l'inventaire de (d) : zéro échec exigé, sinon un arrêt ; **T0 se
+refait à ce HEAD**.
+
+**But.** Comme l'original, le relâchement répété des orbes corrigé (Q-H4F2-1, A, comme Q-H4F1-1) : 1 PM, 32 ticks de pose ; six orbes d'eau
+naissent à 8 px au-dessus d'Alundra aux ticks 42, 62, 82 (trois grands, sens horaire, sur une ellipse fixe de 42 × 28 px atteinte en 56 ticks)
+puis 102, 122, 142 (trois petits, sens inverse, sur une ellipse qui respire entre 24 × 16 et 36 × 24 px, période 64 ticks) et tournent autour de
+lui en le suivant ; au tick 172, Alundra est soigné de **toute sa vie** (huit anneaux, le son `0x30`), même à pleine vie ; au tick 202, 26 ticks
+de relâchement, puis Alundra est libre (tick 228) alors que l'objet reste en cours ; un orbe touche tout ennemi de classe A (type 9, puissance
+64) et meurt à sa première touche, ou au premier contact d'un mur, d'une marche ou du bord ; au tick 352 les trois grands orbes sont lâchés, au
+tick 392 les trois petits : chacun file vers l'ennemi de classe A le plus proche s'il est à moins de 120 px, sinon dans une direction tirée au
+hasard, monte puis retombe et meurt à l'atterrissage (ticks 392 et 432) ; l'objet est libéré au tick 393 (le menu, le Rond et un nouveau tome
+refusés jusque-là) ; tenir Rond gèle le compte à rebours des orbes.
+
+**Faits** (`e20-h4f2/disc/report.md` §2 à §5, la critique `e20-h4f2/critic/check.md` faisant foi ; FAIT sauf mention).
+- **Le pilote est partagé** : les objets `0x2D` et `0x2E` ont la même entrée de l'aiguillage `0x8003634C` (table `0x800235F4`, indices 14 et 15 →
+  `0x80036404`) et appellent `0x80035790` avec `a0 = [0x80127164]` (l'objet en cours) ; **ce qui dépend de l'objet est exactement deux
+  comparaisons de `a0` avec `0x2D`** : `0x800357F8-0x80035810`, la table (`0x80023544` si `0x2D`, `0x8002357C` sinon) ; `0x80035984-0x800359B4`,
+  au compteur de soin 30, `0x2D` appelle `0x80032F84(héros, 0x29)` puis `PlaySoundEffect(0x31)`, tout autre objet `0x80033274(héros, 0x25)` puis
+  `PlaySoundEffect(0x30)` (le second argument des deux soins n'est pas lu) ; tout le reste (la garde, la naissance, les phases, le balayage de la
+  phase 2, la fin de phase) est celui de §1.31.9 ; les 8 mots du pilote jamais exécutés par les vecteurs de `0x2E` sont exactement les deux
+  branches de `0x2D`.
+- **La table de l'eau 2** `0x8002357C` : six enregistrements de 14 octets (`u16` tick, `s16` p0, p1, p2, p3, base, durée) et la sentinelle
+  `0xFFFF` à `0x800235D0`, 43 demi-mots (critique C5) : (40, 3584, 3584, 0, 8, 0, 350), (60, …, 85, 350), (80, …, 170, 350), (100, 2048, 3072, 32,
+  −6, 128, 390), (120, …, 213, 390), (140, …, 42, 390). Les mots de naissance (MESURÉ, 424 naissances des 85 clés) : les grands orbes à l'angle
+  64, 53, 42 et à la durée 310, 290, 270 ; les petits à `+0x280 = −6`, l'angle **−216, −251, −30** (le reste à la C, négatif) et la durée 290,
+  270, 250 ; le premier C75 normalise l'angle par `& 255` (34, 255, 220).
+- **Le soin plein** `0x80033274` : sur `a0`, `PV = PV max`, huit anneaux (`0x8003BDD8(0, 14, 0, …)`, le décalage `<< 11` sur la case `4i` des
+  deux tables 32 directions, `ForceZ 0x30000`, les forces `× 448` sur `(8 + 4i) & 31`), ni son ni tirage. **Ce corps existe** :
+  `HeroHeals.LargePotion(world, state, hero)` (`Alundra/Hero/HeroHeals.cs:57`, E20.e0c ; ses tables égales à `0x80023654` et `0x80023694`) ;
+  rejoué sans écart par la découverte (son port Python du C#, 1 078 vecteurs) et par h1 (le vrai C#, 138 vecteurs, `e20-h1/t0/results.md`
+  §6). Le soin a trois appelants dans le binaire (critique §2) : le ramassage `0x80033F80`, la grande potion `0x80034720` (qui soigne seulement si
+  PV < PV max puis joue le son `0x32`) et l'eau 2 `0x800359A8`, **sans garde** : l'eau 2 soigne et sonne à pleine vie. Aucune constante pour le
+  son `0x30` dans `NativeEffects` (`LifeVesselSfx = 0x31`, `MagicSeedSfx = 0x36`) ; l'arbre de h1 en cours (non commité au HEAD de la découverte) porte une constante privée de valeur 48 dans `InstantItems`, à recenser par
+  T0 (f).
+- **L'annulation** est celle de l'eau 1 (`0x80034C54`, indices 14 et 15 de `0x800233EC` ; l'argument non lu ; `0x2B` neutre) ; elle balaie
+  **toutes** les entités de type 19 au statut 2, sans distinguer le lancer. La piste XA de `0x2E` vaut 6, comme `0x2D` (`TomeStartTests` l'épingle).
+- **Le calendrier** de `water2_cast_pf` (MESURÉ, 50 ticks par seconde) : le départ au tick 1 (PM 4 → 3, l'animation `0x32`), `0x33` au 33 ; les
+  naissances aux ticks 42, 62, 82, 102, 122, 142 dans les cases 1 à 6, à (100, 100) px, statut 2 ; la phase 1 au 142 ; le soin et le son 48 au
+  **172** (PV 4 → 12, huit effets 14 à Z 524 289 repère du binaire) ; `0x34` au 202 ; le héros libre au 228 ; les lâchers aux **352** et **392**
+  (trois pas du générateur chacun ; la naissance, l'orbite et le soin ne tirent rien) ; l'objet libéré au **393** ; les atterrissages aux 392
+  et 432 (le premier groupe atterrit au tick même du second lâcher).
+- **L'orbite** (MESURÉ ; la forme close de la découverte et la récurrence de la critique, 0 écart) : les grands orbes, `r` de 64 par tick jusqu'à
+  3 584 à S + 56, puis fixe (p0 = p1 et p2 = 0 : le mode bascule à chaque tick sans effet) ; les petits, `r` de 96 par tick jusqu'à 2 112
+  (S + 22), puis de 32 jusqu'à 3 072 (S + 52), retour à 2 048 à S + 84 ; l'animation de 0 à 1 à S + 24 et la boîte de 20 × 14 × 23 à 24 × 16 × 23 ;
+  les positions exactes hors des 11 clés de mur ou de bord (le serrage `ClampStepToMapEdge` du tick qui précède une mort au bord).
+- **Le Rond tenu** (MESURÉ ; critique C4) : `circle_tap_200`, les lâchers aux 357 et 397, l'objet libéré au 398, le son 3 au 200 ;
+  `circle_hold_330_360`, 383 et 423, libéré au 424 ; **le défaut D-W1 a deux fenêtres** : seul un Rond tenu au tick qui suit un lâcher (la durée
+  encore à 0) relance ce lâcher à chaque tick tenu : `circle_hold_353_360` (trois pas à chaque tick de 352 à 360, l'atterrissage du premier
+  groupe au 407 au lieu du 392, le second lâcher retardé au 400, libéré au 401), `circle_hold_393_400` (les petits orbes relancés, et le même
+  appui lance un nouveau tome : PM 3 → 2, l'animation `0x32`, le compteur 0) ; les variantes `_circfix` (−1 écrit dans la durée au lâcher) : un
+  seul lâcher ; un appui qui commence plus tard est inoffensif (`hold_375_400` : le premier groupe au sol au 392, le second lâché au 418,
+  libéré au 419, en binaire comme en `_circfix`).
+- **Les interruptions** (R-EL-6) : T ≤ 202 (les phases 0 et 1) : la garde annule au tick T, un effet 26 par orbe vivant (Z 524 289 repère du
+  binaire, 524 290 pour un orbe né au tick même), l'objet libéré, aucune naissance au tick T (`hurt142` : cinq orbes ; `hurt143` : six), aucun soin
+  si T ≤ 172 ; `hurt202` : annulé, le compteur de soin à 59, pas de `0x34` ; T ≥ 203 : rien d'annulé. **Les verrous** (le site inféré, le code
+  d'annulation réel ; `PlayerManager.cs:361` et les autres sites de §1.31.9) détruisent à toute phase : `lock200`, `lock250`, `lock352` : six effets
+  26 ; **`lock360` : six, dont les trois grands orbes en vol** (Z 4 587 521 repère du binaire ; impossible en eau 1, l'objet y est libéré avant le
+  vol) ; `lock392` (critique) : six, les trois du premier groupe à Z 1 (au sol, sans effet de bris 8), les trois autres à 524 289 ; `lock380` : trois
+  à Z 5 570 561 ; `lock100_one_free` : l'orbe de la case 63, le compte 63 → 62. **Un deuxième lancer** (critique §4.1) : l'objet libéré au 393, les
+  petits orbes volent jusqu'au 432 ; un nouveau Rond lance un nouveau tome (`recast394`, PM 3 → 2) ; une interruption de ce tome
+  (`recast394_hurt400`) ou un verrou (`recast394_lock400`) détruit les trois orbes en vol du premier lancer (trois effets 26 à Z 4 587 521),
+  l'animation `0x31` puis `0x1C` au 404, Alundra libre au 415 ; le compteur de soin reste à 60 jusqu'à la sentinelle du nouveau lancer (D-H4F1-3 ;
+  critique §4.3) ; `recast_late` (au 440) : le calendrier intact.
+- **La table de cases** : `table_full` (63 leurres) : aucune naissance, le soin au 172, libéré au 229 ; une à trois cases libres : libéré au 353 (seul
+  le premier groupe naît) ; quatre à six : au 393 ; les orbes prennent les cases 63 − k + 1 à 63.
+- **Les bords et le relief** (MESURÉ ; critique C3) : les morts au bord à x = 9, y = 6, x = 1 238, y = 953 ; seules `edge_west_x20`,
+  `edge_north_y10`, `edge_east_x1235` et `edge_south_y950` (les six orbes morts) libèrent l'objet au 229 ; `edge_west_x50`, `edge_west_x60` et
+  `edge_north_y40` au 393 ; `walk_west_to_edge` : six morts de 240 à 266, libéré au 267 (un tick après la dernière mort, comme
+  `crit_edge_west_x40` d'h4f1) ; `wall_col5` et `step_hb1_col5_9` : les orbes morts à X = 110 (ticks 72 à 164) ; `wall_col3` : les six orbes
+  morts à S + 2 sur place (la boîte de naissance touche déjà la colonne 3) ; `water_cols5_12` : égale à `cast_pf` sauf la pente 4 des orbes posés
+  dans l'eau ; `hero_in_water_cols3_5` : libéré au tick 2, l'animation `0x1D`, le PM dépensé (le site nommé par le T0 d'h4f1).
+- **Les cibles** : `tgt_orbit_touch` : un orbe tué par touche tous les 25 ticks (69, 94, 119, 144, 169, 194), neuf pas par touche, 64 dégâts ;
+  `tgt_drop_near` : touches aux 389 et 429 ; en production les `_qfix` de `two_wrong_order` et `topslot` (`drop_near` et `three` égalent `_pf` et
+  `_qfix`) ; `tgt_drop_near_hp50` n'apporte rien (la cible du banc ne meurt pas à 0 PV) et n'est pas portée.
+- **Le soin et la vie** : pleine vie (12/12, `cast_hpfull`, et 1/1, `cast_hp1of1`) : le soin et le son 48 quand même ; 13/12 → 12
+  (`cast_hpover`, inatteignable en jeu, seule clé qui distingue `PV = PV max` de `PV = max(PV, PV max)`) ; PM 1 → 0 : le soin a lieu ;
+  `cast_hpbig` (1/40) : le son 400 de l'alarme aux ticks 1, 47, 93 et 139 puis plus rien (`LowHpAlarmCounter`, un global de session).
+- **La DLL au HEAD de la découverte** (`1d3b049f`) : `PlayerManager.cs` n'a aucune entrée `0x2E` (bouchon) ; les constantes d'objet aux
+  `:1119-1131` ; `StartItem` `:1150` ; `UpdateItemUseDriver` `:2061` ; `CancelItemMode` `:847-885` ; une seconde inscription de la même clé lève
+  (`NativeSpriteRegistry.cs:82`) ; `HeroItemUseTests.A3_…` couvre `0x2E` par les coutures ; aucun test ne prend `0x2E` pour un bouchon par la voie
+  de production, mais le test (p7) de h1 l'épinglera (critique C2).
+
+**Décisions.**
+- **D-H4F2-1** — L'eau 2 dans `Alundra/Ai/Items/WaterTome1Ai.cs` (D-H4F1-1 : « h4f2 y ajoute la table de l'eau 2 et le soin plein » ; le binaire
+  n'a qu'une fonction pour les deux objets ; le précédent d'E3 resté dans la classe du premier tome, ADR-0111) : une table neuve (les six
+  enregistrements et la sentinelle ; nom contrôlé par `check_names.py`) et la branche du pilote sur l'objet, **comme le binaire** : `objet == 0x2D`
+  → la table et le soin de l'eau 1, sinon ceux de l'eau 2 ; le nom de la classe garde le `1` (critique, manque 6).
+- **D-H4F2-2** (critique C7) — L'argument d'objet : la surcharge interne du pilote prend l'objet, `Drive(héros, objet, entités, compte)` ; les
+  entrées d'h4f1 (`Drive(héros)`, `Drive(héros, entités, compte)`) lui délèguent avec `0x2D`, leur comportement et les tests d'h4f1 inchangés ;
+  l'entrée de production de `0x2E` passe l'objet en cours (le binaire passe `[0x80127164]`) par une entrée `Drive(héros, objet)` ; les vecteurs
+  « de `0x2E` » sont ceux dont l'argument du pilote vaut `0x2E`, quel que soit l'objet en cours (la règle d'h4f1, révision 3). Si h4f1 a déjà
+  écrit l'argument d'objet, h4f2 le reprend tel quel.
+- **D-H4F2-3** (révision 1) — Le soin plein : `HeroHeals.LargePotion(monde, état, héros)` puis le son `0x30` une fois, sans garde (comme le
+  binaire) ; la constante du son selon le recensement de T0 (f) : si une constante **publique** de valeur 48 existe au HEAD de départ, elle est
+  reprise ; sinon une constante publique neuve de `NativeEffects` à côté de `LifeVesselSfx` (nom contrôlé), et toute constante **privée** de
+  même valeur (celle de h1 dans `InstantItems`) est consignée comme un doublon accepté, hors périmètre ; deux constantes publiques de valeur 48
+  après la tranche, ou un nom en conflit, sont un arrêt.
+- **D-H4F2-4** (Q-H4F2-1, défaut A) — `ReleaseOnce` de D-H4F1-9, sans changement de code, vaut pour les deux fenêtres (353 et 393).
+- **D-H4F2-5** (Q-H4F2-2 à Q-H4F2-4, défauts A) — Comme l'original : le verrou détruit aussi les orbes en vol ; l'interruption d'un deuxième lancer
+  détruit les orbes en vol du premier ; l'eau 2 soigne et sonne à pleine vie ; le Rond tenu gèle les orbes (D-H4F1-10).
+- **D-H4F2-6** — Aucune clé de registre : `(C, 75)` est inscrit par h4f1 (une seconde inscription lève) ; `Register`, `Keys` et `SpriteTypes`
+  inchangés ; les cinq sommes du registre et les épingles littérales du compte de `CreateForProduction()` ne bougent pas.
+- **D-H4F2-7** — Les trois entrées `0x2E` de `PlayerManager` (une constante d'objet au motif des autres tomes, nom contrôlé) : `StartItem` (la
+  liste qui va à `TomeStart`), `UpdateItemUseDriver` (`WaterTome1Ai.Drive(héros, objet)`), `CancelItemMode` (`WaterTome1Ai.Cancel(héros)`) ;
+  aucune autre entrée touchée.
+
+**Les clés et leurs réglages** (les noms sont ceux des fichiers sans le préfixe `water2_` ou `crit2_` ni le suffixe `_pf`, sauf `cast_pf`,
+`water2_cast_pf.json` ; `disc/report.md` §3, 85 clés, et les 11 retenues des 12 de la critique ; `cast_hp0of12`, sans intérêt, et
+`tgt_drop_near_hp50`, limite du banc, ne sont pas portées) :
+
+| Clés | `InclusiveBound` | `SortThreshold` | `ReleaseOnce` |
+|---|---|---|---|
+| sans choix de cible : les sept de base, `cast_hp1of1`, les cinq de marche et de saut, `circle_tap_200`, `circle_hold_330_360`, `circle_hold_352_356`, `circle_hold_392_396`, `hold_375_400`, `hold_1_300`, `recast394`, `recast_late`, les 24 `hurt*`, les cinq `lock*` de la découverte, `lock392`, `lock380`, `recast394_hurt400`, `recast394_lock400`, les sept bords, les sept `table_*`, les cinq de relief | indifférent | indifférent | faux |
+| les cibles en mode binaire : `tgt_orbit_touch` (et `_south`, `_far`), `tgt_drop_near`, `tgt_drop_far`, `tgt_drop_edge119`, `tgt_drop_edge121`, `tgt_three`, `tgt_two_wrong_order`, `tgt_topslot`, `tgt_vanish_before_release1`, `tgt_vanish_before_release2` | faux | 3 | faux |
+| les `_qfix` (**la production**) : `tgt_two_wrong_order_qfix`, `tgt_topslot_qfix`, `tgt_drop_near_qfix`, `tgt_three_qfix` | vrai | 2 | faux |
+| le défaut D-W1 : `circle_hold_353_360`, `circle_hold_393_400` | indifférent | indifférent | faux |
+| les `_circfix` (**la production**) : `circle_hold_353_360_circfix`, `circle_hold_393_400_circfix`, `hold_375_400_circfix`, `hold_1_300_circfix` | indifférent | indifférent | vrai |
+
+**Périmètre.** `Alundra/Ai/Items/WaterTome1Ai.cs` (la table, la branche, la surcharge d'objet) ; `Alundra/Rendering/Effects/NativeEffects.cs` (une
+constante) ; les entrées `0x2E` de h0a dans `PlayerManager.cs` (et sa constante) ; `Alundra.Tests/` ; l'annexe `docs/plan-e20-annexe/e20-h4f2/` ;
+ce plan, l'index des ADR et un ADR. **Hors périmètre** : C75 (`OrbTick`), l'annulation, les accesseurs, le compteur de soin, le registre, le
+sprite 19, les tables 256, i2b, `HeroHeals`, `InstantItems`, la piste XA (Q-H4-1), `TestSaves` (`arsenal-b-m14` porte le livre 46 au HEAD de la découverte ; T0 (f) le relit au HEAD de départ), le moteur.
+
+**Phases.** **A** : la table, la branche, la surcharge d'objet, la constante du son et leurs tests ; les tests de monde par les trois coutures de
+h0a (`ItemDriverForTests` = `WaterTome1Ai.Drive(héros, objet)`, `ItemCancelForTests` = `WaterTome1Ai.Cancel` pour `0x2D` et `0x2E` seulement),
+sur le banc d'h4f1 rendu générique sur l'objet (l'objet en paramètre, `0x2D` par défaut : les tests d'h4f1 n'y changent pas ; le registre vide
+du runner, le gestionnaire de test aux réglages de la ligne de la clé) ; inerte
+en production. **B** : les trois entrées `0x2E`.
+
+##### Tâches
+
+- ⏳ **T0 — Annexe, oracle, sondes, liste prédite** (aucun code ; commit de docs ; refait au HEAD de départ) : (a) rejouer depuis des copies
+  `e20-h4f2/disc/w/h4o/water2_make_keys.py` (deux exécutions ; les 85 empreintes identiques à `disc/out/keys_manifest.txt` ; zéro lecture non
+  initialisée), `disc/w/tools/vec_water2.py … 20261030` (deux exécutions, les trois fichiers `cmp`-identiques à `disc/vec/`, les MD5 de
+  `disc/report.md` §4 ; le rejeu depuis une mémoire vide à 100 %), `disc/w/tools/vec_selftest_w2.py` (80 mutants non équivalents tués, les quatre
+  équivalents déclarés), `disc/w/tools/c75_tuples.py` (1 686 appels, 0 écart), `disc/scripts/orbit_check.py`, `dll_largepotion_check.py` et
+  `binfacts2.py`, et de la critique `crit_scen.py` (les 12 clés, le manifeste `26fce0d9…`), `m2_driver.py`, `m2_cancel_heal.py` et `orbit2.py`
+  (0 écart) ; verser par fichier (le pilote, l'annulation, le soin ; et les vecteurs de `0x2E` d'h4f1, `e20-h4f1/disc/vec/`) le décompte des
+  vecteurs comparables par classe, avec les règles d'h4f1 (T0 (b) de §1.31.9, révisions 2 et 3) : les masques d'effets reproductibles par
+  une vraie réserve (la découverte, `disc/out/classes2.txt` : dans le fichier du pilote, 114 non reproductibles, 112 au tick du soin et 2 dans
+  ses annulations, que la critique retrouve ; dans le fichier de l'annulation, 1 ; dans celui du soin, 280), les gardes échouées d'objet en cours `0x2B` ou 0 (2 213), les phases 2 dont le premier orbe trouvé a le statut 0 ou 4 (123) ; par clé
+  la liste des ticks où un orbe vit, les clés où un orbe naît, et **les clés où le soin de la phase 1 a lieu** (le compteur de soin atteint 30
+  sans annulation à ce tick : `hurt172` en est exclue, `hurt173`, `table_full` et toute clé `hurt*` ou `lock*` après le 172 y sont) ; (b) la table de
+  correspondance (`disc/report.md` §5) **avec les règles de l'adaptateur d'h4f1** (§1.31.9 T0 (b), reprises telles quelles : le Z, les
+  pointeurs, le Rond en demi-mot, `DestroyEntityNoFx`, les `binary_only`, chaque case listée avec son statut jusqu'à `compte + 2`, le mot
+  `[0x80134360]` passé tel quel, les masques d'effets, la couture de l'annulation pour `0x2D` et `0x2E` seulement, la règle de D-H4E2-5) et
+  l'argument du pilote passé à `Drive(héros, objet, entités, compte)` (D-H4F2-2) ; un octet sans membre hors de ces règles arrête la tranche ;
+  (c) **sondes de la DLL**, prédiction écrite avant (une sonde contredite est un arrêt), valeurs en repère de la DLL sauf mention : P1 à P15 de
+  `disc/report.md` §6 (P2, P3, P6 et P11 supposent i2b ; P10, les cibles, sans branche, chaque touche écrite au tick des tirages et la mort
+  au tick suivant (`tgt_orbit_touch` : la touche au 68, la mort au 69, puis 93/94, 118/119, 143/144, 168/169, 193/194 ; `disc/out/freed2.txt`) ; **P11, les bords et le relief, à deux branches** comme la P10 d'h4f1 :
+  pour `wall_col5` et `step_hb1_col5_9`, la première mort au tick de la clé (72) ou au tick voisin (R-EL-5), pour `wall_col3` à S + 2 ou au
+  tick voisin ; au tick observé, l'orbe à X = 110 (`wall_col3` : sur place) → (w8) exact par R-EL-5 ; l'orbe à 8 unités brutes au plus sur
+  l'axe bloqué et, sur l'axe libre, à 8 plus la somme des poussées de la clé depuis le contact (la borne d'O-H4D2-1) → (w8) borné ainsi et
+  l'écart consigné ; au-delà, ou une mort hors de la fenêtre de R-EL-5 → arrêt ; les bords aux cotes exactes de §2.13 (x = 9, y = 6,
+  x = 1 238, y = 953 ; `ClampStepToMapEdge`) ; P15 sur 43 demi-mots, critique C5), P16 à P18
+  de `critic/check.md` §6 (le deuxième lancer interrompu, `lock392`, `hold_375_400`), et : P19, les entrées d'h4f1 inchangées (`Drive(héros)` et
+  `Drive(héros, entités, compte)` rendent le comportement de `0x2D` : le test (d1) d'h4f1 vert au HEAD de départ ; la moitié « après la surcharge » se vérifie en T1, (d0)) ;
+  P20, `HeroHeals.LargePotion` ne joue aucun son et ne tire rien ; P21, `(C, 75)` inscrit au HEAD de départ pour le type 19 seul ; (d) **la liste
+  prédite, par exécution** (un câblage temporaire des trois entrées `0x2E` vers `WaterTome1Ai.Drive(héros)` et `WaterTome1Ai.Cancel(héros)`
+  d'h4f1, l'entrée d'objet n'existant pas encore, la suite entière depuis le HEAD de départ vérifié à zéro échec,
+  versée en `.txt`, puis annulé, `git diff` vide) : attendu, le test des bouchons silencieux de h1 (§1.30.5 T2 (p7), son nom relu au HEAD :
+  `0x2E` en sort), réécrit par dérivation ; les cinq sommes du registre, les épingles littérales du compte de `CreateForProduction()`,
+  `HeroItemUseTests.A3_…` (par les coutures), `TomeStartTests` et les tests d'h4f1 ne bougent pas ; (e) `check_names.py` sur la table, la constante
+  du son, la constante d'objet et la surcharge ; (f) (révision 1) le recensement, au HEAD de départ, de toute constante de valeur 48
+  employée comme son (`git grep`, publique ou privée, son fichier et son nom), versé, et la branche de D-H4F2-3 qui en découle ; le contenu de
+  `arsenal-b-m14` relu (le livre 46).
+- ⏳ **T1 — Phase A** (tests d'abord, rouges sur un squelette ; chaque « sans effet » accolé à un positif) : (d0) (révision 1) le test (d1) d'h4f1
+  et ses tests de monde verts après la surcharge d'objet, sans changement (la seconde moitié de P19) ; (t1) la table de l'eau 2 contre
+  l'exécutable, mot à mot (les 43 demi-mots et le test de la sentinelle) ; (d1) le pilote contre `vec_water2_driver_80035790.json` et les
+  vecteurs de `0x2E` du pilote d'h4f1, les comparables de T0 (a), en un seul test par fichier, par la surcharge `Drive(héros, objet, entités,
+  compte)` à l'argument et au compte du vecteur, la file d'`EffectStage` jouée avant la comparaison : le retour, la phase, l'animation du héros,
+  le compteur de soin, les naissances (les arguments et les huit mots), le soin, le son, les annulations ; la garde passe par `ItemCancelForTests`
+  (la couture de T0 (b)) ; (d2) les deux comparaisons : `0x2D` → la table de l'eau 1, `HeroHeals.LargeHeart` et le son `0x31` ; `0x2E` → la table de
+  l'eau 2, `LargePotion` et le son `0x30` ; (h1) `HeroHeals.LargePotion` contre `vec_water2_heal_full_80033274.json` (les comparables du soin du
+  héros aux masques reproductibles, 910 selon la découverte) en un seul test, la réserve préparée selon le masque, la file d'`EffectStage` jouée
+  avant la comparaison : les PV, les huit effets et leurs forces, le générateur (un écart est un défaut d'E20.e0c : arrêt et question) ; (c1)
+  l'annulation contre `vec_water2_cancel_80034C54.json` (les comparables de T0 (a)) par la surcharge au compte du vecteur, l'effet relevé à
+  `NativeEffects.CreatedForTests` ; (k1) (révision 2) C75 sur les six lignes de la table, par la surcharge d'`OrbTick`, **contre la clé
+  `water2_cast_pf.json`** (versée), tick par tick : l'entrée de chaque appel prise à la fin du tick t − 1 de la clé (les mots `+0x274` à
+  `+0x290` de l'orbe, sa position, la position et la force du héros, le Rond), la sortie comparée à la fin du tick t (les mots `+0x284` à
+  `+0x290` ; la poussée rendue comparée à `+0xDC/+0xE0`, `dc`/`e0`, la poussée consommée au même tick, jamais à `+0xCC/+0xD0`, nul en fin
+  de tick ; révision 3), pour chaque tick d'orbite des six orbes (leur nombre écrit par T0 (a)) : les grands
+  orbes à `r` fixe (p0 = p1, p2 = 0), les petits à angle de naissance négatif et sens inverse ; les mots du tick S (le reste à la C : −216, −251,
+  −30) puis l'angle normalisé au premier C75 (34, 255, 220) ; (s1) le son : `0x30` une fois au tick du soin, jamais `0x31`, à pleine vie aussi ;
+  l'ordre, le soin puis le son (un faux `ISoundPlayer` qui lit les PV à l'appel, le patron `r-ordre` de h1) ; puis les tests de monde (banc
+  R-EL-4 d'h4f1 rendu générique sur l'objet ; les réglages de la table des clés ; les colonnes comparées d'h4f1, §1.31.9 T1 bis, avec le
+  compteur de soin ; jamais `id`, `count` ni `ident` ; les PV des blocs ne se comparent pas, ceux du héros si ; `LowHpAlarmCounter` remis à 0 en
+  tête de chaque test) : (w1) les sept clés de base (dont `cast_hpover`) et `cast_hp1of1` ; (w2) les 12 clés de cibles en mode binaire ; (w2c)
+  les quatre `_qfix` aux réglages de production ; (w3) `walk_east`, `walk_south_west`, `walk_north_into_wall` et `jump240` (le mur par R-EL-5) ; (w4) les clés du Rond (le défaut
+  D-W1 à `ReleaseOnce` faux, les `_circfix` à vrai ; `hold_375_400`, `hold_1_300`, `recast394`, `recast_late`), chacune avec le nouveau lancer
+  là où la clé le porte ; (w5) les 24 `hurt*` par R-EL-6 révisée (les colonnes du héros après T : l'animation, X, Y, Z et le son 23, comparées
+  au banc au poke ; jamais ses PV), et par le site verrouillé de §1.31.9 (P22 d'h4f1) les cinq `lock*` de la découverte, `lock392`, `lock380`,
+  `recast394_hurt400` et `recast394_lock400` ; (w6) les sept bords et `walk_west_to_edge` ; (w7) les sept `table_*` ; (w8) `wall_col5` et
+  `step_hb1_col5_9` par R-EL-5 et les deux branches de P11, `wall_col3`, `water_cols5_12`, `hero_in_water_cols3_5` ; (w10) `cast_pf` à 2 puis
+  3 ticks par image : seulement les ticks des six naissances, du soin (observé par la hausse des PV et par le son 48, tous deux comparés), de `0x34`, des deux lâchers et de la libération, et le nombre de
+  tirages, jamais les positions (ADR-0066). Puis le code. Un commit de tests puis un commit de code ; la suite entière en Release (copie
+  neutralisée) puis en Debug en dernier, zéro échec ; résultats dans l'annexe.
+- ⏳ **T2 — Phase B et tests de production, rouges avant** (aux réglages de production, `ReleaseOnce` vrai : le mot `+0x290` comparé à celui de
+  la clé moins 1 dès le tick du lâcher de chaque orbe, D-H4F1-9, sauf les `_circfix`, comparées telles quelles) : (p1) Rond avec le seul tome 46
+  (`0x2E`), PM 4/4, PV 4/12 : `cast_pf` par le chemin de production, PM 3 ; (p2) `tgt_drop_near_qfix` ; (p3) l'interruption du tick 143 :
+  `hurt143` (six effets 26, R-EL-6) ; (p4) `circle_hold_353_360_circfix` ; (p5) `circle_hold_393_400_circfix` (le nouveau tome) ; (p6)
+  `cast_hpfull` (le soin et le son à pleine vie) ; (p7) `recast394_hurt400` (les orbes du premier lancer détruits par l'annulation du second) ;
+  (p8) le témoin d'h4f1 : son (p1) (`cast_pf` de l'eau 1 par le chemin de production) vert avant et après ; le test de T0 (d) réécrit par
+  dérivation. La phase B câble les trois entrées `0x2E`.
+- ⏳ **T3 — ADR, plan, deux verifiers frais** (l'un sur les clés et leurs réglages). Mutants, au moins 40, tous tués sauf les équivalents
+  déclarés, portés des 80 du modèle (`disc/out/selftest_w2.log`) et de la critique (§4.5), chaque famille avec son test tueur : la table échangée
+  ((t1), (d1)) ; un enregistrement perdu ((t1), (w1)) ; `+0x28C` en reste positif ((d1), (w1) : les mots du tick S seulement) ; `p3` lu sur 16 bits non
+  signés ((d1), (w1)) ; `LargePotion` remplacée par `LargeHeart` ((d2), (w1)) ; le soin à 29 ou à ≥ 30 ((d1), (w1)) ; le son `0x31`, absent ou joué deux
+  fois ((s1), (d1)) ; le son avant le soin ((s1)) ; `PV = max(PV, PV max)` (`cast_hpover` de (w1)) ; les PV partiels, sept ou neuf anneaux, les
+  indices d'anneaux, l'animation 2 ((h1)) ; la fin de phase à 59 ou 61 ((d1)) ; `0x2E` non routé vers `Cancel` ((p3), (p7)) ; les entrées retirées
+  ((p1) à (p7)) ; la surcharge d'objet ignorée (l'eau 1 toujours : (d1), (d2), (w1)) ; les entrées d'h4f1 qui passent `0x2E` (les tests d'h4f1).
+  Équivalents déclarés : `base ± 256` (le reste à la C) ; `p0 ↔ p1` sur les lignes 1 à 3 (3 584 des deux côtés) ; `objet != 0x2E` à la place
+  d'`objet == 0x2D` (les vecteurs et la production n'emploient que ces deux objets) ; les quatre du modèle (`disc/report.md` §4). Un ADR neuf en
+  anglais (numéro libre recompté sur toutes les branches) ; l'index ; le plan.
+
+##### Acceptation
+
+- **Oracle** : les rejeux de T0 (a) identiques sur deux exécutions ; (c) sans écart.
+- **DLL** : A vert en phase A ; (p1) à (p7) rouges avant la phase B, verts après ; (p8) vert avant et après ; la suite en Release (copie
+  neutralisée) et en Debug, zéro échec ; tests déplacés ⊂ liste prédite ; aucun test d'h4f1 déplacé ; `cmp` de la DLL ; traces inchangées ;
+  moteur, convertisseur et données sans diff.
+- **Preuve de retrait** (chacune se déduit des définitions) : remettre les trois entrées `0x2E` au bouchon rend rouges exactement (p1) à (p7) et
+  le test de T0 (d), (p8) et tous les tests de phase A restant verts (ils passent par les coutures) ; remettre la seule entrée d'annulation au
+  bouchon rend rouges exactement (p3) et (p7) ; **ignorer l'objet** (la surcharge prend toujours la branche de `0x2D`) rend rouges (d1), le cas
+  `0x2E` de (d2), (s1), (p1) à (p7) et exactement les clés de monde où un orbe naît (la liste de T0 (a) : les mots de naissance diffèrent) et
+  `table_full` (aucune naissance, mais le soin de l'eau 1 au tick 112 au lieu de celui de l'eau 2 au 172), (w10) (trois naissances au lieu de
+  six, le soin au 112), et laisse verts (t1), (h1), (c1), (k1) (C75 seul, sans le pilote), le cas `0x2D` de (d2), les clés finies
+  avant toute naissance (`hurt10`, `hurt33`, `hurt34`, `hurt41`, `hurt42`, `hero_in_water_cols3_5`) et (p8) ; retirer le soin ou le son de la branche
+  de l'eau 2 rend rouges (d1), le cas `0x2E` de (d2), (s1), exactement les clés de monde où le soin de la phase 1 a lieu (la liste de T0 (a)), (w10)
+  (sous les deux retraits : la hausse des PV et le son 48 y sont comparés),
+  (p1), (p2), (p4), (p5), (p6) et (p7), et laisse verts (p3) (annulé au 143), `hurt172` (annulée avant le soin), (t1), (h1), (c1), (k1) et (p8).
+- **Recette de l'auteur** (non bloquante) : `arsenal-b-m14` (le kit porte le livre 46), le tome 46 mis en objet du Rond par l'inventaire : 0,64 s de
+  pose ; les grands orbes à 0,84, 1,24 et 1,64 s (sens horaire), puis les petits à 2,04, 2,44 et 2,84 s (sens inverse, qui respirent entre 24 et
+  36 px) ; le soin complet, huit anneaux et un son à 3,44 s, même à pleine vie ; Alundra libre à 4,56 s ; trois orbes lâchés à 7,04 s, trois autres
+  à 7,84 s ; l'objet libéré à 7,86 s (le menu Start refusé jusque-là).
+- **Inconnus** : la cause du verrou des clés (le site inféré ; le code d'annulation est réel) ; les sons des programmes des effets 14 et 26 ;
+  la piste XA (Q-H4-1) ; le tome 46 sur la chaîne (Q-H4-7).
+
+##### Arrêts, budget, retour arrière
+
+- **Arrêts** : h4f1 ou h1 non faites, `(C, 75)` absent au HEAD de départ, ou ce HEAD sans zéro échec ; une clé diffère de sa lecture au tick près
+  (hors R-EL-5 et la branche bornée de P11) ; une sonde P1 à P21 contredite (hors les branches écrites de P11) ; un octet lu par un vecteur sans
+  membre hors des règles de T0 (b) ; (h1) en écart (un défaut d'E20.e0c) ; un test existant hors de la liste prédite bouge, un test d'h4f1 bouge,
+  ou une trace change ; deux constantes publiques du son 48 ou un nom en conflit (D-H4F2-3) ; un besoin de toucher au moteur ; un nom refusé par `check_names.py` ; une réponse de l'auteur autre que le défaut à
+  Q-H4F2-1 à Q-H4F2-4, Q-H4F1-1 à Q-H4F1-3, Q-H4B-2 ou Q-H4B-3.
+- **Budget** : un `executor` par phase (A, B), deux tentatives ; `plan-verifier` avant ; deux verifiers frais après.
+- **Retour arrière** : la phase B (les trois entrées et la constante d'objet) ; la phase A : la table, la branche, la surcharge d'objet et la
+  constante du son (les entrées d'h4f1 retrouvent leur corps d'avant).
+
 ## 2. Points ouverts
 
 | Point | Question | Où elle se tranche |
@@ -15428,8 +16152,21 @@ interne d'`OrbTick` avec les trois réglages de la ligne (`InclusiveBound`, `Sor
 | Q-H4F1-1 | (2026-10-29, E20.h4f1, en termes de jeu) Si le joueur appuie sur Rond à l'image exacte qui suit le départ des orbes (environ 6,9 s après le lancer) et le garde enfoncé, l'original relance les orbes à chaque image tant que le bouton reste tenu : elles montent tout droit (9,5 px par image) et changent de cap à chaque image au lieu de partir une fois et de retomber ; le même appui lance aussi un nouveau tome (un PM de moins). Une fenêtre d'une image, un effet faible. (A, défaut) corriger : les orbes partent une seule fois (une valeur écrite en plus au départ, rien d'autre ne change à l'écran) ; (B) reproduire. **Défaut pris** par la règle de l'auteur du 2026-10-25 (D-E20-83) et sa règle des défauts avérés (corriger) | défaut A (D-H4F1-9) |
 | Q-H4F1-2 | (2026-10-29, E20.h4f1, en termes de jeu) Les orbes de l'eau 1 éclatent au premier contact d'un mur, d'une marche de 16 px, du bord de la carte ou d'un ennemi pendant leur ronde : près d'un bord, les trois orbes sont perdus de 22 à 46 images après leur naissance. (A, défaut) comme l'original ; (B) les orbes ne meurent pas au décor (les drapeaux du sprite changés, un écart sans preuve de défaut). **Défaut pris** par la règle de l'auteur du 2026-10-25 (D-E20-83) | défaut A (D-H4F1-10) |
 | Q-H4F1-3 | (2026-10-29, E20.h4f1, en termes de jeu) Tenir Rond pendant la ronde des orbes gèle leur compte à rebours : les orbes vivent tant que Rond est tenu, et l'objet reste en cours (le menu Start refusé) d'autant. (A, défaut) comme l'original ; (B) plafonner la prolongation (un écart sans preuve de défaut). **Défaut pris** par la règle de l'auteur du 2026-10-25 (D-E20-83) | défaut A (D-H4F1-10) |
-| Q-H4F1-R | (2026-10-29, E20.h4f1, à l'auteur) La tranche de l'eau 1 a eu trois relectures REVISE (révisions 0, 1 et 2, la dernière de clôture) ; la révision 3 corrige les deux points de la clôture (la couture de l'annulation conditionnée par l'objet en cours, comme le feu 1 ; la preuve de retrait du pilote définie et la cloche placée par T0) et n'est pas relue. La règle met la tranche en pause de relecture ; elle ne bloque rien avant son tour (après h4e2, D-E20-89). Une relecture neuve de la révision 3 sur ton ordre, ou la reprise sans relecture (les deux verifiers frais de fin de tranche restent) ? | à l'auteur ; en pause d'ici là |
+| Q-H4F1-R | (2026-10-29, E20.h4f1, à l'auteur) La tranche de l'eau 1 a eu trois relectures REVISE (révisions 0, 1 et 2, la dernière de clôture) ; la révision 3 corrige les deux points de la clôture (la couture de l'annulation conditionnée par l'objet en cours, comme le feu 1 ; la preuve de retrait du pilote définie et la cloche placée par T0) et n'est pas relue. La règle met la tranche en pause de relecture ; elle ne bloque rien avant son tour (après h4e2, D-E20-89). Une relecture neuve de la révision 3 sur ton ordre, ou la reprise sans relecture (les deux verifiers frais de fin de tranche restent) ? | levée par D-E20-93 (2026-10-29 : « continue et enchaine aussi les autres taches de maniere autonome », lu comme une relecture neuve : READY) |
 | O-H4E2-1 | (2026-10-29, critique d'h4e2 C1) Le port `ScriptHelper.GetDirectionToTarget` de la DLL (`Alundra/Events/ScriptHelper.cs:77`) compare en signé et décale en arithmétique là où le binaire (`0x8002E814`) compare en non signé et décale en logique : pour une composante égale à `int.MinValue` (une différence de 32 768 px) il lève ou rend une autre direction (24 ou 8) quand le binaire rend 16 (lu au HEAD, `:77-138` ; mesuré par la sonde P13b d'h4e2). Inatteignable en jeu (cartes de 1 248 px au plus) ; il a d'autres appelants : à corriger hors des tranches des tomes, sur ordre de l'auteur | hors tranche ; P13b d'h4e2 le confirme ou le ferme |
+| Q-H4F2-1 | (2026-10-29, E20.h4f2, en termes de jeu) L'eau 2 lâche trois orbes à 7,04 s puis trois autres à 7,84 s. Dans l'original, si le joueur tient Rond à partir de l'image qui suit l'un des deux départs, ces orbes sont relancés à chaque image dans une direction tirée au hasard, montent tout droit et retombent bien plus tard (en tenant 0,16 s depuis 7,06 s, les trois premiers retombent à 8,14 s au lieu de 7,84 s) ; à 7,86 s, le même appui lance en plus un nouveau tome (un PM de moins). (A, défaut) corriger : les orbes ne partent qu'une fois (la correction de l'eau 1, sans code neuf) ; (B) reproduire. **Défaut pris** par la règle de l'auteur du 2026-10-25 (D-E20-83) et sa règle des défauts avérés (corriger) | défaut A (D-H4F2-4) |
+| Q-H4F2-2 | (2026-10-29, E20.h4f2, en termes de jeu) Entre 2,84 s et 7,84 s environ, si un dialogue ou une scène verrouille Alundra, tous les orbes disparaissent dans un petit éclat, y compris ceux en plein vol entre 7,04 s et 7,84 s (en eau 1 ce cas n'existe pas : l'objet y est libéré avant le vol). (A, défaut) comme l'original ; (B) épargner les orbes en vol (un test de statut de plus, un écart sans preuve de défaut). **Défaut pris** (D-E20-83) | défaut A (D-H4F2-5) |
+| Q-H4F2-3 | (2026-10-29, E20.h4f2, critique §4.1, en termes de jeu) Après 7,86 s, les trois derniers orbes volent encore jusqu'à 8,64 s et le joueur peut relancer l'eau 2 ; si Alundra est touchée (ou verrouillée) pendant la pose de ce deuxième lancer, les orbes encore en vol du premier éclatent d'un coup. (A, défaut) comme l'original (rare, sans coût visible) ; (B) n'annuler que les orbes du lancer en cours (un écart sans preuve de défaut). **Défaut pris** (D-E20-83) | défaut A (D-H4F2-5) |
+| Q-H4F2-4 | (2026-10-29, E20.h4f2, critique §2, en termes de jeu) L'eau 2 rend toute la vie, avec ses huit anneaux et son son, même quand Alundra est déjà à pleine vie, alors que la grande potion refuse de se boire à pleine vie. (A, défaut) comme l'original ; (B) ne rien jouer à pleine vie (un écart sans preuve de défaut). **Défaut pris** (D-E20-83) | défaut A (D-H4F2-5) |
+| Q-H4F2-R | (2026-10-30, E20.h4f2, à l'auteur) La tranche de l'eau 2 a eu trois relectures REVISE (révisions 0, 1 et 2, la dernière de clôture) ; la révision 3 corrige le point de la clôture (le test de C75 comparait la poussée à un mot toujours nul en fin de tick ; il la compare à la poussée consommée, `AdjustedForceX/Y`) et n'est pas relue. La règle met la tranche en pause de relecture ; elle ne bloque rien avant son tour (après h4f1, D-E20-93). Une relecture neuve de la révision 3 sur ton ordre, ou la reprise sans relecture (les deux verifiers frais de fin de tranche restent) ? | à l'auteur ; en pause d'ici là |
+| Q-H3E-1 | (2026-10-29, E20.h3e1, en termes de jeu) La roche secrète de la carte 10 donne 5 pièces chaque fois qu'on la fait sauter, et on peut recommencer en quittant la carte et en y revenant (la bombe est infinie). (A, défaut) comme l'original ; (B) une seule fois par partie (un drapeau posé, un écart sans preuve de défaut). **Défaut pris** (D-E20-83) | défaut A (D-H3E-2) |
+| Q-H3E-2 | (2026-10-29, E20.h3e1, en termes de jeu) Sur la carte 10, la bombe arrive dans le sac sans message ni son, et il faut l'équiper au menu. (A, défaut) comme l'original ; (B) un message « Bombe obtenue » (un écart visible). **Défaut pris** (D-E20-83) | défaut A (D-H3E-2) |
+| Q-H3E-3 | (2026-10-29, E20.h3e1, en termes de jeu ; critique 4.1 ; révisée le 2026-10-30 sur les mesures) Un préréglage pour essayer la roche : (A, défaut) `roche-m10`, sur la carte 10 à la case (6, 27), à l'ouest de la roche : la bombe posée sans bouger y tombe juste trop court ; après un demi-pas vers la roche, le lancer l'ouvre sans blesser Alundra ; un pas de plus (la case (7, 27)) et elle est blessée par sa propre bombe ; le don déjà fait et la bombe au Rond ; (B) sans la bombe, pour voir le don puis l'équiper ; (C) aucun préréglage. Coût de A et B : le test de la liste des préréglages bouge. **Défaut pris** (D-E20-83) | défaut A (D-H3E-4) |
+| Q-H3E-4 | (2026-10-29, E20.h3e1, en termes de jeu ; révisée le 2026-10-30 sur les mesures) Face à la roche depuis l'ouest, la bombe ne l'ouvre sans blesser Alundra que dans une bande d'un demi-pas, à environ deux cases de la roche ; plus près (d'une à deux cases), elle l'ouvre mais blesse Alundra ; collée à la roche (à moins d'une case), elle rebondit et n'ouvre rien ; à plus de deux cases et demie, elle tombe trop court ; par le sud (regard vers le haut), la bande sans blessure est plus large (près d'une case et demie). (A, défaut) comme l'original : rien à corriger, à savoir pour la recette. **Défaut pris** (D-E20-83) | défaut A (D-H3E-2) |
+| Q-H3E-5 | (2026-10-29, E20.h3e, découpage) (A, défaut) deux tranches : h3e1 la carte 10 (le don, la roche), h3e2 la carte 14 (le Beannoïde, le couvercle, la roche, l'herbe) ; (B) une seule ; (C) la carte 10 seulement, la 14 avec le thème 4. **Défaut pris** (D-E20-83) | défaut A (D-H3E-1) |
+| Q-H3E-6 | (2026-10-29, E20.h3e1, critique 4.4, en termes de jeu) Le don de la carte 10 exige deux drapeaux que le jeu lève sur d'autres cartes, hors de la chaîne portée : les arcs les lèvent eux-mêmes ; deux personnages de plus apparaissent alors sur la carte 10, et la scène du tutoriel part si la bombe passe à l'est de la carte. (A, défaut) lever les deux drapeaux dans les arcs et le préréglage, les arcs restant à l'ouest ; (B) attendre que la chaîne porte ces cartes. **Défaut pris** (D-E20-83) | défaut A (D-H3E-3) |
+| Q-H3E-7 | (2026-10-29, E20.h3e2, critique 4.2, en termes de jeu) La roche de la carte 14 se lance par l'est ou par l'ouest ; à l'ouest, le Beannoïde le plus proche se réveille tout de suite et attaque. (A, défaut) l'est (le Beannoïde reste endormi) ; (B) l'ouest. **Défaut pris** (D-E20-83) | défaut A (D-H3E-6) |
+| Q-H3E-8 | (2026-10-29, E20.h3e2, critique 4.5, en termes de jeu ; révisée le 2026-10-30) L'enfant de la roche de la carte 14 est un cœur moyen et non des pièces. (A, défaut) un arc unique « Alundra blessée par sa propre bombe, puis elle marche jusqu'au cœur et le prend », ses PV vérifiés (5 → 7), à côté d'un arc sans blessure où le cœur la soigne en vol ; (B) la roche sans blessure seulement. **Défaut pris** (D-E20-83) | défaut A (D-H3E-7) |
 | O-H-4 | (2026-10-18) Le banc d'oracle de la lecture de h3 (`e20-h3/bin/run/`, issu de `e20-h4/work/oracle`) n'écrit sans doute pas l'index des cases (R-EL-1 ; INFÉRENCE : la critique de h3 mesure le statut 1 de la bombe au tick du départ) : les clés de h3a et h3b sont à refaire avec `+0 = i` en T0 ; à relire à l'exécution de h3a et h3b | E20.h3a, h3b (T0) |
 | O-E0A5-2/4 | (2026-10-18) **Proposés à la fermeture** : une case recyclée n'est jamais périmée (R-EL-3, critique d'h4c1 R1 : la passe des emplacements `0x80038634` recopie le gabarit vierge) ; le `+0x1C` et la rangée de départ d'une entité née valent 0 ; la sonde P-F4-3 d'f4 tombe **Explication (2026-10-22 ; l'auteur ne comprenait pas la question)** : quand une entité disparaît, sa case de la table des entités sert à la suivante qui naît. On craignait que la nouvelle hérite de deux valeurs de l'ancienne (un compteur d'images et une rangée de départ), ce qui aurait changé par exemple le rythme de la traînée d'une flèche. La lecture du binaire montre que non : le jeu recopie un modèle vierge dans la case avant de la réutiliser, la nouvelle entité part de zéro, comme dans la DLL. Il n'y a rien à porter ni à corriger. La question est seulement : fermer ces deux points, et retirer d'f4 la sonde P-F4-3 devenue sans objet ? Recommandé : oui. **Réponse de l'auteur (2026-10-22, 2e tour)** : la recommandation : les deux points sont fermés et la sonde P-F4-3 est retirée d'f4 (D-E20-58). | Tranché le 2026-10-22 (D-E20-58) |
 | Q-H3-1 | (2026-10-18) Porter la bombe avant que les caisses redeviennent solides (après h0a, g1a, g2a, sans g1b ni g3) ? Le joueur : Rond, un geste de levée de 36 ticks, marcher et sauter avec la bombe, la lancer à 34 px (23 px vers le haut ou le bas), elle explose 242 ticks après le départ ; Rond interrompt aussi un coup d'épée. Coût : tant qu'E20.c2b et E18 manquent, une bombe tenue reste en main si le héros est touché. Défaut : oui **Réponse de l'auteur (2026-10-22)** : le défaut (oui) : confirmé. | Tranché le 2026-10-22 |

@@ -1,0 +1,2 @@
+Beannoid slot 0x80128258 type 335 hp 9  bomb slot 0x80127fc4  (dx +0 dy +23, start animation +0x88=0)
+summary: bomb status 3 at k4; first touch kNone; life 9 -> 9; the Beannoid status 4 at kNone and gone (0) at kNone

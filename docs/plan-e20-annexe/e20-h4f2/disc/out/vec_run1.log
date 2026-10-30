@@ -1,0 +1,17 @@
+== driver 0x80035790 (item 0x2E)
+  binary_only vectors (child / carrier pointers, or a heal on an entity that is not the hero): 486 of 8603
+  vectors 8603 model mismatches 0 []
+  coverage driver 181/189 guard 19/19 cancel 54/54 destroyNoFx 15/15 healfull 78/78
+  driver words never executed: ['0x80035804', '0x80035808', '0x8003580c', '0x80035990', '0x80035994', '0x80035998', '0x8003599c', '0x800359a0']
+  replay from an EMPTY memory: 8603/8603 vectors reproduce the writes and the return value
+== cancel 0x80034C54
+  binary_only vectors (child / carrier pointers, or a heal on an entity that is not the hero): 183 of 700
+  vectors 700 model mismatches 0 []
+  coverage cancel 54/54 destroyNoFx 15/15
+  replay from an EMPTY memory: 700/700 vectors reproduce the writes and the return value
+== heal_full 0x80033274
+  binary_only vectors (child / carrier pointers, or a heal on an entity that is not the hero): 595 of 1785
+  vectors 1785 model mismatches 0 []
+  coverage heal_full 78/78
+  replay from an EMPTY memory: 1785/1785 vectors reproduce the writes and the return value
+TOTAL problems 0

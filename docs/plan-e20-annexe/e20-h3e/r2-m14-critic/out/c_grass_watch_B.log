@@ -1,0 +1,10 @@
+=== hero (780, 696) seed 12345679, real placements spawned
+t06 (K+1) slot21 type   2 st=3 hp=0 anim=1 touch=0x0 pos=(684.00, 696.00)
+t26 (K+21) slot22 type 101 st=1 hp=0 anim=0 touch=0x0 pos=(660.00, 680.00)  [first seen]
+t27 (K+22) slot22 type 101 st=2 hp=0 anim=0 touch=0x0 pos=(660.00, 680.00)
+hurt None hp_end 10 cuts [(27, 42), (27, 44), (28, 43), (29, 42)]
+=== hero (756, 696) seed 12345679, real placements spawned
+t06 (K+1) slot21 type   2 st=3 hp=0 anim=1 touch=0x0 pos=(684.00, 696.00)
+t26 (K+21) slot22 type 101 st=1 hp=0 anim=0 touch=0x0 pos=(660.00, 680.00)  [first seen]
+t27 (K+22) slot22 type 101 st=2 hp=0 anim=0 touch=0x0 pos=(660.00, 680.00)
+hurt None hp_end 10 cuts [(27, 42), (27, 44), (28, 43), (29, 42)]

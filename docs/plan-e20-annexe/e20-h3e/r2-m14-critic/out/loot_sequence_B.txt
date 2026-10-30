@@ -1,0 +1,7 @@
+record 0 at (132, 424, z 80): word B017C93D -> 35E36190, 1 draw(s), content +0x3C = 0x00 (no drop) | model: 0x00, 1 draw(s), word 35E36190 | EQUAL
+record 1 at (540, 552, z 48): word 35E36190 -> E4013D62, 2 draw(s), content +0x3C = 0x47 (sprite type 101) | model: 0x47, 2 draw(s), word E4013D62 | EQUAL
+record 2 at (660, 456, z 80): word E4013D62 -> 88CB7281, 1 draw(s), content +0x3C = 0x00 (no drop) | model: 0x00, 1 draw(s), word 88CB7281 | EQUAL
+record 3 at (684, 744, z 16): word 88CB7281 -> 10FDE544, 1 draw(s), content +0x3C = 0x00 (no drop) | model: 0x00, 1 draw(s), word 10FDE544 | EQUAL
+record 4 at (156, 504, z 80): word 10FDE544 -> 21B6529B, 1 draw(s), content +0x3C = 0x00 (no drop) | model: 0x00, 1 draw(s), word 21B6529B | EQUAL
+record 5 at (180, 840, z 64): word 21B6529B -> 1C0D45B6, 1 draw(s), content +0x3C = 0x00 (no drop) | model: 0x00, 1 draw(s), word 1C0D45B6 | EQUAL
+record 6 at (324, 488, z 80): word 1C0D45B6 -> ED780F38, 2 draw(s), content +0x3C = 0x47 (sprite type 101) | model: 0x47, 2 draw(s), word ED780F38 | EQUAL

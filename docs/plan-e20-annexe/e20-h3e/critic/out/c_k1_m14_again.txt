@@ -1,0 +1,21 @@
+map 14  centre (228,408)  my model vs real handler at the centre: 0 mismatching ticks, class (17, 15)
+distinct relative stored boxes (raw 16.16: dx, dy, dz, w, d, h, frame box):
+   from k+1: (-14942208, -26738688, -5242881, 0, 0, 0)  = px (-228.0, -408.0, -80.00002, 0.0, 0.0, 0.0)
+   from k+17: (-524288, -262144, 0, 1048575, 524287, 720895)  = px (-8.0, -4.0, 0.0, 15.99998, 7.99998, 10.99998)
+   from k+20: (-917504, -655360, 0, 1835007, 1310719, 1245183)  = px (-14.0, -10.0, 0.0, 27.99998, 19.99998, 18.99998)
+   from k+24: (-1507328, -917504, 0, 2883583, 1835007, 1769471)  = px (-23.0, -14.0, 0.0, 43.99998, 27.99998, 26.99998)
+   from k+26: (-1572864, -1048576, 0, 3145727, 2097151, 2031615)  = px (-24.0, -16.0, 0.0, 47.99998, 31.99998, 30.99998)
+   from k+32: (-1572864, -1048576, 0, 3145727, 2097151, 2031615)  = px (-24.0, -16.0, 0.0, 47.99998, 31.99998, 30.99998)
+random sample 150 positions: ticks where my model != real handler: 0 ; positions whose relative boxes differ from the centre case: 0
+   class first=17 count=15 : 48 samples, |dx| max 42 |dy| max 27, min |dx|-excluded...
+   class first=20 count=12 : 19 samples, |dx| max 48 |dy| max 33, min |dx|-excluded...
+   class first=24 count=8 : 17 samples, |dx| max 56 |dy| max 37, min |dx|-excluded...
+   class first=26 count=6 : 6 samples, |dx| max 59 |dy| max 39, min |dx|-excluded...
+   class first=None count=0 : 60 samples, |dx| max 75 |dy| max 50, min |dx|-excluded...
+analytic classes over the full integer grid dx -75..75 x dy -50..50 (geometry only, from the recorded relative boxes):
+   first=17 count=15 : 4785 cells; dx range [-43,43] dy range [-27,27]
+   first=20 count=12 : 1848 cells; dx range [-49,49] dy range [-33,33]
+   first=24 count=8 : 1992 cells; dx range [-56,58] dy range [-37,37]
+   first=26 count=6 : 776 cells; dx range [-59,59] dy range [-39,39]
+   first=None count=0 : 5850 cells; dx range [-75,75] dy range [-50,50]
+sampled positions whose REAL class differs from the analytic class: 0

@@ -1,0 +1,1 @@
+own vectors 3000 seed 7: Result 1 in 493, 0 in 2507; real vs own model differences: 0; vectors where the handler wrote outside Result: 0

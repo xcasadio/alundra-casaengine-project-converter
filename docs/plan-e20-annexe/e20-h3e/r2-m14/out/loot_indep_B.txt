@@ -1,0 +1,6 @@
+seed set at K+30: none -> objects [(40, 99, 540.0, 569.0, 48.0)] ; sound 84 ['K+40']
+seed set at K+30: 00000000 -> objects [(40, 99, 540.0, 569.0, 48.0)] ; sound 84 ['K+40']
+seed set at K+30: DEADBEEF -> objects [(40, 99, 540.0, 569.0, 48.0)] ; sound 84 ['K+40']
+seed set at K+30: 0BADF00D -> objects [(40, 99, 540.0, 569.0, 48.0)] ; sound 84 ['K+40']
+seed set at K+30: 27182818 -> objects [(40, 99, 540.0, 569.0, 48.0)] ; sound 84 ['K+40']
+seed set at K+30: FFFFFFFF -> objects [(40, 99, 540.0, 569.0, 48.0)] ; sound 84 ['K+40']

@@ -1,0 +1,1 @@
+rock95_m10_grid.txt: 117 points compared, 0 mismatches

@@ -1,0 +1,6 @@
+--- only 79 hero 756 696
+RESULT 300 ticks: ticks with draws: [(128, 1), (238, 1), (266, 1)] ; total draws 3 ; Beannoids no longer dormant (rec: (tick, target animation)): {3: (2, 4)} ; hero hp 10
+--- only 79 hero 780 696
+RESULT 300 ticks: ticks with draws: [] ; total draws 0 ; Beannoids no longer dormant (rec: (tick, target animation)): {} ; hero hp 10
+--- only 199 hero 756 696
+RESULT 300 ticks: ticks with draws: [(2, 9), (109, 2), (120, 3), (197, 3), (207, 2), (217, 3)] ; total draws 22 ; Beannoids no longer dormant (rec: (tick, target animation)): {} ; hero hp 10

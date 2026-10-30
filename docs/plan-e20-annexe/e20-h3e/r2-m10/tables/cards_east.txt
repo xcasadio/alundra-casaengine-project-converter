@@ -1,0 +1,169 @@
+**east_150** (integrated key, hero (150, 440) right, flags [215, 712], events 1, K=246)
+
+| événement | t | K+ | Alundra x, y, z, PV, anim | bombe x, y, statut | Result | enfant x, y, z, statut, sol | argent | ligne |
+|---|---|---|---|---|---|---|---|---|
+| tick 4 : fin de l'appui, la bombe naît dans les mains | 4 | -242 | 156.09, 440.00, 0.00, PV 10, anim 5 | 156.09, 440.00, st 1 | 0 | - | 0 | dep_east_150.tsv:6 |
+| tick 50 : Carré, le lancer | 50 | -196 | 156.09, 440.00, 0.00, PV 10, anim 9 | 157.59, 440.00, st 2 | 0 | - | 0 | dep_east_150.tsv:52 |
+| la bombe au repos | 73 | -173 | 156.09, 440.00, 0.00, PV 10, anim 0 | 191.34, 440.00, st 2 | 0 | - | 0 | dep_east_150.tsv:75 |
+| K : statut 3 de la bombe | 246 | +0 | 156.09, 440.00, 0.00, PV 10, anim 0 | 191.34, 440.00, st 3 | 0 | - | 0 | dep_east_150.tsv:248 |
+| bombe : statut 4 (fin de l'explosion) | 299 | +53 | 156.09, 440.00, 0.00, PV 10, anim 0 | 191.34, 440.00, st 4 | 0 | - | 0 | dep_east_150.tsv:301 |
+| bombe : emplacement libre | 300 | +54 | 156.09, 440.00, 0.00, PV 10, anim 0 | 0.00, 0.00, st 0 | 0 | - | 0 | dep_east_150.tsv:302 |
+| dernier tick du relevé | 396 | +150 | 156.09, 440.00, 0.00, PV 10, anim 0 | 0.00, 0.00, st 0 | 0 | - | 0 | dep_east_150.tsv:398 |
+
+**east_153** (integrated key, hero (153, 440) right, flags [215, 712], events 1, K=246)
+
+| événement | t | K+ | Alundra x, y, z, PV, anim | bombe x, y, statut | Result | enfant x, y, z, statut, sol | argent | ligne |
+|---|---|---|---|---|---|---|---|---|
+| tick 4 : fin de l'appui, la bombe naît dans les mains | 4 | -242 | 159.09, 440.00, 0.00, PV 10, anim 5 | 159.09, 440.00, st 1 | 0 | - | 0 | dep_east_153.tsv:6 |
+| tick 50 : Carré, le lancer | 50 | -196 | 159.09, 440.00, 0.00, PV 10, anim 9 | 160.59, 440.00, st 2 | 0 | - | 0 | dep_east_153.tsv:52 |
+| la bombe au repos | 73 | -173 | 159.09, 440.00, 0.00, PV 10, anim 0 | 194.34, 440.00, st 2 | 0 | - | 0 | dep_east_153.tsv:75 |
+| K : statut 3 de la bombe | 246 | +0 | 159.09, 440.00, 0.00, PV 10, anim 0 | 194.34, 440.00, st 3 | 0 | - | 0 | dep_east_153.tsv:248 |
+| 0x95 renvoie 1 dans le programme (« vu ») ; 0x8E | 273 | +27 | 159.09, 440.00, 0.00, PV 10, anim 0 | 194.34, 440.00, st 3 | 1 | - | 0 | dep_east_153.tsv:275 |
+| 0x8F ; 0x8B : naissance de l'enfant | 298 | +52 | 159.09, 440.00, 0.00, PV 10, anim 0 | 194.34, 440.00, st 3 | 1 | 252.00, 440.00, 64.00, st 1, sol 1 | 0 | dep_east_153.tsv:300 |
+| 0x5B ; 0x5E : le saut commence ; bombe : statut 4 (fin de l'explosion) | 299 | +53 | 159.09, 440.00, 0.00, PV 10, anim 0 | 194.34, 440.00, st 4 | 1 | 249.00, 440.00, 68.00, st 2, sol 0 | 0 | dep_east_153.tsv:301 |
+| bombe : emplacement libre | 300 | +54 | 159.09, 440.00, 0.00, PV 10, anim 0 | 0.00, 0.00, st 0 | 0 | 246.00, 440.00, 71.50, st 2, sol 0 | 0 | dep_east_153.tsv:302 |
+| l'enfant touche le sol ; l'argent monte : l'enfant est ramassé | 325 | +79 | 159.09, 440.00, 0.00, PV 10, anim 0 | 0.00, 0.00, st 0 | 0 | 171.00, 440.00, 0.00, st 2, sol 1 | 5 | dep_east_153.tsv:327 |
+| 0x8D passe ; 0x59 | 326 | +80 | 159.09, 440.00, 0.00, PV 10, anim 0 | 0.00, 0.00, st 0 | 1 | 171.00, 440.00, 0.00, st 4, sol 1 | 5 | dep_east_153.tsv:328 |
+| l'emplacement de l'enfant est libre | 327 | +81 | 159.09, 440.00, 0.00, PV 10, anim 0 | 0.00, 0.00, st 0 | 1 | - | 5 | dep_east_153.tsv:329 |
+| dernier tick du relevé | 396 | +150 | 159.09, 440.00, 0.00, PV 10, anim 0 | 0.00, 0.00, st 0 | 1 | - | 5 | dep_east_153.tsv:398 |
+
+**east_156** (integrated key, hero (156, 440) right, flags [215, 712], events 1, K=246)
+
+| événement | t | K+ | Alundra x, y, z, PV, anim | bombe x, y, statut | Result | enfant x, y, z, statut, sol | argent | ligne |
+|---|---|---|---|---|---|---|---|---|
+| tick 4 : fin de l'appui, la bombe naît dans les mains | 4 | -242 | 162.09, 440.00, 0.00, PV 10, anim 5 | 162.09, 440.00, st 1 | 0 | - | 0 | dep_east_156.tsv:6 |
+| tick 50 : Carré, le lancer | 50 | -196 | 162.09, 440.00, 0.00, PV 10, anim 9 | 163.59, 440.00, st 2 | 0 | - | 0 | dep_east_156.tsv:52 |
+| la bombe au repos | 73 | -173 | 162.09, 440.00, 0.00, PV 10, anim 0 | 197.34, 440.00, st 2 | 0 | - | 0 | dep_east_156.tsv:75 |
+| K : statut 3 de la bombe | 246 | +0 | 162.09, 440.00, 0.00, PV 10, anim 0 | 197.34, 440.00, st 3 | 0 | - | 0 | dep_east_156.tsv:248 |
+| 0x95 renvoie 1 dans le programme (« vu ») ; 0x8E | 271 | +25 | 162.09, 440.00, 0.00, PV 10, anim 0 | 197.34, 440.00, st 3 | 1 | - | 0 | dep_east_156.tsv:273 |
+| 0x8F ; 0x8B : naissance de l'enfant | 296 | +50 | 162.09, 440.00, 0.00, PV 10, anim 0 | 197.34, 440.00, st 3 | 1 | 252.00, 440.00, 64.00, st 1, sol 1 | 0 | dep_east_156.tsv:298 |
+| 0x5B ; 0x5E : le saut commence | 297 | +51 | 162.09, 440.00, 0.00, PV 10, anim 0 | 197.34, 440.00, st 3 | 1 | 249.00, 440.00, 68.00, st 2, sol 0 | 0 | dep_east_156.tsv:299 |
+| bombe : statut 4 (fin de l'explosion) | 299 | +53 | 162.09, 440.00, 0.00, PV 10, anim 0 | 197.34, 440.00, st 4 | 0 | 243.00, 440.00, 74.50, st 2, sol 0 | 0 | dep_east_156.tsv:301 |
+| bombe : emplacement libre | 300 | +54 | 162.09, 440.00, 0.00, PV 10, anim 0 | 0.00, 0.00, st 0 | 0 | 240.00, 440.00, 77.00, st 2, sol 0 | 0 | dep_east_156.tsv:302 |
+| l'argent monte : l'enfant est ramassé | 322 | +76 | 162.09, 440.00, 0.00, PV 10, anim 0 | 0.00, 0.00, st 0 | 0 | 174.00, 440.00, 5.50, st 2, sol 0 | 5 | dep_east_156.tsv:324 |
+| l'emplacement de l'enfant est libre | 324 | +78 | 162.09, 440.00, 0.00, PV 10, anim 0 | 0.00, 0.00, st 0 | 0 | - | 5 | dep_east_156.tsv:326 |
+| dernier tick du relevé | 396 | +150 | 162.09, 440.00, 0.00, PV 10, anim 0 | 0.00, 0.00, st 0 | 0 | - | 5 | dep_east_156.tsv:398 |
+
+**east_161** (integrated key, hero (161, 440) right, flags [215, 712], events 1, K=246)
+
+| événement | t | K+ | Alundra x, y, z, PV, anim | bombe x, y, statut | Result | enfant x, y, z, statut, sol | argent | ligne |
+|---|---|---|---|---|---|---|---|---|
+| tick 4 : fin de l'appui, la bombe naît dans les mains | 4 | -242 | 167.09, 440.00, 0.00, PV 10, anim 5 | 167.09, 440.00, st 1 | 0 | - | 0 | dep_east_161.tsv:6 |
+| tick 50 : Carré, le lancer | 50 | -196 | 167.09, 440.00, 0.00, PV 10, anim 9 | 168.59, 440.00, st 2 | 0 | - | 0 | dep_east_161.tsv:52 |
+| la bombe au repos | 73 | -173 | 167.09, 440.00, 0.00, PV 10, anim 0 | 202.34, 440.00, st 2 | 0 | - | 0 | dep_east_161.tsv:75 |
+| K : statut 3 de la bombe | 246 | +0 | 167.09, 440.00, 0.00, PV 10, anim 0 | 202.34, 440.00, st 3 | 0 | - | 0 | dep_east_161.tsv:248 |
+| 0x95 renvoie 1 dans le programme (« vu ») ; 0x8E | 267 | +21 | 167.09, 440.00, 0.00, PV 10, anim 0 | 202.34, 440.00, st 3 | 1 | - | 0 | dep_east_161.tsv:269 |
+| 0x8F ; 0x8B : naissance de l'enfant | 292 | +46 | 167.09, 440.00, 0.00, PV 10, anim 0 | 202.34, 440.00, st 3 | 1 | 252.00, 440.00, 64.00, st 1, sol 1 | 0 | dep_east_161.tsv:294 |
+| 0x5B ; 0x5E : le saut commence | 293 | +47 | 167.09, 440.00, 0.00, PV 10, anim 0 | 202.34, 440.00, st 3 | 1 | 249.00, 440.00, 68.00, st 2, sol 0 | 0 | dep_east_161.tsv:295 |
+| bombe : statut 4 (fin de l'explosion) | 299 | +53 | 167.09, 440.00, 0.00, PV 10, anim 0 | 202.34, 440.00, st 4 | 0 | 231.00, 440.00, 81.50, st 2, sol 0 | 0 | dep_east_161.tsv:301 |
+| bombe : emplacement libre | 300 | +54 | 167.09, 440.00, 0.00, PV 10, anim 0 | 0.00, 0.00, st 0 | 0 | 228.00, 440.00, 82.00, st 2, sol 0 | 0 | dep_east_161.tsv:302 |
+| l'argent monte : l'enfant est ramassé | 316 | +70 | 167.09, 440.00, 0.00, PV 10, anim 0 | 0.00, 0.00, st 0 | 0 | 180.00, 440.00, 22.00, st 2, sol 0 | 5 | dep_east_161.tsv:318 |
+| l'emplacement de l'enfant est libre | 318 | +72 | 167.09, 440.00, 0.00, PV 10, anim 0 | 0.00, 0.00, st 0 | 0 | - | 5 | dep_east_161.tsv:320 |
+| dernier tick du relevé | 396 | +150 | 167.09, 440.00, 0.00, PV 10, anim 0 | 0.00, 0.00, st 0 | 0 | - | 5 | dep_east_161.tsv:398 |
+
+**east_163** (integrated key, hero (163, 440) right, flags [215, 712], events 1, K=246)
+
+| événement | t | K+ | Alundra x, y, z, PV, anim | bombe x, y, statut | Result | enfant x, y, z, statut, sol | argent | ligne |
+|---|---|---|---|---|---|---|---|---|
+| tick 4 : fin de l'appui, la bombe naît dans les mains | 4 | -242 | 169.09, 440.00, 0.00, PV 10, anim 5 | 169.09, 440.00, st 1 | 0 | - | 0 | dep_east_163.tsv:6 |
+| tick 50 : Carré, le lancer | 50 | -196 | 169.09, 440.00, 0.00, PV 10, anim 9 | 170.59, 440.00, st 2 | 0 | - | 0 | dep_east_163.tsv:52 |
+| la bombe au repos | 73 | -173 | 169.09, 440.00, 0.00, PV 10, anim 0 | 204.34, 440.00, st 2 | 0 | - | 0 | dep_east_163.tsv:75 |
+| K : statut 3 de la bombe | 246 | +0 | 169.09, 440.00, 0.00, PV 10, anim 0 | 204.34, 440.00, st 3 | 0 | - | 0 | dep_east_163.tsv:248 |
+| 0x95 renvoie 1 dans le programme (« vu ») ; 0x8E | 267 | +21 | 169.09, 440.00, 0.00, PV 10, anim 0 | 204.34, 440.00, st 3 | 1 | - | 0 | dep_east_163.tsv:269 |
+| 0x8F ; 0x8B : naissance de l'enfant | 292 | +46 | 169.09, 440.00, 0.00, PV 10, anim 0 | 204.34, 440.00, st 3 | 1 | 252.00, 440.00, 64.00, st 1, sol 1 | 0 | dep_east_163.tsv:294 |
+| 0x5B ; 0x5E : le saut commence | 293 | +47 | 169.09, 440.00, 0.00, PV 10, anim 0 | 204.34, 440.00, st 3 | 1 | 249.00, 440.00, 68.00, st 2, sol 0 | 0 | dep_east_163.tsv:295 |
+| bombe : statut 4 (fin de l'explosion) | 299 | +53 | 169.09, 440.00, 0.00, PV 10, anim 0 | 204.34, 440.00, st 4 | 0 | 231.00, 440.00, 81.50, st 2, sol 0 | 0 | dep_east_163.tsv:301 |
+| bombe : emplacement libre | 300 | +54 | 169.09, 440.00, 0.00, PV 10, anim 0 | 0.00, 0.00, st 0 | 0 | 228.00, 440.00, 82.00, st 2, sol 0 | 0 | dep_east_163.tsv:302 |
+| l'argent monte : l'enfant est ramassé | 316 | +70 | 169.09, 440.00, 0.00, PV 10, anim 0 | 0.00, 0.00, st 0 | 0 | 180.00, 440.00, 22.00, st 2, sol 0 | 5 | dep_east_163.tsv:318 |
+| l'emplacement de l'enfant est libre | 318 | +72 | 169.09, 440.00, 0.00, PV 10, anim 0 | 0.00, 0.00, st 0 | 0 | - | 5 | dep_east_163.tsv:320 |
+| dernier tick du relevé | 396 | +150 | 169.09, 440.00, 0.00, PV 10, anim 0 | 0.00, 0.00, st 0 | 0 | - | 5 | dep_east_163.tsv:398 |
+
+**east_164** (integrated key, hero (164, 440) right, flags [215, 712], events 1, K=246)
+
+| événement | t | K+ | Alundra x, y, z, PV, anim | bombe x, y, statut | Result | enfant x, y, z, statut, sol | argent | ligne |
+|---|---|---|---|---|---|---|---|---|
+| tick 4 : fin de l'appui, la bombe naît dans les mains | 4 | -242 | 170.09, 440.00, 0.00, PV 10, anim 5 | 170.09, 440.00, st 1 | 0 | - | 0 | dep_east_164.tsv:6 |
+| tick 50 : Carré, le lancer | 50 | -196 | 170.09, 440.00, 0.00, PV 10, anim 9 | 171.59, 440.00, st 2 | 0 | - | 0 | dep_east_164.tsv:52 |
+| la bombe au repos | 73 | -173 | 170.09, 440.00, 0.00, PV 10, anim 0 | 205.00, 440.00, st 2 | 0 | - | 0 | dep_east_164.tsv:75 |
+| K : statut 3 de la bombe | 246 | +0 | 170.09, 440.00, 0.00, PV 10, anim 0 | 205.00, 440.00, st 3 | 0 | - | 0 | dep_east_164.tsv:248 |
+| 0x95 renvoie 1 dans le programme (« vu ») ; 0x8E | 267 | +21 | 170.09, 440.00, 0.00, PV 10, anim 0 | 205.00, 440.00, st 3 | 1 | - | 0 | dep_east_164.tsv:269 |
+| Alundra blessée | 273 | +27 | 167.09, 440.00, 0.00, PV 5, anim 49 | 205.00, 440.00, st 3 | 1 | - | 0 | dep_east_164.tsv:275 |
+| 0x8F ; 0x8B : naissance de l'enfant | 292 | +46 | 137.00, 440.00, 0.00, PV 5, anim 0 | 205.00, 440.00, st 3 | 1 | 252.00, 440.00, 64.00, st 1, sol 1 | 0 | dep_east_164.tsv:294 |
+| 0x5B ; 0x5E : le saut commence | 293 | +47 | 137.00, 440.00, 0.00, PV 5, anim 0 | 205.00, 440.00, st 3 | 1 | 249.00, 440.00, 68.00, st 2, sol 0 | 0 | dep_east_164.tsv:295 |
+| bombe : statut 4 (fin de l'explosion) | 299 | +53 | 137.00, 440.00, 0.00, PV 5, anim 0 | 205.00, 440.00, st 4 | 0 | 231.00, 440.00, 81.50, st 2, sol 0 | 0 | dep_east_164.tsv:301 |
+| bombe : emplacement libre | 300 | +54 | 137.00, 440.00, 0.00, PV 5, anim 0 | 0.00, 0.00, st 0 | 0 | 228.00, 440.00, 82.00, st 2, sol 0 | 0 | dep_east_164.tsv:302 |
+| l'enfant touche le sol | 319 | +73 | 137.00, 440.00, 0.00, PV 5, anim 0 | 0.00, 0.00, st 0 | 0 | 171.00, 440.00, 0.00, st 2, sol 1 | 0 | dep_east_164.tsv:321 |
+| 0x8D passe ; 0x59 | 320 | +74 | 137.00, 440.00, 0.00, PV 5, anim 0 | 0.00, 0.00, st 0 | 1 | 171.00, 440.00, 0.00, st 2, sol 1 | 0 | dep_east_164.tsv:322 |
+| dernier tick du relevé | 396 | +150 | 137.00, 440.00, 0.00, PV 5, anim 0 | 0.00, 0.00, st 0 | 1 | 171.00, 440.00, 0.00, st 2, sol 1 | 0 | dep_east_164.tsv:398 |
+
+**east_165** (integrated key, hero (165, 440) right, flags [215, 712], events 1, K=246)
+
+| événement | t | K+ | Alundra x, y, z, PV, anim | bombe x, y, statut | Result | enfant x, y, z, statut, sol | argent | ligne |
+|---|---|---|---|---|---|---|---|---|
+| tick 4 : fin de l'appui, la bombe naît dans les mains | 4 | -242 | 171.09, 440.00, 0.00, PV 10, anim 5 | 171.09, 440.00, st 1 | 0 | - | 0 | dep_east_165.tsv:6 |
+| tick 50 : Carré, le lancer | 50 | -196 | 171.09, 440.00, 0.00, PV 10, anim 9 | 172.59, 440.00, st 2 | 0 | - | 0 | dep_east_165.tsv:52 |
+| la bombe au repos | 72 | -174 | 171.09, 440.00, 0.00, PV 10, anim 0 | 205.00, 440.00, st 2 | 0 | - | 0 | dep_east_165.tsv:74 |
+| K : statut 3 de la bombe | 246 | +0 | 171.09, 440.00, 0.00, PV 10, anim 0 | 205.00, 440.00, st 3 | 0 | - | 0 | dep_east_165.tsv:248 |
+| 0x95 renvoie 1 dans le programme (« vu ») ; 0x8E | 267 | +21 | 171.09, 440.00, 0.00, PV 10, anim 0 | 205.00, 440.00, st 3 | 1 | - | 0 | dep_east_165.tsv:269 |
+| Alundra blessée | 271 | +25 | 168.09, 440.00, 0.00, PV 5, anim 49 | 205.00, 440.00, st 3 | 1 | - | 0 | dep_east_165.tsv:273 |
+| 0x8F ; 0x8B : naissance de l'enfant | 292 | +46 | 138.00, 440.00, 0.00, PV 5, anim 0 | 205.00, 440.00, st 3 | 1 | 252.00, 440.00, 64.00, st 1, sol 1 | 0 | dep_east_165.tsv:294 |
+| 0x5B ; 0x5E : le saut commence | 293 | +47 | 138.00, 440.00, 0.00, PV 5, anim 0 | 205.00, 440.00, st 3 | 1 | 249.00, 440.00, 68.00, st 2, sol 0 | 0 | dep_east_165.tsv:295 |
+| bombe : statut 4 (fin de l'explosion) | 299 | +53 | 138.00, 440.00, 0.00, PV 5, anim 0 | 205.00, 440.00, st 4 | 0 | 231.00, 440.00, 81.50, st 2, sol 0 | 0 | dep_east_165.tsv:301 |
+| bombe : emplacement libre | 300 | +54 | 138.00, 440.00, 0.00, PV 5, anim 0 | 0.00, 0.00, st 0 | 0 | 228.00, 440.00, 82.00, st 2, sol 0 | 0 | dep_east_165.tsv:302 |
+| l'enfant touche le sol | 319 | +73 | 138.00, 440.00, 0.00, PV 5, anim 0 | 0.00, 0.00, st 0 | 0 | 171.00, 440.00, 0.00, st 2, sol 1 | 0 | dep_east_165.tsv:321 |
+| 0x8D passe ; 0x59 | 320 | +74 | 138.00, 440.00, 0.00, PV 5, anim 0 | 0.00, 0.00, st 0 | 1 | 171.00, 440.00, 0.00, st 2, sol 1 | 0 | dep_east_165.tsv:322 |
+| dernier tick du relevé | 396 | +150 | 138.00, 440.00, 0.00, PV 5, anim 0 | 0.00, 0.00, st 0 | 1 | 171.00, 440.00, 0.00, st 2, sol 1 | 0 | dep_east_165.tsv:398 |
+
+**east_168** (integrated key, hero (168, 440) right, flags [215, 712], events 1, K=246)
+
+| événement | t | K+ | Alundra x, y, z, PV, anim | bombe x, y, statut | Result | enfant x, y, z, statut, sol | argent | ligne |
+|---|---|---|---|---|---|---|---|---|
+| tick 4 : fin de l'appui, la bombe naît dans les mains | 4 | -242 | 174.09, 440.00, 0.00, PV 10, anim 5 | 174.09, 440.00, st 1 | 0 | - | 0 | dep_east_168.tsv:6 |
+| tick 50 : Carré, le lancer | 50 | -196 | 174.09, 440.00, 0.00, PV 10, anim 9 | 175.59, 440.00, st 2 | 0 | - | 0 | dep_east_168.tsv:52 |
+| la bombe au repos | 72 | -174 | 174.09, 440.00, 0.00, PV 10, anim 0 | 205.00, 440.00, st 2 | 0 | - | 0 | dep_east_168.tsv:74 |
+| K : statut 3 de la bombe | 246 | +0 | 174.09, 440.00, 0.00, PV 10, anim 0 | 205.00, 440.00, st 3 | 0 | - | 0 | dep_east_168.tsv:248 |
+| 0x95 renvoie 1 dans le programme (« vu ») ; 0x8E | 267 | +21 | 174.09, 440.00, 0.00, PV 10, anim 0 | 205.00, 440.00, st 3 | 1 | - | 0 | dep_east_168.tsv:269 |
+| Alundra blessée | 271 | +25 | 171.09, 440.00, 0.00, PV 5, anim 49 | 205.00, 440.00, st 3 | 1 | - | 0 | dep_east_168.tsv:273 |
+| 0x8F ; 0x8B : naissance de l'enfant | 292 | +46 | 141.00, 440.00, 0.00, PV 5, anim 0 | 205.00, 440.00, st 3 | 1 | 252.00, 440.00, 64.00, st 1, sol 1 | 0 | dep_east_168.tsv:294 |
+| 0x5B ; 0x5E : le saut commence | 293 | +47 | 141.00, 440.00, 0.00, PV 5, anim 0 | 205.00, 440.00, st 3 | 1 | 249.00, 440.00, 68.00, st 2, sol 0 | 0 | dep_east_168.tsv:295 |
+| bombe : statut 4 (fin de l'explosion) | 299 | +53 | 141.00, 440.00, 0.00, PV 5, anim 0 | 205.00, 440.00, st 4 | 0 | 231.00, 440.00, 81.50, st 2, sol 0 | 0 | dep_east_168.tsv:301 |
+| bombe : emplacement libre | 300 | +54 | 141.00, 440.00, 0.00, PV 5, anim 0 | 0.00, 0.00, st 0 | 0 | 228.00, 440.00, 82.00, st 2, sol 0 | 0 | dep_east_168.tsv:302 |
+| l'enfant touche le sol | 319 | +73 | 141.00, 440.00, 0.00, PV 5, anim 0 | 0.00, 0.00, st 0 | 0 | 171.00, 440.00, 0.00, st 2, sol 1 | 0 | dep_east_168.tsv:321 |
+| 0x8D passe ; 0x59 | 320 | +74 | 141.00, 440.00, 0.00, PV 5, anim 0 | 0.00, 0.00, st 0 | 1 | 171.00, 440.00, 0.00, st 2, sol 1 | 0 | dep_east_168.tsv:322 |
+| dernier tick du relevé | 396 | +150 | 141.00, 440.00, 0.00, PV 5, anim 0 | 0.00, 0.00, st 0 | 1 | 171.00, 440.00, 0.00, st 2, sol 1 | 0 | dep_east_168.tsv:398 |
+
+**east_176** (integrated key, hero (176, 440) right, flags [215, 712], events 1, K=246)
+
+| événement | t | K+ | Alundra x, y, z, PV, anim | bombe x, y, statut | Result | enfant x, y, z, statut, sol | argent | ligne |
+|---|---|---|---|---|---|---|---|---|
+| tick 4 : fin de l'appui, la bombe naît dans les mains | 4 | -242 | 182.09, 440.00, 0.00, PV 10, anim 5 | 182.09, 440.00, st 1 | 0 | - | 0 | dep_east_176.tsv:6 |
+| tick 50 : Carré, le lancer | 50 | -196 | 182.09, 440.00, 0.00, PV 10, anim 9 | 183.59, 440.00, st 2 | 0 | - | 0 | dep_east_176.tsv:52 |
+| la bombe au repos | 72 | -174 | 182.09, 440.00, 0.00, PV 10, anim 0 | 205.00, 440.00, st 2 | 0 | - | 0 | dep_east_176.tsv:74 |
+| K : statut 3 de la bombe | 246 | +0 | 182.09, 440.00, 0.00, PV 10, anim 0 | 205.00, 440.00, st 3 | 0 | - | 0 | dep_east_176.tsv:248 |
+| Alundra blessée ; 0x95 renvoie 1 dans le programme (« vu ») ; 0x8E | 267 | +21 | 179.09, 440.00, 0.00, PV 5, anim 49 | 205.00, 440.00, st 3 | 1 | - | 0 | dep_east_176.tsv:269 |
+| 0x8F ; 0x8B : naissance de l'enfant | 292 | +46 | 149.00, 440.00, 0.00, PV 5, anim 0 | 205.00, 440.00, st 3 | 1 | 252.00, 440.00, 64.00, st 1, sol 1 | 0 | dep_east_176.tsv:294 |
+| 0x5B ; 0x5E : le saut commence | 293 | +47 | 149.00, 440.00, 0.00, PV 5, anim 0 | 205.00, 440.00, st 3 | 1 | 249.00, 440.00, 68.00, st 2, sol 0 | 0 | dep_east_176.tsv:295 |
+| bombe : statut 4 (fin de l'explosion) | 299 | +53 | 149.00, 440.00, 0.00, PV 5, anim 0 | 205.00, 440.00, st 4 | 0 | 231.00, 440.00, 81.50, st 2, sol 0 | 0 | dep_east_176.tsv:301 |
+| bombe : emplacement libre | 300 | +54 | 149.00, 440.00, 0.00, PV 5, anim 0 | 0.00, 0.00, st 0 | 0 | 228.00, 440.00, 82.00, st 2, sol 0 | 0 | dep_east_176.tsv:302 |
+| l'enfant touche le sol | 319 | +73 | 149.00, 440.00, 0.00, PV 5, anim 0 | 0.00, 0.00, st 0 | 0 | 171.00, 440.00, 0.00, st 2, sol 1 | 0 | dep_east_176.tsv:321 |
+| 0x8D passe ; 0x59 | 320 | +74 | 149.00, 440.00, 0.00, PV 5, anim 0 | 0.00, 0.00, st 0 | 1 | 171.00, 440.00, 0.00, st 2, sol 1 | 0 | dep_east_176.tsv:322 |
+| dernier tick du relevé | 396 | +150 | 149.00, 440.00, 0.00, PV 5, anim 0 | 0.00, 0.00, st 0 | 1 | 171.00, 440.00, 0.00, st 2, sol 1 | 0 | dep_east_176.tsv:398 |
+
+**east_180** (integrated key, hero (180, 440) right, flags [215, 712], events 1, K=246)
+
+| événement | t | K+ | Alundra x, y, z, PV, anim | bombe x, y, statut | Result | enfant x, y, z, statut, sol | argent | ligne |
+|---|---|---|---|---|---|---|---|---|
+| tick 4 : fin de l'appui, la bombe naît dans les mains | 4 | -242 | 186.09, 440.00, 0.00, PV 10, anim 5 | 186.09, 440.00, st 1 | 0 | - | 0 | dep_east_180.tsv:6 |
+| tick 50 : Carré, le lancer | 50 | -196 | 186.09, 440.00, 0.00, PV 10, anim 9 | 187.59, 440.00, st 2 | 0 | - | 0 | dep_east_180.tsv:52 |
+| la bombe au repos | 72 | -174 | 186.09, 440.00, 0.00, PV 10, anim 0 | 205.00, 440.00, st 2 | 0 | - | 0 | dep_east_180.tsv:74 |
+| K : statut 3 de la bombe | 246 | +0 | 186.09, 440.00, 0.00, PV 10, anim 0 | 205.00, 440.00, st 3 | 0 | - | 0 | dep_east_180.tsv:248 |
+| Alundra blessée | 264 | +18 | 183.09, 440.00, 0.00, PV 5, anim 49 | 205.00, 440.00, st 3 | 0 | - | 0 | dep_east_180.tsv:266 |
+| 0x95 renvoie 1 dans le programme (« vu ») ; 0x8E | 267 | +21 | 174.09, 440.00, 0.00, PV 5, anim 49 | 205.00, 440.00, st 3 | 1 | - | 0 | dep_east_180.tsv:269 |
+| 0x8F ; 0x8B : naissance de l'enfant | 292 | +46 | 153.00, 440.00, 0.00, PV 5, anim 0 | 205.00, 440.00, st 3 | 1 | 252.00, 440.00, 64.00, st 1, sol 1 | 0 | dep_east_180.tsv:294 |
+| 0x5B ; 0x5E : le saut commence | 293 | +47 | 153.00, 440.00, 0.00, PV 5, anim 0 | 205.00, 440.00, st 3 | 1 | 249.00, 440.00, 68.00, st 2, sol 0 | 0 | dep_east_180.tsv:295 |
+| bombe : statut 4 (fin de l'explosion) | 299 | +53 | 153.00, 440.00, 0.00, PV 5, anim 0 | 205.00, 440.00, st 4 | 0 | 231.00, 440.00, 81.50, st 2, sol 0 | 0 | dep_east_180.tsv:301 |
+| bombe : emplacement libre | 300 | +54 | 153.00, 440.00, 0.00, PV 5, anim 0 | 0.00, 0.00, st 0 | 0 | 228.00, 440.00, 82.00, st 2, sol 0 | 0 | dep_east_180.tsv:302 |
+| l'enfant touche le sol | 319 | +73 | 153.00, 440.00, 0.00, PV 5, anim 0 | 0.00, 0.00, st 0 | 0 | 171.00, 440.00, 0.00, st 2, sol 1 | 0 | dep_east_180.tsv:321 |
+| 0x8D passe ; 0x59 | 320 | +74 | 153.00, 440.00, 0.00, PV 5, anim 0 | 0.00, 0.00, st 0 | 1 | 171.00, 440.00, 0.00, st 2, sol 1 | 0 | dep_east_180.tsv:322 |
+| dernier tick du relevé | 396 | +150 | 153.00, 440.00, 0.00, PV 5, anim 0 | 0.00, 0.00, st 0 | 1 | 171.00, 440.00, 0.00, st 2, sol 1 | 0 | dep_east_180.tsv:398 |
+

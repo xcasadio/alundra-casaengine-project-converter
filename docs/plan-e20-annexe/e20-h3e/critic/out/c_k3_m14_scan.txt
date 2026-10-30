@@ -1,0 +1,24 @@
+hero (126, 408) right: bomb at (167.34, 408.00)  tNone (= K+None, seen by the program at K+None)    hero hp 10 -> 10, first change at tNone (= K+None) 
+
+hero (130, 408) right: bomb at (171.34, 408.00)  t270 (= K+24, seen by the program at K+25)    hero hp 10 -> 10, first change at tNone (= K+None) 
+
+hero (134, 408) right: bomb at (175.34, 408.00)  t270 (= K+24, seen by the program at K+25)    hero hp 10 -> 10, first change at tNone (= K+None) 
+
+hero (138, 408) right: bomb at (179.34, 408.00)  t266 (= K+20, seen by the program at K+21)    hero hp 10 -> 10, first change at tNone (= K+None) 
+
+hero (140, 408) right: bomb at (181.00, 408.00)  t266 (= K+20, seen by the program at K+21)    hero hp 10 -> 5, first change at t273 (= K+27) 
+
+hero (142, 408) right: bomb at (181.00, 408.00)  t266 (= K+20, seen by the program at K+21)    hero hp 10 -> 5, first change at t271 (= K+25) 
+
+hero (144, 408) right: bomb at (181.00, 408.00)  t266 (= K+20, seen by the program at K+21)    hero hp 10 -> 5, first change at t271 (= K+25) 
+
+hero (146, 408) right: bomb at (181.00, 408.00)  t266 (= K+20, seen by the program at K+21)    hero hp 10 -> 5, first change at t271 (= K+25) 
+
+hero (148, 408) right: bomb at (181.00, 408.00)  t266 (= K+20, seen by the program at K+21)    hero hp 10 -> 5, first change at t271 (= K+25) 
+
+hero (152, 408) right: bomb at (181.00, 408.00)  t266 (= K+20, seen by the program at K+21)    hero hp 10 -> 5, first change at t267 (= K+21) 
+
+hero (156, 408) right: bomb at (181.00, 408.00)  t266 (= K+20, seen by the program at K+21)    hero hp 10 -> 5, first change at t264 (= K+18) 
+
+hero (160, 408) right: bomb at (181.00, 408.00)  t266 (= K+20, seen by the program at K+21)    hero hp 10 -> 5, first change at t264 (= K+18) 
+

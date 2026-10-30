@@ -1,0 +1,12 @@
+SETUP map 14 real cells ; hero (780, 696, z 16.0) tile (32, 43) ; bomb (684, 696, z 16) tile (28, 43) slot 0x80127fc4 ; bush cells of the whole map: 179 ; K = 5 ; seed 0xdeadbeef ; per-frame step on ; slots in use besides the hero: 1
+k  +1 rng0=DEADBEEF rng1=DEADBEEF draws=0 bomb(st,tanim,box)=(3, 1, 0) hero(hp)=10 snd=[46]
+k +17 rng0=0306CDFF rng1=0306CDFF draws=0 bomb(st,tanim,box)=(3, 1, 1) hero(hp)=10
+k +18 rng0=3E5C4F0A rng1=45149889 draws=1 bomb(st,tanim,box)=(3, 1, 1) hero(hp)=10 cut=[(28, 43)] fx=[(2, 684.0, 696.0, 16.0)] snd=[31]
+k +21 rng0=813D37DE rng1=832690F2 draws=4 bomb(st,tanim,box)=(3, 1, 1) hero(hp)=10 cut=[(27, 42), (27, 44), (29, 42)] fx=[(2, 660.0, 680.0, 16.0), (2, 708.0, 680.0, 16.0), (2, 660.0, 712.0, 16.0)] snd=[84, 31, 31, 31] NEW(slot,type,st,kind274,x,y,z)=[(2, 114, 1, 1, 660.0, 680.0, 16.0)]
+k +32 rng0=AC785EF3 rng1=AC785EF3 draws=0 bomb(st,tanim,box)=(3, 1, 0) hero(hp)=10
+k +53 rng0=E4700292 rng1=E4700292 draws=0 bomb(st,tanim,box)=(4, 1, 0) hero(hp)=10
+k +54 rng0=BF025CF1 rng1=BF025CF1 draws=0 bomb(st,tanim,box)=(0, 0, 0) hero(hp)=10
+cells cut (k, (col,row)): [(18, (28, 43)), (21, (27, 42)), (21, (27, 44)), (21, (29, 42))]
+cells cut, sorted (col,row): [(27, 42), (27, 44), (28, 43), (29, 42)] count 4
+entities born after the status 3 (k, (slot,type,st,kind,x,y,z)): [(21, (2, 114, 1, 1, 660.0, 680.0, 16.0))]
+hero hp 10 -> 10 ; first change None

@@ -1,0 +1,11 @@
+h3e-r2-m10 (2026-10-30), read-only measurement on the oracle, map 10.  Nothing was written in the repository.
+bench/       copy of the h3e bench (emu.py, mips.py, machine.py, world.py, spellworld.py, h3_game.py, bank.py ...) + MY scripts: m10lib.py (integrated world), m10run.py (per-tick runner and summary), m10_dep.py (one departure),
+             m10_gift.py (B[8] gift), m10_sword.py (sword counterfactual), m10_reload.py (reload composition), card.py / master.py / digest.py / scan_digest.py (tables from the keys), scan_addrs.py / scan_addr2.py (RAM address scans of the binary).
+h3critic/    the helper copy my_maps.py reads (EventOpcodeSizeTable.cs path rewritten to head/ of this folder).
+head/        DLL files read with git show 1d3b049f (EventOpcodeSizeTable.cs ... ), copied from the h3e folder.
+keys/A, keys/B   run_all.sh executed twice: 82 files each, MANIFEST.md5 identical, every file cmp-identical.
+keys/scanA, keys/scanB   run_scan.sh twice: 89 files each, identical.  keys/nopressA, keys/nopressB   run_nopress.sh twice: 22 files each, identical.  keys/extraA, keys/extraB   m10_block.py twice.  keys/compare_critic_scan.txt   integrated scan vs the critic separate keys (20 departures, 0 mismatch).
+tables/      cards_*.txt (one table per departure, key ticks, each row cites a line of keys/A/dep_*.tsv), master.txt (one row per departure), scan_digest.txt.
+explore/     the exploratory scripts of the session (not used by the keys).
+run_all.sh, run_scan.sh   the runners (python -B).  run_deps.sh, run_walks.sh   earlier partial runners, kept.
+SHA1SUMS_scripts.txt      sha1 of my scripts.

@@ -1,0 +1,20 @@
+--- only type idx 79
+RESULT 300 ticks: ticks with draws: [] ; total draws 0 ; Beannoids no longer dormant (rec: (tick, target animation)): {} ; hero hp 10
+--- only type idx 199
+RESULT 300 ticks: ticks with draws: [(2, 9), (109, 2), (120, 3), (197, 3), (207, 2), (217, 3)] ; total draws 22 ; Beannoids no longer dormant (rec: (tick, target animation)): {} ; hero hp 10
+--- only type idx 136
+RESULT 300 ticks: ticks with draws: [] ; total draws 0 ; Beannoids no longer dormant (rec: (tick, target animation)): {} ; hero hp 10
+--- only type idx 144
+RESULT 300 ticks: ticks with draws: [] ; total draws 0 ; Beannoids no longer dormant (rec: (tick, target animation)): {} ; hero hp 10
+--- only type idx 153
+RESULT 300 ticks: ticks with draws: [] ; total draws 0 ; Beannoids no longer dormant (rec: (tick, target animation)): {} ; hero hp 10
+--- only type idx 30
+RESULT 300 ticks: ticks with draws: [] ; total draws 0 ; Beannoids no longer dormant (rec: (tick, target animation)): {} ; hero hp 10
+--- only type idx 25
+RESULT 300 ticks: ticks with draws: [] ; total draws 0 ; Beannoids no longer dormant (rec: (tick, target animation)): {} ; hero hp 10
+--- only type idx 254
+RESULT 300 ticks: ticks with draws: [] ; total draws 0 ; Beannoids no longer dormant (rec: (tick, target animation)): {} ; hero hp 10
+--- only type idx 238
+RESULT 300 ticks: ticks with draws: [] ; total draws 0 ; Beannoids no longer dormant (rec: (tick, target animation)): {} ; hero hp 10
+--- only type idx 252
+RESULT 300 ticks: ticks with draws: [] ; total draws 0 ; Beannoids no longer dormant (rec: (tick, target animation)): {} ; hero hp 10

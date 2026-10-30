@@ -1,0 +1,9 @@
+SETUP block born at (228, 408, z 160) ; cell (9, 25) height byte 9 ; slot 0x80127fc4 type 25
+t001 pos/z/status/flags/ground (228.0, 408.0, 160.0, 2, 24704, 144.0)
+t120 pos/z/status/flags/ground (228.0, 408.0, 160.0, 2, 24704, 144.0)
+SETUP block born at (228, 408, z 144) ; cell (9, 25) height byte 9 ; slot 0x80127fc4 type 25
+t001 pos/z/status/flags/ground (228.0, 408.0, 144.0, 2, 24704, 144.0)
+t120 pos/z/status/flags/ground (228.0, 408.0, 144.0, 2, 24704, 144.0)
+SETUP block born at (228, 408, z 200) ; cell (9, 25) height byte 9 ; slot 0x80127fc4 type 25
+t001 pos/z/status/flags/ground (228.0, 408.0, 200.0, 2, 24704, 144.0)
+t120 pos/z/status/flags/ground (228.0, 408.0, 200.0, 2, 24704, 144.0)

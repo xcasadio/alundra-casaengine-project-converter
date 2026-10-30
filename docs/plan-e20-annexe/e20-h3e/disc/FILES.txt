@@ -1,0 +1,15 @@
+h3e reading (read-only), 2026-10-29. Everything under this folder; nothing was written in the repository.
+Run from a copy: python -B <script> from bench/ (the scripts read ALUN_CD.EXE (France, SHA-1 a705f8dab665645af5dfaf8fb348c7926b5caa58) and data-extracted/ at the absolute paths of the bench, and write on stdout).
+
+bench/            the oracle bench: copy of docs/plan-e20-annexe/e20-h3/bin/run (identical to e20-h3/critic/run for the shared files, cmp) + scen_lib.py, scen_zone.py, my_maps.py of e20-h3/critic/run, runpy.py,
+                  scen_zone335.py, sc_grass_placed_pf.py of e20-h3a, k_throw_explode.py, k_w8_explode_in_hands.py, k_w5_lid.py of e20-a362-disc/critic/src.  Copied because they are the newest bench of the BOMB
+                  (h3, h3a, h3b, a362-disc); the newer h4e2 / h4f1 benches add tome libraries the bomb does not use.
+                  NEW scripts of this reading: k_rock95.py, vec95.py, model_rock.py, k_bean_bomb.py, k_grass_loot.py, k_hop.py, k_child.py, k_rock_throw.py
+h3bin/, h3critic/, work/   the raw copies the bench was assembled from
+head/             the DLL files read with `git show 1d3b049f:<path>` (EventOpcodeSizeTable.cs, EventProgramRunner.cs, HitOpcodes.cs, HitPass.cs, Damage.cs, BombLidAi.cs, BombAi.cs, EnemyHelpers.cs, BeannoideAi.cs)
+mapdump.py, scan_flags.py, scan_sprite.py, scan_bushes.py   map decoders and scans (own scripts)
+out/              map10_dump.txt, map14_dump.txt (every program decoded), scan_flags_215_712_713_714.txt, scan_flags_1786.txt, scan_type335.txt, scan_lids_root_bombs.txt, scan_bushes.txt
+keys/runA, keys/runB      the 45 files of run_all.sh, executed twice: MANIFEST.md5 identical
+keys/extraA, keys/extraB  the 12 files of run_extra.sh, executed twice: MANIFEST.md5 identical
+keys/replay/      replays of earlier keys, byte for byte equal to the annex (cmp)
+run_all.sh, run_extra.sh  the two runners

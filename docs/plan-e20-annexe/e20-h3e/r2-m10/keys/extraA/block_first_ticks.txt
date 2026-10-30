@@ -1,0 +1,33 @@
+block slot 1 : record 104, type 25, program index bytes A..F = [0, 0, -53, 0, 0, 0], born at (252.00, 440.00, z 160.00), status 1, flags 0x6080
+map-page tables: C table[75] offset in the map code = 6412 ; code base 0x801d9000
+t01  status 2  z 160.00  pc offset     0  flags 0x6080  Result 0  opcodes run by the program: -
+t02  status 2  z 160.00  pc offset  6413  flags 0x6080  Result 0  opcodes run by the program: -
+t03  status 2  z 159.50  pc offset  6413  flags 0x6180  Result 0  opcodes run by the program: 2B,62,95,4B
+t04  status 2  z 158.50  pc offset  6413  flags 0x6180  Result 0  opcodes run by the program: 2B,62,95,4B
+t05  status 2  z 157.00  pc offset  6413  flags 0x6180  Result 0  opcodes run by the program: 2B,62,95,4B
+t06  status 2  z 155.00  pc offset  6413  flags 0x6180  Result 0  opcodes run by the program: 2B,62,95,4B
+t07  status 2  z 152.50  pc offset  6413  flags 0x6180  Result 0  opcodes run by the program: 2B,62,95,4B
+t08  status 2  z 149.50  pc offset  6413  flags 0x6180  Result 0  opcodes run by the program: 2B,62,95,4B
+t09  status 2  z 146.00  pc offset  6413  flags 0x6180  Result 0  opcodes run by the program: 2B,62,95,4B
+t10  status 2  z 142.00  pc offset  6413  flags 0x6180  Result 0  opcodes run by the program: 2B,62,95,4B
+t11  status 2  z 137.50  pc offset  6413  flags 0x6180  Result 0  opcodes run by the program: 2B,62,95,4B
+t12  status 2  z 132.50  pc offset  6413  flags 0x6180  Result 0  opcodes run by the program: 2B,62,95,4B
+t13  status 2  z 127.00  pc offset  6413  flags 0x6180  Result 0  opcodes run by the program: 2B,62,95,4B
+t14  status 2  z 121.00  pc offset  6413  flags 0x6180  Result 0  opcodes run by the program: 2B,62,95,4B
+t15  status 2  z 114.50  pc offset  6413  flags 0x6180  Result 0  opcodes run by the program: 2B,62,95,4B
+t16  status 2  z 107.50  pc offset  6413  flags 0x6180  Result 0  opcodes run by the program: 2B,62,95,4B
+t17  status 2  z 100.00  pc offset  6413  flags 0x6180  Result 0  opcodes run by the program: 2B,62,95,4B
+t18  status 2  z 92.00  pc offset  6413  flags 0x6180  Result 0  opcodes run by the program: 2B,62,95,4B
+t19  status 2  z 83.50  pc offset  6413  flags 0x6180  Result 0  opcodes run by the program: 2B,62,95,4B
+t20  status 2  z 74.50  pc offset  6413  flags 0x6180  Result 0  opcodes run by the program: 2B,62,95,4B
+t21  status 2  z 65.00  pc offset  6413  flags 0x6180  Result 0  opcodes run by the program: 2B,62,95,4B
+t22  status 2  z 64.00  pc offset  6413  flags 0x6180  Result 0  opcodes run by the program: 2B,62,95,4B
+t23  status 2  z 64.00  pc offset  6413  flags 0x6180  Result 0  opcodes run by the program: 2B,62,95,4B
+t24  status 2  z 64.00  pc offset  6413  flags 0x6180  Result 0  opcodes run by the program: 2B,62,95,4B
+t25  status 2  z 64.00  pc offset  6413  flags 0x6180  Result 0  opcodes run by the program: 2B,62,95,4B
+t26  status 2  z 64.00  pc offset  6413  flags 0x6180  Result 0  opcodes run by the program: 2B,62,95,4B
+t27  status 2  z 64.00  pc offset  6413  flags 0x6180  Result 0  opcodes run by the program: 2B,62,95,4B
+t28  status 2  z 64.00  pc offset  6413  flags 0x6180  Result 0  opcodes run by the program: 2B,62,95,4B
+t29  status 2  z 64.00  pc offset  6413  flags 0x6180  Result 0  opcodes run by the program: 2B,62,95,4B
+t30  status 2  z 64.00  pc offset  6413  flags 0x6180  Result 0  opcodes run by the program: 2B,62,95,4B
+uninitialised reads: 0

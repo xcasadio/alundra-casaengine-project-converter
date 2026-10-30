@@ -1,0 +1,3 @@
+vectors 20000 seed 96: Result 1 in 8378, Result 0 in 11622; differences real vs model: 0; vectors where the handler wrote outside Result: 0
+coverage of the instructions of 0x800407C0..0x800409A4 (122 words): 122
+not reached: 

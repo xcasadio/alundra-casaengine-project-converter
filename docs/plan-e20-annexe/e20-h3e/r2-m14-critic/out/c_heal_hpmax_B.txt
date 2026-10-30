@@ -1,0 +1,9 @@
+HpMax written  4 (the oracle world had 10) : hp 1 -> 2 (item status 0) : gain 1
+HpMax written  8 (the oracle world had 10) : hp 1 -> 3 (item status 0) : gain 2
+HpMax written 10 (the oracle world had 10) : hp 1 -> 3 (item status 0) : gain 2
+HpMax written 11 (the oracle world had 10) : hp 1 -> 3 (item status 0) : gain 2
+HpMax written 12 (the oracle world had 10) : hp 1 -> 4 (item status 0) : gain 3
+HpMax written 16 (the oracle world had 10) : hp 1 -> 5 (item status 0) : gain 4
+HpMax written 20 (the oracle world had 10) : hp 1 -> 6 (item status 0) : gain 5
+HpMax written 24 (the oracle world had 10) : hp 1 -> 7 (item status 0) : gain 6
+HpMax written 40 (the oracle world had 10) : hp 1 -> 11 (item status 0) : gain 10

@@ -1,0 +1,10 @@
+SETUP block 0x80127fc4 type 25 pos (228, 408, 144) flags 0x6080 ; bomb at (274, 408, 80) fuse 2 ; hero (420, 408)
+t01 block(st,hp,anim,touch,x,y,z,prot)=(2, 1, 0, 0, 228.0, 408.0, 144.0, 0) bomb st=2 draws=0 snd=[] fx=[]
+t05 block(st,hp,anim,touch,x,y,z,prot)=(2, 1, 0, 0, 228.0, 408.0, 144.0, 0) bomb st=3 draws=0 snd=[46] fx=[]
+t29 block(st,hp,anim,touch,x,y,z,prot)=(2, 1, 0, 0, 228.0, 408.0, 144.0, 0) bomb st=3 draws=1 snd=[31] fx=[2]
+
+SETUP block 0x80127fc4 type 25 pos (228, 408, 144) flags 0x6080 ; bomb at (274.6562, 408, 80) fuse 2 ; hero (420, 408)
+t01 block(st,hp,anim,touch,x,y,z,prot)=(2, 1, 0, 0, 228.0, 408.0, 144.0, 0) bomb st=2 draws=0 snd=[] fx=[]
+t05 block(st,hp,anim,touch,x,y,z,prot)=(2, 1, 0, 0, 228.0, 408.0, 144.0, 0) bomb st=3 draws=0 snd=[46] fx=[]
+t25 block(st,hp,anim,touch,x,y,z,prot)=(2, 1, 0, 0, 228.0, 408.0, 144.0, 0) bomb st=3 draws=2 snd=[84, 31] fx=[2]
+

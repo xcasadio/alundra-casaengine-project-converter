@@ -1,0 +1,9 @@
+row (tick  40 p0 3584 p1 3584 p2   0 p3   8 base   0 dur 350): birth angle word 64 ; 309 orbit calls (radius/angle/push 0 mismatch if no MISMATCH line) ; release: flags 0x32134 ForceZ 0xa0000 direction index [23] ; flight duration -1: True
+row (tick  60 p0 3584 p1 3584 p2   0 p3   8 base  85 dur 350): birth angle word 53 ; 289 orbit calls (radius/angle/push 0 mismatch if no MISMATCH line) ; release: flags 0x32134 ForceZ 0xa0000 direction index [23] ; flight duration -1: True
+row (tick  80 p0 3584 p1 3584 p2   0 p3   8 base 170 dur 350): birth angle word 42 ; 269 orbit calls (radius/angle/push 0 mismatch if no MISMATCH line) ; release: flags 0x32134 ForceZ 0xa0000 direction index [23] ; flight duration -1: True
+row (tick 100 p0 2048 p1 3072 p2  32 p3  -6 base 128 dur 390): birth angle word -216 ; 289 orbit calls (radius/angle/push 0 mismatch if no MISMATCH line) ; release: flags 0x32134 ForceZ 0xa0000 direction index [23] ; flight duration -1: True
+row (tick 120 p0 2048 p1 3072 p2  32 p3  -6 base 213 dur 390): birth angle word -251 ; 269 orbit calls (radius/angle/push 0 mismatch if no MISMATCH line) ; release: flags 0x32134 ForceZ 0xa0000 direction index [23] ; flight duration -1: True
+row (tick 140 p0 2048 p1 3072 p2  32 p3  -6 base  42 dur 390): birth angle word -30 ; 249 orbit calls (radius/angle/push 0 mismatch if no MISMATCH line) ; release: flags 0x32134 ForceZ 0xa0000 direction index [23] ; flight duration -1: True
+D-W1 on the real C75: after the release the duration is 0 ; with the Circle held the next call releases AGAIN (ForceZ rewritten, a new draw): True
+   Circle released at the third call: duration -1, ForceZ marker kept: True
+TOTAL calls checked 1686, mismatches 0
