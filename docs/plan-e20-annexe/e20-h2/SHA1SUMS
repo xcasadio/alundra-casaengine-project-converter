@@ -1,4 +1,4 @@
-fabeb82554a38e16a457170bfdd019dac123895c *./README.md
+73aa4d0b963e4f229baf07fa9c15d7b33e220f43 *./README.md
 e05727120e5d3b755d52117eef8ccb9fcb92fae2 *./t0/critic-replay/manifest_run1.txt
 e05727120e5d3b755d52117eef8ccb9fcb92fae2 *./t0/critic-replay/manifest_run2.txt
 488bd5640555dca486f40baa823aad7db783ec77 *./t0/critic-replay/my_overlap.stdout.txt
@@ -98,3 +98,20 @@ e15a7c109d524bcfd2f06829d6ddbc24cc74f0ac *./t0/suite/part5.Release.txt
 a0d29a41f90daac6c7ed9f364535fa53fc3977d1 *./t0/suite/part6.Release.txt
 cbd687e3d8458165bc04837bc6cf886656240e48 *./t0/suite/part7.Release.txt
 681c05cac0355da6778a7d3b6daa5e70c0ec162a *./t0/suite/release.summary
+f1c788c5d80cba7f542be56f5b491720aea44eae *./t1/results.md
+a7b31383e1d78922a9943457328ada1324db34eb *./t1/red-on-skeleton.txt
+6409d8432393c883e2e265ec31202a21f9fac2ca *./t1/suite/part.sh
+3c7054572bd61b2b3f602682c065233903b86627 *./t1/suite/part1.Debug.txt
+5c8f34b8866b4385c8f5b8dbde6405c0328b45f3 *./t1/suite/part1.Release.txt
+26846b16991d868f1750f705f6ab9ea94ff1d221 *./t1/suite/part2.Debug.txt
+11c32c6786e6d3762aac26f5d9e7766a00f818f3 *./t1/suite/part2.Release.txt
+e6e4e4855ce5e7d312e8f2d070533885ffb617d4 *./t1/suite/part3.Debug.txt
+c22b0162fd699fe73d08f074ce1cf9a2dc08869d *./t1/suite/part3.Release.txt
+5c459731c4da06a12d2a94eeb2203d1b4105c6d6 *./t1/suite/part4.Debug.txt
+4f4ec695d2802a81fedbccb85fbe5599da6e6ea6 *./t1/suite/part4.Release.txt
+55a1d10456c3d3525669db37edc1f9b578fd976f *./t1/suite/part5.Debug.txt
+34eb5631b30c0bc8ffb18cb982d2425881efa416 *./t1/suite/part5.Release.txt
+94d7c1b149d76f17cf14de29e65b378e3544bf0b *./t1/suite/part6.Debug.txt
+b0f262b18df4130e094af6eb61a113dc65e71109 *./t1/suite/part6.Release.txt
+7ade6f37a7538977d10ceb92b275460771827b8f *./t1/suite/part7.Debug.txt
+dd1a988af18303cf515c38d561733835b625567d *./t1/suite/part7.Release.txt
