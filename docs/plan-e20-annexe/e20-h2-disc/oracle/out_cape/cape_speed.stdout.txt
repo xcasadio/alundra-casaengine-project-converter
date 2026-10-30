@@ -1,0 +1,10 @@
+flat grass (wk 0, gp 0), no boots              anim=0x1 finalx=159744 posx_delta=3753984 boots=0 vramor=0x0 slope=0
+sand (wk 0x18, gp 6), no boots                 anim=0x1 finalx=79872 posx_delta=1916928 boots=0 vramor=0x618 slope=3
+sand (wk 0x18, gp 6), boots #26                anim=0x1 finalx=159744 posx_delta=3753984 boots=1 vramor=0x618 slope=3
+sand (wk 0x18, gp 6), boots #27                anim=0x1 finalx=159744 posx_delta=3753984 boots=2 vramor=0x618 slope=3
+sand (wk 0x18, gp 6), boots #28                anim=0x1 finalx=159744 posx_delta=3753984 boots=3 vramor=0x618 slope=3
+wk 0x08 only, gp 6, no boots                   anim=0x1 finalx=79872 posx_delta=1916928 boots=0 vramor=0x608 slope=3
+wk 0x10 only, gp 6, no boots                   anim=0x1 finalx=159744 posx_delta=3753984 boots=0 vramor=0x610 slope=3
+wk 0x08 only, gp 6, boots #26                  anim=0x1 finalx=159744 posx_delta=3753984 boots=1 vramor=0x608 slope=3
+wk 0x18, gp 4 (slope 2), no boots              anim=0x1 finalx=79872 posx_delta=1916928 boots=0 vramor=0x418 slope=2
+wk 0x18, gp 4 (slope 2), boots #26             anim=0x1 finalx=159744 posx_delta=3753984 boots=1 vramor=0x418 slope=2

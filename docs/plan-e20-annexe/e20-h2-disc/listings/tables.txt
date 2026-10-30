@@ -1,0 +1,74 @@
+main state table 0x80022D3C (state -> handler), states 0x1F..0x25:
+  1f -> 80031df8
+  20 -> 8003251c
+  21 -> 80032680
+  22 -> 800324b8
+  23 -> 800324b8
+  24 -> 8003251c
+  25 -> 80031e18
+item start table 0x8002339C (item-0x1F -> start):
+  item 0x1f -> 800349fc
+  item 0x20 -> 80034a0c
+  item 0x21 -> 80034aac
+  item 0x22 -> 80034aac
+  item 0x23 -> 80034a1c
+  item 0x24 -> 80034a2c
+  item 0x25 -> 80034a3c
+  item 0x26 -> 80034a4c
+  item 0x27 -> 80034a5c
+  item 0x28 -> 80034aac
+  item 0x29 -> 80034a6c
+  item 0x2a -> 80034aac
+  item 0x2b -> 80034a7c
+  item 0x2c -> 80034a7c
+  item 0x2d -> 80034a7c
+  item 0x2e -> 80034a7c
+  item 0x2f -> 80034a7c
+  item 0x30 -> 80034a7c
+  item 0x31 -> 80034a7c
+  item 0x32 -> 80034a7c
+item cancel table 0x800233EC:
+  item 0x1f -> 80035100
+  item 0x20 -> 800351a0
+  item 0x21 -> 800351a0
+  item 0x22 -> 800351a0
+  item 0x23 -> 80035118
+  item 0x24 -> 800351a0
+  item 0x25 -> 800351a0
+  item 0x26 -> 800351a0
+  item 0x27 -> 800351a0
+  item 0x28 -> 800351a0
+  item 0x29 -> 800351a0
+  item 0x2a -> 800351a0
+  item 0x2b -> 800351a0
+  item 0x2c -> 80035130
+  item 0x2d -> 80035148
+  item 0x2e -> 80035148
+  item 0x2f -> 80035160
+  item 0x30 -> 80035178
+  item 0x31 -> 800351a0
+  item 0x32 -> 80035190
+item driver table 0x800235F4:
+  item 0x1f -> 8003638c
+  item 0x20 -> 800363a4
+  item 0x21 -> 8003647c
+  item 0x22 -> 8003647c
+  item 0x23 -> 800363bc
+  item 0x24 -> 8003647c
+  item 0x25 -> 8003647c
+  item 0x26 -> 8003647c
+  item 0x27 -> 8003647c
+  item 0x28 -> 8003647c
+  item 0x29 -> 8003647c
+  item 0x2a -> 8003647c
+  item 0x2b -> 800363d4
+  item 0x2c -> 800363ec
+  item 0x2d -> 80036404
+  item 0x2e -> 80036404
+  item 0x2f -> 8003641c
+  item 0x30 -> 80036434
+  item 0x31 -> 8003644c
+  item 0x32 -> 80036464
+swim table 0x80022E7C states 0x20..0x24: ['0x80032674', '0x80032674', '0x80032674', '0x80032674', '0x80032674']
+CreatePlayerAnimationEffects table 0x800229CC (state-1) states 0x20..0x24: ['0x800301d4', '0x800301d4', '0x800301d4', '0x80030074', '0x80030084']
+death-branch table 0x80022FBC (state-0x1c) states 0x20..0x24: ['0x800328f8', '0x800328f8', '0x800328f8', '0x800328f8', '0x800328f8']

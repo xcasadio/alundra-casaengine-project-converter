@@ -1,0 +1,19 @@
+GetNumberOfItem call sites:
+  8002bc04 in 8002baec  args={'a0': 39}
+  8002edf8 in 8002edbc  args={'a0': 59}
+  80030814 in 800307e8  args={'a0': 28}
+  80030830 in 800307e8  args={'a0': 27}
+  8003084c in 800307e8  args={'a0': 26}
+  800308d8 in 800307e8  args={}
+  80032808 in 80031b50  args={'a0': 39}
+  80033d84 in 80033d34  args={}
+  80033ed4 in 80033ec8  args={}
+  8003fee8 in 8003fec8  args={}
+  8004e110 in 8004e100  args={}
+  80052e38 in 80052dd8  args={}
+  800540a0 in 80053fdc  args={}
+  80054544 in 80054388  args={'a0': 61}
+  80056058 in 80055fe8  args={}
+  80056c54 in 80056a98  args={'a0': 61}
+  800578d8 in 80057854  args={}
+  80057ab0 in 80057964  args={'a0': 5}

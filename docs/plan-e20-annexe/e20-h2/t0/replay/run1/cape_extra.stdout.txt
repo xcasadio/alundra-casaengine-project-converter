@@ -1,0 +1,25 @@
+dash, boots=None : first tick 74..89, finalx peak 110592, ticks in 0x24 = 16
+dash, boots=26 : first tick 74..89, finalx peak 221184, ticks in 0x24 = 16
+dash, boots=28 : first tick 74..89, finalx peak 221184, ticks in 0x24 = 16
+lock-run tick  98 anim_target=0x22 item=0x20 cnt=97 ground=1
+lock-run tick  99 anim_target=0x22 item=0x20 cnt=98 ground=1
+lock-run tick 100 anim_target=0x22 item=0x0 cnt=98 ground=1
+lock-run tick 101 anim_target=0x22 item=0x0 cnt=98 ground=1
+lock-run tick 102 anim_target=0x22 item=0x0 cnt=98 ground=1
+lock-run tick 103 anim_target=0x22 item=0x0 cnt=98 ground=1
+lock-run tick 104 anim_target=0x22 item=0x0 cnt=98 ground=1
+lock-run tick 105 anim_target=0x22 item=0x0 cnt=98 ground=1
+lock-run tick 106 anim_target=0x0 item=0x0 cnt=98 ground=1
+lock-run tick 107 anim_target=0x0 item=0x0 cnt=98 ground=1
+lock-run tick 108 anim_target=0x0 item=0x0 cnt=98 ground=1
+lock-run tick 109 anim_target=0x0 item=0x0 cnt=98 ground=1
+lock-run tick 110 anim_target=0x0 item=0x0 cnt=98 ground=1
+lock-run tick 111 anim_target=0x0 item=0x0 cnt=98 ground=1
+air-run  tick  98 anim_target=0x22 item=0x20 ground=1 posz=1
+air-run  tick  99 anim_target=0x22 item=0x20 ground=1 posz=1
+air-run  tick 100 anim_target=0x2d item=0x0 ground=1 posz=1
+air-run  tick 101 anim_target=0x0 item=0x0 ground=1 posz=1
+air-run  tick 102 anim_target=0x0 item=0x0 ground=1 posz=1
+air-run  tick 103 anim_target=0x0 item=0x0 ground=1 posz=1
+air-run  tick 104 anim_target=0x0 item=0x0 ground=1 posz=1
+air-run  tick 105 anim_target=0x0 item=0x0 ground=1 posz=1

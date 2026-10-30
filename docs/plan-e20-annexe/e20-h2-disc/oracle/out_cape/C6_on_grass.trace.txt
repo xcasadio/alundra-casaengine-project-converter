@@ -1,0 +1,14 @@
+# C6_on_grass: per-tick trace computed by the emulated binary (ALUN_CD.EXE France); values after the tick; tick 0 = the start state
+# sounds = ids of PlaySoundEffect (0x800490FC) calls during the tick
+# anim_target runs: ['0x0:0-6']
+# anim_cur runs   : ['0x0:0-6']
+# item-in-use runs: ['0x0:0-6']
+# {"meta": {"kit": [1, 17, 25]}, "build": {"sand": false}}
+tick	hold	anim_target	anim_cur	dir_target	item	cnt	phase	forcex	forcey	finalx	finaly	posx	posy	ground	slope	vramor	animflags	boots	sounds
+0	0x0	0x0	0x0	24	0x0	0	0	0	0	0	0	6553600	6553600	1	0	0x0	0x1	0	
+1	0x20	0x0	0x0	24	0x0	0	0	0	0	0	0	6553600	6553600	1	0	0x0	0x1	0	3
+2	0x0	0x0	0x0	24	0x0	0	0	0	0	0	0	6553600	6553600	1	0	0x0	0x1	0	
+3	0x0	0x0	0x0	24	0x0	0	0	0	0	0	0	6553600	6553600	1	0	0x0	0x1	0	
+4	0x0	0x0	0x0	24	0x0	0	0	0	0	0	0	6553600	6553600	1	0	0x0	0x1	0	
+5	0x0	0x0	0x0	24	0x0	0	0	0	0	0	0	6553600	6553600	1	0	0x0	0x1	0	
+6	0x0	0x0	0x0	24	0x0	0	0	0	0	0	0	6553600	6553600	1	0	0x0	0x1	0	

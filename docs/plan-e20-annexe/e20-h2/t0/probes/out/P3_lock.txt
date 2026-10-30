@@ -1,0 +1,22 @@
+P3 late=False before the lock: x=229.000 item=20 forceX=79872 mask=30041
+P3 late=False lock tick 1: x=230.219 item=0 forceX=79872 bit=False
+P3 late=False lock tick 2: x=231.438 item=0 forceX=79872 bit=False
+P3 late=False lock tick 3: x=232.656 item=0 forceX=79872 bit=False
+P3 late=False lock tick 4: x=233.875 item=0 forceX=79872 bit=False
+P3 late=False lock tick 5: x=235.094 item=0 forceX=79872 bit=False
+P3 late=False lock tick 6: x=236.313 item=0 forceX=79872 bit=False
+P3 late=True before the lock: x=229.000 item=20 forceX=79872 mask=30041
+P3 late=True lock tick 1: x=229.000 item=0 forceX=79872 bit=False
+P3 late=True lock tick 2: x=230.219 item=0 forceX=79872 bit=False
+P3 late=True lock tick 3: x=231.438 item=0 forceX=79872 bit=False
+P3 late=True lock tick 4: x=232.656 item=0 forceX=79872 bit=False
+P3 late=True lock tick 5: x=233.875 item=0 forceX=79872 bit=False
+P3 late=True lock tick 6: x=235.094 item=0 forceX=79872 bit=False
+P3b late=False (forced 110592) lock tick 1: x=226.688 item=0 forceX=110592 bit=False
+P3b late=False (forced 110592) lock tick 2: x=228.375 item=0 forceX=110592 bit=False
+P3b late=False (forced 110592) lock tick 3: x=230.063 item=0 forceX=110592 bit=False
+P3b late=False (forced 110592) lock tick 4: x=231.750 item=0 forceX=110592 bit=False
+P3b late=True (forced 110592) lock tick 1: x=226.688 item=0 forceX=110592 bit=False
+P3b late=True (forced 110592) lock tick 2: x=228.375 item=0 forceX=110592 bit=False
+P3b late=True (forced 110592) lock tick 3: x=230.063 item=0 forceX=110592 bit=False
+P3b late=True (forced 110592) lock tick 4: x=231.750 item=0 forceX=110592 bit=False

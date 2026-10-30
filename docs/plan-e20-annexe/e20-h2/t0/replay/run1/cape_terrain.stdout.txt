@@ -1,0 +1,8 @@
+F1 sand patch in plain ground (same height)                cape=True  x0=100.00 x_end=229.00 px  stops_at_tick=245  z_end=1 ground=1 slope=3 anim_runs=['0x0:0-0', '0x20:1-72', '0x22:73-73', '0x23:74-260'] item_end=0x20
+F1 sand patch in plain ground (same height)                cape=False x0=100.00 x_end=582.62 px  stops_at_tick=260  z_end=1 ground=1 slope=0 anim_runs=['0x0:0-0', '0x1:1-260'] item_end=0x0
+F2 sand, step DOWN 16 px to the east                       cape=True  x0=100.00 x_end=157.00 px  stops_at_tick=149  z_end=1048577 ground=1 slope=3 anim_runs=['0x0:0-0', '0x20:1-72', '0x22:73-73', '0x23:74-260'] item_end=0x20
+F2 sand, step DOWN 16 px to the east                       cape=False x0=100.00 x_end=432.70 px  stops_at_tick=260  z_end=1 ground=1 slope=3 anim_runs=['0x0:0-0', '0x1:1-64', '0x2c:65-72', '0x1:73-260'] item_end=0x0
+F3 sand, step UP 16 px to the east                         cape=True  x0=100.00 x_end=157.00 px  stops_at_tick=149  z_end=1 ground=1 slope=3 anim_runs=['0x0:0-0', '0x20:1-72', '0x22:73-73', '0x23:74-260'] item_end=0x20
+F3 sand, step UP 16 px to the east                         cape=False x0=100.00 x_end=157.00 px  stops_at_tick=47  z_end=1 ground=1 slope=3 anim_runs=['0x0:0-0', '0x1:1-260'] item_end=0x0
+F4 sand to column 6 then plain                             cape=True  x0=100.00 x_end=157.00 px  stops_at_tick=149  z_end=1 ground=1 slope=3 anim_runs=['0x0:0-0', '0x20:1-72', '0x22:73-73', '0x23:74-260'] item_end=0x20
+F4 sand to column 6 then plain                             cape=False x0=100.00 x_end=655.75 px  stops_at_tick=260  z_end=1 ground=1 slope=0 anim_runs=['0x0:0-0', '0x1:1-260'] item_end=0x0

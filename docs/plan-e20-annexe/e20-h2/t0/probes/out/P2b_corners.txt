@@ -1,0 +1,12 @@
+P2b noLevelCondition=False cape=True: F1 at x=229: BlockedCorners(+1px,0)=10 (0,0)=0 ; F2 at x=157: (+1px,0)=10 (0,0)=0 ; F2' (lower sand only east of col 6 AND south of row 6) at x=157, y=108: (+1px,0)=8 (0,+1px)=0
+P2b noLevelCondition=False cape=False: F1 at x=229: BlockedCorners(+1px,0)=0 (0,0)=0 ; F2 at x=157: (+1px,0)=0 (0,0)=0 ; F2' (lower sand only east of col 6 AND south of row 6) at x=157, y=108: (+1px,0)=0 (0,+1px)=0
+P2b noLevelCondition=True cape=True: F1 at x=229: BlockedCorners(+1px,0)=10 (0,0)=0 ; F2 at x=157: (+1px,0)=0 (0,0)=0 ; F2' (lower sand only east of col 6 AND south of row 6) at x=157, y=108: (+1px,0)=0 (0,+1px)=0
+P2b noLevelCondition=True cape=False: F1 at x=229: BlockedCorners(+1px,0)=0 (0,0)=0 ; F2 at x=157: (+1px,0)=0 (0,0)=0 ; F2' (lower sand only east of col 6 AND south of row 6) at x=157, y=108: (+1px,0)=0 (0,+1px)=0
+P2b slide: F2' (lower block east of col 6 AND south of row 6) walk east, noLevelCondition=False end=(333.719,104.000) last_move_tick=200 z=16.000 slope=3 item=20 mask=30041
+   ForceAdjusted=0 SlideCount=8
+P2b slide: F2' walk right+down, noLevelCondition=False end=(157.000,222.893) last_move_tick=200 z=16.000 slope=3 item=20 mask=30041
+   ForceAdjusted=0 SlideCount=0
+P2b slide: F2' (lower block east of col 6 AND south of row 6) walk east, noLevelCondition=True end=(157.000,108.000) last_move_tick=47 z=16.000 slope=3 item=20 mask=30041
+   ForceAdjusted=1 SlideCount=0
+P2b slide: F2' walk right+down, noLevelCondition=True end=(157.000,222.893) last_move_tick=200 z=16.000 slope=3 item=20 mask=30041
+   ForceAdjusted=0 SlideCount=0

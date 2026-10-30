@@ -1,0 +1,145 @@
+hero ModdedPos (+0x1D8/DC/E0) = 5898240 6094848 1 ; box (+0x1F0/F4/F8) = 1376255 983039 2097151 ; +0x88=0x22 item=0x20 +0x144=1 +0x18C=3
+
+== FIRST USE (item in use = 0): start conditions
+slope=0 anim=0x0 -> ret=1 anim_after=0x0 sounds=[3]
+slope=0 anim=0x1 -> ret=1 anim_after=0x1 sounds=[3]
+slope=0 anim=0x2 -> ret=1 anim_after=0x2 sounds=[3]
+slope=0 anim=0x2b -> ret=1 anim_after=0x2b sounds=[3]
+slope=1 anim=0x0 -> ret=1 anim_after=0x0 sounds=[3]
+slope=1 anim=0x1 -> ret=1 anim_after=0x1 sounds=[3]
+slope=1 anim=0x2 -> ret=1 anim_after=0x2 sounds=[3]
+slope=1 anim=0x2b -> ret=1 anim_after=0x2b sounds=[3]
+slope=2 anim=0x0 -> ret=1 anim_after=0x0 sounds=[3]
+slope=2 anim=0x1 -> ret=1 anim_after=0x1 sounds=[3]
+slope=2 anim=0x2 -> ret=1 anim_after=0x2 sounds=[3]
+slope=2 anim=0x2b -> ret=1 anim_after=0x2b sounds=[3]
+slope=3 anim=0x0 -> ret=0 anim_after=0x20 sounds=[]
+slope=3 anim=0x1 -> ret=0 anim_after=0x20 sounds=[]
+slope=3 anim=0x2 -> ret=1 anim_after=0x2 sounds=[3]
+slope=3 anim=0x2b -> ret=1 anim_after=0x2b sounds=[3]
+slope=4 anim=0x0 -> ret=1 anim_after=0x0 sounds=[3]
+slope=4 anim=0x1 -> ret=1 anim_after=0x1 sounds=[3]
+slope=4 anim=0x2 -> ret=1 anim_after=0x2 sounds=[3]
+slope=4 anim=0x2b -> ret=1 anim_after=0x2b sounds=[3]
+slope=5 anim=0x0 -> ret=1 anim_after=0x0 sounds=[3]
+slope=5 anim=0x1 -> ret=1 anim_after=0x1 sounds=[3]
+slope=5 anim=0x2 -> ret=1 anim_after=0x2 sounds=[3]
+slope=5 anim=0x2b -> ret=1 anim_after=0x2b sounds=[3]
+slope=6 anim=0x0 -> ret=1 anim_after=0x0 sounds=[3]
+slope=6 anim=0x1 -> ret=1 anim_after=0x1 sounds=[3]
+slope=6 anim=0x2 -> ret=1 anim_after=0x2 sounds=[3]
+slope=6 anim=0x2b -> ret=1 anim_after=0x2b sounds=[3]
+slope=7 anim=0x0 -> ret=1 anim_after=0x0 sounds=[3]
+slope=7 anim=0x1 -> ret=1 anim_after=0x1 sounds=[3]
+slope=7 anim=0x2 -> ret=1 anim_after=0x2 sounds=[3]
+slope=7 anim=0x2b -> ret=1 anim_after=0x2b sounds=[3]
+
+== SECOND USE (item in use = 0x20): hero conditions, no other entity
+anim=0x22 finalx=0 finaly=0 onGround=1 -> ret=0 anim_after=0x21 sounds=[]
+anim=0x23 finalx=0 finaly=0 onGround=1 -> ret=1 anim_after=0x23 sounds=[3]
+anim=0x20 finalx=0 finaly=0 onGround=1 -> ret=1 anim_after=0x20 sounds=[3]
+anim=0x21 finalx=0 finaly=0 onGround=1 -> ret=1 anim_after=0x21 sounds=[3]
+anim=0x24 finalx=0 finaly=0 onGround=1 -> ret=1 anim_after=0x24 sounds=[3]
+anim=0x22 finalx=1 finaly=0 onGround=1 -> ret=1 anim_after=0x22 sounds=[3]
+anim=0x22 finalx=0 finaly=1 onGround=1 -> ret=1 anim_after=0x22 sounds=[3]
+anim=0x22 finalx=-1 finaly=0 onGround=1 -> ret=1 anim_after=0x22 sounds=[3]
+anim=0x22 finalx=0 finaly=0 onGround=0 -> ret=1 anim_after=0x22 sounds=[3]
+anim=0x0 finalx=0 finaly=0 onGround=1 -> ret=1 anim_after=0x0 sounds=[3]
+second use with +0x18C = 0 (slope is NOT tested in the second branch): ret=0 anim_after=0x21 sounds=[]
+second use with +0x18C = 4 (deep water): ret=0 anim_after=0x21 sounds=[]
+
+== SECOND USE: the overlap predicate on X (entity 1 present, count=1, Y and Z overlapping exactly, entity box 100 x 100 x 100)
+   hero box width hw=1376255
+entity.x - hero.x = -102 (hero-ent d = 102) -> ret=0 (free) anim_after=0x21 sounds=[]
+entity.x - hero.x = -101 (hero-ent d = 101) -> ret=0 (free) anim_after=0x21 sounds=[]
+entity.x - hero.x = -100 (hero-ent d = 100) -> ret=1 (BLOCKED) anim_after=0x22 sounds=[3]
+entity.x - hero.x = -99 (hero-ent d = 99) -> ret=1 (BLOCKED) anim_after=0x22 sounds=[3]
+entity.x - hero.x = 0 (hero-ent d = 0) -> ret=1 (BLOCKED) anim_after=0x22 sounds=[3]
+entity.x - hero.x = 1 (hero-ent d = -1) -> ret=1 (BLOCKED) anim_after=0x22 sounds=[3]
+entity.x - hero.x = 1376254 (hero-ent d = -1376254) -> ret=1 (BLOCKED) anim_after=0x22 sounds=[3]
+entity.x - hero.x = 1376255 (hero-ent d = -1376255) -> ret=1 (BLOCKED) anim_after=0x22 sounds=[3]
+entity.x - hero.x = 1376256 (hero-ent d = -1376256) -> ret=0 (free) anim_after=0x21 sounds=[]
+entity.x - hero.x = 1376257 (hero-ent d = -1376257) -> ret=0 (free) anim_after=0x21 sounds=[]
+
+== SECOND USE: the overlap predicate on Y and on Z (X overlapping exactly)
+axis y: entity - hero = -102 -> ret=0 (free)
+axis y: entity - hero = -101 -> ret=0 (free)
+axis y: entity - hero = -100 -> ret=1 (BLOCKED)
+axis y: entity - hero = -99 -> ret=1 (BLOCKED)
+axis y: entity - hero = 0 -> ret=1 (BLOCKED)
+axis y: entity - hero = 1 -> ret=1 (BLOCKED)
+axis y: entity - hero = 983038 -> ret=1 (BLOCKED)
+axis y: entity - hero = 983039 -> ret=1 (BLOCKED)
+axis y: entity - hero = 983040 -> ret=0 (free)
+axis y: entity - hero = 983041 -> ret=0 (free)
+axis z: entity - hero = -102 -> ret=0 (free)
+axis z: entity - hero = -101 -> ret=0 (free)
+axis z: entity - hero = -100 -> ret=1 (BLOCKED)
+axis z: entity - hero = -99 -> ret=1 (BLOCKED)
+axis z: entity - hero = 0 -> ret=1 (BLOCKED)
+axis z: entity - hero = 1 -> ret=1 (BLOCKED)
+axis z: entity - hero = 2097150 -> ret=1 (BLOCKED)
+axis z: entity - hero = 2097151 -> ret=1 (BLOCKED)
+axis z: entity - hero = 2097152 -> ret=0 (free)
+axis z: entity - hero = 2097153 -> ret=0 (free)
+
+== SECOND USE: which entities count (entity 1 overlaps the hero on the three axes; one attribute changed at a time)
+baseline (status 2, Collidable 0x80)     -> ret=1 (BLOCKED)
+status 3                                 -> ret=1 (BLOCKED)
+status 0                                 -> ret=0 (free)
+status 1                                 -> ret=0 (free)
+status 4                                 -> ret=0 (free)
+status 5                                 -> ret=0 (free)
+BlockedByEntity (+0x20) != 0             -> ret=0 (free)
+PlatformEntity (+0x28) != 0              -> ret=0 (free)
+Flags 0 (no Collidable 0x80)             -> ret=0 (free)
+Flags 0x100 only                         -> ret=0 (free)
+Flags 0x80|0x100                         -> ret=1 (BLOCKED)
+AnimFlags 0x80 (NoEntityCollision)       -> ret=0 (free)
+AnimFlags 0x40                           -> ret=1 (BLOCKED)
+AnimFlags 0x10                           -> ret=1 (BLOCKED)
+
+== SECOND USE: the loop bounds (the blocking entity is in slot k; count = [0x80134360])
+blocker in slot 1, count=1 -> ret=1 (BLOCKED)
+blocker in slot 1, count=0 -> ret=0 (free)
+blocker in slot 2, count=1 -> ret=0 (free)
+blocker in slot 2, count=2 -> ret=1 (BLOCKED)
+blocker in slot 3, count=2 -> ret=0 (free)
+blocker in slot 5, count=5 -> ret=1 (BLOCKED)
+blocker in slot 5, count=4 -> ret=0 (free)
+blocker in slot 63, count=63 -> ret=1 (BLOCKED)
+slot 1 clear, slot 2 blocking, count=2 -> ret=1
+
+== DRIVER 0x80035260 directly (a0 = hero state, ignored by the code)
+anim=0x1f onGround=1 slope=3 -> ret=1 item_after=0x20 anim_after=0x1f sounds=[]
+anim=0x20 onGround=1 slope=3 -> ret=0 item_after=0x20 anim_after=0x20 sounds=[]
+anim=0x21 onGround=1 slope=3 -> ret=0 item_after=0x20 anim_after=0x21 sounds=[]
+anim=0x22 onGround=1 slope=3 -> ret=0 item_after=0x20 anim_after=0x22 sounds=[]
+anim=0x23 onGround=1 slope=3 -> ret=0 item_after=0x20 anim_after=0x23 sounds=[]
+anim=0x24 onGround=1 slope=3 -> ret=0 item_after=0x20 anim_after=0x24 sounds=[]
+anim=0x25 onGround=1 slope=3 -> ret=1 item_after=0x20 anim_after=0x25 sounds=[]
+anim=0x22 onGround=0 slope=3 -> ret=1 item_after=0x0 anim_after=0x22 sounds=[]
+anim=0x22 onGround=1 slope=4 -> ret=1 item_after=0x0 anim_after=0x22 sounds=[]
+anim=0x22 onGround=0 slope=4 -> ret=1 item_after=0x0 anim_after=0x22 sounds=[]
+anim=0x22 onGround=1 slope=0 -> ret=0 item_after=0x20 anim_after=0x22 sounds=[]
+anim=0x0 onGround=1 slope=3 -> ret=1 item_after=0x20 anim_after=0x0 sounds=[]
+anim=0x0 onGround=0 slope=3 -> ret=1 item_after=0x20 anim_after=0x0 sounds=[]
+
+== WRAPPER 0x8003634C (the per-tick driver): item in use + counter
+anim=0x22 onGround=1 slope=3 -> ret=0 item_after=0x20 counter_after=6 anim_after=0x22
+anim=0x22 onGround=0 slope=3 -> ret=1 item_after=0x0 counter_after=6 anim_after=0x22
+anim=0x22 onGround=1 slope=4 -> ret=1 item_after=0x0 counter_after=6 anim_after=0x22
+anim=0x0 onGround=1 slope=3 -> ret=1 item_after=0x0 counter_after=6 anim_after=0x0
+anim=0x21 onGround=1 slope=3 -> ret=0 item_after=0x20 counter_after=6 anim_after=0x21
+
+== CANCEL 0x800350C0 with the cape in use
+item_after=0x0 anim_after=0x22 forces=(0,0) carried(+0x2C)=0x0
+
+== DISPATCHER 0x8003499C (s0 = current Circle item): the cape start through the real dispatcher
+current item=0x20 in use=0x0 slope=3 anim=0x0 -> ret=0 item_after=0x20 anim_after=0x20 counter=0 phase=0 sounds=[]
+current item=0x20 in use=0x20 slope=3 anim=0x22 -> ret=0 item_after=0x20 anim_after=0x21 counter=0 phase=0 sounds=[]
+current item=0x20 in use=0x1f slope=3 anim=0x0 -> ret=1 item_after=0x1f anim_after=0x0 counter=0 phase=0 sounds=[3]
+current item=0x20 in use=0x23 slope=3 anim=0x22 -> ret=1 item_after=0x23 anim_after=0x22 counter=0 phase=0 sounds=[3]
+current item=0x28 in use=0x0 slope=3 anim=0x0 -> ret=1 item_after=0x0 anim_after=0x0 counter=0 phase=0 sounds=[3]
+current item=0x21 in use=0x0 slope=3 anim=0x0 -> ret=1 item_after=0x0 anim_after=0x0 counter=0 phase=0 sounds=[3]
+current item=0x20 in use=0x0 slope=3 anim=0x0 -> ret=0 item_after=0x20 anim_after=0x20 counter=0 phase=0 sounds=[]

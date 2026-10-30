@@ -1,0 +1,6 @@
+map 439 B[20] pc=2214 op=78 ops=[194, 0] -> target 2408
+map 439 B[20] pc=2278 op=78 ops=[155, 0] -> target 2433
+map 439 str#34: \BArmoirie Topaze reçue. | str#36: \BCape d'eau reçue.
+map 17 B[20] pc=2214 op=78 ops=[194, 0] -> target 2408
+map 17 B[20] pc=2278 op=78 ops=[155, 0] -> target 2433
+map 17 str#34: \BArmoirie Topaze reçue. | str#36: \BCape d'eau reçue.

@@ -1,0 +1,16 @@
+P1b A RIGHT cape=True                                end=(100.000,100.000) last_move_tick=1 z=0.000 slope=3 item=20 mask=30041
+P1b A LEFT cape=True                                 end=(100.000,100.000) last_move_tick=1 z=0.000 slope=3 item=20 mask=30041
+P1b A UP cape=True                                   end=(100.000,100.000) last_move_tick=1 z=0.000 slope=3 item=20 mask=30041
+P1b A DOWN cape=True                                 end=(100.000,100.000) last_move_tick=1 z=0.000 slope=3 item=20 mask=30041
+P1b A RIGHT cape=False                               end=(100.000,100.000) last_move_tick=1 z=0.000 slope=3 item=0 mask=10041
+P1b A LEFT cape=False                                end=(100.000,100.000) last_move_tick=1 z=0.000 slope=3 item=0 mask=10041
+P1b A UP cape=False                                  end=(100.000,100.000) last_move_tick=1 z=0.000 slope=3 item=0 mask=10041
+P1b A DOWN cape=False                                end=(100.000,100.000) last_move_tick=1 z=0.000 slope=3 item=0 mask=10041
+P1b B RIGHT cape=True                                end=(100.000,100.000) last_move_tick=1 z=0.000 slope=3 item=20 mask=30041
+P1b B LEFT cape=True                                 end=(100.000,100.000) last_move_tick=1 z=0.000 slope=3 item=20 mask=30041
+P1b B UP cape=True                                   end=(100.000,100.000) last_move_tick=1 z=0.000 slope=3 item=20 mask=30041
+P1b B DOWN cape=True                                 end=(100.000,100.000) last_move_tick=1 z=0.000 slope=3 item=20 mask=30041
+P1b B RIGHT cape=False                               end=(100.000,100.000) last_move_tick=1 z=0.000 slope=3 item=0 mask=10041
+P1b B LEFT cape=False                                end=(100.000,100.000) last_move_tick=1 z=0.000 slope=3 item=0 mask=10041
+P1b B UP cape=False                                  end=(100.000,100.000) last_move_tick=1 z=0.000 slope=3 item=0 mask=10041
+P1b B DOWN cape=False                                end=(100.000,100.000) last_move_tick=1 z=0.000 slope=3 item=0 mask=10041

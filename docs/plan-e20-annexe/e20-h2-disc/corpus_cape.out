@@ -1,0 +1,22 @@
+ops decoded: 131272
+== item ops on 32 / 40  (op, item)
+   (130, 32) sites: 5 maps: [17, 31, 80, 158, 439]
+       map 17 B[1] pc=375 ops=[32]
+       map 31 B[4] pc=200 ops=[32]
+       map 80 B[1] pc=626 ops=[32]
+       map 158 C[1] pc=591 ops=[32]
+       map 439 B[1] pc=375 ops=[32]
+   (130, 40) sites: 2 maps: [17, 439]
+       map 17 B[22] pc=2449 ops=[40]
+       map 439 B[22] pc=2449 ops=[40]
+   (131, 40) sites: 1 maps: [7]
+       map 7 B[3] pc=444 ops=[40, 1]
+== spawn ops with record 62 / 70 (the pickup types of 32 / 40)
+   (138, 62) sites: 2 maps: [10, 331]
+       map 10 B[13] pc=1597 ops=[62, 156, 3, 64, 2, 48, 0]
+       map 331 B[13] pc=1597 ops=[62, 156, 3, 64, 2, 48, 0]
+   (138, 70) sites: 2 maps: [10, 331]
+       map 10 B[14] pc=1862 ops=[70, 184, 3, 16, 2, 48, 0]
+       map 331 B[14] pc=1862 ops=[70, 184, 3, 16, 2, 48, 0]
+== hero animation ops with 0x1F..0x25
+   (none)

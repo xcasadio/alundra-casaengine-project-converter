@@ -1,0 +1,4 @@
+P6 byte=D1 walk right through a wall entity at x=250 end=(346.250,167.000) last_move_tick=120 z=0.000 slope=3 item=20 mask=30041
+   AnimFlags=D1 HitAnimByte=D1 XCollisionEntity=False
+P6 byte=1 walk right through a wall entity at x=250  end=(229.000,167.000) last_move_tick=24 z=0.000 slope=3 item=20 mask=30041
+   AnimFlags=1 HitAnimByte=1 XCollisionEntity=True

@@ -1,0 +1,435 @@
+#nullable enable
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.IO;
+using System.Text;
+using CasaEngine.Engine.Physics;
+using CasaEngine.Framework.Physics;
+using CasaEngine.Framework.Assets.Animations;
+using CasaEngine.Framework.Scene.Entities.Components;
+using Xunit;
+using World = CasaEngine.Framework.Scene.World.World;
+using Alundra.Entities;
+using Alundra.Entities.Spawning;
+using Alundra.Hero;
+using Alundra.Physics;
+using Alundra.Session;
+using Alundra.Tests.Audio;
+using Alundra.Tests.Support;
+
+namespace Alundra.Tests.Probes;
+
+/// <summary>E20.h2 T0 (d): THROWAWAY probes of the DLL for the cape of sand (never committed as code; filed as .cs.txt). Output rows go to the directory of the variable H2_OUT.</summary>
+[Collection(MusicPlayerSingletonCollection.Name)]
+public sealed class H2T0ProbeTests : IDisposable
+{
+    private static readonly string Out = Environment.GetEnvironmentVariable("H2_OUT") ?? Path.GetTempPath();
+    private const uint Cape = 0x20;
+
+    public H2T0ProbeTests()
+    {
+        GameState.Instance.ResetForTests();
+        PlayerManager.ItemDriverForTests = (_, _) => 0; // the driver of the cape is not ported: the item stays in use until the probe frees it.
+    }
+
+    public void Dispose()
+    {
+        PlayerManager.ItemDriverForTests = null;
+        PlayerManager.ProbeLateRefresh = false;
+        ScriptedMotion.ProbeNoLevel = false;
+        GameState.Instance.ResetForTests();
+    }
+
+    private static string F(float v) => v.ToString("0.000", CultureInfo.InvariantCulture);
+
+    private static void Write(string name, StringBuilder sb) => File.WriteAllText(Path.Combine(Out, name + ".txt"), sb.ToString());
+
+    private static JumpHeroRig Rig(Func<int, int, int> wk, Func<int, int, int> hb, Func<int, int, int> gp, Func<int, int, int>? slope, float x, float y, float z, bool cape,
+        Func<ContactHost, IMovementObstacleProbe?>? probe = null, Action<World, ContactHost>? configure = null, bool clock = false)
+    {
+        var field = FlatCells.Create(52, 60, cell: (c, r) => (wk(c, r), hb(c, r)), groundProperty: gp, slope: slope);
+        var rig = JumpHeroRig.Build(field, probeFactory: probe, configure: configure, x: x, y: y, z: z, freePad: true, attackClock: clock);
+        rig.Controller.Settings.WalkabilityMask = CellsCollisionField.BaseWalkabilityMask;
+        rig.Hero.Flags |= EntityFlags.ClassB; // the real hero's mask is 0x41 (PrefabArcSupportTests)
+        rig.Controller.Settings.WalkabilityMask = CellsCollisionField.WalkabilityMaskFor(rig.Hero.Flags);
+        rig.Hero.ItemInUse = cape ? Cape : 0;
+        PlayerManager.RefreshHeroWalkabilityMask(rig.Hero, rig.Host.GameState);
+        return rig;
+    }
+
+    private static int F1Wk(int c, int r) => c is >= 2 and <= 9 && r is >= 3 and <= 10 ? 0x18 : 0;
+
+    private static int F1Gp(int c, int r) => F1Wk(c, r) != 0 ? 6 : 0;
+
+    private static int F4Wk(int c, int r) => c <= 6 ? 0x18 : 0;
+
+    private static int Sw(int c, int r) => 0x18;
+
+    private static int Gp6(int c, int r) => 6;
+
+    private static string Walk(string label, JumpHeroRig rig, uint hold, int ticks, StringBuilder sb)
+    {
+        float lastX = -1, lastY = -1;
+        var stop = -1;
+        for (var t = 1; t <= ticks; t++)
+        {
+            rig.Step(hold);
+            var x = rig.Hero.PosX / 65536f;
+            var y = rig.Hero.PosY / 65536f;
+            if (x != lastX || y != lastY)
+            {
+                stop = t;
+            }
+
+            lastX = x;
+            lastY = y;
+        }
+
+        var line = $"{label,-52} end=({F(lastX)},{F(lastY)}) last_move_tick={stop} z={F(rig.Hero.PosZ / 65536f)} slope={rig.Hero.Slope_18c} item={rig.Hero.ItemInUse:X} mask={rig.Controller.Settings.WalkabilityMask:X}";
+        sb.AppendLine(line);
+        return line;
+    }
+
+    /// <summary>P1: the terrain rule through the field on F1 to F4 (cape bit), and the control without the cape.</summary>
+    [Fact]
+    public void P1_TerrainRule_F1_to_F4()
+    {
+        var sb = new StringBuilder();
+        var fields = new (string Name, Func<int, int, int> Wk, Func<int, int, int> Hb, Func<int, int, int> Gp, float Z)[]
+        {
+            ("F1", F1Wk, (_, _) => 0, F1Gp, 0f),
+            ("F2", Sw, (c, _) => c <= 6 ? 1 : 0, Gp6, 16f),
+            ("F3", Sw, (c, _) => c <= 6 ? 0 : 1, Gp6, 0f),
+            ("F4", F4Wk, (_, _) => 0, (c, r) => c <= 6 ? 6 : 0, 0f),
+        };
+        foreach (var f in fields)
+        {
+            foreach (var cape in new[] { true, false })
+            {
+                var rig = Rig(f.Wk, f.Hb, f.Gp, null, 100f, 100f, f.Z, cape);
+                Walk($"P1 {f.Name} right cape={cape}", rig, PadState.Right, 300, sb);
+            }
+        }
+
+        Write("P1_terrain", sb);
+    }
+
+    /// <summary>P1b: the mixed corner, variants A (3 sand + 1 deep) and B (1 sand + 3 deep).</summary>
+    [Fact]
+    public void P1b_MixedCorner()
+    {
+        var sb = new StringBuilder();
+        foreach (var variant in new[] { "A", "B" })
+        {
+            bool IsDeep(int c, int r) => variant == "A" ? (c == 4 && r == 6) : !(c == 3 && r == 5);
+            foreach (var cape in new[] { true, false })
+            {
+                foreach (var (name, hold) in new (string, uint)[] { ("RIGHT", PadState.Right), ("LEFT", PadState.Left), ("UP", PadState.Up), ("DOWN", PadState.Down) })
+                {
+                    var rig = Rig((c, r) => IsDeep(c, r) ? 0 : 0x18, (_, _) => 0, (c, r) => IsDeep(c, r) ? 8 : 6, (c, r) => 4, 100f, 100f, 0f, cape);
+                    Walk($"P1b {variant} {name} cape={cape}", rig, hold, 200, sb);
+                }
+            }
+        }
+
+        Write("P1b_mixed", sb);
+    }
+
+    /// <summary>P2: the diagonal walk against F1 and F2 with the cape bit and the level condition in BlockedCorners; control without the condition.</summary>
+    [Fact]
+    public void P2_Diagonal_BlockedCorners()
+    {
+        var sb = new StringBuilder();
+        foreach (var noLevel in new[] { false, true })
+        {
+            ScriptedMotion.ProbeNoLevel = noLevel;
+            foreach (var (name, hold) in new (string, uint)[] { ("right+down", PadState.Right | PadState.Down), ("right+up", PadState.Right | PadState.Up) })
+            {
+                var r1 = Rig(F1Wk, (_, _) => 0, F1Gp, null, 100f, 100f, 0f, true);
+                Walk($"P2 F1 {name} noLevelCondition={noLevel}", r1, hold, 300, sb);
+                var r2 = Rig(Sw, (c, _) => c <= 6 ? 1 : 0, Gp6, null, 100f, 100f, 16f, true);
+                Walk($"P2 F2 {name} noLevelCondition={noLevel}", r2, hold, 300, sb);
+            }
+        }
+
+        ScriptedMotion.ProbeNoLevel = false;
+        Write("P2_diagonal", sb);
+    }
+
+    /// <summary>P2b: BlockedCorners itself at the rest position against F1 and F2 (cape bit): the corners the slide judges, with and without the level condition; ForceAdjusted and SlideCount of the diagonal walks.</summary>
+    [Fact]
+    public void P2b_BlockedCornersAtTheBorder()
+    {
+        var sb = new StringBuilder();
+        foreach (var noLevel in new[] { false, true })
+        {
+            ScriptedMotion.ProbeNoLevel = noLevel;
+            foreach (var cape in new[] { true, false })
+            {
+                var r1 = Rig(F1Wk, (_, _) => 0, F1Gp, null, 229f, 100f, 0f, cape);
+                var r2 = Rig(Sw, (c, _) => c <= 6 ? 1 : 0, Gp6, null, 157f, 100f, 16f, cape);
+                var r3 = Rig(Sw, (c, r) => c <= 6 || r <= 6 ? 1 : 0, Gp6, null, 157f, 108f, 16f, cape);
+                sb.AppendLine($"P2b noLevelCondition={noLevel} cape={cape}: F1 at x=229: BlockedCorners(+1px,0)={ScriptedMotion.BlockedCorners(r1.Hero, 65536, 0)} (0,0)={ScriptedMotion.BlockedCorners(r1.Hero, 0, 0)} ; F2 at x=157: (+1px,0)={ScriptedMotion.BlockedCorners(r2.Hero, 65536, 0)} (0,0)={ScriptedMotion.BlockedCorners(r2.Hero, 0, 0)} ; F2' (lower sand only east of col 6 AND south of row 6) at x=157, y=108: (+1px,0)={ScriptedMotion.BlockedCorners(r3.Hero, 65536, 0)} (0,+1px)={ScriptedMotion.BlockedCorners(r3.Hero, 0, 65536)}");
+            }
+        }
+
+        // the diagonal and the cardinal walks against a partial step down (the slide of the hero): F2' = a lower sand block in the south-east, the hero walks east along the row 6/7 line
+        foreach (var noLevel in new[] { false, true })
+        {
+            ScriptedMotion.ProbeNoLevel = noLevel;
+            var rig = Rig(Sw, (c, r) => c <= 6 || r <= 6 ? 1 : 0, Gp6, null, 100f, 108f, 16f, true);
+            Walk($"P2b slide: F2' (lower block east of col 6 AND south of row 6) walk east, noLevelCondition={noLevel}", rig, PadState.Right, 200, sb);
+            sb.AppendLine($"   ForceAdjusted={rig.Hero.ForceAdjusted} SlideCount={rig.Hero.SlideCount}");
+            var rig2 = Rig(Sw, (c, r) => c <= 6 || r <= 6 ? 1 : 0, Gp6, null, 100f, 108f, 16f, true);
+            Walk($"P2b slide: F2' walk right+down, noLevelCondition={noLevel}", rig2, PadState.Right | PadState.Down, 200, sb);
+            sb.AppendLine($"   ForceAdjusted={rig2.Hero.ForceAdjusted} SlideCount={rig2.Hero.SlideCount}");
+        }
+
+        ScriptedMotion.ProbeNoLevel = false;
+        Write("P2b_corners", sb);
+    }
+
+    /// <summary>P7b: the animation byte read INSIDE a tick (the driver hook runs in MovePlayer, before the sprite clock): a frame of three ticks after the switch is requested.</summary>
+    [Fact]
+    public void P7b_ByteInsideTheTick()
+    {
+        var sb = new StringBuilder();
+        var rig = Rig((_, _) => 0x18, (_, _) => 0, Gp6, null, 100f, 100f, 0f, false, clock: true);
+        var sets = new Dictionary<int, AnimSetEntry>(rig.Hero.AnimSetsByAnim!) { [0x20] = new AnimSetEntry { Anim = 0x20, Speed = 0, Acceleration = 0xD0 } };
+        rig.Hero.AnimSetsByAnim = sets;
+        var tick = 0;
+        PlayerManager.ItemUseDriverHookForTests = p => sb.AppendLine($"  in the tick {++tick} of the frame: HitAnimByte={p.HitAnimByte:X} AnimFlags={p.AnimFlags:X} target={p.TargetAnimationId:X} cur={p.CurrentAnimationId:X}");
+        try
+        {
+            rig.Hero.TargetAnimationId = 0x20; // what MovePlayer writes at the tick of the press; the clock of the frame sees it
+            sb.AppendLine("frame of 3 ticks after the request of 0x20:");
+            rig.Step(0, 0, 0.06f);
+            sb.AppendLine($"  end of the frame: HitAnimByte={rig.Hero.HitAnimByte:X} AnimFlags={rig.Hero.AnimFlags:X}");
+            tick = 0;
+            sb.AppendLine("next frame of 2 ticks:");
+            rig.Step(0, 0, 0.04f);
+            sb.AppendLine($"  end of the frame: HitAnimByte={rig.Hero.HitAnimByte:X} AnimFlags={rig.Hero.AnimFlags:X}");
+        }
+        finally
+        {
+            PlayerManager.ItemUseDriverHookForTests = null;
+        }
+
+        Write("P7b_byte", sb);
+    }
+
+    /// <summary>P3: the tick of a lock: the item is cancelled by the locked branch and the hero, moved by the force left, leaves the sand at that tick (ordering) or is held (late bit).</summary>
+    [Fact]
+    public void P3_LockTick()
+    {
+        var sb = new StringBuilder();
+        foreach (var late in new[] { false, true })
+        {
+            PlayerManager.ProbeLateRefresh = late;
+            var rig = Rig(F1Wk, (_, _) => 0, F1Gp, null, 100f, 100f, 0f, true);
+            // walk to near the east border of the patch (x ~ 229) with the pad, then keep the force and lock the control
+            for (var t = 0; t < 200; t++)
+            {
+                rig.Step(PadState.Right);
+            }
+
+            var x0 = rig.Hero.PosX / 65536f;
+            sb.AppendLine($"P3 late={late} before the lock: x={F(x0)} item={rig.Hero.ItemInUse:X} forceX={rig.Hero.ForceX} mask={rig.Controller.Settings.WalkabilityMask:X}");
+            rig.Host.GameState.PlayerControlFlags |= GameState.PlayerControlBits.ControlLocked;
+            for (var t = 1; t <= 6; t++)
+            {
+                rig.Step(0);
+                sb.AppendLine($"P3 late={late} lock tick {t}: x={F(rig.Hero.PosX / 65536f)} item={rig.Hero.ItemInUse:X} forceX={rig.Hero.ForceX} bit={(rig.Controller.Settings.WalkabilityMask & CellsCollisionField.SandCapeWallMaskBit) != 0}");
+            }
+
+            rig.Host.GameState.PlayerControlFlags &= ~GameState.PlayerControlBits.ControlLocked;
+            PlayerManager.ProbeLateRefresh = false;
+        }
+
+        // the means with a force posed by hand: the hero at the border with a big force, lock, one tick
+        foreach (var late in new[] { false, true })
+        {
+            PlayerManager.ProbeLateRefresh = late;
+            var rig = Rig(F1Wk, (_, _) => 0, F1Gp, null, 225f, 100f, 0f, true);
+            rig.Step(0);
+            rig.Hero.ForceX = 110592;
+            rig.Host.GameState.PlayerControlFlags |= GameState.PlayerControlBits.ControlLocked;
+            for (var t = 1; t <= 4; t++)
+            {
+                rig.Step(0);
+                sb.AppendLine($"P3b late={late} (forced 110592) lock tick {t}: x={F(rig.Hero.PosX / 65536f)} item={rig.Hero.ItemInUse:X} forceX={rig.Hero.ForceX} bit={(rig.Controller.Settings.WalkabilityMask & CellsCollisionField.SandCapeWallMaskBit) != 0}");
+            }
+
+            rig.Host.GameState.PlayerControlFlags &= ~GameState.PlayerControlBits.ControlLocked;
+            PlayerManager.ProbeLateRefresh = false;
+        }
+
+        Write("P3_lock", sb);
+    }
+
+    /// <summary>P4: the bit is the hero's: it survives the resync of the hero; an NPC on the same sand never carries it and is not blocked.</summary>
+    [Fact]
+    public void P4_BitIsTheHeros()
+    {
+        var sb = new StringBuilder();
+        EntityScriptProxy? npc = null;
+        var rig = Rig(F1Wk, (_, _) => 0, F1Gp, null, 100f, 100f, 0f, true,
+            configure: (world, host) => npc = ContactWorld.AddEntity(world, host, "Npc", 100, 100, 0, -10, -7, 0, 21, 15, 32));
+        rig.Step(0);
+        var bit = CellsCollisionField.SandCapeWallMaskBit;
+        sb.AppendLine($"hero mask before resync {rig.Controller.Settings.WalkabilityMask:X}");
+        rig.Hero.ResyncControllerFromFlags();
+        sb.AppendLine($"hero mask after resync {rig.Controller.Settings.WalkabilityMask:X} bit kept={(rig.Controller.Settings.WalkabilityMask & bit) != 0}");
+        Assert.NotNull(npc);
+        npc!.ResyncControllerFromFlags();
+        sb.AppendLine($"npc mask {npc.Controller!.Settings.WalkabilityMask:X} bit={(npc.Controller.Settings.WalkabilityMask & bit) != 0}");
+        // the npc over a NON sand cell next to the patch (x 245 px, cell column 10), and over the sand: blocked corners
+        HitArenaPlace(npc, 245, 100);
+        sb.AppendLine($"npc over a non-sand cell: BlockedCorners={ScriptedMotion.BlockedCorners(npc, 0, 0)} (0 = free)");
+        HitArenaPlace(npc, 100, 100);
+        sb.AppendLine($"npc over the sand: BlockedCorners={ScriptedMotion.BlockedCorners(npc, 0, 0)}");
+        HitArenaPlace(rig.Hero, 270, 100);
+        sb.AppendLine($"hero over non-sand cells (x 270) with the bit: BlockedCorners={ScriptedMotion.BlockedCorners(rig.Hero, 0, 0)} (15 = all)");
+        Write("P4_bit", sb);
+    }
+
+    private static void HitArenaPlace(EntityScriptProxy e, int x, int y)
+    {
+        e.PosX = x << 16;
+        e.PosY = y << 16;
+    }
+
+    private static Entry[] Extra() => new[]
+    {
+        new Entry(0x20, 0, 0xD0, 15, 0x22, 72), new Entry(0x21, 0, 0xD0, 15, 0, 72), new Entry(0x22, 0, 0xD4, 0, -1, 32), new Entry(0x23, 128, 0xD1, 11, 0x23, 32), new Entry(0x24, 288, 0xD0, 17, 0x22, 16),
+    };
+
+    private readonly record struct Entry(int Id, int Speed, int Acceleration, int Sfx, int ChainTo, int Ticks);
+
+    /// <summary>P5 and P7: the clock of the animations and the byte of the first tick.</summary>
+    [Fact]
+    public void P5_P7_AnimationClock()
+    {
+        var sb = new StringBuilder();
+        var rig = Rig((_, _) => 0x18, (_, _) => 0, Gp6, null, 100f, 100f, 0f, false, clock: true);
+        var sounds = new RecordingSoundPlayer();
+        rig.Host.SoundPlayer = sounds;
+        // add the five entries to the montage's sprite, sets and end table, as HeroAttackClock.Install does for its table
+        var sprite = rig.HeroEntity.GetComponent<AnimatedSpriteComponent>()!;
+        var sets = new Dictionary<int, AnimSetEntry>(rig.Hero.AnimSetsByAnim!);
+        var ends = new Dictionary<int, AnimationEndInfo>(rig.Hero.AnimationEndByAnimDirection!);
+        foreach (var e in Extra())
+        {
+            sets[e.Id] = new AnimSetEntry { Anim = e.Id, Speed = e.Speed, Acceleration = e.Acceleration, Sfx = e.Sfx };
+            for (var d = 0; d < AnimationTables.DirectionNames.Length; d++)
+            {
+                var once = e.ChainTo >= 0;
+                sprite.AddAnimation(MakeAnim(e.Id, AnimationTables.DirectionNames[d], e.Ticks * 0.02f, once ? AnimationType.Once : AnimationType.Loop));
+                if (once)
+                {
+                    ends[e.Id * EntitySpawnFactory.IdsvDirectionStride + d] = new AnimationEndInfo { Kind = AnimationEndKind.Chain, ChainTargetAnimationId = e.ChainTo };
+                }
+            }
+        }
+
+        rig.Hero.AnimSetsByAnim = sets;
+        rig.Hero.AnimationEndByAnimDirection = ends;
+        rig.Hero.TargetAnimationId = 0x20;
+        rig.Hero.CurrentAnimationId = ~0x20u;
+        rig.Hero.ItemInUse = 0;
+        uint prev = 0x20;
+        for (var t = 1; t <= 90; t++)
+        {
+            sounds.Requests.Clear();
+            rig.Step(0);
+            sb.AppendLine($"tick {t,3}: target={rig.Hero.TargetAnimationId:X} cur={rig.Hero.CurrentAnimationId:X} HitAnimByte={rig.Hero.HitAnimByte:X} AnimFlags={rig.Hero.AnimFlags:X} sounds=[{string.Join(",", sounds.Requests)}]");
+            prev = rig.Hero.TargetAnimationId;
+        }
+
+        // the walk 0x23 and the dash 0x24, the exit 0x21
+        rig.Hero.TargetAnimationId = 0x23;
+        for (var t = 1; t <= 140; t++)
+        {
+            sounds.Requests.Clear();
+            rig.Step(0);
+            if (sounds.Requests.Count > 0 || t is 1 or 2 or 3 || t % 32 == 0)
+            {
+                sb.AppendLine($"0x23 tick {t,3}: target={rig.Hero.TargetAnimationId:X} cur={rig.Hero.CurrentAnimationId:X} sounds=[{string.Join(",", sounds.Requests)}]");
+            }
+        }
+
+        rig.Hero.TargetAnimationId = 0x24;
+        for (var t = 1; t <= 40; t++)
+        {
+            sounds.Requests.Clear();
+            rig.Step(0);
+            sb.AppendLine($"0x24 tick {t,3}: target={rig.Hero.TargetAnimationId:X} sounds=[{string.Join(",", sounds.Requests)}]");
+            if (rig.Hero.TargetAnimationId != 0x24 && t > 17)
+            {
+                break;
+            }
+        }
+
+        rig.Hero.TargetAnimationId = 0x21;
+        for (var t = 1; t <= 80; t++)
+        {
+            sounds.Requests.Clear();
+            rig.Step(0);
+            if (t is 1 or 2 || rig.Hero.TargetAnimationId != 0x21 || sounds.Requests.Count > 0)
+            {
+                sb.AppendLine($"0x21 tick {t,3}: target={rig.Hero.TargetAnimationId:X} sounds=[{string.Join(",", sounds.Requests)}]");
+                if (rig.Hero.TargetAnimationId != 0x21)
+                {
+                    break;
+                }
+            }
+        }
+
+        Write("P5_P7_clock", sb);
+    }
+
+    private static Animation2d MakeAnim(int id, string direction, float seconds, AnimationType type)
+    {
+        var spriteId = Guid.Parse("bbbbbbbb-0000-0000-0000-000000000001");
+        var data = new Animation2dData { Name = $"bank_anim{id}_{direction}", AnimationType = type };
+        data.Parts.Add(new Animation2dPartData { Id = "sprite", DefaultSpriteId = spriteId });
+        var track = new Animation2dTrackData { TargetPartId = "sprite", Property = Animation2dTrackProperty.Sprite };
+        track.SpriteKeyframes.Add(new Animation2dGuidKeyframeData(0f, spriteId));
+        track.SpriteKeyframes.Add(new Animation2dGuidKeyframeData(seconds, spriteId));
+        data.Tracks.Add(track);
+        return new Animation2d(data);
+    }
+
+    /// <summary>P6: the traversal of an entity: the hero whose animation set carries the byte 0xD1 (bit 0x80) against one with the plain byte, a collidable wall in the way, the probe of ADR-0047 installed.</summary>
+    [Fact]
+    public void P6_EntityTraversal()
+    {
+        var sb = new StringBuilder();
+        foreach (var byteValue in new[] { 0xD1, 0x01 })
+        {
+            EntityScriptProxy? wall = null;
+            var rig = Rig((_, _) => 0x18, (_, _) => 0, Gp6, null, 200f, 167f, 0f, true,
+                probe: host => new MovementObstacleProbe(host),
+                configure: (world, host) => wall = ContactWorld.AddEntity(world, host, "Wall", 250, 167, 0, -10, -7, 0, 24, 16, 32));
+            rig.SetAnimSet(new AnimSetEntry { Anim = 1, Speed = 208, Acceleration = byteValue });
+            Walk($"P6 byte={byteValue:X} walk right through a wall entity at x=250", rig, PadState.Right, 120, sb);
+            sb.AppendLine($"   AnimFlags={rig.Hero.AnimFlags:X} HitAnimByte={rig.Hero.HitAnimByte:X} XCollisionEntity={(rig.Hero.XCollisionEntity != null)}");
+        }
+
+        Write("P6_traversal", sb);
+    }
+
+    /// <summary>P8: ApplyGravitySettingsToController through ResyncControllerFromFlags on the hero.</summary>
+    [Fact]
+    public void P8_ResyncGravity()
+    {
+        var sb = new StringBuilder();
+        var rig = Rig((_, _) => 0x18, (_, _) => 0, Gp6, null, 100f, 100f, 0f, false);
+        sb.AppendLine($"before: Gravity={rig.Controller.Settings.Gravity} MaxFallSpeed={rig.Controller.Settings.MaxFallSpeed}");
+        rig.Hero.ResyncControllerFromFlags();
+        sb.AppendLine($"after ResyncControllerFromFlags: Gravity={rig.Controller.Settings.Gravity} MaxFallSpeed={rig.Controller.Settings.MaxFallSpeed}");
+        sb.AppendLine($"after RefreshHeroWalkabilityMask: Gravity={rig.Controller.Settings.Gravity} MaxFallSpeed={rig.Controller.Settings.MaxFallSpeed}");
+        Write("P8_gravity", sb);
+    }
+}

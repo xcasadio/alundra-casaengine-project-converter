@@ -1,0 +1,15 @@
+== lw +0x88
+8002f79c fn=8002f768 : 8002f7a0:addiu $v1, $v1, -0x72ec | 8002f7a4:sll $v0, $v0, 1 | 8002f7a8:addu $v0, $v0, $v1 | 8002f7ac:lbu $v0, 1($v0)
+8002fdf0 fn=8002fb1c : 8002fdf4:nop  | 8002fdf8:addiu $v1, $v0, -1 | 8002fdfc:sltiu $v0, $v1, 0x2a | 8002fe00:beqz $v0, 0x800301d4
+800327bc fn=80031b50 : 800327c0:nop  | 800327c4:addiu $v1, $v0, -0x1c | 800327c8:sltiu $v0, $v1, 0x34 | 800327cc:beqz $v0, 0x800328f8
+8003434c fn=80034328 : 80034350:nop  | 80034354:sltiu $v0, $v0, 2 | 80034358:beqz $v0, 0x80034520 | 8003435c:addiu $v0, $zero, 0x20
+80034374 fn=80034328 : 80034378:addiu $v0, $zero, 0x22 | 8003437c:bne $v1, $v0, 0x80034520 | 80034380:nop  | 80034384:lw $v0, 0xe4($a0)
+800348fc fn=800348e0 : 80034900:bnez $v0, 0x80034978 | 80034904:move $s1, $a0 | 80034908:sltiu $v0, $v1, 2 | 8003490c:beqz $v0, 0x80034978
+800351d0 fn=800351b8 : 800351d4:beq $v1, $a0, 0x800351e8 | 800351d8:addiu $v0, $v0, -0x32 | 800351dc:sltiu $v0, $v0, 2 | 800351e0:bnez $v0, 0x800351f4
+80035270 fn=80035260 : 80035274:nop  | 80035278:addiu $v0, $v0, -0x20 | 8003527c:sltiu $v0, $v0, 5 | 80035280:beqz $v0, 0x800352b4
+800359fc fn=80035790 : 80035a00:addiu $v0, $zero, 0x34 | 80035a04:beq $v1, $v0, 0x80035a60 | 80035a08:lui $v0, 0x8013 | 80035a0c:lw $v0, 0x4360($v0)
+80035ae4 fn=80035a84 : 80035ae8:addiu $v0, $zero, 0x33 | 80035aec:bne $v1, $v0, 0x80035c4c | 80035af0:move $a1, $zero | 80035af4:lw $a3, 0x114($a0)
+80035cc0 fn=80035c64 : 80035cc4:addiu $v0, $zero, 0x33 | 80035cc8:bne $v1, $v0, 0x80035ea0 | 80035ccc:move $v0, $zero | 80035cd0:lw $v0, 0x118($a0)
+80035f38 fn=80035eb0 : 80035f3c:addiu $v0, $zero, 0x33 | 80035f40:bne $v1, $v0, 0x800361e8 | 80035f44:move $v0, $zero | 80035f48:lui $a1, 0x8012
+80036278 fn=80036218 : 8003627c:addiu $v0, $zero, 0x33 | 80036280:bne $v1, $v0, 0x80036334 | 80036284:move $a1, $zero | 80036288:lw $v0, 0x118($a0)
+== lw +0x90

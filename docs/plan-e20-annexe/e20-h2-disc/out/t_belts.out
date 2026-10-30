@@ -1,0 +1,31 @@
+map | name | sand cells | sand cells with belt bits (byte2&0xC0) | byte2 values on sand belts | belt cells anywhere in the map
+0 | Test Map/Test Map-0 | 75 | 0 | {} | 75
+4 | Overworld/Overworld 0,3-4 | 40 | 0 | {} | 12
+8 | Overworld/Overworld 1,3-8 | 175 | 0 | {} | 16
+12 | Overworld/Overworld 2,3-12 | 103 | 0 | {} | 0
+17 | Overworld/Overworld 4,0-17 | 30 | 0 | {} | 0
+18 | Overworld/Overworld 4,1-18 | 1377 | 0 | {} | 0
+19 | Overworld/Overworld 4,2-19 | 1753 | 140 | {84: 140} | 180
+26 | Ancient Shrine/Ancient Shrine-26 | 886 | 0 | {} | 0
+27 | Ancient Shrine/Ancient Shrine-27 | 323 | 0 | {} | 0
+28 | Ancient Shrine/Ancient Shrine-28 | 102 | 0 | {} | 0
+29 | Ancient Shrine/Ancient Shrine-29 | 83 | 0 | {} | 0
+30 | Ancient Shrine/Ancient Shrine-30 | 214 | 0 | {} | 0
+31 | Ancient Shrine/Ancient Shrine-31 | 20 | 0 | {} | 0
+32 | Ancient Shrine/Ancient Shrine-32 | 324 | 0 | {} | 0
+33 | Ancient Shrine/Ancient Shrine-33 | 30 | 0 | {} | 0
+34 | Ancient Shrine/Ancient Shrine - Golem-34 | 470 | 0 | {} | 0
+51 | Elenes Nightmare/Elenes Nightmare-51 | 428 | 0 | {} | 0
+314 | Nava/Island (unused) probably Nava early-314 | 271 | 0 | {} | 0
+315 | Nava/Island (unused) probably Nava early-315 | 225 | 0 | {} | 0
+400 | Desert/Desert _ Ancient Shrine-400 | 283 | 0 | {} | 0
+402 | Desert/Desert Cave (sand Cape)-402 | 161 | 0 | {} | 0
+403 | Desert Mini Puzle to Shrine/Desert Mini Puzle to Shrine-403 | 179 | 179 | {72: 179} | 224
+404 | Desert Mini Puzle to Shrine/Desert Mini Puzle to Shrine-404 | 202 | 202 | {104: 202} | 225
+405 | Desert Mini Puzle to Shrine/Desert Mini Puzle to Shrine-405 | 149 | 149 | {88: 149} | 224
+406 | Desert Mini Puzle to Shrine/Desert Mini Puzle to Shrine-406 | 134 | 0 | {} | 0
+407 | Coast/Coast-407 | 277 | 0 | {} | 0
+416 | Coast/Coast beginning-416 | 175 | 0 | {} | 16
+437 | Elane Nightmare/Elane Nightmare-437 | 428 | 0 | {} | 0
+439 | Nirude/Nirude (outer, Event, water cape)-439 | 30 | 0 | {} | 0
+450 | Desert/Desert-450 | 1384 | 0 | {} | 0

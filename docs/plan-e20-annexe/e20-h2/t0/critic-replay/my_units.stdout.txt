@@ -1,0 +1,23 @@
+B1 successes (slope,state,newstate): [(3, 0, 32), (3, 1, 32)]
+B1 plain 0 0x20 []
+B2 plain (no entities) 0 0x21 []
+B2 slope 0 0 0x21
+B2 slope 3 0 0x21
+B2 slope 4 0 0x21
+B2 slope 7 0 0x21
+B2 state 0x20 1 0x20 [('sound', 3)]
+B2 state 0x21 1 0x21 [('sound', 3)]
+B2 state 0x23 1 0x23 [('sound', 3)]
+B2 state 0x24 1 0x24 [('sound', 3)]
+B2 state 0x0 1 0x0 [('sound', 3)]
+B2 state 0x1 1 0x1 [('sound', 3)]
+B2 state 0x2b 1 0x2b [('sound', 3)]
+B2 e4,e8 1 0 1 0x22
+B2 e4,e8 -1 0 1 0x22
+B2 e4,e8 0 1 1 0x22
+B2 e4,e8 0 -1 1 0x22
+B2 e4,e8 65536 0 1 0x22
+B2 no ground 1 0x22
+B2 item 0x1f 0 0x21
+B2 item 0x23 0 0x21
+B2 item 0x21 0 0x21

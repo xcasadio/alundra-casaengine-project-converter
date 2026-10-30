@@ -1,0 +1,8 @@
+flat grass, no boots, RIGHT                          anim runs=['0x22:0-0', '0x23:1-30'] finalx=98304 finaly=0 boots=0 vramor=0x0 slope=0 item=0x20
+flat grass, boots #26, RIGHT                         anim runs=['0x22:0-0', '0x23:1-30'] finalx=98304 finaly=0 boots=1 vramor=0x0 slope=0 item=0x20
+sand, no boots, RIGHT                                anim runs=['0x22:0-0', '0x23:1-30'] finalx=49152 finaly=0 boots=0 vramor=0x618 slope=3 item=0x20
+sand, boots #26, RIGHT                               anim runs=['0x22:0-0', '0x23:1-30'] finalx=98304 finaly=0 boots=1 vramor=0x618 slope=3 item=0x20
+sand, boots #28, RIGHT                               anim runs=['0x22:0-0', '0x23:1-30'] finalx=98304 finaly=0 boots=3 vramor=0x618 slope=3 item=0x20
+sand, no boots, RIGHT+CROSS                          anim runs=['0x22:0-0', '0x24:1-16', '0x22:17-17', '0x23:18-30'] finalx=68736 finaly=0 boots=0 vramor=0x618 slope=3 item=0x20
+sand, boots #26, RIGHT+CROSS                         anim runs=['0x22:0-0', '0x24:1-16', '0x22:17-17', '0x23:18-30'] finalx=98304 finaly=0 boots=1 vramor=0x618 slope=3 item=0x20
+flat grass, no boots, RIGHT+CROSS                    anim runs=['0x22:0-0', '0x24:1-16', '0x22:17-17', '0x23:18-30'] finalx=98304 finaly=0 boots=0 vramor=0x0 slope=0 item=0x20

@@ -1,0 +1,8 @@
+P2 F1 right+down noLevelCondition=False              end=(229.000,168.000) last_move_tick=150 z=0.000 slope=3 item=20 mask=30041
+P2 F2 right+down noLevelCondition=False              end=(157.000,272.339) last_move_tick=300 z=16.000 slope=3 item=20 mask=30041
+P2 F1 right+up noLevelCondition=False                end=(229.000,55.000) last_move_tick=150 z=0.000 slope=3 item=20 mask=30041
+P2 F2 right+up noLevelCondition=False                end=(157.000,-72.339) last_move_tick=300 z=16.000 slope=3 item=20 mask=30041
+P2 F1 right+down noLevelCondition=True               end=(229.000,168.000) last_move_tick=150 z=0.000 slope=3 item=20 mask=30041
+P2 F2 right+down noLevelCondition=True               end=(157.000,272.339) last_move_tick=300 z=16.000 slope=3 item=20 mask=30041
+P2 F1 right+up noLevelCondition=True                 end=(229.000,55.000) last_move_tick=150 z=0.000 slope=3 item=20 mask=30041
+P2 F2 right+up noLevelCondition=True                 end=(157.000,-72.339) last_move_tick=300 z=16.000 slope=3 item=20 mask=30041

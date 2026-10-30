@@ -1,0 +1,9 @@
+frame of 3 ticks after the request of 0x20:
+  in the tick 1 of the frame: HitAnimByte=0 AnimFlags=0 target=20 cur=0
+  in the tick 2 of the frame: HitAnimByte=D0 AnimFlags=0 target=20 cur=0
+  in the tick 3 of the frame: HitAnimByte=D0 AnimFlags=0 target=20 cur=0
+  end of the frame: HitAnimByte=D0 AnimFlags=D0
+next frame of 2 ticks:
+  in the tick 1 of the frame: HitAnimByte=D0 AnimFlags=D0 target=20 cur=20
+  in the tick 2 of the frame: HitAnimByte=D0 AnimFlags=D0 target=20 cur=20
+  end of the frame: HitAnimByte=D0 AnimFlags=D0

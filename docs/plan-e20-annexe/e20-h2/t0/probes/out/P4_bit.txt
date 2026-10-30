@@ -1,0 +1,6 @@
+hero mask before resync 30041
+hero mask after resync 30041 bit kept=True
+npc mask 40 bit=False
+npc over a non-sand cell: BlockedCorners=0 (0 = free)
+npc over the sand: BlockedCorners=0
+hero over non-sand cells (x 270) with the bit: BlockedCorners=15 (15 = all)

@@ -1,0 +1,6 @@
+map 0 (Test Map/Test Map-0) ent#32 CHEST contents 32 (sand cape) pos=(26,24,h0) enabled=1 progs ABCDEF=[0, 0, 0, 0, 0, 0]
+map 0 (Test Map/Test Map-0) ent#40 CHEST contents 40 (aqua cape) pos=(6,30,h0) enabled=1 progs ABCDEF=[0, 0, 0, 0, 0, 0]
+map 11 (Debug zone/Debug zone-11) ent#2 PICKUP global sprite 62 (sand cape) pos=(32,60,h20) enabled=1 progs ABCDEF=[0, 0, 0, 0, 0, 0]
+map 17 (Overworld/Overworld 4,0-17) ent#39 PICKUP global sprite 70 (aqua cape) pos=(74,84,h38) enabled=1 progs ABCDEF=[0, 0, 167, 0, 0, 0]
+map 402 (Desert/Desert Cave (sand Cape)-402) ent#0 CHEST contents 32 (sand cape) pos=(18,57,h6) enabled=1 progs ABCDEF=[0, 0, 0, 0, 0, 0]
+map 439 (Nirude/Nirude (outer, Event, water cape)-439) ent#39 PICKUP global sprite 70 (aqua cape) pos=(74,84,h38) enabled=1 progs ABCDEF=[0, 0, 167, 0, 0, 0]

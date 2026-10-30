@@ -1,0 +1,8 @@
+P1 F1 right cape=True                                end=(229.000,100.000) last_move_tick=106 z=0.000 slope=3 item=20 mask=30041
+P1 F1 right cape=False                               end=(680.125,100.000) last_move_tick=300 z=0.000 slope=0 item=0 mask=10041
+P1 F2 right cape=True                                end=(157.000,100.000) last_move_tick=47 z=16.000 slope=3 item=20 mask=30041
+P1 F2 right cape=False                               end=(481.445,100.000) last_move_tick=300 z=0.000 slope=3 item=0 mask=10041
+P1 F3 right cape=True                                end=(157.000,100.000) last_move_tick=47 z=0.000 slope=3 item=20 mask=30041
+P1 F3 right cape=False                               end=(157.000,100.000) last_move_tick=47 z=0.000 slope=3 item=0 mask=10041
+P1 F4 right cape=True                                end=(157.000,100.000) last_move_tick=47 z=0.000 slope=3 item=20 mask=30041
+P1 F4 right cape=False                               end=(753.250,100.000) last_move_tick=300 z=0.000 slope=0 item=0 mask=10041

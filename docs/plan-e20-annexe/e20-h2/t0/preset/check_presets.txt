@@ -1,0 +1,6 @@
+map 402 preset (9,16,1): 3x3 not (sand, flat, level): none ; Flags words in the 3x3: ['0x1040618'] ; centre gp=6 Flags=0x1040618
+map 450 preset (20,46,2): 3x3 not (sand, flat, level): none ; Flags words in the 3x3: ['0x2041618'] ; centre gp=22 Flags=0x2041618
+map 19 preset (44,40,2): 3x3 not (sand, flat, level): none ; Flags words in the 3x3: ['0x2040618'] ; centre gp=6 Flags=0x2040618
+map 26 preset (7,34,1): 3x3 not (sand, flat, level): none ; Flags words in the 3x3: ['0x1040618', '0x1041618'] ; centre gp=22 Flags=0x1041618
+map 406 preset (12,10,1): 3x3 not (sand, flat, level): none ; Flags words in the 3x3: ['0x1040618'] ; centre gp=6 Flags=0x1040618
+map 19 preset (46,30,2): 3x3 not (sand, flat, level): [(45, 29, 2, 84, 24, 6), (46, 29, 2, 84, 24, 6), (47, 29, 2, 84, 24, 6), (45, 30, 2, 84, 24, 6), (46, 30, 2, 84, 24, 6), (47, 30, 2, 84, 24, 6)] ; Flags words in the 3x3: ['0x2040618', '0x2540618'] ; centre gp=6 Flags=0x2540618

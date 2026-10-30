@@ -1,0 +1,3 @@
+before: Gravity=1250 MaxFallSpeed=800
+after ResyncControllerFromFlags: Gravity=0 MaxFallSpeed=0
+after RefreshHeroWalkabilityMask: Gravity=0 MaxFallSpeed=0

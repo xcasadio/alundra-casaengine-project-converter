@@ -1,0 +1,28 @@
+X: entity x -> blocks {-102: False, -101: False, -100: True, 0: True, 1376255: True, 1376256: False, 1376257: False}
+Y: {-101: False, -100: True, 983038: True, 983039: True, 983040: False}
+Z: {-101: False, -100: True, 2097150: True, 2097151: True, 2097152: False}
+hero x=1000, ent x=900 blocks? True ent x=899 False
+status 0 free
+status 1 free
+status 2 blocks
+status 3 blocks
+status 4 free
+status 5 free
++0x20 nonzero free
++0x28 nonzero free
+flags 0x0 free
+flags 0x80 blocks
+flags 0x100 free
+flags 0x180 blocks
+flags 0x7f free
+animflags 0x0 blocks
+animflags 0x10 blocks
+animflags 0x40 blocks
+animflags 0x80 free
+animflags 0xd0 free
+animflags 0x7f blocks
+count=1, blocker in slot1: True
+count=1, blocker in slot2: False
+count=2, blocker in slot2: True
+count=0, blocker in slot1: False
+count=-1, blocker in slot1: False
