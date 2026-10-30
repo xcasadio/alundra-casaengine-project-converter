@@ -1,0 +1,9 @@
+the fix        mismatches 0
+signed-max     mismatches 2230
+arith-x        mismatches 704
+arith-y        mismatches 1161
+abs            mismatches 2231
+no-neg-y       mismatches 15353
+threshold-le   mismatches 251
+swap           mismatches 34555
+y-below-0      mismatches 0

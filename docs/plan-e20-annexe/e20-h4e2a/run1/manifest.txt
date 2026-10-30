@@ -1,0 +1,15 @@
+rows 39277
+thresholds 29
+with x or y == int.MinValue: 2231
+wrong in the port as it stands: 2220 (raises 1309, another direction 911)
+wrong outside int.MinValue: 0
+sha1 56b459593012fbc91d8ba2ebed6e2e0aed39477c
+named -2147483648 0 -> binary 8, port as it stands None
+named 0 -2147483648 -> binary 16, port as it stands 24
+named -2147483648 -2147483648 -> binary 12, port as it stands None
+named -2147483648 1 -> binary 8, port as it stands None
+named 1 -2147483648 -> binary 16, port as it stands 24
+named -2147483648 -1 -> binary 8, port as it stands None
+named -1 -2147483648 -> binary 16, port as it stands 8
+named -2147483648 2147483647 -> binary 4, port as it stands 0
+named 2147483647 -2147483648 -> binary 20, port as it stands None
