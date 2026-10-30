@@ -67,7 +67,7 @@ public static class ScriptHelper
 
     /// <summary>
     /// Bit-for-bit port of <c>ScriptHelper.GetDirectionToTarget</c> (ScriptHelper.cs:23-86, address
-    /// 0x8003c... - see 0x27's own opcode doc in <see cref="EventProgramRunner"/> for the one
+    /// 0x8002E814 - see 0x27's own opcode doc in <see cref="EventProgramRunner"/> for the one
     /// caller): resolves the packed direction (0..31) from the CALLER toward a point <paramref name="x"/>/
     /// <paramref name="y"/> pixels away (typically <c>target.PosX - self.PosX</c>, raw 16.16 fixed-point -
     /// the octant classification only depends on the x:y RATIO, so operating on the 16.16-scaled deltas
@@ -88,33 +88,28 @@ public static class ScriptHelper
             flipper++;
         }
 
-        if (x < 0)
-        {
-            x = -x;
-        }
+        // The signs are read first; the magnitudes are then handled as unsigned words, as the binary does
+        // (negu leaves 0x80000000 as it is, sltu / srlv / the index are all unsigned).
+        var ux = x < 0 ? unchecked((uint)-x) : (uint)x;
+        var uy = y < 0 ? unchecked((uint)-y) : (uint)y;
 
-        if (y < 0)
-        {
-            y = -y;
-        }
-
-        var greatest = x < y ? y : x;
+        var greatest = ux < uy ? uy : ux;
 
         var div = 0;
         var val = DivTable[div];
-        if (val < (uint)greatest)
+        if (val < greatest)
         {
             do
             {
                 div++;
                 val = DivTable[div];
-            } while (val < (uint)greatest);
+            } while (val < greatest);
         }
 
-        x >>= div;
-        y >>= div;
+        ux >>= div;
+        uy >>= div;
 
-        var direction = DirectionTable[y * 16 + x];
+        var direction = DirectionTable[(int)((uy << 4) + ux)];
 
         int ret;
         if (flipper == 1)
