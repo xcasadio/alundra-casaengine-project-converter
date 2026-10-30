@@ -1,0 +1,11 @@
+rows eR 966 eC 966 same path set True
+files whose current (size, sha1) differs from the E20.eR predicted-after: 0 []
+sum old 322228117 sum new 322238743 delta 10626
+Maps/Overworld/Overworld 3,1-14/tilemap/Overworld 3,1-14.tmj ['277166', '277177', '9ceb09a7af760bdacbb882eb4018273723f39332', 'd8ed30523e91d4530659dcf7e8250e9daa4fb6eb']
+Maps/Overworld/Overworld 3,1-14/tilemap/Overworld 3,1-14.tileMap ['509065', '509076', '98bdb53e8313d1c7c5228296dfb33607a2c0ce64', '51fc1f5ec6b07f0d3d581ca89eb6dc82d8f5d86e']
+Maps/The Klark/Ship Klark (beginning)-389/tilemap/Ship Klark (beginning)-389.tmj ['243870', '243881', '690d53ed524c3db6c8f6b666110b9404a589f020', '58edc693749490725e2ab02e1d1f84aafecd8303']
+Maps/The Klark/Ship Klark (beginning)-389/tilemap/Ship Klark (beginning)-389.tileMap ['413314', '413325', '19e3ee23fef280accc56e701dbbebdbe3a784871', '55ec7eb50d6b89e1326aafdff38e32e2841e6839']
+Maps/The Klark/Ship Klark (inner)-390/tilemap/Ship Klark (inner)-390.tileMap ['357837', '357848', 'c33fa4160e3f136ba5ea10c5fdfa5c0c6d407d11', 'ef416c2d52045e8046a755e1983bed9646829d56']
+Maps/Overworld/Overworld 2,1-10/tilemap/Overworld 2,1-10.tileMap ['571545', '571556', '335e6f4473551af2b1304d8723e79ec57d21968a', 'ff7be0bd399ff8b11fb9b037fb65a662618c8607']
+Maps/Overworld/Overworld 3,3-16/tilemap/Overworld 3,3-16.tmj ['254314', '254325', '17d72f392903056ed266c448d77fdfcb54ab40c6', '165f3e5c4d0916329500537f363297255fa86307']
+smallest (56954, 'Maps/Fairy cave/Fairy cave_ (bugged _ unused_)-156/tilemap/Fairy cave_ (bugged _ unused_)-156.tmj') largest (643751, 'Maps/Murgg Caves/Murgg Caves-383/tilemap/Murgg Caves-383.tileMap')

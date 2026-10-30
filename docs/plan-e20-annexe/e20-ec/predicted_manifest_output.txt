@@ -1,0 +1,4 @@
+baseline rows 24104 replaced 966 old-sha mismatches 0
+baseline manifest sha1 (with report.json): d1a66b34ffc5e910bb2bf6bb8bec34ff43f8d8cb
+baseline manifest sha1 WITHOUT the report.json line: 3d878b74419a3f28179575557ca403ed404a8d1d 24103 lines
+PREDICTED manifest sha1 WITHOUT the report.json line: 5d3dc03a1fb90a6968e5e0b8d8b7200bf86b0594 24103 lines

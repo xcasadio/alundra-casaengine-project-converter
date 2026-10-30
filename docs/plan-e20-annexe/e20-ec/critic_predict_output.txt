@@ -1,0 +1,6 @@
+project tmj: 483 distinct N: 483 tileMap: 483 distinct N: 483
+predicted rows: 966 problems: 0 []
+tsv rows: 966 same path set: True
+rows that differ between my prediction and the dry-run tsv: 0 []
+sum old 322228117 sum new 322238743 delta 10626
+distinct per-file deltas: [11]

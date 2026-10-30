@@ -1,0 +1,5 @@
+expected_extract_changes.txt: 483 lines, sha1 1ae6a9cba062e96effaa535379276ba305c03aa6
+predicted_export_changes.tsv: 163103 bytes, sha1 98132aebf6fa75936d2c1d24610bb48d88ebd8e4
+paths list (predicted_export_paths.txt): 966 sha1 a0fa9280e71d9defc455ef868a921727d4293e99
+tmj: 483 tileMap: 483
+size delta total: 10626

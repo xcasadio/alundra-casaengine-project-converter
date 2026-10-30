@@ -1,0 +1,14 @@
+== mode replace
+doc bytes before/after: 9109 9157 delta 48
+0xD7 bytes before/after: 6 6
+lines before/after: 164 164
+changed line numbers: [79]
+sha1 before ed23bb30af2816419d363f02a63c41e9d2586927 after 64ea95ff2d42b50b89b2c582cb8422e6b4d05bb9
+blob id: 5582795382c3860bd7e1532ae3ef33ac65714eda
+== mode append
+doc bytes before/after: 9109 9161 delta 52
+0xD7 bytes before/after: 6 6
+lines before/after: 164 164
+changed line numbers: [79]
+sha1 before ed23bb30af2816419d363f02a63c41e9d2586927 after fe61fd5fc74c1fe38fa54ed89270227a1dbc5f79
+blob id: 0c01341bc67a8d6df552f4111ef4247543963da2

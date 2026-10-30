@@ -1,0 +1,8 @@
+diff lines: 483
+tmj lines: 483 distinct: 483 min/max: 0 482
+missing from 0..482: []
+other lines: 0
+maps whose only difference is the renamed property: 483 of 483
+total size delta bytes: 5313 per-file deltas: {11: 483}
+values of DustEffectId over 483 maps (new): {b'7': 483}
+values of C over 483 maps (old): {b'7': 483}

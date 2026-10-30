@@ -1,0 +1,7 @@
+tmj: 483 tileMap: 483 rows: 966
+project .tmj not a byte copy of the old source: 0 []
+tileMap without exactly one line '    "C": "n",': 0 []
+files already carrying DustEffectId: 0
+other files under Maps/ (untouched): 4533
+size delta total (bytes): 10626
+distinct per-file size deltas: [11]
