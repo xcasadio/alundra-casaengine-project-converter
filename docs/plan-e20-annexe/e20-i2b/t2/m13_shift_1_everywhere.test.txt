@@ -1,0 +1,907 @@
+Série de tests pour D:\development\repo\alundra-casaengine-project-converter\Alundra.Tests\bin\Release\net9.0-windows\Alundra.Tests.dll (.NETCoreApp,Version=v9.0)
+Au total, 1 fichiers de test ont correspondu au modèle spécifié.
+  Échoué Alundra.Tests.Hero.HeroObjectTopsTests.UH6_TheFrontEdgeEnteringTheStepBelowItsHeight_IsStopped_AtTheTicksOfTheTable_AndTheHeroEndsAtTheSamePlace(x0: 126, blockedTicks: [3], finalX: 196,63300000000001) [4 ms]
+  Message d'erreur :
+   tick 4: stopped only while the foot is below the step
+  Arborescence des appels de procédure :
+     at Alundra.Tests.Hero.HeroObjectTopsTests.UH6_TheFrontEdgeEnteringTheStepBelowItsHeight_IsStopped_AtTheTicksOfTheTable_AndTheHeroEndsAtTheSamePlace(Single x0, Int32[] blockedTicks, Double finalX) in D:\development\repo\alundra-casaengine-project-converter\Alundra.Tests\Hero\HeroObjectTopsTests.cs:line 215
+   at System.RuntimeMethodHandle.InvokeMethod(Object target, Void** arguments, Signature sig, Boolean isConstructor)
+   at System.Reflection.MethodBaseInvoker.InvokeDirectByRefWithFewArgs(Object obj, Span`1 copyOfArgs, BindingFlags invokeAttr)
+  Échoué Alundra.Tests.Hero.HeroObjectTopsTests.UH6_TheFrontEdgeEnteringTheStepBelowItsHeight_IsStopped_AtTheTicksOfTheTable_AndTheHeroEndsAtTheSamePlace(x0: 127, blockedTicks: [3], finalX: 196,63300000000001) [1 ms]
+  Message d'erreur :
+   tick 4: stopped only while the foot is below the step
+  Arborescence des appels de procédure :
+     at Alundra.Tests.Hero.HeroObjectTopsTests.UH6_TheFrontEdgeEnteringTheStepBelowItsHeight_IsStopped_AtTheTicksOfTheTable_AndTheHeroEndsAtTheSamePlace(Single x0, Int32[] blockedTicks, Double finalX) in D:\development\repo\alundra-casaengine-project-converter\Alundra.Tests\Hero\HeroObjectTopsTests.cs:line 215
+   at InvokeStub_HeroObjectTopsTests.UH6_TheFrontEdgeEnteringTheStepBelowItsHeight_IsStopped_AtTheTicksOfTheTable_AndTheHeroEndsAtTheSamePlace(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithFewArgs(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Échoué Alundra.Tests.Hero.HeroObjectTopsTests.UH6_TheFrontEdgeEnteringTheStepBelowItsHeight_IsStopped_AtTheTicksOfTheTable_AndTheHeroEndsAtTheSamePlace(x0: 129, blockedTicks: [2, 3], finalX: 196,63300000000001) [1 ms]
+  Message d'erreur :
+   tick 4: stopped only while the foot is below the step
+  Arborescence des appels de procédure :
+     at Alundra.Tests.Hero.HeroObjectTopsTests.UH6_TheFrontEdgeEnteringTheStepBelowItsHeight_IsStopped_AtTheTicksOfTheTable_AndTheHeroEndsAtTheSamePlace(Single x0, Int32[] blockedTicks, Double finalX) in D:\development\repo\alundra-casaengine-project-converter\Alundra.Tests\Hero\HeroObjectTopsTests.cs:line 215
+   at InvokeStub_HeroObjectTopsTests.UH6_TheFrontEdgeEnteringTheStepBelowItsHeight_IsStopped_AtTheTicksOfTheTable_AndTheHeroEndsAtTheSamePlace(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithFewArgs(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Échoué Alundra.Tests.Hero.HeroObjectTopsTests.UH6_TheFrontEdgeEnteringTheStepBelowItsHeight_IsStopped_AtTheTicksOfTheTable_AndTheHeroEndsAtTheSamePlace(x0: 133, blockedTicks: [1, 2, 3], finalX: 196,63300000000001) [1 ms]
+  Message d'erreur :
+   tick 4: stopped only while the foot is below the step
+  Arborescence des appels de procédure :
+     at Alundra.Tests.Hero.HeroObjectTopsTests.UH6_TheFrontEdgeEnteringTheStepBelowItsHeight_IsStopped_AtTheTicksOfTheTable_AndTheHeroEndsAtTheSamePlace(Single x0, Int32[] blockedTicks, Double finalX) in D:\development\repo\alundra-casaengine-project-converter\Alundra.Tests\Hero\HeroObjectTopsTests.cs:line 215
+   at InvokeStub_HeroObjectTopsTests.UH6_TheFrontEdgeEnteringTheStepBelowItsHeight_IsStopped_AtTheTicksOfTheTable_AndTheHeroEndsAtTheSamePlace(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithFewArgs(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Échoué Alundra.Tests.Hero.HeroObjectTopsTests.UH6_TheFrontEdgeEnteringTheStepBelowItsHeight_IsStopped_AtTheTicksOfTheTable_AndTheHeroEndsAtTheSamePlace(x0: 128, blockedTicks: [3], finalX: 196,63300000000001) [4 ms]
+  Message d'erreur :
+   tick 4: stopped only while the foot is below the step
+  Arborescence des appels de procédure :
+     at Alundra.Tests.Hero.HeroObjectTopsTests.UH6_TheFrontEdgeEnteringTheStepBelowItsHeight_IsStopped_AtTheTicksOfTheTable_AndTheHeroEndsAtTheSamePlace(Single x0, Int32[] blockedTicks, Double finalX) in D:\development\repo\alundra-casaengine-project-converter\Alundra.Tests\Hero\HeroObjectTopsTests.cs:line 215
+   at InvokeStub_HeroObjectTopsTests.UH6_TheFrontEdgeEnteringTheStepBelowItsHeight_IsStopped_AtTheTicksOfTheTable_AndTheHeroEndsAtTheSamePlace(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithFewArgs(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Échoué Alundra.Tests.Hero.HeroObjectTopsTests.UH6_TheFrontEdgeEnteringTheStepBelowItsHeight_IsStopped_AtTheTicksOfTheTable_AndTheHeroEndsAtTheSamePlace(x0: 132, blockedTicks: [1, 2, 3], finalX: 196,63300000000001) [1 ms]
+  Message d'erreur :
+   tick 4: stopped only while the foot is below the step
+  Arborescence des appels de procédure :
+     at Alundra.Tests.Hero.HeroObjectTopsTests.UH6_TheFrontEdgeEnteringTheStepBelowItsHeight_IsStopped_AtTheTicksOfTheTable_AndTheHeroEndsAtTheSamePlace(Single x0, Int32[] blockedTicks, Double finalX) in D:\development\repo\alundra-casaengine-project-converter\Alundra.Tests\Hero\HeroObjectTopsTests.cs:line 215
+   at InvokeStub_HeroObjectTopsTests.UH6_TheFrontEdgeEnteringTheStepBelowItsHeight_IsStopped_AtTheTicksOfTheTable_AndTheHeroEndsAtTheSamePlace(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithFewArgs(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Échoué Alundra.Tests.Hero.HeroObjectTopsTests.UH6_TheFrontEdgeEnteringTheStepBelowItsHeight_IsStopped_AtTheTicksOfTheTable_AndTheHeroEndsAtTheSamePlace(x0: 130, blockedTicks: [2, 3], finalX: 196,63300000000001) [1 ms]
+  Message d'erreur :
+   tick 4: stopped only while the foot is below the step
+  Arborescence des appels de procédure :
+     at Alundra.Tests.Hero.HeroObjectTopsTests.UH6_TheFrontEdgeEnteringTheStepBelowItsHeight_IsStopped_AtTheTicksOfTheTable_AndTheHeroEndsAtTheSamePlace(Single x0, Int32[] blockedTicks, Double finalX) in D:\development\repo\alundra-casaengine-project-converter\Alundra.Tests\Hero\HeroObjectTopsTests.cs:line 215
+   at InvokeStub_HeroObjectTopsTests.UH6_TheFrontEdgeEnteringTheStepBelowItsHeight_IsStopped_AtTheTicksOfTheTable_AndTheHeroEndsAtTheSamePlace(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithFewArgs(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Échoué Alundra.Tests.Hero.HeroObjectTopsTests.UH6_TheFrontEdgeEnteringTheStepBelowItsHeight_IsStopped_AtTheTicksOfTheTable_AndTheHeroEndsAtTheSamePlace(x0: 125, blockedTicks: [], finalX: 195,73400000000001) [1 ms]
+  Message d'erreur :
+   tick 4: stopped only while the foot is below the step
+  Arborescence des appels de procédure :
+     at Alundra.Tests.Hero.HeroObjectTopsTests.UH6_TheFrontEdgeEnteringTheStepBelowItsHeight_IsStopped_AtTheTicksOfTheTable_AndTheHeroEndsAtTheSamePlace(Single x0, Int32[] blockedTicks, Double finalX) in D:\development\repo\alundra-casaengine-project-converter\Alundra.Tests\Hero\HeroObjectTopsTests.cs:line 215
+   at InvokeStub_HeroObjectTopsTests.UH6_TheFrontEdgeEnteringTheStepBelowItsHeight_IsStopped_AtTheTicksOfTheTable_AndTheHeroEndsAtTheSamePlace(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithFewArgs(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Échoué Alundra.Tests.Hero.HeroObjectTopsTests.UH6_TheFrontEdgeEnteringTheStepBelowItsHeight_IsStopped_AtTheTicksOfTheTable_AndTheHeroEndsAtTheSamePlace(x0: 131, blockedTicks: [1, 2, 3], finalX: 196,63300000000001) [1 ms]
+  Message d'erreur :
+   tick 4: stopped only while the foot is below the step
+  Arborescence des appels de procédure :
+     at Alundra.Tests.Hero.HeroObjectTopsTests.UH6_TheFrontEdgeEnteringTheStepBelowItsHeight_IsStopped_AtTheTicksOfTheTable_AndTheHeroEndsAtTheSamePlace(Single x0, Int32[] blockedTicks, Double finalX) in D:\development\repo\alundra-casaengine-project-converter\Alundra.Tests\Hero\HeroObjectTopsTests.cs:line 215
+   at InvokeStub_HeroObjectTopsTests.UH6_TheFrontEdgeEnteringTheStepBelowItsHeight_IsStopped_AtTheTicksOfTheTable_AndTheHeroEndsAtTheSamePlace(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithFewArgs(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Échoué Alundra.Tests.Hero.HeroObjectTopsTests.UH15_TheHeroWalkingNorthOffAnObject_StopsRidingWhenTheOverlapEnds_AtTheWindowHeightPlusOne_AndFallsThatTick [2 ms]
+  Message d'erreur :
+   head of tick 12: y 91,46875, of tick 11: 92,28125
+  Arborescence des appels de procédure :
+     at Alundra.Tests.Hero.HeroObjectTopsTests.UH15_TheHeroWalkingNorthOffAnObject_StopsRidingWhenTheOverlapEnds_AtTheWindowHeightPlusOne_AndFallsThatTick() in D:\development\repo\alundra-casaengine-project-converter\Alundra.Tests\Hero\HeroObjectTopsTests.cs:line 581
+   at System.RuntimeMethodHandle.InvokeMethod(Object target, Void** arguments, Signature sig, Boolean isConstructor)
+   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+  Échoué Alundra.Tests.Hero.HeroObjectTopsTests.UH10_WithoutTheJump_TheHeroIsStoppedAgainstTheChest_AtX133 [5 ms]
+  Message d'erreur :
+   Assert.Same() Failure: Values are not the same instance
+Expected: EntityScriptProxy { _16c = 0, _17c = 0, Acceleration = 0, AdjustedForceX = 0, AdjustedForceY = 0, ··· }
+Actual:   null
+  Arborescence des appels de procédure :
+     at Alundra.Tests.Hero.HeroObjectTopsTests.UH10_WithoutTheJump_TheHeroIsStoppedAgainstTheChest_AtX133() in D:\development\repo\alundra-casaengine-project-converter\Alundra.Tests\Hero\HeroObjectTopsTests.cs:line 327
+   at System.RuntimeMethodHandle.InvokeMethod(Object target, Void** arguments, Signature sig, Boolean isConstructor)
+   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+  Échoué Alundra.Tests.Hero.HeroObjectTopsTests.UH6_TheWalkingJumpOntoAStepOf16Pixels_LandsAtTick18_ThenWalksOnIt [1 ms]
+  Message d'erreur :
+   tick 1: posX 79872
+  Arborescence des appels de procédure :
+     at Alundra.Tests.Hero.HeroObjectTopsTests.UH6_TheWalkingJumpOntoAStepOf16Pixels_LandsAtTick18_ThenWalksOnIt() in D:\development\repo\alundra-casaengine-project-converter\Alundra.Tests\Hero\HeroObjectTopsTests.cs:line 122
+   at System.RuntimeMethodHandle.InvokeMethod(Object target, Void** arguments, Signature sig, Boolean isConstructor)
+   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+  Échoué Alundra.Tests.Hero.HeroObjectTopsTests.UH14b_ThePlannedForceOfACarrierBeforeItMoves_IsTheForceItUsesAtItsTick_WhileTheSpeedAndTheDirectionChange(direction: 2) [2 ms]
+  Message d'erreur :
+   tick 1: planned (-7350, 23025) used (-3675, 11512)
+  Arborescence des appels de procédure :
+     at Alundra.Tests.Hero.HeroObjectTopsTests.UH14b_ThePlannedForceOfACarrierBeforeItMoves_IsTheForceItUsesAtItsTick_WhileTheSpeedAndTheDirectionChange(Int32 direction) in D:\development\repo\alundra-casaengine-project-converter\Alundra.Tests\Hero\HeroObjectTopsTests.cs:line 512
+   at System.RuntimeMethodHandle.InvokeMethod(Object target, Void** arguments, Signature sig, Boolean isConstructor)
+   at System.Reflection.MethodBaseInvoker.InvokeDirectByRefWithFewArgs(Object obj, Span`1 copyOfArgs, BindingFlags invokeAttr)
+  Échoué Alundra.Tests.Hero.HeroObjectTopsTests.UH14b_ThePlannedForceOfACarrierBeforeItMoves_IsTheForceItUsesAtItsTick_WhileTheSpeedAndTheDirectionChange(direction: 6) [1 ms]
+  Message d'erreur :
+   tick 1: planned (-17750, 16100) used (-8875, 8050)
+  Arborescence des appels de procédure :
+     at Alundra.Tests.Hero.HeroObjectTopsTests.UH14b_ThePlannedForceOfACarrierBeforeItMoves_IsTheForceItUsesAtItsTick_WhileTheSpeedAndTheDirectionChange(Int32 direction) in D:\development\repo\alundra-casaengine-project-converter\Alundra.Tests\Hero\HeroObjectTopsTests.cs:line 512
+   at InvokeStub_HeroObjectTopsTests.UH14b_ThePlannedForceOfACarrierBeforeItMoves_IsTheForceItUsesAtItsTick_WhileTheSpeedAndTheDirectionChange(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithOneArg(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Échoué Alundra.Tests.Hero.HeroObjectTopsTests.UH14b_ThePlannedForceOfACarrierBeforeItMoves_IsTheForceItUsesAtItsTick_WhileTheSpeedAndTheDirectionChange(direction: 4) [2 ms]
+  Message d'erreur :
+   tick 1: planned (-13575, 20250) used (-6788, 10125)
+  Arborescence des appels de procédure :
+     at Alundra.Tests.Hero.HeroObjectTopsTests.UH14b_ThePlannedForceOfACarrierBeforeItMoves_IsTheForceItUsesAtItsTick_WhileTheSpeedAndTheDirectionChange(Int32 direction) in D:\development\repo\alundra-casaengine-project-converter\Alundra.Tests\Hero\HeroObjectTopsTests.cs:line 512
+   at InvokeStub_HeroObjectTopsTests.UH14b_ThePlannedForceOfACarrierBeforeItMoves_IsTheForceItUsesAtItsTick_WhileTheSpeedAndTheDirectionChange(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithOneArg(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Échoué Alundra.Tests.Hero.HeroObjectTopsTests.UH14b_ThePlannedForceOfACarrierBeforeItMoves_IsTheForceItUsesAtItsTick_WhileTheSpeedAndTheDirectionChange(direction: 0) [1 ms]
+  Message d'erreur :
+   tick 1: planned (0, 25600) used (0, 12800)
+  Arborescence des appels de procédure :
+     at Alundra.Tests.Hero.HeroObjectTopsTests.UH14b_ThePlannedForceOfACarrierBeforeItMoves_IsTheForceItUsesAtItsTick_WhileTheSpeedAndTheDirectionChange(Int32 direction) in D:\development\repo\alundra-casaengine-project-converter\Alundra.Tests\Hero\HeroObjectTopsTests.cs:line 512
+   at InvokeStub_HeroObjectTopsTests.UH14b_ThePlannedForceOfACarrierBeforeItMoves_IsTheForceItUsesAtItsTick_WhileTheSpeedAndTheDirectionChange(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithOneArg(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Échoué Alundra.Tests.Hero.HeroObjectTopsTests.UH14_APlatformMovingByOnePixelPerTick_CarriesTheHeroInPhase0_AndDoesNotLetItSlideOffIn50Ticks [1 ms]
+  Message d'erreur :
+   tick 1: platform -32768
+  Arborescence des appels de procédure :
+     at Alundra.Tests.Hero.HeroObjectTopsTests.UH14_APlatformMovingByOnePixelPerTick_CarriesTheHeroInPhase0_AndDoesNotLetItSlideOffIn50Ticks() in D:\development\repo\alundra-casaengine-project-converter\Alundra.Tests\Hero\HeroObjectTopsTests.cs:line 478
+   at System.RuntimeMethodHandle.InvokeMethod(Object target, Void** arguments, Signature sig, Boolean isConstructor)
+   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+  Échoué Alundra.Tests.Hero.HeroObjectTopsTests.SJ13_AWalkingJumpAgainstATombOf25Pixels_PassesOverItWhileTheFootIsHighEnough_AndLandsOnItAtTick14 [1 ms]
+  Message d'erreur :
+   tick 8: free, the step is the force of the tick (75264)
+  Arborescence des appels de procédure :
+     at Alundra.Tests.Hero.HeroObjectTopsTests.SJ13_AWalkingJumpAgainstATombOf25Pixels_PassesOverItWhileTheFootIsHighEnough_AndLandsOnItAtTick14() in D:\development\repo\alundra-casaengine-project-converter\Alundra.Tests\Hero\HeroObjectTopsTests.cs:line 427
+   at System.RuntimeMethodHandle.InvokeMethod(Object target, Void** arguments, Signature sig, Boolean isConstructor)
+   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+  Échoué Alundra.Tests.Hero.HeroObjectTopsTests.UH10_Tick25_TheHeroLeavesTheChest_IsOnGroundIsZero_AndTheFallLandsOnTheTerrain [1 ms]
+  Message d'erreur :
+   Assert.Equal() Failure: Values differ
+Expected: 0
+Actual:   1
+  Arborescence des appels de procédure :
+     at Alundra.Tests.Hero.HeroObjectTopsTests.UH10_Tick25_TheHeroLeavesTheChest_IsOnGroundIsZero_AndTheFallLandsOnTheTerrain() in D:\development\repo\alundra-casaengine-project-converter\Alundra.Tests\Hero\HeroObjectTopsTests.cs:line 303
+   at System.RuntimeMethodHandle.InvokeMethod(Object target, Void** arguments, Signature sig, Boolean isConstructor)
+   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+  Échoué Alundra.Tests.Hero.HeroObjectTopsTests.UH10_TheWalkingJumpOntoAChest_LandsAtTick18_RestsOnItUntilTick24_AndFallsOffItAtTick26 [1 ms]
+  Message d'erreur :
+   tick 1: posX 79872
+  Arborescence des appels de procédure :
+     at Alundra.Tests.Hero.HeroObjectTopsTests.UH10_TheWalkingJumpOntoAChest_LandsAtTick18_RestsOnItUntilTick24_AndFallsOffItAtTick26() in D:\development\repo\alundra-casaengine-project-converter\Alundra.Tests\Hero\HeroObjectTopsTests.cs:line 253
+   at System.RuntimeMethodHandle.InvokeMethod(Object target, Void** arguments, Signature sig, Boolean isConstructor)
+   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+  Échoué Alundra.Tests.Hero.HeroObjectTopsTests.UH17_AnObjectFlushWithTheGroundInAHollow_NeverShowsAnAirFrame_TheHeroRestsOnItAndWalksOnToTheGroundBeyond [3 ms]
+  Message d'erreur :
+   Assert.Equal() Failure: Collections differ
+           ↓ (pos 0)
+Expected: [8, 9, 10, 11, 12, ···]
+Actual:   [15, 16, 17, 18, 19, ···]
+           ↑ (pos 0)
+  Arborescence des appels de procédure :
+     at Alundra.Tests.Hero.HeroObjectTopsTests.UH17_AnObjectFlushWithTheGroundInAHollow_NeverShowsAnAirFrame_TheHeroRestsOnItAndWalksOnToTheGroundBeyond() in D:\development\repo\alundra-casaengine-project-converter\Alundra.Tests\Hero\HeroObjectTopsTests.cs:line 668
+   at System.RuntimeMethodHandle.InvokeMethod(Object target, Void** arguments, Signature sig, Boolean isConstructor)
+   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+  Échoué Alundra.Tests.Hero.CarryThrowWorldTests.V1_TheThrowOnTheGround_WithoutADirection_FliesAt1Point5PixelsATick_OnTheArcOfTheOriginal(ticksPerFrame: 3) [5 ms]
+  Message d'erreur :
+   T+0: x 109,75, y 100, z 36; expected 110,5, 100, 36
+T+1: x 110,5, y 100, z 39,5; expected 112, 100, 39,5
+T+2: x 111,25, y 100, z 42,5; expected 113,5, 100, 42,5
+T+3: x 112, y 100, z 45; expected 115, 100, 45
+T+4: x 112,75, y 100, z 47; expected 116,5, 100, 47
+T+5: x 113,5, y 100, z 48,5; expected 118, 100, 48,5
+  Arborescence des appels de procédure :
+     at Alundra.Tests.Hero.CarryThrowWorldTests.V1_TheThrowOnTheGround_WithoutADirection_FliesAt1Point5PixelsATick_OnTheArcOfTheOriginal(Int32 ticksPerFrame) in D:\development\repo\alundra-casaengine-project-converter\Alundra.Tests\Hero\CarryThrowWorldTests.cs:line 255
+   at System.RuntimeMethodHandle.InvokeMethod(Object target, Void** arguments, Signature sig, Boolean isConstructor)
+   at System.Reflection.MethodBaseInvoker.InvokeDirectByRefWithFewArgs(Object obj, Span`1 copyOfArgs, BindingFlags invokeAttr)
+  Échoué Alundra.Tests.Hero.CarryThrowWorldTests.V1_TheThrowOnTheGround_WithoutADirection_FliesAt1Point5PixelsATick_OnTheArcOfTheOriginal(ticksPerFrame: 2) [2 ms]
+  Message d'erreur :
+   T+0: x 109,75, y 100, z 36; expected 110,5, 100, 36
+T+1: x 110,5, y 100, z 39,5; expected 112, 100, 39,5
+T+2: x 111,25, y 100, z 42,5; expected 113,5, 100, 42,5
+T+3: x 112, y 100, z 45; expected 115, 100, 45
+T+4: x 112,75, y 100, z 47; expected 116,5, 100, 47
+T+5: x 113,5, y 100, z 48,5; expected 118, 100, 48,5
+  Arborescence des appels de procédure :
+     at Alundra.Tests.Hero.CarryThrowWorldTests.V1_TheThrowOnTheGround_WithoutADirection_FliesAt1Point5PixelsATick_OnTheArcOfTheOriginal(Int32 ticksPerFrame) in D:\development\repo\alundra-casaengine-project-converter\Alundra.Tests\Hero\CarryThrowWorldTests.cs:line 255
+   at InvokeStub_CarryThrowWorldTests.V1_TheThrowOnTheGround_WithoutADirection_FliesAt1Point5PixelsATick_OnTheArcOfTheOriginal(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithOneArg(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Échoué Alundra.Tests.Hero.CarryThrowWorldTests.V1_TheThrowOnTheGround_WithoutADirection_FliesAt1Point5PixelsATick_OnTheArcOfTheOriginal(ticksPerFrame: 1) [2 ms]
+  Message d'erreur :
+   T+0: x 109,75, y 100, z 36; expected 110,5, 100, 36
+T+1: x 110,5, y 100, z 39,5; expected 112, 100, 39,5
+T+2: x 111,25, y 100, z 42,5; expected 113,5, 100, 42,5
+T+3: x 112, y 100, z 45; expected 115, 100, 45
+T+4: x 112,75, y 100, z 47; expected 116,5, 100, 47
+T+5: x 113,5, y 100, z 48,5; expected 118, 100, 48,5
+  Arborescence des appels de procédure :
+     at Alundra.Tests.Hero.CarryThrowWorldTests.V1_TheThrowOnTheGround_WithoutADirection_FliesAt1Point5PixelsATick_OnTheArcOfTheOriginal(Int32 ticksPerFrame) in D:\development\repo\alundra-casaengine-project-converter\Alundra.Tests\Hero\CarryThrowWorldTests.cs:line 255
+   at InvokeStub_CarryThrowWorldTests.V1_TheThrowOnTheGround_WithoutADirection_FliesAt1Point5PixelsATick_OnTheArcOfTheOriginal(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithOneArg(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Échoué Alundra.Tests.Hero.CarryThrowWorldTests.V7_TheObjectMovesFromTheTickOfTheThrow_TheSpeedKeyIsTheAnimationAsked_NotTheOneValidatedAtTheFrameEnd(ticksPerFrame: 3, directionHeld: True) [2 ms]
+  Message d'erreur :
+   Assert.Equal() Failure: Values differ
+Expected: 7340032
+Actual:   7241728
+  Arborescence des appels de procédure :
+     at Alundra.Tests.Hero.CarryThrowWorldTests.V7_TheObjectMovesFromTheTickOfTheThrow_TheSpeedKeyIsTheAnimationAsked_NotTheOneValidatedAtTheFrameEnd(Int32 ticksPerFrame, Boolean directionHeld) in D:\development\repo\alundra-casaengine-project-converter\Alundra.Tests\Hero\CarryThrowWorldTests.cs:line 592
+   at System.RuntimeMethodHandle.InvokeMethod(Object target, Void** arguments, Signature sig, Boolean isConstructor)
+   at System.Reflection.MethodBaseInvoker.InvokeDirectByRefWithFewArgs(Object obj, Span`1 copyOfArgs, BindingFlags invokeAttr)
+  Échoué Alundra.Tests.Hero.CarryThrowWorldTests.V7_TheObjectMovesFromTheTickOfTheThrow_TheSpeedKeyIsTheAnimationAsked_NotTheOneValidatedAtTheFrameEnd(ticksPerFrame: 3, directionHeld: False) [2 ms]
+  Message d'erreur :
+   Assert.Equal() Failure: Values differ
+Expected: 7241728
+Actual:   7192576
+  Arborescence des appels de procédure :
+     at Alundra.Tests.Hero.CarryThrowWorldTests.V7_TheObjectMovesFromTheTickOfTheThrow_TheSpeedKeyIsTheAnimationAsked_NotTheOneValidatedAtTheFrameEnd(Int32 ticksPerFrame, Boolean directionHeld) in D:\development\repo\alundra-casaengine-project-converter\Alundra.Tests\Hero\CarryThrowWorldTests.cs:line 592
+   at InvokeStub_CarryThrowWorldTests.V7_TheObjectMovesFromTheTickOfTheThrow_TheSpeedKeyIsTheAnimationAsked_NotTheOneValidatedAtTheFrameEnd(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithFewArgs(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Échoué Alundra.Tests.Hero.CarryThrowWorldTests.V7_TheObjectMovesFromTheTickOfTheThrow_TheSpeedKeyIsTheAnimationAsked_NotTheOneValidatedAtTheFrameEnd(ticksPerFrame: 1, directionHeld: True) [2 ms]
+  Message d'erreur :
+   Assert.Equal() Failure: Values differ
+Expected: 7340032
+Actual:   7241728
+  Arborescence des appels de procédure :
+     at Alundra.Tests.Hero.CarryThrowWorldTests.V7_TheObjectMovesFromTheTickOfTheThrow_TheSpeedKeyIsTheAnimationAsked_NotTheOneValidatedAtTheFrameEnd(Int32 ticksPerFrame, Boolean directionHeld) in D:\development\repo\alundra-casaengine-project-converter\Alundra.Tests\Hero\CarryThrowWorldTests.cs:line 592
+   at InvokeStub_CarryThrowWorldTests.V7_TheObjectMovesFromTheTickOfTheThrow_TheSpeedKeyIsTheAnimationAsked_NotTheOneValidatedAtTheFrameEnd(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithFewArgs(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Échoué Alundra.Tests.Hero.CarryThrowWorldTests.V7_TheObjectMovesFromTheTickOfTheThrow_TheSpeedKeyIsTheAnimationAsked_NotTheOneValidatedAtTheFrameEnd(ticksPerFrame: 2, directionHeld: False) [1 ms]
+  Message d'erreur :
+   Assert.Equal() Failure: Values differ
+Expected: 7241728
+Actual:   7192576
+  Arborescence des appels de procédure :
+     at Alundra.Tests.Hero.CarryThrowWorldTests.V7_TheObjectMovesFromTheTickOfTheThrow_TheSpeedKeyIsTheAnimationAsked_NotTheOneValidatedAtTheFrameEnd(Int32 ticksPerFrame, Boolean directionHeld) in D:\development\repo\alundra-casaengine-project-converter\Alundra.Tests\Hero\CarryThrowWorldTests.cs:line 592
+   at InvokeStub_CarryThrowWorldTests.V7_TheObjectMovesFromTheTickOfTheThrow_TheSpeedKeyIsTheAnimationAsked_NotTheOneValidatedAtTheFrameEnd(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithFewArgs(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Échoué Alundra.Tests.Hero.CarryThrowWorldTests.V7_TheObjectMovesFromTheTickOfTheThrow_TheSpeedKeyIsTheAnimationAsked_NotTheOneValidatedAtTheFrameEnd(ticksPerFrame: 1, directionHeld: False) [1 ms]
+  Message d'erreur :
+   Assert.Equal() Failure: Values differ
+Expected: 7241728
+Actual:   7192576
+  Arborescence des appels de procédure :
+     at Alundra.Tests.Hero.CarryThrowWorldTests.V7_TheObjectMovesFromTheTickOfTheThrow_TheSpeedKeyIsTheAnimationAsked_NotTheOneValidatedAtTheFrameEnd(Int32 ticksPerFrame, Boolean directionHeld) in D:\development\repo\alundra-casaengine-project-converter\Alundra.Tests\Hero\CarryThrowWorldTests.cs:line 592
+   at InvokeStub_CarryThrowWorldTests.V7_TheObjectMovesFromTheTickOfTheThrow_TheSpeedKeyIsTheAnimationAsked_NotTheOneValidatedAtTheFrameEnd(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithFewArgs(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Échoué Alundra.Tests.Hero.CarryThrowWorldTests.V7_TheObjectMovesFromTheTickOfTheThrow_TheSpeedKeyIsTheAnimationAsked_NotTheOneValidatedAtTheFrameEnd(ticksPerFrame: 2, directionHeld: True) [5 ms]
+  Message d'erreur :
+   Assert.Equal() Failure: Values differ
+Expected: 7340032
+Actual:   7241728
+  Arborescence des appels de procédure :
+     at Alundra.Tests.Hero.CarryThrowWorldTests.V7_TheObjectMovesFromTheTickOfTheThrow_TheSpeedKeyIsTheAnimationAsked_NotTheOneValidatedAtTheFrameEnd(Int32 ticksPerFrame, Boolean directionHeld) in D:\development\repo\alundra-casaengine-project-converter\Alundra.Tests\Hero\CarryThrowWorldTests.cs:line 592
+   at InvokeStub_CarryThrowWorldTests.V7_TheObjectMovesFromTheTickOfTheThrow_TheSpeedKeyIsTheAnimationAsked_NotTheOneValidatedAtTheFrameEnd(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithFewArgs(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Échoué Alundra.Tests.Hero.CarryThrowWorldTests.V8_TheObjectThrownOntoAStep_SettlesOnItsTop_AndStaysThere(ticksPerFrame: 3, cells: 3) [2 ms]
+  Message d'erreur :
+   Assert.Equal() Failure: Values differ
+Expected: Tuple (3145728, 1)
+Actual:   Tuple (0, 1)
+  Arborescence des appels de procédure :
+     at Alundra.Tests.Hero.CarryThrowWorldTests.V8_TheObjectThrownOntoAStep_SettlesOnItsTop_AndStaysThere(Int32 ticksPerFrame, Int32 cells) in D:\development\repo\alundra-casaengine-project-converter\Alundra.Tests\Hero\CarryThrowWorldTests.cs:line 641
+   at System.RuntimeMethodHandle.InvokeMethod(Object target, Void** arguments, Signature sig, Boolean isConstructor)
+   at System.Reflection.MethodBaseInvoker.InvokeDirectByRefWithFewArgs(Object obj, Span`1 copyOfArgs, BindingFlags invokeAttr)
+  Échoué Alundra.Tests.Hero.CarryThrowWorldTests.V8_TheObjectThrownOntoAStep_SettlesOnItsTop_AndStaysThere(ticksPerFrame: 2, cells: 3) [2 ms]
+  Message d'erreur :
+   Assert.Equal() Failure: Values differ
+Expected: Tuple (3145728, 1)
+Actual:   Tuple (0, 1)
+  Arborescence des appels de procédure :
+     at Alundra.Tests.Hero.CarryThrowWorldTests.V8_TheObjectThrownOntoAStep_SettlesOnItsTop_AndStaysThere(Int32 ticksPerFrame, Int32 cells) in D:\development\repo\alundra-casaengine-project-converter\Alundra.Tests\Hero\CarryThrowWorldTests.cs:line 641
+   at InvokeStub_CarryThrowWorldTests.V8_TheObjectThrownOntoAStep_SettlesOnItsTop_AndStaysThere(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithFewArgs(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Échoué Alundra.Tests.Hero.CarryThrowWorldTests.V8_TheObjectThrownOntoAStep_SettlesOnItsTop_AndStaysThere(ticksPerFrame: 1, cells: 3) [2 ms]
+  Message d'erreur :
+   Assert.Equal() Failure: Values differ
+Expected: Tuple (3145728, 1)
+Actual:   Tuple (0, 1)
+  Arborescence des appels de procédure :
+     at Alundra.Tests.Hero.CarryThrowWorldTests.V8_TheObjectThrownOntoAStep_SettlesOnItsTop_AndStaysThere(Int32 ticksPerFrame, Int32 cells) in D:\development\repo\alundra-casaengine-project-converter\Alundra.Tests\Hero\CarryThrowWorldTests.cs:line 641
+   at InvokeStub_CarryThrowWorldTests.V8_TheObjectThrownOntoAStep_SettlesOnItsTop_AndStaysThere(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithFewArgs(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Échoué Alundra.Tests.Hero.CarryThrowWorldTests.V8_TheObjectThrownAgainstAWall_StopsAtX133_KeepsItsArc_AndStaysWhereItLands(ticksPerFrame: 2, directionHeld: False) [2 ms]
+  Message d'erreur :
+   Assert.InRange() Failure: Value not in range
+Range:  (15 - 30)
+Actual: 31
+  Arborescence des appels de procédure :
+     at Alundra.Tests.Hero.CarryThrowWorldTests.V8_TheObjectThrownAgainstAWall_StopsAtX133_KeepsItsArc_AndStaysWhereItLands(Int32 ticksPerFrame, Boolean directionHeld) in D:\development\repo\alundra-casaengine-project-converter\Alundra.Tests\Hero\CarryThrowWorldTests.cs:line 605
+   at InvokeStub_CarryThrowWorldTests.V8_TheObjectThrownAgainstAWall_StopsAtX133_KeepsItsArc_AndStaysWhereItLands(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithFewArgs(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Échoué Alundra.Tests.Hero.CarryThrowWorldTests.V8_TheObjectThrownAgainstAWall_StopsAtX133_KeepsItsArc_AndStaysWhereItLands(ticksPerFrame: 3, directionHeld: False) [2 ms]
+  Message d'erreur :
+   Assert.InRange() Failure: Value not in range
+Range:  (15 - 30)
+Actual: 31
+  Arborescence des appels de procédure :
+     at Alundra.Tests.Hero.CarryThrowWorldTests.V8_TheObjectThrownAgainstAWall_StopsAtX133_KeepsItsArc_AndStaysWhereItLands(Int32 ticksPerFrame, Boolean directionHeld) in D:\development\repo\alundra-casaengine-project-converter\Alundra.Tests\Hero\CarryThrowWorldTests.cs:line 605
+   at InvokeStub_CarryThrowWorldTests.V8_TheObjectThrownAgainstAWall_StopsAtX133_KeepsItsArc_AndStaysWhereItLands(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithFewArgs(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Échoué Alundra.Tests.Hero.CarryThrowWorldTests.V8_TheObjectThrownAgainstAWall_StopsAtX133_KeepsItsArc_AndStaysWhereItLands(ticksPerFrame: 1, directionHeld: False) [2 ms]
+  Message d'erreur :
+   Assert.InRange() Failure: Value not in range
+Range:  (15 - 30)
+Actual: 31
+  Arborescence des appels de procédure :
+     at Alundra.Tests.Hero.CarryThrowWorldTests.V8_TheObjectThrownAgainstAWall_StopsAtX133_KeepsItsArc_AndStaysWhereItLands(Int32 ticksPerFrame, Boolean directionHeld) in D:\development\repo\alundra-casaengine-project-converter\Alundra.Tests\Hero\CarryThrowWorldTests.cs:line 605
+   at InvokeStub_CarryThrowWorldTests.V8_TheObjectThrownAgainstAWall_StopsAtX133_KeepsItsArc_AndStaysWhereItLands(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithFewArgs(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Échoué Alundra.Tests.Hero.CarryThrowWorldTests.V4_TheObjectFliesTowardsTheGazeOfTheHero_TheFourDirections_AtTheirOwnPace(ticksPerFrame: 2, gaze: 2, directionHeld: True) [4 ms]
+  Message d'erreur :
+   T+0: (86,5, 100, 36); expected (85, 100, 36)
+T+1: (85, 100, 39,5); expected (82, 100, 39,5)
+T+2: (83,5, 100, 42,5); expected (79, 100, 42,5)
+T+3: (82, 100, 45); expected (76, 100, 45)
+T+4: (80,5, 100, 47); expected (73, 100, 47)
+T+5: (79, 100, 48,5); expected (70, 100, 48,5)
+  Arborescence des appels de procédure :
+     at Alundra.Tests.Hero.CarryThrowWorldTests.V4_TheObjectFliesTowardsTheGazeOfTheHero_TheFourDirections_AtTheirOwnPace(Int32 ticksPerFrame, Int32 gaze, Boolean directionHeld) in D:\development\repo\alundra-casaengine-project-converter\Alundra.Tests\Hero\CarryThrowWorldTests.cs:line 413
+   at System.RuntimeMethodHandle.InvokeMethod(Object target, Void** arguments, Signature sig, Boolean isConstructor)
+   at System.Reflection.MethodBaseInvoker.InvokeDirectByRefWithFewArgs(Object obj, Span`1 copyOfArgs, BindingFlags invokeAttr)
+  Échoué Alundra.Tests.Hero.CarryThrowWorldTests.V4_TheObjectFliesTowardsTheGazeOfTheHero_TheFourDirections_AtTheirOwnPace(ticksPerFrame: 2, gaze: 0, directionHeld: False) [2 ms]
+  Message d'erreur :
+   T+0: (109, 113,5, 36); expected (109, 114, 36)
+T+1: (109, 114, 39,5); expected (109, 115, 39,5)
+T+2: (109, 114,5, 42,5); expected (109, 116, 42,5)
+T+3: (109, 115, 45); expected (109, 117, 45)
+T+4: (109, 115,5, 47); expected (109, 118, 47)
+T+5: (109, 116, 48,5); expected (109, 119, 48,5)
+  Arborescence des appels de procédure :
+     at Alundra.Tests.Hero.CarryThrowWorldTests.V4_TheObjectFliesTowardsTheGazeOfTheHero_TheFourDirections_AtTheirOwnPace(Int32 ticksPerFrame, Int32 gaze, Boolean directionHeld) in D:\development\repo\alundra-casaengine-project-converter\Alundra.Tests\Hero\CarryThrowWorldTests.cs:line 413
+   at InvokeStub_CarryThrowWorldTests.V4_TheObjectFliesTowardsTheGazeOfTheHero_TheFourDirections_AtTheirOwnPace(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithFewArgs(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Échoué Alundra.Tests.Hero.CarryThrowWorldTests.V4_TheObjectFliesTowardsTheGazeOfTheHero_TheFourDirections_AtTheirOwnPace(ticksPerFrame: 3, gaze: 2, directionHeld: True) [2 ms]
+  Message d'erreur :
+   T+0: (86,5, 100, 36); expected (85, 100, 36)
+T+1: (85, 100, 39,5); expected (82, 100, 39,5)
+T+2: (83,5, 100, 42,5); expected (79, 100, 42,5)
+T+3: (82, 100, 45); expected (76, 100, 45)
+T+4: (80,5, 100, 47); expected (73, 100, 47)
+T+5: (79, 100, 48,5); expected (70, 100, 48,5)
+  Arborescence des appels de procédure :
+     at Alundra.Tests.Hero.CarryThrowWorldTests.V4_TheObjectFliesTowardsTheGazeOfTheHero_TheFourDirections_AtTheirOwnPace(Int32 ticksPerFrame, Int32 gaze, Boolean directionHeld) in D:\development\repo\alundra-casaengine-project-converter\Alundra.Tests\Hero\CarryThrowWorldTests.cs:line 413
+   at InvokeStub_CarryThrowWorldTests.V4_TheObjectFliesTowardsTheGazeOfTheHero_TheFourDirections_AtTheirOwnPace(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithFewArgs(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Échoué Alundra.Tests.Hero.CarryThrowWorldTests.V4_TheObjectFliesTowardsTheGazeOfTheHero_TheFourDirections_AtTheirOwnPace(ticksPerFrame: 1, gaze: 1, directionHeld: False) [6 ms]
+  Message d'erreur :
+   T+0: (109, 85,5, 36); expected (109, 85, 36)
+T+1: (109, 85, 39,5); expected (109, 84, 39,5)
+T+2: (109, 84,5, 42,5); expected (109, 83, 42,5)
+T+3: (109, 84, 45); expected (109, 82, 45)
+T+4: (109, 83,5, 47); expected (109, 81, 47)
+T+5: (109, 83, 48,5); expected (109, 80, 48,5)
+  Arborescence des appels de procédure :
+     at Alundra.Tests.Hero.CarryThrowWorldTests.V4_TheObjectFliesTowardsTheGazeOfTheHero_TheFourDirections_AtTheirOwnPace(Int32 ticksPerFrame, Int32 gaze, Boolean directionHeld) in D:\development\repo\alundra-casaengine-project-converter\Alundra.Tests\Hero\CarryThrowWorldTests.cs:line 413
+   at InvokeStub_CarryThrowWorldTests.V4_TheObjectFliesTowardsTheGazeOfTheHero_TheFourDirections_AtTheirOwnPace(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithFewArgs(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Échoué Alundra.Tests.Hero.CarryThrowWorldTests.V4_TheObjectFliesTowardsTheGazeOfTheHero_TheFourDirections_AtTheirOwnPace(ticksPerFrame: 1, gaze: 3, directionHeld: True) [2 ms]
+  Message d'erreur :
+   T+0: (130,5, 100, 36); expected (132, 100, 36)
+T+1: (132, 100, 39,5); expected (135, 100, 39,5)
+T+2: (133,5, 100, 42,5); expected (138, 100, 42,5)
+T+3: (135, 100, 45); expected (141, 100, 45)
+T+4: (136,5, 100, 47); expected (144, 100, 47)
+T+5: (138, 100, 48,5); expected (147, 100, 48,5)
+  Arborescence des appels de procédure :
+     at Alundra.Tests.Hero.CarryThrowWorldTests.V4_TheObjectFliesTowardsTheGazeOfTheHero_TheFourDirections_AtTheirOwnPace(Int32 ticksPerFrame, Int32 gaze, Boolean directionHeld) in D:\development\repo\alundra-casaengine-project-converter\Alundra.Tests\Hero\CarryThrowWorldTests.cs:line 413
+   at InvokeStub_CarryThrowWorldTests.V4_TheObjectFliesTowardsTheGazeOfTheHero_TheFourDirections_AtTheirOwnPace(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithFewArgs(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Échoué Alundra.Tests.Hero.CarryThrowWorldTests.V4_TheObjectFliesTowardsTheGazeOfTheHero_TheFourDirections_AtTheirOwnPace(ticksPerFrame: 1, gaze: 0, directionHeld: False) [2 ms]
+  Message d'erreur :
+   T+0: (109, 113,5, 36); expected (109, 114, 36)
+T+1: (109, 114, 39,5); expected (109, 115, 39,5)
+T+2: (109, 114,5, 42,5); expected (109, 116, 42,5)
+T+3: (109, 115, 45); expected (109, 117, 45)
+T+4: (109, 115,5, 47); expected (109, 118, 47)
+T+5: (109, 116, 48,5); expected (109, 119, 48,5)
+  Arborescence des appels de procédure :
+     at Alundra.Tests.Hero.CarryThrowWorldTests.V4_TheObjectFliesTowardsTheGazeOfTheHero_TheFourDirections_AtTheirOwnPace(Int32 ticksPerFrame, Int32 gaze, Boolean directionHeld) in D:\development\repo\alundra-casaengine-project-converter\Alundra.Tests\Hero\CarryThrowWorldTests.cs:line 413
+   at InvokeStub_CarryThrowWorldTests.V4_TheObjectFliesTowardsTheGazeOfTheHero_TheFourDirections_AtTheirOwnPace(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithFewArgs(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Échoué Alundra.Tests.Hero.CarryThrowWorldTests.V4_TheObjectFliesTowardsTheGazeOfTheHero_TheFourDirections_AtTheirOwnPace(ticksPerFrame: 3, gaze: 0, directionHeld: False) [2 ms]
+  Message d'erreur :
+   T+0: (109, 113,5, 36); expected (109, 114, 36)
+T+1: (109, 114, 39,5); expected (109, 115, 39,5)
+T+2: (109, 114,5, 42,5); expected (109, 116, 42,5)
+T+3: (109, 115, 45); expected (109, 117, 45)
+T+4: (109, 115,5, 47); expected (109, 118, 47)
+T+5: (109, 116, 48,5); expected (109, 119, 48,5)
+  Arborescence des appels de procédure :
+     at Alundra.Tests.Hero.CarryThrowWorldTests.V4_TheObjectFliesTowardsTheGazeOfTheHero_TheFourDirections_AtTheirOwnPace(Int32 ticksPerFrame, Int32 gaze, Boolean directionHeld) in D:\development\repo\alundra-casaengine-project-converter\Alundra.Tests\Hero\CarryThrowWorldTests.cs:line 413
+   at InvokeStub_CarryThrowWorldTests.V4_TheObjectFliesTowardsTheGazeOfTheHero_TheFourDirections_AtTheirOwnPace(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithFewArgs(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Échoué Alundra.Tests.Hero.CarryThrowWorldTests.V4_TheObjectFliesTowardsTheGazeOfTheHero_TheFourDirections_AtTheirOwnPace(ticksPerFrame: 2, gaze: 2, directionHeld: False) [2 ms]
+  Message d'erreur :
+   T+0: (87,25, 100, 36); expected (86,5, 100, 36)
+T+1: (86,5, 100, 39,5); expected (85, 100, 39,5)
+T+2: (85,75, 100, 42,5); expected (83,5, 100, 42,5)
+T+3: (85, 100, 45); expected (82, 100, 45)
+T+4: (84,25, 100, 47); expected (80,5, 100, 47)
+T+5: (83,5, 100, 48,5); expected (79, 100, 48,5)
+  Arborescence des appels de procédure :
+     at Alundra.Tests.Hero.CarryThrowWorldTests.V4_TheObjectFliesTowardsTheGazeOfTheHero_TheFourDirections_AtTheirOwnPace(Int32 ticksPerFrame, Int32 gaze, Boolean directionHeld) in D:\development\repo\alundra-casaengine-project-converter\Alundra.Tests\Hero\CarryThrowWorldTests.cs:line 413
+   at InvokeStub_CarryThrowWorldTests.V4_TheObjectFliesTowardsTheGazeOfTheHero_TheFourDirections_AtTheirOwnPace(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithFewArgs(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Échoué Alundra.Tests.Hero.CarryThrowWorldTests.V4_TheObjectFliesTowardsTheGazeOfTheHero_TheFourDirections_AtTheirOwnPace(ticksPerFrame: 3, gaze: 2, directionHeld: False) [2 ms]
+  Message d'erreur :
+   T+0: (87,25, 100, 36); expected (86,5, 100, 36)
+T+1: (86,5, 100, 39,5); expected (85, 100, 39,5)
+T+2: (85,75, 100, 42,5); expected (83,5, 100, 42,5)
+T+3: (85, 100, 45); expected (82, 100, 45)
+T+4: (84,25, 100, 47); expected (80,5, 100, 47)
+T+5: (83,5, 100, 48,5); expected (79, 100, 48,5)
+  Arborescence des appels de procédure :
+     at Alundra.Tests.Hero.CarryThrowWorldTests.V4_TheObjectFliesTowardsTheGazeOfTheHero_TheFourDirections_AtTheirOwnPace(Int32 ticksPerFrame, Int32 gaze, Boolean directionHeld) in D:\development\repo\alundra-casaengine-project-converter\Alundra.Tests\Hero\CarryThrowWorldTests.cs:line 413
+   at InvokeStub_CarryThrowWorldTests.V4_TheObjectFliesTowardsTheGazeOfTheHero_TheFourDirections_AtTheirOwnPace(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithFewArgs(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Échoué Alundra.Tests.Hero.CarryThrowWorldTests.V4_TheObjectFliesTowardsTheGazeOfTheHero_TheFourDirections_AtTheirOwnPace(ticksPerFrame: 1, gaze: 3, directionHeld: False) [2 ms]
+  Message d'erreur :
+   T+0: (129,75, 100, 36); expected (130,5, 100, 36)
+T+1: (130,5, 100, 39,5); expected (132, 100, 39,5)
+T+2: (131,25, 100, 42,5); expected (133,5, 100, 42,5)
+T+3: (132, 100, 45); expected (135, 100, 45)
+T+4: (132,75, 100, 47); expected (136,5, 100, 47)
+T+5: (133,5, 100, 48,5); expected (138, 100, 48,5)
+  Arborescence des appels de procédure :
+     at Alundra.Tests.Hero.CarryThrowWorldTests.V4_TheObjectFliesTowardsTheGazeOfTheHero_TheFourDirections_AtTheirOwnPace(Int32 ticksPerFrame, Int32 gaze, Boolean directionHeld) in D:\development\repo\alundra-casaengine-project-converter\Alundra.Tests\Hero\CarryThrowWorldTests.cs:line 413
+   at InvokeStub_CarryThrowWorldTests.V4_TheObjectFliesTowardsTheGazeOfTheHero_TheFourDirections_AtTheirOwnPace(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithFewArgs(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Échoué Alundra.Tests.Hero.CarryThrowWorldTests.V4_TheObjectFliesTowardsTheGazeOfTheHero_TheFourDirections_AtTheirOwnPace(ticksPerFrame: 3, gaze: 3, directionHeld: False) [2 ms]
+  Message d'erreur :
+   T+0: (129,75, 100, 36); expected (130,5, 100, 36)
+T+1: (130,5, 100, 39,5); expected (132, 100, 39,5)
+T+2: (131,25, 100, 42,5); expected (133,5, 100, 42,5)
+T+3: (132, 100, 45); expected (135, 100, 45)
+T+4: (132,75, 100, 47); expected (136,5, 100, 47)
+T+5: (133,5, 100, 48,5); expected (138, 100, 48,5)
+  Arborescence des appels de procédure :
+     at Alundra.Tests.Hero.CarryThrowWorldTests.V4_TheObjectFliesTowardsTheGazeOfTheHero_TheFourDirections_AtTheirOwnPace(Int32 ticksPerFrame, Int32 gaze, Boolean directionHeld) in D:\development\repo\alundra-casaengine-project-converter\Alundra.Tests\Hero\CarryThrowWorldTests.cs:line 413
+   at InvokeStub_CarryThrowWorldTests.V4_TheObjectFliesTowardsTheGazeOfTheHero_TheFourDirections_AtTheirOwnPace(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithFewArgs(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Échoué Alundra.Tests.Hero.CarryThrowWorldTests.V4_TheObjectFliesTowardsTheGazeOfTheHero_TheFourDirections_AtTheirOwnPace(ticksPerFrame: 3, gaze: 1, directionHeld: True) [2 ms]
+  Message d'erreur :
+   T+0: (109, 85, 36); expected (109, 84, 36)
+T+1: (109, 84, 39,5); expected (109, 82, 39,5)
+T+2: (109, 83, 42,5); expected (109, 80, 42,5)
+T+3: (109, 82, 45); expected (109, 78, 45)
+T+4: (109, 81, 47); expected (109, 76, 47)
+T+5: (109, 80, 48,5); expected (109, 74, 48,5)
+  Arborescence des appels de procédure :
+     at Alundra.Tests.Hero.CarryThrowWorldTests.V4_TheObjectFliesTowardsTheGazeOfTheHero_TheFourDirections_AtTheirOwnPace(Int32 ticksPerFrame, Int32 gaze, Boolean directionHeld) in D:\development\repo\alundra-casaengine-project-converter\Alundra.Tests\Hero\CarryThrowWorldTests.cs:line 413
+   at InvokeStub_CarryThrowWorldTests.V4_TheObjectFliesTowardsTheGazeOfTheHero_TheFourDirections_AtTheirOwnPace(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithFewArgs(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Échoué Alundra.Tests.Hero.CarryThrowWorldTests.V4_TheObjectFliesTowardsTheGazeOfTheHero_TheFourDirections_AtTheirOwnPace(ticksPerFrame: 1, gaze: 1, directionHeld: True) [2 ms]
+  Message d'erreur :
+   T+0: (109, 85, 36); expected (109, 84, 36)
+T+1: (109, 84, 39,5); expected (109, 82, 39,5)
+T+2: (109, 83, 42,5); expected (109, 80, 42,5)
+T+3: (109, 82, 45); expected (109, 78, 45)
+T+4: (109, 81, 47); expected (109, 76, 47)
+T+5: (109, 80, 48,5); expected (109, 74, 48,5)
+  Arborescence des appels de procédure :
+     at Alundra.Tests.Hero.CarryThrowWorldTests.V4_TheObjectFliesTowardsTheGazeOfTheHero_TheFourDirections_AtTheirOwnPace(Int32 ticksPerFrame, Int32 gaze, Boolean directionHeld) in D:\development\repo\alundra-casaengine-project-converter\Alundra.Tests\Hero\CarryThrowWorldTests.cs:line 413
+   at InvokeStub_CarryThrowWorldTests.V4_TheObjectFliesTowardsTheGazeOfTheHero_TheFourDirections_AtTheirOwnPace(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithFewArgs(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Échoué Alundra.Tests.Hero.CarryThrowWorldTests.V4_TheObjectFliesTowardsTheGazeOfTheHero_TheFourDirections_AtTheirOwnPace(ticksPerFrame: 2, gaze: 1, directionHeld: False) [2 ms]
+  Message d'erreur :
+   T+0: (109, 85,5, 36); expected (109, 85, 36)
+T+1: (109, 85, 39,5); expected (109, 84, 39,5)
+T+2: (109, 84,5, 42,5); expected (109, 83, 42,5)
+T+3: (109, 84, 45); expected (109, 82, 45)
+T+4: (109, 83,5, 47); expected (109, 81, 47)
+T+5: (109, 83, 48,5); expected (109, 80, 48,5)
+  Arborescence des appels de procédure :
+     at Alundra.Tests.Hero.CarryThrowWorldTests.V4_TheObjectFliesTowardsTheGazeOfTheHero_TheFourDirections_AtTheirOwnPace(Int32 ticksPerFrame, Int32 gaze, Boolean directionHeld) in D:\development\repo\alundra-casaengine-project-converter\Alundra.Tests\Hero\CarryThrowWorldTests.cs:line 413
+   at InvokeStub_CarryThrowWorldTests.V4_TheObjectFliesTowardsTheGazeOfTheHero_TheFourDirections_AtTheirOwnPace(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithFewArgs(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Échoué Alundra.Tests.Hero.CarryThrowWorldTests.V4_TheObjectFliesTowardsTheGazeOfTheHero_TheFourDirections_AtTheirOwnPace(ticksPerFrame: 3, gaze: 3, directionHeld: True) [2 ms]
+  Message d'erreur :
+   T+0: (130,5, 100, 36); expected (132, 100, 36)
+T+1: (132, 100, 39,5); expected (135, 100, 39,5)
+T+2: (133,5, 100, 42,5); expected (138, 100, 42,5)
+T+3: (135, 100, 45); expected (141, 100, 45)
+T+4: (136,5, 100, 47); expected (144, 100, 47)
+T+5: (138, 100, 48,5); expected (147, 100, 48,5)
+  Arborescence des appels de procédure :
+     at Alundra.Tests.Hero.CarryThrowWorldTests.V4_TheObjectFliesTowardsTheGazeOfTheHero_TheFourDirections_AtTheirOwnPace(Int32 ticksPerFrame, Int32 gaze, Boolean directionHeld) in D:\development\repo\alundra-casaengine-project-converter\Alundra.Tests\Hero\CarryThrowWorldTests.cs:line 413
+   at InvokeStub_CarryThrowWorldTests.V4_TheObjectFliesTowardsTheGazeOfTheHero_TheFourDirections_AtTheirOwnPace(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithFewArgs(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Échoué Alundra.Tests.Hero.CarryThrowWorldTests.V4_TheObjectFliesTowardsTheGazeOfTheHero_TheFourDirections_AtTheirOwnPace(ticksPerFrame: 2, gaze: 3, directionHeld: True) [2 ms]
+  Message d'erreur :
+   T+0: (130,5, 100, 36); expected (132, 100, 36)
+T+1: (132, 100, 39,5); expected (135, 100, 39,5)
+T+2: (133,5, 100, 42,5); expected (138, 100, 42,5)
+T+3: (135, 100, 45); expected (141, 100, 45)
+T+4: (136,5, 100, 47); expected (144, 100, 47)
+T+5: (138, 100, 48,5); expected (147, 100, 48,5)
+  Arborescence des appels de procédure :
+     at Alundra.Tests.Hero.CarryThrowWorldTests.V4_TheObjectFliesTowardsTheGazeOfTheHero_TheFourDirections_AtTheirOwnPace(Int32 ticksPerFrame, Int32 gaze, Boolean directionHeld) in D:\development\repo\alundra-casaengine-project-converter\Alundra.Tests\Hero\CarryThrowWorldTests.cs:line 413
+   at InvokeStub_CarryThrowWorldTests.V4_TheObjectFliesTowardsTheGazeOfTheHero_TheFourDirections_AtTheirOwnPace(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithFewArgs(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Échoué Alundra.Tests.Hero.CarryThrowWorldTests.V4_TheObjectFliesTowardsTheGazeOfTheHero_TheFourDirections_AtTheirOwnPace(ticksPerFrame: 3, gaze: 1, directionHeld: False) [2 ms]
+  Message d'erreur :
+   T+0: (109, 85,5, 36); expected (109, 85, 36)
+T+1: (109, 85, 39,5); expected (109, 84, 39,5)
+T+2: (109, 84,5, 42,5); expected (109, 83, 42,5)
+T+3: (109, 84, 45); expected (109, 82, 45)
+T+4: (109, 83,5, 47); expected (109, 81, 47)
+T+5: (109, 83, 48,5); expected (109, 80, 48,5)
+  Arborescence des appels de procédure :
+     at Alundra.Tests.Hero.CarryThrowWorldTests.V4_TheObjectFliesTowardsTheGazeOfTheHero_TheFourDirections_AtTheirOwnPace(Int32 ticksPerFrame, Int32 gaze, Boolean directionHeld) in D:\development\repo\alundra-casaengine-project-converter\Alundra.Tests\Hero\CarryThrowWorldTests.cs:line 413
+   at InvokeStub_CarryThrowWorldTests.V4_TheObjectFliesTowardsTheGazeOfTheHero_TheFourDirections_AtTheirOwnPace(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithFewArgs(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Échoué Alundra.Tests.Hero.CarryThrowWorldTests.V4_TheObjectFliesTowardsTheGazeOfTheHero_TheFourDirections_AtTheirOwnPace(ticksPerFrame: 1, gaze: 2, directionHeld: True) [2 ms]
+  Message d'erreur :
+   T+0: (86,5, 100, 36); expected (85, 100, 36)
+T+1: (85, 100, 39,5); expected (82, 100, 39,5)
+T+2: (83,5, 100, 42,5); expected (79, 100, 42,5)
+T+3: (82, 100, 45); expected (76, 100, 45)
+T+4: (80,5, 100, 47); expected (73, 100, 47)
+T+5: (79, 100, 48,5); expected (70, 100, 48,5)
+  Arborescence des appels de procédure :
+     at Alundra.Tests.Hero.CarryThrowWorldTests.V4_TheObjectFliesTowardsTheGazeOfTheHero_TheFourDirections_AtTheirOwnPace(Int32 ticksPerFrame, Int32 gaze, Boolean directionHeld) in D:\development\repo\alundra-casaengine-project-converter\Alundra.Tests\Hero\CarryThrowWorldTests.cs:line 413
+   at InvokeStub_CarryThrowWorldTests.V4_TheObjectFliesTowardsTheGazeOfTheHero_TheFourDirections_AtTheirOwnPace(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithFewArgs(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Échoué Alundra.Tests.Hero.CarryThrowWorldTests.V4_TheObjectFliesTowardsTheGazeOfTheHero_TheFourDirections_AtTheirOwnPace(ticksPerFrame: 2, gaze: 1, directionHeld: True) [2 ms]
+  Message d'erreur :
+   T+0: (109, 85, 36); expected (109, 84, 36)
+T+1: (109, 84, 39,5); expected (109, 82, 39,5)
+T+2: (109, 83, 42,5); expected (109, 80, 42,5)
+T+3: (109, 82, 45); expected (109, 78, 45)
+T+4: (109, 81, 47); expected (109, 76, 47)
+T+5: (109, 80, 48,5); expected (109, 74, 48,5)
+  Arborescence des appels de procédure :
+     at Alundra.Tests.Hero.CarryThrowWorldTests.V4_TheObjectFliesTowardsTheGazeOfTheHero_TheFourDirections_AtTheirOwnPace(Int32 ticksPerFrame, Int32 gaze, Boolean directionHeld) in D:\development\repo\alundra-casaengine-project-converter\Alundra.Tests\Hero\CarryThrowWorldTests.cs:line 413
+   at InvokeStub_CarryThrowWorldTests.V4_TheObjectFliesTowardsTheGazeOfTheHero_TheFourDirections_AtTheirOwnPace(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithFewArgs(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Échoué Alundra.Tests.Hero.CarryThrowWorldTests.V4_TheObjectFliesTowardsTheGazeOfTheHero_TheFourDirections_AtTheirOwnPace(ticksPerFrame: 2, gaze: 3, directionHeld: False) [2 ms]
+  Message d'erreur :
+   T+0: (129,75, 100, 36); expected (130,5, 100, 36)
+T+1: (130,5, 100, 39,5); expected (132, 100, 39,5)
+T+2: (131,25, 100, 42,5); expected (133,5, 100, 42,5)
+T+3: (132, 100, 45); expected (135, 100, 45)
+T+4: (132,75, 100, 47); expected (136,5, 100, 47)
+T+5: (133,5, 100, 48,5); expected (138, 100, 48,5)
+  Arborescence des appels de procédure :
+     at Alundra.Tests.Hero.CarryThrowWorldTests.V4_TheObjectFliesTowardsTheGazeOfTheHero_TheFourDirections_AtTheirOwnPace(Int32 ticksPerFrame, Int32 gaze, Boolean directionHeld) in D:\development\repo\alundra-casaengine-project-converter\Alundra.Tests\Hero\CarryThrowWorldTests.cs:line 413
+   at InvokeStub_CarryThrowWorldTests.V4_TheObjectFliesTowardsTheGazeOfTheHero_TheFourDirections_AtTheirOwnPace(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithFewArgs(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Échoué Alundra.Tests.Hero.CarryThrowWorldTests.V4_TheObjectFliesTowardsTheGazeOfTheHero_TheFourDirections_AtTheirOwnPace(ticksPerFrame: 1, gaze: 0, directionHeld: True) [2 ms]
+  Message d'erreur :
+   T+0: (109, 114, 36); expected (109, 115, 36)
+T+1: (109, 115, 39,5); expected (109, 117, 39,5)
+T+2: (109, 116, 42,5); expected (109, 119, 42,5)
+T+3: (109, 117, 45); expected (109, 121, 45)
+T+4: (109, 118, 47); expected (109, 123, 47)
+T+5: (109, 119, 48,5); expected (109, 125, 48,5)
+  Arborescence des appels de procédure :
+     at Alundra.Tests.Hero.CarryThrowWorldTests.V4_TheObjectFliesTowardsTheGazeOfTheHero_TheFourDirections_AtTheirOwnPace(Int32 ticksPerFrame, Int32 gaze, Boolean directionHeld) in D:\development\repo\alundra-casaengine-project-converter\Alundra.Tests\Hero\CarryThrowWorldTests.cs:line 413
+   at InvokeStub_CarryThrowWorldTests.V4_TheObjectFliesTowardsTheGazeOfTheHero_TheFourDirections_AtTheirOwnPace(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithFewArgs(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Échoué Alundra.Tests.Hero.CarryThrowWorldTests.V4_TheObjectFliesTowardsTheGazeOfTheHero_TheFourDirections_AtTheirOwnPace(ticksPerFrame: 1, gaze: 2, directionHeld: False) [2 ms]
+  Message d'erreur :
+   T+0: (87,25, 100, 36); expected (86,5, 100, 36)
+T+1: (86,5, 100, 39,5); expected (85, 100, 39,5)
+T+2: (85,75, 100, 42,5); expected (83,5, 100, 42,5)
+T+3: (85, 100, 45); expected (82, 100, 45)
+T+4: (84,25, 100, 47); expected (80,5, 100, 47)
+T+5: (83,5, 100, 48,5); expected (79, 100, 48,5)
+  Arborescence des appels de procédure :
+     at Alundra.Tests.Hero.CarryThrowWorldTests.V4_TheObjectFliesTowardsTheGazeOfTheHero_TheFourDirections_AtTheirOwnPace(Int32 ticksPerFrame, Int32 gaze, Boolean directionHeld) in D:\development\repo\alundra-casaengine-project-converter\Alundra.Tests\Hero\CarryThrowWorldTests.cs:line 413
+   at InvokeStub_CarryThrowWorldTests.V4_TheObjectFliesTowardsTheGazeOfTheHero_TheFourDirections_AtTheirOwnPace(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithFewArgs(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Échoué Alundra.Tests.Hero.CarryThrowWorldTests.V4_TheObjectFliesTowardsTheGazeOfTheHero_TheFourDirections_AtTheirOwnPace(ticksPerFrame: 2, gaze: 0, directionHeld: True) [5 ms]
+  Message d'erreur :
+   T+0: (109, 114, 36); expected (109, 115, 36)
+T+1: (109, 115, 39,5); expected (109, 117, 39,5)
+T+2: (109, 116, 42,5); expected (109, 119, 42,5)
+T+3: (109, 117, 45); expected (109, 121, 45)
+T+4: (109, 118, 47); expected (109, 123, 47)
+T+5: (109, 119, 48,5); expected (109, 125, 48,5)
+  Arborescence des appels de procédure :
+     at Alundra.Tests.Hero.CarryThrowWorldTests.V4_TheObjectFliesTowardsTheGazeOfTheHero_TheFourDirections_AtTheirOwnPace(Int32 ticksPerFrame, Int32 gaze, Boolean directionHeld) in D:\development\repo\alundra-casaengine-project-converter\Alundra.Tests\Hero\CarryThrowWorldTests.cs:line 413
+   at InvokeStub_CarryThrowWorldTests.V4_TheObjectFliesTowardsTheGazeOfTheHero_TheFourDirections_AtTheirOwnPace(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithFewArgs(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Échoué Alundra.Tests.Hero.CarryThrowWorldTests.V4_TheObjectFliesTowardsTheGazeOfTheHero_TheFourDirections_AtTheirOwnPace(ticksPerFrame: 3, gaze: 0, directionHeld: True) [2 ms]
+  Message d'erreur :
+   T+0: (109, 114, 36); expected (109, 115, 36)
+T+1: (109, 115, 39,5); expected (109, 117, 39,5)
+T+2: (109, 116, 42,5); expected (109, 119, 42,5)
+T+3: (109, 117, 45); expected (109, 121, 45)
+T+4: (109, 118, 47); expected (109, 123, 47)
+T+5: (109, 119, 48,5); expected (109, 125, 48,5)
+  Arborescence des appels de procédure :
+     at Alundra.Tests.Hero.CarryThrowWorldTests.V4_TheObjectFliesTowardsTheGazeOfTheHero_TheFourDirections_AtTheirOwnPace(Int32 ticksPerFrame, Int32 gaze, Boolean directionHeld) in D:\development\repo\alundra-casaengine-project-converter\Alundra.Tests\Hero\CarryThrowWorldTests.cs:line 413
+   at InvokeStub_CarryThrowWorldTests.V4_TheObjectFliesTowardsTheGazeOfTheHero_TheFourDirections_AtTheirOwnPace(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithFewArgs(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Échoué Alundra.Tests.Hero.CarryThrowWorldTests.V5_TheGroundPropertyOf0x4000_ForbidsTheJumpAndNotTheThrow(ticksPerFrame: 1) [2 ms]
+  Message d'erreur :
+   T+22: x 126,25, z 0
+  Arborescence des appels de procédure :
+     at Alundra.Tests.Hero.CarryThrowWorldTests.V5_TheGroundPropertyOf0x4000_ForbidsTheJumpAndNotTheThrow(Int32 ticksPerFrame) in D:\development\repo\alundra-casaengine-project-converter\Alundra.Tests\Hero\CarryThrowWorldTests.cs:line 467
+   at System.RuntimeMethodHandle.InvokeMethod(Object target, Void** arguments, Signature sig, Boolean isConstructor)
+   at System.Reflection.MethodBaseInvoker.InvokeDirectByRefWithFewArgs(Object obj, Span`1 copyOfArgs, BindingFlags invokeAttr)
+  Échoué Alundra.Tests.Hero.CarryThrowWorldTests.V5_TheGroundPropertyOf0x4000_ForbidsTheJumpAndNotTheThrow(ticksPerFrame: 3) [2 ms]
+  Message d'erreur :
+   T+22: x 126,25, z 0
+  Arborescence des appels de procédure :
+     at Alundra.Tests.Hero.CarryThrowWorldTests.V5_TheGroundPropertyOf0x4000_ForbidsTheJumpAndNotTheThrow(Int32 ticksPerFrame) in D:\development\repo\alundra-casaengine-project-converter\Alundra.Tests\Hero\CarryThrowWorldTests.cs:line 467
+   at InvokeStub_CarryThrowWorldTests.V5_TheGroundPropertyOf0x4000_ForbidsTheJumpAndNotTheThrow(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithOneArg(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Échoué Alundra.Tests.Hero.CarryThrowWorldTests.V5_TheGroundPropertyOf0x4000_ForbidsTheJumpAndNotTheThrow(ticksPerFrame: 2) [1 ms]
+  Message d'erreur :
+   T+22: x 126,25, z 0
+  Arborescence des appels de procédure :
+     at Alundra.Tests.Hero.CarryThrowWorldTests.V5_TheGroundPropertyOf0x4000_ForbidsTheJumpAndNotTheThrow(Int32 ticksPerFrame) in D:\development\repo\alundra-casaengine-project-converter\Alundra.Tests\Hero\CarryThrowWorldTests.cs:line 467
+   at InvokeStub_CarryThrowWorldTests.V5_TheGroundPropertyOf0x4000_ForbidsTheJumpAndNotTheThrow(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithOneArg(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Échoué Alundra.Tests.Hero.CarryThrowWorldTests.V3_TheThrowInTheAir_StartsFrom59Point5_FliesAt3Or4Point5PixelsATick_AndLandsAtTPlus26(ticksPerFrame: 3, directionHeld: True) [3 ms]
+  Message d'erreur :
+   T+0: x 111,25, z 63,5; expected 113,5, 63,5
+T+1: x 113,5, z 67; expected 118, 67
+T+2: x 115,75, z 70; expected 122,5, 70
+T+3: x 118, z 72,5; expected 127, 72,5
+T+4: x 120,25, z 74,5; expected 131,5, 74,5
+T+5: x 122,5, z 76; expected 136, 76
+  Arborescence des appels de procédure :
+     at Alundra.Tests.Hero.CarryThrowWorldTests.V3_TheThrowInTheAir_StartsFrom59Point5_FliesAt3Or4Point5PixelsATick_AndLandsAtTPlus26(Int32 ticksPerFrame, Boolean directionHeld) in D:\development\repo\alundra-casaengine-project-converter\Alundra.Tests\Hero\CarryThrowWorldTests.cs:line 336
+   at System.RuntimeMethodHandle.InvokeMethod(Object target, Void** arguments, Signature sig, Boolean isConstructor)
+   at System.Reflection.MethodBaseInvoker.InvokeDirectByRefWithFewArgs(Object obj, Span`1 copyOfArgs, BindingFlags invokeAttr)
+  Échoué Alundra.Tests.Hero.CarryThrowWorldTests.V3_TheThrowInTheAir_StartsFrom59Point5_FliesAt3Or4Point5PixelsATick_AndLandsAtTPlus26(ticksPerFrame: 1, directionHeld: False) [2 ms]
+  Message d'erreur :
+   T+0: x 110,5, z 63,5; expected 112, 63,5
+T+1: x 112, z 67; expected 115, 67
+T+2: x 113,5, z 70; expected 118, 70
+T+3: x 115, z 72,5; expected 121, 72,5
+T+4: x 116,5, z 74,5; expected 124, 74,5
+T+5: x 118, z 76; expected 127, 76
+  Arborescence des appels de procédure :
+     at Alundra.Tests.Hero.CarryThrowWorldTests.V3_TheThrowInTheAir_StartsFrom59Point5_FliesAt3Or4Point5PixelsATick_AndLandsAtTPlus26(Int32 ticksPerFrame, Boolean directionHeld) in D:\development\repo\alundra-casaengine-project-converter\Alundra.Tests\Hero\CarryThrowWorldTests.cs:line 336
+   at InvokeStub_CarryThrowWorldTests.V3_TheThrowInTheAir_StartsFrom59Point5_FliesAt3Or4Point5PixelsATick_AndLandsAtTPlus26(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithFewArgs(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Échoué Alundra.Tests.Hero.CarryThrowWorldTests.V3_TheThrowInTheAir_StartsFrom59Point5_FliesAt3Or4Point5PixelsATick_AndLandsAtTPlus26(ticksPerFrame: 3, directionHeld: False) [2 ms]
+  Message d'erreur :
+   T+0: x 110,5, z 63,5; expected 112, 63,5
+T+1: x 112, z 67; expected 115, 67
+T+2: x 113,5, z 70; expected 118, 70
+T+3: x 115, z 72,5; expected 121, 72,5
+T+4: x 116,5, z 74,5; expected 124, 74,5
+T+5: x 118, z 76; expected 127, 76
+  Arborescence des appels de procédure :
+     at Alundra.Tests.Hero.CarryThrowWorldTests.V3_TheThrowInTheAir_StartsFrom59Point5_FliesAt3Or4Point5PixelsATick_AndLandsAtTPlus26(Int32 ticksPerFrame, Boolean directionHeld) in D:\development\repo\alundra-casaengine-project-converter\Alundra.Tests\Hero\CarryThrowWorldTests.cs:line 336
+   at InvokeStub_CarryThrowWorldTests.V3_TheThrowInTheAir_StartsFrom59Point5_FliesAt3Or4Point5PixelsATick_AndLandsAtTPlus26(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithFewArgs(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Échoué Alundra.Tests.Hero.CarryThrowWorldTests.V3_TheThrowInTheAir_StartsFrom59Point5_FliesAt3Or4Point5PixelsATick_AndLandsAtTPlus26(ticksPerFrame: 2, directionHeld: False) [2 ms]
+  Message d'erreur :
+   T+0: x 110,5, z 63,5; expected 112, 63,5
+T+1: x 112, z 67; expected 115, 67
+T+2: x 113,5, z 70; expected 118, 70
+T+3: x 115, z 72,5; expected 121, 72,5
+T+4: x 116,5, z 74,5; expected 124, 74,5
+T+5: x 118, z 76; expected 127, 76
+  Arborescence des appels de procédure :
+     at Alundra.Tests.Hero.CarryThrowWorldTests.V3_TheThrowInTheAir_StartsFrom59Point5_FliesAt3Or4Point5PixelsATick_AndLandsAtTPlus26(Int32 ticksPerFrame, Boolean directionHeld) in D:\development\repo\alundra-casaengine-project-converter\Alundra.Tests\Hero\CarryThrowWorldTests.cs:line 336
+   at InvokeStub_CarryThrowWorldTests.V3_TheThrowInTheAir_StartsFrom59Point5_FliesAt3Or4Point5PixelsATick_AndLandsAtTPlus26(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithFewArgs(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Échoué Alundra.Tests.Hero.CarryThrowWorldTests.V3_TheThrowInTheAir_StartsFrom59Point5_FliesAt3Or4Point5PixelsATick_AndLandsAtTPlus26(ticksPerFrame: 2, directionHeld: True) [6 ms]
+  Message d'erreur :
+   T+0: x 111,25, z 63,5; expected 113,5, 63,5
+T+1: x 113,5, z 67; expected 118, 67
+T+2: x 115,75, z 70; expected 122,5, 70
+T+3: x 118, z 72,5; expected 127, 72,5
+T+4: x 120,25, z 74,5; expected 131,5, 74,5
+T+5: x 122,5, z 76; expected 136, 76
+  Arborescence des appels de procédure :
+     at Alundra.Tests.Hero.CarryThrowWorldTests.V3_TheThrowInTheAir_StartsFrom59Point5_FliesAt3Or4Point5PixelsATick_AndLandsAtTPlus26(Int32 ticksPerFrame, Boolean directionHeld) in D:\development\repo\alundra-casaengine-project-converter\Alundra.Tests\Hero\CarryThrowWorldTests.cs:line 336
+   at InvokeStub_CarryThrowWorldTests.V3_TheThrowInTheAir_StartsFrom59Point5_FliesAt3Or4Point5PixelsATick_AndLandsAtTPlus26(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithFewArgs(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Échoué Alundra.Tests.Hero.CarryThrowWorldTests.V3_TheThrowInTheAir_StartsFrom59Point5_FliesAt3Or4Point5PixelsATick_AndLandsAtTPlus26(ticksPerFrame: 1, directionHeld: True) [2 ms]
+  Message d'erreur :
+   T+0: x 111,25, z 63,5; expected 113,5, 63,5
+T+1: x 113,5, z 67; expected 118, 67
+T+2: x 115,75, z 70; expected 122,5, 70
+T+3: x 118, z 72,5; expected 127, 72,5
+T+4: x 120,25, z 74,5; expected 131,5, 74,5
+T+5: x 122,5, z 76; expected 136, 76
+  Arborescence des appels de procédure :
+     at Alundra.Tests.Hero.CarryThrowWorldTests.V3_TheThrowInTheAir_StartsFrom59Point5_FliesAt3Or4Point5PixelsATick_AndLandsAtTPlus26(Int32 ticksPerFrame, Boolean directionHeld) in D:\development\repo\alundra-casaengine-project-converter\Alundra.Tests\Hero\CarryThrowWorldTests.cs:line 336
+   at InvokeStub_CarryThrowWorldTests.V3_TheThrowInTheAir_StartsFrom59Point5_FliesAt3Or4Point5PixelsATick_AndLandsAtTPlus26(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithFewArgs(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Échoué Alundra.Tests.Hero.CarryThrowWorldTests.V2_TheThrowWithADirectionHeld_FliesAt3PixelsATick_TheAnimation1_NextToTheThrowWithout(ticksPerFrame: 1) [4 ms]
+  Message d'erreur :
+   T+0: held x 110,5, z 36; expected 112, 36; free x 109,75
+T+1: held x 112, z 39,5; expected 115, 39,5; free x 110,5
+T+2: held x 113,5, z 42,5; expected 118, 42,5; free x 111,25
+T+3: held x 115, z 45; expected 121, 45; free x 112
+T+4: held x 116,5, z 47; expected 124, 47; free x 112,75
+T+5: held x 118, z 48,5; expected 127, 48,5; free x 113,5
+  Arborescence des appels de procédure :
+     at Alundra.Tests.Hero.CarryThrowWorldTests.V2_TheThrowWithADirectionHeld_FliesAt3PixelsATick_TheAnimation1_NextToTheThrowWithout(Int32 ticksPerFrame) in D:\development\repo\alundra-casaengine-project-converter\Alundra.Tests\Hero\CarryThrowWorldTests.cs:line 293
+   at System.RuntimeMethodHandle.InvokeMethod(Object target, Void** arguments, Signature sig, Boolean isConstructor)
+   at System.Reflection.MethodBaseInvoker.InvokeDirectByRefWithFewArgs(Object obj, Span`1 copyOfArgs, BindingFlags invokeAttr)
+  Échoué Alundra.Tests.Hero.CarryThrowWorldTests.V2_TheThrowWithADirectionHeld_FliesAt3PixelsATick_TheAnimation1_NextToTheThrowWithout(ticksPerFrame: 3) [4 ms]
+  Message d'erreur :
+   T+0: held x 110,5, z 36; expected 112, 36; free x 109,75
+T+1: held x 112, z 39,5; expected 115, 39,5; free x 110,5
+T+2: held x 113,5, z 42,5; expected 118, 42,5; free x 111,25
+T+3: held x 115, z 45; expected 121, 45; free x 112
+T+4: held x 116,5, z 47; expected 124, 47; free x 112,75
+T+5: held x 118, z 48,5; expected 127, 48,5; free x 113,5
+  Arborescence des appels de procédure :
+     at Alundra.Tests.Hero.CarryThrowWorldTests.V2_TheThrowWithADirectionHeld_FliesAt3PixelsATick_TheAnimation1_NextToTheThrowWithout(Int32 ticksPerFrame) in D:\development\repo\alundra-casaengine-project-converter\Alundra.Tests\Hero\CarryThrowWorldTests.cs:line 293
+   at InvokeStub_CarryThrowWorldTests.V2_TheThrowWithADirectionHeld_FliesAt3PixelsATick_TheAnimation1_NextToTheThrowWithout(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithOneArg(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Échoué Alundra.Tests.Hero.CarryThrowWorldTests.V2_TheThrowWithADirectionHeld_FliesAt3PixelsATick_TheAnimation1_NextToTheThrowWithout(ticksPerFrame: 2) [4 ms]
+  Message d'erreur :
+   T+0: held x 110,5, z 36; expected 112, 36; free x 109,75
+T+1: held x 112, z 39,5; expected 115, 39,5; free x 110,5
+T+2: held x 113,5, z 42,5; expected 118, 42,5; free x 111,25
+T+3: held x 115, z 45; expected 121, 45; free x 112
+T+4: held x 116,5, z 47; expected 124, 47; free x 112,75
+T+5: held x 118, z 48,5; expected 127, 48,5; free x 113,5
+  Arborescence des appels de procédure :
+     at Alundra.Tests.Hero.CarryThrowWorldTests.V2_TheThrowWithADirectionHeld_FliesAt3PixelsATick_TheAnimation1_NextToTheThrowWithout(Int32 ticksPerFrame) in D:\development\repo\alundra-casaengine-project-converter\Alundra.Tests\Hero\CarryThrowWorldTests.cs:line 293
+   at InvokeStub_CarryThrowWorldTests.V2_TheThrowWithADirectionHeld_FliesAt3PixelsATick_TheAnimation1_NextToTheThrowWithout(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithOneArg(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Échoué Alundra.Tests.Hero.CarryThrowWorldTests.V4_TurningAndThrowingOnTheSameTick_ThrowsInTheOldGaze(ticksPerFrame: 2) [2 ms]
+  Message d'erreur :
+   Assert.Equal() Failure: Values differ
+Expected: Tuple (7340032, 6553600)
+Actual:   Tuple (7241728, 6553600)
+  Arborescence des appels de procédure :
+     at Alundra.Tests.Hero.CarryThrowWorldTests.V4_TurningAndThrowingOnTheSameTick_ThrowsInTheOldGaze(Int32 ticksPerFrame) in D:\development\repo\alundra-casaengine-project-converter\Alundra.Tests\Hero\CarryThrowWorldTests.cs:line 428
+   at System.RuntimeMethodHandle.InvokeMethod(Object target, Void** arguments, Signature sig, Boolean isConstructor)
+   at System.Reflection.MethodBaseInvoker.InvokeDirectByRefWithFewArgs(Object obj, Span`1 copyOfArgs, BindingFlags invokeAttr)
+  Échoué Alundra.Tests.Hero.CarryThrowWorldTests.V4_TurningAndThrowingOnTheSameTick_ThrowsInTheOldGaze(ticksPerFrame: 3) [2 ms]
+  Message d'erreur :
+   Assert.Equal() Failure: Values differ
+Expected: Tuple (7340032, 6553600)
+Actual:   Tuple (7241728, 6553600)
+  Arborescence des appels de procédure :
+     at Alundra.Tests.Hero.CarryThrowWorldTests.V4_TurningAndThrowingOnTheSameTick_ThrowsInTheOldGaze(Int32 ticksPerFrame) in D:\development\repo\alundra-casaengine-project-converter\Alundra.Tests\Hero\CarryThrowWorldTests.cs:line 428
+   at InvokeStub_CarryThrowWorldTests.V4_TurningAndThrowingOnTheSameTick_ThrowsInTheOldGaze(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithOneArg(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Échoué Alundra.Tests.Hero.CarryThrowWorldTests.V4_TurningAndThrowingOnTheSameTick_ThrowsInTheOldGaze(ticksPerFrame: 1) [2 ms]
+  Message d'erreur :
+   Assert.Equal() Failure: Values differ
+Expected: Tuple (7340032, 6553600)
+Actual:   Tuple (7241728, 6553600)
+  Arborescence des appels de procédure :
+     at Alundra.Tests.Hero.CarryThrowWorldTests.V4_TurningAndThrowingOnTheSameTick_ThrowsInTheOldGaze(Int32 ticksPerFrame) in D:\development\repo\alundra-casaengine-project-converter\Alundra.Tests\Hero\CarryThrowWorldTests.cs:line 428
+   at InvokeStub_CarryThrowWorldTests.V4_TurningAndThrowingOnTheSameTick_ThrowsInTheOldGaze(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithOneArg(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Échoué Alundra.Tests.Physics.SlideForceWorldTests.W4_WithTheReferenceWords_TheHeroWalks_AtTheAdjustedForceEqualToTheForce_AsTheKeyOfTheReference(ticksPerFrame: 1) [5 ms]
+  Message d'erreur :
+   tick 1: got KeyRow { AdjustedX = 39936, AdjustedY = 0, DeltaX = 39936, DeltaY = 0 }, key KeyRow { AdjustedX = 79872, AdjustedY = 0, DeltaX = 79872, DeltaY = 0 }
+tick 2: got KeyRow { AdjustedX = 79872, AdjustedY = 0, DeltaX = 119808, DeltaY = 0 }, key KeyRow { AdjustedX = 159744, AdjustedY = 0, DeltaX = 239616, DeltaY = 0 }
+tick 3: got KeyRow { AdjustedX = 79872, AdjustedY = 0, DeltaX = 199680, DeltaY = 0 }, key KeyRow { AdjustedX = 159744, AdjustedY = 0, DeltaX = 399360, DeltaY = 0 }
+tick 4: got KeyRow { AdjustedX = 79872, AdjustedY = 0, DeltaX = 279552, DeltaY = 0 }, key KeyRow { AdjustedX = 159744, AdjustedY = 0, DeltaX = 559104, DeltaY = 0 }
+tick 5: got KeyRow { AdjustedX = 79872, AdjustedY = 0, DeltaX = 359424, DeltaY = 0 }, key KeyRow { AdjustedX = 159744, AdjustedY = 0, DeltaX = 718848, DeltaY = 0 }
+tick 6: got KeyRow { AdjustedX = 79872, AdjustedY = 0, DeltaX = 439296, DeltaY = 0 }, key KeyRow { AdjustedX = 159744, AdjustedY = 0, DeltaX = 878592, DeltaY = 0 }
+  Arborescence des appels de procédure :
+     at Alundra.Tests.Physics.SlideForceWorldTests.CheckTheWalk(Int32 ticksPerFrame, MapWords words, String keyFile, Boolean expectHalved) in D:\development\repo\alundra-casaengine-project-converter\Alundra.Tests\Physics\SlideForceWorldTests.cs:line 194
+   at Alundra.Tests.Physics.SlideForceWorldTests.W4_WithTheReferenceWords_TheHeroWalks_AtTheAdjustedForceEqualToTheForce_AsTheKeyOfTheReference(Int32 ticksPerFrame) in D:\development\repo\alundra-casaengine-project-converter\Alundra.Tests\Physics\SlideForceWorldTests.cs:line 273
+   at System.RuntimeMethodHandle.InvokeMethod(Object target, Void** arguments, Signature sig, Boolean isConstructor)
+   at System.Reflection.MethodBaseInvoker.InvokeDirectByRefWithFewArgs(Object obj, Span`1 copyOfArgs, BindingFlags invokeAttr)
+  Échoué Alundra.Tests.Physics.SlideForceWorldTests.W4_WithTheReferenceWords_TheHeroWalks_AtTheAdjustedForceEqualToTheForce_AsTheKeyOfTheReference(ticksPerFrame: 3) [3 ms]
+  Message d'erreur :
+   tick 1: got KeyRow { AdjustedX = 39936, AdjustedY = 0, DeltaX = 39936, DeltaY = 0 }, key KeyRow { AdjustedX = 79872, AdjustedY = 0, DeltaX = 79872, DeltaY = 0 }
+tick 2: got KeyRow { AdjustedX = 79872, AdjustedY = 0, DeltaX = 119808, DeltaY = 0 }, key KeyRow { AdjustedX = 159744, AdjustedY = 0, DeltaX = 239616, DeltaY = 0 }
+tick 3: got KeyRow { AdjustedX = 79872, AdjustedY = 0, DeltaX = 199680, DeltaY = 0 }, key KeyRow { AdjustedX = 159744, AdjustedY = 0, DeltaX = 399360, DeltaY = 0 }
+tick 4: got KeyRow { AdjustedX = 79872, AdjustedY = 0, DeltaX = 279552, DeltaY = 0 }, key KeyRow { AdjustedX = 159744, AdjustedY = 0, DeltaX = 559104, DeltaY = 0 }
+tick 5: got KeyRow { AdjustedX = 79872, AdjustedY = 0, DeltaX = 359424, DeltaY = 0 }, key KeyRow { AdjustedX = 159744, AdjustedY = 0, DeltaX = 718848, DeltaY = 0 }
+tick 6: got KeyRow { AdjustedX = 79872, AdjustedY = 0, DeltaX = 439296, DeltaY = 0 }, key KeyRow { AdjustedX = 159744, AdjustedY = 0, DeltaX = 878592, DeltaY = 0 }
+  Arborescence des appels de procédure :
+     at Alundra.Tests.Physics.SlideForceWorldTests.CheckTheWalk(Int32 ticksPerFrame, MapWords words, String keyFile, Boolean expectHalved) in D:\development\repo\alundra-casaengine-project-converter\Alundra.Tests\Physics\SlideForceWorldTests.cs:line 194
+   at Alundra.Tests.Physics.SlideForceWorldTests.W4_WithTheReferenceWords_TheHeroWalks_AtTheAdjustedForceEqualToTheForce_AsTheKeyOfTheReference(Int32 ticksPerFrame) in D:\development\repo\alundra-casaengine-project-converter\Alundra.Tests\Physics\SlideForceWorldTests.cs:line 273
+   at InvokeStub_SlideForceWorldTests.W4_WithTheReferenceWords_TheHeroWalks_AtTheAdjustedForceEqualToTheForce_AsTheKeyOfTheReference(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithOneArg(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Échoué Alundra.Tests.Physics.SlideForceWorldTests.W4_WithTheReferenceWords_TheHeroWalks_AtTheAdjustedForceEqualToTheForce_AsTheKeyOfTheReference(ticksPerFrame: 2) [2 ms]
+  Message d'erreur :
+   tick 1: got KeyRow { AdjustedX = 39936, AdjustedY = 0, DeltaX = 39936, DeltaY = 0 }, key KeyRow { AdjustedX = 79872, AdjustedY = 0, DeltaX = 79872, DeltaY = 0 }
+tick 2: got KeyRow { AdjustedX = 79872, AdjustedY = 0, DeltaX = 119808, DeltaY = 0 }, key KeyRow { AdjustedX = 159744, AdjustedY = 0, DeltaX = 239616, DeltaY = 0 }
+tick 3: got KeyRow { AdjustedX = 79872, AdjustedY = 0, DeltaX = 199680, DeltaY = 0 }, key KeyRow { AdjustedX = 159744, AdjustedY = 0, DeltaX = 399360, DeltaY = 0 }
+tick 4: got KeyRow { AdjustedX = 79872, AdjustedY = 0, DeltaX = 279552, DeltaY = 0 }, key KeyRow { AdjustedX = 159744, AdjustedY = 0, DeltaX = 559104, DeltaY = 0 }
+tick 5: got KeyRow { AdjustedX = 79872, AdjustedY = 0, DeltaX = 359424, DeltaY = 0 }, key KeyRow { AdjustedX = 159744, AdjustedY = 0, DeltaX = 718848, DeltaY = 0 }
+tick 6: got KeyRow { AdjustedX = 79872, AdjustedY = 0, DeltaX = 439296, DeltaY = 0 }, key KeyRow { AdjustedX = 159744, AdjustedY = 0, DeltaX = 878592, DeltaY = 0 }
+  Arborescence des appels de procédure :
+     at Alundra.Tests.Physics.SlideForceWorldTests.CheckTheWalk(Int32 ticksPerFrame, MapWords words, String keyFile, Boolean expectHalved) in D:\development\repo\alundra-casaengine-project-converter\Alundra.Tests\Physics\SlideForceWorldTests.cs:line 194
+   at Alundra.Tests.Physics.SlideForceWorldTests.W4_WithTheReferenceWords_TheHeroWalks_AtTheAdjustedForceEqualToTheForce_AsTheKeyOfTheReference(Int32 ticksPerFrame) in D:\development\repo\alundra-casaengine-project-converter\Alundra.Tests\Physics\SlideForceWorldTests.cs:line 273
+   at InvokeStub_SlideForceWorldTests.W4_WithTheReferenceWords_TheHeroWalks_AtTheAdjustedForceEqualToTheForce_AsTheKeyOfTheReference(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithOneArg(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Échoué Alundra.Tests.Physics.SlideForceWorldTests.W4_WithTheReferenceWords_TheCrateFliesAtTheForceOfItsAnimation_AsTheKeyOfTheReference(ticksPerFrame: 1) [9 ms]
+  Message d'erreur :
+   oracle tick 61: got KeyRow { AdjustedX = 49152, AdjustedY = 0, DeltaX = 49152, DeltaY = 0 }, key KeyRow { AdjustedX = 98304, AdjustedY = 0, DeltaX = 98304, DeltaY = 0 }
+oracle tick 62: got KeyRow { AdjustedX = 49152, AdjustedY = 0, DeltaX = 98304, DeltaY = 0 }, key KeyRow { AdjustedX = 98304, AdjustedY = 0, DeltaX = 196608, DeltaY = 0 }
+oracle tick 63: got KeyRow { AdjustedX = 49152, AdjustedY = 0, DeltaX = 147456, DeltaY = 0 }, key KeyRow { AdjustedX = 98304, AdjustedY = 0, DeltaX = 294912, DeltaY = 0 }
+oracle tick 64: got KeyRow { AdjustedX = 49152, AdjustedY = 0, DeltaX = 196608, DeltaY = 0 }, key KeyRow { AdjustedX = 98304, AdjustedY = 0, DeltaX = 393216, DeltaY = 0 }
+oracle tick 65: got KeyRow { AdjustedX = 49152, AdjustedY = 0, DeltaX = 245760, DeltaY = 0 }, key KeyRow { AdjustedX = 98304, AdjustedY = 0, DeltaX = 491520, DeltaY = 0 }
+oracle tick 66: got KeyRow { AdjustedX = 49152, AdjustedY = 0, DeltaX = 294912, DeltaY = 0 }, key KeyRow { AdjustedX = 98304, AdjustedY = 0, DeltaX = 589824, DeltaY = 0 }
+  Arborescence des appels de procédure :
+     at Alundra.Tests.Physics.SlideForceWorldTests.CheckTheThrow(Int32 ticksPerFrame, MapWords crateWords, MapWords heroWords, String keyFile) in D:\development\repo\alundra-casaengine-project-converter\Alundra.Tests\Physics\SlideForceWorldTests.cs:line 240
+   at Alundra.Tests.Physics.SlideForceWorldTests.W4_WithTheReferenceWords_TheCrateFliesAtTheForceOfItsAnimation_AsTheKeyOfTheReference(Int32 ticksPerFrame) in D:\development\repo\alundra-casaengine-project-converter\Alundra.Tests\Physics\SlideForceWorldTests.cs:line 280
+   at System.RuntimeMethodHandle.InvokeMethod(Object target, Void** arguments, Signature sig, Boolean isConstructor)
+   at System.Reflection.MethodBaseInvoker.InvokeDirectByRefWithFewArgs(Object obj, Span`1 copyOfArgs, BindingFlags invokeAttr)
+  Échoué Alundra.Tests.Physics.SlideForceWorldTests.W4_WithTheReferenceWords_TheCrateFliesAtTheForceOfItsAnimation_AsTheKeyOfTheReference(ticksPerFrame: 3) [2 ms]
+  Message d'erreur :
+   oracle tick 61: got KeyRow { AdjustedX = 49152, AdjustedY = 0, DeltaX = 49152, DeltaY = 0 }, key KeyRow { AdjustedX = 98304, AdjustedY = 0, DeltaX = 98304, DeltaY = 0 }
+oracle tick 62: got KeyRow { AdjustedX = 49152, AdjustedY = 0, DeltaX = 98304, DeltaY = 0 }, key KeyRow { AdjustedX = 98304, AdjustedY = 0, DeltaX = 196608, DeltaY = 0 }
+oracle tick 63: got KeyRow { AdjustedX = 49152, AdjustedY = 0, DeltaX = 147456, DeltaY = 0 }, key KeyRow { AdjustedX = 98304, AdjustedY = 0, DeltaX = 294912, DeltaY = 0 }
+oracle tick 64: got KeyRow { AdjustedX = 49152, AdjustedY = 0, DeltaX = 196608, DeltaY = 0 }, key KeyRow { AdjustedX = 98304, AdjustedY = 0, DeltaX = 393216, DeltaY = 0 }
+oracle tick 65: got KeyRow { AdjustedX = 49152, AdjustedY = 0, DeltaX = 245760, DeltaY = 0 }, key KeyRow { AdjustedX = 98304, AdjustedY = 0, DeltaX = 491520, DeltaY = 0 }
+oracle tick 66: got KeyRow { AdjustedX = 49152, AdjustedY = 0, DeltaX = 294912, DeltaY = 0 }, key KeyRow { AdjustedX = 98304, AdjustedY = 0, DeltaX = 589824, DeltaY = 0 }
+  Arborescence des appels de procédure :
+     at Alundra.Tests.Physics.SlideForceWorldTests.CheckTheThrow(Int32 ticksPerFrame, MapWords crateWords, MapWords heroWords, String keyFile) in D:\development\repo\alundra-casaengine-project-converter\Alundra.Tests\Physics\SlideForceWorldTests.cs:line 240
+   at Alundra.Tests.Physics.SlideForceWorldTests.W4_WithTheReferenceWords_TheCrateFliesAtTheForceOfItsAnimation_AsTheKeyOfTheReference(Int32 ticksPerFrame) in D:\development\repo\alundra-casaengine-project-converter\Alundra.Tests\Physics\SlideForceWorldTests.cs:line 280
+   at InvokeStub_SlideForceWorldTests.W4_WithTheReferenceWords_TheCrateFliesAtTheForceOfItsAnimation_AsTheKeyOfTheReference(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithOneArg(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Échoué Alundra.Tests.Physics.SlideForceWorldTests.W4_WithTheReferenceWords_TheCrateFliesAtTheForceOfItsAnimation_AsTheKeyOfTheReference(ticksPerFrame: 2) [6 ms]
+  Message d'erreur :
+   oracle tick 61: got KeyRow { AdjustedX = 49152, AdjustedY = 0, DeltaX = 49152, DeltaY = 0 }, key KeyRow { AdjustedX = 98304, AdjustedY = 0, DeltaX = 98304, DeltaY = 0 }
+oracle tick 62: got KeyRow { AdjustedX = 49152, AdjustedY = 0, DeltaX = 98304, DeltaY = 0 }, key KeyRow { AdjustedX = 98304, AdjustedY = 0, DeltaX = 196608, DeltaY = 0 }
+oracle tick 63: got KeyRow { AdjustedX = 49152, AdjustedY = 0, DeltaX = 147456, DeltaY = 0 }, key KeyRow { AdjustedX = 98304, AdjustedY = 0, DeltaX = 294912, DeltaY = 0 }
+oracle tick 64: got KeyRow { AdjustedX = 49152, AdjustedY = 0, DeltaX = 196608, DeltaY = 0 }, key KeyRow { AdjustedX = 98304, AdjustedY = 0, DeltaX = 393216, DeltaY = 0 }
+oracle tick 65: got KeyRow { AdjustedX = 49152, AdjustedY = 0, DeltaX = 245760, DeltaY = 0 }, key KeyRow { AdjustedX = 98304, AdjustedY = 0, DeltaX = 491520, DeltaY = 0 }
+oracle tick 66: got KeyRow { AdjustedX = 49152, AdjustedY = 0, DeltaX = 294912, DeltaY = 0 }, key KeyRow { AdjustedX = 98304, AdjustedY = 0, DeltaX = 589824, DeltaY = 0 }
+  Arborescence des appels de procédure :
+     at Alundra.Tests.Physics.SlideForceWorldTests.CheckTheThrow(Int32 ticksPerFrame, MapWords crateWords, MapWords heroWords, String keyFile) in D:\development\repo\alundra-casaengine-project-converter\Alundra.Tests\Physics\SlideForceWorldTests.cs:line 240
+   at Alundra.Tests.Physics.SlideForceWorldTests.W4_WithTheReferenceWords_TheCrateFliesAtTheForceOfItsAnimation_AsTheKeyOfTheReference(Int32 ticksPerFrame) in D:\development\repo\alundra-casaengine-project-converter\Alundra.Tests\Physics\SlideForceWorldTests.cs:line 280
+   at InvokeStub_SlideForceWorldTests.W4_WithTheReferenceWords_TheCrateFliesAtTheForceOfItsAnimation_AsTheKeyOfTheReference(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithOneArg(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+Message du collecteur de données 'Blame' : Tous les tests ont fini de s'exécuter. Le fichier de séquence ne sera pas généré.
+
+Échoué!  - échec :    81, réussite :    96, ignorée(s) :     0, total :   177, durée : 5 s - Alundra.Tests.dll (net9.0)
+[xUnit.net 00:00:01.10]     Alundra.Tests.Hero.HeroObjectTopsTests.UH6_TheFrontEdgeEnteringTheStepBelowItsHeight_IsStopped_AtTheTicksOfTheTable_AndTheHeroEndsAtTheSamePlace(x0: 126, blockedTicks: [3], finalX: 196,63300000000001) [FAIL]
+[xUnit.net 00:00:01.10]     Alundra.Tests.Hero.HeroObjectTopsTests.UH6_TheFrontEdgeEnteringTheStepBelowItsHeight_IsStopped_AtTheTicksOfTheTable_AndTheHeroEndsAtTheSamePlace(x0: 127, blockedTicks: [3], finalX: 196,63300000000001) [FAIL]
+[xUnit.net 00:00:01.11]     Alundra.Tests.Hero.HeroObjectTopsTests.UH6_TheFrontEdgeEnteringTheStepBelowItsHeight_IsStopped_AtTheTicksOfTheTable_AndTheHeroEndsAtTheSamePlace(x0: 129, blockedTicks: [2, 3], finalX: 196,63300000000001) [FAIL]
+[xUnit.net 00:00:01.11]     Alundra.Tests.Hero.HeroObjectTopsTests.UH6_TheFrontEdgeEnteringTheStepBelowItsHeight_IsStopped_AtTheTicksOfTheTable_AndTheHeroEndsAtTheSamePlace(x0: 133, blockedTicks: [1, 2, 3], finalX: 196,63300000000001) [FAIL]
+[xUnit.net 00:00:01.11]     Alundra.Tests.Hero.HeroObjectTopsTests.UH6_TheFrontEdgeEnteringTheStepBelowItsHeight_IsStopped_AtTheTicksOfTheTable_AndTheHeroEndsAtTheSamePlace(x0: 128, blockedTicks: [3], finalX: 196,63300000000001) [FAIL]
+[xUnit.net 00:00:01.12]     Alundra.Tests.Hero.HeroObjectTopsTests.UH6_TheFrontEdgeEnteringTheStepBelowItsHeight_IsStopped_AtTheTicksOfTheTable_AndTheHeroEndsAtTheSamePlace(x0: 132, blockedTicks: [1, 2, 3], finalX: 196,63300000000001) [FAIL]
+[xUnit.net 00:00:01.12]     Alundra.Tests.Hero.HeroObjectTopsTests.UH6_TheFrontEdgeEnteringTheStepBelowItsHeight_IsStopped_AtTheTicksOfTheTable_AndTheHeroEndsAtTheSamePlace(x0: 130, blockedTicks: [2, 3], finalX: 196,63300000000001) [FAIL]
+[xUnit.net 00:00:01.12]     Alundra.Tests.Hero.HeroObjectTopsTests.UH6_TheFrontEdgeEnteringTheStepBelowItsHeight_IsStopped_AtTheTicksOfTheTable_AndTheHeroEndsAtTheSamePlace(x0: 125, blockedTicks: [], finalX: 195,73400000000001) [FAIL]
+[xUnit.net 00:00:01.12]     Alundra.Tests.Hero.HeroObjectTopsTests.UH6_TheFrontEdgeEnteringTheStepBelowItsHeight_IsStopped_AtTheTicksOfTheTable_AndTheHeroEndsAtTheSamePlace(x0: 131, blockedTicks: [1, 2, 3], finalX: 196,63300000000001) [FAIL]
+[xUnit.net 00:00:01.13]     Alundra.Tests.Hero.HeroObjectTopsTests.UH15_TheHeroWalkingNorthOffAnObject_StopsRidingWhenTheOverlapEnds_AtTheWindowHeightPlusOne_AndFallsThatTick [FAIL]
+[xUnit.net 00:00:01.13]     Alundra.Tests.Hero.HeroObjectTopsTests.UH10_WithoutTheJump_TheHeroIsStoppedAgainstTheChest_AtX133 [FAIL]
+[xUnit.net 00:00:01.14]     Alundra.Tests.Hero.HeroObjectTopsTests.UH6_TheWalkingJumpOntoAStepOf16Pixels_LandsAtTick18_ThenWalksOnIt [FAIL]
+[xUnit.net 00:00:01.14]     Alundra.Tests.Hero.HeroObjectTopsTests.UH14b_ThePlannedForceOfACarrierBeforeItMoves_IsTheForceItUsesAtItsTick_WhileTheSpeedAndTheDirectionChange(direction: 2) [FAIL]
+[xUnit.net 00:00:01.14]     Alundra.Tests.Hero.HeroObjectTopsTests.UH14b_ThePlannedForceOfACarrierBeforeItMoves_IsTheForceItUsesAtItsTick_WhileTheSpeedAndTheDirectionChange(direction: 6) [FAIL]
+[xUnit.net 00:00:01.15]     Alundra.Tests.Hero.HeroObjectTopsTests.UH14b_ThePlannedForceOfACarrierBeforeItMoves_IsTheForceItUsesAtItsTick_WhileTheSpeedAndTheDirectionChange(direction: 4) [FAIL]
+[xUnit.net 00:00:01.15]     Alundra.Tests.Hero.HeroObjectTopsTests.UH14b_ThePlannedForceOfACarrierBeforeItMoves_IsTheForceItUsesAtItsTick_WhileTheSpeedAndTheDirectionChange(direction: 0) [FAIL]
+[xUnit.net 00:00:01.16]     Alundra.Tests.Hero.HeroObjectTopsTests.UH14_APlatformMovingByOnePixelPerTick_CarriesTheHeroInPhase0_AndDoesNotLetItSlideOffIn50Ticks [FAIL]
+[xUnit.net 00:00:01.16]     Alundra.Tests.Hero.HeroObjectTopsTests.SJ13_AWalkingJumpAgainstATombOf25Pixels_PassesOverItWhileTheFootIsHighEnough_AndLandsOnItAtTick14 [FAIL]
+[xUnit.net 00:00:01.17]     Alundra.Tests.Hero.HeroObjectTopsTests.UH10_Tick25_TheHeroLeavesTheChest_IsOnGroundIsZero_AndTheFallLandsOnTheTerrain [FAIL]
+[xUnit.net 00:00:01.17]     Alundra.Tests.Hero.HeroObjectTopsTests.UH10_TheWalkingJumpOntoAChest_LandsAtTick18_RestsOnItUntilTick24_AndFallsOffItAtTick26 [FAIL]
+[xUnit.net 00:00:01.18]     Alundra.Tests.Hero.HeroObjectTopsTests.UH17_AnObjectFlushWithTheGroundInAHollow_NeverShowsAnAirFrame_TheHeroRestsOnItAndWalksOnToTheGroundBeyond [FAIL]
+[xUnit.net 00:00:01.27]     Alundra.Tests.Hero.CarryThrowWorldTests.V1_TheThrowOnTheGround_WithoutADirection_FliesAt1Point5PixelsATick_OnTheArcOfTheOriginal(ticksPerFrame: 3) [FAIL]
+[xUnit.net 00:00:01.28]     Alundra.Tests.Hero.CarryThrowWorldTests.V1_TheThrowOnTheGround_WithoutADirection_FliesAt1Point5PixelsATick_OnTheArcOfTheOriginal(ticksPerFrame: 2) [FAIL]
+[xUnit.net 00:00:01.28]     Alundra.Tests.Hero.CarryThrowWorldTests.V1_TheThrowOnTheGround_WithoutADirection_FliesAt1Point5PixelsATick_OnTheArcOfTheOriginal(ticksPerFrame: 1) [FAIL]
+[xUnit.net 00:00:01.28]     Alundra.Tests.Hero.CarryThrowWorldTests.V7_TheObjectMovesFromTheTickOfTheThrow_TheSpeedKeyIsTheAnimationAsked_NotTheOneValidatedAtTheFrameEnd(ticksPerFrame: 3, directionHeld: True) [FAIL]
+[xUnit.net 00:00:01.29]     Alundra.Tests.Hero.CarryThrowWorldTests.V7_TheObjectMovesFromTheTickOfTheThrow_TheSpeedKeyIsTheAnimationAsked_NotTheOneValidatedAtTheFrameEnd(ticksPerFrame: 3, directionHeld: False) [FAIL]
+[xUnit.net 00:00:01.29]     Alundra.Tests.Hero.CarryThrowWorldTests.V7_TheObjectMovesFromTheTickOfTheThrow_TheSpeedKeyIsTheAnimationAsked_NotTheOneValidatedAtTheFrameEnd(ticksPerFrame: 1, directionHeld: True) [FAIL]
+[xUnit.net 00:00:01.29]     Alundra.Tests.Hero.CarryThrowWorldTests.V7_TheObjectMovesFromTheTickOfTheThrow_TheSpeedKeyIsTheAnimationAsked_NotTheOneValidatedAtTheFrameEnd(ticksPerFrame: 2, directionHeld: False) [FAIL]
+[xUnit.net 00:00:01.30]     Alundra.Tests.Hero.CarryThrowWorldTests.V7_TheObjectMovesFromTheTickOfTheThrow_TheSpeedKeyIsTheAnimationAsked_NotTheOneValidatedAtTheFrameEnd(ticksPerFrame: 1, directionHeld: False) [FAIL]
+[xUnit.net 00:00:01.30]     Alundra.Tests.Hero.CarryThrowWorldTests.V7_TheObjectMovesFromTheTickOfTheThrow_TheSpeedKeyIsTheAnimationAsked_NotTheOneValidatedAtTheFrameEnd(ticksPerFrame: 2, directionHeld: True) [FAIL]
+[xUnit.net 00:00:01.31]     Alundra.Tests.Hero.CarryThrowWorldTests.V8_TheObjectThrownOntoAStep_SettlesOnItsTop_AndStaysThere(ticksPerFrame: 3, cells: 3) [FAIL]
+[xUnit.net 00:00:01.32]     Alundra.Tests.Hero.CarryThrowWorldTests.V8_TheObjectThrownOntoAStep_SettlesOnItsTop_AndStaysThere(ticksPerFrame: 2, cells: 3) [FAIL]
+[xUnit.net 00:00:01.33]     Alundra.Tests.Hero.CarryThrowWorldTests.V8_TheObjectThrownOntoAStep_SettlesOnItsTop_AndStaysThere(ticksPerFrame: 1, cells: 3) [FAIL]
+[xUnit.net 00:00:01.35]     Alundra.Tests.Hero.CarryThrowWorldTests.V8_TheObjectThrownAgainstAWall_StopsAtX133_KeepsItsArc_AndStaysWhereItLands(ticksPerFrame: 2, directionHeld: False) [FAIL]
+[xUnit.net 00:00:01.36]     Alundra.Tests.Hero.CarryThrowWorldTests.V8_TheObjectThrownAgainstAWall_StopsAtX133_KeepsItsArc_AndStaysWhereItLands(ticksPerFrame: 3, directionHeld: False) [FAIL]
+[xUnit.net 00:00:01.36]     Alundra.Tests.Hero.CarryThrowWorldTests.V8_TheObjectThrownAgainstAWall_StopsAtX133_KeepsItsArc_AndStaysWhereItLands(ticksPerFrame: 1, directionHeld: False) [FAIL]
+[xUnit.net 00:00:01.37]     Alundra.Tests.Hero.CarryThrowWorldTests.V4_TheObjectFliesTowardsTheGazeOfTheHero_TheFourDirections_AtTheirOwnPace(ticksPerFrame: 2, gaze: 2, directionHeld: True) [FAIL]
+[xUnit.net 00:00:01.37]     Alundra.Tests.Hero.CarryThrowWorldTests.V4_TheObjectFliesTowardsTheGazeOfTheHero_TheFourDirections_AtTheirOwnPace(ticksPerFrame: 2, gaze: 0, directionHeld: False) [FAIL]
+[xUnit.net 00:00:01.38]     Alundra.Tests.Hero.CarryThrowWorldTests.V4_TheObjectFliesTowardsTheGazeOfTheHero_TheFourDirections_AtTheirOwnPace(ticksPerFrame: 3, gaze: 2, directionHeld: True) [FAIL]
+[xUnit.net 00:00:01.39]     Alundra.Tests.Hero.CarryThrowWorldTests.V4_TheObjectFliesTowardsTheGazeOfTheHero_TheFourDirections_AtTheirOwnPace(ticksPerFrame: 1, gaze: 1, directionHeld: False) [FAIL]
+[xUnit.net 00:00:01.39]     Alundra.Tests.Hero.CarryThrowWorldTests.V4_TheObjectFliesTowardsTheGazeOfTheHero_TheFourDirections_AtTheirOwnPace(ticksPerFrame: 1, gaze: 3, directionHeld: True) [FAIL]
+[xUnit.net 00:00:01.39]     Alundra.Tests.Hero.CarryThrowWorldTests.V4_TheObjectFliesTowardsTheGazeOfTheHero_TheFourDirections_AtTheirOwnPace(ticksPerFrame: 1, gaze: 0, directionHeld: False) [FAIL]
+[xUnit.net 00:00:01.40]     Alundra.Tests.Hero.CarryThrowWorldTests.V4_TheObjectFliesTowardsTheGazeOfTheHero_TheFourDirections_AtTheirOwnPace(ticksPerFrame: 3, gaze: 0, directionHeld: False) [FAIL]
+[xUnit.net 00:00:01.40]     Alundra.Tests.Hero.CarryThrowWorldTests.V4_TheObjectFliesTowardsTheGazeOfTheHero_TheFourDirections_AtTheirOwnPace(ticksPerFrame: 2, gaze: 2, directionHeld: False) [FAIL]
+[xUnit.net 00:00:01.40]     Alundra.Tests.Hero.CarryThrowWorldTests.V4_TheObjectFliesTowardsTheGazeOfTheHero_TheFourDirections_AtTheirOwnPace(ticksPerFrame: 3, gaze: 2, directionHeld: False) [FAIL]
+[xUnit.net 00:00:01.41]     Alundra.Tests.Hero.CarryThrowWorldTests.V4_TheObjectFliesTowardsTheGazeOfTheHero_TheFourDirections_AtTheirOwnPace(ticksPerFrame: 1, gaze: 3, directionHeld: False) [FAIL]
+[xUnit.net 00:00:01.41]     Alundra.Tests.Hero.CarryThrowWorldTests.V4_TheObjectFliesTowardsTheGazeOfTheHero_TheFourDirections_AtTheirOwnPace(ticksPerFrame: 3, gaze: 3, directionHeld: False) [FAIL]
+[xUnit.net 00:00:01.42]     Alundra.Tests.Hero.CarryThrowWorldTests.V4_TheObjectFliesTowardsTheGazeOfTheHero_TheFourDirections_AtTheirOwnPace(ticksPerFrame: 3, gaze: 1, directionHeld: True) [FAIL]
+[xUnit.net 00:00:01.42]     Alundra.Tests.Hero.CarryThrowWorldTests.V4_TheObjectFliesTowardsTheGazeOfTheHero_TheFourDirections_AtTheirOwnPace(ticksPerFrame: 1, gaze: 1, directionHeld: True) [FAIL]
+[xUnit.net 00:00:01.43]     Alundra.Tests.Hero.CarryThrowWorldTests.V4_TheObjectFliesTowardsTheGazeOfTheHero_TheFourDirections_AtTheirOwnPace(ticksPerFrame: 2, gaze: 1, directionHeld: False) [FAIL]
+[xUnit.net 00:00:01.43]     Alundra.Tests.Hero.CarryThrowWorldTests.V4_TheObjectFliesTowardsTheGazeOfTheHero_TheFourDirections_AtTheirOwnPace(ticksPerFrame: 3, gaze: 3, directionHeld: True) [FAIL]
+[xUnit.net 00:00:01.44]     Alundra.Tests.Hero.CarryThrowWorldTests.V4_TheObjectFliesTowardsTheGazeOfTheHero_TheFourDirections_AtTheirOwnPace(ticksPerFrame: 2, gaze: 3, directionHeld: True) [FAIL]
+[xUnit.net 00:00:01.44]     Alundra.Tests.Hero.CarryThrowWorldTests.V4_TheObjectFliesTowardsTheGazeOfTheHero_TheFourDirections_AtTheirOwnPace(ticksPerFrame: 3, gaze: 1, directionHeld: False) [FAIL]
+[xUnit.net 00:00:01.45]     Alundra.Tests.Hero.CarryThrowWorldTests.V4_TheObjectFliesTowardsTheGazeOfTheHero_TheFourDirections_AtTheirOwnPace(ticksPerFrame: 1, gaze: 2, directionHeld: True) [FAIL]
+[xUnit.net 00:00:01.45]     Alundra.Tests.Hero.CarryThrowWorldTests.V4_TheObjectFliesTowardsTheGazeOfTheHero_TheFourDirections_AtTheirOwnPace(ticksPerFrame: 2, gaze: 1, directionHeld: True) [FAIL]
+[xUnit.net 00:00:01.45]     Alundra.Tests.Hero.CarryThrowWorldTests.V4_TheObjectFliesTowardsTheGazeOfTheHero_TheFourDirections_AtTheirOwnPace(ticksPerFrame: 2, gaze: 3, directionHeld: False) [FAIL]
+[xUnit.net 00:00:01.46]     Alundra.Tests.Hero.CarryThrowWorldTests.V4_TheObjectFliesTowardsTheGazeOfTheHero_TheFourDirections_AtTheirOwnPace(ticksPerFrame: 1, gaze: 0, directionHeld: True) [FAIL]
+[xUnit.net 00:00:01.46]     Alundra.Tests.Hero.CarryThrowWorldTests.V4_TheObjectFliesTowardsTheGazeOfTheHero_TheFourDirections_AtTheirOwnPace(ticksPerFrame: 1, gaze: 2, directionHeld: False) [FAIL]
+[xUnit.net 00:00:01.47]     Alundra.Tests.Hero.CarryThrowWorldTests.V4_TheObjectFliesTowardsTheGazeOfTheHero_TheFourDirections_AtTheirOwnPace(ticksPerFrame: 2, gaze: 0, directionHeld: True) [FAIL]
+[xUnit.net 00:00:01.47]     Alundra.Tests.Hero.CarryThrowWorldTests.V4_TheObjectFliesTowardsTheGazeOfTheHero_TheFourDirections_AtTheirOwnPace(ticksPerFrame: 3, gaze: 0, directionHeld: True) [FAIL]
+[xUnit.net 00:00:01.47]     Alundra.Tests.Hero.CarryThrowWorldTests.V5_TheGroundPropertyOf0x4000_ForbidsTheJumpAndNotTheThrow(ticksPerFrame: 1) [FAIL]
+[xUnit.net 00:00:01.48]     Alundra.Tests.Hero.CarryThrowWorldTests.V5_TheGroundPropertyOf0x4000_ForbidsTheJumpAndNotTheThrow(ticksPerFrame: 3) [FAIL]
+[xUnit.net 00:00:01.48]     Alundra.Tests.Hero.CarryThrowWorldTests.V5_TheGroundPropertyOf0x4000_ForbidsTheJumpAndNotTheThrow(ticksPerFrame: 2) [FAIL]
+[xUnit.net 00:00:01.49]     Alundra.Tests.Hero.CarryThrowWorldTests.V3_TheThrowInTheAir_StartsFrom59Point5_FliesAt3Or4Point5PixelsATick_AndLandsAtTPlus26(ticksPerFrame: 3, directionHeld: True) [FAIL]
+[xUnit.net 00:00:01.49]     Alundra.Tests.Hero.CarryThrowWorldTests.V3_TheThrowInTheAir_StartsFrom59Point5_FliesAt3Or4Point5PixelsATick_AndLandsAtTPlus26(ticksPerFrame: 1, directionHeld: False) [FAIL]
+[xUnit.net 00:00:01.49]     Alundra.Tests.Hero.CarryThrowWorldTests.V3_TheThrowInTheAir_StartsFrom59Point5_FliesAt3Or4Point5PixelsATick_AndLandsAtTPlus26(ticksPerFrame: 3, directionHeld: False) [FAIL]
+[xUnit.net 00:00:01.50]     Alundra.Tests.Hero.CarryThrowWorldTests.V3_TheThrowInTheAir_StartsFrom59Point5_FliesAt3Or4Point5PixelsATick_AndLandsAtTPlus26(ticksPerFrame: 2, directionHeld: False) [FAIL]
+[xUnit.net 00:00:01.51]     Alundra.Tests.Hero.CarryThrowWorldTests.V3_TheThrowInTheAir_StartsFrom59Point5_FliesAt3Or4Point5PixelsATick_AndLandsAtTPlus26(ticksPerFrame: 2, directionHeld: True) [FAIL]
+[xUnit.net 00:00:01.51]     Alundra.Tests.Hero.CarryThrowWorldTests.V3_TheThrowInTheAir_StartsFrom59Point5_FliesAt3Or4Point5PixelsATick_AndLandsAtTPlus26(ticksPerFrame: 1, directionHeld: True) [FAIL]
+[xUnit.net 00:00:01.52]     Alundra.Tests.Hero.CarryThrowWorldTests.V2_TheThrowWithADirectionHeld_FliesAt3PixelsATick_TheAnimation1_NextToTheThrowWithout(ticksPerFrame: 1) [FAIL]
+[xUnit.net 00:00:01.52]     Alundra.Tests.Hero.CarryThrowWorldTests.V2_TheThrowWithADirectionHeld_FliesAt3PixelsATick_TheAnimation1_NextToTheThrowWithout(ticksPerFrame: 3) [FAIL]
+[xUnit.net 00:00:01.53]     Alundra.Tests.Hero.CarryThrowWorldTests.V2_TheThrowWithADirectionHeld_FliesAt3PixelsATick_TheAnimation1_NextToTheThrowWithout(ticksPerFrame: 2) [FAIL]
+[xUnit.net 00:00:01.55]     Alundra.Tests.Hero.CarryThrowWorldTests.V4_TurningAndThrowingOnTheSameTick_ThrowsInTheOldGaze(ticksPerFrame: 2) [FAIL]
+[xUnit.net 00:00:01.55]     Alundra.Tests.Hero.CarryThrowWorldTests.V4_TurningAndThrowingOnTheSameTick_ThrowsInTheOldGaze(ticksPerFrame: 3) [FAIL]
+[xUnit.net 00:00:01.55]     Alundra.Tests.Hero.CarryThrowWorldTests.V4_TurningAndThrowingOnTheSameTick_ThrowsInTheOldGaze(ticksPerFrame: 1) [FAIL]
+[xUnit.net 00:00:01.59]     Alundra.Tests.Physics.SlideForceWorldTests.W4_WithTheReferenceWords_TheHeroWalks_AtTheAdjustedForceEqualToTheForce_AsTheKeyOfTheReference(ticksPerFrame: 1) [FAIL]
+[xUnit.net 00:00:01.60]     Alundra.Tests.Physics.SlideForceWorldTests.W4_WithTheReferenceWords_TheHeroWalks_AtTheAdjustedForceEqualToTheForce_AsTheKeyOfTheReference(ticksPerFrame: 3) [FAIL]
+[xUnit.net 00:00:01.60]     Alundra.Tests.Physics.SlideForceWorldTests.W4_WithTheReferenceWords_TheHeroWalks_AtTheAdjustedForceEqualToTheForce_AsTheKeyOfTheReference(ticksPerFrame: 2) [FAIL]
+[xUnit.net 00:00:01.61]     Alundra.Tests.Physics.SlideForceWorldTests.W4_WithTheReferenceWords_TheCrateFliesAtTheForceOfItsAnimation_AsTheKeyOfTheReference(ticksPerFrame: 1) [FAIL]
+[xUnit.net 00:00:01.62]     Alundra.Tests.Physics.SlideForceWorldTests.W4_WithTheReferenceWords_TheCrateFliesAtTheForceOfItsAnimation_AsTheKeyOfTheReference(ticksPerFrame: 3) [FAIL]
+[xUnit.net 00:00:01.62]     Alundra.Tests.Physics.SlideForceWorldTests.W4_WithTheReferenceWords_TheCrateFliesAtTheForceOfItsAnimation_AsTheKeyOfTheReference(ticksPerFrame: 2) [FAIL]

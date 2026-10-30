@@ -1,0 +1,89 @@
+Série de tests pour D:\development\repo\alundra-casaengine-project-converter\Alundra.Tests\bin\Release\net9.0-windows\Alundra.Tests.dll (.NETCoreApp,Version=v9.0)
+Au total, 1 fichiers de test ont correspondu au modèle spécifié.
+  Échoué Alundra.Tests.Physics.SlideForceWorldTests.W1b_TheCrateThrownOnTheMap159Words_FliesAtHalfThePaceOfTheKeyForSixtyFourTicks(ticksPerFrame: 2) [659 ms]
+  Message d'erreur :
+   oracle tick 61: got KeyRow { AdjustedX = 98304, AdjustedY = 0, DeltaX = 98304, DeltaY = 0 }, key KeyRow { AdjustedX = 49152, AdjustedY = 0, DeltaX = 49152, DeltaY = 0 }
+oracle tick 62: got KeyRow { AdjustedX = 98304, AdjustedY = 0, DeltaX = 196608, DeltaY = 0 }, key KeyRow { AdjustedX = 49152, AdjustedY = 0, DeltaX = 98304, DeltaY = 0 }
+oracle tick 63: got KeyRow { AdjustedX = 98304, AdjustedY = 0, DeltaX = 294912, DeltaY = 0 }, key KeyRow { AdjustedX = 49152, AdjustedY = 0, DeltaX = 147456, DeltaY = 0 }
+oracle tick 64: got KeyRow { AdjustedX = 98304, AdjustedY = 0, DeltaX = 393216, DeltaY = 0 }, key KeyRow { AdjustedX = 49152, AdjustedY = 0, DeltaX = 196608, DeltaY = 0 }
+oracle tick 65: got KeyRow { AdjustedX = 98304, AdjustedY = 0, DeltaX = 491520, DeltaY = 0 }, key KeyRow { AdjustedX = 49152, AdjustedY = 0, DeltaX = 245760, DeltaY = 0 }
+oracle tick 66: got KeyRow { AdjustedX = 98304, AdjustedY = 0, DeltaX = 589824, DeltaY = 0 }, key KeyRow { AdjustedX = 49152, AdjustedY = 0, DeltaX = 294912, DeltaY = 0 }
+  Arborescence des appels de procédure :
+     at Alundra.Tests.Physics.SlideForceWorldTests.CheckTheThrow(Int32 ticksPerFrame, MapWords crateWords, MapWords heroWords, String keyFile) in D:\development\repo\alundra-casaengine-project-converter\Alundra.Tests\Physics\SlideForceWorldTests.cs:line 240
+   at Alundra.Tests.Physics.SlideForceWorldTests.W1b_TheCrateThrownOnTheMap159Words_FliesAtHalfThePaceOfTheKeyForSixtyFourTicks(Int32 ticksPerFrame) in D:\development\repo\alundra-casaengine-project-converter\Alundra.Tests\Physics\SlideForceWorldTests.cs:line 262
+   at System.RuntimeMethodHandle.InvokeMethod(Object target, Void** arguments, Signature sig, Boolean isConstructor)
+   at System.Reflection.MethodBaseInvoker.InvokeDirectByRefWithFewArgs(Object obj, Span`1 copyOfArgs, BindingFlags invokeAttr)
+  Échoué Alundra.Tests.Physics.SlideForceWorldTests.W1b_TheCrateThrownOnTheMap159Words_FliesAtHalfThePaceOfTheKeyForSixtyFourTicks(ticksPerFrame: 3) [620 ms]
+  Message d'erreur :
+   oracle tick 61: got KeyRow { AdjustedX = 98304, AdjustedY = 0, DeltaX = 98304, DeltaY = 0 }, key KeyRow { AdjustedX = 49152, AdjustedY = 0, DeltaX = 49152, DeltaY = 0 }
+oracle tick 62: got KeyRow { AdjustedX = 98304, AdjustedY = 0, DeltaX = 196608, DeltaY = 0 }, key KeyRow { AdjustedX = 49152, AdjustedY = 0, DeltaX = 98304, DeltaY = 0 }
+oracle tick 63: got KeyRow { AdjustedX = 98304, AdjustedY = 0, DeltaX = 294912, DeltaY = 0 }, key KeyRow { AdjustedX = 49152, AdjustedY = 0, DeltaX = 147456, DeltaY = 0 }
+oracle tick 64: got KeyRow { AdjustedX = 98304, AdjustedY = 0, DeltaX = 393216, DeltaY = 0 }, key KeyRow { AdjustedX = 49152, AdjustedY = 0, DeltaX = 196608, DeltaY = 0 }
+oracle tick 65: got KeyRow { AdjustedX = 98304, AdjustedY = 0, DeltaX = 491520, DeltaY = 0 }, key KeyRow { AdjustedX = 49152, AdjustedY = 0, DeltaX = 245760, DeltaY = 0 }
+oracle tick 66: got KeyRow { AdjustedX = 98304, AdjustedY = 0, DeltaX = 589824, DeltaY = 0 }, key KeyRow { AdjustedX = 49152, AdjustedY = 0, DeltaX = 294912, DeltaY = 0 }
+  Arborescence des appels de procédure :
+     at Alundra.Tests.Physics.SlideForceWorldTests.CheckTheThrow(Int32 ticksPerFrame, MapWords crateWords, MapWords heroWords, String keyFile) in D:\development\repo\alundra-casaengine-project-converter\Alundra.Tests\Physics\SlideForceWorldTests.cs:line 240
+   at Alundra.Tests.Physics.SlideForceWorldTests.W1b_TheCrateThrownOnTheMap159Words_FliesAtHalfThePaceOfTheKeyForSixtyFourTicks(Int32 ticksPerFrame) in D:\development\repo\alundra-casaengine-project-converter\Alundra.Tests\Physics\SlideForceWorldTests.cs:line 262
+   at InvokeStub_SlideForceWorldTests.W1b_TheCrateThrownOnTheMap159Words_FliesAtHalfThePaceOfTheKeyForSixtyFourTicks(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithOneArg(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Échoué Alundra.Tests.Physics.SlideForceWorldTests.W1b_TheCrateThrownOnTheMap159Words_FliesAtHalfThePaceOfTheKeyForSixtyFourTicks(ticksPerFrame: 1) [620 ms]
+  Message d'erreur :
+   oracle tick 61: got KeyRow { AdjustedX = 98304, AdjustedY = 0, DeltaX = 98304, DeltaY = 0 }, key KeyRow { AdjustedX = 49152, AdjustedY = 0, DeltaX = 49152, DeltaY = 0 }
+oracle tick 62: got KeyRow { AdjustedX = 98304, AdjustedY = 0, DeltaX = 196608, DeltaY = 0 }, key KeyRow { AdjustedX = 49152, AdjustedY = 0, DeltaX = 98304, DeltaY = 0 }
+oracle tick 63: got KeyRow { AdjustedX = 98304, AdjustedY = 0, DeltaX = 294912, DeltaY = 0 }, key KeyRow { AdjustedX = 49152, AdjustedY = 0, DeltaX = 147456, DeltaY = 0 }
+oracle tick 64: got KeyRow { AdjustedX = 98304, AdjustedY = 0, DeltaX = 393216, DeltaY = 0 }, key KeyRow { AdjustedX = 49152, AdjustedY = 0, DeltaX = 196608, DeltaY = 0 }
+oracle tick 65: got KeyRow { AdjustedX = 98304, AdjustedY = 0, DeltaX = 491520, DeltaY = 0 }, key KeyRow { AdjustedX = 49152, AdjustedY = 0, DeltaX = 245760, DeltaY = 0 }
+oracle tick 66: got KeyRow { AdjustedX = 98304, AdjustedY = 0, DeltaX = 589824, DeltaY = 0 }, key KeyRow { AdjustedX = 49152, AdjustedY = 0, DeltaX = 294912, DeltaY = 0 }
+  Arborescence des appels de procédure :
+     at Alundra.Tests.Physics.SlideForceWorldTests.CheckTheThrow(Int32 ticksPerFrame, MapWords crateWords, MapWords heroWords, String keyFile) in D:\development\repo\alundra-casaengine-project-converter\Alundra.Tests\Physics\SlideForceWorldTests.cs:line 240
+   at Alundra.Tests.Physics.SlideForceWorldTests.W1b_TheCrateThrownOnTheMap159Words_FliesAtHalfThePaceOfTheKeyForSixtyFourTicks(Int32 ticksPerFrame) in D:\development\repo\alundra-casaengine-project-converter\Alundra.Tests\Physics\SlideForceWorldTests.cs:line 262
+   at InvokeStub_SlideForceWorldTests.W1b_TheCrateThrownOnTheMap159Words_FliesAtHalfThePaceOfTheKeyForSixtyFourTicks(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithOneArg(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Échoué Alundra.Tests.Physics.SlideForceWorldTests.W1b_TheHeroWalkingEastOnTheMap159Words_HasHalfTheAdjustedForceAndHalfTheDriftOfTheKey(ticksPerFrame: 3) [683 ms]
+  Message d'erreur :
+   tick 1: got KeyRow { AdjustedX = 79872, AdjustedY = 0, DeltaX = 79872, DeltaY = 0 }, key KeyRow { AdjustedX = 39936, AdjustedY = 0, DeltaX = 39936, DeltaY = 0 }
+tick 2: got KeyRow { AdjustedX = 159744, AdjustedY = 0, DeltaX = 239616, DeltaY = 0 }, key KeyRow { AdjustedX = 79872, AdjustedY = 0, DeltaX = 119808, DeltaY = 0 }
+tick 3: got KeyRow { AdjustedX = 159744, AdjustedY = 0, DeltaX = 399360, DeltaY = 0 }, key KeyRow { AdjustedX = 79872, AdjustedY = 0, DeltaX = 199680, DeltaY = 0 }
+tick 4: got KeyRow { AdjustedX = 159744, AdjustedY = 0, DeltaX = 559104, DeltaY = 0 }, key KeyRow { AdjustedX = 79872, AdjustedY = 0, DeltaX = 279552, DeltaY = 0 }
+tick 5: got KeyRow { AdjustedX = 159744, AdjustedY = 0, DeltaX = 718848, DeltaY = 0 }, key KeyRow { AdjustedX = 79872, AdjustedY = 0, DeltaX = 359424, DeltaY = 0 }
+tick 6: got KeyRow { AdjustedX = 159744, AdjustedY = 0, DeltaX = 878592, DeltaY = 0 }, key KeyRow { AdjustedX = 79872, AdjustedY = 0, DeltaX = 439296, DeltaY = 0 }
+  Arborescence des appels de procédure :
+     at Alundra.Tests.Physics.SlideForceWorldTests.CheckTheWalk(Int32 ticksPerFrame, MapWords words, String keyFile, Boolean expectHalved) in D:\development\repo\alundra-casaengine-project-converter\Alundra.Tests\Physics\SlideForceWorldTests.cs:line 194
+   at Alundra.Tests.Physics.SlideForceWorldTests.W1b_TheHeroWalkingEastOnTheMap159Words_HasHalfTheAdjustedForceAndHalfTheDriftOfTheKey(Int32 ticksPerFrame) in D:\development\repo\alundra-casaengine-project-converter\Alundra.Tests\Physics\SlideForceWorldTests.cs:line 253
+   at System.RuntimeMethodHandle.InvokeMethod(Object target, Void** arguments, Signature sig, Boolean isConstructor)
+   at System.Reflection.MethodBaseInvoker.InvokeDirectByRefWithFewArgs(Object obj, Span`1 copyOfArgs, BindingFlags invokeAttr)
+  Échoué Alundra.Tests.Physics.SlideForceWorldTests.W1b_TheHeroWalkingEastOnTheMap159Words_HasHalfTheAdjustedForceAndHalfTheDriftOfTheKey(ticksPerFrame: 1) [637 ms]
+  Message d'erreur :
+   tick 1: got KeyRow { AdjustedX = 79872, AdjustedY = 0, DeltaX = 79872, DeltaY = 0 }, key KeyRow { AdjustedX = 39936, AdjustedY = 0, DeltaX = 39936, DeltaY = 0 }
+tick 2: got KeyRow { AdjustedX = 159744, AdjustedY = 0, DeltaX = 239616, DeltaY = 0 }, key KeyRow { AdjustedX = 79872, AdjustedY = 0, DeltaX = 119808, DeltaY = 0 }
+tick 3: got KeyRow { AdjustedX = 159744, AdjustedY = 0, DeltaX = 399360, DeltaY = 0 }, key KeyRow { AdjustedX = 79872, AdjustedY = 0, DeltaX = 199680, DeltaY = 0 }
+tick 4: got KeyRow { AdjustedX = 159744, AdjustedY = 0, DeltaX = 559104, DeltaY = 0 }, key KeyRow { AdjustedX = 79872, AdjustedY = 0, DeltaX = 279552, DeltaY = 0 }
+tick 5: got KeyRow { AdjustedX = 159744, AdjustedY = 0, DeltaX = 718848, DeltaY = 0 }, key KeyRow { AdjustedX = 79872, AdjustedY = 0, DeltaX = 359424, DeltaY = 0 }
+tick 6: got KeyRow { AdjustedX = 159744, AdjustedY = 0, DeltaX = 878592, DeltaY = 0 }, key KeyRow { AdjustedX = 79872, AdjustedY = 0, DeltaX = 439296, DeltaY = 0 }
+  Arborescence des appels de procédure :
+     at Alundra.Tests.Physics.SlideForceWorldTests.CheckTheWalk(Int32 ticksPerFrame, MapWords words, String keyFile, Boolean expectHalved) in D:\development\repo\alundra-casaengine-project-converter\Alundra.Tests\Physics\SlideForceWorldTests.cs:line 194
+   at Alundra.Tests.Physics.SlideForceWorldTests.W1b_TheHeroWalkingEastOnTheMap159Words_HasHalfTheAdjustedForceAndHalfTheDriftOfTheKey(Int32 ticksPerFrame) in D:\development\repo\alundra-casaengine-project-converter\Alundra.Tests\Physics\SlideForceWorldTests.cs:line 253
+   at InvokeStub_SlideForceWorldTests.W1b_TheHeroWalkingEastOnTheMap159Words_HasHalfTheAdjustedForceAndHalfTheDriftOfTheKey(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithOneArg(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Échoué Alundra.Tests.Physics.SlideForceWorldTests.W1b_TheHeroWalkingEastOnTheMap159Words_HasHalfTheAdjustedForceAndHalfTheDriftOfTheKey(ticksPerFrame: 2) [757 ms]
+  Message d'erreur :
+   tick 1: got KeyRow { AdjustedX = 79872, AdjustedY = 0, DeltaX = 79872, DeltaY = 0 }, key KeyRow { AdjustedX = 39936, AdjustedY = 0, DeltaX = 39936, DeltaY = 0 }
+tick 2: got KeyRow { AdjustedX = 159744, AdjustedY = 0, DeltaX = 239616, DeltaY = 0 }, key KeyRow { AdjustedX = 79872, AdjustedY = 0, DeltaX = 119808, DeltaY = 0 }
+tick 3: got KeyRow { AdjustedX = 159744, AdjustedY = 0, DeltaX = 399360, DeltaY = 0 }, key KeyRow { AdjustedX = 79872, AdjustedY = 0, DeltaX = 199680, DeltaY = 0 }
+tick 4: got KeyRow { AdjustedX = 159744, AdjustedY = 0, DeltaX = 559104, DeltaY = 0 }, key KeyRow { AdjustedX = 79872, AdjustedY = 0, DeltaX = 279552, DeltaY = 0 }
+tick 5: got KeyRow { AdjustedX = 159744, AdjustedY = 0, DeltaX = 718848, DeltaY = 0 }, key KeyRow { AdjustedX = 79872, AdjustedY = 0, DeltaX = 359424, DeltaY = 0 }
+tick 6: got KeyRow { AdjustedX = 159744, AdjustedY = 0, DeltaX = 878592, DeltaY = 0 }, key KeyRow { AdjustedX = 79872, AdjustedY = 0, DeltaX = 439296, DeltaY = 0 }
+  Arborescence des appels de procédure :
+     at Alundra.Tests.Physics.SlideForceWorldTests.CheckTheWalk(Int32 ticksPerFrame, MapWords words, String keyFile, Boolean expectHalved) in D:\development\repo\alundra-casaengine-project-converter\Alundra.Tests\Physics\SlideForceWorldTests.cs:line 194
+   at Alundra.Tests.Physics.SlideForceWorldTests.W1b_TheHeroWalkingEastOnTheMap159Words_HasHalfTheAdjustedForceAndHalfTheDriftOfTheKey(Int32 ticksPerFrame) in D:\development\repo\alundra-casaengine-project-converter\Alundra.Tests\Physics\SlideForceWorldTests.cs:line 253
+   at InvokeStub_SlideForceWorldTests.W1b_TheHeroWalkingEastOnTheMap159Words_HasHalfTheAdjustedForceAndHalfTheDriftOfTheKey(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithOneArg(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+Message du collecteur de données 'Blame' : Tous les tests ont fini de s'exécuter. Le fichier de séquence ne sera pas généré.
+
+Échoué!  - échec :     6, réussite :   171, ignorée(s) :     0, total :   177, durée : 6 s - Alundra.Tests.dll (net9.0)
+[xUnit.net 00:00:02.26]     Alundra.Tests.Physics.SlideForceWorldTests.W1b_TheCrateThrownOnTheMap159Words_FliesAtHalfThePaceOfTheKeyForSixtyFourTicks(ticksPerFrame: 2) [FAIL]
+[xUnit.net 00:00:02.89]     Alundra.Tests.Physics.SlideForceWorldTests.W1b_TheCrateThrownOnTheMap159Words_FliesAtHalfThePaceOfTheKeyForSixtyFourTicks(ticksPerFrame: 3) [FAIL]
+[xUnit.net 00:00:03.51]     Alundra.Tests.Physics.SlideForceWorldTests.W1b_TheCrateThrownOnTheMap159Words_FliesAtHalfThePaceOfTheKeyForSixtyFourTicks(ticksPerFrame: 1) [FAIL]
+[xUnit.net 00:00:04.20]     Alundra.Tests.Physics.SlideForceWorldTests.W1b_TheHeroWalkingEastOnTheMap159Words_HasHalfTheAdjustedForceAndHalfTheDriftOfTheKey(ticksPerFrame: 3) [FAIL]
+[xUnit.net 00:00:04.84]     Alundra.Tests.Physics.SlideForceWorldTests.W1b_TheHeroWalkingEastOnTheMap159Words_HasHalfTheAdjustedForceAndHalfTheDriftOfTheKey(ticksPerFrame: 1) [FAIL]
+[xUnit.net 00:00:05.61]     Alundra.Tests.Physics.SlideForceWorldTests.W1b_TheHeroWalkingEastOnTheMap159Words_HasHalfTheAdjustedForceAndHalfTheDriftOfTheKey(ticksPerFrame: 2) [FAIL]

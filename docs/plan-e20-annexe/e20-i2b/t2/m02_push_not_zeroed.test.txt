@@ -1,0 +1,375 @@
+Série de tests pour D:\development\repo\alundra-casaengine-project-converter\Alundra.Tests\bin\Release\net9.0-windows\Alundra.Tests.dll (.NETCoreApp,Version=v9.0)
+Au total, 1 fichiers de test ont correspondu au modèle spécifié.
+  Échoué Alundra.Tests.Physics.SlideForceWorldTests.W2_APushOf131072_MovesTheHeroBy2PixelsAtTheTick_ThenNothingAtTheNext [4 ms]
+  Message d'erreur :
+   Assert.Equal() Failure: Values differ
+Expected: Tuple (0, 0)
+Actual:   Tuple (131072, 65536)
+  Arborescence des appels de procédure :
+     at Alundra.Tests.Physics.SlideForceWorldTests.W2_APushOf131072_MovesTheHeroBy2PixelsAtTheTick_ThenNothingAtTheNext() in D:\development\repo\alundra-casaengine-project-converter\Alundra.Tests\Physics\SlideForceWorldTests.cs:line 304
+   at System.RuntimeMethodHandle.InvokeMethod(Object target, Void** arguments, Signature sig, Boolean isConstructor)
+   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+  Échoué Alundra.Tests.Physics.SlideForceWorldTests.W3_ThePassengerOfAPushedCarrier_FollowsItsAdjustedForce_AndTheCarrierConsumesThePush [1 ms]
+  Message d'erreur :
+   Assert.Equal() Failure: Values differ
+Expected: 0
+Actual:   131072
+  Arborescence des appels de procédure :
+     at Alundra.Tests.Physics.SlideForceWorldTests.W3_ThePassengerOfAPushedCarrier_FollowsItsAdjustedForce_AndTheCarrierConsumesThePush() in D:\development\repo\alundra-casaengine-project-converter\Alundra.Tests\Physics\SlideForceWorldTests.cs:line 341
+   at System.RuntimeMethodHandle.InvokeMethod(Object target, Void** arguments, Signature sig, Boolean isConstructor)
+   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+  Échoué Alundra.Tests.Physics.SlideForceTests.F1_TheFunction_GivesTheWordsTheBinaryWrites_ForEachOfThe37VectorsWithoutClamp(id: 140) [< 1 ms]
+  Message d'erreur :
+   Assert.Equal() Failure: Values differ
+Expected: Tuple (0, 0)
+Actual:   Tuple (-3875971, 0)
+  Arborescence des appels de procédure :
+     at Alundra.Tests.Physics.SlideForceTests.F1_TheFunction_GivesTheWordsTheBinaryWrites_ForEachOfThe37VectorsWithoutClamp(Int32 id) in D:\development\repo\alundra-casaengine-project-converter\Alundra.Tests\Physics\SlideForceTests.cs:line 120
+   at System.RuntimeMethodHandle.InvokeMethod(Object target, Void** arguments, Signature sig, Boolean isConstructor)
+   at System.Reflection.MethodBaseInvoker.InvokeDirectByRefWithFewArgs(Object obj, Span`1 copyOfArgs, BindingFlags invokeAttr)
+  Échoué Alundra.Tests.Physics.SlideForceTests.F1_TheFunction_GivesTheWordsTheBinaryWrites_ForEachOfThe37VectorsWithoutClamp(id: 27) [< 1 ms]
+  Message d'erreur :
+   Assert.Equal() Failure: Values differ
+Expected: Tuple (0, 0)
+Actual:   Tuple (0, -2221640)
+  Arborescence des appels de procédure :
+     at Alundra.Tests.Physics.SlideForceTests.F1_TheFunction_GivesTheWordsTheBinaryWrites_ForEachOfThe37VectorsWithoutClamp(Int32 id) in D:\development\repo\alundra-casaengine-project-converter\Alundra.Tests\Physics\SlideForceTests.cs:line 120
+   at InvokeStub_SlideForceTests.F1_TheFunction_GivesTheWordsTheBinaryWrites_ForEachOfThe37VectorsWithoutClamp(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithOneArg(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Échoué Alundra.Tests.Physics.SlideForceTests.F1_TheFunction_GivesTheWordsTheBinaryWrites_ForEachOfThe37VectorsWithoutClamp(id: 51) [< 1 ms]
+  Message d'erreur :
+   Assert.Equal() Failure: Values differ
+Expected: Tuple (0, 0)
+Actual:   Tuple (0, 131072)
+  Arborescence des appels de procédure :
+     at Alundra.Tests.Physics.SlideForceTests.F1_TheFunction_GivesTheWordsTheBinaryWrites_ForEachOfThe37VectorsWithoutClamp(Int32 id) in D:\development\repo\alundra-casaengine-project-converter\Alundra.Tests\Physics\SlideForceTests.cs:line 120
+   at InvokeStub_SlideForceTests.F1_TheFunction_GivesTheWordsTheBinaryWrites_ForEachOfThe37VectorsWithoutClamp(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithOneArg(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Échoué Alundra.Tests.Physics.SlideForceTests.F1_TheFunction_GivesTheWordsTheBinaryWrites_ForEachOfThe37VectorsWithoutClamp(id: 194) [< 1 ms]
+  Message d'erreur :
+   Assert.Equal() Failure: Values differ
+Expected: Tuple (0, 0)
+Actual:   Tuple (-160093, 131072)
+  Arborescence des appels de procédure :
+     at Alundra.Tests.Physics.SlideForceTests.F1_TheFunction_GivesTheWordsTheBinaryWrites_ForEachOfThe37VectorsWithoutClamp(Int32 id) in D:\development\repo\alundra-casaengine-project-converter\Alundra.Tests\Physics\SlideForceTests.cs:line 120
+   at InvokeStub_SlideForceTests.F1_TheFunction_GivesTheWordsTheBinaryWrites_ForEachOfThe37VectorsWithoutClamp(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithOneArg(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Échoué Alundra.Tests.Physics.SlideForceTests.F1_TheFunction_GivesTheWordsTheBinaryWrites_ForEachOfThe37VectorsWithoutClamp(id: 78) [< 1 ms]
+  Message d'erreur :
+   Assert.Equal() Failure: Values differ
+Expected: Tuple (0, 0)
+Actual:   Tuple (0, 196608)
+  Arborescence des appels de procédure :
+     at Alundra.Tests.Physics.SlideForceTests.F1_TheFunction_GivesTheWordsTheBinaryWrites_ForEachOfThe37VectorsWithoutClamp(Int32 id) in D:\development\repo\alundra-casaengine-project-converter\Alundra.Tests\Physics\SlideForceTests.cs:line 120
+   at InvokeStub_SlideForceTests.F1_TheFunction_GivesTheWordsTheBinaryWrites_ForEachOfThe37VectorsWithoutClamp(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithOneArg(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Échoué Alundra.Tests.Physics.SlideForceTests.F1_TheFunction_GivesTheWordsTheBinaryWrites_ForEachOfThe37VectorsWithoutClamp(id: 33) [< 1 ms]
+  Message d'erreur :
+   Assert.Equal() Failure: Values differ
+Expected: Tuple (0, 0)
+Actual:   Tuple (131072, 196608)
+  Arborescence des appels de procédure :
+     at Alundra.Tests.Physics.SlideForceTests.F1_TheFunction_GivesTheWordsTheBinaryWrites_ForEachOfThe37VectorsWithoutClamp(Int32 id) in D:\development\repo\alundra-casaengine-project-converter\Alundra.Tests\Physics\SlideForceTests.cs:line 120
+   at InvokeStub_SlideForceTests.F1_TheFunction_GivesTheWordsTheBinaryWrites_ForEachOfThe37VectorsWithoutClamp(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithOneArg(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Échoué Alundra.Tests.Physics.SlideForceTests.F1_TheFunction_GivesTheWordsTheBinaryWrites_ForEachOfThe37VectorsWithoutClamp(id: 49) [< 1 ms]
+  Message d'erreur :
+   Assert.Equal() Failure: Values differ
+Expected: Tuple (0, 0)
+Actual:   Tuple (131072, 131072)
+  Arborescence des appels de procédure :
+     at Alundra.Tests.Physics.SlideForceTests.F1_TheFunction_GivesTheWordsTheBinaryWrites_ForEachOfThe37VectorsWithoutClamp(Int32 id) in D:\development\repo\alundra-casaengine-project-converter\Alundra.Tests\Physics\SlideForceTests.cs:line 120
+   at InvokeStub_SlideForceTests.F1_TheFunction_GivesTheWordsTheBinaryWrites_ForEachOfThe37VectorsWithoutClamp(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithOneArg(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Échoué Alundra.Tests.Physics.SlideForceTests.F1_TheFunction_GivesTheWordsTheBinaryWrites_ForEachOfThe37VectorsWithoutClamp(id: 14) [< 1 ms]
+  Message d'erreur :
+   Assert.Equal() Failure: Values differ
+Expected: Tuple (0, 0)
+Actual:   Tuple (0, 3512365)
+  Arborescence des appels de procédure :
+     at Alundra.Tests.Physics.SlideForceTests.F1_TheFunction_GivesTheWordsTheBinaryWrites_ForEachOfThe37VectorsWithoutClamp(Int32 id) in D:\development\repo\alundra-casaengine-project-converter\Alundra.Tests\Physics\SlideForceTests.cs:line 120
+   at InvokeStub_SlideForceTests.F1_TheFunction_GivesTheWordsTheBinaryWrites_ForEachOfThe37VectorsWithoutClamp(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithOneArg(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Échoué Alundra.Tests.Physics.SlideForceTests.F1_TheFunction_GivesTheWordsTheBinaryWrites_ForEachOfThe37VectorsWithoutClamp(id: 186) [< 1 ms]
+  Message d'erreur :
+   Assert.Equal() Failure: Values differ
+Expected: Tuple (0, 0)
+Actual:   Tuple (-2924953, 0)
+  Arborescence des appels de procédure :
+     at Alundra.Tests.Physics.SlideForceTests.F1_TheFunction_GivesTheWordsTheBinaryWrites_ForEachOfThe37VectorsWithoutClamp(Int32 id) in D:\development\repo\alundra-casaengine-project-converter\Alundra.Tests\Physics\SlideForceTests.cs:line 120
+   at InvokeStub_SlideForceTests.F1_TheFunction_GivesTheWordsTheBinaryWrites_ForEachOfThe37VectorsWithoutClamp(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithOneArg(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Échoué Alundra.Tests.Physics.SlideForceTests.F1_TheFunction_GivesTheWordsTheBinaryWrites_ForEachOfThe37VectorsWithoutClamp(id: 58) [< 1 ms]
+  Message d'erreur :
+   Assert.Equal() Failure: Values differ
+Expected: Tuple (0, 0)
+Actual:   Tuple (4073664, 0)
+  Arborescence des appels de procédure :
+     at Alundra.Tests.Physics.SlideForceTests.F1_TheFunction_GivesTheWordsTheBinaryWrites_ForEachOfThe37VectorsWithoutClamp(Int32 id) in D:\development\repo\alundra-casaengine-project-converter\Alundra.Tests\Physics\SlideForceTests.cs:line 120
+   at InvokeStub_SlideForceTests.F1_TheFunction_GivesTheWordsTheBinaryWrites_ForEachOfThe37VectorsWithoutClamp(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithOneArg(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Échoué Alundra.Tests.Physics.SlideForceTests.F1_TheFunction_GivesTheWordsTheBinaryWrites_ForEachOfThe37VectorsWithoutClamp(id: 66) [< 1 ms]
+  Message d'erreur :
+   Assert.Equal() Failure: Values differ
+Expected: Tuple (0, 0)
+Actual:   Tuple (-196608, 0)
+  Arborescence des appels de procédure :
+     at Alundra.Tests.Physics.SlideForceTests.F1_TheFunction_GivesTheWordsTheBinaryWrites_ForEachOfThe37VectorsWithoutClamp(Int32 id) in D:\development\repo\alundra-casaengine-project-converter\Alundra.Tests\Physics\SlideForceTests.cs:line 120
+   at InvokeStub_SlideForceTests.F1_TheFunction_GivesTheWordsTheBinaryWrites_ForEachOfThe37VectorsWithoutClamp(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithOneArg(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Échoué Alundra.Tests.Physics.SlideForceTests.F1_TheFunction_GivesTheWordsTheBinaryWrites_ForEachOfThe37VectorsWithoutClamp(id: 30) [< 1 ms]
+  Message d'erreur :
+   Assert.Equal() Failure: Values differ
+Expected: Tuple (0, 0)
+Actual:   Tuple (196608, -2147483648)
+  Arborescence des appels de procédure :
+     at Alundra.Tests.Physics.SlideForceTests.F1_TheFunction_GivesTheWordsTheBinaryWrites_ForEachOfThe37VectorsWithoutClamp(Int32 id) in D:\development\repo\alundra-casaengine-project-converter\Alundra.Tests\Physics\SlideForceTests.cs:line 120
+   at InvokeStub_SlideForceTests.F1_TheFunction_GivesTheWordsTheBinaryWrites_ForEachOfThe37VectorsWithoutClamp(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithOneArg(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Échoué Alundra.Tests.Physics.SlideForceTests.F1_TheFunction_GivesTheWordsTheBinaryWrites_ForEachOfThe37VectorsWithoutClamp(id: 85) [< 1 ms]
+  Message d'erreur :
+   Assert.Equal() Failure: Values differ
+Expected: Tuple (0, 0)
+Actual:   Tuple (-131072, 3461945)
+  Arborescence des appels de procédure :
+     at Alundra.Tests.Physics.SlideForceTests.F1_TheFunction_GivesTheWordsTheBinaryWrites_ForEachOfThe37VectorsWithoutClamp(Int32 id) in D:\development\repo\alundra-casaengine-project-converter\Alundra.Tests\Physics\SlideForceTests.cs:line 120
+   at InvokeStub_SlideForceTests.F1_TheFunction_GivesTheWordsTheBinaryWrites_ForEachOfThe37VectorsWithoutClamp(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithOneArg(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Échoué Alundra.Tests.Physics.SlideForceTests.F1_TheFunction_GivesTheWordsTheBinaryWrites_ForEachOfThe37VectorsWithoutClamp(id: 101) [< 1 ms]
+  Message d'erreur :
+   Assert.Equal() Failure: Values differ
+Expected: Tuple (0, 0)
+Actual:   Tuple (131072, 196608)
+  Arborescence des appels de procédure :
+     at Alundra.Tests.Physics.SlideForceTests.F1_TheFunction_GivesTheWordsTheBinaryWrites_ForEachOfThe37VectorsWithoutClamp(Int32 id) in D:\development\repo\alundra-casaengine-project-converter\Alundra.Tests\Physics\SlideForceTests.cs:line 120
+   at InvokeStub_SlideForceTests.F1_TheFunction_GivesTheWordsTheBinaryWrites_ForEachOfThe37VectorsWithoutClamp(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithOneArg(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Échoué Alundra.Tests.Physics.SlideForceTests.F1_TheFunction_GivesTheWordsTheBinaryWrites_ForEachOfThe37VectorsWithoutClamp(id: 60) [< 1 ms]
+  Message d'erreur :
+   Assert.Equal() Failure: Values differ
+Expected: Tuple (0, 0)
+Actual:   Tuple (-131072, -2471297)
+  Arborescence des appels de procédure :
+     at Alundra.Tests.Physics.SlideForceTests.F1_TheFunction_GivesTheWordsTheBinaryWrites_ForEachOfThe37VectorsWithoutClamp(Int32 id) in D:\development\repo\alundra-casaengine-project-converter\Alundra.Tests\Physics\SlideForceTests.cs:line 120
+   at InvokeStub_SlideForceTests.F1_TheFunction_GivesTheWordsTheBinaryWrites_ForEachOfThe37VectorsWithoutClamp(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithOneArg(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Échoué Alundra.Tests.Physics.SlideForceTests.F1_TheFunction_GivesTheWordsTheBinaryWrites_ForEachOfThe37VectorsWithoutClamp(id: 15) [< 1 ms]
+  Message d'erreur :
+   Assert.Equal() Failure: Values differ
+Expected: Tuple (0, 0)
+Actual:   Tuple (0, -196608)
+  Arborescence des appels de procédure :
+     at Alundra.Tests.Physics.SlideForceTests.F1_TheFunction_GivesTheWordsTheBinaryWrites_ForEachOfThe37VectorsWithoutClamp(Int32 id) in D:\development\repo\alundra-casaengine-project-converter\Alundra.Tests\Physics\SlideForceTests.cs:line 120
+   at InvokeStub_SlideForceTests.F1_TheFunction_GivesTheWordsTheBinaryWrites_ForEachOfThe37VectorsWithoutClamp(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithOneArg(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Échoué Alundra.Tests.Physics.SlideForceTests.F1_TheFunction_GivesTheWordsTheBinaryWrites_ForEachOfThe37VectorsWithoutClamp(id: 29) [< 1 ms]
+  Message d'erreur :
+   Assert.Equal() Failure: Values differ
+Expected: Tuple (0, 0)
+Actual:   Tuple (196608, 0)
+  Arborescence des appels de procédure :
+     at Alundra.Tests.Physics.SlideForceTests.F1_TheFunction_GivesTheWordsTheBinaryWrites_ForEachOfThe37VectorsWithoutClamp(Int32 id) in D:\development\repo\alundra-casaengine-project-converter\Alundra.Tests\Physics\SlideForceTests.cs:line 120
+   at InvokeStub_SlideForceTests.F1_TheFunction_GivesTheWordsTheBinaryWrites_ForEachOfThe37VectorsWithoutClamp(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithOneArg(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Échoué Alundra.Tests.Physics.SlideForceTests.F1_TheFunction_GivesTheWordsTheBinaryWrites_ForEachOfThe37VectorsWithoutClamp(id: 174) [< 1 ms]
+  Message d'erreur :
+   Assert.Equal() Failure: Values differ
+Expected: Tuple (0, 0)
+Actual:   Tuple (131072, -131072)
+  Arborescence des appels de procédure :
+     at Alundra.Tests.Physics.SlideForceTests.F1_TheFunction_GivesTheWordsTheBinaryWrites_ForEachOfThe37VectorsWithoutClamp(Int32 id) in D:\development\repo\alundra-casaengine-project-converter\Alundra.Tests\Physics\SlideForceTests.cs:line 120
+   at InvokeStub_SlideForceTests.F1_TheFunction_GivesTheWordsTheBinaryWrites_ForEachOfThe37VectorsWithoutClamp(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithOneArg(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Échoué Alundra.Tests.Physics.SlideForceTests.F1_TheFunction_GivesTheWordsTheBinaryWrites_ForEachOfThe37VectorsWithoutClamp(id: 12) [< 1 ms]
+  Message d'erreur :
+   Assert.Equal() Failure: Values differ
+Expected: Tuple (0, 0)
+Actual:   Tuple (3270902, 3270902)
+  Arborescence des appels de procédure :
+     at Alundra.Tests.Physics.SlideForceTests.F1_TheFunction_GivesTheWordsTheBinaryWrites_ForEachOfThe37VectorsWithoutClamp(Int32 id) in D:\development\repo\alundra-casaengine-project-converter\Alundra.Tests\Physics\SlideForceTests.cs:line 120
+   at InvokeStub_SlideForceTests.F1_TheFunction_GivesTheWordsTheBinaryWrites_ForEachOfThe37VectorsWithoutClamp(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithOneArg(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Échoué Alundra.Tests.Physics.SlideForceTests.F1_TheFunction_GivesTheWordsTheBinaryWrites_ForEachOfThe37VectorsWithoutClamp(id: 126) [< 1 ms]
+  Message d'erreur :
+   Assert.Equal() Failure: Values differ
+Expected: Tuple (0, 0)
+Actual:   Tuple (196608, 131072)
+  Arborescence des appels de procédure :
+     at Alundra.Tests.Physics.SlideForceTests.F1_TheFunction_GivesTheWordsTheBinaryWrites_ForEachOfThe37VectorsWithoutClamp(Int32 id) in D:\development\repo\alundra-casaengine-project-converter\Alundra.Tests\Physics\SlideForceTests.cs:line 120
+   at InvokeStub_SlideForceTests.F1_TheFunction_GivesTheWordsTheBinaryWrites_ForEachOfThe37VectorsWithoutClamp(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithOneArg(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Échoué Alundra.Tests.Physics.SlideForceTests.F1_TheFunction_GivesTheWordsTheBinaryWrites_ForEachOfThe37VectorsWithoutClamp(id: 135) [< 1 ms]
+  Message d'erreur :
+   Assert.Equal() Failure: Values differ
+Expected: Tuple (0, 0)
+Actual:   Tuple (131072, 196608)
+  Arborescence des appels de procédure :
+     at Alundra.Tests.Physics.SlideForceTests.F1_TheFunction_GivesTheWordsTheBinaryWrites_ForEachOfThe37VectorsWithoutClamp(Int32 id) in D:\development\repo\alundra-casaengine-project-converter\Alundra.Tests\Physics\SlideForceTests.cs:line 120
+   at InvokeStub_SlideForceTests.F1_TheFunction_GivesTheWordsTheBinaryWrites_ForEachOfThe37VectorsWithoutClamp(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithOneArg(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Échoué Alundra.Tests.Physics.SlideForceTests.F1_TheFunction_GivesTheWordsTheBinaryWrites_ForEachOfThe37VectorsWithoutClamp(id: 180) [< 1 ms]
+  Message d'erreur :
+   Assert.Equal() Failure: Values differ
+Expected: Tuple (0, 0)
+Actual:   Tuple (-131072, 0)
+  Arborescence des appels de procédure :
+     at Alundra.Tests.Physics.SlideForceTests.F1_TheFunction_GivesTheWordsTheBinaryWrites_ForEachOfThe37VectorsWithoutClamp(Int32 id) in D:\development\repo\alundra-casaengine-project-converter\Alundra.Tests\Physics\SlideForceTests.cs:line 120
+   at InvokeStub_SlideForceTests.F1_TheFunction_GivesTheWordsTheBinaryWrites_ForEachOfThe37VectorsWithoutClamp(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithOneArg(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Échoué Alundra.Tests.Physics.SlideForceTests.F1_TheFunction_GivesTheWordsTheBinaryWrites_ForEachOfThe37VectorsWithoutClamp(id: 44) [< 1 ms]
+  Message d'erreur :
+   Assert.Equal() Failure: Values differ
+Expected: Tuple (0, 0)
+Actual:   Tuple (131072, -196608)
+  Arborescence des appels de procédure :
+     at Alundra.Tests.Physics.SlideForceTests.F1_TheFunction_GivesTheWordsTheBinaryWrites_ForEachOfThe37VectorsWithoutClamp(Int32 id) in D:\development\repo\alundra-casaengine-project-converter\Alundra.Tests\Physics\SlideForceTests.cs:line 120
+   at InvokeStub_SlideForceTests.F1_TheFunction_GivesTheWordsTheBinaryWrites_ForEachOfThe37VectorsWithoutClamp(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithOneArg(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Échoué Alundra.Tests.Physics.SlideForceTests.F1_TheFunction_GivesTheWordsTheBinaryWrites_ForEachOfThe37VectorsWithoutClamp(id: 154) [< 1 ms]
+  Message d'erreur :
+   Assert.Equal() Failure: Values differ
+Expected: Tuple (0, 0)
+Actual:   Tuple (131072, 2147483647)
+  Arborescence des appels de procédure :
+     at Alundra.Tests.Physics.SlideForceTests.F1_TheFunction_GivesTheWordsTheBinaryWrites_ForEachOfThe37VectorsWithoutClamp(Int32 id) in D:\development\repo\alundra-casaengine-project-converter\Alundra.Tests\Physics\SlideForceTests.cs:line 120
+   at InvokeStub_SlideForceTests.F1_TheFunction_GivesTheWordsTheBinaryWrites_ForEachOfThe37VectorsWithoutClamp(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithOneArg(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Échoué Alundra.Tests.Physics.SlideForceTests.F1_TheFunction_GivesTheWordsTheBinaryWrites_ForEachOfThe37VectorsWithoutClamp(id: 171) [< 1 ms]
+  Message d'erreur :
+   Assert.Equal() Failure: Values differ
+Expected: Tuple (0, 0)
+Actual:   Tuple (196608, 131072)
+  Arborescence des appels de procédure :
+     at Alundra.Tests.Physics.SlideForceTests.F1_TheFunction_GivesTheWordsTheBinaryWrites_ForEachOfThe37VectorsWithoutClamp(Int32 id) in D:\development\repo\alundra-casaengine-project-converter\Alundra.Tests\Physics\SlideForceTests.cs:line 120
+   at InvokeStub_SlideForceTests.F1_TheFunction_GivesTheWordsTheBinaryWrites_ForEachOfThe37VectorsWithoutClamp(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithOneArg(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Échoué Alundra.Tests.Physics.SlideForceTests.F1_TheFunction_GivesTheWordsTheBinaryWrites_ForEachOfThe37VectorsWithoutClamp(id: 48) [< 1 ms]
+  Message d'erreur :
+   Assert.Equal() Failure: Values differ
+Expected: Tuple (0, 0)
+Actual:   Tuple (-131072, 0)
+  Arborescence des appels de procédure :
+     at Alundra.Tests.Physics.SlideForceTests.F1_TheFunction_GivesTheWordsTheBinaryWrites_ForEachOfThe37VectorsWithoutClamp(Int32 id) in D:\development\repo\alundra-casaengine-project-converter\Alundra.Tests\Physics\SlideForceTests.cs:line 120
+   at InvokeStub_SlideForceTests.F1_TheFunction_GivesTheWordsTheBinaryWrites_ForEachOfThe37VectorsWithoutClamp(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithOneArg(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Échoué Alundra.Tests.Physics.SlideForceTests.F1_TheFunction_GivesTheWordsTheBinaryWrites_ForEachOfThe37VectorsWithoutClamp(id: 41) [< 1 ms]
+  Message d'erreur :
+   Assert.Equal() Failure: Values differ
+Expected: Tuple (0, 0)
+Actual:   Tuple (131072, 2147483647)
+  Arborescence des appels de procédure :
+     at Alundra.Tests.Physics.SlideForceTests.F1_TheFunction_GivesTheWordsTheBinaryWrites_ForEachOfThe37VectorsWithoutClamp(Int32 id) in D:\development\repo\alundra-casaengine-project-converter\Alundra.Tests\Physics\SlideForceTests.cs:line 120
+   at InvokeStub_SlideForceTests.F1_TheFunction_GivesTheWordsTheBinaryWrites_ForEachOfThe37VectorsWithoutClamp(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithOneArg(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Échoué Alundra.Tests.Physics.SlideForceTests.F1_TheFunction_GivesTheWordsTheBinaryWrites_ForEachOfThe37VectorsWithoutClamp(id: 167) [< 1 ms]
+  Message d'erreur :
+   Assert.Equal() Failure: Values differ
+Expected: Tuple (0, 0)
+Actual:   Tuple (196608, 131072)
+  Arborescence des appels de procédure :
+     at Alundra.Tests.Physics.SlideForceTests.F1_TheFunction_GivesTheWordsTheBinaryWrites_ForEachOfThe37VectorsWithoutClamp(Int32 id) in D:\development\repo\alundra-casaengine-project-converter\Alundra.Tests\Physics\SlideForceTests.cs:line 120
+   at InvokeStub_SlideForceTests.F1_TheFunction_GivesTheWordsTheBinaryWrites_ForEachOfThe37VectorsWithoutClamp(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithOneArg(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Échoué Alundra.Tests.Physics.SlideForceTests.F1_TheFunction_GivesTheWordsTheBinaryWrites_ForEachOfThe37VectorsWithoutClamp(id: 176) [< 1 ms]
+  Message d'erreur :
+   Assert.Equal() Failure: Values differ
+Expected: Tuple (0, 0)
+Actual:   Tuple (196608, -131072)
+  Arborescence des appels de procédure :
+     at Alundra.Tests.Physics.SlideForceTests.F1_TheFunction_GivesTheWordsTheBinaryWrites_ForEachOfThe37VectorsWithoutClamp(Int32 id) in D:\development\repo\alundra-casaengine-project-converter\Alundra.Tests\Physics\SlideForceTests.cs:line 120
+   at InvokeStub_SlideForceTests.F1_TheFunction_GivesTheWordsTheBinaryWrites_ForEachOfThe37VectorsWithoutClamp(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithOneArg(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Échoué Alundra.Tests.Physics.SlideForceTests.F1_TheFunction_GivesTheWordsTheBinaryWrites_ForEachOfThe37VectorsWithoutClamp(id: 56) [< 1 ms]
+  Message d'erreur :
+   Assert.Equal() Failure: Values differ
+Expected: Tuple (0, 0)
+Actual:   Tuple (131072, 0)
+  Arborescence des appels de procédure :
+     at Alundra.Tests.Physics.SlideForceTests.F1_TheFunction_GivesTheWordsTheBinaryWrites_ForEachOfThe37VectorsWithoutClamp(Int32 id) in D:\development\repo\alundra-casaengine-project-converter\Alundra.Tests\Physics\SlideForceTests.cs:line 120
+   at InvokeStub_SlideForceTests.F1_TheFunction_GivesTheWordsTheBinaryWrites_ForEachOfThe37VectorsWithoutClamp(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithOneArg(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Échoué Alundra.Tests.Physics.SlideForceTests.F1_TheFunction_GivesTheWordsTheBinaryWrites_ForEachOfThe37VectorsWithoutClamp(id: 71) [< 1 ms]
+  Message d'erreur :
+   Assert.Equal() Failure: Values differ
+Expected: Tuple (0, 0)
+Actual:   Tuple (0, -131072)
+  Arborescence des appels de procédure :
+     at Alundra.Tests.Physics.SlideForceTests.F1_TheFunction_GivesTheWordsTheBinaryWrites_ForEachOfThe37VectorsWithoutClamp(Int32 id) in D:\development\repo\alundra-casaengine-project-converter\Alundra.Tests\Physics\SlideForceTests.cs:line 120
+   at InvokeStub_SlideForceTests.F1_TheFunction_GivesTheWordsTheBinaryWrites_ForEachOfThe37VectorsWithoutClamp(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithOneArg(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Échoué Alundra.Tests.Physics.SlideForceTests.F1_TheFunction_GivesTheWordsTheBinaryWrites_ForEachOfThe37VectorsWithoutClamp(id: 127) [< 1 ms]
+  Message d'erreur :
+   Assert.Equal() Failure: Values differ
+Expected: Tuple (0, 0)
+Actual:   Tuple (131072, 0)
+  Arborescence des appels de procédure :
+     at Alundra.Tests.Physics.SlideForceTests.F1_TheFunction_GivesTheWordsTheBinaryWrites_ForEachOfThe37VectorsWithoutClamp(Int32 id) in D:\development\repo\alundra-casaengine-project-converter\Alundra.Tests\Physics\SlideForceTests.cs:line 120
+   at InvokeStub_SlideForceTests.F1_TheFunction_GivesTheWordsTheBinaryWrites_ForEachOfThe37VectorsWithoutClamp(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithOneArg(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Échoué Alundra.Tests.Physics.SlideForceTests.F1_TheFunction_GivesTheWordsTheBinaryWrites_ForEachOfThe37VectorsWithoutClamp(id: 45) [< 1 ms]
+  Message d'erreur :
+   Assert.Equal() Failure: Values differ
+Expected: Tuple (0, 0)
+Actual:   Tuple (-196608, 196608)
+  Arborescence des appels de procédure :
+     at Alundra.Tests.Physics.SlideForceTests.F1_TheFunction_GivesTheWordsTheBinaryWrites_ForEachOfThe37VectorsWithoutClamp(Int32 id) in D:\development\repo\alundra-casaengine-project-converter\Alundra.Tests\Physics\SlideForceTests.cs:line 120
+   at InvokeStub_SlideForceTests.F1_TheFunction_GivesTheWordsTheBinaryWrites_ForEachOfThe37VectorsWithoutClamp(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithOneArg(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Échoué Alundra.Tests.Physics.SlideForceTests.F1_TheFunction_GivesTheWordsTheBinaryWrites_ForEachOfThe37VectorsWithoutClamp(id: 102) [< 1 ms]
+  Message d'erreur :
+   Assert.Equal() Failure: Values differ
+Expected: Tuple (0, 0)
+Actual:   Tuple (-196608, 0)
+  Arborescence des appels de procédure :
+     at Alundra.Tests.Physics.SlideForceTests.F1_TheFunction_GivesTheWordsTheBinaryWrites_ForEachOfThe37VectorsWithoutClamp(Int32 id) in D:\development\repo\alundra-casaengine-project-converter\Alundra.Tests\Physics\SlideForceTests.cs:line 120
+   at InvokeStub_SlideForceTests.F1_TheFunction_GivesTheWordsTheBinaryWrites_ForEachOfThe37VectorsWithoutClamp(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithOneArg(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Échoué Alundra.Tests.Physics.SlideForceTests.F1_TheFunction_GivesTheWordsTheBinaryWrites_ForEachOfThe37VectorsWithoutClamp(id: 37) [< 1 ms]
+  Message d'erreur :
+   Assert.Equal() Failure: Values differ
+Expected: Tuple (0, 0)
+Actual:   Tuple (131072, 0)
+  Arborescence des appels de procédure :
+     at Alundra.Tests.Physics.SlideForceTests.F1_TheFunction_GivesTheWordsTheBinaryWrites_ForEachOfThe37VectorsWithoutClamp(Int32 id) in D:\development\repo\alundra-casaengine-project-converter\Alundra.Tests\Physics\SlideForceTests.cs:line 120
+   at InvokeStub_SlideForceTests.F1_TheFunction_GivesTheWordsTheBinaryWrites_ForEachOfThe37VectorsWithoutClamp(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithOneArg(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+Message du collecteur de données 'Blame' : Tous les tests ont fini de s'exécuter. Le fichier de séquence ne sera pas généré.
+
+Échoué!  - échec :    37, réussite :   140, ignorée(s) :     0, total :   177, durée : 6 s - Alundra.Tests.dll (net9.0)
+[xUnit.net 00:00:03.63]     Alundra.Tests.Physics.SlideForceWorldTests.W2_APushOf131072_MovesTheHeroBy2PixelsAtTheTick_ThenNothingAtTheNext [FAIL]
+[xUnit.net 00:00:07.07]     Alundra.Tests.Physics.SlideForceWorldTests.W3_ThePassengerOfAPushedCarrier_FollowsItsAdjustedForce_AndTheCarrierConsumesThePush [FAIL]
+[xUnit.net 00:00:07.08]     Alundra.Tests.Physics.SlideForceTests.F1_TheFunction_GivesTheWordsTheBinaryWrites_ForEachOfThe37VectorsWithoutClamp(id: 140) [FAIL]
+[xUnit.net 00:00:07.08]     Alundra.Tests.Physics.SlideForceTests.F1_TheFunction_GivesTheWordsTheBinaryWrites_ForEachOfThe37VectorsWithoutClamp(id: 27) [FAIL]
+[xUnit.net 00:00:07.08]     Alundra.Tests.Physics.SlideForceTests.F1_TheFunction_GivesTheWordsTheBinaryWrites_ForEachOfThe37VectorsWithoutClamp(id: 51) [FAIL]
+[xUnit.net 00:00:07.08]     Alundra.Tests.Physics.SlideForceTests.F1_TheFunction_GivesTheWordsTheBinaryWrites_ForEachOfThe37VectorsWithoutClamp(id: 194) [FAIL]
+[xUnit.net 00:00:07.08]     Alundra.Tests.Physics.SlideForceTests.F1_TheFunction_GivesTheWordsTheBinaryWrites_ForEachOfThe37VectorsWithoutClamp(id: 78) [FAIL]
+[xUnit.net 00:00:07.08]     Alundra.Tests.Physics.SlideForceTests.F1_TheFunction_GivesTheWordsTheBinaryWrites_ForEachOfThe37VectorsWithoutClamp(id: 33) [FAIL]
+[xUnit.net 00:00:07.09]     Alundra.Tests.Physics.SlideForceTests.F1_TheFunction_GivesTheWordsTheBinaryWrites_ForEachOfThe37VectorsWithoutClamp(id: 49) [FAIL]
+[xUnit.net 00:00:07.09]     Alundra.Tests.Physics.SlideForceTests.F1_TheFunction_GivesTheWordsTheBinaryWrites_ForEachOfThe37VectorsWithoutClamp(id: 14) [FAIL]
+[xUnit.net 00:00:07.09]     Alundra.Tests.Physics.SlideForceTests.F1_TheFunction_GivesTheWordsTheBinaryWrites_ForEachOfThe37VectorsWithoutClamp(id: 186) [FAIL]
+[xUnit.net 00:00:07.09]     Alundra.Tests.Physics.SlideForceTests.F1_TheFunction_GivesTheWordsTheBinaryWrites_ForEachOfThe37VectorsWithoutClamp(id: 58) [FAIL]
+[xUnit.net 00:00:07.09]     Alundra.Tests.Physics.SlideForceTests.F1_TheFunction_GivesTheWordsTheBinaryWrites_ForEachOfThe37VectorsWithoutClamp(id: 66) [FAIL]
+[xUnit.net 00:00:07.09]     Alundra.Tests.Physics.SlideForceTests.F1_TheFunction_GivesTheWordsTheBinaryWrites_ForEachOfThe37VectorsWithoutClamp(id: 30) [FAIL]
+[xUnit.net 00:00:07.09]     Alundra.Tests.Physics.SlideForceTests.F1_TheFunction_GivesTheWordsTheBinaryWrites_ForEachOfThe37VectorsWithoutClamp(id: 85) [FAIL]
+[xUnit.net 00:00:07.09]     Alundra.Tests.Physics.SlideForceTests.F1_TheFunction_GivesTheWordsTheBinaryWrites_ForEachOfThe37VectorsWithoutClamp(id: 101) [FAIL]
+[xUnit.net 00:00:07.09]     Alundra.Tests.Physics.SlideForceTests.F1_TheFunction_GivesTheWordsTheBinaryWrites_ForEachOfThe37VectorsWithoutClamp(id: 60) [FAIL]
+[xUnit.net 00:00:07.09]     Alundra.Tests.Physics.SlideForceTests.F1_TheFunction_GivesTheWordsTheBinaryWrites_ForEachOfThe37VectorsWithoutClamp(id: 15) [FAIL]
+[xUnit.net 00:00:07.10]     Alundra.Tests.Physics.SlideForceTests.F1_TheFunction_GivesTheWordsTheBinaryWrites_ForEachOfThe37VectorsWithoutClamp(id: 29) [FAIL]
+[xUnit.net 00:00:07.10]     Alundra.Tests.Physics.SlideForceTests.F1_TheFunction_GivesTheWordsTheBinaryWrites_ForEachOfThe37VectorsWithoutClamp(id: 174) [FAIL]
+[xUnit.net 00:00:07.10]     Alundra.Tests.Physics.SlideForceTests.F1_TheFunction_GivesTheWordsTheBinaryWrites_ForEachOfThe37VectorsWithoutClamp(id: 12) [FAIL]
+[xUnit.net 00:00:07.10]     Alundra.Tests.Physics.SlideForceTests.F1_TheFunction_GivesTheWordsTheBinaryWrites_ForEachOfThe37VectorsWithoutClamp(id: 126) [FAIL]
+[xUnit.net 00:00:07.10]     Alundra.Tests.Physics.SlideForceTests.F1_TheFunction_GivesTheWordsTheBinaryWrites_ForEachOfThe37VectorsWithoutClamp(id: 135) [FAIL]
+[xUnit.net 00:00:07.10]     Alundra.Tests.Physics.SlideForceTests.F1_TheFunction_GivesTheWordsTheBinaryWrites_ForEachOfThe37VectorsWithoutClamp(id: 180) [FAIL]
+[xUnit.net 00:00:07.10]     Alundra.Tests.Physics.SlideForceTests.F1_TheFunction_GivesTheWordsTheBinaryWrites_ForEachOfThe37VectorsWithoutClamp(id: 44) [FAIL]
+[xUnit.net 00:00:07.10]     Alundra.Tests.Physics.SlideForceTests.F1_TheFunction_GivesTheWordsTheBinaryWrites_ForEachOfThe37VectorsWithoutClamp(id: 154) [FAIL]
+[xUnit.net 00:00:07.12]     Alundra.Tests.Physics.SlideForceTests.F1_TheFunction_GivesTheWordsTheBinaryWrites_ForEachOfThe37VectorsWithoutClamp(id: 171) [FAIL]
+[xUnit.net 00:00:07.12]     Alundra.Tests.Physics.SlideForceTests.F1_TheFunction_GivesTheWordsTheBinaryWrites_ForEachOfThe37VectorsWithoutClamp(id: 48) [FAIL]
+[xUnit.net 00:00:07.12]     Alundra.Tests.Physics.SlideForceTests.F1_TheFunction_GivesTheWordsTheBinaryWrites_ForEachOfThe37VectorsWithoutClamp(id: 41) [FAIL]
+[xUnit.net 00:00:07.12]     Alundra.Tests.Physics.SlideForceTests.F1_TheFunction_GivesTheWordsTheBinaryWrites_ForEachOfThe37VectorsWithoutClamp(id: 167) [FAIL]
+[xUnit.net 00:00:07.12]     Alundra.Tests.Physics.SlideForceTests.F1_TheFunction_GivesTheWordsTheBinaryWrites_ForEachOfThe37VectorsWithoutClamp(id: 176) [FAIL]
+[xUnit.net 00:00:07.12]     Alundra.Tests.Physics.SlideForceTests.F1_TheFunction_GivesTheWordsTheBinaryWrites_ForEachOfThe37VectorsWithoutClamp(id: 56) [FAIL]
+[xUnit.net 00:00:07.12]     Alundra.Tests.Physics.SlideForceTests.F1_TheFunction_GivesTheWordsTheBinaryWrites_ForEachOfThe37VectorsWithoutClamp(id: 71) [FAIL]
+[xUnit.net 00:00:07.13]     Alundra.Tests.Physics.SlideForceTests.F1_TheFunction_GivesTheWordsTheBinaryWrites_ForEachOfThe37VectorsWithoutClamp(id: 127) [FAIL]
+[xUnit.net 00:00:07.13]     Alundra.Tests.Physics.SlideForceTests.F1_TheFunction_GivesTheWordsTheBinaryWrites_ForEachOfThe37VectorsWithoutClamp(id: 45) [FAIL]
+[xUnit.net 00:00:07.13]     Alundra.Tests.Physics.SlideForceTests.F1_TheFunction_GivesTheWordsTheBinaryWrites_ForEachOfThe37VectorsWithoutClamp(id: 102) [FAIL]
+[xUnit.net 00:00:07.13]     Alundra.Tests.Physics.SlideForceTests.F1_TheFunction_GivesTheWordsTheBinaryWrites_ForEachOfThe37VectorsWithoutClamp(id: 37) [FAIL]

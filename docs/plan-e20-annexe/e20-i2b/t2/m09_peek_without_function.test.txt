@@ -1,0 +1,15 @@
+Série de tests pour D:\development\repo\alundra-casaengine-project-converter\Alundra.Tests\bin\Release\net9.0-windows\Alundra.Tests.dll (.NETCoreApp,Version=v9.0)
+Au total, 1 fichiers de test ont correspondu au modèle spécifié.
+  Échoué Alundra.Tests.Physics.SlideForceWorldTests.W3_ThePassengerOfAPushedCarrier_FollowsItsAdjustedForce_AndTheCarrierConsumesThePush [2 ms]
+  Message d'erreur :
+   Assert.Equal() Failure: Values differ
+Expected: 10354688
+Actual:   10223616
+  Arborescence des appels de procédure :
+     at Alundra.Tests.Physics.SlideForceWorldTests.W3_ThePassengerOfAPushedCarrier_FollowsItsAdjustedForce_AndTheCarrierConsumesThePush() in D:\development\repo\alundra-casaengine-project-converter\Alundra.Tests\Physics\SlideForceWorldTests.cs:line 342
+   at System.RuntimeMethodHandle.InvokeMethod(Object target, Void** arguments, Signature sig, Boolean isConstructor)
+   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+Message du collecteur de données 'Blame' : Tous les tests ont fini de s'exécuter. Le fichier de séquence ne sera pas généré.
+
+Échoué!  - échec :     1, réussite :   176, ignorée(s) :     0, total :   177, durée : 6 s - Alundra.Tests.dll (net9.0)
+[xUnit.net 00:00:07.11]     Alundra.Tests.Physics.SlideForceWorldTests.W3_ThePassengerOfAPushedCarrier_FollowsItsAdjustedForce_AndTheCarrierConsumesThePush [FAIL]
