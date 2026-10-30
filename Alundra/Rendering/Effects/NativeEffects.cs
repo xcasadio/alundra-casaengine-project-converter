@@ -498,6 +498,34 @@ public static class NativeEffects
     /// </summary>
     public static void CreateLandingDust(EffectReservoir reservoir, int dustEffect, int slope, int x, int y, int z)
     {
+        unchecked
+        {
+            if (IsWaterSlope(slope))
+            {
+                var splash = reservoir.Create(false, SplashEffect, 0, x, y, z);
+                if (splash != null)
+                {
+                    StepDustCreatedForTests?.Invoke(splash);
+                }
+
+                return;
+            }
+
+            for (var i = 0; i < 3; i++)
+            {
+                var slot = reservoir.Create(false, dustEffect, 0, x, y, z);
+                if (slot == null)
+                {
+                    continue;
+                }
+
+                var r1 = (uint)GameRandom.Next();
+                var r2 = (uint)GameRandom.Next();
+                slot.ForceX = Hi(r1, 0x30001) - 0x18000;
+                slot.ForceY = Hi(r2, 0x20001) - 0x10000;
+                StepDustCreatedForTests?.Invoke(slot);
+            }
+        }
     }
 
     /// <summary>The global effect of a hit: the spark (<c>0x8003BDD8(0, 9, 0, x, y, z)</c>, bank 0, effect 9).</summary>

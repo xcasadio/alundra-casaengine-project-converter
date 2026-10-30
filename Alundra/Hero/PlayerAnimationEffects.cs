@@ -266,8 +266,18 @@ internal static class PlayerAnimationEffects
         }
     }
 
-    /// <summary>Stub (E20.e2 T2b) of the landing, <c>0x80030224-0x800303CC</c>: the sound of the slope (11 on a flat ground) and the dust effect 7. Called only when the hero lands (the guards are in <see cref="Create"/>). Not ported yet.</summary>
-    private static void PlayerLandingEffects(EntityScriptProxy player, int mode) => Record(mode, LandingStubName, player);
+    /// <summary>
+    /// The landing, <c>0x80030224-0x800303CC</c>: the sound of the slope of <see cref="HeroStepTables.LandingSoundBySlope"/> (11 on a flat ground), then the dust (<see cref="NativeEffects.CreateLandingDust"/>, queued). Called only when the hero lands
+    /// (the guards are in <see cref="Create"/>).
+    /// </summary>
+    private static void PlayerLandingEffects(EntityScriptProxy player, int mode)
+    {
+        Record(mode, LandingStubName, player);
+        var slope = player.Slope_18c & 7;
+        Sound(player, HeroStepTables.LandingSoundBySlope[slope]);
+        var (dust, x, y, z) = (DustOf(player), player.PosX, player.PosY, FloorOf(player));
+        Emit(player, r => NativeEffects.CreateLandingDust(r, dust, slope, x, y, z));
+    }
 
     /// <summary>The effect of the dust of the map (<c>[[0x800E4334] + 0xA]</c>, D-E2-4).</summary>
     private static int DustOf(EntityScriptProxy player) => player.ScriptHost?.DustEffectIndex ?? WorldProxy.DefaultDustEffectIndex;

@@ -621,7 +621,6 @@ public sealed class FlailBounceTests : IDisposable
 
         var diffs = new List<string>();
         var stubsByTick = new Dictionary<int, List<string>>();
-        var landingTicks = new HashSet<int>(callers.Where(c => c.Origin == FlailProbe.CreatePlayerAnimationEffects && c.Kind == "sound" && c.Id == 11).Select(c => c.Tick));
         foreach (var row in rows)
         {
             sounds.Requests.Clear();
@@ -656,9 +655,9 @@ public sealed class FlailBounceTests : IDisposable
             Check("rec_ptr", hero.WeaponRecordPointer, row.RecPtr);
             Check("rec_cnt", hero.WeaponStepCounter, row.RecCnt);
 
-            // THE EXCLUSION, written once: the sounds the function asks at its head - the landing sound 11 (its dust, the effect 7, is no sound) - are the named stub's business; the DLL asks none. Every other
-            // sound is compared, and `sound(0)` is the function with "no sound" (the animation set of the switch, or the step table of a flat slope), never a sound.
-            var oracleSounds = row.Sounds.Where(s => !(s == 11 && landingTicks.Contains(row.Tick))).OrderBy(s => s);
+            // E20.e2 lifts THE EXCLUSION that stood here (the landing sound 11 was the named stub's business, the DLL asked none): the landing is ported, every sound of the oracle is compared, the landing sound 11 of the tick 22 of the
+            // air probes included. `sound(0)` is the function with "no sound" (the animation set of the switch, or the step table of a flat slope), never a sound.
+            var oracleSounds = row.Sounds.OrderBy(s => s);
             var dllSounds = sounds.Requests.OrderBy(s => s);
             if (!oracleSounds.SequenceEqual(dllSounds))
             {

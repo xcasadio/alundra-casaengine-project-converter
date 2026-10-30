@@ -265,13 +265,16 @@ public class HeroJumpTests
         rig.Host.SoundPlayer = sounds;
         rig.Hero.TargetAnimationId = 43;
         rig.Update();
-        Assert.Equal(new[] { 10 }, sounds.Requests.ToArray());
+
+        // E20.e2: the state 43 (0x2B) is a state of the landing table, and the hero stands on the ground: CreatePlayerAnimationEffects (0x80031C3C) asks the landing sound of the slope 0, 11 (0x80022804), once (the latch), BEFORE
+        // the switch of the jump (which asks its 10 later in the tick); the latch keeps it from asking again while the state stays in the table.
+        Assert.Equal(new[] { 11, 10 }, sounds.Requests.ToArray());
         for (var update = 2; update <= 25; update++)
         {
             rig.Update();
         }
 
-        Assert.Equal(new[] { 10 }, sounds.Requests.ToArray());
+        Assert.Equal(new[] { 11, 10 }, sounds.Requests.ToArray());
 
         // Under catch-up (two ticks in the frame) the impulse and its sound are still given once.
         var catchUp = new RecordingSoundPlayer();
@@ -279,7 +282,7 @@ public class HeroJumpTests
         rig2.Host.SoundPlayer = catchUp;
         rig2.Hero.TargetAnimationId = 43;
         rig2.Update(0.04f);
-        Assert.Equal(new[] { 10 }, catchUp.Requests.ToArray());
+        Assert.Equal(new[] { 11, 10 }, catchUp.Requests.ToArray());
         Assert.Equal(JumpHeights[1], rig2.Hero.PosZ);
 
         // The fly opcode makes no sound.
@@ -308,6 +311,7 @@ public class HeroJumpTests
             Assert.Equal(0, rig4.Hero.PosZ);
         }
 
-        Assert.Empty(arrival.Requests);
+        // E20.e2: no switch sound (10), but the state 43 stands in the landing table on the ground, so the landing sound of the slope 0, 11, is asked once (the latch) as in the first case.
+        Assert.Equal(new[] { 11 }, arrival.Requests.ToArray());
     }
 }

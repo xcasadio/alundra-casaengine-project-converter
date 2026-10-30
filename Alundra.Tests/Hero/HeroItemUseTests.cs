@@ -552,10 +552,11 @@ public sealed class HeroItemUseTests : IDisposable
     }
 
     /// <summary>
-    /// E20.e2: the sounds the step part of <c>CreatePlayerAnimationEffects</c> asks at the first tick of a hero on a flat ground (slope 0, counter 0, no force) put in <paramref name="state"/>: the preparation of the run (<c>0x29</c>) the run sound
-    /// of the slope 0, 12 (<c>0x80022814</c>, every 8 ticks, the counter 0 is one); the other states of the table of the Circle none. Derived from the tables of the executable, not from the output of the code.
+    /// E20.e2: the sounds the step part of <c>CreatePlayerAnimationEffects</c> asks at the first tick of a hero on a flat ground (slope 0, counter 0, no force, on the ground, not rising) put in <paramref name="state"/>: the preparation of the
+    /// run (<c>0x29</c>) the run sound of the slope 0, 12 (<c>0x80022814</c>, every 8 ticks, the counter 0 is one); a state of the landing table (20 states, <see cref="PlayerAnimationEffects.IsLandingState"/>) the landing sound of the slope 0,
+    /// 11 (<c>0x80022804</c>), once; the other states of the table of the Circle none. Derived from the tables of the executable, not from the output of the code.
     /// </summary>
-    private static int[] StepSoundsOfTheTick(uint state) => state == 0x29 ? new[] { 12 } : Array.Empty<int>();
+    private static int[] StepSoundsOfTheTick(uint state) => state == 0x29 ? new[] { 12 } : PlayerAnimationEffects.IsLandingState(state) ? new[] { 11 } : Array.Empty<int>();
 
     [Theory]
     [MemberData(nameof(WithoutCall))]
