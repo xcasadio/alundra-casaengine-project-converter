@@ -627,7 +627,7 @@ internal static class ScriptedMotion
     /// bit-for-bit the former <c>PlayerManager.RunOneTick</c> body, generalized only by which field
     /// supplies the <c>AnimSetsByAnim</c> lookup key (<paramref name="animSetAnimationId"/> - see this
     /// class' own doc for <see cref="TickPlayer"/> vs <see cref="TickScriptedNpc"/>'s own choice). Same V1
-    /// scope as before this extraction: no riding-platform force feed (<c>PreviousAdjustedForceX/Y</c> stay 0), and the
+    /// scope as before this extraction (E20.i2b: the push <c>PreviousAdjustedForceX/Y</c> is consumed here, <see cref="SlideForce"/>), and the
     /// <c>ApplyEntityForces</c> NegModX/Y/ScreenClipX/Y clamp of the step is ported only for an entity marked
     /// <see cref="EntityScriptProxy.HasLogicalZ"/> (E20.e0k3, <see cref="ClampStepToMapEdge"/>); the hero and the entities born
     /// from a record keep their unbounded step (O-E19-17, D-E19-25) - until E20.g1a marks one that is put in the hands of the hero (<see cref="PlayerManager.PutInHands"/>), which takes the clamp once let go.
@@ -639,9 +639,13 @@ internal static class ScriptedMotion
         entity.ForceY = plannedY;
 
         // PhysicsEngine.ApplyEntityForces (PhysicsEngine.cs:1514-1547), flat-ground-only - see this
-        // method's own doc for what stays out.
-        entity.AdjustedForceX = entity.ForceX;
-        entity.AdjustedForceY = entity.ForceY;
+        // method's own doc for what stays out. E20.i2b (D-I2B-1, D-I2B-3): the adjusted force is the function of the binary (0x800366FC): the table of the cell, the shift of the map (SlideEffectId) and the push, which is read once and left at 0
+        // for every entity that passes here. The clamp to the map that the binary does inside the same function stays below (ClampStepToMapEdge, for the marked entities only: the step is clamped after the carriers are added, a minimal gap kept, E20.i2d).
+        var slide = SlideForce.Compute(entity.ForceX, entity.ForceY, entity.PreviousAdjustedForceX, entity.PreviousAdjustedForceY, entity.TileAttributes & 0xF, entity.SlideEffectId);
+        entity.AdjustedForceX = slide.AdjustedX;
+        entity.AdjustedForceY = slide.AdjustedY;
+        entity.PreviousAdjustedForceX = slide.RemainingPushX;
+        entity.PreviousAdjustedForceY = slide.RemainingPushY;
         entity.FinalForceX = entity.AdjustedForceX;
         entity.FinalForceY = entity.AdjustedForceY;
         entity.FinalForceZ = entity.ForceZ;
@@ -807,7 +811,11 @@ internal static class ScriptedMotion
             return;
         }
 
-        PlanForce(carrier, KeyAnimationOf(carrier), commit: false, out adjustedX, out adjustedY);
+        // E20.i2b (D-I2B-4): the same function as the tick, nothing written (the push stays for the carrier's own tick).
+        PlanForce(carrier, KeyAnimationOf(carrier), commit: false, out var plannedX, out var plannedY);
+        var slide = SlideForce.Compute(plannedX, plannedY, carrier.PreviousAdjustedForceX, carrier.PreviousAdjustedForceY, carrier.TileAttributes & 0xF, carrier.SlideEffectId);
+        adjustedX = slide.AdjustedX;
+        adjustedY = slide.AdjustedY;
     }
 
     /// <summary>The result of <see cref="ClampStepToMapEdge"/>: the step to take on each axis and whether an edge bounded it.</summary>

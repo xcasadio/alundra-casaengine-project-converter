@@ -705,6 +705,7 @@ internal static class EntitySpawnFactory
         if (tileMapData != null)
         {
             (proxy.MapGravity, proxy.MapMaxFallSpeed, proxy.MapGravityRaw, proxy.MapZViscosityRaw) = ResolveMapGravitySettings(tileMapData);
+            proxy.SlideEffectId = ResolveSlideEffectId(tileMapData); // E20.i2b (D-I2B-5): the shift of the forces pass, for every entity whose map is known
         }
 
         if (proxy.Controller != null && tileMapData != null)
@@ -885,6 +886,14 @@ internal static class EntitySpawnFactory
         value = 0;
         return false;
     }
+    /// <summary>E20.i2b (D-I2B-5): the byte <c>SlideEffectId</c> of the header of the map (exported as an unsigned byte, property <c>SlideEffectId</c>; absent or malformed: 0), as the SIGNED byte the binary loads (<c>lb</c>, <c>[[0x800E4334] + 8]</c>).</summary>
+    internal static sbyte ResolveSlideEffectId(TileMapData tileMapData)
+    {
+        tileMapData.CustomProperties.TryGetValue("SlideEffectId", out var raw);
+        int.TryParse(raw, out var value);
+        return unchecked((sbyte)(byte)value);
+    }
+
     internal static (float Gravity, float MaxFallSpeed, int GravityRaw, int ZViscosityRaw) ResolveMapGravitySettings(TileMapData tileMapData)
     {
         tileMapData.CustomProperties.TryGetValue("Gravity", out var gravityRaw);

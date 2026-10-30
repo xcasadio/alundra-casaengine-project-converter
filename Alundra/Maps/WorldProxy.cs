@@ -2287,6 +2287,7 @@ public class WorldProxy : GameplayProxy, IEntityWorldContext, IScriptHost
             proxy.MapMaxFallSpeed = mapMaxFallSpeed;
             proxy.MapGravityRaw = mapGravityRaw;
             proxy.MapZViscosityRaw = mapZViscosityRaw;
+            proxy.SlideEffectId = EntitySpawnFactory.ResolveSlideEffectId(tileMapData); // E20.i2b (D-I2B-5)
 
             var settings = proxy.Controller.Settings;
             settings.Gravity = mapGravity;
