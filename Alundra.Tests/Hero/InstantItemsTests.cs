@@ -239,6 +239,34 @@ public sealed class InstantItemsTests : IDisposable
         Assert.True(stats.Hp == 3 && stats.HpMax == 10, $"brew: the stats {stats.Hp}/{stats.HpMax} must stay 3/10");
     }
 
+    /// <summary>E20.h1 T3 (the mutant "fall back on the stats" survived (r-nu)): the heal of a life capped at 0 changes nothing visible, so the refusal itself is pinned - the sound 3, no item consumed - for the four items that test the life.</summary>
+    [Fact]
+    public void RNuRefusal_AHeroWhoHasNotPulledItsLife_PlaysTheSound3_AndConsumesNothing_ForTheFourItemsThatTestTheLife()
+    {
+        using var bench = new InstantItemsBench("r-nu-refusal");
+        var stats = InstantItemsBench.Stats;
+        foreach (var item in new[] { Herb, LargePotion, SmallPotion, Brew })
+        {
+            bench.Hero.LifePulledFromStats = false;
+            stats.Hp = 3; // the stats hold a life below their maximum: a fall back on them would drink
+            stats.HpMax = 10;
+            Drink(bench, item, 0, 0, 4, 4, count: 2); // the magic is full: the brew has nothing else to heal
+            AssertRefusal(bench, item, 2, 0, 0, 4, $"item {item:X2} on an entity 0/0");
+        }
+    }
+
+    /// <summary>E20.h1 T3 (the mutant "a hero with no host answers 0" survived): a bare entity, with no host, has nothing to test and nothing to consume; every start answers 1 and does not throw.</summary>
+    [Fact]
+    public void ABareEntityWithNoHost_IsAnsweredOne_ByEveryStart()
+    {
+        var bare = new EntityScriptProxy();
+        Assert.Equal(1, InstantItems.StartHerb(bare, Herb));
+        Assert.Equal(1, InstantItems.StartLargePotion(bare, LargePotion));
+        Assert.Equal(1, InstantItems.StartLargeCrystal(bare, LargeCrystal));
+        Assert.Equal(1, InstantItems.StartBrew(bare, Brew));
+        Assert.Equal(1, InstantItems.StartSmallPotion(bare, SmallPotion));
+    }
+
     /// <summary>The start drank: the life of the entity or the magic of the stats is no longer what the test posed (the guard of the tests that watch something else than the heal itself).</summary>
     private static void AssertDrank(InstantItemsBench bench, int hp, int mp)
     {
