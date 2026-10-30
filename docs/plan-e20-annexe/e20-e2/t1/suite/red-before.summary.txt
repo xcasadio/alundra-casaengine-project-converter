@@ -1,0 +1,18 @@
+part1: Réussi!  - échec :     0, réussite :   635, ignorée(s) :     0, total :   635, durée : 4 m 13 s - Alundra.Tests.dll (net9.0)
+part2: Réussi!  - échec :     0, réussite :   332, ignorée(s) :     0, total :   332, durée : 3 m 37 s - Alundra.Tests.dll (net9.0)
+part3: Réussi!  - échec :     0, réussite :   598, ignorée(s) :     0, total :   598, durée : 4 m 33 s - Alundra.Tests.dll (net9.0)
+part4: Échoué!  - échec :   595, réussite :  1325, ignorée(s) :     0, total :  1920, durée : 1 m 19 s - Alundra.Tests.dll (net9.0)
+part5: Échoué!  - échec :    13, réussite :   910, ignorée(s) :     0, total :   923, durée : 2 m 3 s - Alundra.Tests.dll (net9.0)
+part6: Réussi!  - échec :     0, réussite :  2285, ignorée(s) :     0, total :  2285, durée : 5 m 23 s - Alundra.Tests.dll (net9.0)
+part7: Échoué!  - échec :    84, réussite :  2371, ignorée(s) :     0, total :  2455, durée : 1 m 40 s - Alundra.Tests.dll (net9.0)
+
+# failures by partition and class (red against the skeleton)
+(4, 'Hero.HeroDeepWaterWallTests') 8
+(4, 'Hero.HeroRunTests') 207
+(4, 'Hero.HeroStepArenaTests') 2
+(4, 'Hero.HeroStepEffectsTests') 315
+(4, 'Hero.HeroStepTablesTests') 5
+(4, 'Hero.HeroSwimTests') 58
+(5, 'Hero.PlayerAnimationEffectsTests') 13
+(7, 'Maps.WorldProxyDustEffectTests') 4
+(7, 'Rendering.Effects.StepDustEffectTests') 80

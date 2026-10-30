@@ -1,0 +1,3 @@
+target rec=0 PosZ=500000 ModZ=0 Depth=7FFFF FloorHeight=500000 Flags=259
+target rec=1 PosZ=300000 ModZ=0 Depth=7FFFF FloorHeight=300000 Flags=259
+hero PosZ=0 FloorHeight=0

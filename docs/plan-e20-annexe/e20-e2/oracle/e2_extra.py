@@ -7,7 +7,8 @@
   X6  the full reservoir (the pool refuses every CreateEffect, or the third one): the run, the landing, the slides, the sand, the preparation
   X7  the vertical run (up, down, left) and the vertical dive
   X8  the facing at the site (f1): the preparation held on a diagonal, the pad changed at the tick that precedes the one where a cloud is born
-Same pool and same per-tick log as e2_oracle.py (this module imports it).  usage:  python -B -I e2_extra.py <outdir>
+  X9  (E20.e2 T1) the same in a frame of two ticks of the DLL: +0x1C put back to 32 before the second tick of the frame (two clouds at the same +0x1C, the second one with the facing the first tick has just turned)
+Same pool and same per-tick log as e2_oracle.py (this module imports it).  usage:  python -B -I e2_extra.py <outdir> [p22 x1 ... x9]  (all of them when no key is named)
 """
 import os
 import sys
@@ -128,6 +129,17 @@ def x8():
         run(dict(name='X8-f1-%s-control' % name, desc='facing %d, Triangle + %s held without change (control), 40 ticks' % (face, a), hero_px=CEN, direction=DIR_VALUE[face], n=40, pad=[(1, TRI | diags[a])]), 'x8')
 
 
+def x9():
+    """The DLL runs two ticks in a frame: the counter +0x1C is the same at both (the world's counters pass runs once per frame in the montages), the pad is the one of the frame. Here: Triangle + Up + Right held to the tick 32, Triangle + Up + Left from the tick 33
+    (so the facing turns from 3 to 2 during the tick 33), and +0x1C put back to 32 before the tick 34: the cloud of the tick 33 is born with the facing 3 (words 1 to 3 of the generator), the one of the tick 34 with the facing 2 (words 4 to 6)."""
+    def hold_counter(m, slots):
+        m.poke(R.HERO + 0x1C, 32)
+    run(dict(name='X9-f1-two-ticks-right-to-left', desc='facing 3, Triangle + UR held to the tick 32 then Triangle + UL; +0x1C put back to 32 before the tick 34 (a frame of two ticks: ticks 33 and 34 at +0x1C = 32), 40 ticks',
+             hero_px=CEN, direction=DIR_VALUE[3], n=40, pad=[(1, TRI | UP | RIGHT), (33, TRI | UP | LEFT)], events={34: hold_counter}), 'x9')
+    run(dict(name='X9-f1-two-ticks-control', desc='the same without the turn: Triangle + UR held, +0x1C put back to 32 before the tick 34 (control), 40 ticks',
+             hero_px=CEN, direction=DIR_VALUE[3], n=40, pad=[(1, TRI | UP | RIGHT)], events={34: hold_counter}), 'x9')
+
+
 def p22():
     import dust_probe as D
     for key, spec in D.scenarios().items():
@@ -137,8 +149,9 @@ def p22():
 def main(argv):
     E.OUT[0] = os.path.abspath(argv[0])
     os.makedirs(E.OUT[0], exist_ok=True)
-    for f in (p22, x1, x2, x3, x4, x5, x6, x7, x8):
-        f()
+    every = dict(p22=p22, x1=x1, x2=x2, x3=x3, x4=x4, x5=x5, x6=x6, x7=x7, x8=x8, x9=x9)
+    for key in (argv[1:] or ['p22', 'x1', 'x2', 'x3', 'x4', 'x5', 'x6', 'x7', 'x8', 'x9']):
+        every[key]()
     with open(os.path.join(E.OUT[0], 'trace-md5-extra.txt'), 'w', encoding='utf-8', newline='\n') as f:
         f.write('\n'.join(sorted(E.MD5)) + '\n')
 

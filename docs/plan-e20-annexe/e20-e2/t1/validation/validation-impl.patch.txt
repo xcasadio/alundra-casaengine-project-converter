@@ -1,0 +1,370 @@
+diff --git a/Alundra/Hero/HeroStepTables.cs b/Alundra/Hero/HeroStepTables.cs
+index b004985a..d030b71f 100644
+--- a/Alundra/Hero/HeroStepTables.cs
++++ b/Alundra/Hero/HeroStepTables.cs
+@@ -12,17 +12,17 @@ namespace Alundra.Hero;
+ internal static class HeroStepTables
+ {
+     /// <summary>The sound of the walk by slope (<c>0x800227F4</c>, 8 halfwords): played every 16 ticks in the states <c>0x01</c> and <c>0x07</c>; 0 plays nothing.</summary>
+-    internal static readonly short[] WalkSoundBySlope = new short[8];
++    internal static readonly short[] WalkSoundBySlope = { 0, 20, 18, 16, 0, 0, 0, 0 };
+ 
+     /// <summary>The sound of the landing by slope (<c>0x80022804</c>, 8 halfwords).</summary>
+-    internal static readonly short[] LandingSoundBySlope = new short[8];
++    internal static readonly short[] LandingSoundBySlope = { 11, 21, 19, 17, 21, 0, 11, 0 };
+ 
+     /// <summary>The sound of the run by slope (<c>0x80022814</c>, 8 halfwords): played every 8 ticks in the states <c>0x03</c> and <c>0x29</c>.</summary>
+-    internal static readonly short[] RunSoundBySlope = new short[8];
++    internal static readonly short[] RunSoundBySlope = { 12, 21, 19, 16, 21, 0, 12, 0 };
+ 
+     /// <summary>The parameters of the dust of the ground (<c>0x80022824</c>, 32 halfwords): the four masks of the preparation, the four scales, the eight force pairs of the four facings, the cadence mask, the factors of the run and of the slide, the range and the base of the lift.</summary>
+-    internal static readonly short[] GroundDust = new short[32];
++    internal static readonly short[] GroundDust = { 7, 7, 3, 3, 256, 384, 512, 640, 384, -192, 384, -192, 384, -96, 384, -288, 256, -192, 256, -64, 256, -128, 256, -128, 32, 32, 3, -128, 32, 32767, 16384, 0 };
+ 
+     /// <summary>The parameters of the dust on the slopes 1, 2 and 4 (<c>0x80022864</c>, 32 halfwords), the same layout as <see cref="GroundDust"/>.</summary>
+-    internal static readonly short[] WaterDust = new short[32];
++    internal static readonly short[] WaterDust = { 15, 15, 7, 7, 256, 320, 384, 448, 192, -96, 192, -96, 192, 0, 192, -192, 128, -128, 128, 0, 128, -64, 128, -64, 0, 0, 7, -64, 0, 0, 0, 0 };
+ }
+diff --git a/Alundra/Hero/PlayerAnimationEffects.cs b/Alundra/Hero/PlayerAnimationEffects.cs
+index bcedb192..2b94c939 100644
+--- a/Alundra/Hero/PlayerAnimationEffects.cs
++++ b/Alundra/Hero/PlayerAnimationEffects.cs
+@@ -6,6 +6,7 @@ using Alundra.Session;
+ using Alundra.Combat;
+ using Alundra.Physics;
+ using Alundra.Entities;
++using Alundra.Rendering.Effects;
+ 
+ namespace Alundra.Hero;
+ 
+@@ -53,14 +54,15 @@ internal static class PlayerAnimationEffects
+     /// <summary>
+     /// <c>CreatePlayerAnimationEffects(mode)</c>. <paramref name="mode"/> is <see cref="FreeMode"/> or <see cref="LockedMode"/>.
+     /// </summary>
+-    internal static void Create(EntityScriptProxy player, int mode)
++    internal static void Create(EntityScriptProxy player, int mode, int? tickFacing = null)
+     {
+         var state = player.TargetAnimationId;
++        var facing = tickFacing ?? PlayerManager.TickFacing(player);
+ 
+         // 0x8002FB14-0x8002FDC8: the first dispatch. The states that are in neither list fall to 0x8002FDC8.
+         if (state == RunStateId)
+         {
+-            PlayerRunStepEffects(player, mode);
++            PlayerRunStepEffects(player, mode, facing);
+         }
+         else if (IsGrassCutState(state))
+         {
+@@ -70,7 +72,7 @@ internal static class PlayerAnimationEffects
+         // 0x8002FDCC-0x8002FDE8: the second dispatch is skipped (0x800301D8) when both horizontal forces are zero.
+         if ((player.ForceX != 0 || player.ForceY != 0) && IsWalkStepState(state))
+         {
+-            PlayerWalkStepEffects(player, mode);
++            PlayerWalkStepEffects(player, mode, facing);
+         }
+ 
+         // 0x800301D8-0x800303D0: the third dispatch.
+@@ -206,13 +208,81 @@ internal static class PlayerAnimationEffects
+     // -----------------------------------------------------------------------------------------
+ 
+     /// <summary>Stub (E20.e2) of the run's steps and dust, <c>0x8002FB6C-0x8002FDC4</c> (state <c>0x29</c>): the sound of the slope every 8 ticks (<c>+0x1C</c> and 7) and the dust effects. Not ported.</summary>
+-    private static void PlayerRunStepEffects(EntityScriptProxy player, int mode) => Record(mode, RunStepStubName, player);
++    private static void PlayerRunStepEffects(EntityScriptProxy player, int mode, int facing)
++    {
++        Record(mode, RunStepStubName, player);
++        var slope = player.Slope_18c & 7;
++        var counter = player.FrameCounter;
++        if ((counter & 7) == 0)
++        {
++            Sound(player, HeroStepTables.RunSoundBySlope[slope]);
++        }
++
++        var (dust, x, y, z, end) = (DustOf(player), player.PosX, player.PosY, FloorOf(player), player.AnimCompleteCounter);
++        Emit(player, r => NativeEffects.CreateSprintPrepareDust(r, dust, slope, counter, end, facing, x, y, z));
++    }
++
++    private static void PlayerWalkStepEffects(EntityScriptProxy player, int mode, int facing)
++    {
++        Record(mode, WalkStepStubName, player);
++        var state = player.TargetAnimationId;
++        var slope = player.Slope_18c & 7;
++        var counter = player.FrameCounter;
++        var (dust, x, y, z, forceX, forceY) = (DustOf(player), player.PosX, player.PosY, FloorOf(player), player.ForceX, player.ForceY);
++        switch (state)
++        {
++            case 0x01:
++            case 0x07:
++                if ((counter & 0xF) == 0)
++                {
++                    Sound(player, HeroStepTables.WalkSoundBySlope[slope]);
++                }
++
++                break;
++            case 0x03:
++                if ((counter & 7) == 0)
++                {
++                    Sound(player, HeroStepTables.RunSoundBySlope[slope]);
++                }
+ 
+-    /// <summary>Stub (E20.e2) of the steps and the walk cycle, <c>0x8002FE24-0x800301D4</c> (a force on X or Y, the states of <see cref="IsWalkStepState"/>): the sound of the slope, the dust, their phase gates on <c>+0x1C</c>. Called at every tick that reaches it; the gates are inside. Not ported.</summary>
+-    private static void PlayerWalkStepEffects(EntityScriptProxy player, int mode) => Record(mode, WalkStepStubName, player);
++                Emit(player, r => NativeEffects.CreateRunDust(r, dust, state, slope, counter, forceX, forceY, x, y, z));
++                break;
++            case 0x04:
++            case 0x2A:
++                Emit(player, r => NativeEffects.CreateRunDust(r, dust, state, slope, counter, forceX, forceY, x, y, z));
++                break;
++            case 0x28:
++                Emit(player, r => NativeEffects.CreateSwimDashSplash(r, counter, forceX, forceY, x, y, z));
++                break;
++            case 0x23:
++            case 0x24:
++                Emit(player, r => NativeEffects.CreateSandDust(r, dust, state, counter, x, y, z));
++                break;
++        }
++    }
++
++    private static void PlayerLandingEffects(EntityScriptProxy player, int mode)
++    {
++        Record(mode, LandingStubName, player);
++        var slope = player.Slope_18c & 7;
++        Sound(player, HeroStepTables.LandingSoundBySlope[slope]);
++        var (dust, x, y, z) = (DustOf(player), player.PosX, player.PosY, FloorOf(player));
++        Emit(player, r => NativeEffects.CreateLandingDust(r, dust, slope, x, y, z));
++    }
++
++    private static int DustOf(EntityScriptProxy player) => player.ScriptHost?.DustEffectIndex ?? 7;
++
++    private static int FloorOf(EntityScriptProxy player) => player.FloorHeight + 1;
++
++    private static void Sound(EntityScriptProxy player, int id)
++    {
++        if (id > 0)
++        {
++            player.ScriptHost?.SoundPlayer?.PlaySfx(id);
++        }
++    }
+ 
+-    /// <summary>Stub (E20.e2) of the landing, <c>0x80030224-0x800303CC</c>: the sound of the slope (11 on a flat ground) and the dust effect 7 (<c>0x8003BDD8</c>, which draws in the generator). Called only when the hero lands (the guards are ported in <see cref="Create"/>). Not ported.</summary>
+-    private static void PlayerLandingEffects(EntityScriptProxy player, int mode) => Record(mode, LandingStubName, player);
++    private static void Emit(EntityScriptProxy player, Action<Alundra.Rendering.Effects.EffectReservoir> operation) => player.ScriptHost?.EffectStage?.Emit(operation);
+ 
+     /// <summary>
+     /// The grass cut, <c>0x8002FDC0</c> (the call <c>0x8003A7B0</c> with the hero), called at every tick of an attack state (the 15 states of <see cref="IsGrassCutState"/>, both modes): the journal of the call, then the port
+diff --git a/Alundra/Hero/PlayerManager.cs b/Alundra/Hero/PlayerManager.cs
+index 12525528..332fa57a 100644
+--- a/Alundra/Hero/PlayerManager.cs
++++ b/Alundra/Hero/PlayerManager.cs
+@@ -347,7 +347,7 @@ public static class PlayerManager
+         // g_playerControlFlags carries any of ControlLocked/MessageBox/ForcedSequence.
+         if (!DebugIgnoreControlLock && (state.PlayerControlFlags & GameState.PlayerControlBits.InputBlockedMask) != 0)
+         {
+-            PlayerAnimationEffects.Create(player, PlayerAnimationEffects.LockedMode);
++            PlayerAnimationEffects.Create(player, PlayerAnimationEffects.LockedMode, tickFacing);
+ 
+             // E20.f1a, binary 0x80031BE8-0x80031BF8, right after CreatePlayerAnimationEffects(1) (0x80031BDC): the locked branch clears the charge timer (0x80031BEC) and the pending-spawn pointer (0x80031BF8), so a
+             // charge or a shot pending when a lock begins fires nothing at the unlock. The aura's handle is left as it is: the binary does not touch it here (a stale handle is recreated or released by the aura code with its generation number, E20.f1b).
+@@ -374,7 +374,7 @@ public static class PlayerManager
+         // PlayerManager.cs:59-60 (free branch header), binary 0x80031C38. E20.f2: CreatePlayerAnimationEffects(0) comes right after the gravity flag (0x80031C3C) and before the entry of the damage
+         // (0x80031C44, E20.c2) and the second call of the item driver (0x80031CC4): the flail bounce is real, the steps, the landing, the grass cut and the low-life alarm are named stubs.
+         player.Flags |= EntityFlags.Gravity;
+-        PlayerAnimationEffects.Create(player, PlayerAnimationEffects.FreeMode);
++        PlayerAnimationEffects.Create(player, PlayerAnimationEffects.FreeMode, tickFacing);
+ 
+         // E20.c2b D-C2B-4, binary 0x80031C44 (the entry) and 0x80031C58-0x80031C9C (the hurt block): any answer but -1, a toucher or a hazard cell, replaces everything below (attack, jump, ladder: F10 of the discovery) and ends the tick
+         // without the test of the death (0x80031CA8, E18).
+diff --git a/Alundra/Maps/WorldProxy.cs b/Alundra/Maps/WorldProxy.cs
+index 07c38a69..af93cca9 100644
+--- a/Alundra/Maps/WorldProxy.cs
++++ b/Alundra/Maps/WorldProxy.cs
+@@ -460,7 +460,8 @@ public class WorldProxy : GameplayProxy, IEntityWorldContext, IScriptHost
+     /// E20.e2 (D-E2-4): the effect of the dust of a map, its property <see cref="DustEffectPropertyName"/>; <see cref="DefaultDustEffectIndex"/> when the map or the property is missing or not a number.
+     /// T1 skeleton: the property is not read yet, the default answers.
+     /// </summary>
+-    internal static int ResolveDustEffectIndex(TileMapData? tileMapData) => DefaultDustEffectIndex;
++    internal static int ResolveDustEffectIndex(TileMapData? tileMapData)
++        => tileMapData != null && tileMapData.CustomProperties.TryGetValue(DustEffectPropertyName, out var raw) && int.TryParse(raw, out var effect) ? effect : DefaultDustEffectIndex;
+ 
+     /// <summary>
+     /// E20.c1b K2 (docs/plan-e20-heros.md section 1.6): the three equipment records (<c>0x80146E00-0x80146E14</c>), one set per world. The hero's tick fills them (<see cref="PlayerManager"/>, <c>UpdateItemEffectState</c>
+@@ -1012,6 +1013,7 @@ public class WorldProxy : GameplayProxy, IEntityWorldContext, IScriptHost
+         _tileMapData = tileMapData;
+         BalanceThreshold = BalanceTables.ResolveThreshold(tileMapData); // E20.c1a C1: the threshold of the balance chain, before any entity is created.
+         TileCutEffectIndex = TileEffect.ResolveCutEffectIndex(tileMapData); // E20.e S-E6: the byte 9 of the header, read once.
++        DustEffectIndex = ResolveDustEffectIndex(tileMapData);
+         EquipmentRecords.Clear(); // E20.c1b K2: 0x80044520 zeroes the three equipment pointers at every map load.
+ 
+         // D-T-3 (docs/plan-transitions-carte.md, slice T1): the session carrier's own map-entry
+diff --git a/Alundra/Rendering/Effects/NativeEffects.cs b/Alundra/Rendering/Effects/NativeEffects.cs
+index aed3edb2..2e4e696d 100644
+--- a/Alundra/Rendering/Effects/NativeEffects.cs
++++ b/Alundra/Rendering/Effects/NativeEffects.cs
+@@ -1,5 +1,6 @@
+ #nullable enable
+ 
++using System;
+ using Alundra.Rng;
+ using Alundra.Audio;
+ 
+@@ -401,6 +402,12 @@ public static class NativeEffects
+     [System.ThreadStatic]
+     internal static System.Action<EffectSlot>? StepDustCreatedForTests;
+ 
++    private static bool IsWaterSlope(int slope) => slope is 1 or 2 or 4;
++
++    private static short[] DustTable(int slope) => IsWaterSlope(slope) ? Alundra.Hero.HeroStepTables.WaterDust : Alundra.Hero.HeroStepTables.GroundDust;
++
++    private static int Hi(uint r, long k) => unchecked((int)(((ulong)r * (ulong)k) >> 32));
++
+     /// <summary>
+     /// The dust of the preparation of the run (state <c>0x29</c>, <c>0x8002FB6C-0x8002FDC4</c>, the part after the sound): <c>n = min(endCounter - 1, 3)</c> (nothing when negative); the effect (<see cref="SplashEffect"/> on the slopes 1, 2 and 4,
+     /// else <paramref name="dustEffect"/>) is created when <c>mask[n] &amp; frameCounter == 0</c> (the table of the ground or of the water, <see cref="HeroStepTables"/>), at (<paramref name="x"/>, <paramref name="y"/>, <paramref name="z"/>) in the binary's
+@@ -408,6 +415,36 @@ public static class NativeEffects
+     /// </summary>
+     public static void CreateSprintPrepareDust(EffectReservoir reservoir, int dustEffect, int slope, int frameCounter, int endCounter, int facing, int x, int y, int z)
+     {
++        unchecked
++        {
++            var n = Math.Min(endCounter - 1, 3);
++            if (n < 0)
++            {
++                return;
++            }
++
++            var t = DustTable(slope);
++            if ((t[n] & frameCounter) != 0)
++            {
++                return;
++            }
++
++            var slot = reservoir.Create(false, IsWaterSlope(slope) ? SplashEffect : dustEffect, 0, x, y, z);
++            if (slot == null)
++            {
++                return;
++            }
++
++            var scale = t[4 + n];
++            var face = facing & 3;
++            var r1 = (uint)GameRandom.Next();
++            var r2 = (uint)GameRandom.Next();
++            var r3 = (uint)GameRandom.Next();
++            slot.ForceX = t[9 + 2 * face] * scale + Hi(r1, t[8 + 2 * face] * scale + 1);
++            slot.ForceY = t[19 + 2 * face] * scale + Hi(r2, t[18 + 2 * face] * scale + 1);
++            slot.ForceZ = t[25] * scale + Hi(r3, t[24] * scale + 1);
++            StepDustCreatedForTests?.Invoke(slot);
++        }
+     }
+ 
+     /// <summary>
+@@ -417,6 +454,27 @@ public static class NativeEffects
+     /// </summary>
+     public static void CreateRunDust(EffectReservoir reservoir, int dustEffect, uint state, int slope, int frameCounter, int forceX, int forceY, int x, int y, int z)
+     {
++        unchecked
++        {
++            var t = DustTable(slope);
++            if ((frameCounter & t[26]) != 0)
++            {
++                return;
++            }
++
++            var slot = reservoir.Create(false, IsWaterSlope(slope) ? SplashEffect : dustEffect, 0, x, y, z);
++            if (slot == null)
++            {
++                return;
++            }
++
++            var m = state == 0x03 ? t[27] : t[28];
++            var r1 = (uint)GameRandom.Next();
++            slot.ForceX = (forceX * m) >> 8;
++            slot.ForceY = (forceY * m) >> 8;
++            slot.ForceZ = t[30] + Hi(r1, t[29] + 1);
++            StepDustCreatedForTests?.Invoke(slot);
++        }
+     }
+ 
+     /// <summary>
+@@ -424,6 +482,20 @@ public static class NativeEffects
+     /// </summary>
+     public static void CreateSwimDashSplash(EffectReservoir reservoir, int frameCounter, int forceX, int forceY, int x, int y, int z)
+     {
++        if ((frameCounter & 7) != 0)
++        {
++            return;
++        }
++
++        var slot = reservoir.Create(false, SplashEffect, 0, x, y, z);
++        if (slot == null)
++        {
++            return;
++        }
++
++        slot.ForceX = -forceX / 4;
++        slot.ForceY = -forceY / 4;
++        StepDustCreatedForTests?.Invoke(slot);
+     }
+ 
+     /// <summary>
+@@ -432,6 +504,27 @@ public static class NativeEffects
+     /// </summary>
+     public static void CreateSandDust(EffectReservoir reservoir, int dustEffect, uint state, int frameCounter, int x, int y, int z)
+     {
++        unchecked
++        {
++            if ((frameCounter & (state == 0x23 ? 7 : 3)) != 0)
++            {
++                return;
++            }
++
++            var slot = reservoir.Create(false, dustEffect, 0, x, y, z);
++            if (slot == null)
++            {
++                return;
++            }
++
++            var r1 = (uint)GameRandom.Next();
++            var r2 = (uint)GameRandom.Next();
++            var r3 = (uint)GameRandom.Next();
++            slot.X += -0xC0000 + Hi(r1, 0x180001);
++            slot.Y += -0x80000 + Hi(r2, 0x100001);
++            slot.ForceZ += 0x10000 + Hi(r3, 0x10001);
++            StepDustCreatedForTests?.Invoke(slot);
++        }
+     }
+ 
+     /// <summary>
+@@ -440,6 +533,34 @@ public static class NativeEffects
+     /// </summary>
+     public static void CreateLandingDust(EffectReservoir reservoir, int dustEffect, int slope, int x, int y, int z)
+     {
++        unchecked
++        {
++            if (IsWaterSlope(slope))
++            {
++                var splash = reservoir.Create(false, SplashEffect, 0, x, y, z);
++                if (splash != null)
++                {
++                    StepDustCreatedForTests?.Invoke(splash);
++                }
++
++                return;
++            }
++
++            for (var i = 0; i < 3; i++)
++            {
++                var slot = reservoir.Create(false, dustEffect, 0, x, y, z);
++                if (slot == null)
++                {
++                    continue;
++                }
++
++                var r1 = (uint)GameRandom.Next();
++                var r2 = (uint)GameRandom.Next();
++                slot.ForceX = Hi(r1, 0x30001) - 0x18000;
++                slot.ForceY = Hi(r2, 0x20001) - 0x10000;
++                StepDustCreatedForTests?.Invoke(slot);
++            }
++        }
+     }
+ 
+     /// <summary>The global effect of a hit: the spark (<c>0x8003BDD8(0, 9, 0, x, y, z)</c>, bank 0, effect 9).</summary>

@@ -1,0 +1,28 @@
+#nullable enable
+using System;
+using System.Collections.Generic;
+using Xunit;
+using Alundra.Tests.Support;
+using Alundra.Session;
+
+namespace Alundra.Tests.Probes;
+
+// THROWAWAY (E20.e2 T1): the probe that settled the Z of an entity under the hero. Never committed as code; kept as .txt.
+// Run: E2_OUT=<file> dotnet test -c Release --no-build -p:CustomAfterMicrosoftCommonTargets=<skipcopy> --filter FullyQualifiedName~E2ZProbeTests
+public sealed class E2ZProbeTests
+{
+    [Fact]
+    public void Probe()
+    {
+        GameState.Instance.ResetForTests();
+        using var arena = new HitArena("z-probe", 100, 96, null, naturalTargetCount: 2);
+        var lines = new List<string>();
+        foreach (var t in arena.Targets)
+        {
+            lines.Add($"target rec={t.EntityRefId} PosZ={t.PosZ:X} ModZ={t.ModZ:X} Depth={t.Depth:X} FloorHeight={t.FloorHeight:X} Flags={t.Flags}");
+        }
+
+        lines.Add($"hero PosZ={arena.Hero.PosZ:X} FloorHeight={arena.Hero.FloorHeight:X}");
+        System.IO.File.WriteAllLines(Environment.GetEnvironmentVariable("E2_OUT")!, lines);
+    }
+}
