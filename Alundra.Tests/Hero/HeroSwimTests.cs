@@ -58,9 +58,9 @@ public sealed class HeroSwimTests : IDisposable
     // Helpers.
     // -----------------------------------------------------------------------------------------
 
-    /// <summary>The sounds the DLL does not ask in the water: the landing in the water (21 and 6 the tick after an air animation, E20.e).</summary>
+    /// <summary>The sound the DLL does not ask in the water: the 6 of the landing in the water (the tick after an air animation; the splash of the entry, the pass 0x80038E84 of the theme 3). The 21 of the landing is compared since E20.e2 T1.</summary>
     private static Func<int, int, bool> StubbedSounds(RunOracleTrace trace)
-        => (tick, id) => (id is 21 or 6 && tick >= 1 && trace.Col("anim_cur", tick - 1) is 0x2C or 0x2D or 0x02 or 0x2B);
+        => (tick, id) => (id is 6 && tick >= 1 && trace.Col("anim_cur", tick - 1) is 0x2C or 0x2D or 0x02 or 0x2B);
 
     /// <summary>The allowance on the positions X and Y, in units of 1/65536 px: the mover of the DLL works on floats (24 bits of mantissa: 4 units at x 600 px, and a few of them add up on a diagonal), the binary on integers (the family of O-E19-42, as the 16 units of the ice of E20.d1).</summary>
     private const int FloatUnits = 16;

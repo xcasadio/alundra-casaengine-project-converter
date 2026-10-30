@@ -38,6 +38,9 @@ internal sealed class RunMontage
     /// <summary>The effects the stage created on the last tick, as (id, X, Y, Z) in 16.16.</summary>
     public List<(int Id, int X, int Y, int Z)> Created { get; } = new();
 
+    /// <summary>E20.e2 T1: the dust of the steps the stage created on the last tick (the clouds 7 and the splashes 6 of the run, the preparation, the slide, the dive, the sand and the landing), as (id, X, Y, Z) in 16.16: told by the dedicated seam <see cref="NativeEffects.StepDustCreatedForTests"/>, never by <see cref="NativeEffects.CreatedForTests"/> (D-E2-8).</summary>
+    public List<(int Id, int X, int Y, int Z)> Dust { get; } = new();
+
     public EntityScriptProxy Hero => Rig.Hero;
 
     public int StartX { get; private set; }
@@ -110,6 +113,7 @@ internal sealed class RunMontage
 
         var montage = new RunMontage { Rig = rig, Sounds = sounds, Stage = stage, Trace = trace };
         NativeEffects.CreatedForTests = slot => montage.Created.Add((slot.TargetEffect, slot.X, slot.Y, slot.Z));
+        NativeEffects.StepDustCreatedForTests = slot => montage.Dust.Add((slot.TargetEffect, slot.X, slot.Y, slot.Z));
         configure?.Invoke(montage);
 
         var hero = rig.Hero;
@@ -128,8 +132,13 @@ internal sealed class RunMontage
             hero.CurrentAnimationId = ~startAnimation;
         }
 
+        // E20.e2 T1: the forces of row 0, as the oracle starts with them (the settling step above may have given the start state its own: the swim dash 0x28 pushes at once, and the oracle's first call of CreatePlayerAnimationEffects sees none).
+        hero.ForceX = (int)trace.Col("force_x", 0);
+        hero.ForceY = (int)trace.Col("force_y", 0);
+        stage.RunFrame(0, Array.Empty<bool>()); // E20.e2 T1: what the settling step of the hero queued on the stage (the landing of a start state, the dust of a start in the air) is applied now and forgotten, not told to the first tick.
         sounds.Requests.Clear();
         montage.Created.Clear();
+        montage.Dust.Clear();
         hero.FrameCounter = 0;
         hero.HitCounter = 0;
         hero.WeaponChargeTimer = 0;
@@ -144,6 +153,7 @@ internal sealed class RunMontage
     {
         Sounds.Requests.Clear();
         Created.Clear();
+        Dust.Clear();
         Rig.Step(hold, elapsed: 0.02f * ticks);
         Stage.RunFrame(ticks, new bool[ticks]);
         Hero.HitCounter = 0;
@@ -153,7 +163,8 @@ internal sealed class RunMontage
     /// <summary>What the DLL looks like after one tick: the columns of the oracle, positions relative to the start.</summary>
     public sealed record DllRow(
         int Tick, uint AnimTarget, uint AnimCur, int Facing, uint DirTarget, int ForceX, int ForceY, int ForceZ, int PosX, int PosY, int PosZ, int OnGround, bool ForceAdjusted, int Slope,
-        int StopSprintCounter, int ChargeCounter, int AnimCompleteCounter, IReadOnlyList<int> Sounds, IReadOnlyList<(int X, int Y, int Z)> Bounces);
+        int StopSprintCounter, int ChargeCounter, int AnimCompleteCounter, IReadOnlyList<int> Sounds, IReadOnlyList<(int X, int Y, int Z)> Bounces,
+        IReadOnlyList<(int Id, int X, int Y, int Z)> Dust);
 
     /// <summary>The rows <see cref="Play"/> recorded, <c>Rows[t]</c> is the state after tick <c>t</c> (row 0 is the start).</summary>
     public List<DllRow> Rows { get; } = new();
@@ -161,10 +172,7 @@ internal sealed class RunMontage
     private DllRow Snapshot(int tick) => new(
         tick, Hero.TargetAnimationId, Hero.CurrentAnimationId, Hero.AnimationDirection, Hero.TargetDirection, Hero.ForceX, Hero.ForceY, Hero.ForceZ, Hero.PosX - StartX, Hero.PosY - StartY, Hero.PosZ,
         Hero.IsOnGround, Hero.ForceAdjusted != 0, Hero.Slope_18c, Hero.StopSprintCounter, Hero.WeaponChargeTimer, Hero.AnimCompleteCounter, Sounds.Requests.ToList(),
-        Created.Where(c => c.Id == 9).Select(c => (c.X - StartX, c.Y - StartY, c.Z)).ToList());
-
-    /// <summary>The sounds of the run the DLL does not ask yet: the step (12, E20.e) and the landing (11, E20.e).</summary>
-    public static bool IsStubbedSound(int id) => id is 11 or 12;
+        Created.Where(c => c.Id == 9).Select(c => (c.X - StartX, c.Y - StartY, c.Z)).ToList(), Dust.Select(c => (c.Id, c.X - StartX, c.Y - StartY, c.Z)).ToList());
 
     /// <summary>
     /// Plays the montage over the pad of the trace, one tick per frame, and records <see cref="Rows"/> (row 0 is the start). From the DLL tick <paramref name="shiftFrom"/> on (0: never) the pad of the oracle row
@@ -191,8 +199,8 @@ internal sealed class RunMontage
     /// <summary>
     /// Compares the recorded rows with the oracle and returns every difference, as "name tick N field: dll X, oracle Y". Compared: the target and the current animation, the facing, the direction, the three forces, the
     /// three positions (X and Y relative to the start, within <paramref name="positionTolerance"/> units, Z absolute in the DLL convention), <c>IsOnGround</c> (<paramref name="onGroundLag"/> lists the ticks that compare it
-    /// with the oracle's value of the tick before, the one-tick representation of AT8 and UH7), the mover's curtailment flag, the slope, the resume counter, the charge counter, the sounds (the step and the landing, E20.e,
-    /// are not compared) and the effects 9 of the tick (the bounce: position). <paramref name="ignore"/> drops a (tick, field) pair; <paramref name="shiftFrom"/> and <paramref name="shift"/> are those of <see cref="Play"/>.
+    /// with the oracle's value of the tick before, the one-tick representation of AT8 and UH7), the mover's curtailment flag, the slope, the resume counter, the charge counter, the sounds (all of them since E20.e2 T1: the steps 12 and 21, the landing 11),
+    /// the dust of the steps (field <c>dust</c>: the effects 6 and 7, id and position, E20.e2 T1) and the effects 9 of the tick (the bounce: position). <paramref name="ignore"/> drops a (tick, field) pair; <paramref name="shiftFrom"/> and <paramref name="shift"/> are those of <see cref="Play"/>.
     /// </summary>
     public List<string> CompareRows(int lastTick = int.MaxValue, int firstTick = 1, int[]? onGroundLag = null, Func<int, string, bool>? ignore = null, int positionTolerance = 0, int shiftFrom = 0, int shift = 0,
         Func<int, int, bool>? ignoreSound = null, bool compareEndCounter = false)
@@ -233,12 +241,23 @@ internal sealed class RunMontage
             }
 
             // `ignoreSound(tick, id)` drops one sound of this tick on both sides (E20.i: the sounds 21 and 6 of a landing in the water are E20.e).
-            bool Kept(int id) => !IsStubbedSound(id) && ignoreSound?.Invoke(tick, id) != true;
+            bool Kept(int id) => ignoreSound?.Invoke(tick, id) != true; // E20.e2 T1: the sounds of the steps and of the landing (11, 12, 21...) are compared, no longer dropped on both sides.
             var dllSounds = string.Join(",", row.Sounds.Where(Kept).OrderBy(s => s));
             var oracleSounds = string.Join(",", Trace.Journal(o).Where(j => j.Kind == "sound" && j.Id > 0 && Kept(j.Id)).Select(j => j.Id).OrderBy(s => s));
             if (dllSounds != oracleSounds && ignore?.Invoke(tick, "sounds") != true)
             {
                 diffs.Add($"{Trace.Name} tick {tick} sounds: dll [{dllSounds}], oracle [{oracleSounds}]");
+            }
+
+            // E20.e2 T1: the dust of the steps, the effects 6 (splash) and 7 (cloud) of CreatePlayerAnimationEffects, in the order of the calls (the creation order of the queue = the order of the oracle's journal), position relative to the start;
+            // X and Y within the position tolerance of the call (the float mover), Z and the identifier exact.
+            var oracleDust = Trace.Journal(o).Where(j => j.Kind == "effect" && j.Id is 6 or 7)
+                .Select(j => (j.Id, X: (long)Math.Round(j.X * 65536.0) - Trace.Col("pos_x", 0), Y: (long)Math.Round(j.Y * 65536.0) - Trace.Col("pos_y", 0), Z: (long)Math.Round(j.Z * 65536.0))).ToList();
+            var sameDust = row.Dust.Count == oracleDust.Count
+                && row.Dust.Zip(oracleDust, (d, e) => d.Id == e.Id && Math.Abs(d.X - e.X) <= positionTolerance && Math.Abs(d.Y - e.Y) <= positionTolerance && d.Z == e.Z).All(same => same);
+            if (!sameDust && ignore?.Invoke(tick, "dust") != true)
+            {
+                diffs.Add($"{Trace.Name} tick {tick} dust (effects 6 and 7): dll [{string.Join(";", row.Dust.Select(d => $"{d.Id}:{Fx(d.X, d.Y, d.Z)}"))}], oracle [{string.Join(";", oracleDust.Select(e => $"{e.Id}:{Fx(e.X, e.Y, e.Z)}"))}]");
             }
 
             var dllEffects = string.Join(";", row.Bounces.Select(b => Fx(b.X, b.Y, b.Z)));

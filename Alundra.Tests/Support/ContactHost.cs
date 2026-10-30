@@ -87,6 +87,9 @@ internal class ContactHost : IScriptHost
     /// <summary>E20.f1a: the effect stage the host hands to the hero's tick (null: none, as the default member of the interface, so the hold spark and the burst of a charge create nothing).</summary>
     public EffectStage? EffectStage { get; set; }
 
+    /// <summary>E20.e2 T1: the effect of the dust of the steps of the map (<see cref="IScriptHost.DustEffectIndex"/>, 7 as on the 483 maps); a test gives its montage another one (9) to see the bodies read it.</summary>
+    public int DustEffectIndex { get; set; } = 7;
+
     /// <summary>Every proxy of the world, in world order (the hero first).</summary>
     public List<EntityScriptProxy> All { get; } = new();
 
