@@ -1,0 +1,21 @@
+{
+ "id": "brew-spark1-z",
+ "family": "Z of the spark",
+ "killer": "E1Brew",
+ "file": "Alundra/Hero/HeroHeals.cs",
+ "status": "killed",
+ "failed": [
+  "Alundra.Tests.Hero.InstantItemsProductionTests.P4_TheBrew_IsDrunkByTheTableOfProduction_AsTheKey",
+  "Alundra.Tests.Hero.InstantItemsTests.E1Brew_EightRingsAlternating2And0_ThenEightSparksAlternating0And2",
+  "Alundra.Tests.Hero.InstantItemsTests.E2_KFreeSlots_GiveKCreations_AndTwoDrawsPerSparkObtained",
+  "Alundra.Tests.Hero.InstantItemsVectorTests.V1_Brew_ReplaysTheVectorsOfTheBinary",
+  "Alundra.Tests.Hero.InstantItemsVectorTests.V2_StartBrew_ReplaysTheVectorsOfTheBinary",
+  "Alundra.Tests.Hero.InstantItemsWorldTests.TheKey_IsReplayedTickByTick_ByTheStartOfTheSeam(name: \"cureale_hp10_mp1\")",
+  "Alundra.Tests.Hero.InstantItemsWorldTests.TheKey_IsReplayedTickByTick_ByTheStartOfTheSeam(name: \"cureale_hp3_mp1\")",
+  "Alundra.Tests.Hero.InstantItemsWorldTests.TheKey_IsReplayedTickByTick_ByTheStartOfTheSeam(name: \"cureale_hp3_mp4\")",
+  "Alundra.Tests.Items.ItemEffectsTests.TheEffects_AfterTheApplicationOfTheQueue_AreTheKeysOfTheOracle_InTheOrderOfTheQueue_AndTheGeneratorEndsWhereTheOracleEnds"
+ ],
+ "summary": "\u00c9chou\u00e9!  - \u00e9chec\u00a0:     9, r\u00e9ussite\u00a0:   126, ignor\u00e9e(s)\u00a0:     0, total\u00a0:   135, dur\u00e9e\u00a0: 51 s - Alundra.Tests.dll (net9.0)",
+ "returncode": 1,
+ "diff_after": "empty"
+}

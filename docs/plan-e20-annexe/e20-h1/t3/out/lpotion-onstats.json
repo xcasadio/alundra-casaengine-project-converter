@@ -1,0 +1,29 @@
+{
+ "id": "lpotion-onstats",
+ "family": "stats written instead of the entity",
+ "killer": "V1_LargePotion",
+ "file": "Alundra/Hero/HeroHeals.cs",
+ "status": "killed",
+ "failed": [
+  "Alundra.Tests.Hero.HeroHealsTests.EveryBodyOfHeal_WritesTheEntityOfTheHero_AndLeavesTheStatsAlone_WhateverTheHeroCarries",
+  "Alundra.Tests.Hero.HeroHealsTests.TheBrew_FillsTheLifeAndTheMagic_TheLargePotionOnlyTheLife_TheCrystalOnlyTheMagic",
+  "Alundra.Tests.Hero.HeroHealsTests.WithoutAnEffectStage_TheHealIsDoneAll_TheSame_WhileWithOneTheEffectsAreQueued",
+  "Alundra.Tests.Hero.InstantItemsProductionTests.P2_TheLargePotion_IsDrunkByTheTableOfProduction_AsTheKey",
+  "Alundra.Tests.Hero.InstantItemsTests.E2_AFullReservoir_CreatesNothing_AndTheSparksDrawNothing",
+  "Alundra.Tests.Hero.InstantItemsTests.E2_KFreeSlots_GiveKCreations_AndTwoDrawsPerSparkObtained",
+  "Alundra.Tests.Hero.InstantItemsTests.G1LargePotion_DrawsNothing_AndLeavesTheGeneratorOfTheKey",
+  "Alundra.Tests.Hero.InstantItemsTests.RHud_NoStartSnapsTheDisplayedLifeAndMagic",
+  "Alundra.Tests.Hero.InstantItemsTests.RLargePotionPlus_FillsTheLife_PlaysTheSound50_AndConsumesOne",
+  "Alundra.Tests.Hero.InstantItemsTests.ROrderLargePotion_TheLifeIsHealed_TheCountNotYetDropped_AtTheSound",
+  "Alundra.Tests.Hero.InstantItemsVectorTests.V1_LargePotion_ReplaysTheVectorsOfTheBinary",
+  "Alundra.Tests.Hero.InstantItemsVectorTests.V2_StartLargePotion_ReplaysTheVectorsOfTheBinary",
+  "Alundra.Tests.Hero.InstantItemsWorldTests.TheKey_IsReplayedTickByTick_ByTheStartOfTheSeam(name: \"lpotion_hp1of24\")",
+  "Alundra.Tests.Hero.InstantItemsWorldTests.TheKey_IsReplayedTickByTick_ByTheStartOfTheSeam(name: \"lpotion_hp3of10\")",
+  "Alundra.Tests.Hero.InstantItemsWorldTests.TheKey_IsReplayedTickByTick_ByTheStartOfTheSeam(name: \"lpotion_pool_3_free\")",
+  "Alundra.Tests.Items.ItemEffectsTests.GiveItem_OnEachVectorOfTheOracle_Answers_AndLeavesTheHeroTheStatsTheInventoryTheFlagAndTheSoundsAsTheRealCodeDoes",
+  "Alundra.Tests.Items.ItemEffectsTests.ThePotionsAndTheBrew_AreUsedOnTheSpotWhenTheInventoryHoldsTheMaximum_AndKeptOtherwise(item: 37)"
+ ],
+ "summary": "\u00c9chou\u00e9!  - \u00e9chec\u00a0:    17, r\u00e9ussite\u00a0:   118, ignor\u00e9e(s)\u00a0:     0, total\u00a0:   135, dur\u00e9e\u00a0: 47 s - Alundra.Tests.dll (net9.0)",
+ "returncode": 1,
+ "diff_after": "empty"
+}

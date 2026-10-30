@@ -126,3 +126,4 @@ This folder records the architecture decisions of this repository: architecture,
 | ADR-0110 | The fire tome 2 is driven by the pilot 0x80035C64 and its column by E28, registered for the sprite type 21 alone, and the camera shake block is saved and restored through a session buffer | Accepted | 2026-10-29 |
 | ADR-0111 | The fire tome 1 is driven by the pilot 0x80035A84 and its balls by C63, registered for the sprite type 23 alone with the numeric turn of the binary, and E3 serves the types 16 and 23 | Accepted | 2026-10-29 |
 | ADR-0112 | The wind tome 1 is driven by the pilot 0x80035EB0 with a signed distance key and a birth floor test, and registers no sprite key | Accepted | 2026-10-29 |
+| ADR-0113 | The five instant items are starts that heal through the bodies of E20.e0c on the entity with no fall back on the stats, and are never in use | Accepted | 2026-10-30 |

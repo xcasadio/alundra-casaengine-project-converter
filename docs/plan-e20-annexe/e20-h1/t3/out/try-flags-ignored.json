@@ -1,0 +1,19 @@
+{
+ "id": "try-flags-ignored",
+ "family": "TryUseItem",
+ "killer": "HeroItemUseTests",
+ "file": "Alundra/Hero/PlayerManager.cs",
+ "status": "killed",
+ "failed": [
+  "Alundra.Tests.Hero.HeroItemUseTests.A2_AnEdge_UnderAControlBitThatDoesNotLockTheBranch_IsRefusedWithTheSound3_TheSameEdgeWithoutTheBitStartsTheItem(bit: 1)",
+  "Alundra.Tests.Hero.HeroItemUseTests.A2_AnEdge_UnderAControlBitThatDoesNotLockTheBranch_IsRefusedWithTheSound3_TheSameEdgeWithoutTheBitStartsTheItem(bit: 128)",
+  "Alundra.Tests.Hero.HeroItemUseTests.A2_AnEdge_UnderAControlBitThatDoesNotLockTheBranch_IsRefusedWithTheSound3_TheSameEdgeWithoutTheBitStartsTheItem(bit: 2)",
+  "Alundra.Tests.Hero.HeroItemUseTests.A2_AnEdge_UnderAControlBitThatDoesNotLockTheBranch_IsRefusedWithTheSound3_TheSameEdgeWithoutTheBitStartsTheItem(bit: 2147483648)",
+  "Alundra.Tests.Hero.HeroItemUseTests.A2_AnEdge_UnderAControlBitThatDoesNotLockTheBranch_IsRefusedWithTheSound3_TheSameEdgeWithoutTheBitStartsTheItem(bit: 256)",
+  "Alundra.Tests.Hero.HeroItemUseTests.A2_AnEdge_UnderAControlBitThatDoesNotLockTheBranch_IsRefusedWithTheSound3_TheSameEdgeWithoutTheBitStartsTheItem(bit: 64)",
+  "Alundra.Tests.Hero.HeroItemUseTests.A2_AnEdge_UnderAControlBitThatDoesNotLockTheBranch_IsRefusedWithTheSound3_TheSameEdgeWithoutTheBitStartsTheItem(bit: 8)"
+ ],
+ "summary": "\u00c9chou\u00e9!  - \u00e9chec\u00a0:     7, r\u00e9ussite\u00a0:   290, ignor\u00e9e(s)\u00a0:     0, total\u00a0:   297, dur\u00e9e\u00a0: 52 s - Alundra.Tests.dll (net9.0)",
+ "returncode": 1,
+ "diff_after": "empty"
+}

@@ -1,0 +1,18 @@
+{
+ "id": "useitem-count0",
+ "family": "UseItem",
+ "killer": "UseItem_",
+ "file": "Alundra/Hero/PlayerManager.cs",
+ "status": "killed",
+ "failed": [
+  "Alundra.Tests.Hero.InstantItemsVectorTests.V2_StartBrew_ReplaysTheVectorsOfTheBinary",
+  "Alundra.Tests.Hero.InstantItemsVectorTests.V2_StartHerb_ReplaysTheVectorsOfTheBinary",
+  "Alundra.Tests.Hero.InstantItemsVectorTests.V2_StartLargeCrystal_TheExtract_ReplaysTheVectorsOfTheBinary",
+  "Alundra.Tests.Hero.InstantItemsVectorTests.V2_StartLargePotion_ReplaysTheVectorsOfTheBinary",
+  "Alundra.Tests.Hero.InstantItemsVectorTests.V2_StartSmallPotion_ReplaysTheVectorsOfTheBinary",
+  "Alundra.Tests.Items.ItemAndMoneyOpcodesTests.Use_0x84_Item88AtCount0_AnswersZero_AndWritesNothing"
+ ],
+ "summary": "\u00c9chou\u00e9!  - \u00e9chec\u00a0:     6, r\u00e9ussite\u00a0:   291, ignor\u00e9e(s)\u00a0:     0, total\u00a0:   297, dur\u00e9e\u00a0: 53 s - Alundra.Tests.dll (net9.0)",
+ "returncode": 1,
+ "diff_after": "empty"
+}

@@ -1,0 +1,11 @@
+{
+ "id": "eq-brew-order",
+ "family": "EQUIVALENT brew: order of the two tests",
+ "killer": null,
+ "file": "Alundra/Hero/InstantItems.cs",
+ "status": "survived",
+ "failed": [],
+ "summary": "R\u00e9ussi!  - \u00e9chec\u00a0:     0, r\u00e9ussite\u00a0:   135, ignor\u00e9e(s)\u00a0:     0, total\u00a0:   135, dur\u00e9e\u00a0: 52 s - Alundra.Tests.dll (net9.0)",
+ "returncode": 0,
+ "diff_after": "empty"
+}

@@ -1,0 +1,13 @@
+{
+ "id": "entry-spotion-as-herb",
+ "family": "entry of the table",
+ "killer": "P5_",
+ "file": "Alundra/Hero/PlayerManager.cs",
+ "status": "killed",
+ "failed": [
+  "Alundra.Tests.Hero.InstantItemsProductionTests.P5_TheSmallPotion_IsDrunkByTheTableOfProduction_AsTheKey"
+ ],
+ "summary": "\u00c9chou\u00e9!  - \u00e9chec\u00a0:     1, r\u00e9ussite\u00a0:   296, ignor\u00e9e(s)\u00a0:     0, total\u00a0:   297, dur\u00e9e\u00a0: 54 s - Alundra.Tests.dll (net9.0)",
+ "returncode": 1,
+ "diff_after": "empty"
+}

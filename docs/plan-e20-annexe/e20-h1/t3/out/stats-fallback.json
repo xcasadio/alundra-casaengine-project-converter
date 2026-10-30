@@ -1,0 +1,13 @@
+{
+ "id": "stats-fallback",
+ "family": "fall back on the stats",
+ "killer": "RNu",
+ "file": "Alundra/Hero/InstantItems.cs",
+ "status": "killed",
+ "failed": [
+  "Alundra.Tests.Hero.InstantItemsTests.RNuRefusal_AHeroWhoHasNotPulledItsLife_PlaysTheSound3_AndConsumesNothing_ForTheFourItemsThatTestTheLife"
+ ],
+ "summary": "\u00c9chou\u00e9!  - \u00e9chec\u00a0:     1, r\u00e9ussite\u00a0:   136, ignor\u00e9e(s)\u00a0:     0, total\u00a0:   137, dur\u00e9e\u00a0: 53 s - Alundra.Tests.dll (net9.0)",
+ "returncode": 1,
+ "diff_after": "empty"
+}

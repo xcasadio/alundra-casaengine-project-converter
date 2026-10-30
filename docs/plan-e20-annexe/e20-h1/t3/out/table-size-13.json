@@ -1,0 +1,14 @@
+{
+ "id": "table-size-13",
+ "family": "table size",
+ "killer": "P7_",
+ "file": "Alundra/Hero/PlayerManager.cs",
+ "status": "killed",
+ "failed": [
+  "Alundra.Tests.Hero.HeroItemUseTests.A3_EveryItemOfTheTableThatIsNotAHole_ReachesItsStart_NoSound(item: 50)",
+  "Alundra.Tests.Hero.InstantItemsProductionTests.P7_TheEntriesOfTheOtherSlices_StayTheirs_TheStubsAreStillSilent(item: 50, isStub: True)"
+ ],
+ "summary": "\u00c9chou\u00e9!  - \u00e9chec\u00a0:     2, r\u00e9ussite\u00a0:   295, ignor\u00e9e(s)\u00a0:     0, total\u00a0:   297, dur\u00e9e\u00a0: 53 s - Alundra.Tests.dll (net9.0)",
+ "returncode": 1,
+ "diff_after": "empty"
+}
