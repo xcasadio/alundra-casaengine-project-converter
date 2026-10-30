@@ -239,6 +239,12 @@ public sealed class InstantItemsTests : IDisposable
         Assert.True(stats.Hp == 3 && stats.HpMax == 10, $"brew: the stats {stats.Hp}/{stats.HpMax} must stay 3/10");
     }
 
+    /// <summary>The start drank: the life of the entity or the magic of the stats is no longer what the test posed (the guard of the tests that watch something else than the heal itself).</summary>
+    private static void AssertDrank(InstantItemsBench bench, int hp, int mp)
+    {
+        Assert.True(bench.Hero.Hp != hp || InstantItemsBench.Stats.Mp != mp, "it did not drink");
+    }
+
     // ---- (r-hud) no snap of the displayed life and magic ----
 
     [Fact]
@@ -249,7 +255,7 @@ public sealed class InstantItemsTests : IDisposable
         {
             HudDirector.Instance.ResetForTests(); // 10 / 10 life, 0 / 0 magic: a snap would raise the magic to the stats' 4 / 4
             Drink(bench, item, 3, 10, 1, 4);
-            Assert.Equal(SoundOf(item), bench.Sounds.Requests.Single()); // it did drink
+            AssertDrank(bench, 3, 1); // it did drink: the life or the magic moved (no sound is asked here: the proof of removal of the sound leaves this test green)
             var hud = HudDirector.Instance;
             Assert.True(hud.Hp == 10 && hud.HpMax == 10 && hud.Mp == 0 && hud.MpMax == 0, $"item {item:X2}: the HUD shows {hud.Hp}/{hud.HpMax} {hud.Mp}/{hud.MpMax}");
         }
@@ -448,7 +454,7 @@ public sealed class InstantItemsTests : IDisposable
         GameRandom.RandomSeed = Seed;
         var before = bench.Snapshot();
         Drink(bench, item, 3, 10, 1, 4);
-        Assert.Equal(SoundOf(item), Assert.Single(bench.Sounds.Requests)); // it drank: the pool only limits the effects
+        AssertDrank(bench, 3, 1); // it drank: the pool only limits the effects
         bench.Apply();
         var created = bench.Created(before);
         var state = Seed;
@@ -494,7 +500,7 @@ public sealed class InstantItemsTests : IDisposable
         using var bench = new InstantItemsBench("g1-" + keyName);
         GameRandom.RandomSeed = key.Seed;
         Drink(bench, key.Item, key.Hp, key.HpMax, key.Mp, key.MpMax, key.Count);
-        Assert.Equal(SoundOf(key.Item), Assert.Single(bench.Sounds.Requests)); // it drank
+        AssertDrank(bench, key.Hp, key.Mp); // it drank
         bench.Apply();
         var row = key.At(1);
         Assert.Equal(wantDraws, row.Draws);
