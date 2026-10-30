@@ -2,15 +2,16 @@
 using System.Collections.Generic;
 using Alundra.Entities;
 using Alundra.Maps;
+using Alundra.Physics;
 
 namespace Alundra.Hero;
 
 /// <summary>
-/// E20.h2 (docs/plan-e20-heros.md section 1.30.6, phase A, inert in production): the sand cape, item <c>0x20</c> of ALUN_CD.EXE (France). The start <c>0x80034320</c> has two branches, chosen by the item in use. (1) Nothing in use: the slope of the ground
+/// E20.h2 (docs/plan-e20-heros.md section 1.30.6): the sand cape, item <c>0x20</c> of ALUN_CD.EXE (France). The start <c>0x80034320</c> has two branches, chosen by the item in use. (1) Nothing in use: the slope of the ground
 /// (<see cref="EntityScriptProxy.Slope_18c"/>) must be 3 and the state under 2 (Idle or Moving); success puts the hero in the state <c>0x20</c> (the plunge) and answers 0. (2) The cape in use (the exit, <c>0x8003436C</c>-<c>0x80034520</c>): the state must be
 /// <c>0x22</c>, both final forces nil, the hero on the ground (the slope is NOT tested) and no entity on its box (<see cref="IsBlockedByEntity"/>); success puts the state <c>0x21</c> and answers 0. Every failure is the sound 3 and the answer 1, the state unchanged.
-/// The driver <c>0x80035260</c> answers 1 outside the states <c>0x20</c> to <c>0x24</c> (the wrapper frees the item), cancels the item and answers 1 in the air and in deep water, and answers 0 otherwise. Nothing here is wired to the table of
-/// <see cref="PlayerManager"/> yet (phase B): the entry <c>0x20</c> is still the silent stub of h0a.
+/// The driver <c>0x80035260</c> answers 1 outside the states <c>0x20</c> to <c>0x24</c> (the wrapper frees the item), cancels the item and answers 1 in the air and in deep water, and answers 0 otherwise. Phase B wires them to <see cref="PlayerManager"/>: the three
+/// entries of the item <c>0x20</c> (start, driver, cancellation: the default, the item freed and nothing else), the five states in <c>MovePlayer</c>, and the confinement to the sand, the walkability bit <see cref="CellsCollisionField.SandCapeWallMaskBit"/> of the hero while the cape is in use.
 /// </summary>
 internal static class SandCape
 {
@@ -28,6 +29,12 @@ internal static class SandCape
 
     /// <summary>PlayerAnimation <c>0x22</c>: at rest under the sand (a loop); the only state the exit accepts.</summary>
     internal const uint RestAnimationId = 0x22;
+
+    /// <summary>PlayerAnimation <c>0x23</c>: the walk under the sand (32 ticks a cycle, chained to itself, the sound 11).</summary>
+    internal const uint WalkAnimationId = 0x23;
+
+    /// <summary>PlayerAnimation <c>0x24</c>: the dash under the sand (16 ticks, then <see cref="RestAnimationId"/>, the sound 17).</summary>
+    internal const uint DashAnimationId = 0x24;
 
     /// <summary>The number of states from <see cref="EnterAnimationId"/> (<c>0x20</c> to <c>0x24</c>) the driver answers 0 for.</summary>
     private const uint StateCount = 5;

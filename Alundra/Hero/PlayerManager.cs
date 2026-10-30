@@ -684,6 +684,20 @@ public static class PlayerManager
             TryUseItem(player, in pad);
         }
 
+        // E20.h2, binary 0x800324B8 (0x22, 0x23), 0x8003251C (0x20, 0x24) and 0x80032680 (0x21), the jump table 0x80022D3C: the five states of the sand cape. No attack, no PlayerTryAction, no interaction.
+        else if (player.TargetAnimationId is SandCape.RestAnimationId or SandCape.WalkAnimationId)
+        {
+            SandCapeRestTick(player, in pad, buttonsHold, dir);
+        }
+        else if (player.TargetAnimationId is SandCape.EnterAnimationId or SandCape.DashAnimationId)
+        {
+            SandCapeEnterTick(player, in pad);
+        }
+        else if (player.TargetAnimationId == SandCape.ExitAnimationId)
+        {
+            TryUseItem(player, in pad);
+        }
+
         // E20.h0a (D-H-5, fact 3), binary 0x80032758: the states the jump table 0x80022D3C sends to the default handler cancel the item in use. They are the 15 states of the swim table's Skip group and every state from 0x50: a
         // test of that table, never a final else (which would also catch 21 states that have a handler of their own and are not ported yet).
         else if (SwimHandlerOf(player.TargetAnimationId) == SwimHandler.Skip)
@@ -879,6 +893,10 @@ public static class PlayerManager
         else if (item == WindTome1Item)
         {
             WindTome1Ai.Cancel(player);
+        }
+        else if (item == SandCapeItem)
+        {
+            // E20.h2: the default cancellation of the binary (0x800351A0): the state, the forces and the walkability bit are left as they are, the item is freed below.
         }
         else
         {
@@ -1141,6 +1159,9 @@ public static class PlayerManager
     /// <summary>E20.h4e1 (phase B): the wind tome 1, the item <c>0x31</c>; its start is the start of the tomes of h4a (<see cref="TomeStart"/>), its driver and its cancellation are <see cref="WindTome1Ai"/>'s (the other tomes stay named stubs).</summary>
     private const uint WindTome1Item = 0x31;
 
+    /// <summary>E20.h2 (phase B): the sand cape, the item <c>0x20</c>; its start, driver and cancellation are <see cref="SandCape"/>'s (the cancellation is the default one of the binary, <c>0x800351A0</c>: the item freed and nothing else).</summary>
+    private const uint SandCapeItem = 0x20;
+
     /// <summary>
     /// E20.h0a, the start <c>0x8003499C</c>: the item of the Circle is promoted by <see cref="SetItemIdFromCurrentItemId"/> (<c>0x8004E0F8</c>, -1 without tables or without the item); a refusal (sound 3, answer 1) when it is
     /// <c>&gt;= 0x62</c>, when another item is in use, outside <c>0x1F</c> to <c>0x32</c> or in a hole of the table <c>0x8002339C</c> (<c>0x21</c>, <c>0x22</c>, <c>0x28</c>, <c>0x2A</c>). The same item in use is no refusal: its start runs again.
@@ -1158,7 +1179,7 @@ public static class PlayerManager
             return 1;
         }
 
-        var answer = ItemStartForTests is { } start ? start(player, item) : item == BombItem ? BombAi.Start(player) : item == HerbItem ? InstantItems.StartHerb(player, item) : item == LargePotionItem ? InstantItems.StartLargePotion(player, item) : item == ExtractItem ? InstantItems.StartLargeCrystal(player, item) : item == BrewItem ? InstantItems.StartBrew(player, item) : item == SmallPotionItem ? InstantItems.StartSmallPotion(player, item) : item == EarthTome1Item || item == EarthTome2Item || item == FireTome1Item || item == FireTome2Item || item == WindTome1Item ? TomeStart(player, item) : ItemStartStub(item);
+        var answer = ItemStartForTests is { } start ? start(player, item) : item == BombItem ? BombAi.Start(player) : item == HerbItem ? InstantItems.StartHerb(player, item) : item == LargePotionItem ? InstantItems.StartLargePotion(player, item) : item == ExtractItem ? InstantItems.StartLargeCrystal(player, item) : item == BrewItem ? InstantItems.StartBrew(player, item) : item == SmallPotionItem ? InstantItems.StartSmallPotion(player, item) : item == EarthTome1Item || item == EarthTome2Item || item == FireTome1Item || item == FireTome2Item || item == WindTome1Item ? TomeStart(player, item) : item == SandCapeItem ? SandCape.Start(player) : ItemStartStub(item);
         if (answer == 0)
         {
             player.ItemInUse = item;
@@ -1280,6 +1301,41 @@ public static class PlayerManager
 
         player.TargetAnimationId = IsHeroInTheAir(player) ? AirStillAnimationId : IdleAnimationId;
     }
+
+    /// <summary>
+    /// E20.h2: the tick of the states <c>0x22</c> (rest) and <c>0x23</c> (walk), <c>0x800324B8</c>. The direction is written (the pad's, else the current one); <c>TryUseItem</c> at 0 ends the tick. The hero then stays under the sand while the cape is in use
+    /// (<c>[0x80127164] == 0x20</c>): a front of the Triangle, the Cross or the Square gives the dash (<c>0x24</c>), a direction held the walk (<c>0x23</c>), else the rest (<c>0x22</c>). Without the cape (the lock freed it): <see cref="LeaveSandCape"/>.
+    /// </summary>
+    private static void SandCapeRestTick(EntityScriptProxy player, in PadState pad, uint buttonsHold, uint dir)
+    {
+        player.TargetDirection = dir;
+        if (TryUseItem(player, in pad) == 0)
+        {
+            return;
+        }
+
+        if (player.ItemInUse != SandCapeItem)
+        {
+            LeaveSandCape(player);
+            return;
+        }
+
+        player.TargetAnimationId = (pad.ButtonsJustPressed & SwimDiveButtons) != 0 ? SandCape.DashAnimationId : buttonsHold != 0 ? SandCape.WalkAnimationId : SandCape.RestAnimationId;
+    }
+
+    /// <summary>E20.h2: the tick of the states <c>0x20</c> (the plunge) and <c>0x24</c> (the dash), <c>0x8003251C</c>: <c>TryUseItem</c> at 0 ends the tick; while the cape is in use the state is left to the chain of the animation (to <c>0x22</c>); without it, <see cref="LeaveSandCape"/>.</summary>
+    private static void SandCapeEnterTick(EntityScriptProxy player, in PadState pad)
+    {
+        if (TryUseItem(player, in pad) == 0 || player.ItemInUse == SandCapeItem)
+        {
+            return;
+        }
+
+        LeaveSandCape(player);
+    }
+
+    /// <summary>E20.h2: <c>0x8003253C</c>, the exit of the states of the cape once the item is no longer the cape: Idle on the ground, <see cref="AirStillAnimationId"/> in the air, with no animation of the exit.</summary>
+    private static void LeaveSandCape(EntityScriptProxy player) => player.TargetAnimationId = IsHeroInTheAir(player) ? AirStillAnimationId : IdleAnimationId;
 
     /// <summary>
     /// E20.h4a: the guard at the head of the phases 0 and 1 of the eight drivers of the tomes, <c>0x800351B8</c> (the decompilation calls it <c>IsFadeActive</c>, which it is not). In deep water (<c>Slope_18c</c> 4) the spell is cancelled and the
@@ -2069,7 +2125,7 @@ public static class PlayerManager
             return;
         }
 
-        var answer = ItemDriverForTests is { } driver ? driver(player, item) : item == BombItem ? BombAi.Drive(player) : item == EarthTome1Item ? EarthTome1Ai.Driver(player) : item == EarthTome2Item ? EarthTome2Ai.Driver(player) : item == FireTome1Item ? FireTome1Ai.Drive(player) : item == FireTome2Item ? FireTome2Ai.Driver(player) : item == WindTome1Item ? WindTome1Ai.Drive(player) : ItemDriverStub(item);
+        var answer = ItemDriverForTests is { } driver ? driver(player, item) : item == BombItem ? BombAi.Drive(player) : item == EarthTome1Item ? EarthTome1Ai.Driver(player) : item == EarthTome2Item ? EarthTome2Ai.Driver(player) : item == FireTome1Item ? FireTome1Ai.Drive(player) : item == FireTome2Item ? FireTome2Ai.Driver(player) : item == WindTome1Item ? WindTome1Ai.Drive(player) : item == SandCapeItem ? SandCape.Drive(player) : ItemDriverStub(item);
         if (player.ItemUseCounter < int.MaxValue)
         {
             player.ItemUseCounter++;
@@ -2420,7 +2476,7 @@ public static class PlayerManager
     /// (<see cref="BootsLevelOf"/>: no object <c>0x1B</c> or <c>0x1C</c>), as the corner test of the binary (<c>0x80037488</c>) reads <c>[0x80127000] &lt; 2</c>. Called by <see cref="Tick"/> before the movement, and by the
     /// adoption of the pawn. It writes the bit and nothing else: it never calls <see cref="EntityScriptProxy.ResyncControllerFromFlags"/>, which would put the gravity and the fall speed of the controller back to 0 (D-I2A-2, the trap
     /// h2 found, O-H2-1). Deviation noted: the binary reads the value cached at the end of the previous tick, this one the inventory of the tick; they differ only on the tick where the boots change, which only the menu does, the world stopped.
-    /// The mask is also the place of the later pseudo-bits of the hero (the cape of E20.h2 extends this function).
+    /// The mask is also the place of the later pseudo-bits of the hero: E20.h2 adds the sand cape's (<see cref="CellsCollisionField.SandCapeWallMaskBit"/>), written from the item in use.
     /// </summary>
     internal static void RefreshHeroWalkabilityMask(EntityScriptProxy hero, GameState? state)
     {
@@ -2433,6 +2489,16 @@ public static class PlayerManager
         settings.WalkabilityMask = BootsLevelOf(state) < 2
             ? settings.WalkabilityMask | CellsCollisionField.DeepWaterWallMaskBit
             : settings.WalkabilityMask & ~CellsCollisionField.DeepWaterWallMaskBit;
+
+        // E20.h2 (D-H2-6): the same function, the same site, a second bit: the sand cape. The binary's corner test reads the item in use at the tick (0x80037488, [0x80127164] == 0x20), so the bit follows ItemInUse as of the end of MovePlayer of the tick
+        // (this function runs in the physics pass, after it, whatever its exit) and before the movement; the field is told the step height of the hero, which the engine adds to the foot when it samples a corner.
+        settings.WalkabilityMask = hero.ItemInUse == SandCapeItem
+            ? settings.WalkabilityMask | CellsCollisionField.SandCapeWallMaskBit
+            : settings.WalkabilityMask & ~CellsCollisionField.SandCapeWallMaskBit;
+        if (hero.ReadCollisionField() is CellsCollisionField field)
+        {
+            field.SandCapeStepHeight = settings.StepHeight;
+        }
     }
 
     // ---------------------------------------------------------------------------------------------

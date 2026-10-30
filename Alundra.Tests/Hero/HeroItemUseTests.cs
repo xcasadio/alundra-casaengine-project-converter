@@ -28,7 +28,6 @@ public sealed class HeroItemUseTests : IDisposable
     private const uint Idle = 0;
     private const uint Moving = 1;
     private const uint Bomb = 0x23;
-    private const uint Cape = 0x20;
     private const uint Seeds = 0x1F;
     private const int RefusalSound = 3;
 
@@ -312,13 +311,13 @@ public sealed class HeroItemUseTests : IDisposable
     [Fact]
     public void A4_TheStubOfAnItemAnotherSliceCarries_StartsNothing_PlaysNoSound_AndJournalsTheCall_TheSeamedStartDoesPutTheItemInUse()
     {
-        // E20.h3b: the bomb 0x23 is no stub any more (its entries are BombAi's); the cape 0x20 (h2) is still one.
-        var rig = NewRig(item: (int)Cape);
+        // E20.h3b: the bomb 0x23 is no stub any more (its entries are BombAi's); E20.h2: nor is the cape 0x20 (SandCape's); the seeds 0x1F (h3) are still one.
+        var rig = NewRig(item: (int)Seeds);
         var journal = new List<string>();
         PlayerManager.ItemStubCallsForTests = journal;
 
         Front(rig, Right);
-        Assert.Equal(new[] { "start 0x20" }, journal);
+        Assert.Equal(new[] { "start 0x1F" }, journal);
         Assert.Equal(0u, rig.Hero.ItemInUse);
         Assert.Empty(rig.Sounds.Requests);
         Assert.Equal(Moving, rig.Hero.TargetAnimationId);
@@ -326,8 +325,8 @@ public sealed class HeroItemUseTests : IDisposable
         Seams(rig);
         rig.Hero.TargetAnimationId = Idle;
         Front(rig, Right);
-        Assert.Equal(Cape, rig.Hero.ItemInUse);
-        Assert.Equal(new[] { "start 0x20" }, journal); // the seam replaced the stub.
+        Assert.Equal(Seeds, rig.Hero.ItemInUse);
+        Assert.Equal(new[] { "start 0x1F" }, journal); // the seam replaced the stub.
     }
 
     // -----------------------------------------------------------------------------------------
@@ -484,7 +483,7 @@ public sealed class HeroItemUseTests : IDisposable
         }
     }
 
-    /// <summary>A state the DLL carries (Idle, the hurt state, the run) and the states of the cape (0x20), the tomes (0x32) and the death (0x39), which the DLL does not carry yet and which are not in the table of the states without handler: no cancellation.</summary>
+    /// <summary>A state the DLL carries (Idle, the hurt state, the run, the tomes 0x32, the cape's 0x20 since E20.h2) and the states 0x3C and the death (0x39), which the DLL does not carry yet and which are not in the table of the states without handler: no cancellation.</summary>
     [Theory]
     [InlineData(0x00u)]
     [InlineData(0x31u)]
@@ -492,6 +491,7 @@ public sealed class HeroItemUseTests : IDisposable
     [InlineData(0x20u)]
     [InlineData(0x32u)]
     [InlineData(0x39u)]
+    [InlineData(0x3Cu)]
     public void A6_AStateThatIsNotInTheTableOfTheStatesWithoutHandler_DoesNotCancelTheItem_OnTheGroundAndInTheDeepWater(uint state)
     {
         foreach (var slope in new[] { 0, 4 })

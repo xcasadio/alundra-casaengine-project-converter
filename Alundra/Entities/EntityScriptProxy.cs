@@ -714,7 +714,8 @@ public partial class EntityScriptProxy : GameplayProxy, IEffectAnchor
         ApplyGravitySettingsToController();
 
         // E20.i2a (D-I2A-2): the pseudo-bit of the wall of the deep water is not a function of the flags, it is the hero's own function of the tick (PlayerManager.RefreshHeroWalkabilityMask): a resync keeps the one it finds.
-        Controller.Settings.WalkabilityMask = CellsCollisionField.WalkabilityMaskFor(Flags) | (Controller.Settings.WalkabilityMask & CellsCollisionField.DeepWaterWallMaskBit);
+        // E20.h2 (D-H2-6): the same for the bit of the sand cape, which the same function writes for the hero alone.
+        Controller.Settings.WalkabilityMask = CellsCollisionField.WalkabilityMaskFor(Flags) | (Controller.Settings.WalkabilityMask & (CellsCollisionField.DeepWaterWallMaskBit | CellsCollisionField.SandCapeWallMaskBit));
     }
 
     /// <summary>

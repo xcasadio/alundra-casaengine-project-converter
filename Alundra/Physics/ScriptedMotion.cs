@@ -998,7 +998,8 @@ internal static class ScriptedMotion
         var blocked = 0;
         for (var i = 0; i < 4; i++)
         {
-            var point = new Vector3(xs[i & 1], ys[i >> 1], 0f);
+            // E20.h2 (D-H2-6): under the sand cape the corners are judged at the foot of the hero (the rule of the level), as the engine's own sweep samples them; every other mask at Z = 0.
+            var point = new Vector3(xs[i & 1], ys[i >> 1], (mask & CellsCollisionField.SandCapeWallMaskBit) != 0 ? reach : 0f);
             if (!field.TrySampleGround(point, float.MaxValue, mask, out var sample) || !sample.IsWalkable || sample.GroundHeight > reach)
             {
                 blocked |= 1 << i;

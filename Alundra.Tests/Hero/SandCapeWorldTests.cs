@@ -285,6 +285,7 @@ public sealed class SandCapeWorldTests : IDisposable
         Assert.Equal(Cape, w.Rows[80].Item);
 
         npc!.PosX = 300 * Px;
+        npc.OwnerEntity!.RootComponent!.LocalTransform.Position = new Microsoft.Xna.Framework.Vector3(300f, 100f, 0f); // the engine drives the position of the entity: its root moves too
         w.IdleUntil(89);
         w.Step(Circle, Circle);
 
@@ -334,14 +335,15 @@ public sealed class SandCapeWorldTests : IDisposable
         Assert.NotEqual(0u, w.Rows[1].Mask & Bit);
 
         w.IdleUntil(73);
-        w.Step(Circle, Circle);
-        w.IdleUntil(210);
-        Assert.Equal(Cape, w.Rows[210].Item);
-        Assert.NotEqual(0u, w.Rows[210].Mask & Bit);
+        w.Step(Circle, Circle); // the exit at the tick 74: 0x21 for 72 ticks (74 to 145), Idle at 146
+        w.IdleUntil(146);
+        Assert.Equal(0u, w.Rows[146].State);
+        Assert.Equal(Cape, w.Rows[146].Item);
+        Assert.NotEqual(0u, w.Rows[146].Mask & Bit);
         w.Step();
 
-        Assert.Equal(0u, w.Rows[211].Item);
-        Assert.Equal(0u, w.Rows[211].Mask & Bit);
+        Assert.Equal(0u, w.Rows[147].Item);
+        Assert.Equal(0u, w.Rows[147].Mask & Bit);
     }
 
     // -----------------------------------------------------------------------------------------
@@ -408,7 +410,7 @@ public sealed class SandCapeWorldTests : IDisposable
         Assert.Equal(0u, w.Rows[86].Item);
         Assert.Equal(0x1Du, w.Rows[86].State);
         Assert.Equal(0u, w.Rows[86].Mask & Bit);
-        Assert.DoesNotContain(w.Rows.Skip(81), row => row.State is >= 0x20 and <= 0x24);
+        Assert.DoesNotContain(w.Rows.Skip(82), row => row.State is >= 0x20 and <= 0x24); // the tick 81 still is the one of the warp (the slope of the ground is read at its end)
     }
 
     // -----------------------------------------------------------------------------------------

@@ -133,22 +133,25 @@ public sealed class SandCapeTerrainTests : IDisposable
     // -----------------------------------------------------------------------------------------
 
     /// <summary>
-    /// The diagonal walks against F1 (the east border of the patch) and F2 (the step down), 300 ticks including the plunge: the positions of the oracle (X4), in raw units. The slide of the movement along the wall (<c>BlockedCorners</c>) judges the corners with the rule of the cape: on F1 the east
-    /// corners are walls and the hero goes on along the border; on F2 the lower sand east of the column 6 is not at the level of the hero.
+    /// The diagonal walks against F1 (the east border of the patch) and F2 (the step down), 300 ticks including the plunge, against the oracle (X4, raw 16.16 units). The slide of the movement along the wall (<c>BlockedCorners</c>) judges the corners with the rule of the cape: the hero
+    /// goes on along the border (F1) or along the foot of the step (F2). The positions are the oracle's, to the raw unit, up to the tick where the unblocked axis meets the wall; at that one tick the DLL's mover and the binary's differ by the step the halving search of the binary loses (O-E19-42,
+    /// D-E20-80, the gap that <c>HeroDeepWaterWallTests</c> (t2) already pins for the wall of the water: the binary halves both axes together, the DLL only the blocked one), then the offset stays constant: the cape is not in it.
     /// </summary>
     [Theory]
-    [InlineData("F1", false, 14419840, 11010048)]
-    [InlineData("F1", true, 14417721, 3604480)]
-    [InlineData("F2", false, 10289152, 11800960)]
-    [InlineData("F2", true, 10289152, 1306235)]
-    public void TheDiagonalWalk_AgainstTheEdge_IsTheOracle(string name, bool up, int expectedX, int expectedY)
+    [InlineData("F1", false, 265, 13225984, 11001856, 14419840, 11010048, 22464, 0)]
+    [InlineData("F1", true, 200, 10967104, 3611264, 14417721, 3604480, 24583, 0)]
+    [InlineData("F2", false, 180, 10272064, 9032576, 10289152, 11800960, 0, 11776)]
+    [InlineData("F2", true, 180, 10272064, 4074624, 10289152, 1306235, 0, -11771)]
+    public void TheDiagonalWalk_AgainstTheEdge_IsTheOracle_UpToTheOneStepOfTheWallSlide(string name, bool up, int lastEqualTick, int xThen, int yThen, int endX, int endY, int offsetX, int offsetY)
     {
         var w = Build(FieldOf(name));
         w.Dive();
         w.Hold(Right | (up ? Up : Down), 300 - 73);
 
-        Assert.Equal(expectedX, w.Rows[^1].PosX);
-        Assert.Equal(expectedY, w.Rows[^1].PosY);
+        Assert.Equal(xThen, w.Rows[lastEqualTick].PosX);
+        Assert.Equal(yThen, w.Rows[lastEqualTick].PosY);
+        Assert.Equal(endX + offsetX, w.Rows[300].PosX);
+        Assert.Equal(endY + offsetY, w.Rows[300].PosY);
     }
 
     /// <summary>

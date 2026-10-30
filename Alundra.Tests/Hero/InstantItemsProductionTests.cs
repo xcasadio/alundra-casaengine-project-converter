@@ -14,7 +14,7 @@ namespace Alundra.Tests.Hero;
 /// <summary>
 /// E20.h1 T2 (docs/plan-e20-heros.md section 1.30.5, phase B): the five instant items through the TABLE OF PRODUCTION, with no seam (<c>ItemStartForTests</c> empty): one test per object, ONE KEY each (p1 to p5), replayed tick by tick on the real world of map 14
 /// as the world tests of phase A are (<see cref="InstantItemsWorldTests.AssertReplayed"/>), and the table itself (p7): the five entries (<c>0x24</c> to <c>0x27</c> and <c>0x29</c>) are the five starts and no stub, the entries that another slice carries are not stubs
-/// (the bomb, the tomes) or stay the silent stubs of h0a (<c>0x1F</c>, <c>0x20</c>, <c>0x2D</c>, <c>0x2E</c>, <c>0x32</c>; T0 (i)), the four holes refuse with the sound 3.
+/// (the bomb, the tomes) or stay the silent stubs of h0a (<c>0x1F</c>, <c>0x2D</c>, <c>0x2E</c>, <c>0x32</c>; T0 (i); the cape <c>0x20</c> is wired since E20.h2), the four holes refuse with the sound 3.
 /// </summary>
 [Collection(MusicPlayerSingletonCollection.Name)]
 public sealed class InstantItemsProductionTests : IDisposable
@@ -101,13 +101,13 @@ public sealed class InstantItemsProductionTests : IDisposable
         Assert.Equal(0u, rig.Hero.ItemInUse);
     }
 
-    /// <summary>The entries that h1 does not carry stay what they were: the five silent stubs of h0a journal their start (the paired positive of the test above); the bomb and the tomes are wired and journal no stub.</summary>
+    /// <summary>The entries that h1 does not carry stay what they were: the four silent stubs of h0a journal their start (the paired positive of the test above); the cape (E20.h2), the bomb and the tomes are wired and journal no stub.</summary>
     [Theory]
     [InlineData(0x1Fu, true)]
-    [InlineData(0x20u, true)]
     [InlineData(0x2Du, true)]
     [InlineData(0x2Eu, true)]
     [InlineData(0x32u, true)]
+    [InlineData(0x20u, false)]
     [InlineData(0x23u, false)]
     [InlineData(0x2Bu, false)]
     [InlineData(0x2Cu, false)]

@@ -1,0 +1,51 @@
+Fail : 265, xThen: 13225984, yThen: 11001856, endX: 14419840, endY: 11010048, offsetX: 22464, offsetY: 0) | Assert.Equal() Failure: Values differ Expected: 13225984 Actual:   20050408
+Fail Alundra.Tests.Hero.SandCapeTerrainTests.ALockOfTheControl_AtTheBorder_FreesTheHeroAtTheSameTick | Assert.Equal() Failure: Values are not within 3 decimal places Expected: 229 (rounded from 229) Actual:   229,18799999999999 (rounded from
+Fail Alundra.Tests.Hero.SandCapeTerrainTests.AnOpcodeOfFlags_AimedAtTheHero_KeepsTheConfinement | Assert.True() Failure Expected: True Actual:   False
+Fail Alundra.Tests.Hero.SandCapeWorldTests.C3_TheDash_AndTheRefusalsOfTheExit_AreTheOracle_TickForTick | Assert.True() Failure Expected: True Actual:   False
+Fail Alundra.Tests.Hero.SandCapeWorldTests.C5_TheCircleInThePlunge_IsTheSound3_NothingElse | Assert.Equal() Failure: Collections differ            ↓ (pos 0) Expected: [3] Actual:   []
+Fail Alundra.Tests.Hero.SandCapeWorldTests.C6_TheCircleOnTheGrass_IsTheSound3_TheHeroStaysIdle | Assert.Equal() Failure: Collections differ            ↓ (pos 0) Expected: [3] Actual:   []
+Fail Alundra.Tests.Hero.SandCapeWorldTests.InTheDeepWater_TheCapeIsCancelled_AndTheHeroFloats | Assert.Equal() Failure: Values differ Expected: 32 Actual:   0
+Fail Alundra.Tests.Hero.SandCapeWorldTests.TheLockOfTheControl_RaisesAlundra_WithoutTheAnimationOfTheExit | Assert.True() Failure Expected: True Actual:   False
+Fail Tests.AnNpcOrAnEnemy_OnTheSameSand_IsNotConfined_WhileAlundraIsUnderTheSand(name: "F1", enemy: True) | Assert.True() Failure Expected: True Actual:   False
+Fail Tests.AnNpcOrAnEnemy_OnTheSameSand_IsNotConfined_WhileAlundraIsUnderTheSand(name: "F2", enemy: True) | Assert.True() Failure Expected: True Actual:   False
+Fail Tests.TheDash_HasTheSpeedOfTheOracle_HalvedOnTheSandWithoutTheBoots(boots: 0, expectedForce: 110592) | Assert.True() Failure Expected: True Actual:   False
+Fail Tests.TheDash_HasTheSpeedOfTheOracle_HalvedOnTheSandWithoutTheBoots(boots: 1, expectedForce: 221184) | Assert.True() Failure Expected: True Actual:   False
+Fail Tests.TheDash_HasTheSpeedOfTheOracle_HalvedOnTheSandWithoutTheBoots(boots: 2, expectedForce: 221184) | Assert.True() Failure Expected: True Actual:   False
+Fail Tests.TheDash_HasTheSpeedOfTheOracle_HalvedOnTheSandWithoutTheBoots(boots: 3, expectedForce: 221184) | Assert.True() Failure Expected: True Actual:   False
+Fail TickForTick(boots: 0, steadyForce: 49152, forceAt130: 21504, posXAt121: 8912896, posXAt137: 9281536) | Assert.True() Failure Expected: True Actual:   False
+Fail ainTests.AfterTheExit_AlundraWalksFromTheSandOntoTheGrass_AndTheRightHeldAtTheReleaseTickMovesAtOnce | Assert.Equal() Failure: Values are not within 3 decimal places Expected: 229 (rounded from 229) Actual:   229,18799999999999 (rounded from
+Fail andCapeTerrainTests.TheMixedCorner_StartsTheCape_AndTheHeroCannotMove(variant: "A", direction: 4096) | Assert.True() Failure Expected: True Actual:   False
+Fail andCapeTerrainTests.TheMixedCorner_StartsTheCape_AndTheHeroCannotMove(variant: "A", direction: 8192) | Assert.True() Failure Expected: True Actual:   False
+Fail andCapeTerrainTests.TheMixedCorner_StartsTheCape_AndTheHeroCannotMove(variant: "B", direction: 4096) | Assert.True() Failure Expected: True Actual:   False
+Fail andCapeTerrainTests.TheMixedCorner_StartsTheCape_AndTheHeroCannotMove(variant: "B", direction: 8192) | Assert.True() Failure Expected: True Actual:   False
+Fail ck: 200, xThen: 10967104, yThen: 3611264, endX: 14417721, endY: 3604480, offsetX: 24583, offsetY: 0) | Assert.Equal() Failure: Values differ Expected: 10967104 Actual:   14967928
+Fail ckForTick(boots: 1, steadyForce: 98304, forceAt130: 43008, posXAt121: 11223040, posXAt137: 11960320) | Assert.True() Failure Expected: True Actual:   False
+Fail ckForTick(boots: 2, steadyForce: 98304, forceAt130: 43008, posXAt121: 11223040, posXAt137: 11960320) | Assert.True() Failure Expected: True Actual:   False
+Fail ckForTick(boots: 3, steadyForce: 98304, forceAt130: 43008, posXAt121: 11223040, posXAt137: 11960320) | Assert.True() Failure Expected: True Actual:   False
+Fail dra.Tests.Hero.SandCapeWorldTests.TheFiveStates_AreInvulnerable_OutOfTheCollisions_AndWithoutAShadow | Assert.Contains() Failure: Filter not matched in collection Collection: [Row { Tick = 0, State = 0, Item = 0, Counter = 0, ForceX = 0, Fina
+Fail ests.AnNpcOrAnEnemy_OnTheSameSand_IsNotConfined_WhileAlundraIsUnderTheSand(name: "F1", enemy: False) | Assert.True() Failure Expected: True Actual:   False
+Fail ests.AnNpcOrAnEnemy_OnTheSameSand_IsNotConfined_WhileAlundraIsUnderTheSand(name: "F2", enemy: False) | Assert.True() Failure Expected: True Actual:   False
+Fail k: 180, xThen: 10272064, yThen: 4074624, endX: 10289152, endY: 1306235, offsetX: 0, offsetY: -11771) | Assert.Equal() Failure: Values differ Expected: 10272064 Actual:   13253134
+Fail k: 180, xThen: 10272064, yThen: 9032576, endX: 10289152, endY: 11800960, offsetX: 0, offsetY: 11776) | Assert.Equal() Failure: Values differ Expected: 10272064 Actual:   13253134
+Fail lundra.Tests.Hero.SandCapeWorldTests.C2_TheExitIsRefused_WhileTheForceIsNotNil_TheSound3_NothingElse | Assert.Equal() Failure: Values differ Expected: 36864 Actual:   0
+Fail nTests.TheHero_UnderTheSand_StopsAtTheEdgeOfTheSandAtItsLevel(name: "F1", stopX: 229, stopTick: 245) | Assert.Equal() Failure: Values are not within 3 decimal places Expected: 229 (rounded from 229) Actual:   502,18799999999999 (rounded from
+Fail nTests.TheHero_UnderTheSand_StopsAtTheEdgeOfTheSandAtItsLevel(name: "F2", stopX: 157, stopTick: 149) | Assert.Equal() Failure: Values are not within 3 decimal places Expected: 157 (rounded from 157) Actual:   392,47699999999998 (rounded from
+Fail nTests.TheHero_UnderTheSand_StopsAtTheEdgeOfTheSandAtItsLevel(name: "F3", stopX: 157, stopTick: 149) | Assert.Equal() Failure: Values differ Expected: 35 Actual:   1
+Fail nTests.TheHero_UnderTheSand_StopsAtTheEdgeOfTheSandAtItsLevel(name: "F4", stopX: 157, stopTick: 149) | Assert.Equal() Failure: Values are not within 3 decimal places Expected: 157 (rounded from 157) Actual:   575,31200000000001 (rounded from
+Fail ndCapeTerrainTests.TheMixedCorner_StartsTheCape_AndTheHeroCannotMove(variant: "A", direction: 16384) | Assert.True() Failure Expected: True Actual:   False
+Fail ndCapeTerrainTests.TheMixedCorner_StartsTheCape_AndTheHeroCannotMove(variant: "A", direction: 32768) | Assert.True() Failure Expected: True Actual:   False
+Fail ndCapeTerrainTests.TheMixedCorner_StartsTheCape_AndTheHeroCannotMove(variant: "B", direction: 16384) | Assert.True() Failure Expected: True Actual:   False
+Fail ndCapeTerrainTests.TheMixedCorner_StartsTheCape_AndTheHeroCannotMove(variant: "B", direction: 32768) | Assert.True() Failure Expected: True Actual:   False
+Fail ndra.Tests.Hero.SandCapeWorldTests.TheBit_IsPosedAtTheTickOfTheStart_AndDroppedAtTheTickOfTheRelease | Assert.Equal() Failure: Values differ Expected: 32 Actual:   0
+Fail o.SandCapeWorldTests.C1_ThePlunge_IsSeventyTwoTicks_TheSound15_TheItemInUseAndItsCounter_ThenTheRest | Assert.True() Failure Expected: True Actual:   False
+Fail ra.Tests.Hero.SandCapeWorldTests.TheExit_IsRefused_WhileAnEntityCoversTheBox_AndAcceptedOnceItIsGone | Assert.Equal() Failure: Collections differ            ↓ (pos 0) Expected: [3] Actual:   []
+Fail s.Hero.SandCapeTerrainTests.UnderTheSand_AlundraWalksThroughAnEntity_WhereWithoutTheCapeSheIsStopped | x = 229
+Fail sts.Hero.SandCapeWorldTests.C4_TheCircleInMoving_PlungesAtOnce_TheForceFallsToNil_TheHeroDoesNotMove | Assert.True() Failure Expected: True Actual:   False
+Fail undra.Tests.Hero.SandCapeTerrainTests.AfterAChangeOfMap_TheItemInUseIsGone_AndNothingConfinesTheHero | Assert.True() Failure Expected: True Actual:   False
+Fail undra.Tests.Hero.SandCapeTerrainTests.TheWalkAlongAPartialStepDown_SlidesNorthAlongTheStep_AndGoesOn | Assert.Equal() Failure: Values differ Expected: 17317888 Actual:   24684544
+Pass Alundra.Tests.Hero.SandCapeTerrainTests.TheSameWalk_WithoutTheCape_LeavesTheSand(name: "F1") | 
+Pass Alundra.Tests.Hero.SandCapeTerrainTests.TheSameWalk_WithoutTheCape_LeavesTheSand(name: "F2") | 
+Pass Alundra.Tests.Hero.SandCapeTerrainTests.TheSameWalk_WithoutTheCape_LeavesTheSand(name: "F4") | 
+Pass Alundra.Tests.Hero.SandCapeWorldTests.TheCapeNotOwned_IsTheRefusalOfTheDispatcher_NothingStarts | 
+Pass GravityAndTheMaxFallSpeedOfTheHero_AreUntouched_ThroughTheWholeCape(gravity: 123, maxFallSpeed: 456) | 
+Pass ravityAndTheMaxFallSpeedOfTheHero_AreUntouched_ThroughTheWholeCape(gravity: 1250, maxFallSpeed: 800) | 

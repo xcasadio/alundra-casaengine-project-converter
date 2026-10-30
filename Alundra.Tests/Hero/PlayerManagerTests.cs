@@ -108,9 +108,9 @@ public class PlayerManagerTests
 
         Assert.Equal(1u, player.TargetAnimationId);
 
-        var unported = new EntityScriptProxy { TargetAnimationId = 0x20 /* not one of the ported cases */, TargetDirection = 0 };
+        var unported = new EntityScriptProxy { TargetAnimationId = 0x39 /* the death: not one of the ported cases */, TargetDirection = 0 };
         PlayerManager.MovePlayer(unported, in pad, NewUnlockedState(), host: null);
-        Assert.Equal(0x20u, unported.TargetAnimationId);
+        Assert.Equal(0x39u, unported.TargetAnimationId);
     }
 
     // -----------------------------------------------------------------------------------------

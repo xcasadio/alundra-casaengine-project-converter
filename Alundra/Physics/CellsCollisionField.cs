@@ -62,6 +62,19 @@ public sealed class CellsCollisionField : ICollisionField
     /// </summary>
     public const uint DeepWaterWallMaskBit = 0x10000;
 
+    /// <summary>
+    /// E20.h2 (D-H2-6, T0 P0): a pseudo-bit of the walkability mask, reserved to the hero (never produced by <see cref="WalkabilityMaskFor"/>): while the sand cape is in use (<c>ItemInUse == 0x20</c>) a corner of the hero is a wall unless it is a cell of sand
+    /// (<c>(tile &amp; 0xE00) == 0x600</c>) at exactly the level of the hero, as the corner test of the binary (<c>0x80037488</c>, which reads <c>[0x80127164] == 0x20</c> in the hero's test alone) does. Only the hero's own function
+    /// (<see cref="Alundra.Hero.PlayerManager.RefreshHeroWalkabilityMask"/>) writes it. The level is the foot the sample is asked at, less <see cref="SandCapeStepHeight"/>.
+    /// </summary>
+    public const uint SandCapeWallMaskBit = 0x20000;
+
+    /// <summary>
+    /// The step height of the hero's controller, given by <see cref="Alundra.Hero.PlayerManager.RefreshHeroWalkabilityMask"/>: the engine (and <c>ScriptedMotion.BlockedCorners</c>) sample a corner at the foot plus this height, and the rule of
+    /// <see cref="SandCapeWallMaskBit"/> compares the ground with the foot. Read only for a mask that carries the bit.
+    /// </summary>
+    public float SandCapeStepHeight;
+
     // StaticVariables.MapTileWidth/MapTileHeight (StaticVariables.cs:57-58).
     private const int CellWidthPx = 24;
     private const int CellHeightPx = 16;
@@ -191,6 +204,12 @@ public sealed class CellsCollisionField : ICollisionField
         var tileFlags = walkability | ((uint)groundProperty << 8);
         var isWalkable = (tileFlags & walkabilityMask) == 0
             && !((walkabilityMask & DeepWaterWallMaskBit) != 0 && (tileFlags & 0xE00) == 0x800); // E20.i2a: the wall of the deep water (D-I2A-1)
+        if ((walkabilityMask & SandCapeWallMaskBit) != 0)
+        {
+            // E20.h2 (D-H2-6): under the cape only sand at the level of the foot is open (binary 0x80037488: not sand, higher or lower is a wall).
+            isWalkable = isWalkable && (tileFlags & 0xE00) == 0x600 && MathF.Abs(groundHeight - (worldPosition.Z - SandCapeStepHeight)) < 0.01f;
+        }
+
         var surfaceTag = _surfaceTagCache[groundProperty & 0xFF];
 
         sample = new GroundSample(groundHeight, Vector3.UnitZ, isWalkable, surfaceTag ?? string.Empty);
