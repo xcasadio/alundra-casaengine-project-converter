@@ -1,0 +1,10 @@
+key tc tm rel last hp mp
+h4f1/water1_step_hb1_col5_9_pf.json 73 130 169 420 10 3
+h4f1/water1_walk_north_into_wall_pf.json 127 195 197 420 10 3
+h4f1/water1_wall_col5_pf.json 73 130 169 420 10 3
+h4f1: 50 keys read, 3 with a contact
+h4f2/water2_step_hb1_col5_9_pf.json 69 163 229 460 12 3
+h4f2/water2_walk_north_into_wall_pf.json 79 257 259 460 12 3
+h4f2/water2_wall_col3_pf.json 43 143 229 460 12 3
+h4f2/water2_wall_col5_pf.json 69 163 229 460 12 3
+h4f2: 97 keys read, 4 with a contact

@@ -413,6 +413,9 @@ ADR-0058) :
   - **D-E20-98** (2026-10-30, relecture de clôture d'h4f1, révision 3.3 : REVISE) — Les blocages ne sont plus des sondes : ils montrent un écart de jeu, mesuré sur
     les clés. h4f1 passe **en pause de relecture**, comme h4f2 ; les deux attendent Q-ORBE-MUR ; Q-H4F2-R2 s'y fond (les deux eaux se réécrivent ensemble sur la
     réponse). h4e2 et les tranches d'avant ne bougent pas.
+  - **D-E20-99** (2026-10-30, réponse de l'auteur à Q-ORBE-MUR : « B ») — Le déplacement des orbes d'eau reste celui du moteur : ils meurent au premier frôlement d'un
+    mur, plus tôt que dans l'original ; **l'écart est accepté et consigné** (O-ORBE-MUR), la recherche de pas du binaire n'est pas portée pour eux. R-EL-9 fixe ce que
+    les tests comparent. La réponse lève la pause : h4f1 (révision 4) et h4f2 (révision 7) ouvrent une époque neuve, relues ensemble.
 
 Règles reconduites : `ALUN_CD.EXE` (France) tranche sur la décompilation, qui se lit et ne se corrige
 pas ; un défaut avéré de l'original se corrige ; tout écart du port est documenté dans le code et ici.
@@ -13659,7 +13662,7 @@ l'oracle qui diverge au-delà d'une épingle de tick ; un test hors de la liste 
 **Retour arrière.** La phase B se retire seule (les entrées de table et les états : la cape ne fait plus rien) ; la phase A ne change aucun
 comportement.
 
-### 1.31 E20.h4 — Les magies des tomes ⏳ (h4a, h4b1, h4c1, h4c2, h4d1, h4d2 et h4e1 **faites et CONFIRMED** du 2026-10-27 au 2026-10-29, §1.31.1 à §1.31.7 ; h4b1b abandonnée ; h4b2 fondue dans E20.i2 ; h4e2 **READY**, détaillée le 2026-10-29 au §1.31.8 ; h4f1 détaillée le 2026-10-29 au §1.31.9, en pause de relecture, Q-ORBE-MUR ; h4f2 détaillée le 2026-10-29 au §1.31.10, en pause de relecture, Q-ORBE-MUR)
+### 1.31 E20.h4 — Les magies des tomes ⏳ (h4a, h4b1, h4c1, h4c2, h4d1, h4d2 et h4e1 **faites et CONFIRMED** du 2026-10-27 au 2026-10-29, §1.31.1 à §1.31.7 ; h4b1b abandonnée ; h4b2 fondue dans E20.i2 ; h4e2 **READY**, détaillée le 2026-10-29 au §1.31.8 ; h4f1 détaillée le 2026-10-29 au §1.31.9, révision 4 en relecture, D-E20-99 ; h4f2 détaillée le 2026-10-29 au §1.31.10, révision 7 en relecture, D-E20-99)
 
 **Provenance.** Lecture au binaire du cadre et des tomes du 2026-10-17 et sa critique (`docs/plan-e20-annexe/e20-h4/`, `report.md` et `check.md`,
 la critique faisant foi : aucun fait de comportement réfuté ; D13, le sprite 154, la portée de Q-H4-2 et du §6 corrigés ; ses statistiques de
@@ -13717,8 +13720,8 @@ la contre-vérification faisant foi). Le cadre (h0a, §1.30.1) est un prérequis
 | **h4d2** feu 1 | Pilote `0x80035A84`, C63 et E3 (type 23), la colonne (sprite 20, E1 en ligne), son annulation `0x80034D2C`, l'accès en mot à `+0x274` ; **détaillée au §1.31.6** | h0a, h4a, h4b1, h4c1 (donc f4, f5, f6a) ; Q-H4B-2, -3, Q-H4C1-1 (défauts retenus) ; Q-H4D2-1 (B, D-E20-57), Q-H4B-5 (propres aux tomes, D-E20-55) |
 | **h4e1** vent 1 | Pilote `0x80035EB0`, la clé de distance de la requête (`DistanceKey`), le plancher de naissance ; **détaillée au §1.31.7** | h0a, h4a, h4b1 ; Q-H4E1-1, Q-H4B-2, -3 (défauts retenus) |
 | **h4e2** vent 2 | Pilote `0x80036218`, C65 (type 24 ; le 154 non inscrit, Q-H4E2-1), les tables 256, son annulation `0x80034EC4` ; **détaillée au §1.31.8** | h4a, h4b1, h4d1, h4d2, h4e1, E20.i2b (ex-h4b2, D-E20-61) ; Q-H4E2-1, -2, -3 (défauts retenus) |
-| **h4f1** eau 1 | Pilote `0x80035790`, C75 (type 19), le soin `0x80032F84`, les accès en mot à `+0x280..+0x290`, les drapeaux, son annulation `0x80034C54` ; **détaillée au §1.31.9, en pause de relecture** (Q-ORBE-MUR, D-E20-98) | h4a, h4b1, h4d2, h4e1, h4e2 (les tables 256), E20.i2b (ex-h4b2, D-E20-61) ; Q-H4F1-1, -2, -3 (défauts retenus) |
-| **h4f2** eau 2 | La table de six orbes, le soin `0x80033274` (partagé avec la potion de h1), l'argument d'objet du pilote partagé, l'objet `0x2E` ; **détaillée au §1.31.10, en pause de relecture** (Q-ORBE-MUR) | h4f1, h1 (l'ordre de D-E20-89) ; Q-H4F2-1 à -4 (défauts retenus) |
+| **h4f1** eau 1 | Pilote `0x80035790`, C75 (type 19), le soin `0x80032F84`, les accès en mot à `+0x280..+0x290`, les drapeaux, son annulation `0x80034C54` ; **détaillée au §1.31.9, révision 4 en relecture** (D-E20-99) | h4a, h4b1, h4d2, h4e1, h4e2 (les tables 256), E20.i2b (ex-h4b2, D-E20-61) ; Q-H4F1-1, -2, -3 (défauts retenus) |
+| **h4f2** eau 2 | La table de six orbes, le soin `0x80033274` (partagé avec la potion de h1), l'argument d'objet du pilote partagé, l'objet `0x2E` ; **détaillée au §1.31.10, révision 7 en relecture** (D-E20-99) | h4f1, h1 (l'ordre de D-E20-89) ; Q-H4F2-1 à -4 (défauts retenus) |
 
 ---
 
@@ -13977,8 +13980,25 @@ découverte d'h4e1, RÉFUTÉE par sa critique (§1.31.7).
   `AdjustedForceX/Y`, qui n'en diffère qu'au tick d'un serrage et sur la ligne de statut 4 qui le suit. `FinalForceX/Y` n'a pas d'autre écrivain après le
   serrage que `HalvingStepSearch`, sur une entité pas encore dans le monde : la sonde de T0 de chaque tranche le tranche. Un orbe mort garde son mot : la
   physique ne tourne plus au statut 4, des deux côtés. **Contre un mur** (D-E20-97) : un pas refusé ne réécrit pas le mot, mais après le premier contact il
-  dépend de la position (une cible moins la position du tick d'avant), qui suit R-EL-5 et ses branches : la colonne reste exacte tant que la position de la clé
-  est tenue, et sort de la comparaison depuis le contact dans une branche bornée (P10 d'h4f1, P11 d'h4f2, P17 d'h4e2), où seule la position est bornée.
+  dépend de la position (une cible moins la position du tick d'avant) : la colonne sort de la comparaison dans la branche bornée de P17 d'h4e2, où seule la
+  position est bornée, et à la ligne `tc` pour un orbe d'eau (R-EL-9).
+- **R-EL-9 — Un orbe d'eau contre le décor** (2026-10-30, D-E20-99, la réponse B de l'auteur à Q-ORBE-MUR) : le binaire ne lève `+0x13C` que lorsqu'aucun demi-pas n'est
+  accepté (`0x80037730`), l'orbe glisse puis meurt ; la DLL lève `ForceAdjusted` dès qu'un axe n'avance pas, l'orbe meurt au premier frôlement (lu, non exécuté : P10
+  d'h4f1 et P11 d'h4f2 le mesurent). L'écart est accepté. Pour les sept clés de la table, `tc` étant la première ligne où un orbe réalise un autre pas que `+0xDC/+0xE0`, tous
+  les tests comparent **toutes les colonnes de la clé, exactement, jusqu'à la ligne `tc − 1`** ; à partir de `tc`, aucune colonne de la clé ; seulement, dans la DLL :
+  (a) à la ligne `tm + 2`, plus aucun orbe ne vit (`tm` est la dernière ligne d'un orbe vivant dans la clé, sa mort est à `tm + 1`, R-EL-5 y admet un tick) ; (b) l'objet est libéré
+  à la ligne `rel + 1` au plus tard, et au plancher sans orbe au plus tôt (169 pour l'eau 1, 229 pour l'eau 2, les valeurs de `rel` de `wall_col5`) ; (c) à la dernière ligne,
+  les PV et la magie égalent la clé ; (d) aucune exception. Un orbe vivant à `tm + 2` (il traverse le mur ou survit à la clé), ou une ligne de `tc` que P10 ou P11 ne retrouve
+  pas, est un arrêt. Le recensement est `docs/plan-e20-annexe/e20-orbe-mur/` (`census.py`,
+  `census.txt` : aucune autre clé des deux eaux, critiques comprises, n'a de contact) :
+
+  | Clé | `tc` | `tm` | `rel` | fin : PV, magie |
+  |---|---|---|---|---|
+  | `water1_wall_col5_pf`, `water1_step_hb1_col5_9_pf` | 73 | 130 | 169 | 10, 3 |
+  | `water1_walk_north_into_wall_pf` | 127 | 195 | 197 | 10, 3 |
+  | `water2_wall_col5_pf`, `water2_step_hb1_col5_9_pf` | 69 | 163 | 229 | 12, 3 |
+  | `water2_wall_col3_pf` | 43 | 143 | 229 | 12, 3 |
+  | `water2_walk_north_into_wall_pf` | 79 | 257 | 259 | 12, 3 |
 
 ---
 
@@ -15453,7 +15473,7 @@ trois entrées `0x32` et `WindTome2Ai.Register` dans `CreateForProduction`.
 - **Retour arrière** : la phase B (les trois entrées et l'appel) ; la phase A : le fichier, le créateur d'effets et la classe des tables (si
   h4f1 ne l'a pas encore reprise).
 
-#### 1.31.9 E20.h4f1 — L'eau 1 : le pilote `0x80035790`, les orbes C75, le soin `0x80032F84` et l'annulation `0x80034C54` ⏳ (détaillée le 2026-10-29, révision 0 ; thème 2, après E20.h4e2 et avant E20.h4f2, D-E20-89 ; défauts de Q-H4F1-1 à Q-H4F1-3 pris par la règle de l'auteur du 2026-10-25, D-E20-83 ; révision 0 relue : REVISE ; révision 1 relue : REVISE ; révision 2 du 2026-10-29 après disposition, relue à la clôture : REVISE ; révision 3 relue le 2026-10-29 par la relecture neuve de D-E20-93 (Q-H4F1-R levée, nouvelle époque) : **READY**, `plan-verifier` frais ; révision 3.1 du 2026-10-30, la colonne de la poussée, D-E20-94 ; révision 3.2 du 2026-10-30, R-EL-8, D-E20-96, relue : REVISE ; révision 3.3 du 2026-10-30 après disposition, relue à la clôture : REVISE ; **en pause de relecture**, Q-ORBE-MUR, D-E20-98)
+#### 1.31.9 E20.h4f1 — L'eau 1 : le pilote `0x80035790`, les orbes C75, le soin `0x80032F84` et l'annulation `0x80034C54` ⏳ (détaillée le 2026-10-29, révision 0 ; thème 2, après E20.h4e2 et avant E20.h4f2, D-E20-89 ; défauts de Q-H4F1-1 à Q-H4F1-3 pris par la règle de l'auteur du 2026-10-25, D-E20-83 ; révision 0 relue : REVISE ; révision 1 relue : REVISE ; révision 2 du 2026-10-29 après disposition, relue à la clôture : REVISE ; révision 3 relue le 2026-10-29 par la relecture neuve de D-E20-93 (Q-H4F1-R levée, nouvelle époque) : **READY**, `plan-verifier` frais ; révision 3.1 du 2026-10-30, la colonne de la poussée, D-E20-94 ; révision 3.2 du 2026-10-30, R-EL-8, D-E20-96, relue : REVISE ; révision 3.3 du 2026-10-30 après disposition, relue à la clôture : REVISE ; en pause, Q-ORBE-MUR, D-E20-98 ; **révision 4 du 2026-10-30 sur la réponse B de l'auteur, époque neuve, en relecture**, D-E20-99)
 
 **Révision 1 (2026-10-29).** La relecture de la révision 0 (REVISE) a relevé deux blocages, corrigés (FIX) : (1) les tests de monde
 passaient, après la phase B, par le gestionnaire de production (`ReleaseOnce` vrai, les réglages de production) : le banc remplace le
@@ -15515,6 +15535,10 @@ axe seul n'avance pas (`EntityScriptProxy.cs`, `AxisMadeNoProgress`), le pas obl
 `DeactivateOnImpact` le lit : l'orbe mourrait au premier frôlement. Premier contact et mort par case, en `t` de la clé : `wall_col5` 79 → 81, 73 → 109 ;
 `walk_north_into_wall` 127 → 196, 151 → 185, 143 → 179 ; eau 2, `wall_col5` 69 → 72, 90 → 92 ; `walk_north_into_wall` 79 → 111, 100 → 258, 121 → 154, 126 → 128. R-EL-5
 n'admet qu'un tick environ ; l'écart atteindrait 158 ticks (3,2 s). Q-ORBE-MUR.
+
+**Révision 4 (2026-10-30, D-E20-99).** L'auteur a répondu B à Q-ORBE-MUR : l'écart des orbes contre le décor est accepté. P10 ne choisit plus de branche : elle mesure, ligne
+par ligne, la mort de la DLL sur les trois clés de R-EL-9 ; (w3) et (w8) suivent R-EL-9 ; O-H4D2-1 ne s'applique plus à l'orbe. La recette s'en trouve dite : contre un mur,
+un orbe disparaît plus tôt que dans l'original.
 
 **Provenance.** Découverte en lecture seule du 2026-10-29 au HEAD `ab73d797` (`docs/plan-e20-annexe/e20-h4f1/disc/report.md`, le message final
 de l'agent, gardé tel quel) et sa critique fraîche (`critic/check.md`, lue au HEAD `c153d50b`, **elle fait foi**) : tous les faits porteurs
@@ -15733,10 +15757,9 @@ interne d'`OrbTick` avec les trois réglages de la ligne (`InclusiveBound`, `Sor
   9 px du bord ouest avec `ForceAdjusted = 1`, la mort par l'E en ligne (code 0) avec l'effet de bris 8, la case recyclée ensuite ; P7, `0x34` au
   tick 142, l'objet libéré au 343 (169 sans orbe) ; P8, `hurt62` : l'effet 26 en (5 984 464, 6 115 104, 524 289) bruts (repère du binaire,
   critique C1), l'orbe détruit sans effet, l'objet libéré, aucune naissance au 62 ; `hurt112` : ni soin ni son 49 ; `hurt143` et `hurt300` : rien
-  d'annulé ; P9, `tgt_orbit_touch` : la touche au 49, `+0x1D0` 25, neuf pas, l'orbe `FlagToDestroy` au 50 ; P10, `wall_col5` et `step_hb1_col5_9`, à
-  deux branches (révision 1) : la première mort au tick 81 de la clé, ou au tick voisin (R-EL-5) ; au tick observé, l'orbe en (110, 108) →
-  (w8) exact par R-EL-5 ; l'orbe à 8 unités brutes au plus sur l'axe bloqué et, sur l'axe libre, à 8 plus la somme des poussées de la clé
-  depuis le contact (la borne d'O-H4D2-1) → (w8) borné ainsi, `FinalForceX/Y` hors comparaison depuis le contact (R-EL-8), et l'écart consigné ; au-delà, ou la mort hors de la fenêtre de R-EL-5 → arrêt ; P11, les bords : `edge_west_x20` au 64 à
+  d'annulé ; P9, `tgt_orbit_touch` : la touche au 49, `+0x1D0` 25, neuf pas, l'orbe `FlagToDestroy` au 50 ; **P10** (révision 4, R-EL-9), prédiction écrite avant, une mesure : sur `wall_col5`, `step_hb1_col5_9` et `walk_north_into_wall`, toutes les colonnes égales à la clé
+  jusqu'à `tc − 1` ; à partir de `tc`, la ligne où chaque orbe de la DLL lève `ForceAdjusted` et celle où il meurt, consignées avec leur écart à la clé ; les quatre bornes (a) à (d) de
+  R-EL-9 ; une borne violée ou `tc` non retrouvée → arrêt ; P11, les bords : `edge_west_x20` au 64 à
   x = 9, `edge_north_y10` au 53 à y = 6, `edge_east_x1235` au 47 à x = 1 238, `edge_south_y950` au 69 à y = 953 (`ClampStepToMapEdge` : l'orbe est
   né par l'interface, `HasLogicalZ`) ; P12, `circle_tap_200` : l'objet libéré au 348 et le son 3 au 200 ; `circle_hold_330_360` : libéré au 374 ;
   P13, `circle_hold_343_350` (`ReleaseOnce` faux) : `ForceZ` 622 592 et trois tirages à chaque tick de 342 à 350, les orbes au sol au 397 ;
@@ -15800,13 +15823,13 @@ interne d'`OrbTick` avec les trois réglages de la ligne (`InclusiveBound`, `Sor
   `+0x1CC`/`+0x1D0`, les boîtes de coup, l'attaque ; par cible le statut, X, Y, `+0x1CC`/`+0x1D0`, la touche ; le compte ; le générateur ; les
   touches ; les événements (les effets, les sons) ; **jamais `id`, `count` ni `ident`** ; les PV des blocs ne se comparent pas, D-H4D2-11 ; les PV du
   héros se comparent) : (w1) `cast_pf`, `cast_pf_seedB`, `cast_hpcap_pf`, `cast_hpbig_pf` ; (w2) les neuf clés de cibles en mode binaire ; (w2c) les
-  quatre `_qfix` aux réglages de production ; (w3) `walk_east`, `walk_south_west` et `walk_north_into_wall` (le mur par R-EL-5) ; (w4)
+  quatre `_qfix` aux réglages de production ; (w3) `walk_east`, `walk_south_west` et `walk_north_into_wall` (celle-ci par R-EL-9) ; (w4)
   `circle_tap_200`, `circle_hold_330_360`, `circle_hold_342_346`, `circle_hold_343_350` (`ReleaseOnce` faux) et `_circfix` (vrai), chacune avec
   le nouveau lancer du 343 là où la clé le porte ; (w5) les 14 `hurt*` par R-EL-6 révisée (les colonnes du héros après T : l'animation, X, Y, Z,
   et le son 23, comparées au banc au poke ; jamais ses PV) et les trois clés du verrou de la critique par le site verrouillé (P22) ; (w6) les
   quatre bords et `crit_edge_west_x40` ; les cinq clés de la critique (`crit_*`, (w5), (w6), (w9)) sur les seules colonnes qu'elles portent
   (`critic/check.md` §5 : l'objet et la phase, selon la clé les tirages, les événements, le Z et l'animation du héros, et par orbe le statut,
-  `+0x290`, X et Y ; révision 1) ; (w7) les trois `table_*` ; (w8) `wall_col5` et `step_hb1_col5_9` par R-EL-5, `water_cols5_12` (égale à
+  `+0x290`, X et Y ; révision 1) ; (w7) les trois `table_*` ; (w8) `wall_col5` et `step_hb1_col5_9` par R-EL-9, `water_cols5_12` (égale à
   `cast_pf` sauf la pente 4 des deux orbes posés dans l'eau, critique C2), `hero_in_water_cols3_5` (l'objet libéré au tick 2, le PM dépensé) ;
   (w9) `crit_jump200` ; (w10) `cast_pf` à 2 puis 3 ticks par image : seulement les ticks des trois naissances, du soin, de `0x34`, du lâcher et de
   la libération, et le nombre de tirages, jamais les positions (ADR-0066).
@@ -15865,7 +15888,7 @@ interne d'`OrbTick` avec les trois réglages de la ligne (`InclusiveBound`, `Sor
 ##### Arrêts, budget, retour arrière
 
 - **Arrêts** : h0a, h4a, h4b1, h4d2, h4e1, h4e2 ou **i2b** non faites, ou le HEAD de départ sans zéro échec ; une clé diffère de sa lecture au tick
-  près (hors R-EL-5 et la branche bornée de P10) ; une sonde P1 à P25 contredite (hors les branches écrites de P10) ; un octet lu par un vecteur sans membre hors des règles de T0 (b) ; (h1) en écart (un défaut
+  près (hors R-EL-5 et R-EL-9) ; une sonde P1 à P25 contredite ; un octet lu par un vecteur sans membre hors des règles de T0 (b) ; (h1) en écart (un défaut
   d'E20.e0c) ; un test existant hors de la liste prédite bouge, ou une trace change ; `(C, 75)` déjà inscrit au HEAD de départ ; la poussée non
   consommée au même tick (P2) ; un besoin de toucher au moteur ; un nom refusé par `check_names.py` ; une réponse de l'auteur autre que le
   défaut à Q-H4F1-1, Q-H4F1-2, Q-H4F1-3, Q-H4B-2 ou Q-H4B-3.
@@ -15873,7 +15896,7 @@ interne d'`OrbTick` avec les trois réglages de la ligne (`InclusiveBound`, `Sor
 - **Retour arrière** : la phase B (les trois entrées et l'appel) ; la phase A : le fichier, le champ et les accesseurs (la classe des tables
   reste à h4e2).
 
-#### 1.31.10 E20.h4f2 — L'eau 2 : la table `0x8002357C`, le soin plein `0x80033274` et l'objet `0x2E` ⏳ (détaillée le 2026-10-29, révision 0 ; thème 2, après E20.h4f1, D-E20-89 ; défauts de Q-H4F2-1 à Q-H4F2-4 pris par la règle de l'auteur du 2026-10-25, D-E20-83 ; révision 0 relue : REVISE ; révision 1 relue : REVISE ; révision 2 du 2026-10-30 après disposition, relue à la clôture : REVISE ; révision 3 relue le 2026-10-30 par la relecture neuve de D-E20-94 (Q-H4F2-R levée, nouvelle époque) : REVISE ; révision 4 relue : REVISE ; révision 5 du 2026-10-30 après disposition, relue à la clôture : REVISE ; **révision 6 écrite, non relue : en pause de relecture**, Q-H4F2-R2, D-E20-97)
+#### 1.31.10 E20.h4f2 — L'eau 2 : la table `0x8002357C`, le soin plein `0x80033274` et l'objet `0x2E` ⏳ (détaillée le 2026-10-29, révision 0 ; thème 2, après E20.h4f1, D-E20-89 ; défauts de Q-H4F2-1 à Q-H4F2-4 pris par la règle de l'auteur du 2026-10-25, D-E20-83 ; révision 0 relue : REVISE ; révision 1 relue : REVISE ; révision 2 du 2026-10-30 après disposition, relue à la clôture : REVISE ; révision 3 relue le 2026-10-30 par la relecture neuve de D-E20-94 (Q-H4F2-R levée, nouvelle époque) : REVISE ; révision 4 relue : REVISE ; révision 5 du 2026-10-30 après disposition, relue à la clôture : REVISE ; révision 6 écrite, non relue, en pause, Q-ORBE-MUR ; **révision 7 du 2026-10-30 sur la réponse B de l'auteur, époque neuve, en relecture**, D-E20-99)
 
 **Révision 1 (2026-10-30).** La relecture de la révision 0 (REVISE) a relevé trois blocages, corrigés (FIX) : (1) la sonde des murs
 portait le mauvais numéro (P10 est la sonde des cibles) : la règle à deux branches de R-EL-5 est écrite sur P11, les bords et le relief,
@@ -15914,6 +15937,9 @@ bouge pas : cette clé n'a aucune ligne serrée.
 aurait contredit la sonde ; P22 s'arrête au tick avant le contact de la clé, plus l'égalité au mur ; (2) la branche exacte de P11 se choisissait sur le seul X = 110,
 alors que (w8) y compare exactement Y et le mot : elle dépend désormais de la position complète de la clé, et P11 dit le sort de la colonne dans sa branche bornée.
 En passant, P22 nomme l'orbe et les lignes. La règle de l'époque (deux REVISE, une relecture de clôture) met la tranche en pause de relecture : Q-H4F2-R2.
+
+**Révision 7 (2026-10-30, D-E20-99).** L'auteur a répondu B à Q-ORBE-MUR : P11 ne choisit plus de branche pour le relief, elle mesure ; (w3) et (w8) suivent R-EL-9. Le point
+(2) de la révision 6 tombe avec les branches.
 
 **Provenance.** Découverte en lecture seule du 2026-10-29 au HEAD `1d3b049f` (`docs/plan-e20-annexe/e20-h4f2/disc/report.md`, le message final
 de l'agent, gardé tel quel) et sa critique fraîche (`critic/check.md`, lue au même HEAD, **elle fait foi**) : tous les faits porteurs CONFIRMÉS par
@@ -16079,11 +16105,8 @@ en production. **B** : les trois entrées `0x2E`.
   l'argument du pilote passé à `Drive(héros, objet, entités, compte)` (D-H4F2-2) ; un octet sans membre hors de ces règles arrête la tranche ;
   (c) **sondes de la DLL**, prédiction écrite avant (une sonde contredite est un arrêt), valeurs en repère de la DLL sauf mention : P1 à P15 de
   `disc/report.md` §6 (P2, P3, P6 et P11 supposent i2b ; P10, les cibles, sans branche, chaque touche écrite au tick des tirages et la mort
-  au tick suivant (`tgt_orbit_touch` : la touche au 68, la mort au 69, puis 93/94, 118/119, 143/144, 168/169, 193/194 ; `disc/out/freed2.txt`) ; **P11, les bords et le relief, à deux branches** comme la P10 d'h4f1 :
-  pour `wall_col5` et `step_hb1_col5_9`, la première mort au tick de la clé (72) ou au tick voisin (R-EL-5), pour `wall_col3` à S + 2 ou au
-  tick voisin ; au tick observé, chaque orbe à la position complète de la clé, X et Y (`wall_col3` : sur place) → (w8) exact par R-EL-5 ; l'orbe à 8 unités brutes au plus sur
-  l'axe bloqué et, sur l'axe libre, à 8 plus la somme des poussées de la clé depuis le contact (la borne d'O-H4D2-1) → (w8) borné ainsi, `FinalForceX/Y` hors comparaison depuis le contact (R-EL-8), et
-  l'écart consigné ; au-delà, ou une mort hors de la fenêtre de R-EL-5 → arrêt ; les bords aux cotes exactes de §2.13 (x = 9, y = 6,
+  au tick suivant (`tgt_orbit_touch` : la touche au 68, la mort au 69, puis 93/94, 118/119, 143/144, 168/169, 193/194 ; `disc/out/freed2.txt`) ; **P11, les bords et le relief** (révision 7, R-EL-9), prédiction écrite avant, une mesure :
+  sur `wall_col5`, `step_hb1_col5_9`, `wall_col3` et `walk_north_into_wall`, comme la P10 d'h4f1 ; une borne de R-EL-9 violée ou `tc` non retrouvée → arrêt ; les bords aux cotes exactes de §2.13 (x = 9, y = 6,
   x = 1 238, y = 953 ; `ClampStepToMapEdge`) ; P15 sur 43 demi-mots, critique C5), P16 à P18
   de `critic/check.md` §6 (le deuxième lancer interrompu, `lock392`, `hold_375_400`), et : P19, les entrées d'h4f1 inchangées (`Drive(héros)` et
   `Drive(héros, entités, compte)` rendent le comportement de `0x2D` : le test (d1) d'h4f1 vert au HEAD de départ ; la moitié « après la surcharge » se vérifie en T1, (d0)) ;
@@ -16118,12 +16141,12 @@ en production. **B** : les trois entrées `0x2E`.
   R-EL-4 d'h4f1 rendu générique sur l'objet ; les réglages de la table des clés ; les colonnes comparées d'h4f1, §1.31.9 T1 bis (révisions 3.1 et 3.2 : le mot `+0xCC/+0xD0` lu à la fin du tick, après sa consommation, comparé à `cc`/`d0`, 0 ; `FinalForceX/Y` lus à la fin du tick comparés à `dc`/`e0`, le pas serré, R-EL-8 ; aucune valeur lue avant la consommation n'est comparée à `cc`/`d0`, `AdjustedForceX/Y` n'est pas comparé), avec le
   compteur de soin ; jamais `id`, `count` ni `ident` ; les PV des blocs ne se comparent pas, ceux du héros si ; `LowHpAlarmCounter` remis à 0 en
   tête de chaque test) : (w1) les sept clés de base (dont `cast_hpover`) et `cast_hp1of1` ; (w2) les 12 clés de cibles en mode binaire ; (w2c)
-  les quatre `_qfix` aux réglages de production ; (w3) `walk_east`, `walk_south_west`, `walk_north_into_wall` et `jump240` (le mur par R-EL-5) ; (w4) les clés du Rond (le défaut
+  les quatre `_qfix` aux réglages de production ; (w3) `walk_east`, `walk_south_west`, `walk_north_into_wall` (par R-EL-9) et `jump240` ; (w4) les clés du Rond (le défaut
   D-W1 à `ReleaseOnce` faux, les `_circfix` à vrai ; `hold_375_400`, `hold_1_300`, `recast394`, `recast_late`), chacune avec le nouveau lancer
   là où la clé le porte ; (w5) les 24 `hurt*` par R-EL-6 révisée (les colonnes du héros après T : l'animation, X, Y, Z et le son 23, comparées
   au banc au poke ; jamais ses PV), et par le site verrouillé de §1.31.9 (P22 d'h4f1) les cinq `lock*` de la découverte, `lock392`, `lock380`,
-  `recast394_hurt400` et `recast394_lock400` ; (w6) les sept bords et `walk_west_to_edge` ; (w7) les sept `table_*` ; (w8) `wall_col5` et
-  `step_hb1_col5_9` par R-EL-5 et les deux branches de P11, `wall_col3`, `water_cols5_12`, `hero_in_water_cols3_5` ; (w10) `cast_pf` à 2 puis
+  `recast394_hurt400` et `recast394_lock400` ; (w6) les sept bords et `walk_west_to_edge` ; (w7) les sept `table_*` ; (w8) `wall_col5`,
+  `step_hb1_col5_9` et `wall_col3` par R-EL-9, `water_cols5_12`, `hero_in_water_cols3_5` ; (w10) `cast_pf` à 2 puis
   3 ticks par image : seulement les ticks des six naissances, du soin (observé par la hausse des PV et par le son 48, tous deux comparés), de `0x34`, des deux lâchers et de la libération, et le nombre de
   tirages, jamais les positions (ADR-0066). Puis le code. Un commit de tests puis un commit de code ; la suite entière en Release (copie
   neutralisée) puis en Debug en dernier, zéro échec ; résultats dans l'annexe.
@@ -16171,7 +16194,7 @@ en production. **B** : les trois entrées `0x2E`.
 ##### Arrêts, budget, retour arrière
 
 - **Arrêts** : h4f1 ou h1 non faites, `(C, 75)` absent au HEAD de départ, ou ce HEAD sans zéro échec ; une clé diffère de sa lecture au tick près
-  (hors R-EL-5 et la branche bornée de P11) ; une sonde P1 à P22 contredite (hors les branches écrites de P11) ; un octet lu par un vecteur sans
+  (hors R-EL-5 et R-EL-9) ; une sonde P1 à P22 contredite ; un octet lu par un vecteur sans
   membre hors des règles de T0 (b) ; (h1) en écart (un défaut d'E20.e0c) ; un test existant hors de la liste prédite bouge, un test d'h4f1 bouge,
   ou une trace change ; deux constantes publiques du son 48 ou un nom en conflit (D-H4F2-3) ; un besoin de toucher au moteur ; un nom refusé par `check_names.py` ; une réponse de l'auteur autre que le défaut à
   Q-H4F2-1 à Q-H4F2-4, Q-H4F1-1 à Q-H4F1-3, Q-H4B-2 ou Q-H4B-3.
@@ -16354,7 +16377,8 @@ en production. **B** : les trois entrées `0x2E`.
 | Q-H4F2-4 | (2026-10-29, E20.h4f2, critique §2, en termes de jeu) L'eau 2 rend toute la vie, avec ses huit anneaux et son son, même quand Alundra est déjà à pleine vie, alors que la grande potion refuse de se boire à pleine vie. (A, défaut) comme l'original ; (B) ne rien jouer à pleine vie (un écart sans preuve de défaut). **Défaut pris** (D-E20-83) | défaut A (D-H4F2-5) |
 | Q-H4F2-R | (2026-10-30, E20.h4f2, à l'auteur) La tranche de l'eau 2 a eu trois relectures REVISE (révisions 0, 1 et 2, la dernière de clôture) ; la révision 3 corrige le point de la clôture (le test de C75 comparait la poussée à un mot toujours nul en fin de tick ; il la compare à la poussée consommée, `AdjustedForceX/Y`) et n'est pas relue. La règle met la tranche en pause de relecture ; elle ne bloque rien avant son tour (après h4f1, D-E20-93). Une relecture neuve de la révision 3 sur ton ordre, ou la reprise sans relecture (les deux verifiers frais de fin de tranche restent) ? | **levée le 2026-10-30** par une relecture neuve (D-E20-94) |
 | Q-H4F2-R2 | (2026-10-30, E20.h4f2, à l'auteur) L'époque ouverte par D-E20-94 s'est close sur un REVISE (révisions 3, 4 et 5). Rien de neuf sur le jeu : ce sont les tests de monde qui demandaient mieux que l'oracle n'offre après le contact d'un mur et au bord de la carte. La révision 6 corrige la clôture et n'est pas relue. La règle met la tranche en pause ; elle ne bloque rien avant son tour (après h4f1). Une relecture neuve de la révision 6, ou la reprise sans relecture (les deux verifiers frais de fin de tranche restent) ? | fondue dans Q-ORBE-MUR (D-E20-98) |
-| Q-ORBE-MUR | (2026-10-30, E20.h4f1 et E20.h4f2, à l'auteur, en termes de jeu) Quand un orbe d'eau frôle un mur, dans l'original il glisse et continue, et ne meurt que lorsque son pas est entièrement refusé : jusqu'à 3,2 s après le premier contact. Dans le port, tel qu'on le lit, il mourrait dès le premier frôlement : les orbes disparaîtraient plus tôt dans les couloirs. **A** (le défaut de D-E20-83, « comme l'original ») : les orbes passent à chaque tick par la recherche de pas du binaire, déjà portée dans la DLL (`HalvingStepSearch`, E20.e0k5), sans toucher au moteur ; ils se comportent comme l'original, les tests de monde redeviennent exacts ; coût : réécrire les plans d'h4f1 et h4f2 et les relire. **B** : garder le déplacement actuel ; les orbes meurent plus tôt, l'écart est consigné, les tests sont bornés ; aucun travail de plus. | à l'auteur ; défaut A, à la reprise des eaux, après h3d et h4e2 |
+| Q-ORBE-MUR | (2026-10-30, E20.h4f1 et E20.h4f2, à l'auteur, en termes de jeu) Quand un orbe d'eau frôle un mur, dans l'original il glisse et continue, et ne meurt que lorsque son pas est entièrement refusé : jusqu'à 3,2 s après le premier contact. Dans le port, tel qu'on le lit, il mourrait dès le premier frôlement : les orbes disparaîtraient plus tôt dans les couloirs. **A** (le défaut de D-E20-83, « comme l'original ») : les orbes passent à chaque tick par la recherche de pas du binaire, déjà portée dans la DLL (`HalvingStepSearch`, E20.e0k5), sans toucher au moteur ; ils se comportent comme l'original, les tests de monde redeviennent exacts ; coût : réécrire les plans d'h4f1 et h4f2 et les relire. **B** : garder le déplacement actuel ; les orbes meurent plus tôt, l'écart est consigné, les tests sont bornés ; aucun travail de plus. | **répondue le 2026-10-30 : B** (D-E20-99) |
+| O-ORBE-MUR | (2026-10-30, D-E20-99) Écart accepté par l'auteur : contre un mur, un orbe d'eau meurt au premier frôlement, le binaire le laisse glisser jusqu'à 158 ticks (3,2 s). La recherche de pas du binaire (`HalvingStepSearch`) le ferait disparaître si l'auteur revenait dessus | accepté, consigné ; R-EL-9 |
 | Q-H3E-1 | (2026-10-29, E20.h3e1, en termes de jeu) La roche secrète de la carte 10 donne 5 pièces chaque fois qu'on la fait sauter, et on peut recommencer en quittant la carte et en y revenant (la bombe est infinie). (A, défaut) comme l'original ; (B) une seule fois par partie (un drapeau posé, un écart sans preuve de défaut). **Défaut pris** (D-E20-83) | défaut A (D-H3E-2) |
 | Q-H3E-2 | (2026-10-29, E20.h3e1, en termes de jeu) Sur la carte 10, la bombe arrive dans le sac sans message ni son, et il faut l'équiper au menu. (A, défaut) comme l'original ; (B) un message « Bombe obtenue » (un écart visible). **Défaut pris** (D-E20-83) | défaut A (D-H3E-2) |
 | Q-H3E-3 | (2026-10-29, E20.h3e1, en termes de jeu ; critique 4.1 ; révisée le 2026-10-30 sur les mesures) Un préréglage pour essayer la roche : (A, défaut) `roche-m10`, sur la carte 10 à la case (6, 27), à l'ouest de la roche : la bombe posée sans bouger y tombe juste trop court ; après un demi-pas vers la roche, le lancer l'ouvre sans blesser Alundra ; un pas de plus (la case (7, 27)) et elle est blessée par sa propre bombe ; le don déjà fait et la bombe au Rond ; (B) sans la bombe, pour voir le don puis l'équiper ; (C) aucun préréglage. Coût de A et B : le test de la liste des préréglages bouge. **Défaut pris** (D-E20-83) | défaut A (D-H3E-4) |
