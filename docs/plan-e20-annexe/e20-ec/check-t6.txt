@@ -1,0 +1,7 @@
+added 0 removed 0 changed 967 predicted rows 966
+changed == predicted + report.json: True
+old-sha mismatches 0 new-sha mismatches 0 new-size mismatches 0
+size delta total 10626
+manifest sha1 without report.json: 5d3dc03a1fb90a6968e5e0b8d8b7200bf86b0594 24103 lines
+equals predicted file bytes: True
+AssetInfos.json same in m1,m2: ['AssetInfos.json'] [True]

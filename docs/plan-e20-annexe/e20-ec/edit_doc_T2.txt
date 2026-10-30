@@ -1,0 +1,6 @@
+copy differs from the HEAD blob before the edit (line ends?): 9273 9109
+doc bytes before/after: 9273 9321 delta 48
+0xD7 bytes before/after: 6 6
+lines before/after: 164 164
+changed line numbers: [79]
+sha1 before 0af21a145573eadbe43382af9331e40adf4c927e after 989e2ca2cf53ab11e19fbc369b513fe3a2704948
