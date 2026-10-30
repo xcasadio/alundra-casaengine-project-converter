@@ -781,7 +781,7 @@ venu du binaire a été recalculé par un second agent ; les corrections de ces 
 | E20.e0 | Apparition d'entités et butin (D-E20-17 ; **E20.e0c faite le 2026-10-23**, §1.26) : `SpawnWarpEntity` (`0x80039F58`, 102 appelants) par indice de sprite global, tirage du butin à l'apparition (`0x80032A40`), lâcher à la mort (`0x80032B90`) avec son veto, objet ramassable (gestionnaire C255), avance du générateur pseudo-aléatoire une fois par tick après la mise à jour du monde (`0x8002BD14`) | oracle ; arcs | Rien de visible seul ; recette avec E20.e |
 | E20.eR | (2026-10-22, D-E20-60 ; détaillée au §1.27a ; **faite et CONFIRMED le 2026-10-22**, analyseur `d687972`, parent `ce7e1ac7`) Renommage de `BalanceLevel` (l'octet 9 de l'en-tête de carte) en `TileCutEffectId` à la source : l'exporteur Tiled de l'analyseur et sa doc, la ré-extraction des cartes, la copie `data-extracted/`, le convertisseur et l'export | export complet, preuve par manifeste | aucune (rien ne change en jeu) |
 | E20.e | Herbe coupée : `CheckAndTriggerTileEffect`, butin tiré par E20.e0 (les pas et la poussière passent à E20.e2, révision 3 ; **faite et CONFIRMED le 2026-10-23**, §1.27) | oracle ; arcs | L'herbe se coupe à l'épée et à la vague ; argent et cœurs tombent et se ramassent |
-| E20.eC | (2026-10-27, D-E20-89 (4), D-E20-90 (1) ; **détaillée au §1.27b** ; avant E20.e2) Renommage de la propriété de carte `C` (l'octet `0xA` de l'en-tête, l'effet de poussière, 7 sur les 483 cartes) en `DustEffectId`, à la source : l'analyseur, la ré-extraction, le miroir, l'export complet ; une garde sur le projet réel | répétition à blanc ; manifeste | Rien en jeu (le nom seulement) |
+| E20.eC | ✅ (**faite et CONFIRMED le 2026-10-30**, ADR-0116 ; 2026-10-27, D-E20-89 (4), D-E20-90 (1) ; **détaillée au §1.27b** ; avant E20.e2) Renommage de la propriété de carte `C` (l'octet `0xA` de l'en-tête, l'effet de poussière, 7 sur les 483 cartes) en `DustEffectId`, à la source : l'analyseur, la ré-extraction, le miroir, l'export complet ; une garde sur le projet réel | répétition à blanc ; manifeste | Rien en jeu (le nom seulement) |
 | E20.e2 | (2026-10-22, révision 3 d'E20.e ; prérequis E20.e ; **détaillée le 2026-10-27 au §1.27c**, après E20.eC, D-E20-89 (3)) Effets du héros sortis d'E20.e : `CreatePlayerAnimationEffects` (la poussière et le bruit de la course, l'atterrissage, les bruits de pas des sols qui en ont, le plongeon, la poussière de la cape ; la poussière de marche du sable va au thème 3) ; les bouchons « Stub (E20.e) » de `PlayerAnimationEffects` y renvoient | oracle ; arcs | Pas et poussière |
 | E20.f | Autres armes (D-E20-7) : charge et aura, fléau et rebond, baguettes, arcs, projectiles par l'apparition d'E20.e0 et les gestionnaires propres au héros, vague de l'épée C61 et flèches chargées C94 (D-E20-18), `0xC0`/`0xC1` | oracle ; arcs | Sauvegarde de test avec les armes (à créer) |
 | E20.g | Porter, poser, lancer (`PlayerTryAction`, `UpdatePlayerCarriedEntity`) ; caisses et jarres redeviennent des obstacles (fin de l'écart D-E19-28/D-E19-46) ; barricade de la 392 (O-E20-5) | oracle ; arcs | Soulever et lancer une caisse ; la 392 |
@@ -11282,7 +11282,21 @@ Exécution en mode AUTO sur `chantier/theme1-porter-plateforme`, HEAD de départ
 - **Recette de l'auteur, à faire** : la sauvegarde `herbe-m14` (carte 14, tuile (31, 43, 1), Steel Edge) ; couper un buisson à l'épée,
   puis avec la vague : le buisson disparaît, l'éclat, parfois un objet, les sons. Les pas et la poussière restent à E20.e2.
 
-### 1.27b E20.eC — Le nom de l'octet `0xA` de l'en-tête de carte : `DustEffectId` ⏳ (détaillée le 2026-10-27, révision 0, **READY** à la première relecture, `plan-verifier` frais ; D-E20-89 (4), D-E20-90 (1) ; prérequis d'E20.e2 ; une tranche de données : verifiers frais après)
+### 1.27b E20.eC — Le nom de l'octet `0xA` de l'en-tête de carte : `DustEffectId` ✅ (**faite et CONFIRMED le 2026-10-30**, `b4c76eee` à `e417dea8` et la clôture, analyseur `ec80ab1`, ADR-0116, rien à voir en jeu ; détaillée le 2026-10-27, révision 0, **READY** à la première relecture, `plan-verifier` frais ; D-E20-89 (4), D-E20-90 (1) ; prérequis d'E20.e2 ; une tranche de données : verifiers frais après)
+
+**Résultats mesurés (2026-10-30, acceptés par la session principale, `docs/plan-e20-annexe/e20-ec/results.md`).**
+- **Le commit de l'analyseur** : `ec80ab1` sur `chantier/e20ec-dusteffectid`, créée depuis `d687972` sans changer de commit (`switch --no-recurse-submodules -c`, pas le `git switch master` de T2 :
+  c'est ce qui ménage le `MGUI` de l'auteur) ; deux fichiers, une ligne chacun, blobs égaux aux prédits, les 6 octets `0xD7` de la doc gardés. **Non poussé, non fusionné dans `master`** de l'analyseur.
+- **La ré-extraction** : 4 536 fichiers, exactement les 483 `map_N.tmj`, chacun +11 octets, valeur 7, le texte décodé intact ; `diff -rq` vide après le miroir, 12 sauvegardes présentes dont
+  `data-extracted.bak-ec` et `remaster-data-extracted.bak-ec` ; 61 Go libres sur D: à la fin.
+- **L'export** : exactement les 966 chemins prédits, aux SHA-1 prédits, plus `report.json`, delta +10 626 octets ; manifeste sans `report.json` `5d3dc03a`, égal au prédit octet pour octet ; `AssetInfos.json`
+  identique ; 0 fichier avec `"name": "C"`, 966 avec `DustEffectId`.
+- **La garde** : `DustEffectIdExportGuardTests`, rouge avant l'export (exactement ses 3 cas), verte après.
+- **Suites** : 8 412 tests, zéro échec, en Release et en Debug (8 409 + 3) ; convertisseur 854 ; `check_names.py --rules` 0 constat ; DLL du projet égale à la sortie Debug.
+- **Écart** : `m2` pris après le deuxième export et non le premier ; un troisième export a donné `m3`, la preuve du « second export ne change que `report.json` » tient (`m2` contre `m3`).
+  Recomptes sans effet : 69 Go au départ, `origin/master` de l'analyseur à `d687972`, l'annexe T0 indexée par dossier neuf.
+- **Verifiers** : le premier (le rejeu : un export de plus, `report.json` seul, les 966 SHA-1 rehachés, `diff -rq` vide, la garde) : CONFIRMED ; le second (l'adversarial : les octets de la doc, le sens
+  des écarts, les sauvegardes, une suite Release complète) : CONFIRMED.
 
 **Provenance.** Lecture seule et répétition à blanc complète du 2026-10-27 (HEAD `6db0e710`, rien écrit dans le dépôt, le sous-module, le
 remaster ni `data-extracted/`), et sa critique fraîche qui a refait l'extraction dans un second dossier neuf (`diff -rq` vide entre les
@@ -11381,7 +11395,7 @@ convertisseur autre que son commentaire ; le moteur ; les modifications locales 
 
 ##### Tâches
 
-- ⏳ **T0 — Relevés de départ** (commit de docs, avant tout changement). Verser l'annexe `docs/plan-e20-annexe/e20-ec/` (la lecture, la
+- ✅ **T0 — Relevés de départ** (fait le 2026-10-30, `b4c76eee` ; commit de docs, avant tout changement). Verser l'annexe `docs/plan-e20-annexe/e20-ec/` (la lecture, la
   critique, `dry_run.sh`, `edit_doc.py`, `verify_extraction_diff.py`, `predict_export.py`, `make_lists.py`, `manifest.py`, `diff_manifests.py`,
   `rename_exporter.py`, `expected_extract_changes.txt`, `predicted_export_changes.tsv`, `predicted_export_paths.txt`,
   `predicted_manifest_without_report.txt`, les consoles de référence, un `SHA1SUMS.txt`) ; `state-T0.md` : `git status` du parent et de
@@ -11389,36 +11403,36 @@ convertisseur autre que son commentaire ; le moteur ; les modifications locales 
   `diff_manifests.py` refaits et l'écart expliqué avant de continuer), les SHA-1 de la DLL et du PDB du projet, `report.json`, les comptes de
   tests du convertisseur et d'`Alundra.Tests` (Release, copie neutralisée) à zéro échec, la place libre sur D: ; la répétition à blanc
   rejouée depuis une copie de `dry_run.sh` dans un dossier neuf du scratchpad : les mêmes 483 lignes.
-- ⏳ **T1 — Export de référence au HEAD**, avant tout changement, fenêtre calme : sortie 0, `Verification: PASSED` ; `m1` contre `m0` :
+- ✅ **T1 — Export de référence au HEAD** (fait le 2026-10-30), avant tout changement, fenêtre calme : sortie 0, `Verification: PASSED` ; `m1` contre `m0` :
   `report.json` seul (sinon l'écart s'explique et la prédiction se refait).
-- ⏳ **T2 — L'analyseur** (un appel Bash par commande git, `git -C <chemin absolu>`) : `git switch master` puis `git switch -c
+- ✅ **T2 — L'analyseur** (fait le 2026-10-30, `ec80ab1` ; un appel Bash par commande git, `git -C <chemin absolu>`) : `git switch master` puis `git switch -c
   chantier/e20ec-dusteffectid` ; la ligne 276 et la ligne 79 par remplacement d'octets ; contrôles : `git diff --stat` = ces deux fichiers,
   une ligne chacun ; la copie de travail de l'exporteur à 39 992 o en CRLF ; la doc garde ses 6 octets `0xD7` ; les blobs indexés égaux aux
   prédits (`a64c9ac1`, `5582795`) ; construction Release de l'extracteur, 0 erreur ; dans `TiledMapExporter.cs`, `rg -c '"C"'` ne trouve
   rien et `rg -c '"DustEffectId"'` trouve 1 ; indexation fichier par fichier, un commit (`fix(extractor): export the map header byte 0xA as
   the DustEffectId Tiled property (E20.eC, D-E20-90)`) ; `MGUI` et `log.txt` toujours non indexés.
-- ⏳ **T3 — Ré-extraction en dossier neuf** (commande ci-dessus) : 4 536 fichiers ; console égale à celle de la répétition (hors chemin de
+- ✅ **T3 — Ré-extraction en dossier neuf** (fait le 2026-10-30 ; commande ci-dessus) : 4 536 fichiers ; console égale à celle de la répétition (hors chemin de
   sortie) ; `diff -rq` contre `data-extracted/` = exactement `expected_extract_changes.txt` (483 lignes, aucun « Only in ») ;
   `verify_extraction_diff.py` = 483 sur 483 égaux une fois le nom remis, valeur 7 ; `diff -rq` contre le dossier de la répétition rejouée
   vide. Tout autre écart arrête la tranche.
-- ⏳ **T4 — Miroir** (hors dépôt, rien n'est supprimé, depuis PowerShell pour `robocopy`) : `robocopy /E` de `data-extracted/` vers
+- ✅ **T4 — Miroir** (fait le 2026-10-30 ; hors dépôt, rien n'est supprimé, depuis PowerShell pour `robocopy`) : `robocopy /E` de `data-extracted/` vers
   `…/Alundra Remake/data-extracted.bak-ec` ; l'ancien remaster renommé `remaster-data-extracted.bak-ec` (égal à `data-extracted/` avant :
   `diff -rq` vide) ; `remaster-data-extracted-ec` renommé `remaster-data-extracted` ; `robocopy … /MIR` vers `data-extracted/` ; `diff -rq`
   final vide (4 536) ; les dix sauvegardes antérieures intactes.
-- ⏳ **T5 — Pointeur du sous-module** : `git add alundra-datas-analyser` seul ; `git diff --cached --submodule=short` ne montre que `d687972`
+- ✅ **T5 — Pointeur du sous-module** (fait le 2026-10-30, `cd673501`) : `git add alundra-datas-analyser` seul ; `git diff --cached --submodule=short` ne montre que `d687972`
   vers le nouveau commit ; ni `CasaEngineMonogame` ni `tools/` indexés ; commit (`chore(analyser): export the map header byte 0xA as
   DustEffectId (E20.eC)`).
-- ⏳ **T6 — La garde rouge, puis l'export** : `DustEffectIdExportGuardTests` écrit (C6), `Alundra.Tests` en Release (copie neutralisée) : la
+- ✅ **T6 — La garde rouge, puis l'export** (fait le 2026-10-30, `0d5ebc2a`) : `DustEffectIdExportGuardTests` écrit (C6), `Alundra.Tests` en Release (copie neutralisée) : la
   garde rouge (export périmé) et rien d'autre ; le commentaire de `CellMetadataWriter.cs` et `cells-companion.md` (C7) ; `check_names.py
   --rules` vert ; puis, fenêtre calme, l'export 1 et tout de suite l'export 2 : `m2` contre `m1` : CHANGED = exactement les 966 chemins de
   `predicted_export_changes.tsv` plus `report.json`, ADDED et REMOVED vides, chaque SHA-1 égal à sa prédiction (un script compare
   l'ensemble), le manifeste sans `report.json` = `5d3dc03a` ; `AssetInfos.json` identique ; `report.json` : `Errors` 0, mêmes `Warnings`,
   `OutputFileCount` inchangé ; la DLL et le PDB du projet ceux de T0 ; `rg -l --no-ignore '"name": "C"' alundra-project` vide et `rg -l
   --no-ignore DustEffectId alundra-project` = les 966 fichiers ; `m3` contre `m2` : `report.json` seul.
-- ⏳ **T7 — Suites et commit du parent** : `Alundra.Tests` en Release (copie neutralisée) puis en Debug en dernier, la garde verte, zéro
+- ✅ **T7 — Suites et commit du parent** (fait le 2026-10-30, `af6abda3`, `e417dea8`) : `Alundra.Tests` en Release (copie neutralisée) puis en Debug en dernier, la garde verte, zéro
   échec ; le convertisseur vert ; `cmp` de la DLL Debug avec `alundra-project/Alundra.dll` ; la garde des traces de la 389 ; un commit pour la
   garde, le commentaire et la doc de format ; l'ADR (C9).
-- ⏳ **T8 — Plan et vérification** (la session principale) : la ligne d'enveloppe, les résultats mesurés ici, l'annexe ; deux verifiers
+- ✅ **T8 — Plan et vérification** (la session principale ; fait le 2026-10-30 : CONFIRMED, CONFIRMED) : la ligne d'enveloppe, les résultats mesurés ici, l'annexe ; deux verifiers
   frais (le rejeu : un export de plus, `report.json` seul, les 966 SHA-1, `diff -rq` vide, la garde ; l'adversarial : les octets de la doc,
   le sens des écarts, les sauvegardes, les suites complètes).
 
