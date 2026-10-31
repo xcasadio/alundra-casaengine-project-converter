@@ -1,0 +1,6 @@
+level=0 animation=5: ticks with the animation asked still 5 at the end of the tick = 18; then 2
+level=1 animation=1: ticks with the animation asked still 1 at the end of the tick = 22; then 2
+level=1 animation=5: ticks with the animation asked still 5 at the end of the tick = 18; then 2
+level=0 animation=3: ticks with the animation asked still 3 at the end of the tick = 28; then 4
+level=1 animation=3: ticks with the animation asked still 3 at the end of the tick = 28; then 4
+level=0 animation=1: ticks with the animation asked still 1 at the end of the tick = 22; then 2

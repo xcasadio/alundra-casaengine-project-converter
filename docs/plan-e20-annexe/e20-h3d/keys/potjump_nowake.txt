@@ -1,0 +1,195 @@
+=== mode nowake pot 0x80127fc4 hero start x 100.0 y 100.0
+ t  8 H ta=0x0 ca=0x0 z=0.0000 fz=0 gnd=1 sup=0x0 st=2 | P ta=0 ca=0 z=0.0000 fz=0 (+274=0.0000) endflag=0 cnt=8 
+ t  9 H ta=0x0 ca=0x0 z=0.0000 fz=0 gnd=1 sup=0x0 st=2 | P ta=0 ca=0 z=0.0000 fz=0 (+274=0.0000) endflag=0 cnt=9 
+  -- t10: hero put on the pot at raw z 0x100002
+ t 10 H ta=0x0 ca=0x0 z=16.0000 fz=0 gnd=1 sup=0x0 st=2 | P ta=0 ca=0 z=0.0000 fz=0 (+274=0.0000) endflag=0 cnt=10 
+ t 11 H ta=0x0 ca=0x0 z=16.0000 fz=0 gnd=1 sup=0x80127fc4 st=2 | P ta=0 ca=0 z=0.0000 fz=0 (+274=0.0000) endflag=0 cnt=11 
+ t 12 H ta=0x0 ca=0x0 z=16.0000 fz=0 gnd=1 sup=0x80127fc4 st=2 | P ta=0 ca=0 z=0.0000 fz=0 (+274=0.0000) endflag=0 cnt=12 
+ t 13 H ta=0x0 ca=0x0 z=16.0000 fz=0 gnd=1 sup=0x80127fc4 st=2 | P ta=0 ca=0 z=0.0000 fz=0 (+274=0.0000) endflag=0 cnt=13 
+ t 14 H ta=0x0 ca=0x0 z=16.0000 fz=0 gnd=1 sup=0x80127fc4 st=2 | P ta=0 ca=0 z=0.0000 fz=0 (+274=0.0000) endflag=0 cnt=14 
+ t 15 H ta=0x0 ca=0x0 z=16.0000 fz=0 gnd=1 sup=0x80127fc4 st=2 | P ta=0 ca=0 z=0.0000 fz=0 (+274=0.0000) endflag=0 cnt=15 
+ t 16 H ta=0x0 ca=0x0 z=16.0000 fz=0 gnd=1 sup=0x80127fc4 st=2 | P ta=0 ca=0 z=0.0000 fz=0 (+274=0.0000) endflag=0 cnt=16 
+ t 17 H ta=0x0 ca=0x0 z=16.0000 fz=0 gnd=1 sup=0x80127fc4 st=2 | P ta=0 ca=0 z=0.0000 fz=0 (+274=0.0000) endflag=0 cnt=17 
+ t 18 H ta=0x0 ca=0x0 z=16.0000 fz=0 gnd=1 sup=0x80127fc4 st=2 | P ta=0 ca=0 z=0.0000 fz=0 (+274=0.0000) endflag=0 cnt=18 
+ t 19 H ta=0x0 ca=0x0 z=16.0000 fz=0 gnd=1 sup=0x80127fc4 st=2 | P ta=0 ca=0 z=0.0000 fz=0 (+274=0.0000) endflag=0 cnt=19 
+ t 20 H ta=0x0 ca=0x0 z=16.0000 fz=0 gnd=1 sup=0x80127fc4 st=2 | P ta=0 ca=0 z=0.0000 fz=0 (+274=0.0000) endflag=0 cnt=20 
+ t 21 H ta=0x0 ca=0x0 z=16.0000 fz=0 gnd=1 sup=0x80127fc4 st=2 | P ta=0 ca=0 z=0.0000 fz=0 (+274=0.0000) endflag=0 cnt=21 
+ t 22 H ta=0x0 ca=0x0 z=16.0000 fz=0 gnd=1 sup=0x80127fc4 st=2 | P ta=0 ca=0 z=0.0000 fz=0 (+274=0.0000) endflag=0 cnt=22 
+ t 23 H ta=0x0 ca=0x0 z=16.0000 fz=0 gnd=1 sup=0x80127fc4 st=2 | P ta=0 ca=0 z=0.0000 fz=0 (+274=0.0000) endflag=0 cnt=23 
+ t 24 H ta=0x0 ca=0x0 z=16.0000 fz=0 gnd=1 sup=0x80127fc4 st=2 | P ta=0 ca=0 z=0.0000 fz=0 (+274=0.0000) endflag=0 cnt=24 
+ t 25 H ta=0x0 ca=0x0 z=16.0000 fz=0 gnd=1 sup=0x80127fc4 st=2 | P ta=0 ca=0 z=0.0000 fz=0 (+274=0.0000) endflag=0 cnt=25 
+ t 26 H ta=0x0 ca=0x0 z=16.0000 fz=0 gnd=1 sup=0x80127fc4 st=2 | P ta=0 ca=0 z=0.0000 fz=0 (+274=0.0000) endflag=0 cnt=26 
+ t 27 H ta=0x0 ca=0x0 z=16.0000 fz=0 gnd=1 sup=0x80127fc4 st=2 | P ta=0 ca=0 z=0.0000 fz=0 (+274=0.0000) endflag=0 cnt=27 
+ t 28 H ta=0x0 ca=0x0 z=16.0000 fz=0 gnd=1 sup=0x80127fc4 st=2 | P ta=0 ca=0 z=0.0000 fz=0 (+274=0.0000) endflag=0 cnt=28 
+ t 29 H ta=0x0 ca=0x0 z=16.0000 fz=0 gnd=1 sup=0x80127fc4 st=2 | P ta=0 ca=0 z=0.0000 fz=0 (+274=0.0000) endflag=0 cnt=29 
+ t 30 H ta=0x0 ca=0x0 z=16.0000 fz=0 gnd=1 sup=0x80127fc4 st=2 | P ta=0 ca=0 z=0.0000 fz=0 (+274=0.0000) endflag=0 cnt=30 
+ t 31 H ta=0x0 ca=0x0 z=16.0000 fz=0 gnd=1 sup=0x80127fc4 st=2 | P ta=0 ca=0 z=0.0000 fz=0 (+274=0.0000) endflag=0 cnt=31 
+ t 32 H ta=0x0 ca=0x0 z=16.0000 fz=0 gnd=1 sup=0x80127fc4 st=2 | P ta=0 ca=0 z=0.0000 fz=0 (+274=0.0000) endflag=0 cnt=32 
+ t 33 H ta=0x0 ca=0x0 z=16.0000 fz=0 gnd=1 sup=0x80127fc4 st=2 | P ta=0 ca=0 z=0.0000 fz=0 (+274=0.0000) endflag=0 cnt=33 
+ t 34 H ta=0x0 ca=0x0 z=16.0000 fz=0 gnd=1 sup=0x80127fc4 st=2 | P ta=0 ca=0 z=0.0000 fz=0 (+274=0.0000) endflag=0 cnt=34 
+ t 35 H ta=0x0 ca=0x0 z=16.0000 fz=0 gnd=1 sup=0x80127fc4 st=2 | P ta=0 ca=0 z=0.0000 fz=0 (+274=0.0000) endflag=0 cnt=35 
+ t 36 H ta=0x0 ca=0x0 z=16.0000 fz=0 gnd=1 sup=0x80127fc4 st=2 | P ta=0 ca=0 z=0.0000 fz=0 (+274=0.0000) endflag=0 cnt=36 
+ t 37 H ta=0x0 ca=0x0 z=16.0000 fz=0 gnd=1 sup=0x80127fc4 st=2 | P ta=0 ca=0 z=0.0000 fz=0 (+274=0.0000) endflag=0 cnt=37 
+ t 38 H ta=0x0 ca=0x0 z=16.0000 fz=0 gnd=1 sup=0x80127fc4 st=2 | P ta=0 ca=0 z=0.0000 fz=0 (+274=0.0000) endflag=0 cnt=38 
+ t 39 H ta=0x0 ca=0x0 z=16.0000 fz=0 gnd=1 sup=0x80127fc4 st=2 | P ta=0 ca=0 z=0.0000 fz=0 (+274=0.0000) endflag=0 cnt=39 
+ t 40 H ta=0x0 ca=0x0 z=16.0000 fz=0 gnd=1 sup=0x80127fc4 st=2 | P ta=0 ca=0 z=0.0000 fz=0 (+274=0.0000) endflag=0 cnt=40 
+ t 41 H ta=0x0 ca=0x0 z=16.0000 fz=0 gnd=1 sup=0x80127fc4 st=2 | P ta=0 ca=0 z=0.0000 fz=0 (+274=0.0000) endflag=0 cnt=41 
+ t 42 H ta=0x0 ca=0x0 z=16.0000 fz=0 gnd=1 sup=0x80127fc4 st=2 | P ta=0 ca=0 z=0.0000 fz=0 (+274=0.0000) endflag=0 cnt=42 
+ t 43 H ta=0x0 ca=0x0 z=16.0000 fz=0 gnd=1 sup=0x80127fc4 st=2 | P ta=0 ca=0 z=0.0000 fz=0 (+274=0.0000) endflag=0 cnt=43 
+ t 44 H ta=0x0 ca=0x0 z=16.0000 fz=0 gnd=1 sup=0x80127fc4 st=2 | P ta=0 ca=0 z=0.0000 fz=0 (+274=0.0000) endflag=0 cnt=44 
+ t 45 H ta=0x0 ca=0x0 z=16.0000 fz=0 gnd=1 sup=0x80127fc4 st=2 | P ta=0 ca=0 z=0.0000 fz=0 (+274=0.0000) endflag=0 cnt=45 
+ t 46 H ta=0x0 ca=0x0 z=16.0000 fz=0 gnd=1 sup=0x80127fc4 st=2 | P ta=0 ca=0 z=0.0000 fz=0 (+274=0.0000) endflag=0 cnt=46 
+ t 47 H ta=0x0 ca=0x0 z=16.0000 fz=0 gnd=1 sup=0x80127fc4 st=2 | P ta=0 ca=0 z=0.0000 fz=0 (+274=0.0000) endflag=0 cnt=47 
+ t 48 H ta=0x0 ca=0x0 z=16.0000 fz=0 gnd=1 sup=0x80127fc4 st=2 | P ta=0 ca=0 z=0.0000 fz=0 (+274=0.0000) endflag=0 cnt=48 
+ t 49 H ta=0x0 ca=0x0 z=16.0000 fz=0 gnd=1 sup=0x80127fc4 st=2 | P ta=0 ca=0 z=0.0000 fz=0 (+274=0.0000) endflag=0 cnt=49 
+ t 50 H ta=0x0 ca=0x0 z=16.0000 fz=0 gnd=1 sup=0x80127fc4 st=2 | P ta=0 ca=0 z=0.0000 fz=0 (+274=0.0000) endflag=0 cnt=50 
+ t 51 H ta=0x0 ca=0x0 z=16.0000 fz=0 gnd=1 sup=0x80127fc4 st=2 | P ta=0 ca=0 z=0.0000 fz=0 (+274=0.0000) endflag=0 cnt=51 
+ t 52 H ta=0x0 ca=0x0 z=16.0000 fz=0 gnd=1 sup=0x80127fc4 st=2 | P ta=0 ca=0 z=0.0000 fz=0 (+274=0.0000) endflag=0 cnt=52 
+ t 53 H ta=0x0 ca=0x0 z=16.0000 fz=0 gnd=1 sup=0x80127fc4 st=2 | P ta=0 ca=0 z=0.0000 fz=0 (+274=0.0000) endflag=0 cnt=53 
+ t 54 H ta=0x0 ca=0x0 z=16.0000 fz=0 gnd=1 sup=0x80127fc4 st=2 | P ta=0 ca=0 z=0.0000 fz=0 (+274=0.0000) endflag=0 cnt=54 
+ t 55 H ta=0x0 ca=0x0 z=16.0000 fz=0 gnd=1 sup=0x80127fc4 st=2 | P ta=0 ca=0 z=0.0000 fz=0 (+274=0.0000) endflag=0 cnt=55 
+ t 56 H ta=0x0 ca=0x0 z=16.0000 fz=0 gnd=1 sup=0x80127fc4 st=2 | P ta=0 ca=0 z=0.0000 fz=0 (+274=0.0000) endflag=0 cnt=56 
+ t 57 H ta=0x0 ca=0x0 z=16.0000 fz=0 gnd=1 sup=0x80127fc4 st=2 | P ta=0 ca=0 z=0.0000 fz=0 (+274=0.0000) endflag=0 cnt=57 
+ t 58 H ta=0x0 ca=0x0 z=16.0000 fz=0 gnd=1 sup=0x80127fc4 st=2 | P ta=0 ca=0 z=0.0000 fz=0 (+274=0.0000) endflag=0 cnt=58 
+ t 59 H ta=0x0 ca=0x0 z=16.0000 fz=0 gnd=1 sup=0x80127fc4 st=2 | P ta=0 ca=0 z=0.0000 fz=0 (+274=0.0000) endflag=0 cnt=59 
+ t 60 H ta=0x0 ca=0x0 z=16.0000 fz=0 gnd=1 sup=0x80127fc4 st=2 | P ta=0 ca=0 z=0.0000 fz=0 (+274=0.0000) endflag=0 cnt=60 
+ t 61 H ta=0x0 ca=0x0 z=16.0000 fz=0 gnd=1 sup=0x80127fc4 st=2 | P ta=0 ca=0 z=0.0000 fz=0 (+274=0.0000) endflag=0 cnt=61 
+ t 62 H ta=0x0 ca=0x0 z=16.0000 fz=0 gnd=1 sup=0x80127fc4 st=2 | P ta=0 ca=0 z=0.0000 fz=0 (+274=0.0000) endflag=0 cnt=62 
+ t 63 H ta=0x0 ca=0x0 z=16.0000 fz=0 gnd=1 sup=0x80127fc4 st=2 | P ta=0 ca=0 z=0.0000 fz=0 (+274=0.0000) endflag=0 cnt=63 
+ t 64 H ta=0x0 ca=0x0 z=16.0000 fz=0 gnd=1 sup=0x80127fc4 st=2 | P ta=0 ca=0 z=0.0000 fz=0 (+274=0.0000) endflag=0 cnt=64 
+ t 65 H ta=0x0 ca=0x0 z=16.0000 fz=0 gnd=1 sup=0x80127fc4 st=2 | P ta=0 ca=0 z=0.0000 fz=0 (+274=0.0000) endflag=0 cnt=65 
+ t 66 H ta=0x0 ca=0x0 z=16.0000 fz=0 gnd=1 sup=0x80127fc4 st=2 | P ta=0 ca=0 z=0.0000 fz=0 (+274=0.0000) endflag=0 cnt=66 
+ t 67 H ta=0x0 ca=0x0 z=16.0000 fz=0 gnd=1 sup=0x80127fc4 st=2 | P ta=0 ca=0 z=0.0000 fz=0 (+274=0.0000) endflag=0 cnt=67 
+ t 68 H ta=0x0 ca=0x0 z=16.0000 fz=0 gnd=1 sup=0x80127fc4 st=2 | P ta=0 ca=0 z=0.0000 fz=0 (+274=0.0000) endflag=0 cnt=68 
+ t 69 H ta=0x0 ca=0x0 z=16.0000 fz=0 gnd=1 sup=0x80127fc4 st=2 | P ta=0 ca=0 z=0.0000 fz=0 (+274=0.0000) endflag=0 cnt=69 
+ t 70 H ta=0x0 ca=0x0 z=16.0000 fz=0 gnd=1 sup=0x80127fc4 st=2 | P ta=0 ca=0 z=0.0000 fz=0 (+274=0.0000) endflag=0 cnt=70 
+ t 71 H ta=0x0 ca=0x0 z=16.0000 fz=0 gnd=1 sup=0x80127fc4 st=2 | P ta=0 ca=0 z=0.0000 fz=0 (+274=0.0000) endflag=0 cnt=71 
+ t 72 H ta=0x0 ca=0x0 z=16.0000 fz=0 gnd=1 sup=0x80127fc4 st=2 | P ta=0 ca=0 z=0.0000 fz=0 (+274=0.0000) endflag=0 cnt=72 
+ t 73 H ta=0x0 ca=0x0 z=16.0000 fz=0 gnd=1 sup=0x80127fc4 st=2 | P ta=0 ca=0 z=0.0000 fz=0 (+274=0.0000) endflag=0 cnt=73 
+ t 74 H ta=0x0 ca=0x0 z=16.0000 fz=0 gnd=1 sup=0x80127fc4 st=2 | P ta=0 ca=0 z=0.0000 fz=0 (+274=0.0000) endflag=0 cnt=74 
+ t 75 H ta=0x0 ca=0x0 z=16.0000 fz=0 gnd=1 sup=0x80127fc4 st=2 | P ta=0 ca=0 z=0.0000 fz=0 (+274=0.0000) endflag=0 cnt=75 
+ t 76 H ta=0x0 ca=0x0 z=16.0000 fz=0 gnd=1 sup=0x80127fc4 st=2 | P ta=0 ca=0 z=0.0000 fz=0 (+274=0.0000) endflag=0 cnt=76 
+ t 77 H ta=0x0 ca=0x0 z=16.0000 fz=0 gnd=1 sup=0x80127fc4 st=2 | P ta=0 ca=0 z=0.0000 fz=0 (+274=0.0000) endflag=0 cnt=77 
+ t 78 H ta=0x0 ca=0x0 z=16.0000 fz=0 gnd=1 sup=0x80127fc4 st=2 | P ta=0 ca=0 z=0.0000 fz=0 (+274=0.0000) endflag=0 cnt=78 
+ t 79 H ta=0x0 ca=0x0 z=16.0000 fz=0 gnd=1 sup=0x80127fc4 st=2 | P ta=0 ca=0 z=0.0000 fz=0 (+274=0.0000) endflag=0 cnt=79 
+ t 80 H ta=0x0 ca=0x0 z=16.0000 fz=0 gnd=1 sup=0x80127fc4 st=2 | P ta=0 ca=0 z=0.0000 fz=0 (+274=0.0000) endflag=0 cnt=80 
+ t 81 H ta=0x0 ca=0x0 z=16.0000 fz=0 gnd=1 sup=0x80127fc4 st=2 | P ta=0 ca=0 z=0.0000 fz=0 (+274=0.0000) endflag=0 cnt=81 
+ t 82 H ta=0x0 ca=0x0 z=16.0000 fz=0 gnd=1 sup=0x80127fc4 st=2 | P ta=0 ca=0 z=0.0000 fz=0 (+274=0.0000) endflag=0 cnt=82 
+ t 83 H ta=0x0 ca=0x0 z=16.0000 fz=0 gnd=1 sup=0x80127fc4 st=2 | P ta=0 ca=0 z=0.0000 fz=0 (+274=0.0000) endflag=0 cnt=83 
+ t 84 H ta=0x0 ca=0x0 z=16.0000 fz=0 gnd=1 sup=0x80127fc4 st=2 | P ta=0 ca=0 z=0.0000 fz=0 (+274=0.0000) endflag=0 cnt=84 
+ t 85 H ta=0x0 ca=0x0 z=16.0000 fz=0 gnd=1 sup=0x80127fc4 st=2 | P ta=0 ca=0 z=0.0000 fz=0 (+274=0.0000) endflag=0 cnt=85 
+ t 86 H ta=0x0 ca=0x0 z=16.0000 fz=0 gnd=1 sup=0x80127fc4 st=2 | P ta=0 ca=0 z=0.0000 fz=0 (+274=0.0000) endflag=0 cnt=86 
+ t 87 H ta=0x0 ca=0x0 z=16.0000 fz=0 gnd=1 sup=0x80127fc4 st=2 | P ta=0 ca=0 z=0.0000 fz=0 (+274=0.0000) endflag=0 cnt=87 
+ t 88 H ta=0x0 ca=0x0 z=16.0000 fz=0 gnd=1 sup=0x80127fc4 st=2 | P ta=0 ca=0 z=0.0000 fz=0 (+274=0.0000) endflag=0 cnt=88 
+ t 89 H ta=0x0 ca=0x0 z=16.0000 fz=0 gnd=1 sup=0x80127fc4 st=2 | P ta=0 ca=0 z=0.0000 fz=0 (+274=0.0000) endflag=0 cnt=89 
+ t 90 H ta=0x0 ca=0x0 z=16.0000 fz=0 gnd=1 sup=0x80127fc4 st=2 | P ta=0 ca=0 z=0.0000 fz=0 (+274=0.0000) endflag=0 cnt=90 
+ t 91 H ta=0x0 ca=0x0 z=16.0000 fz=0 gnd=1 sup=0x80127fc4 st=2 | P ta=0 ca=0 z=0.0000 fz=0 (+274=0.0000) endflag=0 cnt=91 
+ t 92 H ta=0x0 ca=0x0 z=16.0000 fz=0 gnd=1 sup=0x80127fc4 st=2 | P ta=0 ca=0 z=0.0000 fz=0 (+274=0.0000) endflag=0 cnt=92 
+ t 93 H ta=0x0 ca=0x0 z=16.0000 fz=0 gnd=1 sup=0x80127fc4 st=2 | P ta=0 ca=0 z=0.0000 fz=0 (+274=0.0000) endflag=0 cnt=93 
+ t 94 H ta=0x0 ca=0x0 z=16.0000 fz=0 gnd=1 sup=0x80127fc4 st=2 | P ta=0 ca=0 z=0.0000 fz=0 (+274=0.0000) endflag=0 cnt=94 
+ t 95 H ta=0x0 ca=0x0 z=16.0000 fz=0 gnd=1 sup=0x80127fc4 st=2 | P ta=0 ca=0 z=0.0000 fz=0 (+274=0.0000) endflag=0 cnt=95 
+ t 96 H ta=0x0 ca=0x0 z=16.0000 fz=0 gnd=1 sup=0x80127fc4 st=2 | P ta=0 ca=0 z=0.0000 fz=0 (+274=0.0000) endflag=0 cnt=96 
+ t 97 H ta=0x0 ca=0x0 z=16.0000 fz=0 gnd=1 sup=0x80127fc4 st=2 | P ta=0 ca=0 z=0.0000 fz=0 (+274=0.0000) endflag=0 cnt=97 
+ t 98 H ta=0x0 ca=0x0 z=16.0000 fz=0 gnd=1 sup=0x80127fc4 st=2 | P ta=0 ca=0 z=0.0000 fz=0 (+274=0.0000) endflag=0 cnt=98 
+ t 99 H ta=0x0 ca=0x0 z=16.0000 fz=0 gnd=1 sup=0x80127fc4 st=2 | P ta=0 ca=0 z=0.0000 fz=0 (+274=0.0000) endflag=0 cnt=99 
+ t100 H ta=0x0 ca=0x0 z=16.0000 fz=0 gnd=1 sup=0x80127fc4 st=2 | P ta=0 ca=0 z=0.0000 fz=0 (+274=0.0000) endflag=0 cnt=100 
+ t101 H ta=0x0 ca=0x0 z=16.0000 fz=0 gnd=1 sup=0x80127fc4 st=2 | P ta=0 ca=0 z=0.0000 fz=0 (+274=0.0000) endflag=0 cnt=101 
+ t102 H ta=0x0 ca=0x0 z=16.0000 fz=0 gnd=1 sup=0x80127fc4 st=2 | P ta=0 ca=0 z=0.0000 fz=0 (+274=0.0000) endflag=0 cnt=102 
+ t103 H ta=0x0 ca=0x0 z=16.0000 fz=0 gnd=1 sup=0x80127fc4 st=2 | P ta=0 ca=0 z=0.0000 fz=0 (+274=0.0000) endflag=0 cnt=103 
+ t104 H ta=0x0 ca=0x0 z=16.0000 fz=0 gnd=1 sup=0x80127fc4 st=2 | P ta=0 ca=0 z=0.0000 fz=0 (+274=0.0000) endflag=0 cnt=104 
+ t105 H ta=0x0 ca=0x0 z=16.0000 fz=0 gnd=1 sup=0x80127fc4 st=2 | P ta=0 ca=0 z=0.0000 fz=0 (+274=0.0000) endflag=0 cnt=105 
+ t106 H ta=0x0 ca=0x0 z=16.0000 fz=0 gnd=1 sup=0x80127fc4 st=2 | P ta=0 ca=0 z=0.0000 fz=0 (+274=0.0000) endflag=0 cnt=106 
+ t107 H ta=0x0 ca=0x0 z=16.0000 fz=0 gnd=1 sup=0x80127fc4 st=2 | P ta=0 ca=0 z=0.0000 fz=0 (+274=0.0000) endflag=0 cnt=107 
+ t108 H ta=0x0 ca=0x0 z=16.0000 fz=0 gnd=1 sup=0x80127fc4 st=2 | P ta=0 ca=0 z=0.0000 fz=0 (+274=0.0000) endflag=0 cnt=108 
+ t109 H ta=0x0 ca=0x0 z=16.0000 fz=0 gnd=1 sup=0x80127fc4 st=2 | P ta=0 ca=0 z=0.0000 fz=0 (+274=0.0000) endflag=0 cnt=109 
+ t110 H ta=0x0 ca=0x0 z=16.0000 fz=0 gnd=1 sup=0x80127fc4 st=2 | P ta=0 ca=0 z=0.0000 fz=0 (+274=0.0000) endflag=0 cnt=110 
+ t111 H ta=0x0 ca=0x0 z=16.0000 fz=0 gnd=1 sup=0x80127fc4 st=2 | P ta=0 ca=0 z=0.0000 fz=0 (+274=0.0000) endflag=0 cnt=111 
+ t112 H ta=0x0 ca=0x0 z=16.0000 fz=0 gnd=1 sup=0x80127fc4 st=2 | P ta=0 ca=0 z=0.0000 fz=0 (+274=0.0000) endflag=0 cnt=112 
+ t113 H ta=0x0 ca=0x0 z=16.0000 fz=0 gnd=1 sup=0x80127fc4 st=2 | P ta=0 ca=0 z=0.0000 fz=0 (+274=0.0000) endflag=0 cnt=113 
+ t114 H ta=0x0 ca=0x0 z=16.0000 fz=0 gnd=1 sup=0x80127fc4 st=2 | P ta=0 ca=0 z=0.0000 fz=0 (+274=0.0000) endflag=0 cnt=114 
+ t115 H ta=0x0 ca=0x0 z=16.0000 fz=0 gnd=1 sup=0x80127fc4 st=2 | P ta=0 ca=0 z=0.0000 fz=0 (+274=0.0000) endflag=0 cnt=115 
+ t116 H ta=0x0 ca=0x0 z=16.0000 fz=0 gnd=1 sup=0x80127fc4 st=2 | P ta=0 ca=0 z=0.0000 fz=0 (+274=0.0000) endflag=0 cnt=116 
+ t117 H ta=0x0 ca=0x0 z=16.0000 fz=0 gnd=1 sup=0x80127fc4 st=2 | P ta=0 ca=0 z=0.0000 fz=0 (+274=0.0000) endflag=0 cnt=117 
+ t118 H ta=0x0 ca=0x0 z=16.0000 fz=0 gnd=1 sup=0x80127fc4 st=2 | P ta=0 ca=0 z=0.0000 fz=0 (+274=0.0000) endflag=0 cnt=118 
+ t119 H ta=0x0 ca=0x0 z=16.0000 fz=0 gnd=1 sup=0x80127fc4 st=2 | P ta=0 ca=0 z=0.0000 fz=0 (+274=0.0000) endflag=0 cnt=119 
+ t120 H ta=0x0 ca=0x0 z=16.0000 fz=0 gnd=1 sup=0x80127fc4 st=2 | P ta=0 ca=0 z=0.0000 fz=0 (+274=0.0000) endflag=0 cnt=120 
+ t121 H ta=0x0 ca=0x0 z=16.0000 fz=0 gnd=1 sup=0x80127fc4 st=2 | P ta=0 ca=0 z=0.0000 fz=0 (+274=0.0000) endflag=0 cnt=121 
+ t122 H ta=0x0 ca=0x0 z=16.0000 fz=0 gnd=1 sup=0x80127fc4 st=2 | P ta=0 ca=0 z=0.0000 fz=0 (+274=0.0000) endflag=0 cnt=122 
+ t123 H ta=0x0 ca=0x0 z=16.0000 fz=0 gnd=1 sup=0x80127fc4 st=2 | P ta=0 ca=0 z=0.0000 fz=0 (+274=0.0000) endflag=0 cnt=123 
+ t124 H ta=0x0 ca=0x0 z=16.0000 fz=0 gnd=1 sup=0x80127fc4 st=2 | P ta=0 ca=0 z=0.0000 fz=0 (+274=0.0000) endflag=0 cnt=124 
+ t125 H ta=0x0 ca=0x0 z=16.0000 fz=0 gnd=1 sup=0x80127fc4 st=2 | P ta=0 ca=0 z=0.0000 fz=0 (+274=0.0000) endflag=0 cnt=125 
+ t126 H ta=0x0 ca=0x0 z=16.0000 fz=0 gnd=1 sup=0x80127fc4 st=2 | P ta=0 ca=0 z=0.0000 fz=0 (+274=0.0000) endflag=0 cnt=126 
+ t127 H ta=0x0 ca=0x0 z=16.0000 fz=0 gnd=1 sup=0x80127fc4 st=2 | P ta=0 ca=0 z=0.0000 fz=0 (+274=0.0000) endflag=0 cnt=127 
+ t128 H ta=0x0 ca=0x0 z=16.0000 fz=0 gnd=1 sup=0x80127fc4 st=2 | P ta=0 ca=0 z=0.0000 fz=0 (+274=0.0000) endflag=0 cnt=128 
+ t129 H ta=0x0 ca=0x0 z=16.0000 fz=0 gnd=1 sup=0x80127fc4 st=2 | P ta=0 ca=0 z=0.0000 fz=0 (+274=0.0000) endflag=0 cnt=129 
+ t130 H ta=0x0 ca=0x0 z=16.0000 fz=0 gnd=1 sup=0x80127fc4 st=2 | P ta=0 ca=0 z=0.0000 fz=0 (+274=0.0000) endflag=0 cnt=130 
+ t131 H ta=0x0 ca=0x0 z=16.0000 fz=0 gnd=1 sup=0x80127fc4 st=2 | P ta=0 ca=0 z=0.0000 fz=0 (+274=0.0000) endflag=0 cnt=131 
+ t132 H ta=0x0 ca=0x0 z=16.0000 fz=0 gnd=1 sup=0x80127fc4 st=2 | P ta=0 ca=0 z=0.0000 fz=0 (+274=0.0000) endflag=0 cnt=132 
+ t133 H ta=0x0 ca=0x0 z=16.0000 fz=0 gnd=1 sup=0x80127fc4 st=2 | P ta=0 ca=0 z=0.0000 fz=0 (+274=0.0000) endflag=0 cnt=133 
+ t134 H ta=0x0 ca=0x0 z=16.0000 fz=0 gnd=1 sup=0x80127fc4 st=2 | P ta=0 ca=0 z=0.0000 fz=0 (+274=0.0000) endflag=0 cnt=134 
+ t135 H ta=0x0 ca=0x0 z=16.0000 fz=0 gnd=1 sup=0x80127fc4 st=2 | P ta=0 ca=0 z=0.0000 fz=0 (+274=0.0000) endflag=0 cnt=135 
+ t136 H ta=0x0 ca=0x0 z=16.0000 fz=0 gnd=1 sup=0x80127fc4 st=2 | P ta=0 ca=0 z=0.0000 fz=0 (+274=0.0000) endflag=0 cnt=136 
+ t137 H ta=0x0 ca=0x0 z=16.0000 fz=0 gnd=1 sup=0x80127fc4 st=2 | P ta=0 ca=0 z=0.0000 fz=0 (+274=0.0000) endflag=0 cnt=137 
+ t138 H ta=0x0 ca=0x0 z=16.0000 fz=0 gnd=1 sup=0x80127fc4 st=2 | P ta=0 ca=0 z=0.0000 fz=0 (+274=0.0000) endflag=0 cnt=138 
+ t139 H ta=0x0 ca=0x0 z=16.0000 fz=0 gnd=1 sup=0x80127fc4 st=2 | P ta=0 ca=0 z=0.0000 fz=0 (+274=0.0000) endflag=0 cnt=139 
+ t140 H ta=0x2b ca=0x2b z=21.0000 fz=327680 gnd=0 sup=0x80127fc4 st=2 | P ta=0 ca=0 z=0.0000 fz=0 (+274=0.0000) endflag=0 cnt=140 [('sound', 10)]
+ t141 H ta=0x2d ca=0x2d z=25.5000 fz=294912 gnd=0 sup=0x0 st=2 | P ta=0 ca=0 z=0.0000 fz=0 (+274=0.0000) endflag=0 cnt=141 [('sound', 0)]
+ t142 H ta=0x2d ca=0x2d z=29.5000 fz=262144 gnd=0 sup=0x0 st=2 | P ta=0 ca=0 z=0.0000 fz=0 (+274=0.0000) endflag=0 cnt=142 
+ t143 H ta=0x2d ca=0x2d z=33.0000 fz=229376 gnd=0 sup=0x0 st=2 | P ta=0 ca=0 z=0.0000 fz=0 (+274=0.0000) endflag=0 cnt=143 
+ t144 H ta=0x2d ca=0x2d z=36.0000 fz=196608 gnd=0 sup=0x0 st=2 | P ta=0 ca=0 z=0.0000 fz=0 (+274=0.0000) endflag=0 cnt=144 
+ t145 H ta=0x2d ca=0x2d z=38.5000 fz=163840 gnd=0 sup=0x0 st=2 | P ta=0 ca=0 z=0.0000 fz=0 (+274=0.0000) endflag=0 cnt=145 
+ t146 H ta=0x2d ca=0x2d z=40.5000 fz=131072 gnd=0 sup=0x0 st=2 | P ta=0 ca=0 z=0.0000 fz=0 (+274=0.0000) endflag=0 cnt=146 
+ t147 H ta=0x2d ca=0x2d z=42.0000 fz=98304 gnd=0 sup=0x0 st=2 | P ta=0 ca=0 z=0.0000 fz=0 (+274=0.0000) endflag=0 cnt=147 
+ t148 H ta=0x2d ca=0x2d z=43.0000 fz=65536 gnd=0 sup=0x0 st=2 | P ta=0 ca=0 z=0.0000 fz=0 (+274=0.0000) endflag=0 cnt=148 
+ t149 H ta=0x2d ca=0x2d z=43.5000 fz=32768 gnd=0 sup=0x0 st=2 | P ta=0 ca=0 z=0.0000 fz=0 (+274=0.0000) endflag=0 cnt=149 
+ t150 H ta=0x2d ca=0x2d z=43.5000 fz=0 gnd=0 sup=0x0 st=2 | P ta=0 ca=0 z=0.0000 fz=0 (+274=0.0000) endflag=0 cnt=150 
+ t151 H ta=0x2d ca=0x2d z=43.0000 fz=-32768 gnd=0 sup=0x0 st=2 | P ta=0 ca=0 z=0.0000 fz=0 (+274=0.0000) endflag=0 cnt=151 
+ t152 H ta=0x2d ca=0x2d z=42.0000 fz=-65536 gnd=0 sup=0x0 st=2 | P ta=0 ca=0 z=0.0000 fz=0 (+274=0.0000) endflag=0 cnt=152 
+ t153 H ta=0x2d ca=0x2d z=40.5000 fz=-98304 gnd=0 sup=0x0 st=2 | P ta=0 ca=0 z=0.0000 fz=0 (+274=0.0000) endflag=0 cnt=153 
+ t154 H ta=0x2d ca=0x2d z=38.5000 fz=-131072 gnd=0 sup=0x0 st=2 | P ta=0 ca=0 z=0.0000 fz=0 (+274=0.0000) endflag=0 cnt=154 
+ t155 H ta=0x2d ca=0x2d z=36.0000 fz=-163840 gnd=0 sup=0x0 st=2 | P ta=0 ca=0 z=0.0000 fz=0 (+274=0.0000) endflag=0 cnt=155 
+ t156 H ta=0x2d ca=0x2d z=33.0000 fz=-196608 gnd=0 sup=0x0 st=2 | P ta=0 ca=0 z=0.0000 fz=0 (+274=0.0000) endflag=0 cnt=156 
+ t157 H ta=0x2d ca=0x2d z=29.5000 fz=-229376 gnd=0 sup=0x0 st=2 | P ta=0 ca=0 z=0.0000 fz=0 (+274=0.0000) endflag=0 cnt=157 
+ t158 H ta=0x2d ca=0x2d z=25.5000 fz=-262144 gnd=0 sup=0x0 st=2 | P ta=0 ca=0 z=0.0000 fz=0 (+274=0.0000) endflag=0 cnt=158 
+ t159 H ta=0x2d ca=0x2d z=21.0000 fz=-294912 gnd=0 sup=0x0 st=2 | P ta=0 ca=0 z=0.0000 fz=0 (+274=0.0000) endflag=0 cnt=159 
+ t160 H ta=0x2d ca=0x2d z=16.0000 fz=-327680 gnd=1 sup=0x0 st=2 | P ta=0 ca=0 z=0.0000 fz=0 (+274=0.0000) endflag=0 cnt=160 
+ t161 H ta=0x0 ca=0x0 z=16.0000 fz=0 gnd=1 sup=0x80127fc4 st=2 | P ta=0 ca=0 z=0.0000 fz=0 (+274=0.0000) endflag=0 cnt=161 [('sound', 11), ('effect_3BDD8', [0, 7]), ('effect_3BDD8', [0, 7]), ('effect_3BDD8', [0, 7]), ('sound', 0)]
+ t162 H ta=0x0 ca=0x0 z=16.0000 fz=0 gnd=1 sup=0x80127fc4 st=2 | P ta=0 ca=0 z=0.0000 fz=0 (+274=0.0000) endflag=0 cnt=162 
+ t163 H ta=0x0 ca=0x0 z=16.0000 fz=0 gnd=1 sup=0x80127fc4 st=2 | P ta=0 ca=0 z=0.0000 fz=0 (+274=0.0000) endflag=0 cnt=163 
+ t164 H ta=0x0 ca=0x0 z=16.0000 fz=0 gnd=1 sup=0x80127fc4 st=2 | P ta=0 ca=0 z=0.0000 fz=0 (+274=0.0000) endflag=0 cnt=164 
+ t165 H ta=0x0 ca=0x0 z=16.0000 fz=0 gnd=1 sup=0x80127fc4 st=2 | P ta=0 ca=0 z=0.0000 fz=0 (+274=0.0000) endflag=0 cnt=165 
+ t166 H ta=0x0 ca=0x0 z=16.0000 fz=0 gnd=1 sup=0x80127fc4 st=2 | P ta=0 ca=0 z=0.0000 fz=0 (+274=0.0000) endflag=0 cnt=166 
+ t167 H ta=0x0 ca=0x0 z=16.0000 fz=0 gnd=1 sup=0x80127fc4 st=2 | P ta=0 ca=0 z=0.0000 fz=0 (+274=0.0000) endflag=0 cnt=167 
+ t168 H ta=0x0 ca=0x0 z=16.0000 fz=0 gnd=1 sup=0x80127fc4 st=2 | P ta=0 ca=0 z=0.0000 fz=0 (+274=0.0000) endflag=0 cnt=168 
+ t169 H ta=0x0 ca=0x0 z=16.0000 fz=0 gnd=1 sup=0x80127fc4 st=2 | P ta=0 ca=0 z=0.0000 fz=0 (+274=0.0000) endflag=0 cnt=169 
+ t170 H ta=0x0 ca=0x0 z=16.0000 fz=0 gnd=1 sup=0x80127fc4 st=2 | P ta=0 ca=0 z=0.0000 fz=0 (+274=0.0000) endflag=0 cnt=170 
+ t171 H ta=0x0 ca=0x0 z=16.0000 fz=0 gnd=1 sup=0x80127fc4 st=2 | P ta=0 ca=0 z=0.0000 fz=0 (+274=0.0000) endflag=0 cnt=171 
+ t172 H ta=0x0 ca=0x0 z=16.0000 fz=0 gnd=1 sup=0x80127fc4 st=2 | P ta=0 ca=0 z=0.0000 fz=0 (+274=0.0000) endflag=0 cnt=172 
+ t173 H ta=0x0 ca=0x0 z=16.0000 fz=0 gnd=1 sup=0x80127fc4 st=2 | P ta=0 ca=0 z=0.0000 fz=0 (+274=0.0000) endflag=0 cnt=173 
+ t174 H ta=0x0 ca=0x0 z=16.0000 fz=0 gnd=1 sup=0x80127fc4 st=2 | P ta=0 ca=0 z=0.0000 fz=0 (+274=0.0000) endflag=0 cnt=174 
+ t175 H ta=0x0 ca=0x0 z=16.0000 fz=0 gnd=1 sup=0x80127fc4 st=2 | P ta=0 ca=0 z=0.0000 fz=0 (+274=0.0000) endflag=0 cnt=175 
+ t176 H ta=0x0 ca=0x0 z=16.0000 fz=0 gnd=1 sup=0x80127fc4 st=2 | P ta=0 ca=0 z=0.0000 fz=0 (+274=0.0000) endflag=0 cnt=176 
+ t177 H ta=0x0 ca=0x0 z=16.0000 fz=0 gnd=1 sup=0x80127fc4 st=2 | P ta=0 ca=0 z=0.0000 fz=0 (+274=0.0000) endflag=0 cnt=177 
+ t178 H ta=0x0 ca=0x0 z=16.0000 fz=0 gnd=1 sup=0x80127fc4 st=2 | P ta=0 ca=0 z=0.0000 fz=0 (+274=0.0000) endflag=0 cnt=178 
+ t179 H ta=0x0 ca=0x0 z=16.0000 fz=0 gnd=1 sup=0x80127fc4 st=2 | P ta=0 ca=0 z=0.0000 fz=0 (+274=0.0000) endflag=0 cnt=179 
+ t180 H ta=0x0 ca=0x0 z=16.0000 fz=0 gnd=1 sup=0x80127fc4 st=2 | P ta=0 ca=0 z=0.0000 fz=0 (+274=0.0000) endflag=0 cnt=180 
+ t181 H ta=0x0 ca=0x0 z=16.0000 fz=0 gnd=1 sup=0x80127fc4 st=2 | P ta=0 ca=0 z=0.0000 fz=0 (+274=0.0000) endflag=0 cnt=181 
+ t182 H ta=0x0 ca=0x0 z=16.0000 fz=0 gnd=1 sup=0x80127fc4 st=2 | P ta=0 ca=0 z=0.0000 fz=0 (+274=0.0000) endflag=0 cnt=182 
+ t183 H ta=0x0 ca=0x0 z=16.0000 fz=0 gnd=1 sup=0x80127fc4 st=2 | P ta=0 ca=0 z=0.0000 fz=0 (+274=0.0000) endflag=0 cnt=183 
+ t184 H ta=0x0 ca=0x0 z=16.0000 fz=0 gnd=1 sup=0x80127fc4 st=2 | P ta=0 ca=0 z=0.0000 fz=0 (+274=0.0000) endflag=0 cnt=184 
+ t185 H ta=0x0 ca=0x0 z=16.0000 fz=0 gnd=1 sup=0x80127fc4 st=2 | P ta=0 ca=0 z=0.0000 fz=0 (+274=0.0000) endflag=0 cnt=185 
+ t186 H ta=0x0 ca=0x0 z=16.0000 fz=0 gnd=1 sup=0x80127fc4 st=2 | P ta=0 ca=0 z=0.0000 fz=0 (+274=0.0000) endflag=0 cnt=186 
+ t187 H ta=0x0 ca=0x0 z=16.0000 fz=0 gnd=1 sup=0x80127fc4 st=2 | P ta=0 ca=0 z=0.0000 fz=0 (+274=0.0000) endflag=0 cnt=187 
+ t188 H ta=0x0 ca=0x0 z=16.0000 fz=0 gnd=1 sup=0x80127fc4 st=2 | P ta=0 ca=0 z=0.0000 fz=0 (+274=0.0000) endflag=0 cnt=188 
+ t189 H ta=0x0 ca=0x0 z=16.0000 fz=0 gnd=1 sup=0x80127fc4 st=2 | P ta=0 ca=0 z=0.0000 fz=0 (+274=0.0000) endflag=0 cnt=189 
+ t190 H ta=0x0 ca=0x0 z=16.0000 fz=0 gnd=1 sup=0x80127fc4 st=2 | P ta=0 ca=0 z=0.0000 fz=0 (+274=0.0000) endflag=0 cnt=190 
+ t191 H ta=0x0 ca=0x0 z=16.0000 fz=0 gnd=1 sup=0x80127fc4 st=2 | P ta=0 ca=0 z=0.0000 fz=0 (+274=0.0000) endflag=0 cnt=191 
+ t192 H ta=0x0 ca=0x0 z=16.0000 fz=0 gnd=1 sup=0x80127fc4 st=2 | P ta=0 ca=0 z=0.0000 fz=0 (+274=0.0000) endflag=0 cnt=192 
+ t193 H ta=0x0 ca=0x0 z=16.0000 fz=0 gnd=1 sup=0x80127fc4 st=2 | P ta=0 ca=0 z=0.0000 fz=0 (+274=0.0000) endflag=0 cnt=193 
+ t194 H ta=0x0 ca=0x0 z=16.0000 fz=0 gnd=1 sup=0x80127fc4 st=2 | P ta=0 ca=0 z=0.0000 fz=0 (+274=0.0000) endflag=0 cnt=194 
+ t195 H ta=0x0 ca=0x0 z=16.0000 fz=0 gnd=1 sup=0x80127fc4 st=2 | P ta=0 ca=0 z=0.0000 fz=0 (+274=0.0000) endflag=0 cnt=195 
+ t196 H ta=0x0 ca=0x0 z=16.0000 fz=0 gnd=1 sup=0x80127fc4 st=2 | P ta=0 ca=0 z=0.0000 fz=0 (+274=0.0000) endflag=0 cnt=196 
+ t197 H ta=0x0 ca=0x0 z=16.0000 fz=0 gnd=1 sup=0x80127fc4 st=2 | P ta=0 ca=0 z=0.0000 fz=0 (+274=0.0000) endflag=0 cnt=197 
+ t198 H ta=0x0 ca=0x0 z=16.0000 fz=0 gnd=1 sup=0x80127fc4 st=2 | P ta=0 ca=0 z=0.0000 fz=0 (+274=0.0000) endflag=0 cnt=198 
+ t199 H ta=0x0 ca=0x0 z=16.0000 fz=0 gnd=1 sup=0x80127fc4 st=2 | P ta=0 ca=0 z=0.0000 fz=0 (+274=0.0000) endflag=0 cnt=199 
+ t200 H ta=0x0 ca=0x0 z=16.0000 fz=0 gnd=1 sup=0x80127fc4 st=2 | P ta=0 ca=0 z=0.0000 fz=0 (+274=0.0000) endflag=0 cnt=200 

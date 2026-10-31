@@ -1,0 +1,60 @@
+=== mode wake pot 0x80127fc4 hero start x 100.0 y 100.0
+ t 88 H ta=0x0 ca=0x0 z=0.0000 fz=0 gnd=1 sup=0x0 st=2 | P ta=2 ca=2 z=0.0000 fz=0 (+274=0.0000) endflag=0 cnt=88 
+ t 89 H ta=0x0 ca=0x0 z=0.0000 fz=0 gnd=1 sup=0x0 st=2 | P ta=2 ca=2 z=0.0000 fz=0 (+274=0.0000) endflag=0 cnt=89 
+  -- t90: hero put on the pot at raw z 0x100001
+ t 90 H ta=0x0 ca=0x0 z=16.0000 fz=0 gnd=1 sup=0x80127fc4 st=2 | P ta=2 ca=2 z=0.0000 fz=0 (+274=0.0000) endflag=0 cnt=90 
+ t 91 H ta=0x0 ca=0x0 z=15.5000 fz=-32768 gnd=1 sup=0x80127fc4 st=2 | P ta=3 ca=3 z=-0.5000 fz=-32768 (+274=0.0000) endflag=0 cnt=91 [('sound', 31)]
+ t 92 H ta=0x0 ca=0x0 z=15.0000 fz=-32768 gnd=1 sup=0x80127fc4 st=2 | P ta=3 ca=3 z=-1.0000 fz=-32768 (+274=0.0000) endflag=0 cnt=92 
+ t 93 H ta=0x0 ca=0x0 z=14.5000 fz=-32768 gnd=1 sup=0x80127fc4 st=2 | P ta=3 ca=3 z=-1.5000 fz=-32768 (+274=0.0000) endflag=0 cnt=93 
+ t 94 H ta=0x0 ca=0x0 z=14.0000 fz=-32768 gnd=1 sup=0x80127fc4 st=2 | P ta=3 ca=3 z=-2.0000 fz=-32768 (+274=0.0000) endflag=0 cnt=94 
+ t 95 H ta=0x0 ca=0x0 z=13.5000 fz=-32768 gnd=1 sup=0x80127fc4 st=2 | P ta=3 ca=3 z=-2.5000 fz=-32768 (+274=0.0000) endflag=0 cnt=95 
+ t 96 H ta=0x0 ca=0x0 z=13.0000 fz=-32768 gnd=1 sup=0x80127fc4 st=2 | P ta=3 ca=3 z=-3.0000 fz=-32768 (+274=0.0000) endflag=0 cnt=96 
+ t 97 H ta=0x0 ca=0x0 z=12.5000 fz=-32768 gnd=1 sup=0x80127fc4 st=2 | P ta=3 ca=3 z=-3.5000 fz=-32768 (+274=0.0000) endflag=0 cnt=97 
+ t 98 H ta=0x0 ca=0x0 z=12.0000 fz=-32768 gnd=1 sup=0x80127fc4 st=2 | P ta=3 ca=3 z=-4.0000 fz=-32768 (+274=0.0000) endflag=0 cnt=98 
+ t 99 H ta=0x0 ca=0x0 z=11.5000 fz=-32768 gnd=1 sup=0x80127fc4 st=2 | P ta=3 ca=3 z=-4.5000 fz=-32768 (+274=0.0000) endflag=0 cnt=99 
+ t100 H ta=0x2b ca=0x2b z=16.5000 fz=327680 gnd=0 sup=0x80127fc4 st=2 | P ta=3 ca=3 z=-5.0000 fz=-32768 (+274=0.0000) endflag=0 cnt=100 [('sound', 10)]
+ t101 H ta=0x2d ca=0x2d z=21.0000 fz=294912 gnd=0 sup=0x0 st=2 | P ta=3 ca=3 z=-5.5000 fz=-32768 (+274=0.0000) endflag=0 cnt=101 [('sound', 0)]
+ t102 H ta=0x2d ca=0x2d z=25.0000 fz=262144 gnd=0 sup=0x0 st=2 | P ta=2 ca=2 z=-6.0000 fz=-32768 (+274=0.0000) endflag=0 cnt=102 [('sound', 0)]
+ t103 H ta=0x2d ca=0x2d z=28.5000 fz=229376 gnd=0 sup=0x0 st=2 | P ta=2 ca=2 z=-3.0000 fz=196608 (+274=0.0000) endflag=0 cnt=103 
+ t104 H ta=0x2d ca=0x2d z=31.5000 fz=196608 gnd=0 sup=0x0 st=2 | P ta=2 ca=2 z=-1.5000 fz=98304 (+274=0.0000) endflag=0 cnt=104 
+ t105 H ta=0x2d ca=0x2d z=34.0000 fz=163840 gnd=0 sup=0x0 st=2 | P ta=2 ca=2 z=-0.7500 fz=49152 (+274=0.0000) endflag=0 cnt=105 
+ t106 H ta=0x2d ca=0x2d z=36.0000 fz=131072 gnd=0 sup=0x0 st=2 | P ta=2 ca=2 z=-0.3750 fz=24576 (+274=0.0000) endflag=0 cnt=106 
+ t107 H ta=0x2d ca=0x2d z=37.5000 fz=98304 gnd=0 sup=0x0 st=2 | P ta=2 ca=2 z=-0.1875 fz=12288 (+274=0.0000) endflag=0 cnt=107 
+ t108 H ta=0x2d ca=0x2d z=38.5000 fz=65536 gnd=0 sup=0x0 st=2 | P ta=2 ca=2 z=-0.0937 fz=6144 (+274=0.0000) endflag=0 cnt=108 
+ t109 H ta=0x2d ca=0x2d z=39.0000 fz=32768 gnd=0 sup=0x0 st=2 | P ta=2 ca=2 z=-0.0469 fz=3072 (+274=0.0000) endflag=0 cnt=109 
+ t110 H ta=0x2d ca=0x2d z=39.0000 fz=0 gnd=0 sup=0x0 st=2 | P ta=2 ca=2 z=-0.0234 fz=1536 (+274=0.0000) endflag=0 cnt=110 
+ t111 H ta=0x2d ca=0x2d z=38.5000 fz=-32768 gnd=0 sup=0x0 st=2 | P ta=2 ca=2 z=-0.0117 fz=768 (+274=0.0000) endflag=0 cnt=111 
+ t112 H ta=0x2d ca=0x2d z=37.5000 fz=-65536 gnd=0 sup=0x0 st=2 | P ta=2 ca=2 z=-0.0058 fz=384 (+274=0.0000) endflag=0 cnt=112 
+ t113 H ta=0x2d ca=0x2d z=36.0000 fz=-98304 gnd=0 sup=0x0 st=2 | P ta=2 ca=2 z=-0.0029 fz=192 (+274=0.0000) endflag=0 cnt=113 
+ t114 H ta=0x2d ca=0x2d z=34.0000 fz=-131072 gnd=0 sup=0x0 st=2 | P ta=2 ca=2 z=-0.0014 fz=96 (+274=0.0000) endflag=0 cnt=114 
+ t115 H ta=0x2d ca=0x2d z=31.5000 fz=-163840 gnd=0 sup=0x0 st=2 | P ta=2 ca=2 z=-0.0007 fz=48 (+274=0.0000) endflag=0 cnt=115 
+ t116 H ta=0x2d ca=0x2d z=28.5000 fz=-196608 gnd=0 sup=0x0 st=2 | P ta=2 ca=2 z=-0.0004 fz=24 (+274=0.0000) endflag=0 cnt=116 
+ t117 H ta=0x2d ca=0x2d z=25.0000 fz=-229376 gnd=0 sup=0x0 st=2 | P ta=2 ca=2 z=-0.0002 fz=12 (+274=0.0000) endflag=0 cnt=117 
+ t118 H ta=0x2d ca=0x2d z=21.0000 fz=-262144 gnd=0 sup=0x0 st=2 | P ta=2 ca=2 z=-0.0001 fz=6 (+274=0.0000) endflag=0 cnt=118 
+ t119 H ta=0x2d ca=0x2d z=16.5000 fz=-294912 gnd=0 sup=0x0 st=2 | P ta=2 ca=2 z=-0.0000 fz=3 (+274=0.0000) endflag=0 cnt=119 
+ t120 H ta=0x2d ca=0x2d z=16.0000 fz=0 gnd=1 sup=0x0 st=2 | P ta=2 ca=2 z=-0.0000 fz=1 (+274=0.0000) endflag=0 cnt=120 
+ t121 H ta=0x0 ca=0x0 z=16.0000 fz=1 gnd=1 sup=0x80127fc4 st=2 | P ta=2 ca=2 z=0.0000 fz=1 (+274=0.0000) endflag=0 cnt=121 [('sound', 11), ('effect_3BDD8', [0, 7]), ('effect_3BDD8', [0, 7]), ('effect_3BDD8', [0, 7]), ('sound', 0)]
+ t122 H ta=0x0 ca=0x0 z=15.5000 fz=-32768 gnd=1 sup=0x80127fc4 st=2 | P ta=3 ca=3 z=-0.5000 fz=-32768 (+274=0.0000) endflag=0 cnt=122 [('sound', 31)]
+ t123 H ta=0x0 ca=0x0 z=15.0000 fz=-32768 gnd=1 sup=0x80127fc4 st=2 | P ta=3 ca=3 z=-1.0000 fz=-32768 (+274=0.0000) endflag=0 cnt=123 
+ t124 H ta=0x0 ca=0x0 z=14.5000 fz=-32768 gnd=1 sup=0x80127fc4 st=2 | P ta=3 ca=3 z=-1.5000 fz=-32768 (+274=0.0000) endflag=0 cnt=124 
+ t125 H ta=0x0 ca=0x0 z=14.0000 fz=-32768 gnd=1 sup=0x80127fc4 st=2 | P ta=3 ca=3 z=-2.0000 fz=-32768 (+274=0.0000) endflag=0 cnt=125 
+ t126 H ta=0x0 ca=0x0 z=13.5000 fz=-32768 gnd=1 sup=0x80127fc4 st=2 | P ta=3 ca=3 z=-2.5000 fz=-32768 (+274=0.0000) endflag=0 cnt=126 
+ t127 H ta=0x0 ca=0x0 z=13.0000 fz=-32768 gnd=1 sup=0x80127fc4 st=2 | P ta=3 ca=3 z=-3.0000 fz=-32768 (+274=0.0000) endflag=0 cnt=127 
+ t128 H ta=0x0 ca=0x0 z=12.5000 fz=-32768 gnd=1 sup=0x80127fc4 st=2 | P ta=3 ca=3 z=-3.5000 fz=-32768 (+274=0.0000) endflag=0 cnt=128 
+ t129 H ta=0x0 ca=0x0 z=12.0000 fz=-32768 gnd=1 sup=0x80127fc4 st=2 | P ta=3 ca=3 z=-4.0000 fz=-32768 (+274=0.0000) endflag=0 cnt=129 
+ t130 H ta=0x0 ca=0x0 z=11.5000 fz=-32768 gnd=1 sup=0x80127fc4 st=2 | P ta=3 ca=3 z=-4.5000 fz=-32768 (+274=0.0000) endflag=0 cnt=130 
+ t131 H ta=0x0 ca=0x0 z=11.0000 fz=-32768 gnd=1 sup=0x80127fc4 st=2 | P ta=3 ca=3 z=-5.0000 fz=-32768 (+274=0.0000) endflag=0 cnt=131 
+ t132 H ta=0x0 ca=0x0 z=10.5000 fz=-32768 gnd=1 sup=0x80127fc4 st=2 | P ta=3 ca=3 z=-5.5000 fz=-32768 (+274=0.0000) endflag=0 cnt=132 
+ t133 H ta=0x0 ca=0x0 z=10.0000 fz=-32768 gnd=1 sup=0x80127fc4 st=2 | P ta=3 ca=3 z=-6.0000 fz=-32768 (+274=0.0000) endflag=0 cnt=133 
+ t134 H ta=0x0 ca=0x0 z=9.5000 fz=-32768 gnd=1 sup=0x80127fc4 st=2 | P ta=3 ca=3 z=-6.5000 fz=-32768 (+274=0.0000) endflag=0 cnt=134 
+ t135 H ta=0x0 ca=0x0 z=9.0000 fz=-32768 gnd=1 sup=0x80127fc4 st=2 | P ta=3 ca=3 z=-7.0000 fz=-32768 (+274=0.0000) endflag=0 cnt=135 
+ t136 H ta=0x0 ca=0x0 z=8.5000 fz=-32768 gnd=1 sup=0x80127fc4 st=2 | P ta=3 ca=3 z=-7.5000 fz=-32768 (+274=0.0000) endflag=0 cnt=136 
+ t137 H ta=0x0 ca=0x0 z=8.0000 fz=-32768 gnd=1 sup=0x80127fc4 st=2 | P ta=3 ca=3 z=-8.0000 fz=-32768 (+274=0.0000) endflag=0 cnt=137 
+ t138 H ta=0x0 ca=0x0 z=7.5000 fz=-32768 gnd=1 sup=0x80127fc4 st=2 | P ta=3 ca=3 z=-8.5000 fz=-32768 (+274=0.0000) endflag=0 cnt=138 
+ t139 H ta=0x0 ca=0x0 z=7.0000 fz=-32768 gnd=1 sup=0x80127fc4 st=2 | P ta=3 ca=3 z=-9.0000 fz=-32768 (+274=0.0000) endflag=0 cnt=139 
+ t140 H ta=0x0 ca=0x0 z=6.5000 fz=-32768 gnd=1 sup=0x80127fc4 st=2 | P ta=3 ca=3 z=-9.5000 fz=-32768 (+274=0.0000) endflag=0 cnt=140 
+ t141 H ta=0x0 ca=0x0 z=6.0000 fz=-32768 gnd=1 sup=0x80127fc4 st=2 | P ta=3 ca=3 z=-10.0000 fz=-32768 (+274=0.0000) endflag=0 cnt=141 
+ t142 H ta=0x0 ca=0x0 z=5.5000 fz=-32768 gnd=1 sup=0x80127fc4 st=2 | P ta=3 ca=3 z=-10.5000 fz=-32768 (+274=0.0000) endflag=0 cnt=142 
+ t143 H ta=0x0 ca=0x0 z=5.0000 fz=-32768 gnd=1 sup=0x80127fc4 st=2 | P ta=3 ca=3 z=-11.0000 fz=-32768 (+274=0.0000) endflag=0 cnt=143 
+ t144 H ta=0x0 ca=0x0 z=4.5000 fz=-32768 gnd=1 sup=0x80127fc4 st=2 | P ta=3 ca=3 z=-11.5000 fz=-32768 (+274=0.0000) endflag=0 cnt=144 
+ t145 H ta=0x0 ca=0x0 z=4.0000 fz=0 gnd=1 sup=0x80127fc4 st=2 | P ta=3 ca=3 z=-12.0000 fz=-32768 (+274=0.0000) endflag=0 cnt=145 

@@ -1,0 +1,5 @@
+v1_anim1_plus1c_4 self 80128F3C writes {'80098708': '24D2C78A', '801E8054': '0000A815', '801E8058': 'FFFF49A5', '801E805C': '00020000'} journal [('effect', (0, 14, 0, 11010048, 16252928, 1048576))]
+v2_anim2_support_is_the_pot self 80128F3C writes {'80128FC4': '00000003', '80128FF4': 'FFFF8000'} journal []
+v3a_anim4_hero_gone_forcez_0 self 80128F3C writes {'80128FC4': '00000002'} journal []
+v3b_anim4_hero_gone_forcez_negative self 80128F3C writes {'80128FC4': '00000002'} journal []
+vectors 4 -> out/goldens_pot_extra.json

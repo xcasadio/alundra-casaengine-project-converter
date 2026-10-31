@@ -1,0 +1,107 @@
+=== walk_start 95 jump_tick 100 wait_jump 135 pot 0x80127fc4 pot x 134.5
+ t 95 hold=0x2000 H ta=0x1 x=101.219 y=100.000 z=0.0000 fz=0 gnd=1 sup=0x0 | P ta=2 z=0.0000 fz=0 cnt=95 [('sound', 0)]
+ t 96 hold=0x2000 H ta=0x1 x=103.656 y=100.000 z=0.0000 fz=0 gnd=1 sup=0x0 | P ta=2 z=0.0000 fz=0 cnt=96 
+ t 97 hold=0x2000 H ta=0x1 x=106.094 y=100.000 z=0.0000 fz=0 gnd=1 sup=0x0 | P ta=2 z=0.0000 fz=0 cnt=97 [('sound', 0)]
+ t 98 hold=0x2000 H ta=0x1 x=108.531 y=100.000 z=0.0000 fz=0 gnd=1 sup=0x0 | P ta=2 z=0.0000 fz=0 cnt=98 
+ t 99 hold=0x2000 H ta=0x1 x=110.969 y=100.000 z=0.0000 fz=0 gnd=1 sup=0x0 | P ta=2 z=0.0000 fz=0 cnt=99 
+ t100 hold=0x2040 H ta=0x2 x=111.500 y=100.000 z=5.0000 fz=327680 gnd=0 sup=0x0 | P ta=2 z=0.0000 fz=0 cnt=100 [('sound', 10)]
+ t101 hold=0x2000 H ta=0x2c x=111.500 y=100.000 z=9.5000 fz=294912 gnd=0 sup=0x0 | P ta=2 z=0.0000 fz=0 cnt=101 [('sound', 0)]
+ t102 hold=0x2000 H ta=0x2c x=111.500 y=100.000 z=13.5000 fz=262144 gnd=0 sup=0x0 | P ta=2 z=0.0000 fz=0 cnt=102 
+ t103 hold=0x2000 H ta=0x2c x=113.797 y=100.000 z=17.0000 fz=229376 gnd=0 sup=0x0 | P ta=2 z=0.0000 fz=0 cnt=103 
+ t104 hold=0x2000 H ta=0x2c x=116.094 y=100.000 z=20.0000 fz=196608 gnd=0 sup=0x0 | P ta=2 z=0.0000 fz=0 cnt=104 
+ t105 hold=0x2000 H ta=0x2c x=118.391 y=100.000 z=22.5000 fz=163840 gnd=0 sup=0x0 | P ta=2 z=0.0000 fz=0 cnt=105 
+ t106 hold=0x2000 H ta=0x2c x=120.688 y=100.000 z=24.5000 fz=131072 gnd=0 sup=0x0 | P ta=2 z=0.0000 fz=0 cnt=106 
+ t107 hold=0x2000 H ta=0x2c x=122.984 y=100.000 z=26.0000 fz=98304 gnd=0 sup=0x0 | P ta=2 z=0.0000 fz=0 cnt=107 
+ t108 hold=0x0000 H ta=0x2d x=124.133 y=100.000 z=27.0000 fz=65536 gnd=0 sup=0x0 | P ta=2 z=0.0000 fz=0 cnt=108 [('sound', 0)]
+ t109 hold=0x0000 H ta=0x2d x=124.133 y=100.000 z=27.5000 fz=32768 gnd=0 sup=0x0 | P ta=2 z=0.0000 fz=0 cnt=109 
+ t110 hold=0x0000 H ta=0x2d x=124.133 y=100.000 z=27.5000 fz=0 gnd=0 sup=0x0 | P ta=2 z=0.0000 fz=0 cnt=110 
+ t111 hold=0x0000 H ta=0x2d x=124.133 y=100.000 z=27.0000 fz=-32768 gnd=0 sup=0x0 | P ta=2 z=0.0000 fz=0 cnt=111 
+ t112 hold=0x0000 H ta=0x2d x=124.133 y=100.000 z=26.0000 fz=-65536 gnd=0 sup=0x0 | P ta=2 z=0.0000 fz=0 cnt=112 
+ t113 hold=0x0000 H ta=0x2d x=124.133 y=100.000 z=24.5000 fz=-98304 gnd=0 sup=0x0 | P ta=2 z=0.0000 fz=0 cnt=113 
+ t114 hold=0x0000 H ta=0x2d x=124.133 y=100.000 z=22.5000 fz=-131072 gnd=0 sup=0x0 | P ta=2 z=0.0000 fz=0 cnt=114 
+ t115 hold=0x0000 H ta=0x2d x=124.133 y=100.000 z=20.0000 fz=-163840 gnd=0 sup=0x0 | P ta=2 z=0.0000 fz=0 cnt=115 
+ t116 hold=0x0000 H ta=0x2d x=124.133 y=100.000 z=17.0000 fz=-196608 gnd=0 sup=0x0 | P ta=2 z=0.0000 fz=0 cnt=116 
+ t117 hold=0x0000 H ta=0x2d x=124.133 y=100.000 z=16.0000 fz=0 gnd=1 sup=0x0 | P ta=2 z=0.0000 fz=0 cnt=117 
+ t118 hold=0x0000 H ta=0x0 x=124.133 y=100.000 z=16.0000 fz=0 gnd=1 sup=0x80127fc4 | P ta=2 z=0.0000 fz=0 cnt=118 [('sound', 11), ('effect_3BDD8', [0, 7]), ('effect_3BDD8', [0, 7]), ('effect_3BDD8', [0, 7]), ('sound', 0)]
+ t119 hold=0x0000 H ta=0x0 x=124.133 y=100.000 z=15.5000 fz=-32768 gnd=1 sup=0x80127fc4 | P ta=3 z=-0.5000 fz=-32768 cnt=119 [('sound', 31)]
+ t120 hold=0x0000 H ta=0x0 x=124.133 y=100.000 z=15.0000 fz=-32768 gnd=1 sup=0x80127fc4 | P ta=3 z=-1.0000 fz=-32768 cnt=120 
+ t121 hold=0x0000 H ta=0x0 x=124.133 y=100.000 z=14.5000 fz=-32768 gnd=1 sup=0x80127fc4 | P ta=3 z=-1.5000 fz=-32768 cnt=121 
+ t122 hold=0x0000 H ta=0x0 x=124.133 y=100.000 z=14.0000 fz=-32768 gnd=1 sup=0x80127fc4 | P ta=3 z=-2.0000 fz=-32768 cnt=122 
+ t123 hold=0x0000 H ta=0x0 x=124.133 y=100.000 z=13.5000 fz=-32768 gnd=1 sup=0x80127fc4 | P ta=3 z=-2.5000 fz=-32768 cnt=123 
+ t124 hold=0x0000 H ta=0x0 x=124.133 y=100.000 z=13.0000 fz=-32768 gnd=1 sup=0x80127fc4 | P ta=3 z=-3.0000 fz=-32768 cnt=124 
+ t125 hold=0x0000 H ta=0x0 x=124.133 y=100.000 z=12.5000 fz=-32768 gnd=1 sup=0x80127fc4 | P ta=3 z=-3.5000 fz=-32768 cnt=125 
+ t126 hold=0x0000 H ta=0x0 x=124.133 y=100.000 z=12.0000 fz=-32768 gnd=1 sup=0x80127fc4 | P ta=3 z=-4.0000 fz=-32768 cnt=126 
+ t127 hold=0x0000 H ta=0x0 x=124.133 y=100.000 z=11.5000 fz=-32768 gnd=1 sup=0x80127fc4 | P ta=3 z=-4.5000 fz=-32768 cnt=127 
+ t128 hold=0x0000 H ta=0x0 x=124.133 y=100.000 z=11.0000 fz=-32768 gnd=1 sup=0x80127fc4 | P ta=3 z=-5.0000 fz=-32768 cnt=128 
+ t129 hold=0x0000 H ta=0x0 x=124.133 y=100.000 z=10.5000 fz=-32768 gnd=1 sup=0x80127fc4 | P ta=3 z=-5.5000 fz=-32768 cnt=129 
+ t130 hold=0x0000 H ta=0x0 x=124.133 y=100.000 z=10.0000 fz=-32768 gnd=1 sup=0x80127fc4 | P ta=3 z=-6.0000 fz=-32768 cnt=130 
+ t131 hold=0x0000 H ta=0x0 x=124.133 y=100.000 z=9.5000 fz=-32768 gnd=1 sup=0x80127fc4 | P ta=3 z=-6.5000 fz=-32768 cnt=131 
+ t132 hold=0x0000 H ta=0x0 x=124.133 y=100.000 z=9.0000 fz=-32768 gnd=1 sup=0x80127fc4 | P ta=3 z=-7.0000 fz=-32768 cnt=132 
+ t133 hold=0x0000 H ta=0x0 x=124.133 y=100.000 z=8.5000 fz=-32768 gnd=1 sup=0x80127fc4 | P ta=3 z=-7.5000 fz=-32768 cnt=133 
+ t134 hold=0x0000 H ta=0x0 x=124.133 y=100.000 z=8.0000 fz=-32768 gnd=1 sup=0x80127fc4 | P ta=3 z=-8.0000 fz=-32768 cnt=134 
+ t135 hold=0x0040 H ta=0x2b x=124.133 y=100.000 z=13.0000 fz=327680 gnd=0 sup=0x80127fc4 | P ta=3 z=-8.5000 fz=-32768 cnt=135 [('sound', 10)]
+ t136 hold=0x0000 H ta=0x2d x=124.133 y=100.000 z=17.5000 fz=294912 gnd=0 sup=0x0 | P ta=3 z=-9.0000 fz=-32768 cnt=136 [('sound', 0)]
+ t137 hold=0x0000 H ta=0x2d x=124.133 y=100.000 z=21.5000 fz=262144 gnd=0 sup=0x0 | P ta=2 z=-9.5000 fz=-32768 cnt=137 [('sound', 0)]
+ t138 hold=0x0000 H ta=0x2d x=124.133 y=100.000 z=25.0000 fz=229376 gnd=0 sup=0x0 | P ta=2 z=-4.7500 fz=311296 cnt=138 
+ t139 hold=0x0000 H ta=0x2d x=124.133 y=100.000 z=28.0000 fz=196608 gnd=0 sup=0x0 | P ta=2 z=-2.3750 fz=155648 cnt=139 
+ t140 hold=0x0000 H ta=0x2d x=124.133 y=100.000 z=30.5000 fz=163840 gnd=0 sup=0x0 | P ta=2 z=-1.1875 fz=77824 cnt=140 
+ t141 hold=0x0000 H ta=0x2d x=124.133 y=100.000 z=32.5000 fz=131072 gnd=0 sup=0x0 | P ta=2 z=-0.5937 fz=38912 cnt=141 
+ t142 hold=0x0000 H ta=0x2d x=124.133 y=100.000 z=34.0000 fz=98304 gnd=0 sup=0x0 | P ta=2 z=-0.2969 fz=19456 cnt=142 
+ t143 hold=0x0000 H ta=0x2d x=124.133 y=100.000 z=35.0000 fz=65536 gnd=0 sup=0x0 | P ta=2 z=-0.1484 fz=9728 cnt=143 
+ t144 hold=0x0000 H ta=0x2d x=124.133 y=100.000 z=35.5000 fz=32768 gnd=0 sup=0x0 | P ta=2 z=-0.0742 fz=4864 cnt=144 
+ t145 hold=0x0000 H ta=0x2d x=124.133 y=100.000 z=35.5000 fz=0 gnd=0 sup=0x0 | P ta=2 z=-0.0371 fz=2432 cnt=145 
+ t146 hold=0x0000 H ta=0x2d x=124.133 y=100.000 z=35.0000 fz=-32768 gnd=0 sup=0x0 | P ta=2 z=-0.0185 fz=1216 cnt=146 
+ t147 hold=0x0000 H ta=0x2d x=124.133 y=100.000 z=34.0000 fz=-65536 gnd=0 sup=0x0 | P ta=2 z=-0.0093 fz=608 cnt=147 
+ t148 hold=0x0000 H ta=0x2d x=124.133 y=100.000 z=32.5000 fz=-98304 gnd=0 sup=0x0 | P ta=2 z=-0.0046 fz=304 cnt=148 
+ t149 hold=0x0000 H ta=0x2d x=124.133 y=100.000 z=30.5000 fz=-131072 gnd=0 sup=0x0 | P ta=2 z=-0.0023 fz=152 cnt=149 
+ t150 hold=0x0000 H ta=0x2d x=124.133 y=100.000 z=28.0000 fz=-163840 gnd=0 sup=0x0 | P ta=2 z=-0.0011 fz=76 cnt=150 
+ t151 hold=0x0000 H ta=0x2d x=124.133 y=100.000 z=25.0000 fz=-196608 gnd=0 sup=0x0 | P ta=2 z=-0.0006 fz=38 cnt=151 
+ t152 hold=0x0000 H ta=0x2d x=124.133 y=100.000 z=21.5000 fz=-229376 gnd=0 sup=0x0 | P ta=2 z=-0.0003 fz=19 cnt=152 
+ t153 hold=0x0000 H ta=0x2d x=124.133 y=100.000 z=17.5000 fz=-262144 gnd=0 sup=0x0 | P ta=2 z=-0.0001 fz=9 cnt=153 
+ t154 hold=0x0000 H ta=0x2d x=124.133 y=100.000 z=15.9999 fz=0 gnd=1 sup=0x0 | P ta=2 z=-0.0001 fz=5 cnt=154 
+ t155 hold=0x0000 H ta=0x0 x=124.133 y=100.000 z=16.0000 fz=2 gnd=1 sup=0x80127fc4 | P ta=2 z=-0.0000 fz=2 cnt=155 [('sound', 11), ('effect_3BDD8', [0, 7]), ('effect_3BDD8', [0, 7]), ('effect_3BDD8', [0, 7]), ('sound', 0)]
+ t156 hold=0x0000 H ta=0x0 x=124.133 y=100.000 z=15.5000 fz=-32768 gnd=1 sup=0x80127fc4 | P ta=3 z=-0.5000 fz=-32768 cnt=156 [('sound', 31)]
+ t157 hold=0x0000 H ta=0x0 x=124.133 y=100.000 z=15.0000 fz=-32768 gnd=1 sup=0x80127fc4 | P ta=3 z=-1.0000 fz=-32768 cnt=157 
+ t158 hold=0x0000 H ta=0x0 x=124.133 y=100.000 z=14.5000 fz=-32768 gnd=1 sup=0x80127fc4 | P ta=3 z=-1.5000 fz=-32768 cnt=158 
+ t159 hold=0x0000 H ta=0x0 x=124.133 y=100.000 z=14.0000 fz=-32768 gnd=1 sup=0x80127fc4 | P ta=3 z=-2.0000 fz=-32768 cnt=159 
+ t160 hold=0x0000 H ta=0x0 x=124.133 y=100.000 z=13.5000 fz=-32768 gnd=1 sup=0x80127fc4 | P ta=3 z=-2.5000 fz=-32768 cnt=160 
+ t161 hold=0x0000 H ta=0x0 x=124.133 y=100.000 z=13.0000 fz=-32768 gnd=1 sup=0x80127fc4 | P ta=3 z=-3.0000 fz=-32768 cnt=161 
+ t162 hold=0x0000 H ta=0x0 x=124.133 y=100.000 z=12.5000 fz=-32768 gnd=1 sup=0x80127fc4 | P ta=3 z=-3.5000 fz=-32768 cnt=162 
+ t163 hold=0x0000 H ta=0x0 x=124.133 y=100.000 z=12.0000 fz=-32768 gnd=1 sup=0x80127fc4 | P ta=3 z=-4.0000 fz=-32768 cnt=163 
+ t164 hold=0x0000 H ta=0x0 x=124.133 y=100.000 z=11.5000 fz=-32768 gnd=1 sup=0x80127fc4 | P ta=3 z=-4.5000 fz=-32768 cnt=164 
+ t165 hold=0x0000 H ta=0x0 x=124.133 y=100.000 z=11.0000 fz=-32768 gnd=1 sup=0x80127fc4 | P ta=3 z=-5.0000 fz=-32768 cnt=165 
+ t166 hold=0x0000 H ta=0x0 x=124.133 y=100.000 z=10.5000 fz=-32768 gnd=1 sup=0x80127fc4 | P ta=3 z=-5.5000 fz=-32768 cnt=166 
+ t167 hold=0x0000 H ta=0x0 x=124.133 y=100.000 z=10.0000 fz=-32768 gnd=1 sup=0x80127fc4 | P ta=3 z=-6.0000 fz=-32768 cnt=167 
+ t168 hold=0x0000 H ta=0x0 x=124.133 y=100.000 z=9.5000 fz=-32768 gnd=1 sup=0x80127fc4 | P ta=3 z=-6.5000 fz=-32768 cnt=168 
+ t169 hold=0x0000 H ta=0x0 x=124.133 y=100.000 z=9.0000 fz=-32768 gnd=1 sup=0x80127fc4 | P ta=3 z=-7.0000 fz=-32768 cnt=169 
+ t170 hold=0x0000 H ta=0x0 x=124.133 y=100.000 z=8.5000 fz=-32768 gnd=1 sup=0x80127fc4 | P ta=3 z=-7.5000 fz=-32768 cnt=170 
+ t171 hold=0x0000 H ta=0x0 x=124.133 y=100.000 z=8.0000 fz=-32768 gnd=1 sup=0x80127fc4 | P ta=3 z=-8.0000 fz=-32768 cnt=171 
+ t172 hold=0x0000 H ta=0x0 x=124.133 y=100.000 z=7.5000 fz=-32768 gnd=1 sup=0x80127fc4 | P ta=3 z=-8.5000 fz=-32768 cnt=172 
+ t173 hold=0x0000 H ta=0x0 x=124.133 y=100.000 z=7.0000 fz=-32768 gnd=1 sup=0x80127fc4 | P ta=3 z=-9.0000 fz=-32768 cnt=173 
+ t174 hold=0x0000 H ta=0x0 x=124.133 y=100.000 z=6.5000 fz=-32768 gnd=1 sup=0x80127fc4 | P ta=3 z=-9.5000 fz=-32768 cnt=174 
+ t175 hold=0x0000 H ta=0x0 x=124.133 y=100.000 z=6.0000 fz=-32768 gnd=1 sup=0x80127fc4 | P ta=3 z=-10.0000 fz=-32768 cnt=175 
+ t176 hold=0x0000 H ta=0x0 x=124.133 y=100.000 z=5.5000 fz=-32768 gnd=1 sup=0x80127fc4 | P ta=3 z=-10.5000 fz=-32768 cnt=176 
+ t177 hold=0x0000 H ta=0x0 x=124.133 y=100.000 z=5.0000 fz=-32768 gnd=1 sup=0x80127fc4 | P ta=3 z=-11.0000 fz=-32768 cnt=177 
+ t178 hold=0x0000 H ta=0x0 x=124.133 y=100.000 z=4.5000 fz=-32768 gnd=1 sup=0x80127fc4 | P ta=3 z=-11.5000 fz=-32768 cnt=178 
+ t179 hold=0x0000 H ta=0x0 x=124.133 y=100.000 z=4.0000 fz=0 gnd=1 sup=0x80127fc4 | P ta=3 z=-12.0000 fz=-32768 cnt=179 
+ t180 hold=0x0000 H ta=0x0 x=124.133 y=100.000 z=4.0000 fz=0 gnd=1 sup=0x80127fc4 | P ta=3 z=-12.0000 fz=-32768 cnt=180 
+ t181 hold=0x0000 H ta=0x0 x=124.133 y=100.000 z=4.0000 fz=0 gnd=1 sup=0x80127fc4 | P ta=3 z=-12.0000 fz=-32768 cnt=181 
+ t182 hold=0x0000 H ta=0x0 x=124.133 y=100.000 z=4.0000 fz=0 gnd=1 sup=0x80127fc4 | P ta=3 z=-12.0000 fz=-32768 cnt=182 
+ t183 hold=0x0000 H ta=0x0 x=124.133 y=100.000 z=4.0000 fz=0 gnd=1 sup=0x80127fc4 | P ta=3 z=-12.0000 fz=-32768 cnt=183 
+ t184 hold=0x0000 H ta=0x0 x=124.133 y=100.000 z=4.0000 fz=0 gnd=1 sup=0x80127fc4 | P ta=4 z=-12.0000 fz=-32768 cnt=184 [('sound', 0)]
+ t185 hold=0x0000 H ta=0x0 x=124.133 y=100.000 z=4.0000 fz=0 gnd=1 sup=0x80127fc4 | P ta=4 z=-12.0000 fz=-32768 cnt=185 
+ t186 hold=0x0000 H ta=0x0 x=124.133 y=100.000 z=4.0000 fz=0 gnd=1 sup=0x80127fc4 | P ta=4 z=-12.0000 fz=-32768 cnt=186 
+ t187 hold=0x0000 H ta=0x0 x=124.133 y=100.000 z=4.0000 fz=0 gnd=1 sup=0x80127fc4 | P ta=4 z=-12.0000 fz=-32768 cnt=187 
+ t188 hold=0x0000 H ta=0x0 x=124.133 y=100.000 z=4.0000 fz=0 gnd=1 sup=0x80127fc4 | P ta=4 z=-12.0000 fz=-32768 cnt=188 
+ t189 hold=0x0000 H ta=0x0 x=124.133 y=100.000 z=4.0000 fz=0 gnd=1 sup=0x80127fc4 | P ta=4 z=-12.0000 fz=-32768 cnt=189 
+ t190 hold=0x0000 H ta=0x0 x=124.133 y=100.000 z=4.0000 fz=0 gnd=1 sup=0x80127fc4 | P ta=4 z=-12.0000 fz=-32768 cnt=190 
+ t191 hold=0x0000 H ta=0x0 x=124.133 y=100.000 z=4.0000 fz=0 gnd=1 sup=0x80127fc4 | P ta=4 z=-12.0000 fz=-32768 cnt=191 
+ t192 hold=0x0000 H ta=0x0 x=124.133 y=100.000 z=4.0000 fz=0 gnd=1 sup=0x80127fc4 | P ta=4 z=-12.0000 fz=-32768 cnt=192 
+ t193 hold=0x0000 H ta=0x0 x=124.133 y=100.000 z=4.0000 fz=0 gnd=1 sup=0x80127fc4 | P ta=4 z=-12.0000 fz=-32768 cnt=193 
+ t194 hold=0x0000 H ta=0x0 x=124.133 y=100.000 z=4.0000 fz=0 gnd=1 sup=0x80127fc4 | P ta=4 z=-12.0000 fz=-32768 cnt=194 
+ t195 hold=0x0000 H ta=0x0 x=124.133 y=100.000 z=4.0000 fz=0 gnd=1 sup=0x80127fc4 | P ta=4 z=-12.0000 fz=-32768 cnt=195 
+ t196 hold=0x0000 H ta=0x0 x=124.133 y=100.000 z=4.0000 fz=0 gnd=1 sup=0x80127fc4 | P ta=4 z=-12.0000 fz=-32768 cnt=196 
+ t197 hold=0x0000 H ta=0x0 x=124.133 y=100.000 z=4.0000 fz=0 gnd=1 sup=0x80127fc4 | P ta=4 z=-12.0000 fz=-32768 cnt=197 
+ t198 hold=0x0000 H ta=0x0 x=124.133 y=100.000 z=4.0000 fz=0 gnd=1 sup=0x80127fc4 | P ta=4 z=-12.0000 fz=-32768 cnt=198 
+ t199 hold=0x0000 H ta=0x0 x=124.133 y=100.000 z=4.0000 fz=0 gnd=1 sup=0x80127fc4 | P ta=4 z=-12.0000 fz=-32768 cnt=199 
+ t200 hold=0x0000 H ta=0x0 x=124.133 y=100.000 z=4.0000 fz=0 gnd=1 sup=0x80127fc4 | P ta=4 z=-12.0000 fz=-32768 cnt=200 

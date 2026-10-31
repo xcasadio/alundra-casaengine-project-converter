@@ -1,0 +1,414 @@
+#nullable enable
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.IO;
+using System.Linq;
+using System.Text;
+using Alundra.Audio;
+using Alundra.Entities;
+using Alundra.Events;
+using Alundra.Hero;
+using Alundra.Maps;
+using Alundra.Session;
+using Alundra.Tests.Audio;
+using Alundra.Tests.Support;
+using Alundra.Transitions;
+using Alundra.UI.Inventory;
+using Xunit;
+
+namespace Alundra.Tests.Ai.Props;
+
+/// <summary>
+/// E20.h3d T0 (docs/plan-e20-heros.md section 1.30.4b, T0 (c)): the THROWAWAY probes of the DLL P1 to P4, never committed as code (filed as .cs.txt in docs/plan-e20-annexe/e20-h3d/t0/probes/). The bench is the one of H3cT0ProbeTests (a real world of map 14 emptied of its entities, a flat
+/// synthetic field, the real hero, the real prefab of the pot born by the interface); no handler of the pot is registered: the probes measure what the engine does with the pot's chains, its force, the hero's force and the support. Rows go to the folder named by H3D_OUT.
+/// </summary>
+[Collection(MusicPlayerSingletonCollection.Name)]
+public sealed class H3dT0ProbeTests : IDisposable
+{
+    private const uint Cross = PadState.Cross;
+    private const uint Right = PadState.Right;
+    private const int PotSprite = 153;
+
+    public H3dT0ProbeTests() => Reset();
+
+    public void Dispose() => Reset();
+
+    private static void Reset()
+    {
+        PlayerManager.ItemStartForTests = null;
+        PlayerManager.ItemDriverForTests = null;
+        PlayerManager.ItemCancelForTests = null;
+        EventProgramRunner.NativeSpriteTypeFilterForTests = null;
+        GameState.Instance.ResetForTests();
+        WarpDirector.Instance.ResetForTests();
+        InventoryDirector.Instance.ResetForTests();
+    }
+
+    private static string Out(string name)
+    {
+        var dir = Environment.GetEnvironmentVariable("H3D_OUT") ?? Path.GetTempPath();
+        Directory.CreateDirectory(dir);
+        return Path.Combine(dir, name);
+    }
+
+    private static string F(int raw) => (raw / 65536.0).ToString("F4", CultureInfo.InvariantCulture);
+
+    private sealed class Probe : IDisposable
+    {
+        internal readonly ArcRun Arc;
+        internal readonly CutBench Bench;
+        internal readonly List<string> Lines = new();
+        private int _tick;
+        private bool _recording;
+        internal EntityScriptProxy? Pot;
+        internal Action<int>? OnEndOfTick;
+
+        internal Probe(string name, int level, int heroX, int heroY, bool real = false)
+        {
+            if (real)
+            {
+                var rspec = new ArcSpec("H3dT0r-" + name, "Magyscar Entrance", "Magyscar Entrance-144", Array.Empty<int>(), 0, 0, 0, 3000, RealController: true, Prefabs: true,
+                    Arrival: new ArcArrival((11 * 24 + 12) << 16, (17 * 16 + 8) << 16, 1 << 20, GameState.ResetAnimationId, 0));
+                Arc = new ArcRun(rspec);
+                Bench = null!;
+                Arc.Runner.NativeHandlersEnabled = true;
+                for (var i = 0; i < 6; i++)
+                {
+                    Arc.HoldDirections(0);
+                    Arc.OneFrame();
+                }
+
+                Pot = Arc.Entities.FirstOrDefault(e => e.SpriteType == 0x199) ?? throw new InvalidOperationException("no pot on the map 144");
+                return;
+            }
+
+            var spec = new ArcSpec("H3dT0-" + name, "Overworld", "Overworld 3,1-14", Array.Empty<int>(), 8, 6, 0, 2000, RealController: true, Prefabs: true);
+            Arc = new ArcRun(spec);
+            try
+            {
+                Frames(4);
+                Bench = SyntheticField.Install(Arc, (_, _) => new CutBench.Cell(0, level));
+                foreach (var other in Arc.Entities.Where(e => !ReferenceEquals(e, Arc.Hero)).ToList())
+                {
+                    other.Status = EntityStatus.FlagToDestroy;
+                }
+
+                Arc.Proxy.RecycleDestroyedEntities();
+                Arc.Runner.NativeHandlersEnabled = true;
+                Arc.Hero.TargetDirection = 16;
+                Arc.PlaceHero(heroX, heroY, level * 16);
+                Frames(6);
+                Arc.Hero.FrameCollisionTickCounter = 0;
+                Arc.Hero.DamagedTickCounter = 0;
+                Arc.Hero.HitCounter = 0;
+                Arc.Hero.TouchingEntity = null;
+            }
+            catch
+            {
+                Dispose();
+                throw;
+            }
+        }
+
+        private void Frames(int count)
+        {
+            for (var i = 0; i < count; i++)
+            {
+                Arc.HoldDirections(0);
+                Arc.OneFrame();
+            }
+        }
+
+        internal EntityScriptProxy SpawnPot(int xRaw, int yRaw, int level)
+        {
+            var pot = Arc.Proxy.SpawnEntityBySpriteIndex(null, true, PotSprite, xRaw, yRaw, level * 16 << 16, 0x10) ?? throw new InvalidOperationException("the pot was not born");
+            Pot = pot;
+            return pot;
+        }
+
+        internal string Row(int tick)
+        {
+            var sb = new StringBuilder();
+            var h = Arc.Hero;
+            var riding = h.RidingEntity;
+            var kind = riding == null ? "null" : Pot != null && ReferenceEquals(riding, Pot.LogicContextEntity) ? "POTLOGIC" : Pot != null && ReferenceEquals(riding.GameplayProxy, Pot) ? "POTPROXY?" : "other";
+            sb.Append(CultureInfo.InvariantCulture, $"t{tick:D3} hero(ta={h.TargetAnimationId} x={F(h.PosX)} z={F(h.PosZ)} fz={h.ForceZ} gnd={h.IsOnGround} riding={kind})");
+            if (Pot != null)
+            {
+                sb.Append(CultureInfo.InvariantCulture, $" pot(z={F(Pot.PosZ)} fz={Pot.ForceZ} ffz={Pot.FinalForceZ} ta={Pot.TargetAnimationId} ca={Pot.CurrentAnimationId} end={Pot.ForceResetAnimationFlag} gnd={Pot.IsOnGround} flags={Pot.Flags:X8} marked={Pot.HasLogicalZ})");
+            }
+
+            return sb.ToString();
+        }
+
+        internal void Go(int lastTick, Func<int, (uint Dirs, uint Button)> pad, Action<int>? beforeTick = null)
+        {
+            Arc.Proxy.TickTraceForTests = pass => OnPass(pass, beforeTick);
+            _tick = 0;
+            _recording = true;
+            for (var tick = 1; tick <= lastTick; tick++)
+            {
+                var (dirs, button) = pad(tick);
+                Arc.HoldDirections(dirs);
+                if (button != 0)
+                {
+                    Arc.Press(button);
+                }
+                else
+                {
+                    Arc.OneFrame();
+                }
+            }
+
+            _recording = false;
+            Arc.Proxy.TickTraceForTests = null;
+            Arc.HoldDirections(0);
+        }
+
+        private void OnPass(string pass, Action<int>? beforeTick)
+        {
+            if (!_recording)
+            {
+                return;
+            }
+
+            if (pass == "pad")
+            {
+                _tick++;
+                beforeTick?.Invoke(_tick);
+            }
+            else if (pass == "inventory")
+            {
+                Lines.Add(Row(_tick));
+                OnEndOfTick?.Invoke(_tick);
+            }
+        }
+
+        public void Dispose()
+        {
+            Arc.Proxy.TickTraceForTests = null;
+            Arc.Dispose();
+        }
+    }
+
+    // -------- P1: the durations of the chains by the logical clock --------
+
+    [Theory]
+    [InlineData(0, 1)]
+    [InlineData(0, 3)]
+    [InlineData(0, 5)]
+    [InlineData(1, 1)]
+    [InlineData(1, 3)]
+    [InlineData(1, 5)]
+    public void P1_TheChainsOfThePot_LastTheirTicks(int level, int animation)
+    {
+        using var run = new Probe("p1-" + level + "-" + animation, level, 100, 100);
+        var pot = run.SpawnPot((150 << 16), 100 << 16, level);
+        run.Go(3, _ => (0, 0));
+        run.Lines.Clear();
+        var asked = new List<int>();
+        var targets = new List<uint>();
+        run.OnEndOfTick = t =>
+        {
+            targets.Add(pot.TargetAnimationId);
+        };
+        run.Go(60, _ => (0, 0), t =>
+        {
+            if (t == 1)
+            {
+                pot.TargetAnimationId = (uint)animation;
+            }
+        });
+        var count = targets.TakeWhile(x => x == (uint)animation).Count();
+        var next = count < targets.Count ? targets[count] : 9999u;
+        run.Lines.Add($"level={level} animation={animation}: ticks with the animation asked still {animation} at the end of the tick = {count}; then {next}");
+        File.AppendAllLines(Out("p1.txt"), new[] { run.Lines.Last() });
+        File.WriteAllLines(Out($"p1_l{level}_a{animation}.txt"), run.Lines);
+    }
+
+    // -------- P2: a pot without gravity that goes down stops when the bottom of its box touches the ground --------
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(1)]
+    public void P2_ThePotWithoutGravity_GoesDownAtHalfAPixelPerTick_AndStopsAtMinus12FromItsRest(int level)
+    {
+        using var run = new Probe("p2-" + level, level, 100, 100);
+        var pot = run.SpawnPot(150 << 16, 100 << 16, level);
+        run.Go(3, _ => (0, 0));
+        run.Lines.Clear();
+        run.Lines.Add($"pot at rest: z={F(pot.PosZ)} ModZ={pot.ModZ} Depth={pot.Depth} Flags={pot.Flags:X8} gravity={(pot.Flags & EntityFlags.Gravity) != 0} controller={(pot.Controller != null)}");
+        run.Go(40, _ => (0, 0), t =>
+        {
+            if (t == 1)
+            {
+                pot.ForceZ = -0x8000;
+            }
+        });
+        File.WriteAllLines(Out($"p2_l{level}.txt"), run.Lines);
+    }
+
+    // -------- P3 and P4: the hero jumps onto the pot, stands on it, and jumps from it --------
+
+    private static (uint, uint) WalkAndJump(int t, int jumpFromPotAt)
+    {
+        uint dirs = t >= 5 && t <= 17 ? Right : 0;
+        uint button = t == 10 || t == jumpFromPotAt ? Cross : 0;
+        return (dirs, button);
+    }
+
+    [Theory]
+    [InlineData(false, 0)]
+    [InlineData(true, 87)]
+    [InlineData(true, 85)]
+    public void P3_TheForceWrittenByTheProgram_IsTakenAgainByTheHero(bool write, int writeAt)
+    {
+        using var run = new Probe("p3-" + write + writeAt, 0, 100, 100);
+        var pot = run.SpawnPot((134 << 16) + 32768, 100 << 16, 0);
+        run.Go(130, t => WalkAndJump(t, 85), t =>
+        {
+            if (write && t == writeAt)
+            {
+                run.Lines.Add($"-- t{t}: before the tick the program writes hero.ForceZ = 0x98000 (hero ForceZ was {run.Arc.Hero.ForceZ}, z {F(run.Arc.Hero.PosZ)}, gnd {run.Arc.Hero.IsOnGround})");
+                run.Arc.Hero.ForceZ = 0x98000;
+            }
+        });
+        File.WriteAllLines(Out($"p3_{(write ? "write" + writeAt : "control")}.txt"), run.Lines);
+    }
+
+    [Fact]
+    public void P4_TheSupportOfTheHeroOnThePot_AndWhenThePotGoesDown()
+    {
+        using var run = new Probe("p4", 0, 100, 100);
+        var pot = run.SpawnPot((134 << 16) + 32768, 100 << 16, 0);
+        run.Go(110, t => WalkAndJump(t, 95), t =>
+        {
+            if (t == 50)
+            {
+                run.Lines.Add($"-- t{t}: before the tick the pot is given ForceZ = -0x8000");
+                pot.ForceZ = -0x8000;
+            }
+        });
+        File.WriteAllLines(Out("p4.txt"), run.Lines);
+    }
+
+    // -------- the same probes on the REAL pot of the map 144 (record 42, born by the load of the map: not marked HasLogicalZ), from the cell of the preset --------
+
+    [Theory]
+    [InlineData(1)]
+    [InlineData(3)]
+    [InlineData(5)]
+    public void R1_TheChainsOfTheRealPot_LastTheirTicks(int animation)
+    {
+        using var run = new Probe("r1-" + animation, 1, 0, 0, real: true);
+        var pot = run.Pot!;
+        run.Lines.Add($"real pot: x={F(pot.PosX)} y={F(pot.PosY)} z={F(pot.PosZ)} marked={pot.HasLogicalZ} joins={pot.JoinsBirthTick} type={pot.SpriteType:X} flags={pot.Flags:X8}");
+        var targets = new List<uint>();
+        run.OnEndOfTick = t => targets.Add(pot.TargetAnimationId);
+        run.Go(60, _ => (0, 0), t =>
+        {
+            if (t == 1)
+            {
+                pot.TargetAnimationId = (uint)animation;
+            }
+        });
+        var count = targets.TakeWhile(x => x == (uint)animation).Count();
+        var next = count < targets.Count ? targets[count] : 9999u;
+        var line = $"real map 144 animation={animation}: ticks with the animation asked still {animation} at the end of the tick = {count}; then {next}";
+        run.Lines.Add(line);
+        File.AppendAllLines(Out("r1.txt"), new[] { line });
+        File.WriteAllLines(Out($"r1_a{animation}.txt"), run.Lines);
+    }
+
+    [Fact]
+    public void R2_TheRealPotWithoutGravity_GoesDownAtHalfAPixelPerTick_AndStopsAtMinus12FromItsRest()
+    {
+        using var run = new Probe("r2", 1, 0, 0, real: true);
+        var pot = run.Pot!;
+        run.Lines.Add($"real pot at rest: x={F(pot.PosX)} y={F(pot.PosY)} z={F(pot.PosZ)} ModZ={pot.ModZ} Depth={pot.Depth} Flags={pot.Flags:X8} marked={pot.HasLogicalZ} controller={(pot.Controller != null)}");
+        run.Go(40, _ => (0, 0), t =>
+        {
+            if (t == 1)
+            {
+                pot.ForceZ = -0x8000;
+            }
+        });
+        File.WriteAllLines(Out("r2.txt"), run.Lines);
+    }
+
+    private static (uint, uint) WalkUpAndJump(int t, int jumpAt, int jumpFromPotAt)
+    {
+        uint dirs = t >= 5 && t <= jumpAt + 7 ? PadState.Up : 0;
+        uint button = t == jumpAt || t == jumpFromPotAt ? Cross : 0;
+        return (dirs, button);
+    }
+
+    [Theory]
+    [InlineData(9)]
+    [InlineData(10)]
+    [InlineData(11)]
+    [InlineData(12)]
+    [InlineData(13)]
+    [InlineData(14)]
+    public void R4_TheHeroJumpsOntoTheRealPot_TheSupportIsTheLogicEntityOfThePot(int jumpAt)
+    {
+        using var run = new Probe("r4-" + jumpAt, 1, 0, 0, real: true);
+        var pot = run.Pot!;
+        run.Lines.Add($"real pot: x={F(pot.PosX)} y={F(pot.PosY)} z={F(pot.PosZ)} hero x={F(run.Arc.Hero.PosX)} y={F(run.Arc.Hero.PosY)} z={F(run.Arc.Hero.PosZ)}");
+        run.Go(80, t => WalkUpAndJump(t, jumpAt, 0));
+        File.WriteAllLines(Out($"r4_j{jumpAt}.txt"), run.Lines);
+    }
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(61)]
+    [InlineData(62)]
+    public void R3_TheForceWrittenByTheProgram_IsTakenAgainByTheHero_OnTheRealPot(int writeAt)
+    {
+        using var run = new Probe("r3-" + writeAt, 1, 0, 0, real: true);
+        var pot = run.Pot!;
+        run.Go(110, t => WalkUpAndJump(t, 10, 60), t =>
+        {
+            if (writeAt != 0 && t == writeAt)
+            {
+                run.Lines.Add($"-- t{t}: before the tick the program writes hero.ForceZ = 0x98000 (hero ForceZ was {run.Arc.Hero.ForceZ}, z {F(run.Arc.Hero.PosZ)}, gnd {run.Arc.Hero.IsOnGround})");
+                run.Arc.Hero.ForceZ = 0x98000;
+            }
+        });
+        File.WriteAllLines(Out($"r3_{(writeAt == 0 ? "control" : "write" + writeAt)}.txt"), run.Lines);
+    }
+
+    [Fact]
+    public void R5_ThePotGoesDownUnderTheHero_TheHeroFollowsAndStaysOnIt()
+    {
+        using var run = new Probe("r5", 1, 0, 0, real: true);
+        var pot = run.Pot!;
+        run.Go(90, t => WalkUpAndJump(t, 10, 0), t =>
+        {
+            if (t == 50)
+            {
+                run.Lines.Add($"-- t{t}: before the tick the pot is given ForceZ = -0x8000");
+                pot.ForceZ = -0x8000;
+            }
+        });
+        File.WriteAllLines(Out("r5.txt"), run.Lines);
+    }
+
+    [Fact]
+    public void R2m_TheRealPotMarkedHasLogicalZ_WithTheHeroOnIt_GoesDownAtHalfAPixelPerTickToo()
+    {
+        using var run = new Probe("r2m", 1, 0, 0, real: true);
+        var pot = run.Pot!;
+        pot.HasLogicalZ = true; // THROWAWAY: the marker the interface poses (a pot born by the load of the map does not have it)
+        run.Go(90, t => WalkUpAndJump(t, 10, 0), t =>
+        {
+            if (t == 50)
+            {
+                run.Lines.Add($"-- t{t}: before the tick the pot is given ForceZ = -0x8000, marked={pot.HasLogicalZ}");
+                pot.ForceZ = -0x8000;
+            }
+        });
+        File.WriteAllLines(Out("r2m.txt"), run.Lines);
+    }
+}

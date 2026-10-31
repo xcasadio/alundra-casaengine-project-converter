@@ -1,0 +1,51 @@
+=== h3d_m144 nowake up0=100 jump=106 cross2=170 hold2=25: real cells of the map 144, hero at the tile (11, 17) pixel (276, 280) z 16, pot at (276, 248) z 16
+ t100 hold=0x1000 H ta=0x1 x=276.000 y=279.188 z=16.0000 fz=0 gnd=1 sup=0x0 | P ta=0 z=16.0000 fz=0 
+ t101 hold=0x1000 H ta=0x1 x=276.000 y=277.562 z=16.0000 fz=0 gnd=1 sup=0x0 | P ta=0 z=16.0000 fz=0 
+ t102 hold=0x1000 H ta=0x1 x=276.000 y=275.938 z=16.0000 fz=0 gnd=1 sup=0x0 | P ta=0 z=16.0000 fz=0 
+ t103 hold=0x1000 H ta=0x1 x=276.000 y=274.312 z=16.0000 fz=0 gnd=1 sup=0x0 | P ta=0 z=16.0000 fz=0 
+ t104 hold=0x1000 H ta=0x1 x=276.000 y=272.688 z=16.0000 fz=0 gnd=1 sup=0x0 | P ta=0 z=16.0000 fz=0 
+ t105 hold=0x1000 H ta=0x1 x=276.000 y=271.062 z=16.0000 fz=0 gnd=1 sup=0x0 | P ta=0 z=16.0000 fz=0 
+ t106 hold=0x1040 H ta=0x2 x=276.000 y=269.438 z=21.0000 fz=327680 gnd=0 sup=0x0 | P ta=0 z=16.0000 fz=0 [('sound', 10)]
+ t107 hold=0x1000 H ta=0x2c x=276.000 y=267.859 z=25.5000 fz=294912 gnd=0 sup=0x0 | P ta=0 z=16.0000 fz=0 
+ t108 hold=0x1000 H ta=0x2c x=276.000 y=266.328 z=29.5000 fz=262144 gnd=0 sup=0x0 | P ta=0 z=16.0000 fz=0 
+ t109 hold=0x1000 H ta=0x2c x=276.000 y=264.797 z=33.0000 fz=229376 gnd=0 sup=0x0 | P ta=0 z=16.0000 fz=0 
+ t110 hold=0x1000 H ta=0x2c x=276.000 y=263.266 z=36.0000 fz=196608 gnd=0 sup=0x0 | P ta=0 z=16.0000 fz=0 
+ t111 hold=0x1000 H ta=0x2c x=276.000 y=261.734 z=38.5000 fz=163840 gnd=0 sup=0x0 | P ta=0 z=16.0000 fz=0 
+ t112 hold=0x1000 H ta=0x2c x=276.000 y=260.203 z=40.5000 fz=131072 gnd=0 sup=0x0 | P ta=0 z=16.0000 fz=0 
+ t113 hold=0x1000 H ta=0x2c x=276.000 y=258.672 z=42.0000 fz=98304 gnd=0 sup=0x0 | P ta=0 z=16.0000 fz=0 
+ t114 hold=0x0000 H ta=0x2d x=276.000 y=257.906 z=43.0000 fz=65536 gnd=0 sup=0x0 | P ta=0 z=16.0000 fz=0 
+ t115 hold=0x0000 H ta=0x2d x=276.000 y=257.906 z=43.5000 fz=32768 gnd=0 sup=0x0 | P ta=0 z=16.0000 fz=0 
+ t116 hold=0x0000 H ta=0x2d x=276.000 y=257.906 z=43.5000 fz=0 gnd=0 sup=0x0 | P ta=0 z=16.0000 fz=0 
+ t117 hold=0x0000 H ta=0x2d x=276.000 y=257.906 z=43.0000 fz=-32768 gnd=0 sup=0x0 | P ta=0 z=16.0000 fz=0 
+ t118 hold=0x0000 H ta=0x2d x=276.000 y=257.906 z=42.0000 fz=-65536 gnd=0 sup=0x0 | P ta=0 z=16.0000 fz=0 
+ t119 hold=0x0000 H ta=0x2d x=276.000 y=257.906 z=40.5000 fz=-98304 gnd=0 sup=0x0 | P ta=0 z=16.0000 fz=0 
+ t120 hold=0x0000 H ta=0x2d x=276.000 y=257.906 z=38.5000 fz=-131072 gnd=0 sup=0x0 | P ta=0 z=16.0000 fz=0 
+ t121 hold=0x0000 H ta=0x2d x=276.000 y=257.906 z=36.0000 fz=-163840 gnd=0 sup=0x0 | P ta=0 z=16.0000 fz=0 
+ t122 hold=0x0000 H ta=0x2d x=276.000 y=257.906 z=33.0000 fz=-196608 gnd=0 sup=0x0 | P ta=0 z=16.0000 fz=0 
+ t123 hold=0x0000 H ta=0x2d x=276.000 y=257.906 z=32.0000 fz=0 gnd=1 sup=0x0 | P ta=0 z=16.0000 fz=0 
+ t124 hold=0x0000 H ta=0x0 x=276.000 y=257.906 z=32.0000 fz=0 gnd=1 sup=0x80127fc4 | P ta=0 z=16.0000 fz=0 [('sound', 11)]
+ t125 hold=0x0000 H ta=0x0 x=276.000 y=257.906 z=32.0000 fz=0 gnd=1 sup=0x80127fc4 | P ta=0 z=16.0000 fz=0 
+ t170 hold=0x1040 H ta=0x2 x=276.000 y=257.094 z=37.0000 fz=327680 gnd=0 sup=0x80127fc4 | P ta=0 z=16.0000 fz=0 [('sound', 10)]
+ t171 hold=0x1000 H ta=0x2c x=276.000 y=255.922 z=41.5000 fz=294912 gnd=0 sup=0x0 | P ta=0 z=16.0000 fz=0 
+ t172 hold=0x1000 H ta=0x2c x=276.000 y=254.391 z=45.5000 fz=262144 gnd=0 sup=0x0 | P ta=0 z=16.0000 fz=0 
+ t173 hold=0x1000 H ta=0x2c x=276.000 y=252.859 z=49.0000 fz=229376 gnd=0 sup=0x0 | P ta=0 z=16.0000 fz=0 
+ t174 hold=0x1000 H ta=0x2c x=276.000 y=251.328 z=52.0000 fz=196608 gnd=0 sup=0x0 | P ta=0 z=16.0000 fz=0 
+ t175 hold=0x1000 H ta=0x2c x=276.000 y=249.797 z=54.5000 fz=163840 gnd=0 sup=0x0 | P ta=0 z=16.0000 fz=0 
+ t176 hold=0x1000 H ta=0x2c x=276.000 y=248.266 z=56.5000 fz=131072 gnd=0 sup=0x0 | P ta=0 z=16.0000 fz=0 
+ t177 hold=0x1000 H ta=0x2c x=276.000 y=247.000 z=58.0000 fz=98304 gnd=0 sup=0x0 | P ta=0 z=16.0000 fz=0 
+ t178 hold=0x1000 H ta=0x2c x=276.000 y=247.000 z=59.0000 fz=65536 gnd=0 sup=0x0 | P ta=0 z=16.0000 fz=0 
+ t179 hold=0x1000 H ta=0x2c x=276.000 y=247.000 z=59.5000 fz=32768 gnd=0 sup=0x0 | P ta=0 z=16.0000 fz=0 
+ t180 hold=0x1000 H ta=0x2c x=276.000 y=247.000 z=59.5000 fz=0 gnd=0 sup=0x0 | P ta=0 z=16.0000 fz=0 
+ t181 hold=0x1000 H ta=0x2c x=276.000 y=247.000 z=59.0000 fz=-32768 gnd=0 sup=0x0 | P ta=0 z=16.0000 fz=0 
+ t182 hold=0x1000 H ta=0x2c x=276.000 y=247.000 z=58.0000 fz=-65536 gnd=0 sup=0x0 | P ta=0 z=16.0000 fz=0 
+ t183 hold=0x1000 H ta=0x2c x=276.000 y=247.000 z=56.5000 fz=-98304 gnd=0 sup=0x0 | P ta=0 z=16.0000 fz=0 
+ t184 hold=0x1000 H ta=0x2c x=276.000 y=247.000 z=54.5000 fz=-131072 gnd=0 sup=0x0 | P ta=0 z=16.0000 fz=0 
+ t185 hold=0x1000 H ta=0x2c x=276.000 y=247.000 z=52.0000 fz=-163840 gnd=0 sup=0x0 | P ta=0 z=16.0000 fz=0 
+ t186 hold=0x1000 H ta=0x2c x=276.000 y=247.000 z=49.0000 fz=-196608 gnd=0 sup=0x0 | P ta=0 z=16.0000 fz=0 
+ t187 hold=0x1000 H ta=0x2c x=276.000 y=247.000 z=45.5000 fz=-229376 gnd=0 sup=0x0 | P ta=0 z=16.0000 fz=0 
+ t188 hold=0x1000 H ta=0x2c x=276.000 y=247.000 z=41.5000 fz=-262144 gnd=0 sup=0x0 | P ta=0 z=16.0000 fz=0 
+ t189 hold=0x1000 H ta=0x2c x=276.000 y=247.000 z=37.0000 fz=-294912 gnd=0 sup=0x0 | P ta=0 z=16.0000 fz=0 
+ t190 hold=0x1000 H ta=0x2c x=276.000 y=247.000 z=32.0000 fz=-327680 gnd=1 sup=0x0 | P ta=0 z=16.0000 fz=0 
+ t191 hold=0x1000 H ta=0x1 x=276.000 y=247.000 z=32.0000 fz=0 gnd=1 sup=0x80127fc4 | P ta=0 z=16.0000 fz=0 [('sound', 11)]
+ t192 hold=0x1000 H ta=0x1 x=276.000 y=247.000 z=32.0000 fz=0 gnd=1 sup=0x80127fc4 | P ta=0 z=16.0000 fz=0 
+ t196 hold=0x0000 H ta=0x0 x=276.000 y=247.000 z=32.0000 fz=0 gnd=1 sup=0x80127fc4 | P ta=0 z=16.0000 fz=0 
