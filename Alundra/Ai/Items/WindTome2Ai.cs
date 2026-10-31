@@ -4,14 +4,15 @@ using System.Collections.Generic;
 using Alundra.Combat;
 using Alundra.Entities;
 using Alundra.Events;
+using Alundra.Hero;
 using Alundra.Maps;
 using Alundra.Rendering.Effects;
 
 namespace Alundra.Ai.Items;
 
 /// <summary>
-/// E20.h4e2 (docs/plan-e20-heros.md section 1.31.8, D-H4E2-1 to D-H4E2-12): the wind tome 2, the item <c>0x32</c>: the native handler C65 (<c>0x8007AF20</c>, slot C) for the sprite type 24, the tornado, and the cancellation <c>0x80034EC4</c>. The pilot <c>0x80036218</c> (<c>Drive</c>) is the phase A2 of the slice, the entries <c>0x32</c> of
-/// the three seams of the item in use and the key of C65 in <see cref="NativeSpriteRegistry.CreateForProduction"/> its phase B: in the phase A1 this class is inert in production (the tests install the key themselves). The program A254 of the sprite 24 is empty and its E1 is in line in <see cref="EventProgramRunner"/>
+/// E20.h4e2 (docs/plan-e20-heros.md section 1.31.8, D-H4E2-1 to D-H4E2-12): the wind tome 2, the item <c>0x32</c>: the native handler C65 (<c>0x8007AF20</c>, slot C) for the sprite type 24, the tornado, and the cancellation <c>0x80034EC4</c>. The pilot <c>0x80036218</c> (<see cref="Drive"/>, written in the phase A2 of the slice) is called by the seam of the tests only: the entries <c>0x32</c> of
+/// the three seams of the item in use and the key of C65 in <see cref="NativeSpriteRegistry.CreateForProduction"/> its phase B: in the phases A1 and A2 this class is inert in production (the tests install the key themselves). The program A254 of the sprite 24 is empty and its E1 is in line in <see cref="EventProgramRunner"/>
 /// (<c>DestroyEntity(self, -1)</c>): neither is registered. The second tornado, the sprite 154, has the same keys but nothing in the game makes it be born: it is not registered (D-H4E2-9).
 /// <list type="bullet">
 /// <item><description>C65, each tick of a tornado from the tick after its birth (<see cref="TornadoTick(EntityScriptProxy, IReadOnlyList{EntityScriptProxy}, int, bool, int)"/>): the query of the spells (<see cref="TargetQuery.Find"/>, the tornado, the mask <see cref="EntityFlags.ClassA"/>, the type the low nibble of the attribute byte of its attack, 11) lists the enemies, nearest first.
@@ -50,8 +51,75 @@ internal static class WindTome2Ai
     private const int PushShiftX = 8;
     private const int PushShiftY = 9;
 
-    /// <summary>The pilot <c>0x80036218</c> of the item <c>0x32</c> (E20.h4e2 T1 bis, phase A2): see the class. A skeleton in the commit of the tests.</summary>
-    internal static int Drive(EntityScriptProxy hero) => throw new NotImplementedException();
+    /// <summary>
+    /// The pilot <c>0x80036218</c> of the item <c>0x32</c> (0: still in use; 1: finished, or cancelled by the guard, or the birth was refused); see the class. The counter is <see cref="EntityScriptProxy.ItemUseCounter"/> (not read), the phase <see cref="EntityScriptProxy.ItemUsePhase"/>, the pointer of the tornado
+    /// <see cref="EntityScriptProxy.ItemSpawnedEntity"/>. Phase 0: the guard (<see cref="PlayerManager.TomeSlopeGuard"/>: non-zero, the answer), then 0 until the animation is <c>0x33</c>; then the tornado is born by the interface (<c>SpawnWarpEntity</c>, the sprite 24 of the global page, direction 0) at the hero's X, Y and Z, the pointer kept BEFORE the test of nullity
+    /// (a refused birth keeps null and answers 1); the phase is 1 and the answer 0 (the phase 1 does not run in the same call: unobservable). Phase 1: the guard (non-zero: the answer 1, nothing restored); once the tornado is no longer the entity of its case (<see cref="TornadoChanged"/>) the animation is <c>0x34</c> and the phase 2, the answer 0; otherwise 0.
+    /// Phase 2, with no guard: 0 while the animation is <c>0x34</c>, otherwise 1. Any other phase, negative ones included: 0, nothing written. No number is drawn, no sound is played, the hero is not moved.
+    /// </summary>
+    internal static int Drive(EntityScriptProxy hero)
+    {
+        switch (hero.ItemUsePhase)
+        {
+            case 0:
+                return Birth(hero);
+            case 1:
+                return Wait(hero);
+            case 2:
+                return hero.TargetAnimationId == PlayerManager.TomeEndAnimationId ? 0 : 1;
+            default:
+                return 0;
+        }
+    }
+
+    private static int Birth(EntityScriptProxy hero)
+    {
+        var guard = PlayerManager.TomeSlopeGuard(hero);
+        if (guard != 0)
+        {
+            return guard;
+        }
+
+        if (hero.TargetAnimationId != PlayerManager.TomeHoldAnimationId)
+        {
+            return 0;
+        }
+
+        var tornado = (hero.ScriptHost as IEntityWorldContext)?.SpawnEntityBySpriteIndex(hero, false, TornadoType, hero.PosX, hero.PosY, hero.PosZ, 0);
+
+        // The pointer is kept before the test of nullity.
+        hero.ItemSpawnedEntity = tornado;
+        if (tornado is null)
+        {
+            return 1;
+        }
+
+        hero.ItemUsePhase = 1;
+        return 0;
+    }
+
+    private static int Wait(EntityScriptProxy hero)
+    {
+        var guard = PlayerManager.TomeSlopeGuard(hero);
+        if (guard != 0)
+        {
+            return guard;
+        }
+
+        if (TornadoChanged(hero.ItemSpawnedEntity))
+        {
+            hero.TargetAnimationId = PlayerManager.TomeEndAnimationId;
+            hero.ItemUsePhase = 2;
+        }
+
+        return 0;
+    }
+
+    /// <summary>
+    /// The identity test of the pilot (D-H4E2-7, the rule of D-H4D2-4): the tornado kept at its birth is no longer the entity of its case once the case was recycled (<see cref="EntityStatus.Destroyed"/>, the pass of the recycling frees it the tick after its destruction) or taken off the table (<see cref="EntityScriptProxy.Slot"/> negative).
+    /// An entity to destroy that is not recycled yet is still the tornado, and a missing pointer is no tornado.
+    /// </summary>
+    private static bool TornadoChanged(EntityScriptProxy? tornado) => tornado is null || tornado.Status == EntityStatus.Destroyed || tornado.Slot < 0;
 
     /// <summary>C65 as the registry runs it: the count of the query is the highest slot of the entities born (<see cref="TargetQuery.StoredCount"/>), the settings of the query those of production.</summary>
     internal static void TornadoTick(EntityScriptProxy tornado, IEntityWorldContext context)
