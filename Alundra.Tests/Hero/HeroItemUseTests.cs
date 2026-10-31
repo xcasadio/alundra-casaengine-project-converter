@@ -311,13 +311,14 @@ public sealed class HeroItemUseTests : IDisposable
     [Fact]
     public void A4_TheStubOfAnItemAnotherSliceCarries_StartsNothing_PlaysNoSound_AndJournalsTheCall_TheSeamedStartDoesPutTheItemInUse()
     {
-        // E20.h3b: the bomb 0x23 is no stub any more (its entries are BombAi's); E20.h2: nor is the cape 0x20 (SandCape's); the seeds 0x1F (h3) are still one.
-        var rig = NewRig(item: (int)Seeds);
+        // E20.h3b: the bomb 0x23 is no stub any more (its entries are BombAi's); E20.h2: nor is the cape 0x20 (SandCape's); E20.h3c: nor are the beans 0x1F (BeansAi's); the item 0x2D (h4) is still one.
+        const uint Stub = 0x2D;
+        var rig = NewRig(item: (int)Stub);
         var journal = new List<string>();
         PlayerManager.ItemStubCallsForTests = journal;
 
         Front(rig, Right);
-        Assert.Equal(new[] { "start 0x1F" }, journal);
+        Assert.Equal(new[] { "start 0x2D" }, journal);
         Assert.Equal(0u, rig.Hero.ItemInUse);
         Assert.Empty(rig.Sounds.Requests);
         Assert.Equal(Moving, rig.Hero.TargetAnimationId);
@@ -325,8 +326,32 @@ public sealed class HeroItemUseTests : IDisposable
         Seams(rig);
         rig.Hero.TargetAnimationId = Idle;
         Front(rig, Right);
-        Assert.Equal(Seeds, rig.Hero.ItemInUse);
-        Assert.Equal(new[] { "start 0x1F" }, journal); // the seam replaced the stub.
+        Assert.Equal(Stub, rig.Hero.ItemInUse);
+        Assert.Equal(new[] { "start 0x2D" }, journal); // the seam replaced the stub.
+    }
+
+    [Fact]
+    public void A4_TheBeans0x1F_AreNoStubAnyMore_TheCircleReachesTheStartOfTheBeans_NotTheJournalOfTheStubs_AndTheDriverAndTheCancellationToo()
+    {
+        // E20.h3c phase B: with no seam the three entries 0x1F of the item in use are BeansAi's. The rig has no world: the start of the beans answers 1 without a birth, so nothing is put in use and no sound is played, but the stub journal stays empty.
+        var rig = NewRig(item: (int)Seeds);
+        var journal = new List<string>();
+        PlayerManager.ItemStubCallsForTests = journal;
+
+        Front(rig, Right);
+        Assert.Empty(journal);
+        Assert.Equal(0u, rig.Hero.ItemInUse);
+
+        // The driver and the cancellation of an item in use that is the beans: BeansAi's too (a hero that holds nothing: the driver answers 1, the item is freed, the cancellation changes nothing but the item).
+        rig.Hero.ItemInUse = Seeds;
+        PlayerManager.CancelItemMode(rig.Hero);
+        Assert.Empty(journal);
+        Assert.Equal(0u, rig.Hero.ItemInUse);
+
+        rig.Hero.ItemInUse = Seeds;
+        Move(rig, Right);
+        Assert.Empty(journal);
+        Assert.Equal(0u, rig.Hero.ItemInUse);
     }
 
     // -----------------------------------------------------------------------------------------

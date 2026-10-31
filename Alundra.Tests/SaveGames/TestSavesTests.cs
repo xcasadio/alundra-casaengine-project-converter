@@ -126,9 +126,12 @@ public sealed class TestSavesTests : IDisposable
     // E20.i2b T1 (docs/plan-e20-heros.md section 1.14.3, D-I2B-7, Q-I2-6 answered A): the preset of the slide, the last of the table. `glissement-m159`: the map 159 (Fairy cave, underwater: SlideEffectId 1), tile (34, 22, 1), the new game's kit and no flag. The cell is the T0 (f) cell of docs/plan-e20-annexe/e20-i2b/t0/out/f_preset.txt.
     private const string SlidePresetName = "glissement-m159";
 
+    // E20.h3c T2 (docs/plan-e20-heros.md section 1.30.4a, D-H3C-6): the preset of the beans, the last of the table. `haricots-m144`: the map 144, tile (11, 16, 1), the weapon loadout with the beans (item 0x1F), the beans on the Circle, no flag. The pot of the record 153 stands 8 px north of the cell: the beans thrown to the north land on it (docs/plan-e20-annexe/e20-h3c/t0/results.md, P2).
+    private const string BeansPresetName = "haricots-m144";
+
     private static readonly string[] ArmourPresetNames = ["blessure-m15-tissu", "blessure-m15-cuir", "blessure-m15-ancienne", "blessure-m15-argent"];
 
-    private static readonly string[] AllPresetNames = [Day3.Name, Day4.Name, .. WeaponPresetNames, SwimPresetName, WallPresetName, .. PickupPresetNames, GrassPresetName, ElevatorPresetName, BarricadePresetName, LiftPresetName, LiftPlatformPresetName, C4Map22PresetName, C4Map70PresetName, .. ChestPresetNames, LegendM14PresetName, LegendM7PresetName, .. HurtPresetNames, .. ArmourPresetNames, OlenPresetName, TorchPresetName, DropsPresetName, BombPresetName, HealPresetName, .. CapePresets.Select(c => c.Name), SlidePresetName];
+    private static readonly string[] AllPresetNames = [Day3.Name, Day4.Name, .. WeaponPresetNames, SwimPresetName, WallPresetName, .. PickupPresetNames, GrassPresetName, ElevatorPresetName, BarricadePresetName, LiftPresetName, LiftPlatformPresetName, C4Map22PresetName, C4Map70PresetName, .. ChestPresetNames, LegendM14PresetName, LegendM7PresetName, .. HurtPresetNames, .. ArmourPresetNames, OlenPresetName, TorchPresetName, DropsPresetName, BombPresetName, HealPresetName, .. CapePresets.Select(c => c.Name), SlidePresetName, BeansPresetName];
 
     public static TheoryData<string> WeaponNames => new([.. WeaponPresetNames, GrassPresetName, LegendM14PresetName]);
 
@@ -144,7 +147,7 @@ public sealed class TestSavesTests : IDisposable
     }
 
     [Fact]
-    public void TheFortyTwoPresets_AreListed_InTheOrderOfTheTable()
+    public void TheFortyThreePresets_AreListed_InTheOrderOfTheTable()
     {
         Assert.Equal(AllPresetNames, TestSaves.Presets.Select(p => p.Name));
         Assert.Equal(AllPresetNames.Length, TestSaves.Presets.Count);
@@ -741,6 +744,25 @@ public sealed class TestSavesTests : IDisposable
             Assert.Equal(((short)10, (short)10, (short)1, (short)0x20), (save.Hp, save.HpMax, save.WeaponId, save.ItemId));
             Assert.True(save.TryValidate(rules, out var error), error);
         }
+    }
+
+    [Fact]
+    public void TheBeansPreset_IsTheWeaponLoadoutWithTheBeans_OnTheCellOfTheMap144_WithTheBeansOnTheCircle_AndNoFlag()
+    {
+        var rules = RealRules();
+        var save = Build(BeansPresetName);
+
+        // Map 144, tile (11, 16), level 1 (D-H3C-6): 8 px south of the footprint of the magic pot of the record 153 (tile (11, 15)).
+        Assert.Equal(144, save.InitialMapId);
+        Assert.Equal((11, 16, 1), (save.CameraTileX, save.CameraTileY, save.CameraTileZ));
+
+        // No flag; the beans (item 0x1F, raw index 2 * 0x1F + 1 = 63) owned once and on the Circle; the weapon slot 1 with the basic sword; life 10 of 10; the bomb of the loadout still owned (raw index 71).
+        Assert.All(save.GameFlags, word => Assert.Equal(0u, word));
+        Assert.Equal(1, (int)save.NumberOfItems[63]);
+        Assert.Equal(1, (int)save.NumberOfItems[71]);
+        Assert.Equal(((short)10, (short)10, (short)1, (short)0x1F), (save.Hp, save.HpMax, save.WeaponId, save.ItemId));
+        Assert.True(save.TryValidate(rules, out var error), error);
+        Assert.Equal("test-" + BeansPresetName, TestSaves.Presets.Single(p => p.Name == BeansPresetName).Slot);
     }
 
     [Fact]

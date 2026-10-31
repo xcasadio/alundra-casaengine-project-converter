@@ -131,7 +131,7 @@ public sealed class BeansWorldTests : IDisposable
     private static string P2(double value) => (Math.Round(value, 2, MidpointRounding.ToEven) + 0.0).ToString("F2", CultureInfo.InvariantCulture);
 
     /// <summary>The pad of the scripts of the reading (<c>sc_misc.basic_holds</c>): the hero turns right for the ticks 1 to 3, the Circle at 4, the Square at <paramref name="squareAt"/>.</summary>
-    private static Func<int, uint> Reading(int squareAt = 0, Func<int, uint>? extra = null)
+    internal static Func<int, uint> Reading(int squareAt = 0, Func<int, uint>? extra = null)
         => t => (t <= 3 ? Right : 0u) | (t == 4 ? Circle : 0u) | (squareAt != 0 && t == squareAt ? Square : 0u) | (extra?.Invoke(t) ?? 0u);
 
     private static Func<int, int, CutBench.Cell> DeepWaterFrom(int column) => (c, _) => c >= column ? new CutBench.Cell(0, 0, null, 0x08) : default;
@@ -166,6 +166,12 @@ public sealed class BeansWorldTests : IDisposable
         using var run = Beans("w1", 200, 200);
         using var wiring = new Wiring(run);
         run.Go(80, Reading(squareAt: 50));
+        AssertTheBasicKey(run);
+    }
+
+    /// <summary>The whole key of <c>beans_basic.txt</c> (the Circle at the tick 4, the Square at the tick 50, 80 ticks played from the hero at (200, 200) walking right for three ticks) read on a finished run: shared by (w1), which wires the seams and the registry itself, and by (p1) of the phase B, which wires nothing.</summary>
+    internal static void AssertTheBasicKey(BombHandsRun run)
+    {
         var d = new Diffs();
 
         // t001 H ta=0x1 hp=10 inuse=0x0 x=201.2 (the hero walks right for three ticks)

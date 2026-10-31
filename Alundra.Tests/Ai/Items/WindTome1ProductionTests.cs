@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using System.Linq;
 using Xunit;
 using Alundra.Ai;
+using Alundra.Ai.Items;
 using Alundra.Entities;
 using Alundra.Hero;
 using Alundra.Rendering.Effects;
@@ -117,7 +118,7 @@ public sealed class WindTome1ProductionTests : IDisposable
     [Fact]
     public void P5_TheInvariants_TheRegistryOfProductionHoldsTheSame31Keys_TheWiredWeaponTypesAreTheSame_NothingIsRegisteredForTheSprite22()
     {
-        Assert.Equal(31, NativeSpriteRegistry.CreateForProduction().Count);
+        Assert.Equal(31 + BeansAi.Keys.Count, NativeSpriteRegistry.CreateForProduction().Count); // E20.h3c: the 31 keys of the head of h4e1 and the two of the beans (C73, E21).
         Assert.Equal(new[] { 3, 4, 7, 11, 12, 14, 15, 27, 28, 29 }, PlayerManager.ProductionWiredWeaponTypes.OrderBy(t => t).ToArray());
     }
 
