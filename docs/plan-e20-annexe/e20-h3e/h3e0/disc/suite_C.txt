@@ -1,0 +1,7 @@
+part1 Réussi!  - échec :     0, réussite :   635, ignorée(s) :     0, total :   635, durée : 5 m 52 s - Alundra.Tests.dll (net9.0)
+part2 Réussi!  - échec :     0, réussite :   332, ignorée(s) :     0, total :   332, durée : 5 m 30 s - Alundra.Tests.dll (net9.0)
+part3 Réussi!  - échec :     0, réussite :   812, ignorée(s) :     0, total :   812, durée : 7 m 56 s - Alundra.Tests.dll (net9.0)
+part4 Réussi!  - échec :     0, réussite :  1923, ignorée(s) :     0, total :  1923, durée : 2 m 9 s - Alundra.Tests.dll (net9.0)
+part5 Réussi!  - échec :     0, réussite :   924, ignorée(s) :     0, total :   924, durée : 3 m 18 s - Alundra.Tests.dll (net9.0)
+part6 Réussi!  - échec :     0, réussite :  2285, ignorée(s) :     0, total :  2285, durée : 7 m 37 s - Alundra.Tests.dll (net9.0)
+part7 Réussi!  - échec :     0, réussite :  2459, ignorée(s) :     0, total :  2459, durée : 2 m 35 s - Alundra.Tests.dll (net9.0)

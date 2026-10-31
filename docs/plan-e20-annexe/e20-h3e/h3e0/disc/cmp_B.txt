@@ -1,0 +1,58 @@
+=== r2a_east156_walkaway vs key wa_east_156: ticks compared 1..396 (probe 396, key 396)
+  cgr    differs on 1 ticks, first at t296: probe 0 key 1 ; ticks [296]
+  identical columns over the range: hx hy hz hp money bst bx by bz cst cx cy cz sway
+=== r2b_east163_walkaway vs key wa_east_163: ticks compared 1..396 (probe 396, key 396)
+  cgr    differs on 1 ticks, first at t292: probe 0 key 1 ; ticks [292]
+  identical columns over the range: hx hy hz hp money bst bx by bz cst cx cy cz sway
+=== r2c_south492_walkaway vs key wa_north_492: ticks compared 1..396 (probe 396, key 396)
+  cgr    differs on 1 ticks, first at t289: probe 0 key 1 ; ticks [289]
+  identical columns over the range: hx hy hz hp money bst bx by bz cst cx cy cz sway
+=== r3a_south492 vs key north_492: ticks compared 1..396 (probe 396, key 396)
+  cst    differs on 83 ticks, first at t314: probe 2 key 4 ; ticks [314, 315, 316, 317, 318, 319, 320, 321, 322, 323, 324, 325]
+  cx     differs on 82 ticks, first at t315: probe 252.00 key - ; ticks [315, 316, 317, 318, 319, 320, 321, 322, 323, 324, 325, 326]
+  cy     differs on 82 ticks, first at t315: probe 488.00 key - ; ticks [315, 316, 317, 318, 319, 320, 321, 322, 323, 324, 325, 326]
+  cz     differs on 82 ticks, first at t315: probe 22.00 key - ; ticks [315, 316, 317, 318, 319, 320, 321, 322, 323, 324, 325, 326]
+  cgr    differs on 1 ticks, first at t289: probe 0 key 1 ; ticks [289]
+  identical columns over the range: hx hy hz hp money bst bx by bz sway
+=== r3b_east156_walkaway_back vs key wb_east_156: ticks compared 1..446 (probe 446, key 446)
+  hx     differs on 92 ticks, first at t355: probe 158.44 key 160.88 ; ticks [355, 356, 357, 358, 359, 360, 361, 362, 363, 364, 365, 366]
+  cst    differs on 92 ticks, first at t355: probe 2 key 4 ; ticks [355, 356, 357, 358, 359, 360, 361, 362, 363, 364, 365, 366]
+  cx     differs on 91 ticks, first at t356: probe 171.00 key - ; ticks [356, 357, 358, 359, 360, 361, 362, 363, 364, 365, 366, 367]
+  cy     differs on 91 ticks, first at t356: probe 440.00 key - ; ticks [356, 357, 358, 359, 360, 361, 362, 363, 364, 365, 366, 367]
+  cgr    differs on 92 ticks, first at t296: probe 0 key 1 ; ticks [296, 356, 357, 358, 359, 360, 361, 362, 363, 364, 365, 366]
+  identical columns over the range: hy hz hp money bst bx by bz cz sway
+=== r4b_east150 vs key east_150: ticks compared 1..396 (probe 396, key 396)
+  identical columns over the range: hx hy hz hp money bst bx by bz cst cx cy cz cgr sway
+=== r4c_east198 vs key reb_198: ticks compared 1..396 (probe 396, key 396)
+  identical columns over the range: hx hy hz hp money bst bx by bz cst cx cy cz cgr sway
+=== h1_east176 vs key east_176: ticks compared 1..396 (probe 396, key 396)
+  hp     differs on 130 ticks, first at t267: probe 9 key 5 ; ticks [267, 268, 269, 270, 271, 272, 273, 274, 275, 276, 277, 278]
+  cgr    differs on 1 ticks, first at t292: probe 0 key 1 ; ticks [292]
+  identical columns over the range: hx hy hz money bst bx by bz cst cx cy cz sway
+=== east153 vs key east_153: ticks compared 1..396 (probe 396, key 396)
+  cst    differs on 71 ticks, first at t326: probe 2 key 4 ; ticks [326, 327, 328, 329, 330, 331, 332, 333, 334, 335, 336, 337]
+  cx     differs on 70 ticks, first at t327: probe 171.00 key - ; ticks [327, 328, 329, 330, 331, 332, 333, 334, 335, 336, 337, 338]
+  cy     differs on 70 ticks, first at t327: probe 440.00 key - ; ticks [327, 328, 329, 330, 331, 332, 333, 334, 335, 336, 337, 338]
+  cgr    differs on 71 ticks, first at t298: probe 0 key 1 ; ticks [298, 327, 328, 329, 330, 331, 332, 333, 334, 335, 336, 337]
+  identical columns over the range: hx hy hz hp money bst bx by bz cz sway
+=== east156_nowalk vs key east_156: ticks compared 1..396 (probe 396, key 396)
+  cst    differs on 74 ticks, first at t323: probe 2 key 4 ; ticks [323, 324, 325, 326, 327, 328, 329, 330, 331, 332, 333, 334]
+  cx     differs on 73 ticks, first at t324: probe 174.00 key - ; ticks [324, 325, 326, 327, 328, 329, 330, 331, 332, 333, 334, 335]
+  cy     differs on 73 ticks, first at t324: probe 440.00 key - ; ticks [324, 325, 326, 327, 328, 329, 330, 331, 332, 333, 334, 335]
+  cz     differs on 73 ticks, first at t324: probe 5.50 key - ; ticks [324, 325, 326, 327, 328, 329, 330, 331, 332, 333, 334, 335]
+  cgr    differs on 1 ticks, first at t296: probe 0 key 1 ; ticks [296]
+  identical columns over the range: hx hy hz hp money bst bx by bz sway
+=== east161_nowalk vs key east_161: ticks compared 1..396 (probe 396, key 396)
+  cst    differs on 80 ticks, first at t317: probe 2 key 4 ; ticks [317, 318, 319, 320, 321, 322, 323, 324, 325, 326, 327, 328]
+  cx     differs on 79 ticks, first at t318: probe 180.00 key - ; ticks [318, 319, 320, 321, 322, 323, 324, 325, 326, 327, 328, 329]
+  cy     differs on 79 ticks, first at t318: probe 440.00 key - ; ticks [318, 319, 320, 321, 322, 323, 324, 325, 326, 327, 328, 329]
+  cz     differs on 79 ticks, first at t318: probe 22.00 key - ; ticks [318, 319, 320, 321, 322, 323, 324, 325, 326, 327, 328, 329]
+  cgr    differs on 1 ticks, first at t292: probe 0 key 1 ; ticks [292]
+  identical columns over the range: hx hy hz hp money bst bx by bz sway
+=== east163_nowalk vs key east_163: ticks compared 1..396 (probe 396, key 396)
+  cst    differs on 80 ticks, first at t317: probe 2 key 4 ; ticks [317, 318, 319, 320, 321, 322, 323, 324, 325, 326, 327, 328]
+  cx     differs on 79 ticks, first at t318: probe 180.00 key - ; ticks [318, 319, 320, 321, 322, 323, 324, 325, 326, 327, 328, 329]
+  cy     differs on 79 ticks, first at t318: probe 440.00 key - ; ticks [318, 319, 320, 321, 322, 323, 324, 325, 326, 327, 328, 329]
+  cz     differs on 79 ticks, first at t318: probe 22.00 key - ; ticks [318, 319, 320, 321, 322, 323, 324, 325, 326, 327, 328, 329]
+  cgr    differs on 1 ticks, first at t292: probe 0 key 1 ; ticks [292]
+  identical columns over the range: hx hy hz hp money bst bx by bz sway
