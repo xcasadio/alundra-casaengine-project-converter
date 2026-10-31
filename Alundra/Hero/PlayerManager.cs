@@ -898,6 +898,10 @@ public static class PlayerManager
         {
             WindTome1Ai.Cancel(player);
         }
+        else if (item == WindTome2Item)
+        {
+            WindTome2Ai.Cancel(player);
+        }
         else if (item == SandCapeItem)
         {
             // E20.h2: the default cancellation of the binary (0x800351A0): the state, the forces and the walkability bit are left as they are, the item is freed below.
@@ -1166,6 +1170,9 @@ public static class PlayerManager
     /// <summary>E20.h4e1 (phase B): the wind tome 1, the item <c>0x31</c>; its start is the start of the tomes of h4a (<see cref="TomeStart"/>), its driver and its cancellation are <see cref="WindTome1Ai"/>'s (the other tomes stay named stubs).</summary>
     private const uint WindTome1Item = 0x31;
 
+    /// <summary>E20.h4e2 (phase B): the wind tome 2, the item <c>0x32</c>; its start is the start of the tomes of h4a (<see cref="TomeStart"/>), its driver and its cancellation are <see cref="WindTome2Ai"/>'s (the last of the tome stubs of h0a).</summary>
+    private const uint WindTome2Item = 0x32;
+
     /// <summary>E20.h2 (phase B): the sand cape, the item <c>0x20</c>; its start, driver and cancellation are <see cref="SandCape"/>'s (the cancellation is the default one of the binary, <c>0x800351A0</c>: the item freed and nothing else).</summary>
     private const uint SandCapeItem = 0x20;
 
@@ -1186,7 +1193,7 @@ public static class PlayerManager
             return 1;
         }
 
-        var answer = ItemStartForTests is { } start ? start(player, item) : item == BombItem ? BombAi.Start(player) : item == BeansItem ? BeansAi.Start(player) : item == HerbItem ? InstantItems.StartHerb(player, item) : item == LargePotionItem ? InstantItems.StartLargePotion(player, item) : item == ExtractItem ? InstantItems.StartLargeCrystal(player, item) : item == BrewItem ? InstantItems.StartBrew(player, item) : item == SmallPotionItem ? InstantItems.StartSmallPotion(player, item) : item == EarthTome1Item || item == EarthTome2Item || item == FireTome1Item || item == FireTome2Item || item == WindTome1Item ? TomeStart(player, item) : item == SandCapeItem ? SandCape.Start(player) : ItemStartStub(item);
+        var answer = ItemStartForTests is { } start ? start(player, item) : item == BombItem ? BombAi.Start(player) : item == BeansItem ? BeansAi.Start(player) : item == HerbItem ? InstantItems.StartHerb(player, item) : item == LargePotionItem ? InstantItems.StartLargePotion(player, item) : item == ExtractItem ? InstantItems.StartLargeCrystal(player, item) : item == BrewItem ? InstantItems.StartBrew(player, item) : item == SmallPotionItem ? InstantItems.StartSmallPotion(player, item) : item == EarthTome1Item || item == EarthTome2Item || item == FireTome1Item || item == FireTome2Item || item == WindTome1Item || item == WindTome2Item ? TomeStart(player, item) : item == SandCapeItem ? SandCape.Start(player) : ItemStartStub(item);
         if (answer == 0)
         {
             player.ItemInUse = item;
@@ -2132,7 +2139,7 @@ public static class PlayerManager
             return;
         }
 
-        var answer = ItemDriverForTests is { } driver ? driver(player, item) : item == BombItem ? BombAi.Drive(player) : item == BeansItem ? BeansAi.Drive(player) : item == EarthTome1Item ? EarthTome1Ai.Driver(player) : item == EarthTome2Item ? EarthTome2Ai.Driver(player) : item == FireTome1Item ? FireTome1Ai.Drive(player) : item == FireTome2Item ? FireTome2Ai.Driver(player) : item == WindTome1Item ? WindTome1Ai.Drive(player) : item == SandCapeItem ? SandCape.Drive(player) : ItemDriverStub(item);
+        var answer = ItemDriverForTests is { } driver ? driver(player, item) : item == BombItem ? BombAi.Drive(player) : item == BeansItem ? BeansAi.Drive(player) : item == EarthTome1Item ? EarthTome1Ai.Driver(player) : item == EarthTome2Item ? EarthTome2Ai.Driver(player) : item == FireTome1Item ? FireTome1Ai.Drive(player) : item == FireTome2Item ? FireTome2Ai.Driver(player) : item == WindTome1Item ? WindTome1Ai.Drive(player) : item == WindTome2Item ? WindTome2Ai.Drive(player) : item == SandCapeItem ? SandCape.Drive(player) : ItemDriverStub(item);
         if (player.ItemUseCounter < int.MaxValue)
         {
             player.ItemUseCounter++;
