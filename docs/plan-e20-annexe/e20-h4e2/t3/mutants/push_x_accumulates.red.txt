@@ -1,0 +1,8 @@
+Alundra.Tests.Ai.Items.WindTome2AiTests.E1_TheRegisteredHandlerOfC65_IsTheTornadosTick_ForTheType24
+Alundra.Tests.Ai.Items.WindTome2AiTests.K1_C65_InTheBinaryMode_TheThreeThousandThreeHundredAndThirtyTwoComparableVectors_AreReplayed_ThePushOfEveryEntityIsWrittenOrIntact_NoDrawAndNothingElseMoves
+Alundra.Tests.Ai.Items.WindTome2AiTests.K2_ATornadoWithoutAnAttack_AsksTheType0_AndDoesNotThrow
+Alundra.Tests.Ai.Items.WindTome2AiTests.K2_TheFourCardinalDirections_GiveTheClockwisePushOfTheFact(sx: -1, sy: 0, direction: 8, pushX: 139008, pushY: -92672)
+Alundra.Tests.Ai.Items.WindTome2AiTests.K2_TheFourCardinalDirections_GiveTheClockwisePushOfTheFact(sx: 0, sy: -1, direction: 16, pushX: 139008, pushY: 92672)
+Alundra.Tests.Ai.Items.WindTome2AiTests.K2_TheFourCardinalDirections_GiveTheClockwisePushOfTheFact(sx: 0, sy: 1, direction: 0, pushX: -139008, pushY: -92672)
+Alundra.Tests.Ai.Items.WindTome2AiTests.K2_TheFourCardinalDirections_GiveTheClockwisePushOfTheFact(sx: 1, sy: 0, direction: 24, pushX: -139008, pushY: 92672)
+Alundra.Tests.Ai.Items.WindTome2AiTests.K2_ThePushIsAnAssignment_NeverAnAccumulation

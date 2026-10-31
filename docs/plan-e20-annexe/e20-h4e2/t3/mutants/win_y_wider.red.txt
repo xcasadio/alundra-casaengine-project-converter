@@ -1,0 +1,5 @@
+Alundra.Tests.Ai.Items.WindTome2AiTests.K1_C65_InTheBinaryMode_TheThreeThousandThreeHundredAndThirtyTwoComparableVectors_AreReplayed_ThePushOfEveryEntityIsWrittenOrIntact_NoDrawAndNothingElseMoves
+Alundra.Tests.Ai.Items.WindTome2AiTests.K2_TheFirstOfTheQueryOutsideTheWindow_IsSkipped_AndTheSecondIsPulled_TheSearchDoesNotStop
+Alundra.Tests.Ai.Items.WindTome2AiTests.K2_TheWindow_IsStrict_320PxOnX_240PxOnY_InRawUnits(dx: 0, dy: -15728641, pulled: False)
+Alundra.Tests.Ai.Items.WindTome2AiTests.K2_TheWindow_IsStrict_320PxOnX_240PxOnY_InRawUnits(dx: 0, dy: 15728641, pulled: False)
+Alundra.Tests.Ai.Items.WindTome2AiTests.K2_TheWindow_IsStrict_320PxOnX_240PxOnY_InRawUnits(dx: 20971520, dy: 15728641, pulled: False)
