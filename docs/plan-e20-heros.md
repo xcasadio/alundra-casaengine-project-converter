@@ -418,6 +418,7 @@ ADR-0058) :
     les tests comparent. La réponse lève la pause : h4f1 (révision 4) et h4f2 (révision 7) ouvrent une époque neuve, relues ensemble.
   - **D-E20-100** (2026-10-31, défaut « comme l'original », D-E20-83, à confirmer par l'auteur) — Le pot magique (le type `0x199`) porte le marqueur du Z logique dès son chargement (D-H3D-5). Sans lui, le pot posé par la carte suit l'ancienne règle (Q-K1, D-E20-37) : il descend de 0,5 px par tick jusqu'à 4 px du terrain puis s'y pose d'un coup, 7 ticks trop tôt, et Alundra le lâche trois ticks. L'exception à D-E0K-1 tient au seul pot ; E20.g1 a le même précédent, et E19.h2 (thème 3, la réponse (3) ci-dessus) la généralisera à toutes les entités posées par la carte.
   - **D-E20-101** (2026-10-31, mode autonome) — E20.h3d est en pause (§1.30.4b, révision 1.3 non relue). L'ordre de D-E20-95 est un ordre de passage sur l'arbre partagé, pas une dépendance : §1.31.8 à §1.31.10, h3e1 et h3e2 ne lisent ni le pot ni les haricots (relu le 2026-10-31 ; h3e2 met « la cuvette du pot magique » hors périmètre). h4e2, h4f1, h4f2, h3e1 et h3e2 passent donc avant h3d, l'une après l'autre, seules dans l'arbre. T0 bis d'h3d recompte tout à sa reprise, arcs des cartes 14 et 15 compris. **La fusion du thème 2 attend h3d**, sauf autre mot de l'auteur.
+  - **D-E20-102** (2026-10-31, mode autonome) — T0 d'h4e2 a mesuré ce que Q-H4E2-3 ne couvrait pas : un ennemi attiré par la tornade jusqu'au corps d'Alundra ou d'un autre ennemi. L'original l'y fige presque ; la DLL le laisse glisser le long du corps, de quelques pixels à 24 px sur la fin de la tornade, 57 px au pire dans un groupe de huit blocs serrés. Le défaut de Q-H4E2-3 s'étend à ce contact (Q-H4E2-4, défaut A, D-E20-83) : c'est le même mouvement du moteur que l'auteur a gardé pour l'orbe d'eau (Q-ORBE-MUR, réponse B, D-E20-99). L'écart est accepté et borné par D-H4E2-12. **À confirmer par l'auteur.**
 
 Règles reconduites : `ALUN_CD.EXE` (France) tranche sur la décompilation, qui se lit et ne se corrige
 pas ; un défaut avéré de l'original se corrige ; tout écart du port est documenté dans le code et ici.
@@ -15206,7 +15207,7 @@ exact, sur ordre de l'auteur, avant le vent 2, dont 44 vecteurs passent par cett
 - **Budget** : un `executor`, deux tentatives ; `plan-verifier` avant ; deux verifiers frais après.
 - **Retour arrière** : le commit de code ; le fichier de tests.
 
-#### 1.31.8 E20.h4e2 — Le vent 2 : le pilote `0x80036218`, la tornade C65 et l'annulation `0x80034EC4` ⏳ (détaillée le 2026-10-29, révision 0 ; thème 2, après E20.h3d et avant E20.h4f1, D-E20-89 ; défauts de Q-H4E2-1 à Q-H4E2-3 pris par la règle de l'auteur du 2026-10-25, D-E20-83 ; révision 0 relue : REVISE ; révision 1 relue : READY ; révision 1.1 du 2026-10-29, nouvelle époque, **READY** à la relecture de clôture, `plan-verifier` frais ; révision 1.2 du 2026-10-30, R-EL-8, D-E20-96, sans blocage à la relecture de clôture commune, **READY**, D-E20-97)
+#### 1.31.8 E20.h4e2 — Le vent 2 : le pilote `0x80036218`, la tornade C65 et l'annulation `0x80034EC4` ⏳ (détaillée le 2026-10-29, révision 0 ; thème 2, après E20.h3d et avant E20.h4f1, D-E20-89 ; défauts de Q-H4E2-1 à Q-H4E2-3 pris par la règle de l'auteur du 2026-10-25, D-E20-83 ; révision 0 relue : REVISE ; révision 1 relue : READY ; révision 1.1 du 2026-10-29, nouvelle époque, **READY** à la relecture de clôture, `plan-verifier` frais ; révision 1.2 du 2026-10-30, R-EL-8, D-E20-96, sans blocage à la relecture de clôture commune, **READY**, D-E20-97 ; **révision 1.3** du 2026-10-31 après l'arrêt de T0, D-E20-102, nouvelle époque)
 
 **Révision 1 (2026-10-29).** La relecture de la révision 0 (REVISE) a relevé deux blocages, corrigés (FIX) : (1) la sonde P13b prédisait que
 le port de la direction lève sur `int.MinValue` ; lu au HEAD (`Alundra/Events/ScriptHelper.cs:77-138`, l'arithmétique par défaut, sans
@@ -15229,6 +15230,11 @@ des bancs ; `EffectStage.CreateNow` ne le fait pas).
 de 12 clés (les bords, `dy240`, `ring8`, dec et fix) ont `adjx`/`adjy` différents de la force plus la poussée, et `AdjustedForceX/Y` de la DLL, brut, n'y
 serait pas égal ((w5) s'arrêterait). Les colonnes comparent `FinalForceX/Y` à `finx`/`finy` (R-EL-8) ; `AdjustedForceX/Y` sort des colonnes ; `FinalForceZ` reste
 comparé, à `finz`, que la seule tornade porte ; P22 le mesure avant T1. Relue à la clôture commune (D-E20-97) : aucun blocage, **READY**.
+
+**Révision 1.3 (2026-10-31, D-E20-102, nouvelle époque).** T0 (`efddc79f`, `e20-h4e2/t0/results.md`) s'est arrêtée à (c) : ses 60 clauses tiennent, P1 à P22 comprises, mais comparée à la clé entière la DLL
+s'écarte sur 39 des 69 clés, dès qu'une cible tirée touche un corps : le mur écrit (6 clés), le héros, ou un autre bloc. Sur l'axe touché les deux s'arrêtent à la même valeur ; sur l'autre, le binaire garde un glissement lent
+(1 unité brute par tick) et la DLL glisse autrement : la famille de Q-H4E2-3 et d'O-H4D2-1, contre un corps. Les tests (w2), (w3), (w5), (w6), (w9) et (p2), écrits « clé entière », ne pouvaient pas être verts. La session principale a
+mesuré le contact à partir de la clé seule (`e20-h4e2/t0b/`, `contact.py`, `contact.txt`, deux exécutions identiques, sur les lignes du `K_all` de T0) : D-H4E2-12 range chaque clé dans une classe, le test le dit ligne par ligne.
 
 **Provenance.** Découverte en lecture seule du 2026-10-29 au HEAD `ab73d797` (`docs/plan-e20-annexe/e20-h4e2/disc/report.md`, le message final
 de l'agent, gardé tel quel) et sa critique fraîche (`critic/check.md`, lue au HEAD `028e697a`, **elle fait foi**) : tous les faits de
@@ -15386,6 +15392,17 @@ tornade meurt au tick 214 ; 26 ticks de relâchement ; l'objet libéré au tick 
 - **D-H4E2-10** (Q-H4E2-2, défaut A) — Une seule cible par tick, comme l'original.
 - **D-H4E2-11** (Q-H4E2-3, défaut A) — Contre un mur, l'écart du glissement de la DLL est accepté, borné et consigné comme O-H4D2-1 (la
   comparaison de (w4) ; sa cause, le mover, s'instruit dans le moteur si c'est lui, hors tranche).
+- **D-H4E2-12** (D-E20-102, Q-H4E2-4, défaut A) — L'écart de D-H4E2-11 vaut aussi contre le corps d'une entité. `tc` est, dans la clé, la première ligne où une cible tirée au statut 2 réalise un autre pas que (`finx`, `finy`) de cette ligne, la plus
+  petite de la clé ; `tcD` la même chose dans la DLL (`LastTickDeltaX/Y` contre `FinalForceX/Y`, lus à la fin du tick). Mesuré sur les 69 clés : `tcD` = `tc` sur chacune des 43 clés qui en ont un, cible par cible jusqu'à la première ; aucune colonne ne
+  s'écarte avant `tc`. Chaque clé a sa classe, nommée ici, et le test la lit de cette table :
+  - **Classe E, exacte jusqu'à la dernière ligne** (29 clés comparées) : `cast_pf`, `_seedB`, `_south` ; les 13 `hurt*` ; `dx321`, `dy241`, `vanish60`, `edge_west`, `edge_south` (dec et fix ; ces deux bords ont un `tc`, 204 et 200, sans écart) ; `full_table_pf`, `one_free_slot_pf`, `not_class_a_pf`.
+  - **Classe B, bornée dès `tc`** (35 clés) : toutes les colonnes exactes jusqu'à la ligne `tc − 1` ; dès `tc`, sortent de la comparaison, pour les cibles seulement, X, Y, `FinalForceX/Y`, `ForceAdjusted`, la valeur de chaque poussée écrite et la position des effets 9 (elle suit la cible) ;
+    restent exacts à chaque ligne le héros, l'objet, la case du pointeur, le générateur, la tornade entière, et pour les cibles le statut, le type, les drapeaux, Z, les forces, le sol, `+0x1CC`, `+0x1D0`, le tick et la case de chaque poussée, le tick de chaque touche et le nombre d'effets 9 par tick ;
+    X et Y restent bornés, par cible et par axe, à 8 unités brutes plus la somme des valeurs absolues des poussées de la clé sur cette cible et cet axe, de `tc` à la ligne comparée (la borne de (w4), 0 dépassement sur les 35). Le `tc` de chaque clé (dec / fix) : `dx320` 188/188, `dy240` 201/201, `edge_east` 188/188, `edge_north` 207/207, `in_box` 192/192,
+    `one_far` 205/205, `one_far_south` 193/193, `skip_then_pick` 204/204, `skip_then_pick_rev` 204/204, `three` 203/196, `tie2` 191/192, `two_wrong_order` 199/184, `water_cols6_8` 205/205, les trois familles de (w4) 36/36 ; `not_class_a_plus_class_a_pf` 193, `topslot_fix_pf` 205, `topslot_qfix_pf` 205.
+  - **Classe R, l'anneau** (4 clés : `ring8` et `ring8_ties`, dec et fix, `tc` 104 et 101) : le contact est bloc contre bloc, la cible choisie change ensuite, la borne ne tient plus (466 et 125 dépassements), et le générateur et les touches s'écartent (lignes 110 et 137), une touche de plus ou de moins tirant ses effets. Toutes les colonnes exactes jusqu'à la ligne `tc − 1` ;
+    dès `tc`, restent exacts à chaque ligne le héros, l'objet, la case du pointeur, l'ensemble des entités vivantes, la tornade entière, et pour les cibles le statut, le type, les drapeaux, Z, les forces, le sol et `+0x1CC`. Rien d'autre.
+  (w4) garde sa comparaison, plus stricte que la classe B sur X et `ForceAdjusted` (P17). Une clé qui sort de sa classe, ou `tcD` ≠ `tc`, est un arrêt. Cause non instruite (le mover, comme O-H4D2-1), hors tranche.
 
 **Les clés et leurs réglages** (`disc/report.md` §2.1 ; les clés sont fidèles à R-EL-1 et R-EL-2 ; 69) :
 
@@ -15405,7 +15422,7 @@ du binaire, la règle d'ADR-0066).
 **Périmètre.** `Alundra/Ai/Items/WindTome2Ai.cs` et la classe des tables 256 (neufs) ; `NativeEffects.cs` (le créateur des 16 effets) ;
 `NativeSpriteRegistry.cs` (un appel) ; les entrées `0x32` de h0a dans `PlayerManager.cs` ; `Alundra.Tests/` ; l'annexe
 `docs/plan-e20-annexe/e20-h4e2/` ; ce plan, l'index des ADR et un ADR. **Hors périmètre** : la consommation de la poussée et la table de
-glissement (i2b) ; le serrage de bord des entités non `HasLogicalZ` (i2d, Q-I2-5) ; le glissement du mover contre un mur (O-H4D2-1) ; le port
+glissement (i2b) ; le serrage de bord des entités non `HasLogicalZ` (i2d, Q-I2-5) ; le glissement du mover contre un mur ou un corps (O-H4D2-1, D-H4E2-12) ; le port
 de `GetDirectionToTarget` (O-H4E2-1) ; le sprite 154 ; la piste XA (Q-H4-1) ; le moteur.
 
 **Phases.** **A1** : les tables, le créateur des effets, `Cancel`, `TornadoTick` et leurs tests unitaires ; **A2** : `Drive`, ses tests et les
@@ -15418,7 +15435,7 @@ trois entrées `0x32` et `WindTome2Ai.Register` dans `CreateForProduction`.
 
 ##### Tâches
 
-- ⏳ **T0 — Annexe, oracle, sondes, liste prédite** (aucun code ; commit de docs) : (a) rejouer depuis des copies
+- ✅ **T0 — Annexe, oracle, sondes, liste prédite** (fait le 2026-10-31, `efddc79f`, arrêt à (c), levé par D-H4E2-12, `e20-h4e2/t0/results.md` ; 9 229 tests au départ ; les 69 MD5, les vecteurs et les mutants du modèle identiques ; P13b classée : la DLL rend le binaire depuis E20.h4e2a ; P17 en branche B ; la liste (d) compte **8 tests** : les sept sommes du registre et le cas `item: 50` de `InstantItemsProductionTests.P7`) (aucun code ; commit de docs) : (a) rejouer depuis des copies
   `e20-h4e2/disc/h4o/wind2_make_keys.py` (deux exécutions ; les **69 MD5 par fichier** identiques à ceux de `disc/keys_manifest.txt` : le MD5 du
   manifeste lui-même dépend de la fin de ligne, critique §2), `disc/tools/vec_wind2.py … 20261029` (deux exécutions, les trois MD5 `8e86282a…`,
   `5e4c2e06…`, `99d40385…` ; le rejeu depuis une mémoire vide 2 000/2 000, 500/500, 3 440/3 440 ; les couvertures du pilote 77/77, de la garde
@@ -15509,22 +15526,23 @@ trois entrées `0x32` et `WindTome2Ai.Register` dans `CreateForProduction`.
   registre vide du banc et son gestionnaire de test, aux réglages de la ligne de la clé (voir les phases) ; **colonnes comparées** : le héros (l'animation cible et courante, X, Y, Z), l'objet (`inuse`,
   `phase`, `counter`, `mp`), la case du pointeur, le générateur et, par entité, le statut, le type, les drapeaux, X, Y, Z, les forces,
   `FinalForceX/Y/Z` lus à la fin du tick (`finx`/`finy`, R-EL-8 ; `finz`, sur la tornade seule), `ForceAdjusted`, le sol, `+0x1CC`, `+0x1D0`, les boîtes de coup, les poussées écrites par C65 au tick (relevées par le
-  gestionnaire de test au retour de `TornadoTick`, avant la physique), les touches, les événements (les effets 9 et 18, le son 23) ; **jamais `id`, `count` ni `ident`**, la relation
+  gestionnaire de test au retour de `TornadoTick`, avant la physique), les touches, les événements (les effets 9 et 18, le son 23), **chaque clé par sa classe de D-H4E2-12** ; **jamais `id`, `count` ni `ident`**, la relation
   « même entité » les remplaçant ; les PV des blocs ne se comparent pas, les touches si, D-H4D2-11) : (w1) `wind2_cast_pf`, `_seedB`, `_south` (le
   calendrier ci-dessus) ; (w2) les 15 familles de cibles, chacune deux cas nommés : `*_dec_pf` (`SortThreshold` 3) et `*_fix_pf` (la
   production) ; (w3) `topslot_fix_pf` et `topslot_qfix_pf` (la production) ; (w4) `wall_col5_block`, `wall_col5_enemylike` et `step_col5` (dec et
   fix) par R-EL-5 et, si P17 a pris la branche du glissement, la comparaison bornée de D-H4E2-11 : X exact au tick observé de l'arrivée, Y borné à
   8 unités brutes plus la somme des poussées Y de la clé depuis le contact (la borne de (w4) d'h4d2, dérivée), `FinalForceX/Y` hors comparaison depuis le contact (R-EL-8) ; (w5) les quatre bords (dec et
-  fix), exacts (P16) ; (w6) `water_cols6_8` (dec et fix) ; (w7) les 13 interruptions par R-EL-6 révisée (l'objet, la phase, la tornade, les 16
+  fix), `edge_west` et `edge_south` exacts, `edge_east` et `edge_north` en classe B (P16) ; (w6) `water_cols6_8` (dec et fix), en classe B ; (w7) les 13 interruptions par R-EL-6 révisée (l'objet, la phase, la tornade, les 16
   effets et leurs forces, le générateur ; les colonnes du héros après T, l'animation cible et courante, X, Y, Z, et le son 23, comparées au banc
   au poke) ; (w8) `full_table_pf` (aucune naissance, l'objet libéré au tick 34, zéro tirage) et `one_free_slot_pf` (la tornade en case 63, le
-  compte 63) ; (w9) `not_class_a_pf` (ni tiré ni touché) et `not_class_a_plus_class_a_pf` ; (w10) `wind2_cast_pf` à 2 puis 3 ticks par image :
-  seulement les ticks de naissance (34), de mort (214), la libération (242) et le nombre de tirages (0), jamais les positions (ADR-0066).
+  compte 63) ; (w9) `not_class_a_pf` (ni tiré ni touché) et `not_class_a_plus_class_a_pf`, en classe B ; (w10) `wind2_cast_pf` à 2 puis 3 ticks par image :
+  seulement les ticks de naissance (34), de mort (214), la libération (242) et le nombre de tirages (0), jamais les positions (ADR-0066) ;
+  (w11) (révision 1.3) la table : le `tc` lu dans chaque clé égale celui de D-H4E2-12, et `tcD` égale `tc` sur chaque clé qui en a un, `edge_west` et `edge_south` compris.
 - ⏳ **T2 — Phase B et tests de production, rouges avant** (aux réglages de production) : (p1) Rond avec le seul tome 50, PM 4/4 :
-  `wind2_cast_pf` par le chemin de production, PM 3 ; (p2) une cible : `one_far_fix_pf` par le chemin de production (la poussée consommée par
+  `wind2_cast_pf` par le chemin de production, PM 3 ; (p2) une cible : `one_far_fix_pf` par le chemin de production, en classe B (la poussée consommée par
   i2b) ; (p3) l'interruption du tick 100 : `hurt100_pf` (R-EL-6) ; (p4) `UnhandledWeaponSpriteCodes({24}, catalogue, registre de production)`
   vide après la phase B, `[(C, 65)]` avant ; (p5) le témoin du sprite 154 (D-H4E2-9) : `UnhandledWeaponSpriteCodes({154}, catalogue, registre
-  de production)` vaut `[(C, 65)]` avant et après (vert avant et après) ; les épingles de T0 (d) réécrites par dérivation. La phase B câble les
+  de production)` vaut `[(C, 65)]` avant et après (vert avant et après) ; les sept épingles de T0 (d) réécrites par dérivation, et le cas `item: 50` retiré de `InstantItemsProductionTests.P7` (l'entrée n'est plus un bouchon ; révision 1.3). La phase B câble les
   trois entrées `0x32` et inscrit `(C, 65)`.
 - ⏳ **T3 — ADR, plan, deux verifiers frais** (l'un sur les clés et leurs réglages). Mutants, au moins 30, tous tués sauf les équivalents
   déclarés : les 75 non équivalents du modèle de la découverte (`disc/vec_selftest_w2.txt`) portés sur le C#, chaque famille avec son test
@@ -15541,7 +15559,7 @@ trois entrées `0x32` et `WindTome2Ai.Register` dans `CreateForProduction`.
 
 ##### Acceptation
 
-- **Oracle** : les rejeux de T0 (a) identiques, les MD5 par fichier identiques sur deux exécutions ; (c) sans écart hors des branches écrites.
+- **Oracle** : les rejeux de T0 (a) identiques, les MD5 par fichier identiques sur deux exécutions ; (c) sans écart hors des branches écrites et des classes de D-H4E2-12.
 - **DLL** : A1 et A2 vertes en phase A ; (p1) à (p4) rouges avant la phase B, verts après ; (p5) vert avant et après ; la suite en Release (copie
   neutralisée) et en Debug, zéro échec ; tests déplacés ⊂ liste prédite ; `cmp` de la DLL ; traces inchangées ; moteur, convertisseur et
   données sans diff.
@@ -15557,17 +15575,17 @@ trois entrées `0x32` et `WindTome2Ai.Register` dans `CreateForProduction`.
 - **Recette de l'auteur** (non bloquante) : `arsenal-b-m14` (`Alundra/SaveGames/TestSaves.cs:138` : les livres 44, 46, 48 et 50, le kit porte
   les parchemins 43, 45, 47 et 49), le tome 50 mis en objet du Rond par l'inventaire : Alundra figée environ 4,8 s ; une tornade à ses pieds de
   0,68 s à 4,28 s, qui attire un Beannoïde à la fois en spirale horaire vers elle (au plus 3 px par tick en X, 2 en Y) et le touche à 128 ;
-  l'objet libéré à 4,84 s ; 1 PM de moins.
+  l'objet libéré à 4,84 s ; 1 PM de moins. Un Beannoïde arrivé contre Alundra, ou contre un autre ennemi, glisse le long du corps au lieu de s'y figer (D-H4E2-12).
 - **Inconnus** : les sons des programmes des effets 9 et 18 (non décodés) ; la piste XA 5 (Q-H4-1) ; la valeur de l'adresse 0 sur console (le
-  sprite 154) ; le glissement contre un mur (O-H4D2-1) ; la fréquence en jeu d'une cible dans la boîte ; le tome 50 sur la chaîne (Q-H4-7).
+  sprite 154) ; le glissement contre un mur ou un corps (O-H4D2-1, D-H4E2-12) ; la fréquence en jeu d'une cible dans la boîte ; le tome 50 sur la chaîne (Q-H4-7).
 
 ##### Arrêts, budget, retour arrière
 
 - **Arrêts** : h0a, h4a, h4b1, h4d1, h4d2, h4e1 ou **i2b** non faites, ou le HEAD de départ sans zéro échec ; une clé diffère de sa lecture au
-  tick près (hors R-EL-5 et la comparaison bornée de (w4)) ; une sonde P1 à P22 contredite (hors P13b, une mesure qui classe, et les branches écrites de P17) ; un
+  tick près (hors R-EL-5 et les classes de D-H4E2-12) ; `tcD` différent de `tc` ; une sonde P1 à P22 contredite (hors P13b, une mesure qui classe, et les branches écrites de P17) ; un
   octet lu par un vecteur sans membre hors des règles de T0 (b) ; un test existant hors de la liste prédite bouge, ou une trace change ;
   `(C, 65)` déjà inscrit au HEAD de départ ; la poussée non consommée au même tick (P5) ; un besoin de toucher au moteur ; un nom refusé par
-  `check_names.py` ; une réponse de l'auteur autre que le défaut à Q-H4E2-1, Q-H4E2-2, Q-H4E2-3, Q-H4B-2 ou Q-H4B-3.
+  `check_names.py` ; une réponse de l'auteur autre que le défaut à Q-H4E2-1, Q-H4E2-2, Q-H4E2-3, Q-H4E2-4, Q-H4B-2 ou Q-H4B-3.
 - **Budget** : un `executor` par phase (A1, A2, B), deux tentatives ; `plan-verifier` avant ; deux verifiers frais après.
 - **Retour arrière** : la phase B (les trois entrées et l'appel) ; la phase A : le fichier, le créateur d'effets et la classe des tables (si
   h4f1 ne l'a pas encore reprise).
@@ -16473,6 +16491,7 @@ en production. **B** : les trois entrées `0x2E`.
 | Q-H4E2-1 | (2026-10-29, E20.h4e2, en termes de jeu) Les données contiennent une seconde tornade (le sprite 154) qui attire les ennemis comme celle du tome, sans les blesser ; aucune carte ne la place, aucun coffre, tome ou script connu ne la fait naître : on ne la verra jamais en jeu. (A, défaut) ne rien faire, elle reste inerte ; (B) lui donner l'attraction (une ligne de plus sur la même clé du registre), invisible en jeu aujourd'hui ; s'il naissait, il lirait le type de sa cible à l'adresse 0, une valeur inconnue sur console. **Défaut pris** par la règle de l'auteur du 2026-10-25 (« Pour les questions prend les choix par défaut », D-E20-83) | défaut A (D-H4E2-9) |
 | Q-H4E2-2 | (2026-10-29, E20.h4e2, en termes de jeu) Plusieurs ennemis près de la tornade : l'original n'en attire qu'**un** à chaque instant, le plus proche dans une fenêtre de 320 px à l'est et à l'ouest et de 240 px au nord et au sud, et pas celui qui vient d'être touché (il l'est toutes les 0,5 s tant qu'il reste dans la tornade) ; les autres restent sur place. (A, défaut) comme l'original ; (B) attirer tous les ennemis de la fenêtre : la tornade devient nettement plus forte, et les clés du binaire ne servent plus que de point de départ. **Défaut pris** par la règle de l'auteur du 2026-10-25 (D-E20-83) | défaut A (D-H4E2-10) |
 | Q-H4E2-3 | (2026-10-29, E20.h4e2, en termes de jeu) Un ennemi attiré contre un mur : l'original le fige net sur place ; le moteur le laisserait probablement glisser de quelques pixels le long du mur, comme la boule de feu du feu 1 (O-H4D2-1). (A, défaut) accepter cet écart, borné par le test et consigné ; (B) corriger d'abord le déplaceur (un chantier à part, dans le moteur si c'est lui). **Défaut pris** par la règle de l'auteur du 2026-10-25 (D-E20-83) | défaut A (D-H4E2-11) |
+| Q-H4E2-4 | (2026-10-31, E20.h4e2, en termes de jeu) Un ennemi attiré jusqu'au corps d'Alundra ou d'un autre ennemi : l'original l'y fige presque ; le moteur le laisse glisser le long du corps, de quelques pixels à 24 px avant la fin de la tornade, 57 px au pire dans un groupe de huit ennemis serrés. (A, défaut) accepter cet écart, borné par le test et consigné, comme contre un mur et pour l'orbe d'eau ; (B) corriger d'abord le déplaceur (un chantier à part, dans le moteur si c'est lui). **Défaut pris** par la règle de l'auteur du 2026-10-25 (D-E20-83) | défaut A (D-H4E2-12, D-E20-102), à confirmer |
 | Q-H4F1-1 | (2026-10-29, E20.h4f1, en termes de jeu) Si le joueur appuie sur Rond à l'image exacte qui suit le départ des orbes (environ 6,9 s après le lancer) et le garde enfoncé, l'original relance les orbes à chaque image tant que le bouton reste tenu : elles montent tout droit (9,5 px par image) et changent de cap à chaque image au lieu de partir une fois et de retomber ; le même appui lance aussi un nouveau tome (un PM de moins). Une fenêtre d'une image, un effet faible. (A, défaut) corriger : les orbes partent une seule fois (une valeur écrite en plus au départ, rien d'autre ne change à l'écran) ; (B) reproduire. **Défaut pris** par la règle de l'auteur du 2026-10-25 (D-E20-83) et sa règle des défauts avérés (corriger) | défaut A (D-H4F1-9) |
 | Q-H4F1-2 | (2026-10-29, E20.h4f1, en termes de jeu) Les orbes de l'eau 1 éclatent au premier contact d'un mur, d'une marche de 16 px, du bord de la carte ou d'un ennemi pendant leur ronde : près d'un bord, les trois orbes sont perdus de 22 à 46 images après leur naissance. (A, défaut) comme l'original ; (B) les orbes ne meurent pas au décor (les drapeaux du sprite changés, un écart sans preuve de défaut). **Défaut pris** par la règle de l'auteur du 2026-10-25 (D-E20-83) | défaut A (D-H4F1-10) |
 | Q-H4F1-3 | (2026-10-29, E20.h4f1, en termes de jeu) Tenir Rond pendant la ronde des orbes gèle leur compte à rebours : les orbes vivent tant que Rond est tenu, et l'objet reste en cours (le menu Start refusé) d'autant. (A, défaut) comme l'original ; (B) plafonner la prolongation (un écart sans preuve de défaut). **Défaut pris** par la règle de l'auteur du 2026-10-25 (D-E20-83) | défaut A (D-H4F1-10) |

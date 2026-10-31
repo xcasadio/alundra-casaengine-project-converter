@@ -1,0 +1,91 @@
+cast_pf                            E tc None tcD None tk {}                     tkD {}                             violations 0    diverging {}
+cast_pf_seedB                      E tc None tcD None tk {}                     tkD {}                             violations 0    diverging {}
+cast_pf_south                      E tc None tcD None tk {}                     tkD {}                             violations 0    diverging {}
+dx320_dec_pf                       B tc 188  tcD 188  tk {1: 188}               tkD {1: 188}                       violations 0    diverging {'target.y': 188, 'target.adjusted': 189, 'target.finx': 190, 'target.finy': 190, 'push values': 190}
+dx320_fix_pf                       B tc 188  tcD 188  tk {1: 188}               tkD {1: 188}                       violations 0    diverging {'target.y': 188, 'target.adjusted': 189, 'target.finx': 190, 'target.finy': 190, 'push values': 190}
+dx321_dec_pf                       E tc None tcD None tk {}                     tkD {}                             violations 0    diverging {}
+dx321_fix_pf                       E tc None tcD None tk {}                     tkD {}                             violations 0    diverging {}
+dy240_dec_pf                       B tc 201  tcD 201  tk {1: 201}               tkD {1: 201}                       violations 0    diverging {'target.y': 201, 'target.finx': 206, 'target.finy': 206, 'push values': 206, 'target.x': 212, 'target.adjusted': 212}
+dy240_fix_pf                       B tc 201  tcD 201  tk {1: 201}               tkD {1: 201}                       violations 0    diverging {'target.y': 201, 'target.finx': 206, 'target.finy': 206, 'push values': 206, 'target.x': 212, 'target.adjusted': 212}
+dy241_dec_pf                       E tc None tcD None tk {}                     tkD {}                             violations 0    diverging {}
+dy241_fix_pf                       E tc None tcD None tk {}                     tkD {}                             violations 0    diverging {}
+edge_east_dec_pf                   B tc 188  tcD 188  tk {1: 188}               tkD {1: 188}                       violations 0    diverging {'target.y': 188}
+edge_east_fix_pf                   B tc 188  tcD 188  tk {1: 188}               tkD {1: 188}                       violations 0    diverging {'target.y': 188}
+edge_north_dec_pf                  B tc 207  tcD 207  tk {1: 207}               tkD {1: 207}                       violations 0    diverging {'target.x': 207, 'target.finx': 208, 'target.finy': 208, 'target.adjusted': 208, 'push values': 208}
+edge_north_fix_pf                  B tc 207  tcD 207  tk {1: 207}               tkD {1: 207}                       violations 0    diverging {'target.x': 207, 'target.finx': 208, 'target.finy': 208, 'target.adjusted': 208, 'push values': 208}
+edge_south_dec_pf                  E tc 200  tcD 200  tk {1: 200}               tkD {1: 200}                       violations 0    diverging {}
+edge_south_fix_pf                  E tc 200  tcD 200  tk {1: 200}               tkD {1: 200}                       violations 0    diverging {}
+edge_west_dec_pf                   E tc 204  tcD 204  tk {1: 204}               tkD {1: 204}                       violations 0    diverging {}
+edge_west_fix_pf                   E tc 204  tcD 204  tk {1: 204}               tkD {1: 204}                       violations 0    diverging {}
+full_table_pf                      E tc None tcD None tk {}                     tkD {}                             violations 0    diverging {}
+hurt100_pf                         E tc None tcD None tk {}                     tkD {}                             violations 0    diverging {}
+hurt10_pf                          E tc None tcD None tk {}                     tkD {}                             violations 0    diverging {}
+hurt190_pf                         E tc None tcD None tk {}                     tkD {}                             violations 0    diverging {}
+hurt212_pf                         E tc None tcD None tk {}                     tkD {}                             violations 0    diverging {}
+hurt213_pf                         E tc None tcD None tk {}                     tkD {}                             violations 0    diverging {}
+hurt214_pf                         E tc None tcD None tk {}                     tkD {}                             violations 0    diverging {}
+hurt215_pf                         E tc None tcD None tk {}                     tkD {}                             violations 0    diverging {}
+hurt216_pf                         E tc None tcD None tk {}                     tkD {}                             violations 0    diverging {}
+hurt230_pf                         E tc None tcD None tk {}                     tkD {}                             violations 0    diverging {}
+hurt33_pf                          E tc None tcD None tk {}                     tkD {}                             violations 0    diverging {}
+hurt34_pf                          E tc None tcD None tk {}                     tkD {}                             violations 0    diverging {}
+hurt35_pf                          E tc None tcD None tk {}                     tkD {}                             violations 0    diverging {}
+hurt36_pf                          E tc None tcD None tk {}                     tkD {}                             violations 0    diverging {}
+in_box_dec_pf                      B tc 192  tcD 192  tk {1: 192}               tkD {1: 192}                       violations 0    diverging {'target.y': 192, 'target.finx': 197, 'target.finy': 197, 'push values': 197, 'target.x': 207, 'target.adjusted': 207}
+in_box_fix_pf                      B tc 192  tcD 192  tk {1: 192}               tkD {1: 192}                       violations 0    diverging {'target.y': 192, 'target.finx': 197, 'target.finy': 197, 'push values': 197, 'target.x': 207, 'target.adjusted': 207}
+not_class_a_pf                     E tc None tcD None tk {}                     tkD {}                             violations 0    diverging {}
+not_class_a_plus_class_a_pf        B tc 193  tcD 193  tk {2: 193}               tkD {2: 193}                       violations 0    diverging {'target.x': 193, 'target.y': 193, 'target.adjusted': 194, 'target.finx': 195, 'target.finy': 195, 'push values': 195}
+one_far_dec_pf                     B tc 205  tcD 205  tk {1: 205}               tkD {1: 205}                       violations 0    diverging {'target.x': 205, 'target.adjusted': 206, 'target.finx': 208, 'target.finy': 208, 'push values': 208}
+one_far_fix_pf                     B tc 205  tcD 205  tk {1: 205}               tkD {1: 205}                       violations 0    diverging {'target.x': 205, 'target.adjusted': 206, 'target.finx': 208, 'target.finy': 208, 'push values': 208}
+one_far_south_dec_pf               B tc 193  tcD 193  tk {1: 193}               tkD {1: 193}                       violations 0    diverging {'target.x': 193, 'target.y': 193, 'target.adjusted': 194, 'target.finx': 195, 'target.finy': 195, 'push values': 195}
+one_far_south_fix_pf               B tc 193  tcD 193  tk {1: 193}               tkD {1: 193}                       violations 0    diverging {'target.x': 193, 'target.y': 193, 'target.adjusted': 194, 'target.finx': 195, 'target.finy': 195, 'push values': 195}
+one_free_slot_pf                   E tc None tcD None tk {}                     tkD {}                             violations 0    diverging {}
+ring8_dec_pf                       R tc 104  tcD 104  tk {2: 104}               tkD {2: 104, 4: 148, 3: 178}       violations 466  diverging {'target.y': 104, 'target.c1d0': 110, 'generator': 110, 'target.finx': 111, 'target.finy': 111, 'target.adjusted': 111, 'target.x': 111, 'push values': 111, 'push (tick, slot)': 111, 'touches': 122}
+ring8_fix_pf                       R tc 104  tcD 104  tk {2: 104}               tkD {2: 104, 4: 148, 3: 178}       violations 466  diverging {'target.y': 104, 'target.c1d0': 110, 'generator': 110, 'target.finx': 111, 'target.finy': 111, 'target.adjusted': 111, 'target.x': 111, 'push values': 111, 'push (tick, slot)': 111, 'touches': 122}
+ring8_ties_dec_pf                  R tc 101  tcD 101  tk {7: 101, 2: 189}       tkD {7: 101, 8: 165, 2: 189}       violations 125  diverging {'target.y': 101, 'target.finx': 108, 'target.finy': 108, 'push values': 108, 'target.x': 118, 'target.adjusted': 118, 'target.c1d0': 137, 'generator': 137, 'touches': 137, 'push (tick, slot)': 138}
+ring8_ties_fix_pf                  R tc 101  tcD 101  tk {7: 101, 2: 189}       tkD {7: 101, 8: 165, 2: 189}       violations 125  diverging {'target.y': 101, 'target.finx': 108, 'target.finy': 108, 'push values': 108, 'target.x': 118, 'target.adjusted': 118, 'target.c1d0': 137, 'generator': 137, 'touches': 137, 'push (tick, slot)': 138}
+skip_then_pick_dec_pf              B tc 204  tcD 204  tk {2: 204}               tkD {2: 204}                       violations 0    diverging {'target.y': 204, 'target.adjusted': 205, 'target.finx': 206, 'target.finy': 206, 'push values': 206}
+skip_then_pick_fix_pf              B tc 204  tcD 204  tk {2: 204}               tkD {2: 204}                       violations 0    diverging {'target.y': 204, 'target.adjusted': 205, 'target.finx': 206, 'target.finy': 206, 'push values': 206}
+skip_then_pick_rev_dec_pf          B tc 204  tcD 204  tk {1: 204}               tkD {1: 204}                       violations 0    diverging {'target.y': 204, 'target.adjusted': 205, 'target.finx': 206, 'target.finy': 206, 'push values': 206}
+skip_then_pick_rev_fix_pf          B tc 204  tcD 204  tk {1: 204}               tkD {1: 204}                       violations 0    diverging {'target.y': 204, 'target.adjusted': 205, 'target.finx': 206, 'target.finy': 206, 'push values': 206}
+step_col5_dec_pf                   B tc 36   tcD 36   tk {1: 36}                tkD {1: 36}                        violations 0    diverging {'target.y': 36, 'target.finx': 41, 'target.finy': 41, 'push values': 41}
+step_col5_fix_pf                   B tc 36   tcD 36   tk {1: 36}                tkD {1: 36}                        violations 0    diverging {'target.y': 36, 'target.finx': 41, 'target.finy': 41, 'push values': 41}
+three_dec_pf                       B tc 203  tcD 203  tk {1: 203}               tkD {1: 203}                       violations 0    diverging {'target.y': 203}
+three_fix_pf                       B tc 196  tcD 196  tk {3: 196}               tkD {3: 196}                       violations 0    diverging {'target.x': 196, 'target.finx': 197, 'target.finy': 197, 'target.adjusted': 197, 'push values': 197}
+tie2_dec_pf                        B tc 191  tcD 191  tk {1: 191}               tkD {1: 191}                       violations 0    diverging {'target.x': 191, 'target.finx': 192, 'target.finy': 192, 'target.adjusted': 192, 'push values': 192}
+tie2_fix_pf                        B tc 192  tcD 192  tk {2: 192}               tkD {2: 192}                       violations 0    diverging {'target.x': 192, 'target.finx': 194, 'target.finy': 194, 'push values': 194}
+topslot_bin_pf                     E tc None tcD None tk {}                     tkD {}                             violations 0    diverging {}
+topslot_fix_pf                     B tc 205  tcD 205  tk {12: 205}              tkD {12: 205}                      violations 0    diverging {'target.x': 205, 'target.adjusted': 206, 'target.finx': 208, 'target.finy': 208, 'push values': 208}
+topslot_qfix_pf                    B tc 205  tcD 205  tk {12: 205}              tkD {12: 205}                      violations 0    diverging {'target.x': 205, 'target.adjusted': 206, 'target.finx': 208, 'target.finy': 208, 'push values': 208}
+two_wrong_order_dec_pf             B tc 199  tcD 199  tk {2: 199, 1: 206}       tkD {2: 199, 1: 206}               violations 0    diverging {'target.x': 206, 'target.finx': 207, 'target.finy': 207, 'push values': 207}
+two_wrong_order_fix_pf             B tc 184  tcD 184  tk {2: 184}               tkD {2: 184}                       violations 0    diverging {'target.y': 185, 'target.finx': 190, 'target.finy': 190, 'push values': 190}
+vanish60_dec_pf                    E tc None tcD None tk {}                     tkD {}                             violations 0    diverging {}
+vanish60_fix_pf                    E tc None tcD None tk {}                     tkD {}                             violations 0    diverging {}
+wall_col5_block_dec_pf             B tc 36   tcD 36   tk {1: 36}                tkD {1: 36}                        violations 0    diverging {'target.y': 36, 'target.finx': 41, 'target.finy': 41, 'push values': 41}
+wall_col5_block_fix_pf             B tc 36   tcD 36   tk {1: 36}                tkD {1: 36}                        violations 0    diverging {'target.y': 36, 'target.finx': 41, 'target.finy': 41, 'push values': 41}
+wall_col5_enemylike_dec_pf         B tc 36   tcD 36   tk {1: 36}                tkD {1: 36}                        violations 0    diverging {'target.y': 36, 'target.finx': 41, 'target.finy': 41, 'push values': 41}
+wall_col5_enemylike_fix_pf         B tc 36   tcD 36   tk {1: 36}                tkD {1: 36}                        violations 0    diverging {'target.y': 36, 'target.finx': 41, 'target.finy': 41, 'push values': 41}
+water_cols6_8_dec_pf               B tc 205  tcD 205  tk {1: 205}               tkD {1: 205}                       violations 0    diverging {'target.x': 205, 'target.adjusted': 206, 'target.finx': 208, 'target.finy': 208, 'push values': 208}
+water_cols6_8_fix_pf               B tc 205  tcD 205  tk {1: 205}               tkD {1: 205}                       violations 0    diverging {'target.x': 205, 'target.adjusted': 206, 'target.finx': 208, 'target.finy': 208, 'push values': 208}
+
+E 30 ['cast_pf', 'cast_pf_seedB', 'cast_pf_south', 'dx321_dec_pf', 'dx321_fix_pf', 'dy241_dec_pf', 'dy241_fix_pf', 'edge_south_dec_pf', 'edge_south_fix_pf', 'edge_west_dec_pf', 'edge_west_fix_pf', 'full_table_pf', 'hurt100_pf', 'hurt10_pf', 'hurt190_pf', 'hurt212_pf', 'hurt213_pf', 'hurt214_pf', 'hurt215_pf', 'hurt216_pf', 'hurt230_pf', 'hurt33_pf', 'hurt34_pf', 'hurt35_pf', 'hurt36_pf', 'not_class_a_pf', 'one_free_slot_pf', 'topslot_bin_pf', 'vanish60_dec_pf', 'vanish60_fix_pf']
+B 35 ['dx320_dec_pf', 'dx320_fix_pf', 'dy240_dec_pf', 'dy240_fix_pf', 'edge_east_dec_pf', 'edge_east_fix_pf', 'edge_north_dec_pf', 'edge_north_fix_pf', 'in_box_dec_pf', 'in_box_fix_pf', 'not_class_a_plus_class_a_pf', 'one_far_dec_pf', 'one_far_fix_pf', 'one_far_south_dec_pf', 'one_far_south_fix_pf', 'skip_then_pick_dec_pf', 'skip_then_pick_fix_pf', 'skip_then_pick_rev_dec_pf', 'skip_then_pick_rev_fix_pf', 'step_col5_dec_pf', 'step_col5_fix_pf', 'three_dec_pf', 'three_fix_pf', 'tie2_dec_pf', 'tie2_fix_pf', 'topslot_fix_pf', 'topslot_qfix_pf', 'two_wrong_order_dec_pf', 'two_wrong_order_fix_pf', 'wall_col5_block_dec_pf', 'wall_col5_block_fix_pf', 'wall_col5_enemylike_dec_pf', 'wall_col5_enemylike_fix_pf', 'water_cols6_8_dec_pf', 'water_cols6_8_fix_pf']
+R 4 ['ring8_dec_pf', 'ring8_fix_pf', 'ring8_ties_dec_pf', 'ring8_ties_fix_pf']
+
+B push values 32
+B target.adjusted 23
+B target.finx 32
+B target.finy 32
+B target.x 19
+B target.y 23
+R generator 4
+R push (tick, slot) 4
+R push values 4
+R target.adjusted 4
+R target.c1d0 4
+R target.finx 4
+R target.finy 4
+R target.x 4
+R target.y 4
+R touches 4
+
