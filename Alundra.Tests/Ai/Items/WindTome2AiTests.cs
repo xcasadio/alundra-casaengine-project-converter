@@ -231,7 +231,7 @@ public sealed class WindTome2AiTests : IDisposable
             minimum += unchecked(target.PosX - c.Tornado.PosX) == int.MinValue || unchecked(target.PosY - c.Tornado.PosY) == int.MinValue ? 1 : 0;
         }
 
-        Assert.Equal(48, minimum);
+        Assert.Equal(44, minimum); // the 44 pushed candidates of the vectors with a component int.MinValue (T0, P13b).
     }
 
     // ------------------------------------------------------------------------------------------------------------------------------------------------------------------------

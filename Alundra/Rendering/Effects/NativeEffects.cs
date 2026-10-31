@@ -3,6 +3,7 @@
 using System;
 using Alundra.Rng;
 using Alundra.Audio;
+using Alundra.Entities;
 
 namespace Alundra.Rendering.Effects;
 
@@ -138,6 +139,39 @@ public static class NativeEffects
         if (slot != null)
         {
             CreatedForTests?.Invoke(slot);
+        }
+    }
+
+    /// <summary>The global effect of the cancellation of the wind tome 2 (<c>0x80034EC4</c>: <c>CreateEffectEntity(0, 0x12, 0, X, Y, Z + r2)</c>), bank 0, effect 18.</summary>
+    public const int TornadoCancelEffect = 0x12;
+
+    /// <summary>The number of effects a tornado gives when it is cancelled (<c>0x80034EC4</c>: the loop counts to 16).</summary>
+    public const int TornadoCancelEffectCount = 16;
+
+    /// <summary>
+    /// E20.h4e2 (docs/plan-e20-heros.md section 1.31.8, D-H4E2-6): one of the 16 effects of the cancellation of a tornado of the wind tome 2 (<c>0x80034EC4</c>). Two numbers are drawn FIRST, in this order, whether the effect can be created or not: <c>r1</c> below 32 and <c>r2</c> below
+    /// <c>0x600001</c> (0 to 96 pixels); the effect 18 of the animation 0 is created by <paramref name="create"/> (the creation of the caller: <c>EffectStage.CreateNow</c> in production, an immediate creation, never a queued one: the draws and the effects must be read at the return of the cancellation)
+    /// at the raw position (<paramref name="x"/>, <paramref name="y"/>) of the tornado and at <paramref name="z"/> + <c>r2</c>, <paramref name="z"/> being the tornado's Z in the binary's frame (<c>PosZ + 1</c>, ADR-0026). ONLY IF it was created, a third number <c>r3</c> below <c>0x10001</c> is drawn and gives its forces:
+    /// <c>OffsetXList[r1] &lt;&lt; 9</c>, <c>OffsetYList[r1] &lt;&lt; 9</c> and <c>r3 - 0x8000</c>. A refused creation (a full reservoir) draws two numbers and writes nothing. No sound is played. The slot is handed to <see cref="CreatedForTests"/> once its forces are written.
+    /// </summary>
+    public static EffectSlot? CreateTornadoCancelEffect(Func<bool, int, int, int, int, int, EffectSlot?> create, int x, int y, int z)
+    {
+        unchecked
+        {
+            var r1 = (int)(((ulong)(uint)GameRandom.Next() * 0x20) >> 32);
+            var r2 = (int)(((ulong)(uint)GameRandom.Next() * 0x600001) >> 32);
+            var slot = create(false, TornadoCancelEffect, 0, x, y, z + r2);
+            if (slot == null)
+            {
+                return null;
+            }
+
+            var r3 = (int)(((ulong)(uint)GameRandom.Next() * 0x10001) >> 32);
+            slot.ForceX = AnimationTables.OffsetXList[r1] << 9;
+            slot.ForceY = AnimationTables.OffsetYList[r1] << 9;
+            slot.ForceZ = r3 - 0x8000;
+            CreatedForTests?.Invoke(slot);
+            return slot;
         }
     }
 
