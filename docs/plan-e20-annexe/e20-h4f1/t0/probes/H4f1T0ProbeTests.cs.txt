@@ -1,0 +1,757 @@
+#nullable enable
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.IO;
+using System.Linq;
+using System.Reflection;
+using System.Text.Json;
+using Alundra.Ai;
+using Alundra.Ai.Items;
+using Alundra.Audio;
+using Alundra.Combat;
+using Alundra.Entities;
+using Alundra.Events;
+using Alundra.Hero;
+using Alundra.Maps;
+using Alundra.Rendering.Effects;
+using Alundra.Rng;
+using Alundra.Session;
+using Alundra.Tests.Audio;
+using Alundra.Tests.Support;
+using Alundra.Transitions;
+using Xunit;
+
+namespace Alundra.Tests.Probes;
+
+/// <summary>
+/// E20.h4f1 T0 THROWAWAY probes P1 to P25 (never committed as code; kept as .cs.txt in the annex). The pilot 0x80035790, the cancellation 0x80034C54 and C75 0x8007BD8C are throwaway ports written from the plan's facts only. The scenario of each run is the META of the key itself
+/// (H4F1_KEYS = disc/keys, H4F1_CRIT = the critic's folder); the rows are written as JSON for t0/probes/cmp_probe.py.
+/// </summary>
+[Collection(MusicPlayerSingletonCollection.Name)]
+public sealed class H4f1T0ProbeTests : IDisposable
+{
+    private static readonly string Out = Environment.GetEnvironmentVariable("H4F1_OUT") ?? Path.GetTempPath();
+    private static readonly string Keys = Environment.GetEnvironmentVariable("H4F1_KEYS") ?? "";
+    private static readonly string Aimed = Environment.GetEnvironmentVariable("H4F1_AIMED") ?? "";
+
+    private const int Orb = 19;
+    private const int Item = 0x2D;
+    private const uint Up = 0x1000, Right = 0x2000, Down = 0x4000, Left = 0x8000, Circle = 0x20, Cross = 0x40;
+
+    public H4f1T0ProbeTests()
+    {
+        CultureInfo.CurrentCulture = CultureInfo.InvariantCulture;
+        GameState.Instance.ResetForTests();
+        WarpDirector.Instance.ResetForTests();
+    }
+
+    public void Dispose()
+    {
+        PlayerManager.ItemStartForTests = null;
+        PlayerManager.ItemDriverForTests = null;
+        PlayerManager.ItemCancelForTests = null;
+        NativeEffects.CreatedForTests = null;
+        EventProgramRunner.NativeSpriteTypeFilterForTests = null;
+        GameState.Instance.ResetForTests();
+        WarpDirector.Instance.ResetForTests();
+    }
+
+    private sealed class Sounds : ISoundPlayer
+    {
+        internal int Tick;
+        internal readonly List<(int Tick, int Sfx)> Played = new();
+        public void PlaySfx(int sfxId) => Played.Add((Tick, sfxId));
+        public void RemixVoice(int sfxId, int left, int right) { }
+        public void FlushFrameSounds() { }
+        public void StopAllSfx() { }
+    }
+
+    internal sealed record Sc(string Name, int Ticks, uint Seed, int HeroX, int HeroY, int Hp, int HpMax, int? Hurt, List<(int X, int Y)> Targets, Dictionary<int, int[]> Remove, string Cells,
+        bool Inclusive, int Sort, bool Once, Func<int, uint> Pad, int? Lock = null, string? FieldName = null);
+
+    private static Func<int, uint> Spans(params (int A, int B, uint Bits)[] spans) => t =>
+    {
+        var v = t == 1 ? Circle : 0u;
+        foreach (var (a, b, bits) in spans)
+        {
+            if (t >= a && t <= b)
+            {
+                v |= bits;
+            }
+        }
+
+        return v;
+    };
+
+    private static Func<int, uint> PadOf(string name) => name switch
+    {
+        "walk_east" => Spans((175, 250, Right)),
+        "walk_south_west" => Spans((175, 215, Down | Left)),
+        "walk_north_into_wall" => Spans((175, 260, Up)),
+        "circle_tap_200" => Spans((200, 204, Circle)),
+        "circle_hold_330_360" => Spans((330, 360, Circle)),
+        "circle_hold_343_350" or "circle_hold_343_350_circfix" => Spans((343, 350, Circle)),
+        "circle_hold_342_346" => Spans((342, 346, Circle)),
+        _ => Spans(),
+    };
+
+    private static Func<int, int, CutBench.Cell>? FieldOf(string name)
+    {
+        static Func<int, int, CutBench.Cell> Cols(int a, int b, CutBench.Cell v) => (col, _) => col >= a && col <= b ? v : default;
+        return name switch
+        {
+            "wall_col5" => Cols(5, 5, new CutBench.Cell(0x40, 0)),
+            "step_hb1_col5_9" => Cols(5, 9, new CutBench.Cell(0, 1)),
+            "water_cols5_12" => Cols(5, 12, new CutBench.Cell(0, 0, null, 0x08)),
+            "hero_in_water_cols3_5" => Cols(3, 5, new CutBench.Cell(0, 0, null, 0x08)),
+            "walk_north_into_wall" => (col, row) => row == 4 ? new CutBench.Cell(0x40, 0) : default,
+            _ => null,
+        };
+    }
+
+    /// <summary>The scenario of a key from its own meta; the settings by the name (the plan's table of the keys).</summary>
+    private static Sc Load(string name)
+    {
+        using var doc = JsonDocument.Parse(File.ReadAllText(Path.Combine(Keys, name == "cast_seedB" ? "water1_cast_pf_seedB.json" : "water1_" + name + "_pf.json")));
+        var meta = doc.RootElement.GetProperty("meta");
+        var targets = new List<(int, int)>();
+        foreach (var t in meta.GetProperty("targets").EnumerateArray())
+        {
+            targets.Add((t[0].GetInt32(), t[1].GetInt32()));
+        }
+
+        var remove = new Dictionary<int, int[]>();
+        foreach (var p in meta.GetProperty("remove").EnumerateObject())
+        {
+            remove[int.Parse(p.Name, CultureInfo.InvariantCulture)] = p.Value.EnumerateArray().Select(v => v.GetInt32()).ToArray();
+        }
+
+        var qfix = name.Contains("qfix", StringComparison.Ordinal);
+        var hp = meta.GetProperty("herohp");
+        var hero = meta.GetProperty("hero");
+        return new Sc(name, meta.GetProperty("ticks").GetInt32(), (uint)meta.GetProperty("seed").GetInt64(), hero[0].GetInt32(), hero[1].GetInt32(), hp[0].GetInt32(), hp[1].GetInt32(),
+            meta.GetProperty("hurt").ValueKind == JsonValueKind.Number ? meta.GetProperty("hurt").GetInt32() : null, targets, remove, meta.GetProperty("cells").GetString()!,
+            qfix, qfix ? 2 : 3, name.Contains("circfix", StringComparison.Ordinal), PadOf(name), null, FieldOf(name) is null ? null : name);
+    }
+
+    internal static Sc Critic(string name) => name switch
+    {
+        "edge_w40" => new Sc(name, 420, 0x12345678, 40, 100, 4, 12, null, new(), new(), "flat", false, 3, false, Spans()),
+        "lock200" => new Sc(name, 240, 0x12345678, 100, 100, 4, 12, null, new(), new(), "flat", false, 3, false, Spans(), 200),
+        "lock342" => new Sc(name, 382, 0x12345678, 100, 100, 4, 12, null, new(), new(), "flat", false, 3, false, Spans(), 342),
+        "lockfull100" => new Sc(name, 130, 0x12345678, 100, 100, 4, 12, null, Enumerable.Repeat((1100, 900), 62).ToList(), new(), "flat", false, 3, false, Spans(), 100),
+        "jump200" => new Sc(name, 280, 0x12345678, 100, 100, 4, 12, null, new(), new(), "flat", false, 3, false, Spans((200, 202, Cross))),
+        _ => throw new InvalidOperationException(name),
+    };
+
+    // ------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+    private sealed class Run : IDisposable
+    {
+        internal readonly HitArena Arena;
+        internal readonly Sounds Heard = new();
+        internal readonly Sc S;
+        internal int Tick;
+        internal int HealCounter;
+        internal readonly List<(int Tick, string Event)> Events = new();
+        internal readonly List<(int Tick, int Slot, int X, int Y, int Angle, int Radius)> Pushes = new();
+        internal readonly Dictionary<int, uint> Head = new();
+        internal readonly Dictionary<int, uint> After = new();
+        internal readonly List<object> Rows = new();
+        internal readonly List<string> Notes = new();
+        internal readonly List<string> CancelStacks = new();
+        private readonly List<IDisposable> _reg = new();
+        private HashSet<int> _fxSeen = new();
+        private readonly Dictionary<EntityScriptProxy, int> _slotOf = new(ReferenceEqualityComparer.Instance);
+
+        internal Run(Sc s)
+        {
+            S = s;
+            var startY = s.HeroY > 800 ? 100 : s.HeroY;
+            Arena = new HitArena("h4f1t0-" + s.Name, s.HeroX, startY, new List<int[]>(), 24, 0);
+            try
+            {
+                SyntheticField.Install(Arena.Arc, FieldOf(s.FieldName ?? ""));
+                if (startY != s.HeroY)
+                {
+                    Arena.Arc.PlaceHero(s.HeroX, s.HeroY, 0);
+                }
+
+                var keep = new HashSet<EntityScriptProxy>(Arena.Targets) { Arena.Hero };
+                foreach (var other in Arena.Arc.Entities.Where(e => !keep.Contains(e)).ToList())
+                {
+                    other.Status = EntityStatus.FlagToDestroy;
+                }
+
+                Arena.Arc.Proxy.RecycleDestroyedEntities();
+                typeof(WorldProxy).GetField("<SoundPlayer>k__BackingField", BindingFlags.Instance | BindingFlags.NonPublic)!.SetValue(Arena.Arc.Proxy, Heard);
+                Arena.Arc.Give(Item);
+                Arena.Arc.SetMp(4, 4);
+                PlayerManager.SetCurrentItemId(GameState.Instance, Item);
+                Arena.Hero.Hp = s.Hp;
+                Arena.Hero.HpMax = s.HpMax;
+                Arena.Hero.FrameCollisionTickCounter = 0;
+                Arena.Hero.DamagedTickCounter = 0;
+                Arena.Hero.HitCounter = 0;
+                Arena.Hero.TouchingEntity = null;
+                foreach (var t in s.Targets)
+                {
+                    Arena.Targets.Add(Block(t.X, t.Y));
+                }
+
+                PlayerManager.ItemStartForTests = PlayerManager.TomeStart;
+                PlayerManager.ItemDriverForTests = (hero, _) => Driver(hero);
+                PlayerManager.ItemCancelForTests = (hero, item) =>
+                {
+                    CancelStacks.Add(Tick + ":" + string.Join(" < ", new System.Diagnostics.StackTrace().GetFrames().Skip(2).Take(4).Select(f => f.GetMethod()?.Name)));
+                    if (item is Item or 0x2E)
+                    {
+                        Cancel(hero);
+                    }
+                };
+                var runner = Arena.Arc.Runner;
+                runner.NativeHandlersEnabled = false;
+                EventProgramRunner.NativeSpriteTypeFilterForTests = new HashSet<int> { Orb };
+                typeof(EventProgramRunner).GetField("<NativeSprites>k__BackingField", BindingFlags.Instance | BindingFlags.NonPublic)!.SetValue(runner, new NativeSpriteRegistry());
+                _reg.Add(runner.NativeSprites.Register(ScriptHelper.ProgramCTick, 75, new[] { Orb }, (entity, context, state) => OrbTick(entity, context)));
+                NativeEffects.CreatedForTests = slot => Events.Add((Tick, $"fx({slot.TargetEffect},{slot.TargetAnimation},{slot.X},{slot.Y},{slot.Z})"));
+            }
+            catch
+            {
+                Dispose();
+                throw;
+            }
+        }
+
+        private IEntityWorldContext World => (IEntityWorldContext)Arena.Arc.Proxy;
+
+        private EntityScriptProxy Block(int x, int y)
+        {
+            var block = World.SpawnEntityBySpriteIndex(Arena.Hero, false, 25, x << 16, y << 16, 0, 0);
+            Assert.NotNull(block);
+            block!.PosZ = 0;
+            block.Flags |= EntityFlags.ClassA;
+            block.Hp = 5000;
+            return block;
+        }
+
+        private static uint State() => unchecked((uint)GameRandom.RandomSeed);
+
+        // ---- the words +0x280..+0x290 : pairs of shorts, low first, signed 32 bits
+        internal static int W(EntityScriptProxy e, int pair) => (e.AIValues[2 * pair] & 0xFFFF) | (e.AIValues[2 * pair + 1] << 16);
+
+        internal static void SetW(EntityScriptProxy e, int pair, int v)
+        {
+            e.AIValues[2 * pair] = (short)v;
+            e.AIValues[2 * pair + 1] = (short)(v >> 16);
+        }
+
+        private static readonly (int Tick, int P0, int P1, int P2, int P3, int Base, int Dur)[] Table =
+        {
+            (40, 1024, 3072, 16, 7, 0, 340), (60, 1024, 3072, 16, 7, 85, 340), (80, 1024, 3072, 16, 7, 170, 340),
+        };
+
+        // ---- the pilot 0x80035790 (throwaway port from the plan's facts)
+        private int Driver(EntityScriptProxy hero)
+        {
+            var entities = World.SpawnedEntities;
+            var count = TargetQuery.StoredCount(entities);
+            switch (hero.ItemUsePhase)
+            {
+                case 0:
+                {
+                    if (PlayerManager.TomeSlopeGuard(hero) != 0)
+                    {
+                        return 1;
+                    }
+
+                    var counter = hero.ItemUseCounter;
+                    foreach (var r in Table)
+                    {
+                        if (counter < r.Tick)
+                        {
+                            return 0;
+                        }
+
+                        if (counter == r.Tick)
+                        {
+                            var orb = World.SpawnEntityBySpriteIndex(hero, false, Orb, hero.PosX, hero.PosY, hero.PosZ + 0x80000, 0);
+                            if (orb is not null)
+                            {
+                                TomeWords.Write274(orb, r.P0);
+                                orb.DelayOrAngleOrEntityId = r.P1;
+                                orb.ItemState = r.P2;
+                                SetW(orb, 0, r.P3);
+                                SetW(orb, 1, 1);
+                                SetW(orb, 2, 0);
+                                SetW(orb, 3, (r.Base + r.P3 * counter) % 256);
+                                SetW(orb, 4, r.Dur - counter);
+                            }
+                        }
+                    }
+
+                    HealCounter = 0;
+                    hero.ItemUsePhase = 1;
+                    return 0;
+                }
+
+                case 1:
+                {
+                    if (PlayerManager.TomeSlopeGuard(hero) != 0)
+                    {
+                        return 1;
+                    }
+
+                    HealCounter++;
+                    if (HealCounter == 30)
+                    {
+                        HeroHeals.LargeHeart(World, GameState.Instance, hero);
+                        hero.ScriptHost?.SoundPlayer?.PlaySfx(NativeEffects.LifeVesselSfx);
+                    }
+
+                    if (HealCounter >= 60)
+                    {
+                        hero.TargetAnimationId = PlayerManager.TomeEndAnimationId;
+                        hero.ItemUsePhase = 2;
+                    }
+
+                    return 0;
+                }
+
+                case 2:
+                {
+                    if (hero.TargetAnimationId == PlayerManager.TomeEndAnimationId)
+                    {
+                        return 0;
+                    }
+
+                    if (count <= 0)
+                    {
+                        return 1;
+                    }
+
+                    foreach (var e in entities)
+                    {
+                        if (e.Slot >= 1 && e.Slot <= count && e.SpriteType == Orb && W(e, 4) > 0)
+                        {
+                            return 0;
+                        }
+                    }
+
+                    return 1;
+                }
+
+                default:
+                    return 0;
+            }
+        }
+
+        // ---- the cancellation 0x80034C54 (throwaway port)
+        private void Cancel(EntityScriptProxy hero)
+        {
+            var entities = World.SpawnedEntities;
+            var count = TargetQuery.StoredCount(entities);
+            var stage = hero.ScriptHost.EffectStage;
+            foreach (var e in entities.ToList())
+            {
+                if (e.Slot < 1 || e.Slot > count || e.SpriteType != Orb || e.Status != EntityStatus.Normal)
+                {
+                    continue;
+                }
+
+                var made = stage?.CreateNow(false, 26, 0, e.PosX, e.PosY, unchecked(e.PosZ + 1));
+                if (made is not null)
+                {
+                    NativeEffects.CreatedForTests?.Invoke(made);
+                }
+
+                World.DestroyEntity(e);
+            }
+        }
+
+        // ---- C75 0x8007BD8C (throwaway port)
+        private void OrbTick(EntityScriptProxy orb, IEntityWorldContext context)
+        {
+            var hero = Arena.Hero;
+            var held = (GameState.Instance.TickPad.ButtonsHold & PadState.Circle) != 0;
+            if (!held)
+            {
+                SetW(orb, 4, unchecked(W(orb, 4) - 1));
+            }
+
+            var dur = W(orb, 4);
+            if (dur > 0)
+            {
+                var mode = W(orb, 1);
+                var r = RadiusWord(orb);
+                var p0 = TomeWords.Read274(orb);
+                var p2 = orb.ItemState;
+                var target = mode == 0 ? p0 : orb.DelayOrAngleOrEntityId;
+                bool still;
+                if (target < r)
+                {
+                    r -= p2;
+                    still = target < r;
+                }
+                else
+                {
+                    r += p2 + (r < p0 ? 64 : 0);
+                    still = r < target;
+                }
+
+                if (!still)
+                {
+                    r = target;
+                    SetW(orb, 1, mode ^ 1);
+                }
+
+                SetW(orb, 2, r);
+                var angle = (AngleWord(orb) + W(orb, 0)) & 0xFF;
+                SetW(orb, 3, angle);
+                var sinR = SpellSineTable.Sin[angle] * r;
+                var cosR = SpellSineTable.Cos[angle] * r;
+                orb.PreviousAdjustedForceX = unchecked(hero.PosX + sinR * 3 + hero.ForceX - orb.PosX);
+                orb.PreviousAdjustedForceY = unchecked(hero.PosY + cosR * 2 + hero.ForceY - orb.PosY);
+                orb.ForceZ = unchecked(hero.PosZ - orb.PosZ + 0x80000);
+                Pushes.Add((Tick, orb.Slot, orb.PreviousAdjustedForceX, orb.PreviousAdjustedForceY, angle, r));
+                return;
+            }
+
+            if (dur == 0)
+            {
+                var type = (orb.CurrentAttack?.Attribute ?? 0) & 0xF;
+                var entities = context.SpawnedEntities;
+                var found = TargetQuery.Find(entities, TargetQuery.StoredCount(entities), orb, EntityFlags.ClassA, type, S.Inclusive, S.Sort);
+                int d;
+                if (found.Count > 0 && TargetQuery.DistanceKey(orb, found[0]) < 0x3840)
+                {
+                    d = (int)ScriptHelper.GetDirectionToTarget(unchecked(found[0].PosX - orb.PosX), unchecked(found[0].PosY - orb.PosY));
+                }
+                else
+                {
+                    d = EnemyHelpers.Below(32);
+                }
+
+                TomeWords.Write274(orb, AnimationTables.OffsetXList[d] << 8);
+                orb.DelayOrAngleOrEntityId = AnimationTables.OffsetYList[d] << 8;
+                var gravityBefore = orb.Controller?.Settings.Gravity;
+                var maxFallBefore = orb.Controller?.Settings.MaxFallSpeed;
+                var flagsBefore = orb.Flags;
+                var maskBefore = orb.Controller?.Settings.WalkabilityMask;
+                orb.Flags |= 0x2130;
+                if (Environment.GetEnvironmentVariable("H4F1_NORESYNC") != "1")
+                {
+                    orb.ResyncControllerFromFlags();
+                }
+
+                Notes.Add($"{Tick}:slot{orb.Slot}: controller={(orb.Controller is null ? "none" : "yes")} gravity before={gravityBefore} after={orb.Controller?.Settings.Gravity} maxfall before={maxFallBefore} after={orb.Controller?.Settings.MaxFallSpeed} flags before=0x{flagsBefore:X} after=0x{orb.Flags:X} walkabilityMask before={maskBefore} after={orb.Controller?.Settings.WalkabilityMask}");
+                orb.ForceZ = 0xA0000;
+                if (S.Once)
+                {
+                    SetW(orb, 4, -1);
+                }
+            }
+
+            orb.PreviousAdjustedForceX = TomeWords.Read274(orb);
+            orb.PreviousAdjustedForceY = orb.DelayOrAngleOrEntityId;
+            Pushes.Add((Tick, orb.Slot, orb.PreviousAdjustedForceX, orb.PreviousAdjustedForceY, -1, -1));
+        }
+
+        private static int RadiusWord(EntityScriptProxy e) => W(e, 2);
+
+        private static int AngleWord(EntityScriptProxy e) => W(e, 3);
+
+        internal void Go()
+        {
+            Arena.BeforeTick = tick =>
+            {
+                Tick = tick;
+                Heard.Tick = tick;
+                if (tick == 1)
+                {
+                    GameRandom.RandomSeed = S.Seed;
+                }
+
+                Head[tick] = State();
+                if (S.Hurt == tick)
+                {
+                    Arena.Hero.TargetAnimationId = 0x31;
+                }
+
+                if (S.Lock == tick)
+                {
+                    GameState.Instance.PlayerControlFlags |= GameState.PlayerControlBits.ControlLocked;
+                }
+                else if (S.Lock == tick - 1)
+                {
+                    GameState.Instance.PlayerControlFlags &= ~GameState.PlayerControlBits.ControlLocked;
+                }
+
+                if (S.Remove.TryGetValue(tick, out var gone))
+                {
+                    foreach (var index in gone)
+                    {
+                        Arena.Targets[index].Status = EntityStatus.FlagToDestroy;
+                    }
+                }
+            };
+            Arena.AfterTick = tick =>
+            {
+                var ents = new Dictionary<string, object>();
+                foreach (var e in Arena.Arc.Entities.Where(e => e != Arena.Hero && e.Status != EntityStatus.Destroyed && e.Slot >= 1).OrderBy(e => e.Slot))
+                {
+                    e.EvaluateFrameBox();
+                    if (e.SpriteType == Orb)
+                    {
+                        ents[e.Slot.ToString(CultureInfo.InvariantCulture)] = new Dictionary<string, object?>
+                        {
+                            ["status"] = (int)e.Status, ["type"] = e.SpriteType, ["flags"] = e.Flags, ["x"] = e.PosX, ["y"] = e.PosY, ["z"] = e.PosZ, ["fx"] = e.ForceX, ["fy"] = e.ForceY, ["fz"] = e.ForceZ,
+                            ["anim_t"] = e.TargetAnimationId, ["anim_c"] = e.CurrentAnimationId, ["dir_t"] = e.TargetDirection, ["animend"] = e.ForceResetAnimationFlag,
+                            ["b274"] = TomeWords.Read274(e), ["b278"] = e.DelayOrAngleOrEntityId, ["b27c"] = e.ItemState, ["w280"] = W(e, 0), ["w284"] = W(e, 1), ["w288"] = W(e, 2), ["w28c"] = W(e, 3), ["w290"] = W(e, 4),
+                            ["cc"] = e.PreviousAdjustedForceX, ["d0"] = e.PreviousAdjustedForceY, ["adjx"] = e.AdjustedForceX, ["adjy"] = e.AdjustedForceY, ["finx"] = e.FinalForceX, ["finy"] = e.FinalForceY, ["finz"] = e.FinalForceZ,
+                            ["c1cc"] = e.DamagedTickCounter, ["c1d0"] = e.FrameCollisionTickCounter, ["slope"] = e.Slope_18c, ["adj13c"] = e.ForceAdjusted, ["ground"] = e.IsOnGround,
+                            ["hb"] = new[] { e.HitBoxX, e.HitBoxY, e.HitBoxZ, e.CollisionWidth, e.CollisionDepth, e.CollisionHeight }, ["atk_attr"] = e.CurrentAttack?.Attribute ?? -1, ["atk_pow"] = e.CurrentAttack?.Power ?? -1,
+                            ["dx"] = e.LastTickDeltaX, ["dy"] = e.LastTickDeltaY, ["id"] = e.GetHashCode(), ["gravity_ctrl"] = e.Controller is null ? -1 : 1,
+                        };
+                    }
+                    else
+                    {
+                        ents[e.Slot.ToString(CultureInfo.InvariantCulture)] = new Dictionary<string, object?> { ["status"] = (int)e.Status, ["type"] = e.SpriteType, ["x"] = e.PosX, ["y"] = e.PosY, ["hp"] = e.Hp, ["c1cc"] = e.DamagedTickCounter, ["c1d0"] = e.FrameCollisionTickCounter };
+                    }
+                }
+
+                var newFx = new List<int[]>();
+                var active = (World.EffectStage?.Reservoir.ActiveSlots ?? Enumerable.Empty<EffectSlot>()).ToList();
+                foreach (var f in active.Where(f => !_fxSeen.Contains(f.Index)))
+                {
+                    newFx.Add(new[] { f.TargetEffect, f.TargetAnimation, f.X, f.Y, f.Z, f.ForceX, f.ForceY, f.ForceZ });
+                }
+
+                _fxSeen = active.Select(f => f.Index).ToHashSet();
+                var h = Arena.Hero;
+                Rows.Add(new Dictionary<string, object?>
+                {
+                    ["t"] = tick, ["hero"] = new Dictionary<string, object?> { ["anim_t"] = h.TargetAnimationId, ["anim_c"] = h.CurrentAnimationId, ["x"] = h.PosX, ["y"] = h.PosY, ["z"] = h.PosZ, ["fx"] = h.ForceX, ["fy"] = h.ForceY, ["hp"] = h.Hp },
+                    ["item"] = new Dictionary<string, object?> { ["inuse"] = h.ItemInUse, ["phase"] = h.ItemUsePhase, ["counter"] = h.ItemUseCounter, ["heal"] = HealCounter, ["mp"] = GameState.Instance.PlayerStats.Mp },
+                    ["count"] = TargetQuery.StoredCount(World.SpawnedEntities), ["ents"] = ents, ["rng0"] = Head[tick], ["new_fx"] = newFx,
+                });
+            };
+            Arena.Begin();
+            for (var tick = 1; tick <= S.Ticks; tick++)
+            {
+                Arena.Frame(S.Pad(tick), 1);
+                After[tick] = State();
+            }
+        }
+
+        internal void Write(string label)
+        {
+            var events = Events.GroupBy(e => e.Tick).ToDictionary(g => g.Key, g => g.Select(x => x.Event).ToList());
+            var rows = new List<object>();
+            foreach (Dictionary<string, object?> row in Rows)
+            {
+                var t = (int)row["t"]!;
+                var list = events.TryGetValue(t, out var ev) ? ev.ToList() : new List<string>();
+                list.AddRange(Heard.Played.Where(p => p.Tick == t && p.Sfx != 0).Select(p => $"snd({p.Sfx})"));
+                row["events"] = list;
+                row["rng_after"] = After[t];
+                row["pushes"] = Pushes.Where(p => p.Tick == t).Select(p => new[] { p.Slot, p.X, p.Y, p.Angle, p.Radius }).ToList();
+                rows.Add(row);
+            }
+
+            var json = JsonSerializer.Serialize(new Dictionary<string, object> { ["scenario"] = label, ["rows"] = rows, ["cancel_stacks"] = CancelStacks, ["notes"] = Notes });
+            File.WriteAllText(Path.Combine(Out, label + ".json"), json);
+        }
+
+        public void Dispose()
+        {
+            foreach (var r in _reg)
+            {
+                r.Dispose();
+            }
+
+            PlayerManager.ItemStartForTests = null;
+            PlayerManager.ItemDriverForTests = null;
+            PlayerManager.ItemCancelForTests = null;
+            EventProgramRunner.NativeSpriteTypeFilterForTests = null;
+            NativeEffects.CreatedForTests = null;
+            GameState.Instance.PlayerControlFlags = 0;
+            Arena.Dispose();
+        }
+    }
+
+    private static readonly string[] KeyNames =
+    {
+        "cast", "cast_seedB", "cast_hpcap", "cast_hpbig", "tgt_orbit_touch", "tgt_drop_near", "tgt_drop_far", "tgt_drop_edge119", "tgt_drop_edge121", "tgt_three", "tgt_two_wrong_order", "tgt_two_wrong_order_qfix", "tgt_topslot", "tgt_topslot_qfix",
+        "tgt_vanish_before_release", "tgt_drop_near_qfix", "tgt_three_qfix", "walk_east", "walk_south_west", "walk_north_into_wall", "circle_tap_200", "circle_hold_330_360", "circle_hold_343_350", "circle_hold_342_346", "circle_hold_343_350_circfix",
+        "hurt10", "hurt33", "hurt34", "hurt41", "hurt42", "hurt43", "hurt62", "hurt82", "hurt83", "hurt112", "hurt142", "hurt143", "hurt200", "hurt300", "edge_west_x20", "edge_north_y10", "edge_east_x1235", "edge_south_y950",
+        "table_full", "table_one_free", "table_two_free", "wall_col5", "step_hb1_col5_9", "water_cols5_12", "hero_in_water_cols3_5",
+    };
+
+    [Fact]
+    public void K_All()
+    {
+        var log = new List<string>();
+        foreach (var name in KeyNames)
+        {
+            try
+            {
+                using var run = new Run(Load(name));
+                run.Go();
+                run.Write(name);
+                log.Add(name + " ok");
+            }
+            catch (Exception ex)
+            {
+                log.Add(name + " EXCEPTION " + ex.GetType().Name + ": " + ex.Message.Replace('\n', ' '));
+            }
+        }
+
+        File.WriteAllLines(Path.Combine(Out, "K_all.log"), log);
+        Assert.DoesNotContain(log, l => l.Contains("EXCEPTION", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void Critic_All()
+    {
+        var log = new List<string>();
+        foreach (var name in new[] { "edge_w40", "lock200", "lock342", "lockfull100", "jump200" })
+        {
+            try
+            {
+                using var run = new Run(Critic(name));
+                run.Go();
+                run.Write("crit_" + name);
+                log.Add(name + " ok");
+            }
+            catch (Exception ex)
+            {
+                log.Add(name + " EXCEPTION " + ex.GetType().Name + ": " + ex.Message.Replace('\n', ' '));
+            }
+        }
+
+        File.WriteAllLines(Path.Combine(Out, "Critic_all.log"), log);
+        Assert.DoesNotContain(log, l => l.Contains("EXCEPTION", StringComparison.Ordinal));
+    }
+
+    /// <summary>P19: the binary scenarios run at the production settings (inclusive bound, sort from 2).</summary>
+    [Fact]
+    public void P19_ProductionSettings()
+    {
+        foreach (var name in new[] { "tgt_two_wrong_order", "tgt_topslot", "tgt_drop_near", "tgt_three" })
+        {
+            using var run = new Run(Load(name) with { Inclusive = true, Sort = 2 });
+            run.Go();
+            run.Write(name + "__prod");
+        }
+    }
+
+    /// <summary>P1: the catalog.</summary>
+    [Fact]
+    public void P1_Catalog()
+    {
+        var catalog = new SpriteRecordCatalog(ProjectRootFinder.Find());
+        var lines = new List<string>();
+        var found = catalog.TryGetPrefab(false, Orb, out var id);
+        lines.Add($"prefab {Orb}: {found}");
+        if (found && catalog.TryGet(id, out var h))
+        {
+            lines.Add($"header {Orb}: A(load)={h.ProgramLoad} C(tick)={h.ProgramTick} D(touch)={h.ProgramTouch} E(deactivate)={h.ProgramDeactivate} interact={h.ProgramInteract} offset=({h.OffsetX},{h.OffsetY},{h.OffsetZ}) size=({h.SizeX},{h.SizeY},{h.SizeZ}) more=0x{h.MoreFlags:X} pick=0x{h.CanPickup:X} fpst=0x{h.FlagsPortraitShadowType:X}");
+        }
+
+        using var run = new Run(Load("cast"));
+        var born = ((IEntityWorldContext)run.Arena.Arc.Proxy).SpawnEntityBySpriteIndex(run.Arena.Hero, false, Orb, 300 << 16, 300 << 16, 0, 0);
+        lines.Add(born is null ? "born: null" : $"born: flags=0x{born.Flags:X} breakEffect={born.BreakEffect} A={born.SpriteProgramIndexes[0]} C={born.SpriteProgramIndexes[2]} slot={born.Slot} z={born.PosZ} status={born.Status}");
+        File.WriteAllText(Path.Combine(Out, "p1.txt"), string.Join("\n", lines) + "\n");
+    }
+
+    /// <summary>P24: LargeHeart plays no sound; P18: DistanceKey against the keys of the aimed vectors; the direction port against the binary direction of the same vectors.</summary>
+    [Fact]
+    public void P24_P18_Dir()
+    {
+        var lines = new List<string>();
+        using (var run = new Run(Load("cast")))
+        {
+            run.Arena.Hero.Hp = 4;
+            HeroHeals.LargeHeart((IEntityWorldContext)run.Arena.Arc.Proxy, GameState.Instance, run.Arena.Hero);
+            lines.Add("P24 sounds after a direct LargeHeart call: " + run.Heard.Played.Count);
+        }
+
+        var aimed = JsonDocument.Parse(File.ReadAllText(Aimed)).RootElement.EnumerateArray().ToList();
+        var key = 0;
+        var keyBad = 0;
+        var dir = 0;
+        var dirBad = 0;
+        var minValue = new List<string>();
+        using (var run = new Run(Load("cast")))
+        {
+            var world = (IEntityWorldContext)run.Arena.Arc.Proxy;
+            var a = world.SpawnEntityBySpriteIndex(run.Arena.Hero, false, Orb, 300 << 16, 300 << 16, 0, 0)!;
+            var b = world.SpawnEntityBySpriteIndex(run.Arena.Hero, false, 25, 400 << 16, 400 << 16, 0, 0)!;
+            foreach (var e in aimed)
+            {
+                if (e.TryGetProperty("error", out _))
+                {
+                    continue;
+                }
+
+                var dx = e.GetProperty("dx").GetInt32();
+                var dy = e.GetProperty("dy").GetInt32();
+                var k = e.GetProperty("key").GetInt32();
+                a.PosX = 1000;
+                a.PosY = 2000;
+                b.PosX = unchecked(a.PosX + dx);
+                b.PosY = unchecked(a.PosY + dy);
+                key++;
+                if (TargetQuery.DistanceKey(a, b) != k)
+                {
+                    keyBad++;
+                    lines.Add($"P18 MISMATCH id={e.GetProperty("id").GetInt32()} dx={dx} dy={dy} vector key={k} dll={TargetQuery.DistanceKey(a, b)}");
+                }
+
+                if (!e.GetProperty("aim").GetBoolean() || e.GetProperty("w274").ValueKind != JsonValueKind.Number)
+                {
+                    continue;
+                }
+
+                var w274 = e.GetProperty("w274").GetInt32();
+                var w278 = e.GetProperty("w278").GetInt32();
+                var bin = -1;
+                for (var d = 0; d < 32; d++)
+                {
+                    if (AnimationTables.OffsetXList[d] << 8 == w274 && AnimationTables.OffsetYList[d] << 8 == w278)
+                    {
+                        bin = d;
+                    }
+                }
+
+                var mine = -2;
+                try
+                {
+                    mine = (int)ScriptHelper.GetDirectionToTarget(dx, dy);
+                }
+                catch (Exception ex)
+                {
+                    lines.Add($"P-dir id={e.GetProperty("id").GetInt32()} dx={dx} dy={dy} THROWS {ex.GetType().Name}");
+                }
+
+                dir++;
+                if (mine != bin)
+                {
+                    dirBad++;
+                    lines.Add($"P-dir DIFF id={e.GetProperty("id").GetInt32()} dx={dx} dy={dy} binary={bin} dll={mine}");
+                }
+
+                if (dx == int.MinValue || dy == int.MinValue)
+                {
+                    minValue.Add($"id={e.GetProperty("id").GetInt32()} dx={dx} dy={dy} binary={bin} dll={mine}");
+                }
+            }
+        }
+
+        lines.Add($"P18 aimed/unaimed first results checked {key}, mismatches {keyBad}");
+        lines.Add($"P-dir aimed vectors checked {dir}, direction differences {dirBad}");
+        lines.AddRange(minValue.Select(m => "P-dir int.MinValue component: " + m));
+        File.WriteAllLines(Path.Combine(Out, "p18_dir.txt"), lines);
+    }
+}

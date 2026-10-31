@@ -20,3 +20,4 @@ and vectors (`keysA/`, its manifest kept as `keysA_manifest.txt`; `vecA/`), its 
 `check.md` section 5), its copy of the discovery's `w/` and `scripts/` (identical) and of `PlayerManager.cs`. The critic's scenario scripts expect
 the bench at `./w/h4o/`: copy `disc/w/` next to them. The scripts read the binary at the absolute path they name (outside the repository) and
 write next to themselves: rerun them from a copy, never in place. `SHA1SUMS` lists every file here.
+- `t0/`: the T0 of the slice (2026-10-31, `docs/plan-e20-heros.md` section 1.31.9): the replays of the discovery's scripts from copies (two executions), the counts, the predictions written before the probes of the DLL, the throwaway probe test (`.cs.txt`, never code), the comparators and their output, the predicted list of the tests that move, `results.md` (the verdict and the findings). `SHA1SUMS` of the folder lists the files of `t0/`.

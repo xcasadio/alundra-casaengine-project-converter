@@ -1,0 +1,182 @@
+== P1 cast_pf: births (first row with the orb), z/flags/words at the end of the birth tick
+ slot 1 S 42 t=S {'status': 2, 'x': 6553600, 'y': 6553600, 'z': 524290, 'flags': 204852, 'fx': 0, 'fy': 0, 'fz': 0, 'cc': 0, 'd0': 0, 'dc': 0, 'e0': 0, 'b274': 1024, 'b27c': 16, 'w280': 7, 'w284': 1, 'w288': 0, 'w28c': 24, 'w290': 300, 'anim_t': 0, 'anim_c': 0, 'adj13c': 0, 'ground': 0, 'slope': 0, 'hb': [5898240, 6094848, 524290, 1310719, 917503, 1507327], 'atk_attr': 9, 'atk_pow': 64, 'c1cc': 0, 'c1d0': 0}
+   t=S-1 present: False
+ slot 2 S 62 t=S {'status': 2, 'x': 6553600, 'y': 6553600, 'z': 524290, 'flags': 204852, 'fx': 0, 'fy': 0, 'fz': 0, 'cc': 0, 'd0': 0, 'dc': 0, 'e0': 0, 'b274': 1024, 'b27c': 16, 'w280': 7, 'w284': 1, 'w288': 0, 'w28c': 249, 'w290': 280, 'anim_t': 0, 'anim_c': 0, 'adj13c': 0, 'ground': 0, 'slope': 0, 'hb': [5898240, 6094848, 524290, 1310719, 917503, 1507327], 'atk_attr': 9, 'atk_pow': 64, 'c1cc': 0, 'c1d0': 0}
+   t=S-1 present: False
+ slot 3 S 82 t=S {'status': 2, 'x': 6553600, 'y': 6553600, 'z': 524290, 'flags': 204852, 'fx': 0, 'fy': 0, 'fz': 0, 'cc': 0, 'd0': 0, 'dc': 0, 'e0': 0, 'b274': 1024, 'b27c': 16, 'w280': 7, 'w284': 1, 'w288': 0, 'w28c': 218, 'w290': 260, 'anim_t': 0, 'anim_c': 0, 'adj13c': 0, 'ground': 0, 'slope': 0, 'hb': [5898240, 6094848, 524290, 1310719, 917503, 1507327], 'atk_attr': 9, 'atk_pow': 64, 'c1cc': 0, 'c1d0': 0}
+   t=S-1 present: False
+
+== P2 cast_pf slot 1 at S+1 = 43
+  {'status': 2, 'x': 6595840, 'y': 6583200, 'z': 524289, 'flags': 204852, 'fx': 0, 'fy': 0, 'fz': -1, 'cc': 0, 'd0': 0, 'dc': 42240, 'e0': 29600, 'b274': 1024, 'b27c': 16, 'w280': 7, 'w284': 1, 'w288': 80, 'w28c': 31, 'w290': 299, 'anim_t': 0, 'anim_c': 0, 'adj13c': 0, 'ground': 0, 'slope': 0, 'hb': [5940480, 6124448, 524289, 1310719, 917503, 1507327], 'atk_attr': 9, 'atk_pow': 64, 'c1cc': 0, 'c1d0': 0}
+   hero at 42/43: {'anim_c': 51, 'anim_t': 51, 'fx': 0, 'fy': 0, 'hp': 4, 'x': 6553600, 'y': 6553600, 'z': 1} {'anim_c': 51, 'anim_t': 51, 'fx': 0, 'fy': 0, 'hp': 4, 'x': 6553600, 'y': 6553600, 'z': 1}
+
+== P4 the heal, t = 111..113
+ t 111 hero hp 4 events [] draws 0 rng0/1/2 600218022 600218022 3891821877 item {'counter': 110, 'heal': 29, 'inuse': 45, 'mp': 3, 'phase': 1}
+ t 112 hero hp 10 events ['fx(id=14,a2=0,x=6553600,y=6553600,z=1048577)', 'fx(id=14,a2=0,x=6553600,y=6553600,z=1048577)', 'fx(id=14,a2=0,x=6553600,y=6553600,z=1048577)', 'fx(id=14,a2=0,x=6553600,y=6553600,z=1048577)', 'snd(49)'] draws 8 rng0/1/2 3891821877 800040445 1969206096 item {'counter': 111, 'heal': 30, 'inuse': 45, 'mp': 3, 'phase': 1}
+ t 113 hero hp 10 events [] draws 0 rng0/1/2 1969206096 1969206096 2574098167 item {'counter': 112, 'heal': 31, 'inuse': 45, 'mp': 3, 'phase': 1}
+
+== P5 the release, t = 341..343
+ t 341 draws 0 item {'counter': 340, 'heal': 60, 'inuse': 45, 'mp': 3, 'phase': 2} events []
+   slot 1 {'status': 2, 'x': 7711840, 'y': 6459360, 'z': 524289, 'flags': 204852, 'fx': 0, 'fy': 0, 'fz': 0, 'cc': 0, 'd0': 0, 'dc': 7680, 'e0': -130336, 'b274': 1024, 'b27c': 16, 'w280': 7, 'w284': 1, 'w288': 1520, 'w28c': 69, 'w290': 1, 'anim_t': 1, 'anim_c': 1, 'adj13c': 0, 'ground': 0, 'slope': 0, 'hb': [6925408, 5935072, 524289, 1572863, 1048575, 1507327], 'atk_attr': 9, 'atk_pow': 64, 'c1cc': 0, 'c1d0': 0}
+   slot 2 {'status': 2, 'x': 6006400, 'y': 6061600, 'z': 524289, 'flags': 204852, 'fx': 0, 'fy': 0, 'fz': 0, 'cc': 0, 'd0': 0, 'dc': -138720, 'e0': 47904, 'b274': 1024, 'b27c': 16, 'w280': 7, 'w284': 1, 'w288': 1200, 'w28c': 154, 'w290': 1, 'anim_t': 1, 'anim_c': 1, 'adj13c': 0, 'ground': 0, 'slope': 0, 'hb': [5219968, 5537312, 524289, 1572863, 1048575, 1507327], 'atk_attr': 9, 'atk_pow': 64, 'c1cc': 0, 'c1d0': 0}
+   slot 3 {'status': 2, 'x': 6192688, 'y': 7100224, 'z': 524289, 'flags': 204852, 'fx': 0, 'fy': 0, 'fz': 0, 'cc': 0, 'd0': 0, 'dc': 143472, 'e0': 44608, 'b274': 1024, 'b27c': 16, 'w280': 7, 'w284': 0, 'w288': 1168, 'w28c': 239, 'w290': 1, 'anim_t': 1, 'anim_c': 1, 'adj13c': 0, 'ground': 0, 'slope': 0, 'hb': [5406256, 6575936, 524289, 1572863, 1048575, 1507327], 'atk_attr': 9, 'atk_pow': 64, 'c1cc': 0, 'c1d0': 0}
+ t 342 draws 3 item {'counter': 341, 'heal': 60, 'inuse': 45, 'mp': 3, 'phase': 2} events []
+   slot 1 {'status': 2, 'x': 7893600, 'y': 6509536, 'z': 1146881, 'flags': 205108, 'fx': 0, 'fy': 0, 'fz': 622592, 'cc': 0, 'd0': 0, 'dc': 181760, 'e0': 50176, 'b274': 181760, 'b27c': 16, 'w280': 7, 'w284': 1, 'w288': 1520, 'w28c': 69, 'w290': 0, 'anim_t': 1, 'anim_c': 1, 'adj13c': 0, 'ground': 0, 'slope': 0, 'hb': [7107168, 5985248, 1146881, 1572863, 1048575, 1507327], 'atk_attr': 9, 'atk_pow': 64, 'c1cc': 0, 'c1d0': 0}
+   slot 2 {'status': 2, 'x': 5867392, 'y': 6154272, 'z': 1146881, 'flags': 205108, 'fx': 0, 'fy': 0, 'fz': 622592, 'cc': 0, 'd0': 0, 'dc': -139008, 'e0': 92672, 'b274': -139008, 'b27c': 16, 'w280': 7, 'w284': 1, 'w288': 1200, 'w28c': 154, 'w290': 0, 'anim_t': 1, 'anim_c': 1, 'adj13c': 0, 'ground': 0, 'slope': 0, 'hb': [5080960, 5629984, 1146881, 1572863, 1048575, 1507327], 'atk_attr': 9, 'atk_pow': 64, 'c1cc': 0, 'c1d0': 0}
+   slot 3 {'status': 2, 'x': 6385456, 'y': 7074624, 'z': 1146881, 'flags': 205108, 'fx': 0, 'fy': 0, 'fz': 622592, 'cc': 0, 'd0': 0, 'dc': 192768, 'e0': -25600, 'b274': 192768, 'b27c': 16, 'w280': 7, 'w284': 0, 'w288': 1168, 'w28c': 239, 'w290': 0, 'anim_t': 1, 'anim_c': 1, 'adj13c': 0, 'ground': 0, 'slope': 0, 'hb': [5599024, 6550336, 1146881, 1572863, 1048575, 1507327], 'atk_attr': 9, 'atk_pow': 64, 'c1cc': 0, 'c1d0': 0}
+ t 343 draws 0 item {'counter': 342, 'heal': 60, 'inuse': 0, 'mp': 3, 'phase': 2} events []
+   slot 1 {'status': 2, 'x': 8075360, 'y': 6559712, 'z': 1736705, 'flags': 205108, 'fx': 0, 'fy': 0, 'fz': 589824, 'cc': 0, 'd0': 0, 'dc': 181760, 'e0': 50176, 'b274': 181760, 'b27c': 16, 'w280': 7, 'w284': 1, 'w288': 1520, 'w28c': 69, 'w290': -1, 'anim_t': 1, 'anim_c': 1, 'adj13c': 0, 'ground': 0, 'slope': 0, 'hb': [7288928, 6035424, 1736705, 1572863, 1048575, 1507327], 'atk_attr': 9, 'atk_pow': 64, 'c1cc': 0, 'c1d0': 0}
+   slot 2 {'status': 2, 'x': 5728384, 'y': 6246944, 'z': 1736705, 'flags': 205108, 'fx': 0, 'fy': 0, 'fz': 589824, 'cc': 0, 'd0': 0, 'dc': -139008, 'e0': 92672, 'b274': -139008, 'b27c': 16, 'w280': 7, 'w284': 1, 'w288': 1200, 'w28c': 154, 'w290': -1, 'anim_t': 1, 'anim_c': 1, 'adj13c': 0, 'ground': 0, 'slope': 0, 'hb': [4941952, 5722656, 1736705, 1572863, 1048575, 1507327], 'atk_attr': 9, 'atk_pow': 64, 'c1cc': 0, 'c1d0': 0}
+   slot 3 {'status': 2, 'x': 6578224, 'y': 7049024, 'z': 1736705, 'flags': 205108, 'fx': 0, 'fy': 0, 'fz': 589824, 'cc': 0, 'd0': 0, 'dc': 192768, 'e0': -25600, 'b274': 192768, 'b27c': 16, 'w280': 7, 'w284': 0, 'w288': 1168, 'w28c': 239, 'w290': -1, 'anim_t': 1, 'anim_c': 1, 'adj13c': 0, 'ground': 0, 'slope': 0, 'hb': [5791792, 6524736, 1736705, 1572863, 1048575, 1507327], 'atk_attr': 9, 'atk_pow': 64, 'c1cc': 0, 'c1d0': 0}
+
+== P6 the landings
+ t 378 {'1': (2, 14436960, 8315872, 1736705, -36, 0, 0), '2': (2, 863104, 9490464, 1736705, -36, 0, 0), '3': (2, 13325104, 6153024, 1736705, -36, 0, 0)} []
+ t 379 {'1': (2, 14618720, 8366048, 1146881, -37, 0, 0), '2': (2, 724096, 9583136, 1146881, -37, 0, 0), '3': (2, 13517872, 6127424, 1146881, -37, 0, 0)} []
+ t 380 {'1': (2, 14800480, 8416224, 524289, -38, 0, 0), '2': (2, 589824, 9675808, 524289, -38, 1, 0), '3': (2, 13710640, 6101824, 524289, -38, 0, 0)} []
+ t 381 {'1': (2, 14982240, 8466400, 1, -39, 0, 1), '2': (4, 589824, 9675808, 524289, -38, 1, 0), '3': (2, 13903408, 6076224, 1, -39, 0, 1)} ['attach(id=8,a2=0,a3=0x80128258,a4=1)']
+ t 382 {'1': (4, 14982240, 8466400, 1, -39, 0, 1), '3': (4, 13903408, 6076224, 1, -39, 0, 1)} ['attach(id=8,a2=0,a3=0x80127fc4,a4=1)', 'attach(id=8,a2=0,a3=0x801284ec,a4=1)']
+ t 383 {} []
+
+== P7 hero animation 0x34 / item freed
+ t 140 51 {'counter': 139, 'heal': 58, 'inuse': 45, 'mp': 3, 'phase': 1}
+ t 141 51 {'counter': 140, 'heal': 59, 'inuse': 45, 'mp': 3, 'phase': 1}
+ t 142 52 {'counter': 141, 'heal': 60, 'inuse': 45, 'mp': 3, 'phase': 2}
+ t 143 52 {'counter': 142, 'heal': 60, 'inuse': 45, 'mp': 3, 'phase': 2}
+ t 342 {'counter': 341, 'heal': 60, 'inuse': 45, 'mp': 3, 'phase': 2}
+ t 343 {'counter': 342, 'heal': 60, 'inuse': 0, 'mp': 3, 'phase': 2}
+ t 344 {'counter': 342, 'heal': 60, 'inuse': 0, 'mp': 3, 'phase': 2}
+   table_full:
+    t 141 {'counter': 140, 'heal': 59, 'inuse': 45, 'mp': 3, 'phase': 1} 51
+    t 142 {'counter': 141, 'heal': 60, 'inuse': 45, 'mp': 3, 'phase': 2} 52
+    t 168 {'counter': 167, 'heal': 60, 'inuse': 45, 'mp': 3, 'phase': 2} 0
+    t 169 {'counter': 168, 'heal': 60, 'inuse': 0, 'mp': 3, 'phase': 2} 0
+    t 170 {'counter': 168, 'heal': 60, 'inuse': 0, 'mp': 3, 'phase': 2} 0
+
+== P8 interruptions (the row of T and T+1)
+ hurt43 t=43 item {'counter': 42, 'heal': 0, 'inuse': 0, 'mp': 3, 'phase': 0} anim_t 49 hp 4 events ['fx(id=26,a2=0,x=6553600,y=6553600,z=524290)', 'snd(23)'] orbs {'1': (4, 6553600, 6553600, 524290)}
+ hurt43 t=44 item {'counter': 42, 'heal': 0, 'inuse': 0, 'mp': 3, 'phase': 0} anim_t 49 hp 4 events [] orbs {}
+ hurt62 t=62 item {'counter': 61, 'heal': 0, 'inuse': 0, 'mp': 3, 'phase': 0} anim_t 49 hp 4 events ['fx(id=26,a2=0,x=5984464,y=6115104,z=524289)', 'snd(23)'] orbs {'1': (4, 5984464, 6115104, 524289)}
+ hurt62 t=63 item {'counter': 61, 'heal': 0, 'inuse': 0, 'mp': 3, 'phase': 0} anim_t 49 hp 4 events [] orbs {}
+ hurt112 t=112 item {'counter': 111, 'heal': 29, 'inuse': 0, 'mp': 3, 'phase': 1} anim_t 49 hp 4 events ['fx(id=26,a2=0,x=6373552,y=7537088,z=524289)', 'fx(id=26,a2=0,x=7697728,y=6240096,z=524289)', 'fx(id=26,a2=0,x=5772112,y=6146656,z=524289)', 'snd(23)'] orbs {'1': (4, 6373552, 7537088, 524289), '2': (4, 7697728, 6240096, 524289), '3': (4, 5772112, 6146656, 524289)}
+ hurt112 t=113 item {'counter': 111, 'heal': 29, 'inuse': 0, 'mp': 3, 'phase': 1} anim_t 49 hp 4 events [] orbs {}
+ hurt143 t=143 item {'counter': 142, 'heal': 60, 'inuse': 45, 'mp': 3, 'phase': 2} anim_t 49 hp 10 events ['snd(23)'] orbs {'1': (2, 5077456, 7322272, 524289), '2': (2, 8060224, 6966432, 524289), '3': (2, 6385456, 5635136, 524289)}
+ hurt143 t=144 item {'counter': 143, 'heal': 60, 'inuse': 45, 'mp': 3, 'phase': 2} anim_t 49 hp 10 events [] orbs {'1': (2, 5682784, 7484992, 524289), '2': (2, 8548384, 6793728, 524289), '3': (2, 6541888, 5663488, 524289)}
+ hurt300 t=300 item {'counter': 299, 'heal': 60, 'inuse': 45, 'mp': 3, 'phase': 2} anim_t 49 hp 10 events ['snd(23)'] orbs {'1': (2, 7281760, 6913536, 524289), '2': (2, 6693472, 5789568, 524289), '3': (2, 5262208, 6907456, 524289)}
+ hurt300 t=301 item {'counter': 300, 'heal': 60, 'inuse': 45, 'mp': 3, 'phase': 2} anim_t 49 hp 10 events [] orbs {'1': (2, 7745728, 6822240, 524289), '2': (2, 6893248, 5794720, 524289), '3': (2, 5775232, 7045376, 524289)}
+
+== P9 tgt_orbit_touch t=48..51
+ t 48 draws 0 events [] hits [] resolved []
+    slot 1 {'status': 2, 'type': 25, 'x': 8388608, 'y': 6553600, 'c1cc': 0, 'c1d0': 0, 'touch': None, 'w290': None, 'hp': 5000}
+    slot 2 {'status': 2, 'type': 19, 'x': 6920800, 'y': 6542080, 'c1cc': 0, 'c1d0': 0, 'touch': None, 'w290': 294}
+ t 49 draws 9 events ['attach(id=5,a2=0,a3=0x80127fc4,a4=1)', 'fx(id=9,a2=0,x=7614727,y=6490879,z=1277952)', 'fx(id=9,a2=0,x=7614727,y=6490879,z=1277952)', 'fx(id=9,a2=0,x=7614727,y=6490879,z=1277952)'] hits [0] resolved []
+    slot 1 {'status': 2, 'type': 25, 'x': 8388608, 'y': 6553600, 'c1cc': 0, 'c1d0': 25, 'touch': 2, 'w290': None, 'hp': 5000}
+    slot 2 {'status': 2, 'type': 19, 'x': 6971920, 'y': 6490880, 'c1cc': 0, 'c1d0': 0, 'touch': None, 'w290': 293}
+ t 50 draws 0 events ['attach(id=8,a2=0,a3=0x80128258,a4=1)'] hits [] resolved [[0, 19, 64]]
+    slot 1 {'status': 2, 'type': 25, 'x': 8388608, 'y': 6553600, 'c1cc': 0, 'c1d0': 24, 'touch': None, 'w290': None, 'hp': 4936}
+    slot 2 {'status': 4, 'type': 19, 'x': 6971920, 'y': 6490880, 'c1cc': 0, 'c1d0': 0, 'touch': None, 'w290': 293}
+ t 51 draws 0 events [] hits [] resolved []
+    slot 1 {'status': 2, 'type': 25, 'x': 8388608, 'y': 6553600, 'c1cc': 0, 'c1d0': 23, 'touch': None, 'w290': None, 'hp': 4936}
+
+== P10 walls: first contact / death per orb in the keys (status leaves 2, or the slot disappears)
+  wall_col5 {'first_adj@1': 80, 'first_notnormal@1': 81, 'first_adj@2': 108, 'first_notnormal@2': 109}
+  step_hb1_col5_9 {'first_adj@1': 80, 'first_notnormal@1': 81, 'first_adj@2': 108, 'first_notnormal@2': 109}
+  walk_north_into_wall {'first_adj@1': 195, 'first_notnormal@1': 196, 'first_adj@2': 184, 'first_notnormal@2': 185, 'first_adj@3': 178, 'first_notnormal@3': 179}
+
+== P11 edges: last row of each orb (x, y, adj13c)
+  edge_west_x20 {('1', 2): (64, 589824, 6259264, 1, 4), ('2', 3): (88, 589824, 6203712, 1, 4), ('1', 4): (112, 589824, 6146656, 1, 4)}
+  edge_north_y10 {('1', 2): (53, 7007200, 393216, 1, 4), ('1', 3): (77, 7190368, 393216, 1, 4), ('1', 4): (101, 7265920, 393216, 1, 4)}
+  edge_east_x1235 {('1', 2): (47, 81133568, 6600960, 1, 4), ('1', 3): (69, 81133568, 6713920, 1, 4), ('1', 4): (91, 81133568, 6849280, 1, 4)}
+  edge_south_y950 {('1', 2): (69, 5651296, 62455808, 1, 4), ('2', 3): (94, 5633296, 62455808, 1, 4), ('1', 4): (88, 6532000, 62455808, 1, 4)}
+
+== P12 / P13 the Circle
+  circle_tap_200 t 199 item {'counter': 198, 'heal': 60, 'inuse': 45, 'mp': 3, 'phase': 2} draws 0 anim_t 0 events [] {'1': (2, 0, 143, 0), '2': (2, 0, 143, 0), '3': (2, 0, 143, 0)}
+  circle_tap_200 t 200 item {'counter': 199, 'heal': 60, 'inuse': 45, 'mp': 3, 'phase': 2} draws 0 anim_t 0 events ['snd(3)'] {'1': (2, 0, 143, 0), '2': (2, 0, 143, 0), '3': (2, 0, 143, 0)}
+  circle_tap_200 t 201 item {'counter': 200, 'heal': 60, 'inuse': 45, 'mp': 3, 'phase': 2} draws 0 anim_t 0 events [] {'1': (2, 0, 143, 0), '2': (2, 0, 143, 0), '3': (2, 0, 143, 0)}
+  circle_tap_200 t 346 item {'counter': 345, 'heal': 60, 'inuse': 45, 'mp': 3, 'phase': 2} draws 0 anim_t 0 events [] {'1': (2, 0, 1, 0), '2': (2, 0, 1, 0), '3': (2, 0, 1, 0)}
+  circle_tap_200 t 347 item {'counter': 346, 'heal': 60, 'inuse': 45, 'mp': 3, 'phase': 2} draws 3 anim_t 0 events [] {'1': (2, 622592, 0, 0), '2': (2, 622592, 0, 0), '3': (2, 622592, 0, 0)}
+  circle_tap_200 t 348 item {'counter': 347, 'heal': 60, 'inuse': 0, 'mp': 3, 'phase': 2} draws 0 anim_t 0 events [] {'1': (2, 589824, -1, 0), '2': (2, 589824, -1, 0), '3': (2, 589824, -1, 0)}
+  circle_tap_200 t 349 item {'counter': 347, 'heal': 60, 'inuse': 0, 'mp': 3, 'phase': 2} draws 0 anim_t 0 events [] {'1': (2, 557056, -2, 0), '2': (2, 557056, -2, 0), '3': (2, 557056, -2, 0)}
+  circle_hold_330_360 t 372 item {'counter': 371, 'heal': 60, 'inuse': 45, 'mp': 3, 'phase': 2} draws 0 anim_t 0 events [] {'1': (2, 0, 1, 0), '2': (2, 0, 1, 0), '3': (2, 0, 1, 0)}
+  circle_hold_330_360 t 373 item {'counter': 372, 'heal': 60, 'inuse': 45, 'mp': 3, 'phase': 2} draws 3 anim_t 0 events [] {'1': (2, 622592, 0, 0), '2': (2, 622592, 0, 0), '3': (2, 622592, 0, 0)}
+  circle_hold_330_360 t 374 item {'counter': 373, 'heal': 60, 'inuse': 0, 'mp': 3, 'phase': 2} draws 0 anim_t 0 events [] {'1': (2, 589824, -1, 0), '2': (2, 589824, -1, 0), '3': (2, 589824, -1, 0)}
+  circle_hold_330_360 t 375 item {'counter': 373, 'heal': 60, 'inuse': 0, 'mp': 3, 'phase': 2} draws 0 anim_t 0 events [] {'1': (2, 557056, -2, 0), '2': (2, 557056, -2, 0), '3': (2, 557056, -2, 0)}
+  circle_hold_343_350 t 341 item {'counter': 340, 'heal': 60, 'inuse': 45, 'mp': 3, 'phase': 2} draws 0 anim_t 0 events [] {'1': (2, 0, 1, 0), '2': (2, 0, 1, 0), '3': (2, 0, 1, 0)}
+  circle_hold_343_350 t 342 item {'counter': 341, 'heal': 60, 'inuse': 45, 'mp': 3, 'phase': 2} draws 3 anim_t 0 events [] {'1': (2, 622592, 0, 0), '2': (2, 622592, 0, 0), '3': (2, 622592, 0, 0)}
+  circle_hold_343_350 t 343 item {'counter': 0, 'heal': 60, 'inuse': 45, 'mp': 2, 'phase': 0} draws 3 anim_t 50 events [] {'1': (2, 622592, 0, 0), '2': (2, 622592, 0, 0), '3': (2, 622592, 0, 0)}
+  circle_hold_343_350 t 344 item {'counter': 1, 'heal': 60, 'inuse': 45, 'mp': 2, 'phase': 0} draws 3 anim_t 50 events [] {'1': (2, 622592, 0, 0), '2': (2, 622592, 0, 0), '3': (2, 622592, 0, 0)}
+  circle_hold_343_350 t 350 item {'counter': 7, 'heal': 60, 'inuse': 45, 'mp': 2, 'phase': 0} draws 3 anim_t 50 events [] {'1': (2, 622592, 0, 0), '2': (2, 622592, 0, 0), '3': (2, 622592, 0, 0)}
+  circle_hold_343_350 t 396 item {'counter': 53, 'heal': 60, 'inuse': 45, 'mp': 2, 'phase': 0} draws 0 anim_t 51 events [] {'1': (2, 0, -46, 1), '2': (2, 0, -46, 1), '3': (2, 0, -46, 1), '4': (2, 0, 288, 0)}
+  circle_hold_343_350 t 397 item {'counter': 54, 'heal': 60, 'inuse': 45, 'mp': 2, 'phase': 0} draws 0 anim_t 51 events ['attach(id=8,a2=0,a3=0x80127fc4,a4=1)', 'attach(id=8,a2=0,a3=0x80128258,a4=1)', 'attach(id=8,a2=0,a3=0x801284ec,a4=1)'] {'1': (4, 0, -46, 1), '2': (4, 0, -46, 1), '3': (4, 0, -46, 1), '4': (2, 0, 287, 0)}
+  circle_hold_343_350_circfix t 342 item {'counter': 341, 'heal': 60, 'inuse': 45, 'mp': 3, 'phase': 2} draws 3 anim_t 0 events [] {'1': (2, 622592, -1, 0), '2': (2, 622592, -1, 0), '3': (2, 622592, -1, 0)}
+  circle_hold_343_350_circfix t 343 item {'counter': 0, 'heal': 60, 'inuse': 45, 'mp': 2, 'phase': 0} draws 0 anim_t 50 events [] {'1': (2, 589824, -1, 0), '2': (2, 589824, -1, 0), '3': (2, 589824, -1, 0)}
+  circle_hold_343_350_circfix t 344 item {'counter': 1, 'heal': 60, 'inuse': 45, 'mp': 2, 'phase': 0} draws 0 anim_t 50 events [] {'1': (2, 557056, -1, 0), '2': (2, 557056, -1, 0), '3': (2, 557056, -1, 0)}
+  circle_hold_343_350_circfix t 380 item {'counter': 37, 'heal': 60, 'inuse': 45, 'mp': 2, 'phase': 0} draws 0 anim_t 51 events [] {'1': (2, -622592, -31, 0), '2': (2, -622592, -31, 0), '3': (2, -622592, -31, 0)}
+  circle_hold_343_350_circfix t 381 item {'counter': 38, 'heal': 60, 'inuse': 45, 'mp': 2, 'phase': 0} draws 0 anim_t 51 events ['attach(id=8,a2=0,a3=0x80128258,a4=1)'] {'1': (2, 0, -32, 1), '2': (4, -622592, -31, 0), '3': (2, 0, -32, 1)}
+  circle_hold_343_350_circfix t 382 item {'counter': 39, 'heal': 60, 'inuse': 45, 'mp': 2, 'phase': 0} draws 0 anim_t 51 events ['attach(id=8,a2=0,a3=0x80127fc4,a4=1)', 'attach(id=8,a2=0,a3=0x801284ec,a4=1)'] {'1': (4, 0, -32, 1), '3': (4, 0, -32, 1)}
+
+== P14 tables
+  table_full orbs at 100: {} free at 169
+  table_one_free orbs at 100: {'63': 19} free at 343
+  table_two_free orbs at 100: {'62': 19, '63': 19} free at 343
+
+== P15 / P16 attack and box
+ t 43 0 0 9 64 [5940480, 6124448, 524289, 1310719, 917503, 1507327]
+ t 65 0 0 9 64 [4991040, 5991648, 524289, 1310719, 917503, 1507327]
+ t 66 1 1 9 64 [4833280, 6029312, 524289, 1572863, 1048575, 1507327]
+ t 67 1 1 9 64 [4835776, 6135264, 524289, 1572863, 1048575, 1507327]
+ t 342 1 1 9 64 [7107168, 5985248, 1146881, 1572863, 1048575, 1507327]
+   animation 0 -> 1 ticks (slot 1,2,3): [66, 86, 106]
+
+== P17 the count at the release ticks
+  tgt_drop_near [(341, 4), (342, 4), (343, 4)]
+  tgt_three [(341, 6), (342, 6), (343, 6)]
+  tgt_topslot [(341, 12), (342, 12), (343, 12)]
+
+== P19 production equalities: drop_near / three (binary = _pf) and two_wrong_order / topslot (the _qfix) differ from their binary key at
+  tgt_drop_near vs tgt_drop_near_qfix rows differing: 0 first []
+  tgt_three vs tgt_three_qfix rows differing: 0 first []
+  tgt_two_wrong_order vs tgt_two_wrong_order_qfix rows differing: 79 first [342]
+  tgt_topslot vs tgt_topslot_qfix rows differing: 41 first [342]
+
+== P20 cc/d0 = 0 at every row of the keys of free orbits; dc/e0 at the ticks around 380 (cast_pf slot 2)
+  rows with cc/d0 != 0 in cast_pf: 0
+
+== P21 crit_edge_west_x40
+  t 174 inuse 45 phase 2 {'1': [2, 168, 589824, 6117888], '2': [2, 168, 3062272, 7860352], '3': [2, 168, 3927808, 5765632]}
+  t 175 inuse 45 phase 2 {'1': [4, 168, 589824, 6117888], '2': [2, 167, 3389680, 7799680], '3': [2, 167, 3714160, 5620960]}
+  t 176 inuse 45 phase 2 {'2': [2, 166, 3705088, 7700992], '3': [2, 166, 3462400, 5502400]}
+  t 198 inuse 45 phase 2 {'2': [2, 144, 589824, 6000128], '3': [2, 144, 2919808, 7913728]}
+  t 199 inuse 45 phase 2 {'2': [4, 144, 589824, 6000128], '3': [2, 143, 3270400, 7867744]}
+  t 200 inuse 45 phase 2 {'3': [2, 142, 3600640, 7777600]}
+  t 222 inuse 45 phase 2 {'3': [2, 120, 589824, 5883904]}
+  t 223 inuse 45 phase 2 {'3': [4, 120, 589824, 5883904]}
+  t 224 inuse 0 phase 2 {}
+  t 225 inuse 0 phase 2 {}
+
+== P22 crit locks (rows around T)
+   lock200 t 199 inuse 45 phase 2 draws 0 {'1': [2, 143, 7956400, 5472800, 524289], '2': [2, 143, 4276528, 6257248, 524289], '3': [2, 143, 7202560, 7867744, 524289]} []
+   lock200 t 200 inuse 0 phase 2 draws 0 {} ["('effect_3BDD8', [0, 26, 0, 7956400, 5472800, 524289, 0, 0, 0, 0])", "('effect_3BDD8', [0, 26, 0, 4276528, 6257248, 524289, 0, 0, 0, 0])", "('effect_3BDD8', [0, 26, 0, 7202560, 7867744, 524289, 0, 0, 0, 0])"]
+   lock200 t 201 inuse 0 phase 2 draws 0 {} []
+   lock342 t 341 inuse 45 phase 2 draws 0 {'1': [2, 1, 7711840, 6459360, 524289], '2': [2, 1, 6006400, 6061600, 524289], '3': [2, 1, 6192688, 7100224, 524289]} []
+   lock342 t 342 inuse 0 phase 2 draws 0 {} ["('effect_3BDD8', [0, 26, 0, 7711840, 6459360, 524289, 0, 0, 0, 0])", "('effect_3BDD8', [0, 26, 0, 6006400, 6061600, 524289, 0, 0, 0, 0])", "('effect_3BDD8', [0, 26, 0, 6192688, 7100224, 524289, 0, 0, 0, 0])"]
+   lock342 t 343 inuse 0 phase 2 draws 0 {} []
+   lockfull100 t 99 inuse 45 phase None draws None {'63': [2, 243]} []
+   lockfull100 t 100 inuse 0 phase None draws None {} ["('effect_3BDD8', [0, 26, 0, 5460112, 6040864, 524289, 0, 0, 0, 0])"]
+   lockfull100 t 101 inuse 0 phase None draws None {} []
+
+== P23 crit_jump200
+  t 199 hero z 1 anim 0 {'1': [2, 524289, 0, 143], '2': [2, 524289, 0, 143], '3': [2, 524289, 0, 143]}
+  t 200 hero z 327681 anim 43 {'1': [2, 524289, 0, 142], '2': [2, 524289, 0, 142], '3': [2, 524289, 0, 142]}
+  t 201 hero z 622593 anim 45 {'1': [2, 851969, 327680, 141], '2': [2, 851969, 327680, 141], '3': [2, 851969, 327680, 141]}
+  t 202 hero z 884737 anim 45 {'1': [2, 1146881, 294912, 140], '2': [2, 1146881, 294912, 140], '3': [2, 1146881, 294912, 140]}
+  t 210 hero z 1802241 anim 45 {'1': [2, 2326529, 32768, 132], '2': [2, 2326529, 32768, 132], '3': [2, 2326529, 32768, 132]}
+  t 222 hero z 1 anim 0 {'1': [2, 524289, 0, 120], '2': [2, 524289, 0, 120], '3': [2, 524289, 0, 120]}
+
+== P25 cast_pf slot 2 around 380 (dc/e0), wall_col5 slot 2 up to t=73
+  t 379 {'status': 2, 'x': 724096, 'y': 9583136, 'dc': -139008, 'e0': 92672, 'adj13c': 0, 'w290': -37, 'ground': 0}
+  t 380 {'status': 2, 'x': 589824, 'y': 9675808, 'dc': -134272, 'e0': 92672, 'adj13c': 1, 'w290': -38, 'ground': 0}
+  t 381 {'status': 4, 'x': 589824, 'y': 9675808, 'dc': -134272, 'e0': 92672, 'adj13c': 1, 'w290': -38, 'ground': 0}
+  wall_col5 t 71 {'1': {'status': 2, 'x': 5904304, 'y': 7053856, 'dc': 107184, 'e0': 85536, 'adj13c': 0, 'w290': 271}, '2': {'status': 2, 'x': 7095760, 'y': 6624160, 'dc': 85200, 'e0': -47200, 'adj13c': 0, 'w290': 271}}
+  wall_col5 t 72 {'1': {'status': 2, 'x': 6037984, 'y': 7128256, 'dc': 133680, 'e0': 74400, 'adj13c': 0, 'w290': 270}, '2': {'status': 2, 'x': 7165600, 'y': 6563200, 'dc': 69840, 'e0': -60960, 'adj13c': 0, 'w290': 270}}
+  wall_col5 t 73 {'1': {'status': 2, 'x': 6187072, 'y': 7185728, 'dc': 149088, 'e0': 57472, 'adj13c': 0, 'w290': 269}, '2': {'status': 2, 'x': 7208959, 'y': 6505256, 'dc': 55920, 'e0': -74720, 'adj13c': 0, 'w290': 269}}
+  wall_col5 t 74 {'1': {'status': 2, 'x': 6356032, 'y': 7228288, 'dc': 168960, 'e0': 42560, 'adj13c': 0, 'w290': 268}, '2': {'status': 2, 'x': 7208960, 'y': 6505249, 'dc': 44481, 'e0': -105256, 'adj13c': 0, 'w290': 268}}

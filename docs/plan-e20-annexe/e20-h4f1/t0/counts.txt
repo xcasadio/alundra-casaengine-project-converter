@@ -1,0 +1,176 @@
+== vector files
+  driver                  4120 vectors,  235 binary_only, 3885 comparable (before the mask rules)
+  cancel                   500 vectors,  162 binary_only,  338 comparable (before the mask rules)
+  heal 0x80032F84          504 vectors,  168 binary_only,  336 comparable (before the mask rules)
+  heal_full 0x80033274     504 vectors,  168 binary_only,  336 comparable (before the mask rules)
+  C75                     4050 vectors, 1727 binary_only, 2323 comparable (before the mask rules)
+
+== driver: by argument of the pilot (0x2D water 1, 0x2E water 2), comparable = not binary_only
+  arg 0x2D: 2452 vectors, 140 binary_only, 2312 comparable
+  arg 0x2E: 1668 vectors, 95 binary_only, 1573 comparable
+
+== driver, by phase of the case, comparable vectors of each argument
+  phase -1 arg 0x2D: 222
+  phase -1 arg 0x2E: 113
+  phase 0 arg 0x2D: 656
+  phase 0 arg 0x2E: 555
+  phase 1 arg 0x2D: 777
+  phase 1 arg 0x2E: 528
+  phase 2 arg 0x2D: 415
+  phase 2 arg 0x2E: 210
+  phase 3 arg 0x2D: 212
+  phase 3 arg 0x2E: 137
+  phase 2147483647 arg 0x2D: 30
+  phase 2147483647 arg 0x2E: 30
+
+== driver: guard failed (phases 0 and 1: slope 4, or the animation not 0x32/0x33), comparable, by object in use [0x80127164]
+  arg 0x2D, object in use 0x0: 247
+  arg 0x2D, object in use 0x2B: 251
+  arg 0x2D, object in use 0x2D: 296
+  arg 0x2D, object in use 0x2E: 83
+  arg 0x2E, object in use 0x0: 206
+  arg 0x2E, object in use 0x2B: 194
+  arg 0x2E, object in use 0x2D: 94
+  arg 0x2E, object in use 0x2E: 144
+  total comparable guard-failed 1515; with the object in use 0x2B or 0: 898 (of the argument 0x2D: 498)
+  (the objects in use 0x2D and 0x2E are the two the dispatcher sends to 0x80034C54)
+
+== driver, phase 2: the first orb the sweep finds (cells 1..count INCLUDED, type 0x13, +0x290 > 0 signed, the status NOT tested) and its status
+  animation 0x34 (returns 0 before the sweep)      arg 0x2D binary_only=False : 98
+  animation 0x34 (returns 0 before the sweep)      arg 0x2E binary_only=False : 51
+  count <= 0 (returns 1)                           arg 0x2D binary_only=False : 71
+  count <= 0 (returns 1)                           arg 0x2E binary_only=False : 34
+  first orb found, status 0                        arg 0x2D binary_only=False : 18
+  first orb found, status 0                        arg 0x2E binary_only=False : 9
+  first orb found, status 1                        arg 0x2D binary_only=False : 10
+  first orb found, status 1                        arg 0x2E binary_only=False : 11
+  first orb found, status 2                        arg 0x2D binary_only=False : 55
+  first orb found, status 2                        arg 0x2E binary_only=False : 21
+  first orb found, status 3                        arg 0x2D binary_only=False : 32
+  first orb found, status 3                        arg 0x2E binary_only=False : 14
+  first orb found, status 4                        arg 0x2D binary_only=False : 17
+  first orb found, status 4                        arg 0x2E binary_only=False : 8
+  no orb found (returns 1)                         arg 0x2D binary_only=False : 114
+  no orb found (returns 1)                         arg 0x2E binary_only=False : 62
+  => phase-2 vectors whose first orb found has the status 0 or 4: 52 (comparable 52, of the argument 0x2D 35); entity-read cross-check failures: 0
+
+== effect_mask classes (n = creations attempted in the journal; the bit i is for the i-th creation)
+  driver (all)
+     all created (compared, ordinary reservoir)                                                 binary_only(flag)=False : 167
+     all created (compared, ordinary reservoir)                                                 binary_only(flag)=True  : 192
+     k created then refused (compared, reservoir full but k cells)                              binary_only(flag)=False : 49
+     k created then refused (compared, reservoir full but k cells)                              binary_only(flag)=True  : 8
+     none attempted (compared whatever the mask)                                                binary_only(flag)=False : 3589
+     other mask (binary_only: a real reservoir does not refuse one then accept another)         binary_only(flag)=False : 80
+     other mask (binary_only: a real reservoir does not refuse one then accept another)         binary_only(flag)=True  : 35
+     => comparable after the mask rule: 3805
+  driver 0x2D
+     all created (compared, ordinary reservoir)                                                 binary_only(flag)=False : 93
+     all created (compared, ordinary reservoir)                                                 binary_only(flag)=True  : 110
+     k created then refused (compared, reservoir full but k cells)                              binary_only(flag)=False : 25
+     k created then refused (compared, reservoir full but k cells)                              binary_only(flag)=True  : 7
+     none attempted (compared whatever the mask)                                                binary_only(flag)=False : 2151
+     other mask (binary_only: a real reservoir does not refuse one then accept another)         binary_only(flag)=False : 43
+     other mask (binary_only: a real reservoir does not refuse one then accept another)         binary_only(flag)=True  : 23
+     => comparable after the mask rule: 2269
+  driver 0x2E
+     all created (compared, ordinary reservoir)                                                 binary_only(flag)=False : 74
+     all created (compared, ordinary reservoir)                                                 binary_only(flag)=True  : 82
+     k created then refused (compared, reservoir full but k cells)                              binary_only(flag)=False : 24
+     k created then refused (compared, reservoir full but k cells)                              binary_only(flag)=True  : 1
+     none attempted (compared whatever the mask)                                                binary_only(flag)=False : 1438
+     other mask (binary_only: a real reservoir does not refuse one then accept another)         binary_only(flag)=False : 37
+     other mask (binary_only: a real reservoir does not refuse one then accept another)         binary_only(flag)=True  : 12
+     => comparable after the mask rule: 1536
+  heal 0x80032F84
+     all created (compared, ordinary reservoir)                                                 binary_only(flag)=False : 56
+     all created (compared, ordinary reservoir)                                                 binary_only(flag)=True  : 28
+     k created then refused (compared, reservoir full but k cells)                              binary_only(flag)=False : 112
+     k created then refused (compared, reservoir full but k cells)                              binary_only(flag)=True  : 56
+     other mask (binary_only: a real reservoir does not refuse one then accept another)         binary_only(flag)=False : 168
+     other mask (binary_only: a real reservoir does not refuse one then accept another)         binary_only(flag)=True  : 84
+     => comparable after the mask rule: 168
+  heal_full 0x80033274
+     all created (compared, ordinary reservoir)                                                 binary_only(flag)=False : 56
+     all created (compared, ordinary reservoir)                                                 binary_only(flag)=True  : 28
+     k created then refused (compared, reservoir full but k cells)                              binary_only(flag)=False : 112
+     k created then refused (compared, reservoir full but k cells)                              binary_only(flag)=True  : 56
+     other mask (binary_only: a real reservoir does not refuse one then accept another)         binary_only(flag)=False : 168
+     other mask (binary_only: a real reservoir does not refuse one then accept another)         binary_only(flag)=True  : 84
+     => comparable after the mask rule: 168
+
+== cancel: comparable 338
+
+== C75: kinds, comparable
+  flight         binary_only=False : 424
+  flight         binary_only=True  : 293
+  orbit          binary_only=False : 1014
+  orbit          binary_only=True  : 848
+  release        binary_only=False : 835
+  release        binary_only=True  : 586
+  release-range  binary_only=False : 50
+  comparable: 2323
+
+== C75 release vectors (comparable): 272 with a first result, 613 without a result (a random direction), 0 position read errors
+  aimed (key signed < 0x3840): 200 (kind release-range 16); with a difference int.MinValue on one axis: 2
+  those: [(4030, -2147483648, -2147483648, -2147483648), (4031, -2147483648, -2147483648, -2147483648)]
+
+== world keys: the ticks where an orb lives (a C75 runs at the tick t when the same slot holds a type-19 entity of status 2 at the row t-1 and, at the row t, one whose radius / angle / duration / position moved: a cancelled orb is a status 4 row with the same words)
+  water1_cast_hpbig_pf                               orb rows slot1:42-382;slot2:62-381;slot3:82-382 | C75 runs at 339 distinct ticks: 43-381
+  water1_cast_hpcap_pf                               orb rows slot1:42-382;slot2:62-381;slot3:82-382 | C75 runs at 339 distinct ticks: 43-381
+  water1_cast_pf                                     orb rows slot1:42-382;slot2:62-381;slot3:82-382 | C75 runs at 339 distinct ticks: 43-381
+  water1_cast_pf_seedB                               orb rows slot1:42-382;slot2:62-382;slot3:82-382 | C75 runs at 339 distinct ticks: 43-381
+  water1_circle_hold_330_360_pf                      orb rows slot1:42-410;slot2:62-413;slot3:82-413 | C75 runs at 370 distinct ticks: 43-412
+  water1_circle_hold_342_346_pf                      orb rows slot1:42-387;slot2:62-387;slot3:82-387 | C75 runs at 344 distinct ticks: 43-386
+  water1_circle_hold_343_350_circfix_pf              orb rows slot1:42-382,384-420;slot2:62-381,404-420;slot3:82-382 | C75 runs at 375 distinct ticks: 43-381,385-420
+  water1_circle_hold_343_350_pf                      orb rows slot1:42-397,404-420;slot2:62-397;slot3:82-397;slot4:384-420 | C75 runs at 378 distinct ticks: 43-420
+  water1_circle_tap_200_pf                           orb rows slot1:42-387;slot2:62-387;slot3:82-387 | C75 runs at 344 distinct ticks: 43-386
+  water1_edge_east_x1235_pf                          orb rows slot1:42-47,62-69,82-91 | C75 runs at 18 distinct ticks: 43-46,63-68,83-90
+  water1_edge_north_y10_pf                           orb rows slot1:42-53,62-77,82-101 | C75 runs at 42 distinct ticks: 43-52,63-76,83-100
+  water1_edge_south_y950_pf                          orb rows slot1:42-69,82-88;slot2:62-94 | C75 runs at 51 distinct ticks: 43-93
+  water1_edge_west_x20_pf                            orb rows slot1:42-64,82-112;slot2:62-88 | C75 runs at 69 distinct ticks: 43-111
+  water1_hero_in_water_cols3_5_pf                    orb rows  | C75 runs at 0 distinct ticks: 
+  water1_hurt10_pf                                   orb rows  | C75 runs at 0 distinct ticks: 
+  water1_hurt112_pf                                  orb rows slot1:42-112;slot2:62-112;slot3:82-112 | C75 runs at 69 distinct ticks: 43-111
+  water1_hurt142_pf                                  orb rows slot1:42-142;slot2:62-142;slot3:82-142 | C75 runs at 99 distinct ticks: 43-141
+  water1_hurt143_pf                                  orb rows slot1:42-218;slot2:62-218;slot3:82-218 | C75 runs at 176 distinct ticks: 43-218
+  water1_hurt200_pf                                  orb rows slot1:42-275;slot2:62-275;slot3:82-275 | C75 runs at 233 distinct ticks: 43-275
+  water1_hurt300_pf                                  orb rows slot1:42-375;slot2:62-375;slot3:82-375 | C75 runs at 333 distinct ticks: 43-375
+  water1_hurt33_pf                                   orb rows  | C75 runs at 0 distinct ticks: 
+  water1_hurt34_pf                                   orb rows  | C75 runs at 0 distinct ticks: 
+  water1_hurt41_pf                                   orb rows  | C75 runs at 0 distinct ticks: 
+  water1_hurt42_pf                                   orb rows  | C75 runs at 0 distinct ticks: 
+  water1_hurt43_pf                                   orb rows slot1:42-43 | C75 runs at 0 distinct ticks: 
+  water1_hurt62_pf                                   orb rows slot1:42-62 | C75 runs at 19 distinct ticks: 43-61
+  water1_hurt82_pf                                   orb rows slot1:42-82;slot2:62-82 | C75 runs at 39 distinct ticks: 43-81
+  water1_hurt83_pf                                   orb rows slot1:42-83;slot2:62-83;slot3:82-83 | C75 runs at 40 distinct ticks: 43-82
+  water1_step_hb1_col5_9_pf                          orb rows slot1:42-131;slot2:62-109 | C75 runs at 88 distinct ticks: 43-130
+  water1_table_full_pf                               orb rows  | C75 runs at 0 distinct ticks: 
+  water1_table_one_free_pf                           orb rows slot63:42-382 | C75 runs at 339 distinct ticks: 43-381
+  water1_table_two_free_pf                           orb rows slot62:42-382;slot63:62-381 | C75 runs at 339 distinct ticks: 43-381
+  water1_tgt_drop_edge119_pf                         orb rows slot2:42-379;slot3:62-382;slot4:82-382 | C75 runs at 339 distinct ticks: 43-381
+  water1_tgt_drop_edge121_pf                         orb rows slot2:42-379;slot3:62-382;slot4:82-382 | C75 runs at 339 distinct ticks: 43-381
+  water1_tgt_drop_far_pf                             orb rows slot2:42-382;slot3:62-381;slot4:82-382 | C75 runs at 339 distinct ticks: 43-381
+  water1_tgt_drop_near_pf                            orb rows slot2:42-382;slot3:62-379;slot4:82-382 | C75 runs at 339 distinct ticks: 43-381
+  water1_tgt_drop_near_qfix_pf                       orb rows slot2:42-382;slot3:62-379;slot4:82-382 | C75 runs at 339 distinct ticks: 43-381
+  water1_tgt_orbit_touch_pf                          orb rows slot2:42-50,62-75,82-100 | C75 runs at 36 distinct ticks: 43-49,63-74,83-99
+  water1_tgt_three_pf                                orb rows slot4:42-379;slot5:62-370;slot6:82-372 | C75 runs at 336 distinct ticks: 43-378
+  water1_tgt_three_qfix_pf                           orb rows slot4:42-379;slot5:62-370;slot6:82-372 | C75 runs at 336 distinct ticks: 43-378
+  water1_tgt_topslot_pf                              orb rows slot1:42-382;slot2:62-381;slot3:82-379 | C75 runs at 339 distinct ticks: 43-381
+  water1_tgt_topslot_qfix_pf                         orb rows slot1:42-382;slot2:62-379;slot3:82-382 | C75 runs at 339 distinct ticks: 43-381
+  water1_tgt_two_wrong_order_pf                      orb rows slot3:42-382;slot4:62-381;slot5:82-379 | C75 runs at 339 distinct ticks: 43-381
+  water1_tgt_two_wrong_order_qfix_pf                 orb rows slot3:42-379;slot4:62-379;slot5:82-382 | C75 runs at 339 distinct ticks: 43-381
+  water1_tgt_vanish_before_release_pf                orb rows slot2:42-382;slot3:62-381;slot4:82-382 | C75 runs at 339 distinct ticks: 43-381
+  water1_walk_east_pf                                orb rows slot1:42-382;slot2:62-382;slot3:82-382 | C75 runs at 339 distinct ticks: 43-381
+  water1_walk_north_into_wall_pf                     orb rows slot1:42-196;slot2:62-185;slot3:82-179 | C75 runs at 153 distinct ticks: 43-195
+  water1_walk_south_west_pf                          orb rows slot1:42-212;slot2:62-233;slot3:82-220 | C75 runs at 190 distinct ticks: 43-232
+  water1_wall_col5_pf                                orb rows slot1:42-131;slot2:62-109 | C75 runs at 88 distinct ticks: 43-130
+  water1_water_cols5_12_pf                           orb rows slot1:42-382;slot2:62-381;slot3:82-382 | C75 runs at 339 distinct ticks: 43-381
+  crit:edge_w40                                      orb rows slot1:42-175;slot2:62-199;slot3:82-223 | C75 runs at 180 distinct ticks: 43-222
+  crit:lock200                                       orb rows slot1:42-199;slot2:62-199;slot3:82-199 | C75 runs at 157 distinct ticks: 43-199
+  crit:lock342                                       orb rows slot1:42-341;slot2:62-341;slot3:82-341 | C75 runs at 299 distinct ticks: 43-341
+  crit:lockfull100                                   orb rows slot63:42-99 | C75 runs at 57 distinct ticks: 43-99
+  crit:jump200                                       orb rows slot1:42-280;slot2:62-280;slot3:82-280 | C75 runs at 238 distinct ticks: 43-280
+
+  keys (50 + 5 critic) where at least one C75 runs: 47
+  keys with no C75 run: ['water1_hero_in_water_cols3_5_pf', 'water1_hurt10_pf', 'water1_hurt33_pf', 'water1_hurt34_pf', 'water1_hurt41_pf', 'water1_hurt42_pf', 'water1_hurt43_pf', 'water1_table_full_pf']

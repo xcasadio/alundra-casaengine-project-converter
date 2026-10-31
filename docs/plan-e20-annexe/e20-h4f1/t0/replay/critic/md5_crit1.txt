@@ -1,0 +1,5 @@
+bd708f50fa805b597d0fd448f502e3a1 *ckeys/edge_w40.json
+5259976b701153d2e5720d0f81fcd762 *clock/lock200.json
+3e84f51face46f479e55e5df10a8df4a *clock/lock342.json
+6c75c4e6fd2a4d0181118ad76b1bc7b7 *clock/lockfull100.json
+3bebc3130783a03d39dce66b054f152c *cjump/jump200.json

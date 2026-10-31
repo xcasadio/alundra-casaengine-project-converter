@@ -1,0 +1,50 @@
+cast_hpbig                               orb.anim_c@42; events@112; count@382
+cast_hpcap                               orb.anim_c@42; events@112; count@382
+cast                                     orb.anim_c@42; events@112; count@382
+cast_seedB                               orb.anim_c@42; events@112; count@382
+circle_hold_330_360                      orb.anim_c@42; events@112; count@413
+circle_hold_342_346                      orb.anim_c@42; events@112; count@387
+circle_hold_343_350_circfix              orb.anim_c@42; events@112; count@382
+circle_hold_343_350                      orb.anim_c@42; events@112
+circle_tap_200                           orb.anim_c@42; events@112; count@387
+edge_east_x1235                          orb.anim_c@42; count@47; events@112
+edge_north_y10                           orb.anim_c@42; count@53; events@112
+edge_south_y950                          orb.anim_c@42; count@94; events@112
+edge_west_x20                            orb.anim_c@42; count@88; events@112
+hero_in_water_cols3_5                    EQUAL on every compared column
+hurt10                                   EQUAL on every compared column
+hurt112                                  orb.anim_c@42; count@112
+hurt142                                  orb.anim_c@42; events@112; count@142
+hurt143                                  orb.anim_c@42; events@112
+hurt200                                  orb.anim_c@42; events@112
+hurt300                                  orb.anim_c@42; events@112
+hurt33                                   EQUAL on every compared column
+hurt34                                   EQUAL on every compared column
+hurt41                                   EQUAL on every compared column
+hurt42                                   EQUAL on every compared column
+hurt43                                   orb.anim_c@42; count@43
+hurt62                                   orb.anim_c@42; count@62
+hurt82                                   orb.anim_c@42; count@82
+hurt83                                   orb.anim_c@42; count@83
+step_hb1_col5_9                          orb.anim_c@42; orb.x@73; orb.y@73; orb.dc@74; orb.e0@74; orb.adj13c@74; count@75; orb.status@75; orb.w288@75; orb.w28c@75; orb.w290@75; orb slots@76; events@112
+table_full                               events@112
+table_one_free                           orb.anim_c@42; events@112; count@382
+table_two_free                           orb.anim_c@42; events@112; count@381
+tgt_drop_edge119                         orb.anim_c@42; events@112; tgt.hp@379; count@382
+tgt_drop_edge121                         orb.anim_c@42; events@112; tgt.hp@379; count@382
+tgt_drop_far                             orb.anim_c@42; events@112; count@382
+tgt_drop_near                            orb.anim_c@42; events@112; tgt.hp@379; count@382
+tgt_drop_near_qfix                       orb.anim_c@42; events@112; tgt.hp@379; count@382
+tgt_orbit_touch                          orb.anim_c@42; count@50; tgt.hp@50; events@112
+tgt_three                                orb.anim_c@42; events@112; count@372
+tgt_three_qfix                           orb.anim_c@42; events@112; count@372
+tgt_topslot                              orb.anim_c@42; events@112; tgt.hp@379
+tgt_topslot_qfix                         orb.anim_c@42; events@112; tgt.hp@379
+tgt_two_wrong_order                      orb.anim_c@42; events@112; count@379; tgt.hp@379
+tgt_two_wrong_order_qfix                 orb.anim_c@42; events@112; tgt.hp@379; count@382
+tgt_vanish_before_release                orb.anim_c@42; events@112; count@382
+walk_east                                orb.anim_c@42; events@112; count@382
+walk_north_into_wall                     orb.anim_c@42; events@112; orb.x@127; orb.dc@128; orb.adj13c@128; orb.status@129; orb.w288@129; orb.w28c@129; orb.w290@129; orb.e0@129; orb slots@130; count@177; item.inuse@178; item.counter@179
+walk_south_west                          orb.anim_c@42; events@112; count@220
+wall_col5                                orb.anim_c@42; orb.x@73; orb.y@73; orb.dc@74; orb.e0@74; orb.adj13c@74; count@75; orb.status@75; orb.w288@75; orb.w28c@75; orb.w290@75; orb slots@76; events@112
+water_cols5_12                           orb.anim_c@42; events@112; count@382

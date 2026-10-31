@@ -1,0 +1,28 @@
+== driver 0x80035790
+  binary_only vectors (child / carrier pointers, or a heal on an entity that is not the hero): 235 of 4120
+  vectors 4120 model mismatches 0 []
+  coverage driver 189/189 guard 19/19 cancel 54/54 destroyNoFx 15/15 heal 94/94 healfull 78/78
+  driver words never executed: []
+  replay from an EMPTY memory: 4120/4120 vectors reproduce the writes and the return value
+== cancel 0x80034C54
+  binary_only vectors (child / carrier pointers, or a heal on an entity that is not the hero): 162 of 500
+  vectors 500 model mismatches 0 []
+  coverage cancel 54/54 destroyNoFx 15/15
+  replay from an EMPTY memory: 500/500 vectors reproduce the writes and the return value
+== heal 0x80032F84
+  binary_only vectors (child / carrier pointers, or a heal on an entity that is not the hero): 168 of 504
+  vectors 504 model mismatches 0 []
+  coverage heal 94/94
+  replay from an EMPTY memory: 504/504 vectors reproduce the writes and the return value
+== heal_full 0x80033274
+  binary_only vectors (child / carrier pointers, or a heal on an entity that is not the hero): 168 of 504
+  vectors 504 model mismatches 0 []
+  coverage heal_full 78/78
+  replay from an EMPTY memory: 504/504 vectors reproduce the writes and the return value
+== C75 0x8007BD8C
+  binary_only vectors (child / carrier pointers, or a heal on an entity that is not the hero): 1727 of 4050
+  vectors 4050 model mismatches 0 []
+  coverage C75 166/166 query 94/94 sort 91/91 dirto 35/35
+  C75 words never executed: []
+  replay from an EMPTY memory: 4050/4050 vectors reproduce the writes and the return value
+TOTAL problems 0
