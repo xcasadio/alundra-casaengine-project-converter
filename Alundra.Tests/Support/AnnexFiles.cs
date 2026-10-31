@@ -201,6 +201,9 @@ internal static class AnnexFiles
     /// <summary>E20.h4e1 T1: a file of the annex <c>docs/plan-e20-annexe/e20-h4e1/</c> (the 42 keys of the discovery in <c>disc/keys/</c>, the 12 keys of the critic in <c>critic/critic_keys/</c>, the 800 vectors of the pilot in <c>disc/vec/</c>, the table in <c>t1/</c>), found above the test binaries.</summary>
     public static string WindTome1Annex(string relative) => WaterDropAnnex("e20-h4e1/" + relative);
 
+    /// <summary>E20.h4e2 T1: a file of the annex <c>docs/plan-e20-annexe/e20-h4e2/</c> (the 69 keys of the discovery in <c>disc/keys/</c>, the 3 440 vectors of C65 and the 500 of the cancellation in <c>disc/vec_final1/</c>, the two tables of the executable in <c>t1/</c>), found above the test binaries.</summary>
+    public static string WindTome2Annex(string relative) => WaterDropAnnex("e20-h4e2/" + relative);
+
     /// <summary>E20.h1 T1: a file of the annex <c>docs/plan-e20-annexe/e20-h1/</c> (the 30 keys of the discovery in <c>disc/oracle/keys/</c>, the six keys of T0 in <c>t0/keys/</c>, the vectors of the five starts and the six heals in <c>disc/oracle/vec/</c>, the classes of the vectors in <c>t0/</c>), found above the test binaries.</summary>
     public static string InstantItemsAnnex(string relative) => WaterDropAnnex("e20-h1/" + relative);
 
