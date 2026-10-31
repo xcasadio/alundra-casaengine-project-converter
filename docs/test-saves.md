@@ -298,6 +298,16 @@ For the forces pass of the maps whose header carries a `SlideEffectId` of 1, the
 A save does not carry the direction (always south). The cell is flat, level and walkable, without water, ice, current or lock, identical to the 3 x 3 around it and to the ten cells to its east (docs/plan-e20-annexe/e20-i2b/t0/out/f_preset.txt), and no crate of the map stands in that strip. Walk east: Alundra goes 79 872 raw units
 (1.22 pixels) per tick at her steady pace instead of 159 744 (2.44 pixels) as on the map 14, and she drifts half as far after the release.
 
+### Beans preset (E20.h3c)
+
+For the beans in the hands (docs/plan-e20-heros.md section 1.30.4a, "E20.h3c"): the map 144, with the magic pot of the record 153 8 px north of the cell, the weapon loadout with the beans (item 0x1F) added, the beans on the Circle, the basic sword, life 10/10 and no flag.
+
+| Preset | Map, tile, z | Flag | Owned | Equipped |
+|---|---|---|---|---|
+| `haricots-m144` | 144, (11, 16), 1 | none | the kit, the weapon loadout, the beans 0x1F | the basic sword, the beans on the Circle |
+
+A save does not carry the direction (always south): press Up first to turn north (the pot is a wall 8 px away, so the hero may walk up to it; the landing then follows his position). Press the Circle: the beans are born in the hands (sound 44) and Alundra lifts them; there is no limit on their number and no timer, they can be held for ever (the Start menu stays closed while they are held). Press the Square to throw them (34.5 pixels east or west, 23 north or south); they break 3 ticks after landing (the effect 8). Thrown to the north from this cell they land on the pot (21 pixels in front of the hero) and the pot wakes: its animation and the sound 31 (its sparks and its great jump are E20.h3d's). Carried into deep water they go out in smoke, and they fall from the hands when Alundra is hurt.
+
 ## What a save cannot carry
 
 - the temporary flags (id 0x8000 and above): the tool refuses them;

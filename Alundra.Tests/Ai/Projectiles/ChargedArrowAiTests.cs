@@ -244,6 +244,7 @@ public sealed class ChargedArrowAiTests : IDisposable
         EarthTome2Ai.Register(sum); // E20.h4c2: (E, 13) for the type 17
         FireTome2Ai.Register(sum); // E20.h4d1: (E, 28) for the type 21
         FireTome1Ai.Register(sum); // E20.h4d2: (C, 63) for the type 23
+        BeansAi.Register(sum); // E20.h3c: (C, 73) and (E, 21) for the type 1
 
         Assert.True(production.TryGet(ScriptHelper.ProgramCTick, 94, 7, out _));
         Assert.False(production.TryGet(ScriptHelper.ProgramCTick, 94, 3, out _));
