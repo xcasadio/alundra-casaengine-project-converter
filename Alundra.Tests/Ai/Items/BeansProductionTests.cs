@@ -2,6 +2,9 @@
 using System;
 using System.Linq;
 using Xunit;
+using Alundra.Entities;
+using Alundra.SaveGames;
+using Alundra.Tests.Support;
 using Alundra.Ai;
 using Alundra.Ai.Items;
 using Alundra.Events;
@@ -64,5 +67,34 @@ public sealed class BeansProductionTests : IDisposable
             Assert.NotNull(handler);
             Assert.All(Enumerable.Range(0, 0x400).Where(type => type != 1), type => Assert.False(registry.TryGet(slot, code, type, out _), $"({slot}, {code}) for the type {type}"));
         }
+    }
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(1)]
+    public void P4_FromTheCellOfThePreset_OnTheRealMap144_TheBeanThrownNorthLandsOnThePotAndWakesIt(int upFrames)
+    {
+        // The T0 probe P2 ran on a flat synthetic field and hid the ledge of the row 14; this one runs on the real cells of the map 144 and the real pot (record 42, sprite type 0x199), from the very cell of the preset.
+        Assert.True(TestSaves.TryFind("haricots-m144", out var preset));
+        var p = preset!;
+        var spec = new ArcSpec("h3c-p4", "Magyscar Entrance", "Magyscar Entrance-144", Array.Empty<int>(), 0, 0, 0, 3000, RealController: true, Prefabs: true,
+            Arrival: new ArcArrival((p.TileX * 24 + 12) << 16, (p.TileY * 16 + 8) << 16, p.TileZ << 20, GameState.ResetAnimationId, 0));
+        using var a = new ArcRun(spec);
+        a.Runner.NativeHandlersEnabled = true;
+        var pot = a.Entities.FirstOrDefault(e => e.SpriteType == 0x199);
+        Assert.NotNull(pot);
+        for (var i = 0; i < 4; i++) a.OneFrame();
+        a.Give(0x1F);
+        a.SetItem(0x1F);
+        if (upFrames == 0) a.Hero.TargetDirection = 16;
+        else { a.HoldDirections(PadState.Up); for (var i = 0; i < upFrames; i++) a.OneFrame(); a.ReleaseDirections(); a.OneFrame(); }
+        a.Press(PadState.Circle);
+        for (var i = 0; i < 45; i++) a.OneFrame();
+        Assert.Equal(0u, pot!.TargetAnimationId);
+
+        a.Press(PadState.Square);
+        for (var i = 0; i < 40; i++) a.OneFrame();
+
+        Assert.Equal(1u, pot.TargetAnimationId);
     }
 }

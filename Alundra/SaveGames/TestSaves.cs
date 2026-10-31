@@ -256,10 +256,10 @@ public static class TestSaves
         // level, walkable cell with no water, ice, current or lock, identical to the 3 x 3 around it and to the ten cells to its east, and no crate of the map in that strip (docs/plan-e20-annexe/e20-i2b/t0/out/f_preset.txt). A save cannot carry the direction (always south): walk east and watch the pace, half of that on the map 14.
         new Preset("glissement-m159", "test-glissement-m159", 159, 34, 22, 1, [], [], [], []),
 
-        // E20.h3c T2 (docs/plan-e20-heros.md section 1.30.4a, D-H3C-6, D-E20-90): the beans in the hands. Map 144, tile (11, 16), level 1: the magic pot of the record 153 stands on the tile (11, 15), 8 px north of the footprint of the hero; the beans thrown to the north land on it and wake it (the oracle and the DLL
+        // E20.h3c T2 (docs/plan-e20-heros.md section 1.30.4a, D-H3C-6, D-E20-90): the beans in the hands. Map 144, tile (11, 17), level 1: the magic pot (the entity record 42, sprite 153) stands on the tile (11, 15), two tiles north of the hero; the beans thrown to the north land on it (y 259, z 32) and wake it (the oracle and the DLL
         // agree to the pixel and the tick: docs/plan-e20-annexe/e20-h3c/t0/results.md, P2). The weapon loadout with the beans (item 0x1F) added, the beans on the Circle, the basic sword, life 10 of 10, no flag. A save cannot carry the direction (always south): press Up to turn north, the Circle (the beans are born in the hands),
         // the Square (they are thrown); the pot wakes when they land on it (the animation 1 and the sound 31; its jump is h3d).
-        new Preset("haricots-m144", "test-haricots-m144", 144, 11, 16, 1, [], [], [], Loadout(31), Weapon: 1, Item: 31),
+        new Preset("haricots-m144", "test-haricots-m144", 144, 11, 17, 1, [], [], [], Loadout(31), Weapon: 1, Item: 31),
     ];
 
     /// <summary>Finds a preset by its exact name.</summary>

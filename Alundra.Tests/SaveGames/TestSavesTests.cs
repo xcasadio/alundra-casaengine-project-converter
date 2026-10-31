@@ -126,7 +126,7 @@ public sealed class TestSavesTests : IDisposable
     // E20.i2b T1 (docs/plan-e20-heros.md section 1.14.3, D-I2B-7, Q-I2-6 answered A): the preset of the slide, the last of the table. `glissement-m159`: the map 159 (Fairy cave, underwater: SlideEffectId 1), tile (34, 22, 1), the new game's kit and no flag. The cell is the T0 (f) cell of docs/plan-e20-annexe/e20-i2b/t0/out/f_preset.txt.
     private const string SlidePresetName = "glissement-m159";
 
-    // E20.h3c T2 (docs/plan-e20-heros.md section 1.30.4a, D-H3C-6): the preset of the beans, the last of the table. `haricots-m144`: the map 144, tile (11, 16, 1), the weapon loadout with the beans (item 0x1F), the beans on the Circle, no flag. The pot of the record 153 stands 8 px north of the cell: the beans thrown to the north land on it (docs/plan-e20-annexe/e20-h3c/t0/results.md, P2).
+    // E20.h3c T2 (docs/plan-e20-heros.md section 1.30.4a, D-H3C-6): the preset of the beans, the last of the table. `haricots-m144`: the map 144, tile (11, 17, 1), the weapon loadout with the beans (item 0x1F), the beans on the Circle, no flag. The pot (the entity record 42, sprite 153) stands two tiles north of the cell: the beans thrown to the north land on it (docs/plan-e20-annexe/e20-h3c/t3/results.md, F1; the proof is BeansProductionTests.P4 on the real cells; the tile (11, 16) does not work, the ledge of the row 14 stops the bean).
     private const string BeansPresetName = "haricots-m144";
 
     private static readonly string[] ArmourPresetNames = ["blessure-m15-tissu", "blessure-m15-cuir", "blessure-m15-ancienne", "blessure-m15-argent"];
@@ -752,9 +752,9 @@ public sealed class TestSavesTests : IDisposable
         var rules = RealRules();
         var save = Build(BeansPresetName);
 
-        // Map 144, tile (11, 16), level 1 (D-H3C-6): 8 px south of the footprint of the magic pot of the record 153 (tile (11, 15)).
+        // Map 144, tile (11, 17), level 1 (D-H3C-6): two tiles south of the magic pot (tile (11, 15)).
         Assert.Equal(144, save.InitialMapId);
-        Assert.Equal((11, 16, 1), (save.CameraTileX, save.CameraTileY, save.CameraTileZ));
+        Assert.Equal((11, 17, 1), (save.CameraTileX, save.CameraTileY, save.CameraTileZ));
 
         // No flag; the beans (item 0x1F, raw index 2 * 0x1F + 1 = 63) owned once and on the Circle; the weapon slot 1 with the basic sword; life 10 of 10; the bomb of the loadout still owned (raw index 71).
         Assert.All(save.GameFlags, word => Assert.Equal(0u, word));
