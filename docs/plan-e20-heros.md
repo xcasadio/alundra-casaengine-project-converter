@@ -417,6 +417,7 @@ ADR-0058) :
     mur, plus tôt que dans l'original ; **l'écart est accepté et consigné** (O-ORBE-MUR), la recherche de pas du binaire n'est pas portée pour eux. R-EL-9 fixe ce que
     les tests comparent. La réponse lève la pause : h4f1 (révision 4) et h4f2 (révision 7) ouvrent une époque neuve, relues ensemble.
   - **D-E20-100** (2026-10-31, défaut « comme l'original », D-E20-83, à confirmer par l'auteur) — Le pot magique (le type `0x199`) porte le marqueur du Z logique dès son chargement (D-H3D-5). Sans lui, le pot posé par la carte suit l'ancienne règle (Q-K1, D-E20-37) : il descend de 0,5 px par tick jusqu'à 4 px du terrain puis s'y pose d'un coup, 7 ticks trop tôt, et Alundra le lâche trois ticks. L'exception à D-E0K-1 tient au seul pot ; E20.g1 a le même précédent, et E19.h2 (thème 3, la réponse (3) ci-dessus) la généralisera à toutes les entités posées par la carte.
+  - **D-E20-101** (2026-10-31, mode autonome) — E20.h3d est en pause (§1.30.4b, révision 1.3 non relue). L'ordre de D-E20-95 est un ordre de passage sur l'arbre partagé, pas une dépendance : §1.31.8 à §1.31.10, h3e1 et h3e2 ne lisent ni le pot ni les haricots (relu le 2026-10-31 ; h3e2 met « la cuvette du pot magique » hors périmètre). h4e2, h4f1, h4f2, h3e1 et h3e2 passent donc avant h3d, l'une après l'autre, seules dans l'arbre. T0 bis d'h3d recompte tout à sa reprise, arcs des cartes 14 et 15 compris. **La fusion du thème 2 attend h3d**, sauf autre mot de l'auteur.
 
 Règles reconduites : `ALUN_CD.EXE` (France) tranche sur la décompilation, qui se lit et ne se corrige
 pas ; un défaut avéré de l'original se corrige ; tout écart du port est documenté dans le code et ici.
@@ -15241,7 +15242,7 @@ réglages) ; h4d2 (`TargetQuery.StoredCount`, D-H4D2-5 ; le précédent des rég
 D-H4D1-3) ; h4e1 (les mêmes trois branches de `PlayerManager`) ; **E20.i2b faite** (la poussée `PreviousAdjustedForceX/Y` consommée par
 `RunOneKinematicTick`, D-I2B-3 : sans elle la tornade blesse mais n'attire personne, critique C7) ; E20.c2b (R-EL-6 révisée) ; les défauts
 retenus de Q-H4B-2 et Q-H4B-3 (corriger) ; **l'ordre et l'arbre partagé** (comme i2b, révision 4.1) : h4e2 ne commence qu'après les
-tranches que D-E20-89 ordonne avant elle (h1, h2, i2b, eC, e2, h3c, h3d), chacune finie et commitée, aucune autre ne tourne dans l'arbre
+tranches que D-E20-89 ordonne avant elle (h1, h2, i2b, eC, e2, h3c, h3d en pause, D-E20-101), chacune finie et commitée, aucune autre ne tourne dans l'arbre
 pendant h4e2, et T0 nomme son HEAD de départ et y lance la suite entière (Release, copie neutralisée) avant l'inventaire de (d) : zéro échec
 exigé, sinon un arrêt. **Ni f4, f5, f6a, h4c1, h4c2, E14.b0** : le sprite 24 n'a ni vitesse ni `DestroyOnSlidingSlope`, son E1 est en ligne
 (découverte §5, critique §3).
