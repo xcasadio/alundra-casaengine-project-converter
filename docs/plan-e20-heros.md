@@ -419,6 +419,7 @@ ADR-0058) :
   - **D-E20-100** (2026-10-31, défaut « comme l'original », D-E20-83, à confirmer par l'auteur) — Le pot magique (le type `0x199`) porte le marqueur du Z logique dès son chargement (D-H3D-5). Sans lui, le pot posé par la carte suit l'ancienne règle (Q-K1, D-E20-37) : il descend de 0,5 px par tick jusqu'à 4 px du terrain puis s'y pose d'un coup, 7 ticks trop tôt, et Alundra le lâche trois ticks. L'exception à D-E0K-1 tient au seul pot ; E20.g1 a le même précédent, et E19.h2 (thème 3, la réponse (3) ci-dessus) la généralisera à toutes les entités posées par la carte.
   - **D-E20-101** (2026-10-31, mode autonome) — E20.h3d est en pause (§1.30.4b, révision 1.3 non relue). L'ordre de D-E20-95 est un ordre de passage sur l'arbre partagé, pas une dépendance : §1.31.8 à §1.31.10, h3e1 et h3e2 ne lisent ni le pot ni les haricots (relu le 2026-10-31 ; h3e2 met « la cuvette du pot magique » hors périmètre). h4e2, h4f1, h4f2, h3e1 et h3e2 passent donc avant h3d, l'une après l'autre, seules dans l'arbre. T0 bis d'h3d recompte tout à sa reprise, arcs des cartes 14 et 15 compris. **La fusion du thème 2 attend h3d**, sauf autre mot de l'auteur.
   - **D-E20-102** (2026-10-31, mode autonome) — T0 d'h4e2 a mesuré ce que Q-H4E2-3 ne couvrait pas : un ennemi attiré par la tornade jusqu'au corps d'Alundra ou d'un autre ennemi. L'original l'y fige presque ; la DLL le laisse glisser le long du corps, de quelques pixels à 24 px sur la fin de la tornade, 57 px au pire dans un groupe de huit blocs serrés. Le défaut de Q-H4E2-3 s'étend à ce contact (Q-H4E2-4, défaut A, D-E20-83) : c'est le même mouvement du moteur que l'auteur a gardé pour l'orbe d'eau (Q-ORBE-MUR, réponse B, D-E20-99). L'écart est accepté et borné par D-H4E2-12. **À confirmer par l'auteur.**
+  - **D-E20-103** (2026-10-31, mode autonome) — E20.h4f1 est en pause (§1.31.9). T0 a tourné (`1580acff`), son arrêt sur P5 est disposé par la révision 4.2, D-H4F1-12 ; la relecture de clôture de cette révision rend REVISE sur deux points de texte, sans fait contesté, corrigés en révision 4.3, non relue : la règle de l'époque interdit un autre tour automatique. Aucun code n'est écrit. E20.h4f2 l'a pour prérequis et attend avec elle (sa révision 7.2 fixe le sort de `HeroItemUseTests.A4_…`). h3e1 et h3e2 n'ont aucun prérequis de code, ne lisent ni l'eau ni les orbes : leur place après h4f2 est un ordre de passage, comme D-E20-101, elles passent. **À la reprise, sur un mot de l'auteur** : une relecture fraîche de la révision 4.3 et de la 7.2, puis T1, T1 bis, T2 et T3 d'h4f1 (T0 n'est pas refaite sauf si le HEAD a changé le code qu'elle a mesuré : un recomptage de la suite et de la liste (d) suffit). **La fusion du thème 2 attend h3d, h4f1 et h4f2**, sauf autre mot de l'auteur.
 
 Règles reconduites : `ALUN_CD.EXE` (France) tranche sur la décompilation, qui se lit et ne se corrige
 pas ; un défaut avéré de l'original se corrige ; tout écart du port est documenté dans le code et ici.
@@ -12939,7 +12940,7 @@ vérifiables ; les 14 enregistrements nés au chargement créés par la vraie fo
 h3e2 (§1.30.4d) partagent cette annexe.
 
 **Prérequis.** Aucun prérequis de code : h3a (ADR-0100) et h3b (ADR-0103) faites, E20.e0c, E20.c1b (le `0x95` de la DLL, K4) et E19 ; la
-bombe `0x23` câblée en production. Ordre : après E20.h4f2 (D-E20-93) ; elle touche `Alundra/SaveGames/TestSaves.cs`, `docs/test-saves.md` et
+bombe `0x23` câblée en production. Ordre : après E20.h4f2 (D-E20-93), sauf la pause d'h4f1 (D-E20-103) ; elle touche `Alundra/SaveGames/TestSaves.cs`, `docs/test-saves.md` et
 `Alundra.Tests/SaveGames/TestSavesTests.cs` (le préréglage de D-H3E-4), comme h1, h2 et h3c : jamais en même temps qu'elles, et T0 recompte
 le test de liste des préréglages au HEAD de départ ; aucune autre tranche ne tourne dans l'arbre.
 
@@ -13753,7 +13754,7 @@ l'oracle qui diverge au-delà d'une épingle de tick ; un test hors de la liste 
 **Retour arrière.** La phase B se retire seule (les entrées de table et les états : la cape ne fait plus rien) ; la phase A ne change aucun
 comportement.
 
-### 1.31 E20.h4 — Les magies des tomes ⏳ (h4a, h4b1, h4c1, h4c2, h4d1, h4d2 et h4e1 **faites et CONFIRMED** du 2026-10-27 au 2026-10-29, §1.31.1 à §1.31.7 ; h4b1b abandonnée ; h4b2 fondue dans E20.i2 ; h4e2 **READY**, détaillée le 2026-10-29 au §1.31.8 ; h4f1 **READY**, détaillée le 2026-10-29 au §1.31.9 (révision 4.1, D-E20-99) ; h4f2 **READY**, détaillée le 2026-10-29 au §1.31.10 (révision 7.1, D-E20-99))
+### 1.31 E20.h4 — Les magies des tomes ⏳ (h4a, h4b1, h4c1, h4c2, h4d1, h4d2 et h4e1 **faites et CONFIRMED** du 2026-10-27 au 2026-10-29, §1.31.1 à §1.31.7 ; h4b1b abandonnée ; h4b2 fondue dans E20.i2 ; h4e2 **faite et CONFIRMED** le 2026-10-31, §1.31.8 ; h4f1 ⚠️ **en pause**, détaillée le 2026-10-29 au §1.31.9 (révision 4.3 non relue, D-E20-103) ; h4f2 **READY**, détaillée le 2026-10-29 au §1.31.10 (révision 7.1, D-E20-99))
 
 **Provenance.** Lecture au binaire du cadre et des tomes du 2026-10-17 et sa critique (`docs/plan-e20-annexe/e20-h4/`, `report.md` et `check.md`,
 la critique faisant foi : aucun fait de comportement réfuté ; D13, le sprite 154, la portée de Q-H4-2 et du §6 corrigés ; ses statistiques de
@@ -13811,8 +13812,8 @@ la contre-vérification faisant foi). Le cadre (h0a, §1.30.1) est un prérequis
 | **h4d2** feu 1 | Pilote `0x80035A84`, C63 et E3 (type 23), la colonne (sprite 20, E1 en ligne), son annulation `0x80034D2C`, l'accès en mot à `+0x274` ; **détaillée au §1.31.6** | h0a, h4a, h4b1, h4c1 (donc f4, f5, f6a) ; Q-H4B-2, -3, Q-H4C1-1 (défauts retenus) ; Q-H4D2-1 (B, D-E20-57), Q-H4B-5 (propres aux tomes, D-E20-55) |
 | **h4e1** vent 1 | Pilote `0x80035EB0`, la clé de distance de la requête (`DistanceKey`), le plancher de naissance ; **détaillée au §1.31.7** | h0a, h4a, h4b1 ; Q-H4E1-1, Q-H4B-2, -3 (défauts retenus) |
 | **h4e2** vent 2 | Pilote `0x80036218`, C65 (type 24 ; le 154 non inscrit, Q-H4E2-1), les tables 256, son annulation `0x80034EC4` ; **détaillée au §1.31.8** | h4a, h4b1, h4d1, h4d2, h4e1, E20.i2b (ex-h4b2, D-E20-61) ; Q-H4E2-1, -2, -3 (défauts retenus) |
-| **h4f1** eau 1 | Pilote `0x80035790`, C75 (type 19), le soin `0x80032F84`, les accès en mot à `+0x280..+0x290`, les drapeaux, son annulation `0x80034C54` ; **détaillée au §1.31.9, READY** (révision 4.1, D-E20-99) | h4a, h4b1, h4d2, h4e1, h4e2 (les tables 256), E20.i2b (ex-h4b2, D-E20-61) ; Q-H4F1-1, -2, -3 (défauts retenus) |
-| **h4f2** eau 2 | La table de six orbes, le soin `0x80033274` (partagé avec la potion de h1), l'argument d'objet du pilote partagé, l'objet `0x2E` ; **détaillée au §1.31.10, READY** (révision 7.1, D-E20-99) | h4f1, h1 (l'ordre de D-E20-89) ; Q-H4F2-1 à -4 (défauts retenus) |
+| **h4f1** eau 1 | Pilote `0x80035790`, C75 (type 19), le soin `0x80032F84`, les accès en mot à `+0x280..+0x290`, les drapeaux, son annulation `0x80034C54` ; **détaillée au §1.31.9, ⚠️ en pause** (révision 4.3 non relue, D-E20-103) | h4a, h4b1, h4d2, h4e1, h4e2 (les tables 256), E20.i2b (ex-h4b2, D-E20-61) ; Q-H4F1-1, -2, -3 (défauts retenus) |
+| **h4f2** eau 2 | La table de six orbes, le soin `0x80033274` (partagé avec la potion de h1), l'argument d'objet du pilote partagé, l'objet `0x2E` ; **détaillée au §1.31.10, READY** (révision 7.1, D-E20-99 ; 7.2 non relue, attend h4f1, D-E20-103) | h4f1, h1 (l'ordre de D-E20-89) ; Q-H4F2-1 à -4 (défauts retenus) |
 
 ---
 
@@ -15607,7 +15608,7 @@ trois entrées `0x32` et `WindTome2Ai.Register` dans `CreateForProduction`.
 - **Retour arrière** : la phase B (les trois entrées et l'appel) ; la phase A : le fichier, le créateur d'effets et la classe des tables (si
   h4f1 ne l'a pas encore reprise).
 
-#### 1.31.9 E20.h4f1 — L'eau 1 : le pilote `0x80035790`, les orbes C75, le soin `0x80032F84` et l'annulation `0x80034C54` ⏳ (détaillée le 2026-10-29, révision 0 ; thème 2, après E20.h4e2 et avant E20.h4f2, D-E20-89 ; défauts de Q-H4F1-1 à Q-H4F1-3 pris par la règle de l'auteur du 2026-10-25, D-E20-83 ; révision 0 relue : REVISE ; révision 1 relue : REVISE ; révision 2 du 2026-10-29 après disposition, relue à la clôture : REVISE ; révision 3 relue le 2026-10-29 par la relecture neuve de D-E20-93 (Q-H4F1-R levée, nouvelle époque) : **READY**, `plan-verifier` frais ; révision 3.1 du 2026-10-30, la colonne de la poussée, D-E20-94 ; révision 3.2 du 2026-10-30, R-EL-8, D-E20-96, relue : REVISE ; révision 3.3 du 2026-10-30 après disposition, relue à la clôture : REVISE ; en pause, Q-ORBE-MUR, D-E20-98 ; révision 4 du 2026-10-30 sur la réponse B de l'auteur, époque neuve, relue : REVISE ; **révision 4.1 du 2026-10-30, READY** à la deuxième relecture, `plan-verifier` frais, D-E20-99 ; **révision 4.2** du 2026-10-31 après l'arrêt de T0 sur P5, D-H4F1-12, nouvelle époque)
+#### 1.31.9 E20.h4f1 — L'eau 1 : le pilote `0x80035790`, les orbes C75, le soin `0x80032F84` et l'annulation `0x80034C54` ⚠️ **EN PAUSE** (détaillée le 2026-10-29, révision 0 ; thème 2, après E20.h4e2 et avant E20.h4f2, D-E20-89 ; défauts de Q-H4F1-1 à Q-H4F1-3 pris par la règle de l'auteur du 2026-10-25, D-E20-83 ; révision 0 relue : REVISE ; révision 1 relue : REVISE ; révision 2 du 2026-10-29 après disposition, relue à la clôture : REVISE ; révision 3 relue le 2026-10-29 par la relecture neuve de D-E20-93 (Q-H4F1-R levée, nouvelle époque) : **READY**, `plan-verifier` frais ; révision 3.1 du 2026-10-30, la colonne de la poussée, D-E20-94 ; révision 3.2 du 2026-10-30, R-EL-8, D-E20-96, relue : REVISE ; révision 3.3 du 2026-10-30 après disposition, relue à la clôture : REVISE ; en pause, Q-ORBE-MUR, D-E20-98 ; révision 4 du 2026-10-30 sur la réponse B de l'auteur, époque neuve, relue : REVISE ; **révision 4.1 du 2026-10-30, READY** à la deuxième relecture, `plan-verifier` frais, D-E20-99 ; **révision 4.2** du 2026-10-31 après l'arrêt de T0 sur P5, D-H4F1-12, nouvelle époque, relue à la clôture : REVISE ; **révision 4.3** du 2026-10-31 après disposition, non relue, D-E20-103)
 
 **Révision 1 (2026-10-29).** La relecture de la révision 0 (REVISE) a relevé deux blocages, corrigés (FIX) : (1) les tests de monde
 passaient, après la phase B, par le gestionnaire de production (`ReleaseOnce` vrai, les réglages de production) : le banc remplace le
@@ -15682,6 +15683,10 @@ définit `tcD` sur la DLL, la comparaison s'arrête à `min(tc, tcD) − 1`, et 
 `ApplyGravitySettingsToController` écrit toujours 0 (`Alundra/Entities/EntityScriptProxy.cs`), le masque ne lit que les classes (`ArrowAi.cs` le dit déjà, h3c l'a mesuré, son mutant M12e) ; sans l'appel, aucune colonne des 50 clés
 ne bouge. Le code prévu ne change pas : P5 et (k2) se réécrivent, le mutant passe aux équivalents déclarés. T0 a aussi montré ce que les colonnes ne disaient pas ; la session principale l'a mesuré sur ses lignes
 (`docs/plan-e20-annexe/e20-h4f1/t0b/`) et l'écrit en D-H4F1-12 : l'animation courante, les effets lus ailleurs qu'au crochet, la ligne T des clés du verrou, `count`. La liste prédite compte neuf tests, pas sept.
+
+**Révision 4.3 (2026-10-31, écrite après la clôture REVISE, non relue, D-E20-103).** La relecture de clôture de la révision 4.2 a relevé deux blocages, retrouvés dans le code et corrigés (FIX) : (1) D-H4F1-12 (2) et (3) ne disaient pas à quel moment se lit la ligne t : les chiffres de `t0b/` sont ceux du crochet
+`Arena.AfterTick`, avant la validation de fin d'image, alors que `FireTome1Run`, le précédent du banc, lit l'animation à la fin de l'image, où `anim_c` égale la clé au même t : le « t − 1 » écrit y aurait fait un faux arrêt. (2) La révision 4.2 mettait `HeroItemUseTests.A4_…` sur `0x2E`, le dernier bouchon, sans dire ce que devient ce test
+quand h4f2 le câble : le §1.31.10 (révision 7.2) le dit. La règle de l'époque (une relecture de clôture) met la tranche en pause.
 
 **Provenance.** Découverte en lecture seule du 2026-10-29 au HEAD `ab73d797` (`docs/plan-e20-annexe/e20-h4f1/disc/report.md`, le message final
 de l'agent, gardé tel quel) et sa critique fraîche (`critic/check.md`, lue au HEAD `c153d50b`, **elle fait foi**) : tous les faits porteurs
@@ -15832,10 +15837,10 @@ tenir Rond gèle le compte à rebours des orbes.
 - **D-H4F1-12** (révision 4.2, disposition de l'arrêt de T0, mesurée : `docs/plan-e20-annexe/e20-h4f1/t0b/`) — Des règles de lecture, aucune ne change le code prévu de la tranche.
   (1) **Le contrôleur** : `Gravity` et `MaxFallSpeed` valent 0 avant et après `ResyncControllerFromFlags()`, `WalkabilityMask` 64 avant et après ; sans l'appel, toutes les colonnes comparées des 50 clés sont inchangées (T0, `H4F1_NORESYNC=1`).
   L'appel reste, comme chez ses voisins ; aucun test ne le voit et aucun n'est écrit pour lui.
-  (2) **L'animation** : `anim_t` se compare à chaque ligne. `anim_c` de la DLL à la ligne t se compare à celle de la clé à t − 1 dès S + 2, S la première ligne de l'orbe dans sa case (26 718 lignes, 0 écart), et ne se compare pas à S ni à S + 1, où la
-  DLL tient `0xFFFFFFFF` : le retard d'une image de D-E19-13 (ADR-0018) et de D-H4C1-3. La rangée, `dir_c`, `dir_t` et `animend` valent 0 sur les 27 338 lignes d'orbes des clés ; T0 ne les a pas relevés dans la DLL : ils se comparent tels quels ; un écart y serait un arrêt.
+  (2) **L'animation** : `anim_t` se compare à chaque ligne, au moment de lecture du banc. `anim_c` se lit **à la fin de l'image**, comme `FireTome1Run` (`AnimationAtEnd`, révision 4.3), et se compare à celle de la clé **au même t**, dès S + 1, S la première ligne de l'orbe dans sa case, hors `FlagToDestroy` (`FireTome1Compare`) : le retard d'une image de D-E19-13
+  (ADR-0018) et D-H4C1-3, la naissance exclue. Au crochet `Arena.AfterTick`, avant la validation, la même grandeur vaut celle de la clé à t − 1 dès S + 2 et `0xFFFFFFFF` à S et S + 1 : c'est la forme mesurée par `t0b/` (26 718 lignes, 0 écart). La règle à écrire est la première ; un écart d'un tick sur `anim_c` à ce moment de lecture serait un arrêt. La rangée, `dir_c`, `dir_t` et `animend` valent 0 sur les 27 338 lignes d'orbes des clés ; T0 ne les a pas relevés dans la DLL : ils se comparent tels quels ; un écart y serait un arrêt.
   (3) **Les effets** : l'effet 26 arrive à `NativeEffects.CreatedForTests` à la ligne t (D-H4F1-7). Les effets 5, 8, 9 et 14 n'y arrivent pas (`CreateHealSpark` n'a pas de crochet ; les autres sont ceux de la passe de coup et de `DestroyEntity`) : ce sont les cases neuves de
-  `EffectStage.Reservoir.ActiveSlots` à la ligne t + 1 de la DLL pour la ligne t de la clé, nombre par identifiant égal sur les 125 lignes qui en ont. Leur position y est celle de la case moins sa force : les 148 effets 14 égalent la clé, les 36 effets 9 aussi, leur Z dans le repère de la DLL (celui de la clé
+  `EffectStage.Reservoir.ActiveSlots` **lues au crochet `Arena.AfterTick` du tick t + 1, à un tick par image** (révision 4.3), pour la ligne t de la clé, nombre par identifiant égal sur les 125 lignes qui en ont. Leur position y est celle de la case moins sa force : les 148 effets 14 égalent la clé, les 36 effets 9 aussi, leur Z dans le repère de la DLL (celui de la clé
   moins une unité, ADR-0026) ; les effets 5 et 8 sont des `attach` de la clé, seul leur nombre se compare. L'effet 9 peut aussi se lire comme `WindTome2Run` le lit, au centre de la touche à la ligne t. À la ligne 1, la réserve porte un effet 0 étranger au sort, hors clé : il ne se compare pas.
   (4) **La ligne T des clés du verrou** (`crit_lock200`, `crit_lock342`, `crit_lock100_one_free`) : la clé de la critique annule en tête de tick, avant la passe des emplacements, et n'a plus d'orbe à T ; le binaire annule dans `MovePlayer`, après cette passe, les `hurt*` le montrent (statut 4 à T, plus rien à T + 1), et la
   branche verrouillée de la DLL de même. (w5) compare à T l'objet, les tirages et les effets 26, et les orbes dès T + 1 ; à T, chaque orbe de la ligne T − 1 est au statut 4 dans la DLL, assertion de la DLL, sans clé.
@@ -15932,7 +15937,7 @@ interne d'`OrbTick` avec les trois réglages de la ligne (`InclusiveBound`, `Sor
   vide) : attendus, les cinq sommes du registre (chacune `+ WaterTome1Ai.Keys.Count` et, pour les trois qui construisent une somme,
   `WaterTome1Ai.Register(sum)`) et les épingles littérales du compte de `CreateForProduction()` du HEAD de départ (`WindTome1AiTests.E1_…` si
   h4e2 l'a laissée littérale), chacun réécrit par dérivation ; le témoin `PillarAiRegistrationTests` (`TryGet(C, 75, 430)` faux) reste vert ;
-  `HeroItemUseTests.A3_…` (par les coutures) et `TomeStartTests` ne bougent pas ; le (p4) neuf ne compte pas ; **mesuré en T0, `t0/list_d.txt`, neuf tests** : les sept sommes du registre, `HeroItemUseTests.A4_…`, dont le bouchon passe de `0x2D` à `0x2E`, et
+  `HeroItemUseTests.A3_…` (par les coutures) et `TomeStartTests` ne bougent pas ; le (p4) neuf ne compte pas ; **mesuré en T0, `t0/list_d.txt`, neuf tests** : les sept sommes du registre, `HeroItemUseTests.A4_…`, dont le bouchon passe de `0x2D` à `0x2E`, le dernier (h4f2 le réduit, §1.31.10), et
   le cas `item: 45` de `InstantItemsProductionTests.P7`, retiré ; (e) `check_names.py` sur
   `WaterTome1Ai`, le champ, les accesseurs et `OrbTick`.
 - ⏳ **T1 — Phase A1** (tests d'abord, rouges sur un squelette ; chaque « sans effet » accolé à un positif) : (t1) la table de l'eau 1 contre
@@ -16051,7 +16056,7 @@ interne d'`OrbTick` avec les trois réglages de la ligne (`InclusiveBound`, `Sor
 - **Retour arrière** : la phase B (les trois entrées et l'appel) ; la phase A : le fichier, le champ et les accesseurs (la classe des tables
   reste à h4e2).
 
-#### 1.31.10 E20.h4f2 — L'eau 2 : la table `0x8002357C`, le soin plein `0x80033274` et l'objet `0x2E` ⏳ (détaillée le 2026-10-29, révision 0 ; thème 2, après E20.h4f1, D-E20-89 ; défauts de Q-H4F2-1 à Q-H4F2-4 pris par la règle de l'auteur du 2026-10-25, D-E20-83 ; révision 0 relue : REVISE ; révision 1 relue : REVISE ; révision 2 du 2026-10-30 après disposition, relue à la clôture : REVISE ; révision 3 relue le 2026-10-30 par la relecture neuve de D-E20-94 (Q-H4F2-R levée, nouvelle époque) : REVISE ; révision 4 relue : REVISE ; révision 5 du 2026-10-30 après disposition, relue à la clôture : REVISE ; révision 6 écrite, non relue, en pause, Q-ORBE-MUR ; révision 7 du 2026-10-30 sur la réponse B de l'auteur, époque neuve, relue : REVISE ; **révision 7.1 du 2026-10-30, READY** à la deuxième relecture, `plan-verifier` frais, D-E20-99)
+#### 1.31.10 E20.h4f2 — L'eau 2 : la table `0x8002357C`, le soin plein `0x80033274` et l'objet `0x2E` ⏳ (détaillée le 2026-10-29, révision 0 ; thème 2, après E20.h4f1, D-E20-89 ; défauts de Q-H4F2-1 à Q-H4F2-4 pris par la règle de l'auteur du 2026-10-25, D-E20-83 ; révision 0 relue : REVISE ; révision 1 relue : REVISE ; révision 2 du 2026-10-30 après disposition, relue à la clôture : REVISE ; révision 3 relue le 2026-10-30 par la relecture neuve de D-E20-94 (Q-H4F2-R levée, nouvelle époque) : REVISE ; révision 4 relue : REVISE ; révision 5 du 2026-10-30 après disposition, relue à la clôture : REVISE ; révision 6 écrite, non relue, en pause, Q-ORBE-MUR ; révision 7 du 2026-10-30 sur la réponse B de l'auteur, époque neuve, relue : REVISE ; **révision 7.1 du 2026-10-30, READY** à la deuxième relecture, `plan-verifier` frais, D-E20-99 ; révision 7.2 du 2026-10-31, le sort de `HeroItemUseTests.A4_…`, non relue, attend h4f1, D-E20-103)
 
 **Révision 1 (2026-10-30).** La relecture de la révision 0 (REVISE) a relevé trois blocages, corrigés (FIX) : (1) la sonde des murs
 portait le mauvais numéro (P10 est la sonde des cibles) : la règle à deux branches de R-EL-5 est écrite sur P11, les bords et le relief,
@@ -16273,7 +16278,8 @@ en production. **B** : les trois entrées `0x2E`.
   prédite, par exécution** (un câblage temporaire des trois entrées `0x2E` vers `WaterTome1Ai.Drive(héros)` et `WaterTome1Ai.Cancel(héros)`
   d'h4f1, l'entrée d'objet n'existant pas encore, la suite entière depuis le HEAD de départ vérifié à zéro échec,
   versée en `.txt`, puis annulé, `git diff` vide) : attendu, le test des bouchons silencieux de h1 (§1.30.5 T2 (p7), son nom relu au HEAD :
-  `0x2E` en sort), réécrit par dérivation ; les cinq sommes du registre, les épingles littérales du compte de `CreateForProduction()`,
+  `0x2E` en sort, son dernier cas vrai : sa branche de bouchon et son nom se réduisent de même), réécrit par dérivation ; **`HeroItemUseTests.A4_…`** (révision 7.2), le test du bouchon de h0a qu'h4f1 a passé à `0x2E` : `0x2E` câblé, aucun objet n'atteint plus `ItemStartStub`, ce test perd sa moitié
+  « bouchon » et se réduit à sa moitié par la couture (`ItemStartForTests` met `0x2E` en cours), `0x2E` restant son objet ; ce n'est pas un test d'h4f1 au sens des clauses ci-dessous ; les cinq sommes du registre, les épingles littérales du compte de `CreateForProduction()`,
   `HeroItemUseTests.A3_…` (par les coutures), `TomeStartTests` et les tests d'h4f1 ne bougent pas ; (e) `check_names.py` sur la table, la constante
   du son, la constante d'objet et la surcharge ; (f) (révision 1) le recensement, au HEAD de départ, de toute constante de valeur 48
   employée comme son (`git grep`, publique ou privée, son fichier et son nom), versé, et la branche de D-H4F2-3 qui en découle ; le contenu de
@@ -16314,8 +16320,8 @@ en production. **B** : les trois entrées `0x2E`.
   (`0x2E`), PM 4/4, PV 4/12 : `cast_pf` par le chemin de production, PM 3 ; (p2) `tgt_drop_near_qfix` ; (p3) l'interruption du tick 143 :
   `hurt143` (six effets 26, R-EL-6) ; (p4) `circle_hold_353_360_circfix` ; (p5) `circle_hold_393_400_circfix` (le nouveau tome) ; (p6)
   `cast_hpfull` (le soin et le son à pleine vie) ; (p7) `recast394_hurt400` (les orbes du premier lancer détruits par l'annulation du second) ;
-  (p8) le témoin d'h4f1 : son (p1) (`cast_pf` de l'eau 1 par le chemin de production) vert avant et après ; le test de T0 (d) réécrit par
-  dérivation. La phase B câble les trois entrées `0x2E`.
+  (p8) le témoin d'h4f1 : son (p1) (`cast_pf` de l'eau 1 par le chemin de production) vert avant et après ; les tests de T0 (d) réécrits
+  (A4 réduit). La phase B câble les trois entrées `0x2E`.
 - ⏳ **T3 — ADR, plan, deux verifiers frais** (l'un sur les clés et leurs réglages). Mutants, au moins 40, tous tués sauf les équivalents
   déclarés, portés des 80 du modèle (`disc/out/selftest_w2.log`) et de la critique (§4.5), chaque famille avec son test tueur : la table échangée
   ((t1), (d1)) ; un enregistrement perdu ((t1), (w1)) ; `+0x28C` en reste positif ((d1), (w1) : les mots du tick S seulement) ; `p3` lu sur 16 bits non
@@ -16333,8 +16339,8 @@ en production. **B** : les trois entrées `0x2E`.
 - **DLL** : A vert en phase A ; (p1) à (p7) rouges avant la phase B, verts après ; (p8) vert avant et après ; la suite en Release (copie
   neutralisée) et en Debug, zéro échec ; tests déplacés ⊂ liste prédite ; aucun test d'h4f1 déplacé ; `cmp` de la DLL ; traces inchangées ;
   moteur, convertisseur et données sans diff.
-- **Preuve de retrait** (chacune se déduit des définitions) : remettre les trois entrées `0x2E` au bouchon rend rouges exactement (p1) à (p7) et
-  le test de T0 (d), (p8) et tous les tests de phase A restant verts (ils passent par les coutures) ; remettre la seule entrée d'annulation au
+- **Preuve de retrait** (chacune se déduit des définitions) : remettre les trois entrées `0x2E` au bouchon rend rouges exactement (p1) à (p7),
+  (p8), les tests de T0 (d) réécrits (le cas `0x2E` sorti, A4 par sa couture) et tous les tests de phase A restant verts (ils passent par les coutures) ; remettre la seule entrée d'annulation au
   bouchon rend rouges exactement (p3) et (p7) ; **ignorer l'objet** (la surcharge prend toujours la branche de `0x2D`) rend rouges (d1), le cas
   `0x2E` de (d2), (s1), (p1) à (p7) et exactement les clés de monde où un orbe naît (la liste de T0 (a) : les mots de naissance diffèrent) et
   `table_full` (aucune naissance, mais le soin de l'eau 1 au tick 112 au lieu de celui de l'eau 2 au 172), (w10) (trois naissances au lieu de
