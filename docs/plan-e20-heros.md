@@ -15607,7 +15607,7 @@ trois entrées `0x32` et `WindTome2Ai.Register` dans `CreateForProduction`.
 - **Retour arrière** : la phase B (les trois entrées et l'appel) ; la phase A : le fichier, le créateur d'effets et la classe des tables (si
   h4f1 ne l'a pas encore reprise).
 
-#### 1.31.9 E20.h4f1 — L'eau 1 : le pilote `0x80035790`, les orbes C75, le soin `0x80032F84` et l'annulation `0x80034C54` ⏳ (détaillée le 2026-10-29, révision 0 ; thème 2, après E20.h4e2 et avant E20.h4f2, D-E20-89 ; défauts de Q-H4F1-1 à Q-H4F1-3 pris par la règle de l'auteur du 2026-10-25, D-E20-83 ; révision 0 relue : REVISE ; révision 1 relue : REVISE ; révision 2 du 2026-10-29 après disposition, relue à la clôture : REVISE ; révision 3 relue le 2026-10-29 par la relecture neuve de D-E20-93 (Q-H4F1-R levée, nouvelle époque) : **READY**, `plan-verifier` frais ; révision 3.1 du 2026-10-30, la colonne de la poussée, D-E20-94 ; révision 3.2 du 2026-10-30, R-EL-8, D-E20-96, relue : REVISE ; révision 3.3 du 2026-10-30 après disposition, relue à la clôture : REVISE ; en pause, Q-ORBE-MUR, D-E20-98 ; révision 4 du 2026-10-30 sur la réponse B de l'auteur, époque neuve, relue : REVISE ; **révision 4.1 du 2026-10-30, READY** à la deuxième relecture, `plan-verifier` frais, D-E20-99)
+#### 1.31.9 E20.h4f1 — L'eau 1 : le pilote `0x80035790`, les orbes C75, le soin `0x80032F84` et l'annulation `0x80034C54` ⏳ (détaillée le 2026-10-29, révision 0 ; thème 2, après E20.h4e2 et avant E20.h4f2, D-E20-89 ; défauts de Q-H4F1-1 à Q-H4F1-3 pris par la règle de l'auteur du 2026-10-25, D-E20-83 ; révision 0 relue : REVISE ; révision 1 relue : REVISE ; révision 2 du 2026-10-29 après disposition, relue à la clôture : REVISE ; révision 3 relue le 2026-10-29 par la relecture neuve de D-E20-93 (Q-H4F1-R levée, nouvelle époque) : **READY**, `plan-verifier` frais ; révision 3.1 du 2026-10-30, la colonne de la poussée, D-E20-94 ; révision 3.2 du 2026-10-30, R-EL-8, D-E20-96, relue : REVISE ; révision 3.3 du 2026-10-30 après disposition, relue à la clôture : REVISE ; en pause, Q-ORBE-MUR, D-E20-98 ; révision 4 du 2026-10-30 sur la réponse B de l'auteur, époque neuve, relue : REVISE ; **révision 4.1 du 2026-10-30, READY** à la deuxième relecture, `plan-verifier` frais, D-E20-99 ; **révision 4.2** du 2026-10-31 après l'arrêt de T0 sur P5, D-H4F1-12, nouvelle époque)
 
 **Révision 1 (2026-10-29).** La relecture de la révision 0 (REVISE) a relevé deux blocages, corrigés (FIX) : (1) les tests de monde
 passaient, après la phase B, par le gestionnaire de production (`ReleaseOnce` vrai, les réglages de production) : le banc remplace le
@@ -15676,6 +15676,12 @@ un orbe disparaît plus tôt que dans l'original.
 
 **Révision 4.1 (2026-10-30).** La relecture de la révision 4 (REVISE, la première de l'époque) a relevé qu'« une ligne de `tc` non retrouvée » n'avait pas de définition : R-EL-9
 définit `tcD` sur la DLL, la comparaison s'arrête à `min(tc, tcD) − 1`, et P10 consigne `tcD`. La recette dit l'écart.
+
+**Révision 4.2 (2026-10-31, D-H4F1-12, nouvelle époque).** T0 (`1580acff`, `docs/plan-e20-annexe/e20-h4f1/t0/results.md`) a tout rejoué à l'identique ; 65 clauses de sondes sur 66 tiennent, R-EL-9 comprise,
+`tcD` = `tc` sur ses trois clés. Elle s'est arrêtée sur une clause de P5, « la gravité du contrôleur celle de la carte après `ResyncControllerFromFlags`, 0 avant » : elle est fausse, le plan l'avait écrite sans la lire.
+`ApplyGravitySettingsToController` écrit toujours 0 (`Alundra/Entities/EntityScriptProxy.cs`), le masque ne lit que les classes (`ArrowAi.cs` le dit déjà, h3c l'a mesuré, son mutant M12e) ; sans l'appel, aucune colonne des 50 clés
+ne bouge. Le code prévu ne change pas : P5 et (k2) se réécrivent, le mutant passe aux équivalents déclarés. T0 a aussi montré ce que les colonnes ne disaient pas ; la session principale l'a mesuré sur ses lignes
+(`docs/plan-e20-annexe/e20-h4f1/t0b/`) et l'écrit en D-H4F1-12 : l'animation courante, les effets lus ailleurs qu'au crochet, la ligne T des clés du verrou, `count`. La liste prédite compte neuf tests, pas sept.
 
 **Provenance.** Découverte en lecture seule du 2026-10-29 au HEAD `ab73d797` (`docs/plan-e20-annexe/e20-h4f1/disc/report.md`, le message final
 de l'agent, gardé tel quel) et sa critique fraîche (`critic/check.md`, lue au HEAD `c153d50b`, **elle fait foi**) : tous les faits porteurs
@@ -15749,8 +15755,8 @@ tenir Rond gèle le compte à rebours des orbes.
 - **Le sprite 19** (`map_alundra.json`) : `MoreFlags 0x34`, `CanPickup 0x20`, l'ombre 3 : `Flags = 0x32034` (`HitsClassA`, `DeactivateOnImpact`,
   `DeactivateOnHit`, `NoObstacleSlide`) ; A254, C75, D0, E0 (le gestionnaire `0x8007ED10` d'E1, en ligne dans la DLL :
   `EventProgramRunner.IsInlineDeactivateCode` couvre 0 et 1, `Alundra/Events/EventProgramRunner.cs:336`) ; `BreakEffect` 8 ; l'attaque type 9,
-  puissance 64. Le lâcher fait `|= 0x2130`, dont seul `Gravity` (`0x100`) est neuf : `ResyncControllerFromFlags()` est nécessaire (le précédent
-  d'`EarthTome1Ai`, `EarthTome2Ai`, `BallAi`). **Aucun placement statique** du sprite 19 sur les 483 cartes, et seul `map_alundra.json` porte un
+  puissance 64. Le lâcher fait `|= 0x2130`, dont seul `Gravity` (`0x100`) est neuf : `ResyncControllerFromFlags()` suit, par assurance, sans effet observable (le précédent
+  d'`EarthTome1Ai`, `EarthTome2Ai`, `BallAi`, `BeansAi` ; D-H4F1-12). **Aucun placement statique** du sprite 19 sur les 483 cartes, et seul `map_alundra.json` porte un
   enregistrement de `ProgramTick` 75 (critique, manque 5) : `SpriteTypes = {19}` est exhaustif.
 - **Ce que l'orbe fait au monde** (MESURÉ) : pendant l'orbite, il touche tout objet de classe A doté d'une fiche (monstres, caisses, obstacles)
   et meurt à sa première touche (`DeactivateOnHit` puis l'E en ligne) ; les dégâts `max(1, (64 × réponse) >> 4)` ; `tgt_orbit_touch` : la touche
@@ -15823,6 +15829,17 @@ tenir Rond gèle le compte à rebours des orbes.
   passent le mot `[0x80134360]` (−1 compris), les entrées de production calculent `StoredCount` (le précédent D-H4E1-4) ; `OrbTick` est
   aussi appelée par le gestionnaire de test des tests de monde (le registre vide du banc, aux réglages de la ligne de la clé) ; le
   gestionnaire inscrit par `Register` appelle les valeurs de production ; aucune constante rendue mutable, aucune couture de production.
+- **D-H4F1-12** (révision 4.2, disposition de l'arrêt de T0, mesurée : `docs/plan-e20-annexe/e20-h4f1/t0b/`) — Des règles de lecture, aucune ne change le code prévu de la tranche.
+  (1) **Le contrôleur** : `Gravity` et `MaxFallSpeed` valent 0 avant et après `ResyncControllerFromFlags()`, `WalkabilityMask` 64 avant et après ; sans l'appel, toutes les colonnes comparées des 50 clés sont inchangées (T0, `H4F1_NORESYNC=1`).
+  L'appel reste, comme chez ses voisins ; aucun test ne le voit et aucun n'est écrit pour lui.
+  (2) **L'animation** : `anim_t` se compare à chaque ligne. `anim_c` de la DLL à la ligne t se compare à celle de la clé à t − 1 dès S + 2, S la première ligne de l'orbe dans sa case (26 718 lignes, 0 écart), et ne se compare pas à S ni à S + 1, où la
+  DLL tient `0xFFFFFFFF` : le retard d'une image de D-E19-13 (ADR-0018) et de D-H4C1-3. La rangée, `dir_c`, `dir_t` et `animend` valent 0 sur les 27 338 lignes d'orbes des clés ; T0 ne les a pas relevés dans la DLL : ils se comparent tels quels ; un écart y serait un arrêt.
+  (3) **Les effets** : l'effet 26 arrive à `NativeEffects.CreatedForTests` à la ligne t (D-H4F1-7). Les effets 5, 8, 9 et 14 n'y arrivent pas (`CreateHealSpark` n'a pas de crochet ; les autres sont ceux de la passe de coup et de `DestroyEntity`) : ce sont les cases neuves de
+  `EffectStage.Reservoir.ActiveSlots` à la ligne t + 1 de la DLL pour la ligne t de la clé, nombre par identifiant égal sur les 125 lignes qui en ont. Leur position y est celle de la case moins sa force : les 148 effets 14 égalent la clé, les 36 effets 9 aussi, leur Z dans le repère de la DLL (celui de la clé
+  moins une unité, ADR-0026) ; les effets 5 et 8 sont des `attach` de la clé, seul leur nombre se compare. L'effet 9 peut aussi se lire comme `WindTome2Run` le lit, au centre de la touche à la ligne t. À la ligne 1, la réserve porte un effet 0 étranger au sort, hors clé : il ne se compare pas.
+  (4) **La ligne T des clés du verrou** (`crit_lock200`, `crit_lock342`, `crit_lock100_one_free`) : la clé de la critique annule en tête de tick, avant la passe des emplacements, et n'a plus d'orbe à T ; le binaire annule dans `MovePlayer`, après cette passe, les `hurt*` le montrent (statut 4 à T, plus rien à T + 1), et la
+  branche verrouillée de la DLL de même. (w5) compare à T l'objet, les tirages et les effets 26, et les orbes dès T + 1 ; à T, chaque orbe de la ligne T − 1 est au statut 4 dans la DLL, assertion de la DLL, sans clé.
+  (5) **`count`** reste hors comparaison, à toutes les lignes sauf P17 : le mot du binaire est périmé après les morts (les clés gardent sa dernière valeur), `StoredCount` est vivant ; les colonnes ne portent plus « le compte ».
 
 **Les clés et leurs réglages** (`disc/report.md` §2, 50 clés, et les cinq de la critique) :
 
@@ -15849,7 +15866,7 @@ interne d'`OrbTick` avec les trois réglages de la ligne (`InclusiveBound`, `Sor
 
 ##### Tâches
 
-- ⏳ **T0 — Annexe, oracle, sondes, liste prédite** (aucun code ; commit de docs ; refait au HEAD de départ) : (a) rejouer depuis des copies
+- ✅ **T0 — Annexe, oracle, sondes, liste prédite** (fait le 2026-10-31, `1580acff` ; arrêt sur P5 levé par la révision 4.2 ; aucun code ; commit de docs ; refait au HEAD de départ) : (a) rejouer depuis des copies
   `e20-h4f1/disc/w/h4o/water1_make_keys.py` (deux exécutions ; les 50 empreintes par fichier identiques à celles de `disc/out/keys_manifest.txt` ;
   zéro lecture non initialisée), `disc/w/tools/vec_water1.py … 20261029` (deux exécutions, les cinq fichiers `cmp`-identiques à
   `disc/vec/`, le manifeste `84f5865a…` ; le rejeu depuis une mémoire vide à 100 % ; les couvertures de `disc/report.md` §3),
@@ -15889,8 +15906,8 @@ interne d'`OrbTick` avec les trois réglages de la ligne (`InclusiveBound`, `Sor
   les valeurs du héros de la fin du tick précédent ; P4, le soin du tick 112 : `Hp` 4 → 10 (`HpMax` 12), quatre effets 14 aux coordonnées du
   héros, `PosZ + 1 + 0x100000` en repère du binaire, le son 49 (`0x31`) une fois, et l'état du générateur après l'image égal à `rng2` de la clé
   (les tirages de `LargeHeart` faits quand `EffectStage` joue sa file ; aucun autre tirage dans ce tick des clés) ; P5, le lâcher (tick 342) :
-  `Flags 0x32134`, `ForceZ` 622 592 à la fin du tick, la poussée (181 760, 50 176) pour l'orbe 1, trois pas sans cible, aucun avec `drop_near`, la
-  gravité du contrôleur celle de la carte après `ResyncControllerFromFlags`, 0 avant ; P6, le vol : l'atterrissage aux ticks 381 et 382, l'un à
+  `Flags 0x32134`, `ForceZ` 622 592 à la fin du tick, la poussée (181 760, 50 176) pour l'orbe 1, trois pas sans cible, aucun avec `drop_near`, le
+  contrôleur inchangé par `ResyncControllerFromFlags` (D-H4F1-12 ; révision 4.2) ; P6, le vol : l'atterrissage aux ticks 381 et 382, l'un à
   9 px du bord ouest avec `ForceAdjusted = 1`, la mort par l'E en ligne (code 0) avec l'effet de bris 8, la case recyclée ensuite ; P7, `0x34` au
   tick 142, l'objet libéré au 343 (169 sans orbe) ; P8, `hurt62` : l'effet 26 en (5 984 464, 6 115 104, 524 289) bruts (repère du binaire,
   critique C1), l'orbe détruit sans effet, l'objet libéré, aucune naissance au 62 ; `hurt112` : ni soin ni son 49 ; `hurt143` et `hurt300` : rien
@@ -15899,14 +15916,14 @@ interne d'`OrbTick` avec les trois réglages de la ligne (`InclusiveBound`, `Sor
   R-EL-9 ; une borne violée ou `tcD` hors de R-EL-9 → arrêt ; P11, les bords : `edge_west_x20` au 64 à
   x = 9, `edge_north_y10` au 53 à y = 6, `edge_east_x1235` au 47 à x = 1 238, `edge_south_y950` au 69 à y = 953 (`ClampStepToMapEdge` : l'orbe est
   né par l'interface, `HasLogicalZ`) ; P12, `circle_tap_200` : l'objet libéré au 348 et le son 3 au 200 ; `circle_hold_330_360` : libéré au 374 ;
-  P13, `circle_hold_343_350` (`ReleaseOnce` faux) : `ForceZ` 622 592 et trois tirages à chaque tick de 342 à 350, les orbes au sol au 397 ;
+  P13, `circle_hold_343_350` (`ReleaseOnce` faux) : `ForceZ` 622 592 et trois tirages à chaque tick de 342 à 350, les orbes au sol au 396, morts au 397 (révision 4.2 : rédigé « au sol au 397 ») ;
   `_circfix` (vrai) : au sol aux 381 et 382 ; dans les deux, le nouveau lancer du 343 (l'objet `0x2D`, la phase 0, le compteur 0, PM 2,
   l'animation `0x32`) ; P14, `table_full` : aucune entité ni exception, l'objet libéré au 169 ; `table_one_free` : un orbe (case 63) ;
   `table_two_free` : deux (63 et 62) ; P15, `CurrentAttack.Attribute & 0xF == 9` et la puissance 64 en animation 0 (S + 1) et 1 (tick 342) ;
   **P16**, l'animation de 0 à 1 aux ticks 66, 86 et 106 et la boîte 24 × 16 × 23 ensuite (critique C3) ; P17, `TargetQuery.StoredCount` égale le
   compte de la clé aux ticks du lâcher ; P18, `DistanceKey(orbe, premier)` égale la clé `[0x800CC158]` de la clé aux ticks du lâcher ; P19, en
   production `two_wrong_order` et `topslot` égalent leurs `_qfix`, `drop_near` et `three` leurs `_pf` ; P20, `ForceX/Y` de l'orbe à 0 et
-  `AdjustedForceX/Y` = la poussée pendant toute la vie ; **P21** (critique), `crit_edge_west_x40` : l'objet libéré au 224, ni au 223 ni au 225 ;
+  `AdjustedForceX/Y` = la poussée pendant toute la vie, hors le tick de naissance, où aucune poussée n'est écrite ; **P21** (critique), `crit_edge_west_x40` : l'objet libéré au 224, ni au 223 ni au 225 ;
   **P22** (critique C4), le verrou du héros posé en tête du tick T (`GameState.PlayerControlFlags`, la condition de la branche verrouillée
   `PlayerManager.cs:361` nommée par T0) appelle `CancelItemMode` et atteint `ItemCancelForTests` à toute phase : `crit_lock200` (trois effets 26
   dans l'ordre des cases, aux positions de la clé), `crit_lock342`, `crit_lock100_one_free` ; **P23** (critique), `crit_jump200` : `ForceZ` suit le Z
@@ -15915,7 +15932,8 @@ interne d'`OrbTick` avec les trois réglages de la ligne (`InclusiveBound`, `Sor
   vide) : attendus, les cinq sommes du registre (chacune `+ WaterTome1Ai.Keys.Count` et, pour les trois qui construisent une somme,
   `WaterTome1Ai.Register(sum)`) et les épingles littérales du compte de `CreateForProduction()` du HEAD de départ (`WindTome1AiTests.E1_…` si
   h4e2 l'a laissée littérale), chacun réécrit par dérivation ; le témoin `PillarAiRegistrationTests` (`TryGet(C, 75, 430)` faux) reste vert ;
-  `HeroItemUseTests.A3_…` (par les coutures) et `TomeStartTests` ne bougent pas ; le (p4) neuf ne compte pas ; (e) `check_names.py` sur
+  `HeroItemUseTests.A3_…` (par les coutures) et `TomeStartTests` ne bougent pas ; le (p4) neuf ne compte pas ; **mesuré en T0, `t0/list_d.txt`, neuf tests** : les sept sommes du registre, `HeroItemUseTests.A4_…`, dont le bouchon passe de `0x2D` à `0x2E`, et
+  le cas `item: 45` de `InstantItemsProductionTests.P7`, retiré ; (e) `check_names.py` sur
   `WaterTome1Ai`, le champ, les accesseurs et `OrbTick`.
 - ⏳ **T1 — Phase A1** (tests d'abord, rouges sur un squelette ; chaque « sans effet » accolé à un positif) : (t1) la table de l'eau 1 contre
   l'exécutable, mot à mot (trois enregistrements et la sentinelle) ; (t2) les accesseurs de `+0x280` à `+0x290` (l'aller-retour, les deux
@@ -15926,12 +15944,12 @@ interne d'`OrbTick` avec les trois réglages de la ligne (`InclusiveBound`, `Sor
   le Rond tenu gèle la durée, accolé au Rond relâché qui la décrémente ; le lâcher : **le premier résultat seul** (un lointain en tête, un
   proche en second → un tirage, la direction au hasard), la clé de 120 px pile (0x3840) ne passe pas, accolée à une clé plus petite qui passe ;
   le coin : des différences `int.MinValue + 1` sur les deux axes (la clé vaut 2³¹, négative en `int`) → la cible retenue, aucun tirage ; aucun
-  résultat → un tirage ; les drapeaux `|= 0x2130` puis le contrôleur resynchronisé (la gravité de la carte) ; le vol copie `+0x274/+0x278` dans
+  résultat → un tirage ; les drapeaux `|= 0x2130` (D-H4F1-12 (1) : le contrôleur ne s'asserte pas ; la loi du vol se lit aux clés, (w1)) ; le vol copie `+0x274/+0x278` dans
   la poussée, au tick du lâcher compris ; `ReleaseOnce` vrai : `+0x290 = −1` au lâcher et aucun second lâcher Rond tenu, accolé à faux (le
   second lâcher) ; (h1) `HeroHeals.LargeHeart` contre `vec_heal_water_80032F84.json` (les comparables du soin du héros aux masques reproductibles de T0 (b),
   336 avant cette règle) en un seul test, la réserve préparée selon le masque, la
   file d'`EffectStage` jouée avant la comparaison (`LargeHeart` passe par `Emit`, `Alundra/Hero/HeroHeals.cs`) : les PV, les quatre effets
-  et leurs forces, le générateur (un écart est un défaut d'E20.e0c : arrêt et question) ; (c1) l'annulation contre
+  et leurs forces, lus dans `EffectStage.Reservoir.ActiveSlots` (D-H4F1-12 (3)), le générateur (un écart est un défaut d'E20.e0c : arrêt et question) ; (c1) l'annulation contre
   `vec_cancel_water_80034C54.json` (les 338 comparables) en un seul test, par la surcharge au compte du vecteur, l'effet relevé à
   `NativeEffects.CreatedForTests` ; (c2) les cas nommés : le type 19 au statut `Normal` → l'effet 26 à sa
   position en repère du binaire, relevé au retour de `Cancel` (un `Emit` ne le remettrait qu'au jeu de la file), **puis** la destruction
@@ -15942,7 +15960,7 @@ interne d'`OrbTick` avec les trois réglages de la ligne (`InclusiveBound`, `Sor
   bris 8.
 - ⏳ **T1 bis — Phase A2** (tests d'abord ; R-EL-4) : (d1) le pilote contre `vec_water1_driver_80035790.json` (les comparables de `0x2D` aux masques reproductibles,
   T0 (b)) en un seul test, par la surcharge `Drive(héros, entités, compte)` au compte du vecteur, la file d'`EffectStage` jouée avant la
-  comparaison (révision 2) : le retour, la phase, l'animation du héros, le compteur de soin, les naissances (les arguments et les huit mots), le soin, le son,
+  comparaison (révision 2 ; les étincelles lues dans la réserve, D-H4F1-12 (3)) : le retour, la phase, l'animation du héros, le compteur de soin, les naissances (les arguments et les huit mots), le soin, le son,
   les annulations ; la garde passe par `ItemCancelForTests`, qui appelle la surcharge de `WaterTome1Ai.Cancel` au compte du vecteur pour
   l'objet en cours `0x2D` ou `0x2E` seulement (T0 (b), révision 3) ; les vecteurs à garde échouée d'objet `0x2B` ou 0 comparés sans
   exception de règle ; (d2) la naissance refusée : rien d'écrit, la boucle
@@ -15955,15 +15973,15 @@ interne d'`OrbTick` avec les trois réglages de la ligne (`InclusiveBound`, `Sor
   `+0x290 <= 0` → 1 ; l'orbe de la dernière case compté ; (d7) les mots de la naissance (`+0x280 = p3` seul ; `+0x28C` par le reste à la C ;
   `+0x290 = durée − compteur`) ; puis les tests de monde (banc R-EL-4 ; les blocs 25 posés de classe A aux premières cases libres avec `Hp =
   5000` ; les réglages de la table des clés ; **colonnes comparées** : le héros (l'animation, X, Y, Z, `ForceX/Y`), l'objet (`inuse`, `phase`,
-  `counter`, le compteur de soin, `mp`), par orbe le statut, le type, les drapeaux, X, Y, Z, les forces, les animations, la direction, la rangée,
+  `counter`, le compteur de soin, `mp`), par orbe le statut, le type, les drapeaux, X, Y, Z, les forces, les animations (D-H4F1-12 (2)), la direction, la rangée,
   les mots `+0x274` à `+0x290`, le mot `+0xCC/+0xD0` lu à la fin du tick, après sa consommation (`cc`/`d0`, 0 dans toutes les clés ; révision 3.1), `FinalForceX/Y` lus à la fin du tick (`dc`/`e0`, le pas serré à la carte, R-EL-8), `ForceAdjusted`, le sol, la pente,
-  `+0x1CC`/`+0x1D0`, les boîtes de coup, l'attaque ; par cible le statut, X, Y, `+0x1CC`/`+0x1D0`, la touche ; le compte ; le générateur ; les
-  touches ; les événements (les effets, les sons) ; **jamais `id`, `count` ni `ident`** ; les PV des blocs ne se comparent pas, D-H4D2-11 ; les PV du
+  `+0x1CC`/`+0x1D0`, les boîtes de coup, l'attaque ; par cible le statut, X, Y, `+0x1CC`/`+0x1D0`, la touche ; le générateur ; les
+  touches ; les événements (les sons, les effets selon D-H4F1-12 (3)) ; **jamais `id`, `count` ni `ident`** (D-H4F1-12 (5)) ; les PV des blocs ne se comparent pas, D-H4D2-11 ; les PV du
   héros se comparent) : (w1) `cast_pf`, `cast_pf_seedB`, `cast_hpcap_pf`, `cast_hpbig_pf` ; (w2) les neuf clés de cibles en mode binaire ; (w2c) les
   quatre `_qfix` aux réglages de production ; (w3) `walk_east`, `walk_south_west` et `walk_north_into_wall` (celle-ci par R-EL-9) ; (w4)
   `circle_tap_200`, `circle_hold_330_360`, `circle_hold_342_346`, `circle_hold_343_350` (`ReleaseOnce` faux) et `_circfix` (vrai), chacune avec
   le nouveau lancer du 343 là où la clé le porte ; (w5) les 14 `hurt*` par R-EL-6 révisée (les colonnes du héros après T : l'animation, X, Y, Z,
-  et le son 23, comparées au banc au poke ; jamais ses PV) et les trois clés du verrou de la critique par le site verrouillé (P22) ; (w6) les
+  et le son 23, comparées au banc au poke ; jamais ses PV) et les trois clés du verrou de la critique par le site verrouillé (P22), leur ligne T selon D-H4F1-12 (4) ; (w6) les
   quatre bords et `crit_edge_west_x40` ; les cinq clés de la critique (`crit_*`, (w5), (w6), (w9)) sur les seules colonnes qu'elles portent
   (`critic/check.md` §5 : l'objet et la phase, selon la clé les tirages, les événements, le Z et l'animation du héros, et par orbe le statut,
   `+0x290`, X et Y ; révision 1) ; (w7) les trois `table_*` ; (w8) `wall_col5` et `step_hb1_col5_9` par R-EL-9, `water_cols5_12` (égale à
@@ -15976,7 +15994,7 @@ interne d'`OrbTick` avec les trois réglages de la ligne (`InclusiveBound`, `Sor
   (p4) `UnhandledWeaponSpriteCodes({19}, catalogue, registre de production)` vide après la phase B, `[(C, 75)]` avant (la fonction ne
   lit que les codes non nuls des programmes C et E, `Alundra/Hero/PlayerManager.cs`, sa documentation : A254 n'y entre pas, E0 est nul) ; (p5) le Rond tenu juste
   après le lâcher : `circle_hold_343_350_circfix` par le chemin de production (un seul lâcher, le nouveau lancer du 343) ; (p6) le témoin
-  `TryGet(C, 75, 430)` faux, vert avant et après ; les épingles de T0 (d) réécrites par dérivation. La phase B câble les trois entrées `0x2D` et
+  `TryGet(C, 75, 430)` faux, vert avant et après ; les sept sommes de T0 (d) réécrites par dérivation, `HeroItemUseTests.A4_…` passé à `0x2E`, le cas `item: 45` de `InstantItemsProductionTests.P7` retiré. La phase B câble les trois entrées `0x2D` et
   inscrit `(C, 75)`.
 - ⏳ **T3 — ADR, plan, deux verifiers frais** (l'un sur les clés et leurs réglages). Mutants, au moins 40, tous tués sauf les équivalents
   déclarés : les 84 non équivalents du modèle (`disc/out/selftest.log`) portés sur le C#, chaque famille avec son test tueur : la table échangée
@@ -15987,27 +16005,27 @@ interne d'`OrbTick` avec les trois réglages de la ligne (`InclusiveBound`, `Sor
   héros ((k2), (w3)) ; le Rond `0x20` → `0x10`, la durée décrémentée Rond tenu ((k2), (w4)) ; le lâcher en vol, le masque 5, le type `& 7`, le
   seuil `0x3841`, la comparaison non signée ((k2) le coin, (k1)), le dernier résultat ((k2)), le tirage de 32 → 16, `Gravity` absente, `ForceZ
   0x80000`, la vitesse `<< 7`, les tables permutées, le vol sans copie, le lâcher sans poussée au même tick ((k1), (k2), (w1)) ; et ceux de la
-  DLL : les drapeaux sans `ResyncControllerFromFlags` ((k2), P5) ; `(C, 75)` inscrit aussi pour 430 ((p6)) ; `ReleaseOnce` ignoré ((k2), (p5)) ; le
+  DLL : `(C, 75)` inscrit aussi pour 430 ((p6)) ; `ReleaseOnce` ignoré ((k2), (p5)) ; le
   son du soin manquant ou joué deux fois ((d5)) ; le compteur de soin non remis à 0 ((d4)) ; l'annulation par `Emit` ((c2)) ; l'annulation qui
   touche aussi les orbes `Deactivated` ((c2)) ; le balayage de la phase 2 sur tout type ((d6)) ; le Z de l'orbe en l'air fixe (`crit_jump200`,
   (w9)). Équivalents déclarés : le seuil `0x383F` (14 399 n'est somme de deux carrés dans aucun couple) ; les étincelles à la position de
-  l'entité soignée et non du héros (le domaine comparable est le héros). Un ADR neuf en anglais (numéro libre recompté sur toutes les
+  l'entité soignée et non du héros (le domaine comparable est le héros) ; les drapeaux sans `ResyncControllerFromFlags` (D-H4F1-12 (1) ; révision 4.2, le précédent M12e d'h3c). Un ADR neuf en anglais (numéro libre recompté sur toutes les
   branches) ; l'index ; le plan.
 
 ##### Acceptation
 
-- **Oracle** : les rejeux de T0 (a) identiques sur deux exécutions ; (c) sans écart.
+- **Oracle** : les rejeux de T0 (a) identiques sur deux exécutions ; (c) sans écart, P5 selon la révision 4.2.
 - **DLL** : A1 et A2 vertes en phase A ; (p1) à (p5) rouges avant la phase B, verts après ; (p6) vert avant et après ; la suite en Release (copie
   neutralisée) et en Debug, zéro échec ; tests déplacés ⊂ liste prédite ; `cmp` de la DLL ; traces inchangées ; moteur, convertisseur et
   données sans diff.
 - **Preuve de retrait** (chacune se déduit des définitions) : retirer l'appel `WaterTome1Ai.Register` de `CreateForProduction` rend rouges
-  exactement (p1), (p2), (p3), (p4), (p5) et les épingles de T0 (d), (p6) restant vert ((e1) inscrit la clé lui-même) ; remettre les trois entrées
+  exactement (p1), (p2), (p3), (p4), (p5) et les sept sommes de T0 (d), (p6) restant vert ((e1) inscrit la clé lui-même) ; remettre les trois entrées
   `0x2D` au bouchon rend rouges exactement (p1), (p2), (p3) et (p5), (p4) et (p6) verts ; remettre la seule entrée d'annulation au bouchon rend
   rouge exactement (p3) ; neutraliser `Cancel` rend rouges (c1), (c2), (d1) (ses vecteurs d'annulation de `0x2D`), (d3) (son orbe posé), (w5) pour les `hurt*` où
   un orbe vit au tick T (T ∈ {43, 62, 82, 83, 112, 142}) et les trois clés du verrou, et (p3), les autres `hurt*` restant verts (à T ≤ 42 rien
   n'est né quand la garde annule, à T ≥ 143 rien n'est annulé) ; neutraliser `Drive` (il rend 0 et rien d'autre, comme h4e1 ; révision 3)
-  rend rouges (d1) à (d7), tous les (w) sauf `hero_in_water_cols3_5`, rangé rouge si T0 a nommé la garde du pilote comme le site qui libère
-  l'objet au tick 2 et vert si c'est un état de la nage, (p1), (p2), (p3) et (p5), et laisse verts (t1), (t2), (k1), (k2), (h1), (c1), (c2), (e1), (p4) et (p6) ;
+  rend rouges (d1) à (d7), tous les (w), `hero_in_water_cols3_5` compris (T0 a nommé la garde du pilote, `PlayerManager.TomeSlopeGuard`, comme le site qui libère
+  l'objet au tick 2), (p1), (p2), (p3) et (p5), et laisse verts (t1), (t2), (k1), (k2), (h1), (c1), (c2), (e1), (p4) et (p6) ;
   neutraliser `OrbTick` (sa surcharge rend à l'entrée) rend rouges (k1), (k2), (e1), (p1), (p2), (p3), (p5) et **exactement les clés de monde
   où un orbe exécute au moins un C75** (la liste de T0 (a) ; révision 1), et laisse verts (t1), (t2), (h1), (c1), (c2), (d1) à (d7), les
   autres clés de monde (`hurt10` à `hurt43` : à T = 43 l'orbe né au 42 est annulé avant sa passe ; `table_full`, `hero_in_water_cols3_5`),

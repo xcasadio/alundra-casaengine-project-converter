@@ -1,0 +1,6 @@
+fx14 positions                     148
+fx9 positions                      36
+ids 14 compared rows               37
+ids 5 compared rows                11
+ids 8 compared rows                66
+ids 9 compared rows                11

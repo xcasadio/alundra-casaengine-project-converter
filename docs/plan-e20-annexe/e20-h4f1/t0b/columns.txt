@@ -1,0 +1,13 @@
+anim_c(t) DLL == anim_c(t-1) key, rows S+2 on, per DLL status:
+  status s2 compared 26617 differ 0 first None
+  status s4 compared 101 differ 0 first None
+events by family:
+  dll fx26               13
+  dll new_fx             349
+  dll snd                57
+  key attach             102
+  key fx14               148
+  key fx26               13
+  key fx9                36
+  key snd                57
+{'new_fx': ('cast_hpbig', 1, [0, 0, 62128128, 49807360, 1048576, 0, 0, 0])}
