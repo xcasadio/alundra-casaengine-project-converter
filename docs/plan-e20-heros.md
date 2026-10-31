@@ -416,6 +416,7 @@ ADR-0058) :
   - **D-E20-99** (2026-10-30, réponse de l'auteur à Q-ORBE-MUR : « B ») — Le déplacement des orbes d'eau reste celui du moteur : ils meurent au premier frôlement d'un
     mur, plus tôt que dans l'original ; **l'écart est accepté et consigné** (O-ORBE-MUR), la recherche de pas du binaire n'est pas portée pour eux. R-EL-9 fixe ce que
     les tests comparent. La réponse lève la pause : h4f1 (révision 4) et h4f2 (révision 7) ouvrent une époque neuve, relues ensemble.
+  - **D-E20-100** (2026-10-31, défaut « comme l'original », D-E20-83, à confirmer par l'auteur) — Le pot magique (le type `0x199`) porte le marqueur du Z logique dès son chargement (D-H3D-5). Sans lui, le pot posé par la carte suit l'ancienne règle (Q-K1, D-E20-37) : il descend de 0,5 px par tick jusqu'à 4 px du terrain puis s'y pose d'un coup, 7 ticks trop tôt, et Alundra le lâche trois ticks. L'exception à D-E0K-1 tient au seul pot ; E20.g1 a le même précédent, et E19.h2 (thème 3, la réponse (3) ci-dessus) la généralisera à toutes les entités posées par la carte.
 
 Règles reconduites : `ALUN_CD.EXE` (France) tranche sur la décompilation, qui se lit et ne se corrige
 pas ; un défaut avéré de l'original se corrige ; tout écart du port est documenté dans le code et ici.
@@ -12763,7 +12764,7 @@ tolérance) ; un test hors de la liste prédite qui bouge ; un besoin de toucher
 
 **Retour arrière.** Retirer les branches `0x1F` (Rond revient au bouchon silencieux) ; la phase A reste inerte.
 
-#### 1.30.4b E20.h3d — Le pot magique : A20 et C74 (le type `0x199`) ⏳ (détaillée le 2026-10-27 ; thème 2 ; D-E20-88, D-E20-90 ; après h3c ; révision 0 relue : REVISE ; révision 1 relue : REVISE ; révision 1.1 du 2026-10-27 après disposition, **READY** à la relecture de clôture, `plan-verifier` frais)
+#### 1.30.4b E20.h3d — Le pot magique : A20 et C74 (le type `0x199`) ⏳ (détaillée le 2026-10-27 ; thème 2 ; D-E20-88, D-E20-90 ; après h3c ; révision 0 relue : REVISE ; révision 1 relue : REVISE ; révision 1.1 du 2026-10-27 après disposition, **READY** à la relecture de clôture, `plan-verifier` frais ; **révision 1.2** du 2026-10-31 après l'arrêt de T0, D-E20-100, nouvelle époque)
 
 **Provenance.** La même lecture et la même critique que h3c (`scratchpad/t2-feedback/h3c-beans/` et `h3c-beans-critic/`, versées par le T0 de
 h3c à `docs/plan-e20-annexe/e20-h3cd-disc/`) : les vecteurs neufs du pot (`out/goldens_pot.json`, 25 pour A20 et 25 pour C74, rejoués depuis une
@@ -12783,6 +12784,13 @@ relevé que (w6), la séquence de la carte 144 jusqu'à la corniche, n'avait auc
 direction ; la recette de la 144 est une inférence de la critique, non rejouée) ni de banc défini (le registre de la phase A, `ArcRun` sur
 la vraie carte). Disposition : **(w6) sort des tests** ; la corniche de la 144 reste à la recette de l'auteur, et T0 (b) la mesure à
 l'oracle pour la recette (versée, l'oracle d'aucun test) ; le but est réduit à ce que les clés prouvent.
+
+**Révision 1.2 (2026-10-31, après l'arrêt de T0 : la sonde P2 contredite sur le vrai pot, D-E20-100).** T0 s'est arrêté à `e3df75b6` (`docs/plan-e20-annexe/e20-h3d/t0/results.md`). Sur le pot de la vraie carte 144,
+né par le chargement et donc non marqué, la descente va de 15,5 à 8,0 par 0,5 px puis saute à 4,0 en un tick (t017), 7 ticks avant l'oracle, et Alundra perd l'appui trois ticks (`probes/out/r2.txt`, `r5.txt`) ; le contrôleur se pose à
+4 px du terrain, l'aimant de l'ancienne règle (Q-K1). Le banc synthétique n'a rien vu : son pot, né par l'interface, est marqué. Marqué par une sonde jetable, le même pot descend lisse et Alundra le suit (`r2m.txt`). Le fait de la DLL « le pot
+suit le chemin du contrôleur non marqué » est donc faux pour la descente sur le terrain. Décisions : **D-H3D-5** ; T0 reprend en **T0 bis** ; **(w6) revient** sur les vraies cellules, parce que T0 a versé l'oracle qui lui manquait à la
+révision 1.1 (`keys/m144_wake_hold25.txt` et ses pareils, sans écriture de la position du héros) et parce qu'un pot marqué par le seul banc ne prouve rien du pot de la carte. **O-H3D-1** (non traité) : l'ascenseur de la carte 22 suit le chemin non
+marqué ; s'il descend jusqu'au terrain, le même saut de 4 px est possible, non mesuré ; E19.h2 le couvrira.
 
 **Prérequis.** E20.h3c faite (E21 réveille le pot) ; l'ordre du thème 2 (D-E20-89) ; T0 nomme son HEAD de départ et y lance la suite entière :
 zéro échec exigé.
@@ -12815,7 +12823,7 @@ coffre de la corniche (48 px) (révision 1.1).
   un effet périodique sur `FrameCounter & 3` ; `EffectStage.CreateNow` et `EffectSlot.ForceX/Y/Z` ; `Bytes[0..3]` sert déjà de mot `+0x274`
   (`BombAi`) ; l'ordre des passes de `WorldProxy.RunEntityBlock` est celui du binaire (les programmes avant la physique) ; le pot suit le chemin
   du contrôleur non marqué de l'ascenseur de la carte 22 (`PeekTickForceZ`, `CarrierTickForceZ`, `RunHeroVerticalTick` qui copie la force du
-  porteur) ; un porteur sans gravité qui descend sur le terrain est le cas d'`EntityScriptProxy.EvaluateEntitySupport` (E19.d, la caméra de la
+  porteur ; **faux pour la descente sur le terrain, révision 1.2**) ; un porteur sans gravité qui descend sur le terrain est le cas d'`EntityScriptProxy.EvaluateEntitySupport` (E19.d, la caméra de la
   391) ; la DLL atterrit à l'égalité, le binaire strictement (aucune lecture de C74 n'en dépend) ; les 16 cartes à pot ont la gravité 128 et la
   viscosité 4096 (la chute plafonne à 16 px par tick, le grand saut part à 9,5 : jamais écrêté).
 
@@ -12826,15 +12834,16 @@ coffre de la corniche (48 px) (révision 1.1).
   comme l'étincelle de la bombe (h3b) ; son Z à `PosZ + 1` (ADR-0026).
 - **D-H3D-3** — Le pot écrit `ForceZ` du héros dans la passe des programmes, avant la physique (l'ordre du binaire) ; l'appui du héros se
   compare à l'entité logique du pot.
-- **D-H3D-4** — Phase B : l'inscription de `MagicPotAi` dans `CreateForProduction` (les cinq sommes +2, par dérivation) ; les pots des arcs
-  des cartes 14 et 15 (A20 écrit un mot, C74 inerte à l'animation 0) entrent dans la liste prédite.
+- **D-H3D-4** — Phase B : l'inscription de `MagicPotAi` dans `CreateForProduction` (les sept sommes +2, par dérivation) ; les pots des arcs
+  des cartes 14 et 15 (A20 écrit un mot et, révision 1.2, pose le marqueur ; C74 inerte à l'animation 0) entrent dans la liste prédite.
+- **D-H3D-5** (révision 1.2, D-E20-100) — `MagicPotAi.Load` (A20) écrit le repos puis pose `pot.HasLogicalZ = true`, sans autre écriture. Ce n'est pas une création par enregistrement : c'est le programme de chargement du seul type `0x199`, et l'exception à D-E0K-1 s'écrit dans l'ADR de la tranche. Rien ne change au contrôleur ni au pas vertical partagés. Les pots de la carte 60, aux programmes de carte, ne sont pas marqués (hors tranche). Un manque que le marqueur ferait apparaître se consigne : une sonde contredite reste un arrêt.
 
 **Périmètre.** `Alundra/Ai/Props/MagicPotAi.cs` (neuf) ; `Alundra/Ai/Items/BeansAi.cs` (le type du pot) ; `Alundra/Ai/NativeSpriteRegistry.cs` ;
 `Alundra.Tests/` ; l'annexe `docs/plan-e20-annexe/e20-h3d/` ; un ADR neuf ; ce plan. **Hors périmètre** : les pots de la carte 60 ; les sons
 inconnus des effets ; le moteur (un manque se consigne).
 
 **Tâches.**
-- ⏳ **T0 — Oracle, sondes, liste prédite** (commit de docs). (a) Le HEAD de départ et la suite à zéro échec ; (b) rejouer depuis des copies
+- 🚧 **T0 — Oracle, sondes, liste prédite** (faite en partie le 2026-10-31, `e3df75b6` : (a) et (b) tenus, P1, P3, P4 tenues, P2 contredite, (d) non lancée ; la suite est T0 bis ; commit de docs). (a) Le HEAD de départ et la suite à zéro échec ; (b) rejouer depuis des copies
   `goldens_pot.json`, les clés du grand saut et celles de la critique, deux exécutions au même manifeste, versées à
   `docs/plan-e20-annexe/e20-h3d/keys/` ; (révision 1.1) **pour la recette seulement**, la séquence de la carte 144 mesurée à l'oracle (le champ
   des vraies cases autour du pot en (11, 15) et de la corniche (10..13, 14), depuis la case du préréglage, sans écriture de la position du
@@ -12847,42 +12856,49 @@ inconnus des effets ; le moteur (un manque se consigne).
   marqué) ; (d) la liste prédite (les cinq épingles +2, les arcs des cartes 14 et 15, et, révision 1, chaque test de h3c qui observe un
   pot avec le registre sur lequel il tourne : (w6) de h3c sur un registre neuf sans `MagicPotAi` ne bouge pas ; un test de production de
   h3c qui réveille un pot entre dans la liste avec sa réécriture et dans la preuve de retrait), recomptée au HEAD.
+- ⏳ **T0 bis — Le pot marqué, la liste prédite** (révision 1.2 ; commit de docs, aucun code). Prédictions écrites avant la première sonde ; une sonde contredite est un arrêt. Le marqueur est posé par le banc jetable, sur le vrai pot de la 144 né par
+  le chargement, avant son premier tick (le banc : `t0/probes/H3dT0ProbeTests.cs.txt`, `Arrival` sur la case du préréglage, aucun champ synthétique, le câblage jetable de `MagicPotAi` retiré après). (a) P1 les trois durées des chaînes ; P2 la descente, 24 ticks de 0,5 px, z 4,0 au dernier,
+  `IsOnGround` 1 à ce tick et pas avant ; P3 le +9,0 au premier pas ; P4 l'appui du héros sur l'entité logique du pot à chaque tick de la descente et du maintien ; (b) **P5** le haricot de h3c sur le pot marqué : `BeansProductionTests.P4` et la
+  chronologie de D-H3C-6 (l'atterrissage au L, l'appui à L+1, le réveil à L+2) ; (c) **P6** le pot de l'enregistrement 3 de la carte 356, 4 px sous sa case : marqué, il revient au terrain au premier tick et le saut marche, comme le dit le fait
+  ci-dessus ; (d) **P7** la séquence entière sur les vraies cellules contre `keys/m144_wake_hold25.txt` (les entrées de la clé, la direction posée comme la clé la pose) : la première colonne et le premier tick qui diffèrent. Les colonnes du pot, et le Z du héros et son appui depuis son
+  atterrissage sur le pot, doivent être égaux : un écart y est un arrêt ; un écart sur X ou Y du héros s'écrit avec sa cause et borne les colonnes de (w6) ; (e) la liste prédite recomptée par exécution au HEAD : le câblage jetable complet de `MagicPotAi`, marqueur compris, la
+  suite entière en sept partitions, puis annulé (`git diff` vide) : les sept épingles +2, les arcs des cartes 14 et 15, chaque test de h3c qui observe un pot avec son registre.
 - ⏳ **T1 — Phase A, tests d'abord** (rouges avant, puis `MagicPotAi` ; aucun appelant de production) : (v1) A20 et C74 contre
-  `goldens_pot.json` et (révision 1) **trois vecteurs neufs** que T0 (b) tire du binaire par le même générateur : l'animation 1 avec
+  `goldens_pot.json` et (révision 1) **les vecteurs neufs** de `keys/goldens_pot_extra.json` (quatre à l'exécution, le troisième coupé en `H.ForceZ` nul et négatif) : l'animation 1 avec
   `+0x1C` = 4 (`& 3` nul, `& 7` non nul), l'animation 2 avec `H+0x12C` égal au pot (l'enfoncement), l'animation 4 avec le héros parti et
-  `H.ForceZ <= 0` (le retour à 2 sans grand saut) ; (v2) l'étincelle : deux tirages seulement si l'effet est obtenu (le réservoir plein), ses trois forces ; puis les tests de
+  `H.ForceZ <= 0` (le retour à 2 sans grand saut) ; (v2) l'étincelle : deux tirages seulement si l'effet est obtenu (le réservoir plein), ses trois forces ; (v3) (révision 1.2) A20 pose le marqueur et rien d'autre que le repos, C74 n'y touche pas ; puis les tests de
   monde, le pot inscrit sur un registre neuf (le modèle de `WaterDropAi`), sans tolérance hors du `-1` de Z de l'ADR-0026 : (w1) le réveil par
   un haricot (`beans_pot` de la critique : l'animation 1 du t64 au t86, l'effet 14 aux t65, 69, … 85, l'animation 2 au t86) ; (w2) le grand saut
   contre `walk_a` de la critique (la chronologie du t117 au t213) ; (w3) le saut trop tôt contre `walk_early135` (un saut normal, apex 35,5) ;
   (w4) le pot dormant contre `potjump_nowake` (un bloc de 16 px, apex 43,5) ; (w5) l'enfoncement jusqu'à -12 et le retour par moitiés ;
-  (révision 1.1) pas de (w6) : la corniche de la 144 est à la recette.
+  (révision 1.2) **(w6) la vraie carte** : `Arrival` sur la case du préréglage, le pot né par le chargement, jamais marqué par le test, `MagicPotAi` et `BeansAi` inscrits sur le registre du test, les entrées de `keys/m144_wake_hold25.txt` : chaque colonne que P7 prouve égale, tick par tick, du lancer du haricot à l'atterrissage sur la corniche (z 64,0), dont la descente de 15,5 à 4,0 en 24 ticks et l'appui à chaque tick. (w1) à (w5) gardent leur banc : le pot né par l'interface est marqué, le même chemin que celui du jeu depuis D-H3D-5 ; (w6) seul prouve que le marqueur vient du chargement.
 - ⏳ **T2 — Phase B et tests de production** (rouges avant) : (p1) l'inscription : (A, 20) et (C, 74) pour le type `0x199` seul ; (p2) le réveil
-  par le chemin de production (le haricot de h3c sur un pot né de sa carte) ; les épingles réécrites par dérivation ; la preuve de retrait :
-  retirer l'inscription rend rouges (p1), (p2) et les cinq épingles du registre (révision 1), et les tests
+  par le chemin de production (le haricot de h3c sur un pot né de sa carte) ; (p3) (révision 1.2) après le chargement de la 144 par le préréglage, le pot est marqué et le coffre de l'enregistrement 43 ne l'est pas ; les épingles réécrites par dérivation ; la preuve de retrait :
+  retirer l'inscription rend rouges (p1), (p2), (p3) et les sept épingles du registre (révisions 1 et 1.2), et les tests
   de h3c que T0 (d) range dans la liste, rien d'autre ; la suite entière en Release (copie neutralisée) puis en Debug en dernier, zéro échec,
   partitions disjointes ; `cmp` ; `check_names.py --rules`.
-- ⏳ **T3 — Mutants, ADR.** Au moins 14 mutants réels, chacun tué par le test qu'il nomme : A20 qui n'écrit pas le repos ((v1)) ; le retour sans
+- ⏳ **T3 — Mutants, ADR.** Au moins 15 mutants réels, chacun tué par le test qu'il nomme : A20 sans le marqueur ((v3), (w6) : le saut de 4 px au tick où il se fait, (p3)) ; A20 qui n'écrit pas le repos ((v1)) ; le retour sans
   le `>> 1` ((v1), (w5)) ; `-0x8000` en `-0x10000` ((v1), le vecteur neuf de l'enfoncement ; (w5)) ; le maintien sans la garde `H.ForceZ > 0` ((v1), le vecteur neuf du héros parti à `H.ForceZ <= 0`) ; `0x98000` en
   `0x90000` ((v1), (w2)) ; la cadence de l'étincelle `& 3` en `& 7` ((v1), le vecteur neuf à `+0x1C` = 4 ; (w1)) ; les tirages sans effet obtenu ((v2)) ; `+0x5C` de l'étincelle
   omis ((v2)) ; l'animation 3 qui ne revient pas à 2 quand le héros part ((v1)) ; l'appui comparé au proxy au lieu de l'entité logique ((w2)) ;
   l'animation 5 sans retour ((v1), (w2)) ; la table des animations décalée d'un cran ((v1)) ; l'inscription pour un autre type ((p1)) ; C74
-  qui agit à l'animation 0 ((v1), les arcs des cartes 14 et 15) ; chacun appliqué par script puis annulé ; un ADR neuf (numéro libre recompté).
+  qui agit à l'animation 0 ((v1), les arcs des cartes 14 et 15) ; chacun appliqué par script puis annulé ; un ADR neuf (numéro libre recompté), qui écrit D-H3D-5 et l'exception à D-E0K-1.
 - ⏳ **T4 — Verifiers frais** (la session principale) : un sur la tranche, un sur les épingles.
 
-**Acceptation.** Les vecteurs et les clés rejoués à l'identique ; les sondes tenues ; (v1), (v2) et (w1) à (w5) rouges avant et verts après ;
-(p1) et (p2) rouges avant la phase B et verts après ; la preuve de retrait exacte ; les mutants tous tués ; la suite en Release et en Debug,
+**Acceptation.** Les vecteurs et les clés rejoués à l'identique ; les sondes tenues, sur le vrai pot marqué ; (v1) à (v3) et (w1) à (w6) rouges avant et verts après ;
+(p1) à (p3) rouges avant la phase B et verts après ; la preuve de retrait exacte ; les mutants tous tués ; la suite en Release et en Debug,
 zéro échec ; les tests déplacés ⊂ la liste de T0 (d) ; le moteur, le convertisseur et les données sans diff. **Recette de l'auteur** (non
 bloquante) : `haricots-m144` : ni le saut au sol ni le saut depuis le pot dormant n'atteignent la corniche ; un haricot lancé sur le pot le
-réveille ; monter dessus, lâcher la direction, attendre qu'il soit enfoncé (environ une demi-seconde), sauter : Alundra atterrit sur la
-corniche et ouvre le coffre.
+réveille ; monter dessus par un saut, Haut tenu (le pot est un mur au sol), lâcher la direction, attendre qu'il soit enfoncé (environ une demi-seconde), sauter Haut tenu (10 à 25 ticks à l'oracle ; sans direction, Alundra retombe sur le pot) : Alundra atterrit sur la
+corniche et ouvre le coffre. La descente du pot est lisse, Alundra reste posée dessus jusqu'au bout.
 
-**Arrêts.** Une clé qui diffère d'une exécution à l'autre ; une sonde contredite ; une valeur de (w1) à (w5) qui diffère de sa clé (aucune
+**Arrêts.** Une clé qui diffère d'une exécution à l'autre ; une sonde contredite ; une valeur de (w1) à (w6) qui diffère de sa clé (aucune
 tolérance hors du `-1` de Z) ; un test hors de la liste prédite qui bouge ; un besoin de toucher au moteur ou à l'ordre des passes (le manque
 se consigne ; l'ordre est partagé avec l'ascenseur de la carte 22) ; un nom refusé ; un test qui boucle.
 
 **Budget.** Un `executor` par phase ; deux tentatives. Un `plan-verifier` avant ; deux verifiers frais après.
 
-**Retour arrière.** Retirer l'inscription (le pot redevient un bloc inerte) ; la phase A reste inerte.
+**Retour arrière.** Retirer l'inscription (le pot redevient un bloc inerte, sans marqueur) ; la phase A reste inerte.
 
 #### 1.30.4c E20.h3e1 — Les arcs de la bombe sur la carte 10 : le don et la roche secrète `0x95` ⏳ (détaillée le 2026-10-29 ; révision 0 relue : REVISE ; révision 1 du 2026-10-30 sur le second tour de l'oracle, relue : REVISE ; révision 1.1 du 2026-10-30 après disposition, **READY** à la relecture de clôture, `plan-verifier` frais ; thème 2, après E20.h4f2, D-E20-93 ; défauts de Q-H3E-1 à Q-H3E-6 pris par la règle de l'auteur du 2026-10-25, D-E20-83)
 
