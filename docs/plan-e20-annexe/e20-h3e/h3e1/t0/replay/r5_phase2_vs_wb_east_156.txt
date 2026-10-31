@@ -1,0 +1,2 @@
+rows phase 2: 396, rows of the key: 446, compared: 396
+differing rows: 0

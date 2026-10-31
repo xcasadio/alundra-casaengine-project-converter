@@ -1,0 +1,19 @@
+dep_east_174.tsv           actual gain row None (t=None)  predicted(hero current) None  predicted(hero prev) None  OK
+dep_east_178.tsv           actual gain row None (t=None)  predicted(hero current) None  predicted(hero prev) None  OK
+dep_east_179.tsv           actual gain row None (t=None)  predicted(hero current) None  predicted(hero prev) None  OK
+dep_east_181.tsv           actual gain row None (t=None)  predicted(hero current) None  predicted(hero prev) None  OK
+dep_east_182.tsv           actual gain row 319 (t=320)  predicted(hero current) 319  predicted(hero prev) 319  OK
+dep_east_183.tsv           actual gain row 319 (t=320)  predicted(hero current) 319  predicted(hero prev) 319  OK
+dep_east_184.tsv           actual gain row 319 (t=320)  predicted(hero current) 319  predicted(hero prev) 319  OK
+dep_east_185.tsv           actual gain row 318 (t=319)  predicted(hero current) 318  predicted(hero prev) 318  OK
+dep_east_186.tsv           actual gain row 318 (t=319)  predicted(hero current) 318  predicted(hero prev) 318  OK
+dep_east_188.tsv           actual gain row 317 (t=318)  predicted(hero current) 317  predicted(hero prev) 317  OK
+dep_north_470.tsv          actual gain row 312 (t=313)  predicted(hero current) 312  predicted(hero prev) 312  OK
+dep_north_472.tsv          actual gain row 312 (t=313)  predicted(hero current) 312  predicted(hero prev) 312  OK
+dep_north_474.tsv          actual gain row 312 (t=313)  predicted(hero current) 312  predicted(hero prev) 312  OK
+dep_north_476.tsv          actual gain row 312 (t=313)  predicted(hero current) 312  predicted(hero prev) 312  OK
+dep_north_478.tsv          actual gain row 312 (t=313)  predicted(hero current) 312  predicted(hero prev) 312  OK
+dep_north_480.tsv          actual gain row 313 (t=314)  predicted(hero current) 313  predicted(hero prev) 313  OK
+dep_north_482.tsv          actual gain row 314 (t=315)  predicted(hero current) 314  predicted(hero prev) 314  OK
+dep_north_484.tsv          actual gain row 312 (t=313)  predicted(hero current) 312  predicted(hero prev) 312  OK
+18 / 18

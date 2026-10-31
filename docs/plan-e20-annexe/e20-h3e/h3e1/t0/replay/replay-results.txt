@@ -1,0 +1,15 @@
+== run_all.sh twice (runA, runB) against keys/A
+files: keys/A 83, runA 83, runB 83
+cmp differences: 0
+MANIFEST.md5 runA == runB (cmp)
+MANIFEST.md5 runA == keys/A (cmp)
+f3af315f03636aeb99a614c4e5a6c5f9 *out/runA/MANIFEST.md5
+f3af315f03636aeb99a614c4e5a6c5f9 */d/development/repo/alundra-casaengine-project-converter/docs/plan-e20-annexe/e20-h3e/r2-m10/keys/A/MANIFEST.md5
+== run_scan.sh vs keys/scanA: files 89 vs 89, cmp differences: 0
+== run_nopress.sh vs keys/nopressA: files 22 vs 22, cmp differences: 0
+== m10_block.py vs keys/extraA/block_first_ticks.txt: cmp identical
+== pickrule.py on the replayed keys (the committed script prints 'good' on the hero-current column)
+33 / 36
+3
+== m10_reload_nopick.py reload (two runs) vs r2-main/reload_nopick_reload_A/B.txt: cmp identical
+== m10_reload_nopick.py noreload (two runs) vs r2-main/reload_nopick_noreload_A/B.txt: cmp identical
