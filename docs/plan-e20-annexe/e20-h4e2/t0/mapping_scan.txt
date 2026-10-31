@@ -1,0 +1,50 @@
+vectors scanned 5940
+== READ: 31 distinct classes
+  bal: 1 distinct addresses-class x6603 reads/writes  -> balance sheet bytes of the executable image (0x801E70xx): BalanceRecord.ByteAt (the byte 2 + type), state of the image, not mapped to an entity word
+  bal2: 1 distinct addresses-class x3332 reads/writes  -> byte 0x801E7800 of the image: read by the hit pass side of the machine (state of the image, rule 6 of h4d2), not mapped
+  cos: 1 distinct addresses-class x1787 reads/writes  -> the table cos256 of the executable 0x800206F0 (256 s16): same as sin
+  direction tables 0x80022488.. size 2  x1787  -> state of the image read by GetDirectionToTarget (not mapped); ScriptHelper.GetDirectionToTarget, P13/P13b
+  direction tables 0x80022488.. size 4  x25224  -> state of the image read by GetDirectionToTarget (not mapped); ScriptHelper.GetDirectionToTarget, P13/P13b
+  slot+0x4 size 4  x265  -> RULE (identity word, the global birth counter): a pointer <-> its Slot; an identity read different from the one stored = a DEAD REFERENCE (proxy Destroyed, Slot -1, D-H4D2-4); no member
+  slot+0x10 size 4  x39491  -> Status (Destroyed 0, Loaded 1, Normal 2, Deactivated 3, FlagToDestroy 4)
+  slot+0x20 size 4  x21631  -> BlockedByEntity (non-zero word = some entity; written 0 = null)
+  slot+0x68 size 4  x12743  -> SpriteType (24 = the tornado, other values = other types)
+  slot+0x6C size 4  x19542  -> Flags
+  slot+0x88 size 4  x1430  -> hero TargetAnimationId
+  slot+0xB4 size 4  x9278  -> HitAnimByte (the word read, its low byte is the animation byte, as the adapter of h4b1)
+  slot+0x114 size 4  x9285  -> PosX
+  slot+0x118 size 4  x9285  -> PosY
+  slot+0x11C size 4  x1310  -> PosZ (the DLL value + 1 = the binary word, ADR-0026)
+  slot+0x18C size 4  x1169  -> hero Slope_18c
+  slot+0x1C4 size 4  x8431  -> BalanceRecord (non-null record or null)
+  slot+0x1C8 size 4  x3440  -> CurrentAttack (its Attribute byte, [+0x1C8] octet 0, & 0xF)
+  slot+0x1CC size 4  x10176  -> DamagedTickCounter
+  slot+0x1D0 size 4  x11213  -> FrameCollisionTickCounter
+  0x80098708 size 4  x403  -> GameRandom.RandomSeed
+  0x80127130 size 4  x235  -> ItemSpawnedEntity (the tornado pointer)
+  0x80127134 size 4  x235  -> RULE: the identity kept; no member (Status == Destroyed || Slot < 0 on ItemSpawnedEntity = changed, D-H4E2-7)
+  0x80127160 size 4  x2000  -> ItemUsePhase
+  0x80127164 size 4  x865  -> ItemInUse
+  0x80134360 size 4  x4206  -> the parameter count (TargetQuery.StoredCount, D-H4E2-8; a parameter of the overloads)
+  jump-table word 0x800233EC.. size 4  x556  -> executable jump table of the cancel dispatcher (not mapped, rule of h4d2 6); PlayerManager.CancelItemMode
+  sin: 1 distinct addresses-class x1787 reads/writes  -> the table sin256 of the executable 0x800204F0 (256 s16): read only through the tables class of D-H4E2-2 (compared mot a mot by (t1)); C65 reads 32 entries
+  tabx: 1 distinct addresses-class x6640 reads/writes  -> AnimationTables.OffsetXList (0x80023654, 32 s16, equal word for word, plan fact)
+  taby: 1 distinct addresses-class x6640 reads/writes  -> AnimationTables.OffsetYList (0x80023694)
+  zero: 1 distinct addresses-class x108 reads/writes  -> RULE: the byte read at the address 0 by the 108 noattack vectors of C65 (no [+0x1C8]): no oracle, those vectors are skipped (plan T0 (b))
+== WRITE: 14 distinct classes
+  slot+0x10 size 4  x1270  -> Status (Destroyed 0, Loaded 1, Normal 2, Deactivated 3, FlagToDestroy 4)
+  slot+0x20 size 4  x1270  -> BlockedByEntity (non-zero word = some entity; written 0 = null)
+  slot+0x88 size 4  x83  -> hero TargetAnimationId
+  slot+0xCC size 4  x1787  -> PreviousAdjustedForceX (read by the query-side machine, written by C65)
+  slot+0xD0 size 4  x1787  -> PreviousAdjustedForceY (written by C65)
+  fx: 1 distinct addresses-class x355 reads/writes  -> EffectSlot ForceX / ForceY / ForceZ (+0x54 / +0x58 / +0x5C of the effect created by the stub, base 0x801E8000+0x54...)
+  fx: 1 distinct addresses-class x355 reads/writes  -> EffectSlot ForceX / ForceY / ForceZ (+0x54 / +0x58 / +0x5C of the effect created by the stub, base 0x801E8000+0x54...)
+  fx: 1 distinct addresses-class x355 reads/writes  -> EffectSlot ForceX / ForceY / ForceZ (+0x54 / +0x58 / +0x5C of the effect created by the stub, base 0x801E8000+0x54...)
+  0x80098708 size 4  x403  -> GameRandom.RandomSeed
+  0x80127130 size 4  x40  -> ItemSpawnedEntity (the tornado pointer)
+  0x80127134 size 4  x30  -> RULE: the identity kept; no member (Status == Destroyed || Slot < 0 on ItemSpawnedEntity = changed, D-H4E2-7)
+  0x80127160 size 4  x113  -> ItemUsePhase
+  0x80127164 size 4  x712  -> ItemInUse
+  query output array 0x800cc000 size 4  x11414  -> not modelled (TargetQuery.Find returns the list)
+
+classes without a member: 0

@@ -1,0 +1,703 @@
+#nullable enable
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.IO;
+using System.Linq;
+using System.Reflection;
+using System.Text;
+using System.Text.Json;
+using Alundra.Ai;
+using Alundra.Audio;
+using Alundra.Combat;
+using Alundra.Entities;
+using Alundra.Events;
+using Alundra.Hero;
+using Alundra.Maps;
+using Alundra.Rendering.Effects;
+using Alundra.Rng;
+using Alundra.Session;
+using Alundra.Tests.Audio;
+using Alundra.Tests.Support;
+using Alundra.Transitions;
+using Xunit;
+
+namespace Alundra.Tests.Probes;
+
+/// <summary>
+/// E20.h4e2 T0 THROWAWAY probes P1 to P22 (never committed as code; kept as .cs.txt in the annex). The pilot 0x80036218, C65 0x8007AF20 and the cancellation 0x80034EC4 are throwaway ports written from the plan's facts only; the scenario of each run is the META of the
+/// key itself (H4E2_KEYS = the folder of the 69 keys); the rows are written as JSON for t0/probes/cmp_probe.py.
+/// </summary>
+[Collection(MusicPlayerSingletonCollection.Name)]
+public sealed class H4e2T0ProbeTests : IDisposable
+{
+    private static readonly string Out = Environment.GetEnvironmentVariable("H4E2_OUT") ?? Path.GetTempPath();
+    private static readonly string Keys = Environment.GetEnvironmentVariable("H4E2_KEYS") ?? "";
+    private static readonly string Vec = Environment.GetEnvironmentVariable("H4E2_VEC") ?? "";
+
+    private const int Tornado = 24;
+    private const int Item = 0x32;
+
+    // the 32 values C65 reads (idx 0 to 31), from the plan's facts
+    private static readonly int[] Cos = { 256, 251, 236, 212, 181, 142, 97, 49, 0, -49, -97, -142, -181, -212, -236, -251, -256, -251, -236, -212, -181, -142, -97, -49, 0, 49, 97, 142, 181, 212, 236, 251 };
+
+    private static int Sin(int idx) => Cos[(idx - 8) & 31];
+
+    public H4e2T0ProbeTests()
+    {
+        CultureInfo.CurrentCulture = CultureInfo.InvariantCulture;
+        GameState.Instance.ResetForTests();
+        WarpDirector.Instance.ResetForTests();
+    }
+
+    public void Dispose()
+    {
+        PlayerManager.ItemStartForTests = null;
+        PlayerManager.ItemDriverForTests = null;
+        PlayerManager.ItemCancelForTests = null;
+        NativeEffects.CreatedForTests = null;
+        EventProgramRunner.NativeSpriteTypeFilterForTests = null;
+        GameState.Instance.ResetForTests();
+        WarpDirector.Instance.ResetForTests();
+    }
+
+    private sealed class Sounds : ISoundPlayer
+    {
+        internal int Tick;
+        internal readonly List<(int Tick, int Sfx)> Played = new();
+        public void PlaySfx(int sfxId) => Played.Add((Tick, sfxId));
+        public void RemixVoice(int sfxId, int left, int right) { }
+        public void FlushFrameSounds() { }
+        public void StopAllSfx() { }
+    }
+
+    internal sealed record Tgt(int X, int Y, bool ClassA, uint Set, uint Clear);
+
+    internal sealed record Scenario(string Name, int Ticks, uint Seed, int? Hurt, bool Inclusive, int Sort, List<Tgt> Targets, int HeroX, int HeroY, uint HeroDir, Dictionary<int, int[]> Remove, string Cells, int ExtraBlocks);
+
+    private static Scenario Load(string name)
+    {
+        using var doc = JsonDocument.Parse(File.ReadAllText(Path.Combine(Keys, name + ".json")));
+        var meta = doc.RootElement.GetProperty("meta");
+        var query = meta.GetProperty("query").GetString()!;
+        var (inclusive, sort) = query switch { "bin" => (false, 3), "dec" => (true, 3), _ => (true, 2) };
+        if (name.EndsWith("_pf") && !name.Contains("_dec_") && !name.Contains("_fix_") && !name.Contains("topslot"))
+        {
+            (inclusive, sort) = (true, 2);
+        }
+
+        var targets = new List<Tgt>();
+        foreach (var t in meta.GetProperty("targets").EnumerateArray())
+        {
+            if (t.ValueKind == JsonValueKind.Array)
+            {
+                targets.Add(new Tgt(t[0].GetInt32(), t[1].GetInt32(), true, 0, 0));
+            }
+            else
+            {
+                var classA = !t.TryGetProperty("flags_or", out var fo) || fo.GetInt64() != 0;
+                targets.Add(new Tgt(t.GetProperty("x").GetInt32(), t.GetProperty("y").GetInt32(), classA, t.TryGetProperty("set", out var s) ? (uint)s.GetInt64() : 0, t.TryGetProperty("clear", out var c) ? (uint)c.GetInt64() : 0));
+            }
+        }
+
+        var remove = new Dictionary<int, int[]>();
+        foreach (var p in meta.GetProperty("remove").EnumerateObject())
+        {
+            remove[int.Parse(p.Name)] = p.Value.EnumerateArray().Select(v => v.GetInt32()).ToArray();
+        }
+
+        var hero = meta.GetProperty("hero");
+        return new Scenario(name, meta.GetProperty("ticks").GetInt32(), (uint)meta.GetProperty("seed").GetInt64(), meta.GetProperty("hurt").ValueKind == JsonValueKind.Null ? null : meta.GetProperty("hurt").GetInt32(), inclusive, sort, targets,
+            hero[0].GetInt32(), hero[1].GetInt32(), (uint)meta.GetProperty("hero_dir").GetInt32(), remove, meta.GetProperty("cells").GetString()!, meta.GetProperty("extra_blocks").GetInt32());
+    }
+
+    private static Func<int, int, CutBench.Cell>? CellsFor(string name, string cells)
+    {
+        if (cells == "flat")
+        {
+            return null;
+        }
+
+        static Func<int, int, CutBench.Cell> Cols(int a, int b, CutBench.Cell v) => (col, _) => col >= a && col <= b ? v : default;
+        if (name.Contains("wall_col5"))
+        {
+            return Cols(5, 5, new CutBench.Cell(0x40, 0));
+        }
+
+        if (name.Contains("step_col5"))
+        {
+            return Cols(5, 5, new CutBench.Cell(0, 1));
+        }
+
+        if (name.Contains("water_cols6_8"))
+        {
+            return Cols(6, 8, new CutBench.Cell(0, 0, null, 0x08));
+        }
+
+        throw new InvalidOperationException("no field for " + name);
+    }
+
+    private sealed class Run : IDisposable
+    {
+        internal readonly HitArena Arena;
+        internal readonly Sounds Heard = new();
+        internal readonly Scenario S;
+        internal int Tick;
+        internal uint StateBefore;
+        internal readonly StringBuilder Rows = new();
+        internal readonly List<string> Pushes = new();
+        internal readonly List<string> Effects = new();
+        internal readonly List<string> Births = new();
+        internal readonly List<string> Cancels = new();
+        internal readonly List<string> Marks = new();
+        internal readonly List<string> Frames = new();
+        internal readonly List<IDisposable> Registrations = new();
+        internal int? MarkersAt;
+        internal int? FillAt;
+        internal int CreatedInCancel;
+        private EntityScriptProxy? _tornado;
+
+        internal Run(Scenario s, bool beannoid = false, Func<int, int, CutBench.Cell>? field = null)
+        {
+            S = s;
+            var startY = s.HeroY > 800 ? 100 : s.HeroY; // the real map 14 has relief at y 940: the hero is born in a free place and put at his pixel once the flat field is installed
+            Arena = new HitArena("h4e2t0-" + s.Name, s.HeroX, startY, beannoid ? s.Targets.Select(t => new[] { t.X, t.Y }).ToList() : new List<int[]>(), s.HeroDir, 0);
+            try
+            {
+                SyntheticField.Install(Arena.Arc, field ?? CellsFor(s.Name, s.Cells));
+                if (startY != s.HeroY)
+                {
+                    Arena.Arc.PlaceHero(s.HeroX, s.HeroY, 0);
+                }
+
+                var keep = new HashSet<EntityScriptProxy>(Arena.Targets) { Arena.Hero };
+                foreach (var other in Arena.Arc.Entities.Where(e => !keep.Contains(e)).ToList())
+                {
+                    other.Status = EntityStatus.FlagToDestroy;
+                }
+
+                Arena.Arc.Proxy.RecycleDestroyedEntities();
+                typeof(WorldProxy).GetField("<SoundPlayer>k__BackingField", BindingFlags.Instance | BindingFlags.NonPublic)!.SetValue(Arena.Arc.Proxy, Heard);
+                Arena.Arc.Give(Item);
+                Arena.Arc.SetMp(4, 4);
+                PlayerManager.SetCurrentItemId(GameState.Instance, Item);
+                Arena.Hero.FrameCollisionTickCounter = 0;
+                Arena.Hero.DamagedTickCounter = 0;
+                Arena.Hero.HitCounter = 0;
+                Arena.Hero.TouchingEntity = null;
+                if (!beannoid)
+                {
+                    foreach (var t in s.Targets)
+                    {
+                        Arena.Targets.Add(Block(t.X, t.Y, t.ClassA, t.Set, t.Clear));
+                    }
+
+                    for (var i = 0; i < s.ExtraBlocks; i++)
+                    {
+                        Block(500 + (i % 10) * 10, 300 + (i / 10) * 10, false, 0, 0);
+                    }
+                }
+
+                PlayerManager.ItemStartForTests = PlayerManager.TomeStart;
+                PlayerManager.ItemDriverForTests = (hero, _) => Driver(hero);
+                PlayerManager.ItemCancelForTests = (hero, item) =>
+                {
+                    if (item == Item)
+                    {
+                        Cancel(hero);
+                    }
+                };
+                var runner = Arena.Arc.Runner;
+                if (beannoid)
+                {
+                    Arena.EnableNativeHandlers();
+                    Registrations.Add(runner.NativeSprites.Register(ScriptHelper.ProgramCTick, 65, new[] { Tornado }, (entity, context, state) => C65(entity, context)));
+                }
+                else
+                {
+                    runner.NativeHandlersEnabled = false;
+                    EventProgramRunner.NativeSpriteTypeFilterForTests = new HashSet<int> { Tornado };
+                    typeof(EventProgramRunner).GetField("<NativeSprites>k__BackingField", BindingFlags.Instance | BindingFlags.NonPublic)!.SetValue(runner, new NativeSpriteRegistry());
+                    Registrations.Add(runner.NativeSprites.Register(ScriptHelper.ProgramCTick, 65, new[] { Tornado }, (entity, context, state) => C65(entity, context)));
+                }
+
+                NativeEffects.CreatedForTests = slot => Created(slot);
+            }
+            catch
+            {
+                Dispose();
+                throw;
+            }
+        }
+
+        private IEntityWorldContext World => (IEntityWorldContext)Arena.Arc.Proxy;
+
+        private EntityScriptProxy Block(int x, int y, bool classA, uint set, uint clear)
+        {
+            var block = World.SpawnEntityBySpriteIndex(Arena.Hero, false, 25, x << 16, y << 16, 0, 0);
+            Assert.NotNull(block);
+            block!.PosZ = 0; // the key's blocks rest at the binary's height 1: the DLL's 0
+            if (classA)
+            {
+                block.Flags |= EntityFlags.ClassA;
+                block.Hp = 5000;
+            }
+
+            block.Flags = (block.Flags | set) & ~clear;
+            return block;
+        }
+
+        private static uint State() => unchecked((uint)GameRandom.RandomSeed);
+
+        internal static int Steps(uint from, uint to)
+        {
+            var s = from;
+            for (var k = 0; k <= 200; k++)
+            {
+                if (s == to)
+                {
+                    return k;
+                }
+
+                s = unchecked(s * 0x7D2B89DDu + 0xE06A02E7u);
+            }
+
+            return -1;
+        }
+
+        private void Created(EffectSlot slot)
+        {
+            CreatedInCancel++;
+            Effects.Add(string.Join(",", Tick, slot.TargetEffect, slot.TargetAnimation, slot.X, slot.Y, slot.Z, slot.ForceX, slot.ForceY, slot.ForceZ));
+        }
+
+        // ---- the pilot 0x80036218 (throwaway port from the plan's facts)
+        private int Driver(EntityScriptProxy hero)
+        {
+            switch (hero.ItemUsePhase)
+            {
+                case 0:
+                {
+                    var guard = PlayerManager.TomeSlopeGuard(hero);
+                    if (guard != 0)
+                    {
+                        return guard;
+                    }
+
+                    if (hero.TargetAnimationId != PlayerManager.TomeHoldAnimationId)
+                    {
+                        return 0;
+                    }
+
+                    var before = State();
+                    var born = World.SpawnEntityBySpriteIndex(hero, false, Tornado, hero.PosX, hero.PosY, hero.PosZ, 0);
+                    hero.ItemSpawnedEntity = born;
+                    Births.Add(string.Join(",", Tick, born is null ? "null" : "ok", born?.Slot ?? -1, born?.PosX ?? 0, born?.PosY ?? 0, born?.PosZ ?? 0, (int)(born?.Status ?? 0), born?.CurrentAttack?.Attribute ?? -1, born?.CurrentAttack?.Power ?? -1, born?.Flags ?? 0, Steps(before, State())));
+                    if (born is null)
+                    {
+                        return 1;
+                    }
+
+                    _tornado = born;
+                    hero.ItemUsePhase = 1;
+                    return 0;
+                }
+
+                case 1:
+                {
+                    var guard = PlayerManager.TomeSlopeGuard(hero);
+                    if (guard != 0)
+                    {
+                        return guard;
+                    }
+
+                    var kept = hero.ItemSpawnedEntity;
+                    if (kept is null || kept.Status == EntityStatus.Destroyed || kept.Slot < 0)
+                    {
+                        hero.TargetAnimationId = PlayerManager.TomeEndAnimationId;
+                        hero.ItemUsePhase = 2;
+                    }
+
+                    return 0;
+                }
+
+                case 2:
+                    return hero.TargetAnimationId == PlayerManager.TomeEndAnimationId ? 0 : 1;
+                default:
+                    return 0;
+            }
+        }
+
+        // ---- the cancellation 0x80034EC4 (throwaway port from the plan's facts)
+        private void Cancel(EntityScriptProxy hero)
+        {
+            var before = State();
+            CreatedInCancel = 0;
+            var stage = hero.ScriptHost?.EffectStage;
+            var entities = World.SpawnedEntities;
+            var count = TargetQuery.StoredCount(entities);
+            var cancelled = 0;
+            for (var slot = 1; slot <= count; slot++)
+            {
+                var e = entities.FirstOrDefault(x => x.Slot == slot);
+                if (e is null || e.SpriteType != Tornado || e.Status != EntityStatus.Normal)
+                {
+                    continue;
+                }
+
+                cancelled++;
+                e.Status = EntityStatus.Deactivated;
+                e.BlockedByEntity = null;
+                for (var k = 0; k < 16; k++)
+                {
+                    var r1 = EnemyHelpers.Below(0x20);
+                    var r2 = EnemyHelpers.Below(0x600001);
+                    var fx = stage?.CreateNow(false, 18, 0, e.PosX, e.PosY, unchecked(e.PosZ + 1 + r2));
+                    if (fx is not null)
+                    {
+                        var r3 = EnemyHelpers.Below(0x10001);
+                        fx.ForceX = AnimationTables.OffsetXList[r1] << 9;
+                        fx.ForceY = AnimationTables.OffsetYList[r1] << 9;
+                        fx.ForceZ = r3 - 0x8000;
+                        Created(fx);
+                    }
+                }
+            }
+
+            Cancels.Add(string.Join(",", Tick, cancelled, CreatedInCancel, Steps(before, State()), Effects.Count));
+        }
+
+        // ---- C65 0x8007AF20 (throwaway port from the plan's facts)
+        private void C65(EntityScriptProxy tornado, IEntityWorldContext context)
+        {
+            var type = (tornado.CurrentAttack?.Attribute ?? 0) & 0xF;
+            var found = TargetQuery.Find(context.SpawnedEntities, TargetQuery.StoredCount(context.SpawnedEntities), tornado, 1, type, S.Inclusive, S.Sort);
+            if (MarkersAt == Tick)
+            {
+                foreach (var f in found)
+                {
+                    f.PreviousAdjustedForceX = 0x5A5A5A5A;
+                    f.PreviousAdjustedForceY = 0x5A5A5A5A;
+                }
+            }
+
+            EntityScriptProxy? chosen = null;
+            foreach (var r in found)
+            {
+                var dx = unchecked(r.PosX - tornado.PosX);
+                var dy = unchecked(r.PosY - tornado.PosY);
+                var adx = dx < 0 ? unchecked(-dx) : dx;
+                if (adx > 0x1400000)
+                {
+                    continue;
+                }
+
+                var ady = dy < 0 ? unchecked(-dy) : dy;
+                if (ady > 0xF00000)
+                {
+                    continue;
+                }
+
+                var d = (int)ScriptHelper.GetDirectionToTarget(dx, dy);
+                var idx = (d + 0x14) & 31;
+                r.PreviousAdjustedForceX = unchecked((Cos[idx] * 3) << 8);
+                r.PreviousAdjustedForceY = Sin(idx) << 9;
+                Pushes.Add(string.Join(",", Tick, r.Slot, r.PreviousAdjustedForceX, r.PreviousAdjustedForceY, d, dx, dy));
+                chosen = r;
+                break;
+            }
+
+            if (MarkersAt == Tick)
+            {
+                Marks.Add(string.Join(",", Tick, chosen?.Slot ?? -1, string.Join(";", found.Select(f => f.Slot + ":" + f.PreviousAdjustedForceX + ":" + f.PreviousAdjustedForceY))));
+                foreach (var f in found.Where(f => !ReferenceEquals(f, chosen)))
+                {
+                    f.PreviousAdjustedForceX = 0;
+                    f.PreviousAdjustedForceY = 0;
+                }
+            }
+        }
+
+        private static string Ent(EntityScriptProxy e)
+        {
+            e.EvaluateFrameBox();
+            return "[" + string.Join(",", e.Slot, (int)e.Status, e.SpriteType, e.Flags, e.PosX, e.PosY, e.PosZ, e.ForceX, e.ForceY, e.ForceZ, e.FinalForceX, e.FinalForceY, e.FinalForceZ, e.AdjustedForceX, e.AdjustedForceY, e.PreviousAdjustedForceX, e.PreviousAdjustedForceY,
+                e.ForceAdjusted, e.IsOnGround, e.DamagedTickCounter, e.FrameCollisionTickCounter, e.CurrentAttack?.Attribute ?? -1, e.CurrentAttack?.Power ?? -1, e.Hp, e.ForceResetAnimationFlag, e.TargetAnimationId, e.HitBoxX, e.HitBoxY, e.HitBoxZ, e.CollisionWidth, e.CollisionDepth, e.CollisionHeight,
+                e.BlockedByEntity != null ? 1 : 0, e.HasLogicalZ ? 1 : 0) + "]";
+        }
+
+        internal void Go(int last, bool press = true)
+        {
+            Arena.BeforeTick = tick =>
+            {
+                Tick = tick;
+                Heard.Tick = tick;
+                if (tick == 1)
+                {
+                    GameRandom.RandomSeed = S.Seed;
+                }
+
+                StateBefore = State();
+                if (S.Hurt == tick)
+                {
+                    Arena.Hero.TargetAnimationId = 0x31;
+                }
+
+                if (FillAt == tick)
+                {
+                    var stage = ((IEntityWorldContext)Arena.Arc.Proxy).EffectStage!;
+                    var n = 0;
+                    while (stage.CreateNow(false, 18, 0, 0, 0, 0) is not null && n < 1000)
+                    {
+                        n++;
+                    }
+
+                    Marks.Add("filled," + tick + "," + n);
+                }
+
+                if (S.Remove.TryGetValue(tick, out var gone))
+                {
+                    foreach (var i in gone)
+                    {
+                        Arena.Targets[i].Status = EntityStatus.FlagToDestroy;
+                    }
+                }
+            };
+            Arena.AfterTick = tick =>
+            {
+                var h = Arena.Hero;
+                var b = new StringBuilder();
+                b.Append("{\"t\":").Append(tick).Append(",\"hero\":[").Append(string.Join(",", h.TargetAnimationId, h.PosX, h.PosY, h.PosZ, h.Hp, h.ItemInUse, h.ItemUsePhase, h.ItemUseCounter, GameState.Instance.PlayerStats.Mp, h.ItemSpawnedEntity?.Slot ?? -99)).Append("],\"ents\":[");
+                b.Append(string.Join(",", Arena.Arc.Entities.Where(e => e != h && e.Status != EntityStatus.Destroyed && e.Slot >= 1).OrderBy(e => e.Slot).Select(Ent)));
+                b.Append("],\"hits\":[").Append(string.Join(",", Arena.Targets.Select((t, i) => (t, i)).Where(p => p.t.Status != EntityStatus.Destroyed && p.t.FrameCollisionTickCounter == 25).Select(p => p.i)));
+                b.Append("],\"tor\":").Append(_tornado is null ? "null" : "[" + string.Join(",", (int)_tornado.Status, _tornado.Slot, _tornado.ForceResetAnimationFlag) + "]");
+                b.Append(",\"state\":").Append(State()).Append('}');
+                Rows.AppendLine(b.ToString());
+            };
+
+            Arena.Begin();
+            for (var tick = 1; tick <= last; tick++)
+            {
+                Arena.Frame(press && tick == 1 ? PadState.Circle : 0, 1);
+                Frames.Add(string.Join(",", tick, State(), Steps(StateBefore, State())));
+            }
+        }
+
+        internal void Write(string name)
+        {
+            File.WriteAllText(Path.Combine(Out, name + ".rows.jsonl"), Rows.ToString());
+            File.WriteAllText(Path.Combine(Out, name + ".pushes.csv"), string.Join("\n", Pushes) + "\n");
+            File.WriteAllText(Path.Combine(Out, name + ".effects.csv"), string.Join("\n", Effects) + "\n");
+            File.WriteAllText(Path.Combine(Out, name + ".births.csv"), string.Join("\n", Births) + "\n");
+            File.WriteAllText(Path.Combine(Out, name + ".cancels.csv"), string.Join("\n", Cancels) + "\n");
+            File.WriteAllText(Path.Combine(Out, name + ".marks.csv"), string.Join("\n", Marks) + "\n");
+            File.WriteAllText(Path.Combine(Out, name + ".gen.csv"), string.Join("\n", Frames) + "\n");
+            File.WriteAllText(Path.Combine(Out, name + ".sounds.csv"), string.Join("\n", Heard.Played.Select(p => p.Tick + "," + p.Sfx)) + "\n");
+        }
+
+        public void Dispose()
+        {
+            foreach (var r in Registrations)
+            {
+                r.Dispose();
+            }
+
+            PlayerManager.ItemStartForTests = null;
+            PlayerManager.ItemDriverForTests = null;
+            PlayerManager.ItemCancelForTests = null;
+            NativeEffects.CreatedForTests = null;
+            EventProgramRunner.NativeSpriteTypeFilterForTests = null;
+            Arena.Dispose();
+        }
+    }
+
+    private static void Key(string name, int? markersAt = null, int? fillAt = null)
+    {
+        var s = Load(name);
+        using var run = new Run(s) { MarkersAt = markersAt, FillAt = fillAt };
+        run.Go(s.Ticks);
+        run.Write(fillAt is null ? name : name + "__fill");
+    }
+
+    // ---- the keys the probes read
+    [Fact] public void K_cast() => Key("wind2_cast_pf");
+    [Fact] public void K_one_far_fix() => Key("wind2_one_far_fix_pf");
+    [Fact] public void K_dx320() => Key("wind2_dx320_fix_pf");
+    [Fact] public void K_dx321() => Key("wind2_dx321_fix_pf");
+    [Fact] public void K_dy240() => Key("wind2_dy240_fix_pf");
+    [Fact] public void K_dy241() => Key("wind2_dy241_fix_pf");
+    [Fact] public void K_skip() => Key("wind2_skip_then_pick_fix_pf");
+    [Fact] public void K_skip_rev() => Key("wind2_skip_then_pick_rev_fix_pf");
+    [Fact] public void K_in_box() => Key("wind2_in_box_fix_pf");
+    [Fact] public void K_hurt100() => Key("wind2_hurt100_pf");
+    [Fact] public void K_hurt100_full() => Key("wind2_hurt100_pf", fillAt: 100);
+    [Fact] public void K_edge_west() => Key("wind2_edge_west_fix_pf");
+    [Fact] public void K_edge_east() => Key("wind2_edge_east_fix_pf");
+    [Fact] public void K_edge_south() => Key("wind2_edge_south_fix_pf");
+    [Fact] public void K_edge_north() => Key("wind2_edge_north_fix_pf");
+    [Fact] public void K_wall_block() => Key("wind2_wall_col5_block_fix_pf");
+    [Fact] public void K_wall_enemylike() => Key("wind2_wall_col5_enemylike_fix_pf");
+    [Fact] public void K_three() => Key("wind2_three_fix_pf");
+    [Fact] public void K_ring8() => Key("wind2_ring8_fix_pf", markersAt: 36);
+
+    // ---- every key of the folder (the first-divergence survey of the T0 report)
+    [Fact]
+    public void K_all()
+    {
+        var log = new List<string>();
+        foreach (var file in Directory.GetFiles(Keys, "*.json").OrderBy(f => f, StringComparer.Ordinal))
+        {
+            var name = Path.GetFileNameWithoutExtension(file);
+            try
+            {
+                var s = Load(name);
+                using var run = new Run(s);
+                run.Go(s.Ticks);
+                run.Write("all__" + name);
+                log.Add(name + " ok");
+            }
+            catch (Exception ex)
+            {
+                log.Add(name + " FAILED " + ex.GetType().Name + ": " + ex.Message.Replace((char)10, ' '));
+            }
+        }
+
+        File.WriteAllText(Path.Combine(Out, "all.log"), string.Join(Environment.NewLine, log) + Environment.NewLine);
+    }
+
+    // ---- P15: a real Beannoid pushed, and its witness (no cast)
+    [Fact]
+    public void P15_Beannoid()
+    {
+        foreach (var (px, py) in new[] { (160, 100), (150, 100), (100, 150), (100, 175), (200, 100) })
+        {
+            foreach (var cast in new[] { true, false })
+            {
+                var s = Load("wind2_one_far_fix_pf") with { Targets = new List<Tgt> { new(px, py, true, 0, 0) } };
+                using var run = new Run(s, beannoid: true);
+                run.Go(70, press: cast);
+                run.Write($"beannoid_{px}_{py}_{(cast ? "cast" : "witness")}");
+            }
+        }
+    }
+
+    // ---- P1: the catalog, and the flags of a tornado born from each prefab
+    [Fact]
+    public void P1_Catalog()
+    {
+        var catalog = new SpriteRecordCatalog(ProjectRootFinder.Find());
+        var lines = new List<string>();
+        foreach (var index in new[] { 24, 154 })
+        {
+            var found = catalog.TryGetPrefab(false, index, out var id);
+            lines.Add($"prefab {index}: {found}");
+            if (found && catalog.TryGet(id, out var h))
+            {
+                lines.Add($"header {index}: A(load)={h.ProgramLoad} C(tick)={h.ProgramTick} D(touch)={h.ProgramTouch} E(deactivate)={h.ProgramDeactivate} interact={h.ProgramInteract} offset=({h.OffsetX},{h.OffsetY},{h.OffsetZ}) size=({h.SizeX},{h.SizeY},{h.SizeZ}) more=0x{h.MoreFlags:X} pick=0x{h.CanPickup:X} fpst=0x{h.FlagsPortraitShadowType:X}");
+            }
+        }
+
+        var s = Load("wind2_cast_pf");
+        using var run = new Run(s);
+        foreach (var index in new[] { 24, 154 })
+        {
+            var born = ((IEntityWorldContext)run.Arena.Arc.Proxy).SpawnEntityBySpriteIndex(run.Arena.Hero, false, index, 300 << 16, 300 << 16, 0, 0);
+            lines.Add($"born {index}: {(born is null ? "null" : $"flags=0x{born.Flags:X} hidden-shadow-bits=0x{born.Flags & EntityFlags.ShadowSizeMask:X} flags-without-shadow=0x{born.Flags & ~EntityFlags.ShadowSizeMask:X} slot={born.Slot}")}");
+        }
+
+        File.WriteAllText(Path.Combine(Out, "p1.txt"), string.Join("\n", lines) + "\n");
+    }
+
+    // ---- P13 and P13b
+    [Fact]
+    public void P13_Direction()
+    {
+        var lines = new List<string>();
+        var compared = 0;
+        var diffs = 0;
+        var classes = new Dictionary<string, int>();
+        using var doc = JsonDocument.Parse(File.ReadAllText(Path.Combine(Vec, "vec_c65_8007AF20.json")));
+        foreach (var v in doc.RootElement.GetProperty("vectors").EnumerateArray())
+        {
+            if (v.GetProperty("kind").GetString() == "random:noattack")
+            {
+                continue;
+            }
+
+            var writes = v.GetProperty("writes").EnumerateArray().Select(w => (Addr: w[0].GetInt64(), Value: unchecked((int)(uint)w[2].GetInt64()))).ToList();
+            var wx = writes.FirstOrDefault(w => ((w.Addr - 0x80127D30) % 0x294) == 0xCC && w.Addr >= 0x80127D30 && w.Addr < 0x80127D30 + 64 * 0x294);
+            if (wx.Addr == 0)
+            {
+                continue;
+            }
+
+            var wy = writes.First(w => w.Addr == wx.Addr + 4);
+            var idx = -1;
+            for (var i = 0; i < 32; i++)
+            {
+                if (unchecked((Cos[i] * 3) << 8) == wx.Value && (Sin(i) << 9) == wy.Value)
+                {
+                    idx = i;
+                }
+            }
+
+            Assert.True(idx >= 0);
+            var dBin = (idx - 0x14) & 31;
+            var reads = new Dictionary<long, int>();
+            foreach (var r in v.GetProperty("reads").EnumerateArray())
+            {
+                reads[r[0].GetInt64()] = unchecked((int)(uint)r[2].GetInt64());
+            }
+
+            var tBase = v.GetProperty("args")[0].GetInt64();
+            var xBase = wx.Addr - 0xCC;
+            var dx = unchecked(reads[xBase + 0x114] - reads[tBase + 0x114]);
+            var dy = unchecked(reads[xBase + 0x118] - reads[tBase + 0x118]);
+            var minValue = dx == int.MinValue || dy == int.MinValue;
+            string dll;
+            try
+            {
+                dll = ((int)ScriptHelper.GetDirectionToTarget(dx, dy)).ToString();
+            }
+            catch (Exception ex)
+            {
+                dll = "throws:" + ex.GetType().Name;
+            }
+
+            var cls = minValue ? (dll == dBin.ToString() ? "minvalue:compared" : "minvalue:binary_only") : "normal";
+            classes[cls] = classes.GetValueOrDefault(cls) + 1;
+            if (!minValue)
+            {
+                compared++;
+                if (dll != dBin.ToString())
+                {
+                    diffs++;
+                }
+            }
+
+            if (minValue || dll != dBin.ToString())
+            {
+                lines.Add($"id {v.GetProperty("id").GetInt32()} kind {v.GetProperty("kind").GetString()} dx {dx} dy {dy} binary {dBin} dll {dll} class {cls}");
+            }
+        }
+
+        lines.Insert(0, $"normal vectors compared {compared} differences {diffs}; classes: " + string.Join(", ", classes.OrderBy(c => c.Key).Select(c => c.Key + "=" + c.Value)));
+        File.WriteAllText(Path.Combine(Out, "p13.txt"), string.Join("\n", lines) + "\n");
+
+        var cases = new[] { (int.MinValue, 0), (0, int.MinValue), (0x7F, int.MinValue), (-0x7F, int.MinValue), (0x80, int.MinValue), (0x1400000, int.MinValue) };
+        var b = new List<string>();
+        foreach (var (x, y) in cases)
+        {
+            try
+            {
+                b.Add($"({x},{y}) -> {ScriptHelper.GetDirectionToTarget(x, y)}");
+            }
+            catch (Exception ex)
+            {
+                b.Add($"({x},{y}) -> throws {ex.GetType().Name}");
+            }
+        }
+
+        File.WriteAllText(Path.Combine(Out, "p13b.txt"), string.Join("\n", b) + "\n");
+    }
+}

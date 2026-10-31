@@ -1,0 +1,4 @@
+cos at 8*idx equals the plan list: True
+sin at 8*idx equals the plan list shifted by 8 (sin[idx] = cos[(idx - 8) & 31]): True
+push X max 196608 push Y max 131072
+east d=24 idx=12: (-139008, 92672) south d=0 idx=20: (-139008, -92672) west d=8 idx=28: (139008, -92672) north d=16 idx=4: (139008, 92672)

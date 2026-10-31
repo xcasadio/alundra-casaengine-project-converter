@@ -1,0 +1,55 @@
+P2 cast: tick 34 tornado slot 1 status 2 type 24 binary z 1 (DLL 0) x 6553600 y 6553600 flags 0x6144 atk (11,128) id 2; tick 33 tornado: None
+P2 cast: hero z binary 1 at 34; ptr_slot 1 ident 2 at 34
+P20/P21 cast: draws per tick (sum) 0; rng0 at 34 2568551071 at 35 617510186
+P8 cast t=212: tornado ('1', 2, 0) ; hero anim_t 51 phase 1 inuse 50 counter 211 count 1 ident 2 ptr_slot 1
+P8 cast t=213: tornado ('1', 2, 1) ; hero anim_t 51 phase 1 inuse 50 counter 212 count 1 ident 2 ptr_slot 1
+P8 cast t=214: tornado ('1', 4, 1) ; hero anim_t 51 phase 1 inuse 50 counter 213 count 1 ident 2 ptr_slot 1
+P8 cast t=215: tornado None ; hero anim_t 52 phase 2 inuse 50 counter 214 count 0 ident 2 ptr_slot 1
+P8 cast t=216: tornado None ; hero anim_t 52 phase 2 inuse 50 counter 215 count 0 ident 2 ptr_slot 1
+P8 cast t=240: tornado None ; hero anim_t 52 phase 2 inuse 50 counter 239 count 0 ident 2 ptr_slot 1
+P8 cast t=241: tornado None ; hero anim_t 0 phase 2 inuse 50 counter 240 count 0 ident 2 ptr_slot 1
+P8 cast t=242: tornado None ; hero anim_t 0 phase 2 inuse 0 counter 241 count 0 ident 2 ptr_slot 1
+P8 cast t=243: tornado None ; hero anim_t 0 phase 2 inuse 0 counter 241 count 0 ident 2 ptr_slot 1
+P3/P5 one_far_fix t=34: push {} ; target {'1': (10485760, 6553600, 0, 0, 0, 0, 0)}
+P3/P5 one_far_fix t=35: push {'1': [-139008, 92672]} ; target {'1': (10346752, 6646272, -139008, 92672, -139008, 92672, 0)}
+P3/P5 one_far_fix t=36: push {'1': [-139008, 92672]} ; target {'1': (10207744, 6738944, -139008, 92672, -139008, 92672, 0)}
+P3/P5 one_far_fix t=37: push {'1': [-139008, 92672]} ; target {'1': (10068736, 6831616, -139008, 92672, -139008, 92672, 0)}
+P6 dx320_fix: first/last tick with a push 35 213 ; count 179 ; meta targets [[420, 100]]
+P6 dx321_fix: first/last tick with a push None None ; count 0 ; meta targets [[421, 100]]
+P6 dy240_fix: first/last tick with a push 35 213 ; count 154 ; meta targets [[100, 340]]
+P6 dy241_fix: first/last tick with a push None None ; count 0 ; meta targets [[100, 341]]
+P6 skip_then_pick_fix: targets [[100, 360], [400, 100]] ; t=35 push {'2': [-139008, 92672]} ; t=36 push {'2': [-139008, 92672]}
+P6 skip_then_pick_rev_fix: targets [[400, 100], [100, 360]] ; t=35 push {'1': [-139008, 92672]} ; t=36 push {'1': [-139008, 92672]}
+P7 in_box_fix: ticks with a hit [34, 59, 84, 109, 134, 159] ; first tick with a push 185 ; target c1d0 at 34..36 [25, 24, 23]
+P7 in_box_fix: tornado hb ranges: {'(4587520, 5242880, 1, 3932159, 2621439, 16646143)': (34, 174, 141), '(5767168, 5767168, 1, 1507327, 1507327, 983039)': (175, 214, 40)}
+P9 hurt100 t=100: 17 events, first 3 ['fx(id=18,a2=0,x=6553600,y=6553600,z=3805617)', 'fx(id=18,a2=0,x=6553600,y=6553600,z=5857263)', 'fx(id=18,a2=0,x=6553600,y=6553600,z=2369240)'] ; draws 48 ; fxforce [[363520, 100352, -16226], [-393216, 0, -28508], [278016, -185344, -4987]] ; tornado ('1', {'adj13c': 0, 'adjx': 0, 'adjy': 0, 'anim_c': 0, 'anim_t': 0, 'animend': 0, 'atk_attr': 11, 'atk_pow': 128, 'b274': 0, 'b278': 0, 'b27c': 0, 'c1cc': 0, 'c1d0': 0, 'c20': 0, 'dir_c': 0, 'dir_t': 0, 'finx': 0, 'finy': 0, 'finz': -32768, 'flags': 24900, 'fx': 0, 'fy': 0, 'fz': 0, 'ground': 1, 'hb': [4587520, 5242880, 1, 3932159, 2621439, 16646143], 'id': 2, 'row': 0, 'slope': 0, 'status': 4, 'touch': None, 'type': 24, 'x': 6553600, 'y': 6553600, 'z': 1}) ; item {'counter': 99, 'inuse': 0, 'mp': 3, 'phase': 1} ; rng0 99 642711658 100 228857961 101 11083900
+P9 hurt100 effects: 16 "fx(id=18" events ; sound events ['snd(23)']
+P9 hurt100 t=101 tornado None ; hero anim_t at 100..104 [51, 49, 49, 49, 49, 28, 28]
+R-EL-6 hurt10 t=10: events 1 draws 0 tornado None item {'counter': 9, 'inuse': 0, 'mp': 3, 'phase': 0}
+R-EL-6 hurt33 t=33: events 1 draws 0 tornado None item {'counter': 32, 'inuse': 0, 'mp': 3, 'phase': 0}
+R-EL-6 hurt34 t=34: events 1 draws 0 tornado None item {'counter': 33, 'inuse': 0, 'mp': 3, 'phase': 0}
+R-EL-6 hurt35 t=35: events 17 draws 48 tornado 4 item {'counter': 34, 'inuse': 0, 'mp': 3, 'phase': 1}
+R-EL-6 hurt36 t=36: events 17 draws 48 tornado 4 item {'counter': 35, 'inuse': 0, 'mp': 3, 'phase': 1}
+R-EL-6 hurt190 t=190: events 17 draws 48 tornado 4 item {'counter': 189, 'inuse': 0, 'mp': 3, 'phase': 1}
+R-EL-6 hurt212 t=212: events 17 draws 48 tornado 4 item {'counter': 211, 'inuse': 0, 'mp': 3, 'phase': 1}
+R-EL-6 hurt213 t=213: events 17 draws 48 tornado 4 item {'counter': 212, 'inuse': 0, 'mp': 3, 'phase': 1}
+R-EL-6 hurt214 t=214: events 17 draws 48 tornado 4 item {'counter': 213, 'inuse': 0, 'mp': 3, 'phase': 1}
+R-EL-6 hurt215 t=215: events 1 draws 0 tornado None item {'counter': 214, 'inuse': 0, 'mp': 3, 'phase': 1}
+R-EL-6 hurt216 t=216: events 1 draws 0 tornado None item {'counter': 215, 'inuse': 0, 'mp': 3, 'phase': 2}
+R-EL-6 hurt230 t=230: events 1 draws 0 tornado None item {'counter': 229, 'inuse': 0, 'mp': 3, 'phase': 2}
+P17 wall_col5_block_dec: target x,y,adj13c at 35..38,40: [(35, [(10346752, 6646272, 0)]), (36, [(10223616, 6728360, 0)]), (37, [(10223616, 6728360, 1)]), (38, [(10223616, 6728360, 1)]), (40, [(10223616, 6728360, 1)])]
+P17 wall_col5_block_fix: target x,y,adj13c at 35..38,40: [(35, [(10346752, 6646272, 0)]), (36, [(10223616, 6728360, 0)]), (37, [(10223616, 6728360, 1)]), (38, [(10223616, 6728360, 1)]), (40, [(10223616, 6728360, 1)])]
+P17 wall_col5_enemylike_dec: target x,y,adj13c at 35..38,40: [(35, [(10346752, 6646272, 0)]), (36, [(10223616, 6728360, 0)]), (37, [(10223616, 6728360, 1)]), (38, [(10223616, 6728360, 1)]), (40, [(10223616, 6728360, 1)])]
+P17 wall_col5_enemylike_fix: target x,y,adj13c at 35..38,40: [(35, [(10346752, 6646272, 0)]), (36, [(10223616, 6728360, 0)]), (37, [(10223616, 6728360, 1)]), (38, [(10223616, 6728360, 1)]), (40, [(10223616, 6728360, 1)])]
+P17 step_col5_dec: target x,y,adj13c at 35..38,40: [(35, [(10346752, 6646272, 0)]), (36, [(10223616, 6728360, 0)]), (37, [(10223616, 6728360, 1)]), (38, [(10223616, 6728360, 1)]), (40, [(10223616, 6728360, 1)])]
+P17 step_col5_fix: target x,y,adj13c at 35..38,40: [(35, [(10346752, 6646272, 0)]), (36, [(10223616, 6728360, 0)]), (37, [(10223616, 6728360, 1)]), (38, [(10223616, 6728360, 1)]), (40, [(10223616, 6728360, 1)])]
+P16/P22 edge_west_fix: hero [30, 100] targets [{'x': 30, 'y': 150}] ; ticks 34..69 where adjusted != final: [] ; last row [(262, [(786432, 7602176, 0)])]
+P16/P22 edge_east_fix: hero [1230, 100] targets [{'x': 1230, 'y': 40}] ; ticks 34..69 where adjusted != final: [] ; last row [(262, [(81002496, 5570560, 0)])]
+P16/P22 edge_south_fix: hero [100, 940] targets [{'x': 160, 'y': 940}] ; ticks 34..69 where adjusted != final: [] ; last row [(262, [(8060928, 62390272, 0)])]
+P16/P22 edge_north_fix: hero [100, 30] targets [{'x': 40, 'y': 30}] ; ticks 34..69 where adjusted != final: [] ; last row [(262, [(6388347, 983040, 0)])]
+P22 dy240_fix: ticks where adjusted != final: []
+P14 cast: hero hp over the run [10]
+P14 three_fix: hero hp [10] ; push keys over the run ['1', '2', '3']
+P14 ring8_fix: hero hp [10] ; push keys over the run ['1', '2', '3']
+w8 full_table: ticks 80 ; tornado ever False ; item inuse at 33,34,35 [{'counter': 32, 'inuse': 50, 'mp': 3, 'phase': 0}, {'counter': 33, 'inuse': 0, 'mp': 3, 'phase': 0}, {'counter': 33, 'inuse': 0, 'mp': 3, 'phase': 0}] ; draws sum 0
+w8 one_free_slot: tornado slot at 34 63 ; count 63

@@ -1,0 +1,83 @@
+OK   P2 no tornado at 33
+OK   P2 tornado at 34: slot 1, Normal, DLL PosZ 0, (6553600, 6553600), flags 0x6144, attack (11, 128) at the end of the tick : [1, 2, 24, 24900, 6553600, 6553600, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 11, 128, 0, 0, 0, 4587520, 5242880, 0, 3932159, 2621439, 16646143, 0, 1]
+OK   P2 the pointer is that entity (ptr slot 1), phase 1 at 34 : [51, 6553600, 6553600, 0, 10, 50, 1, 33, 3, 1]
+OK   P2 the birth call returns at the tick 34 (births.csv) : [['34', 'ok', '1', '6553600', '6553600', '1', '1', '11', '128', '24900', '0']]
+OK   P18 the tornado rows of 34..214 equal the key (status, X, Y, Z-1, forces, flags, attack, final forces): no program of the code A254 moves anything : []
+OK   P8 ForceResetAnimationFlag first 1 at 213 : 213
+OK   P8 status 2 at 212 and 213, FlagToDestroy (4) at 214, no live tornado at 215 : {212: 2, 213: 2, 214: 4, 215: None}
+OK   P8 the entity of the pointer is Destroyed or has Slot < 0 at 215 : [0, -1, 1]
+OK   P8 hero target animation 0x34 (52) and phase 2 at 215; animation 0 at 241; ItemInUse 0 at 242 and 50 at 241 : ([52, 6553600, 6553600, 0, 10, 50, 2, 214, 3, -1], [0, 6553600, 6553600, 0, 10, 50, 2, 240, 3, -1], [0, 6553600, 6553600, 0, 10, 0, 2, 241, 3, -1])
+OK   P2/P8 hero (target animation, X, Y, Z, inuse, phase, counter, mp) equals the key at every one of the 262 ticks (R-EL-1) : []
+OK   P20 zero generator draws at the birth call : 0
+OK   P21 cast: the state after every frame t equals the key rng0(t+1) (261 frames) : []
+OK   P21 cast: the steps of every frame = the key draws + 1 (the frame step; none are the tome's, the key draws are 0) : []
+OK   P14 cast: hero PV 10 at every tick
+OK   P3 first push at the tick 35 (not 34), slot 1, (-139008, 92672) : [['35', '1', '-139008', '92672', '24', '3932160', '0']]
+OK   P3 the ticks with a push are the key's (35 to 213, 29 of them) : 29
+OK   P4/P5 target X, Y, FinalForceX/Y, ForceAdjusted equal the key (exact in 16.16) at every tick 33..204 (the tick before the first contact of the block with the hero, see FINDING); the push of the tick N is consumed at the tick N : []
+OK   P5 explicit values 34..37 : [(10485760, 6553600), (10346752, 6646272), (10207744, 6738944), (10068736, 6831616)]
+OK   P5 PreviousAdjustedForceX/Y are 0 at the end of every tick (all entities)
+OK   P21 one_far_fix: state after each frame = key rng0(t+1) : []
+OK   P6 dx320: the pushes (tick, slot, X, Y) equal the key's up to the tick 187 before the first contact (153 writes; key total 179) : ([(35, 1, -139008, 92672), (36, 1, -139008, 92672)], [(35, 1, -139008, 92672), (36, 1, -139008, 92672)])
+OK   P6 dx321: the pushes (tick, slot, X, Y) equal the key's up to the tick 262 before the first contact (0 writes; key total 0) : ([], [])
+OK   P6 dy240: the pushes (tick, slot, X, Y) equal the key's up to the tick 200 before the first contact (141 writes; key total 154) : ([(35, 1, -139008, -92672), (36, 1, -139008, -92672)], [(35, 1, -139008, -92672), (36, 1, -139008, -92672)])
+OK   P6 dy241: the pushes (tick, slot, X, Y) equal the key's up to the tick 262 before the first contact (0 writes; key total 0) : ([], [])
+OK   P6 skip: the pushes (tick, slot, X, Y) equal the key's up to the tick 203 before the first contact (144 writes; key total 154) : ([(35, 2, -139008, 92672), (36, 2, -139008, 92672)], [(35, 2, -139008, 92672), (36, 2, -139008, 92672)])
+OK   P6 skip_rev: the pushes (tick, slot, X, Y) equal the key's up to the tick 203 before the first contact (144 writes; key total 154) : ([(35, 1, -139008, 92672), (36, 1, -139008, 92672)], [(35, 1, -139008, 92672), (36, 1, -139008, 92672)])
+OK   P7 hits (FrameCollisionTickCounter 25) at 34, 59, 84, 109, 134, 159 : [34, 59, 84, 109, 134, 159]
+OK   P7 the first push is at 185 : [['185', '1', '-139008', '92672', '24', '2621440', '0']]
+OK   P7 the evaluated box of the tornado equals the key at every tick 34..214 (large to 174, small 175 to 214; the Z of the box is the key's minus 1, ADR-0026) : []
+OK   P7 target X, Y, +0x1CC, +0x1D0 equal the key at every tick 33..191 (before the first contact with the hero, see FINDING) : []
+OK   P9 16 effects (18, 0) created at the tick 100 : 16
+OK   P9 effects at X = Y = 6553600 and Z equal the key's 16 values (binary frame) : ([('6553600', '6553600', '3805617'), ('6553600', '6553600', '5857263')], [3805617, 5857263])
+OK   P9 forces equal the key's 16 : ([['363520', '100352', '-16226'], ['-393216', '0', '-28508']], [[363520, 100352, -16226], [-393216, 0, -28508]])
+OK   P9 48 steps of the generator at the tick 100 (frame step included: 49) : ['100', '11083900', '49']
+OK   P11 the cancel at 100: 1 tornado, 16 effects readable at its return, 48 steps : [['100', '1', '16', '48', '16']]
+OK   P11 the state after the frame 100 = the key rng0(101) : (['100', '11083900', '49'], 11083900)
+OK   P9 the tornado is FlagToDestroy-class (status 4) in the row of 100 and absent at 101; the item is freed at 100 : (4, [49, 6750208, 6553600, 0, 10, 0, 1, 99, 3, 1])
+OK   P9 the only sound is 23 at the tick 100 (the hurt poke) : ['100,23']
+OK   P21 hurt100: state after each frame = key rng0(t+1) : []
+OK   P10 reservoir full (127): the cancel at 100 creates 0 effects and takes 32 steps : ([['100', '1', '0', '32', '0']], 0, [['filled', '100', '127']])
+OK   P10 the tornado is destroyed in the tick all the same
+OK   P14 wind2_three_fix_pf: hero 10 PV everywhere and no push on the slot 0
+OK   P14 wind2_ring8_fix_pf: hero 10 PV everywhere and no push on the slot 0
+OK   P19 C65 overwrote the pre-set marker on the chosen target (slot 1) and left the 7 other candidates' markers intact : ['36', '1', '1:-139008:92672;3:1515870810:1515870810;2:1515870810:1515870810;5:1515870810:1515870810;4:1515870810:1515870810;7:1515870810:1515870810;6:1515870810:1515870810;8:1515870810:1515870810']
+OK   P16 west: X, Y and ForceAdjusted equal the key at every tick 33..262 (blocks born by the interface, HasLogicalZ; whole run) : []
+OK   P22 west: FinalForceX/Y equal the key finx/finy at every tick 33..262 : []
+     info P22 west: AdjustedForce differs from the key final at 7 ticks [45, 46, 47, 48, 199, 200, 201]
+OK   P22 west: AdjustedForceX/Y (raw) differ from the key final exactly at the ticks where the key final differs from the push written (the clamped ticks) : ([45, 46, 47, 48, 199, 200, 201], [45, 46, 47, 48, 199, 200, 201])
+OK   P16 east: X, Y and ForceAdjusted equal the key at every tick 33..187 (blocks born by the interface, HasLogicalZ; up to the first contact with the hero, see FINDING) : []
+OK   P22 east: FinalForceX/Y equal the key finx/finy at every tick 33..187 : []
+     info P22 east: AdjustedForce differs from the key final at 26 ticks [37, 38, 39, 40, 41, 42, 43, 44]
+OK   P22 east: AdjustedForceX/Y (raw) differ from the key final exactly at the ticks where the key final differs from the push written (the clamped ticks) : ([37, 38, 39, 40, 41, 42, 43, 44], [37, 38, 39, 40, 41, 42, 43, 44])
+OK   P16 south: X, Y and ForceAdjusted equal the key at every tick 33..262 (blocks born by the interface, HasLogicalZ; whole run) : []
+OK   P22 south: FinalForceX/Y equal the key finx/finy at every tick 33..262 : []
+     info P22 south: AdjustedForce differs from the key final at 20 ticks [194, 195, 196, 197, 198, 199, 200, 201]
+OK   P22 south: AdjustedForceX/Y (raw) differ from the key final exactly at the ticks where the key final differs from the push written (the clamped ticks) : ([194, 195, 196, 197, 198, 199, 200, 201], [194, 195, 196, 197, 198, 199, 200, 201])
+OK   P16 north: X, Y and ForceAdjusted equal the key at every tick 33..206 (blocks born by the interface, HasLogicalZ; up to the first contact with the hero, see FINDING) : []
+OK   P22 north: FinalForceX/Y equal the key finx/finy at every tick 33..206 : []
+     info P22 north: AdjustedForce differs from the key final at 0 ticks []
+OK   P22 north: AdjustedForceX/Y (raw) differ from the key final exactly at the ticks where the key final differs from the push written (the clamped ticks) : ([], [])
+OK   P22 dy240: FinalForceX/Y equal the key finx/finy at every tick 33..200 : []
+     info P22 dy240: AdjustedForce differs from the key final at 15 ticks [94, 95, 96, 97, 98, 99, 100, 101]
+OK   P22 dy240: AdjustedForceX/Y (raw) differ from the key final exactly at the ticks where the key final differs from the push written (the clamped ticks) : ([94, 95, 96, 97, 98, 99, 100, 101], [94, 95, 96, 97, 98, 99, 100, 101])
+     info P17 block: DLL X reaches 156.000 at tick 36 (key 36), ForceAdjusted first 1 at 37, final X 10223616 Y 9708032 (key Y 6728360); 227 differing ticks; first [(36, 10223616, 6738944, 0, (10223616, 6728360, 0)), (37, 10223616, 6831616, 1, (10223616, 6728360, 1))]
+OK   P17 block: branch B (the slide differs: (w4) bounded comparison of D-H4E2-11)
+     info P17 enemylike: DLL X reaches 156.000 at tick 36 (key 36), ForceAdjusted first 1 at 37, final X 10223616 Y 9708032 (key Y 6728360); 227 differing ticks; first [(36, 10223616, 6738944, 0, (10223616, 6728360, 0)), (37, 10223616, 6831616, 1, (10223616, 6728360, 1))]
+OK   P17 enemylike: branch B (the slide differs: (w4) bounded comparison of D-H4E2-11)
+
+FINDING (outside the written branches): the first tick where the DLL row of a key differs from the key row, with the key geometry at that tick (keys run by the named tests)
+  wind2_dx320_fix_pf                     t=188 target slot 1 key (78.0000, 108.8489) hero (100.0, 100.0) d=(-22.000, 8.849) DLL (78.0000, 108.4688)
+  wind2_dy240_fix_pf                     t=201 target slot 1 key (78.0000, 90.5423) hero (100.0, 100.0) d=(-22.000, -9.458) DLL (78.0000, 90.3047)
+  wind2_edge_east_fix_pf                 t=188 target slot 1 key (1236.0000, 85.0000) hero (1230.0, 100.0) d=(6.000, -15.000) DLL (1236.0000, 85.0000)
+  wind2_edge_north_fix_pf                t=207 target slot 1 key (97.4783, 15.0000) hero (100.0, 30.0) d=(-2.522, -15.000) DLL (99.5078, 15.0000)
+  wind2_in_box_fix_pf                    t=192 target slot 1 key (123.0000, 108.8713) hero (100.0, 100.0) d=(23.000, 8.871) DLL (123.0000, 109.4375)
+  wind2_one_far_fix_pf                   t=205 target slot 1 key (105.8848, 116.0000) hero (100.0, 100.0) d=(5.885, 16.000) DLL (105.7422, 116.0000)
+  wind2_ring8_fix_pf                     t=104 target slot 2 key (91.8906, 138.9671) hero (100.0, 100.0) d=(-8.109, 38.967) DLL (91.8906, 137.7891)
+  wind2_skip_then_pick_fix_pf            t=204 target slot 2 key (78.0000, 109.8674) hero (100.0, 100.0) d=(-22.000, 9.867) DLL (78.0000, 109.5000)
+  wind2_skip_then_pick_rev_fix_pf        t=204 target slot 1 key (78.0000, 109.8674) hero (100.0, 100.0) d=(-22.000, 9.867) DLL (78.0000, 109.5000)
+  wind2_three_fix_pf                     t=196 target slot 3 key (97.4783, 85.0000) hero (100.0, 100.0) d=(-2.522, -15.000) DLL (99.5078, 85.0000)
+  wind2_wall_col5_block_fix_pf           t=36 target slot 1 key (156.0000, 102.6666) hero (100.0, 100.0) d=(56.000, 2.667) DLL (156.0000, 102.8281)
+  wind2_wall_col5_enemylike_fix_pf       t=36 target slot 1 key (156.0000, 102.6666) hero (100.0, 100.0) d=(56.000, 2.667) DLL (156.0000, 102.8281)
+12 keys run by the named tests differ before their last tick
+60 clauses, 0 FAIL

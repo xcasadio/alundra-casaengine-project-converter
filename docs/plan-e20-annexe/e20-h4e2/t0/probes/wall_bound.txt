@@ -1,0 +1,6 @@
+wind2_wall_col5_block_fix_pf         X equals the key from the contact: True ; Y within 8 + sum of the key Y pushes since 36: True (violations 0, first []) ; max (|dY| - sum) 0 raw units
+wind2_wall_col5_enemylike_fix_pf     X equals the key from the contact: True ; Y within 8 + sum of the key Y pushes since 36: True (violations 0, first []) ; max (|dY| - sum) 0 raw units
+wind2_step_col5_fix_pf               X equals the key from the contact: True ; Y within 8 + sum of the key Y pushes since 36: True (violations 0, first []) ; max (|dY| - sum) 0 raw units
+wind2_wall_col5_block_dec_pf         X equals the key from the contact: True ; Y within 8 + sum of the key Y pushes since 36: True (violations 0, first []) ; max (|dY| - sum) 0 raw units
+wind2_wall_col5_enemylike_dec_pf     X equals the key from the contact: True ; Y within 8 + sum of the key Y pushes since 36: True (violations 0, first []) ; max (|dY| - sum) 0 raw units
+wind2_step_col5_dec_pf               X equals the key from the contact: True ; Y within 8 + sum of the key Y pushes since 36: True (violations 0, first []) ; max (|dY| - sum) 0 raw units

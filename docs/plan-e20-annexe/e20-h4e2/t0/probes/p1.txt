@@ -1,0 +1,6 @@
+prefab 24: True
+header 24: A(load)=254 C(tick)=65 D(touch)=0 E(deactivate)=1 interact=0 offset=(-10,-7,0) size=(21,15,16) more=0x44 pick=0x61 fpst=0x0
+prefab 154: True
+header 154: A(load)=0 C(tick)=65 D(touch)=0 E(deactivate)=1 interact=0 offset=(0,0,0) size=(0,0,0) more=0x44 pick=0x20 fpst=0x3
+born 24: flags=0x6144 hidden-shadow-bits=0x0 flags-without-shadow=0x6144 slot=1
+born 154: flags=0x32044 hidden-shadow-bits=0x30000 flags-without-shadow=0x2044 slot=2
