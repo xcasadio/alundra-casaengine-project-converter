@@ -1,0 +1,634 @@
+#nullable enable
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Reflection;
+using System.Text;
+using Xunit;
+using Alundra.Audio;
+using Alundra.Cameras;
+using Alundra.Combat;
+using Alundra.Dialogues;
+using Alundra.Entities;
+using Alundra.Events;
+using Alundra.Hero;
+using Alundra.Maps;
+using Alundra.Session;
+using Alundra.Tests.Audio;
+using Alundra.Tests.Support;
+using Alundra.Transitions;
+
+namespace Alundra.Tests.Arcs;
+
+/// <summary>
+/// E20.h3e1 T0b: THROWAWAY probes of the DLL on the real map 10 (docs/plan-e20-annexe/e20-h3e/h3e1/t0/predictions.md, written before the first run). Never committed as code: filed as a .txt in the annex.
+/// Output folder: the environment variable H3E1_OUT.
+/// </summary>
+[Collection(MusicPlayerSingletonCollection.Name)]
+public sealed class H3e1T0ProbeTests
+{
+    private static string OutDir => Environment.GetEnvironmentVariable("H3E1_OUT") ?? throw new InvalidOperationException("H3E1_OUT not set");
+
+    private static void Save(string name, IEnumerable<string> lines) => File.WriteAllLines(Path.Combine(OutDir, name), lines, new UTF8Encoding(false));
+
+    private const uint PRight = PadState.Right;
+    private const uint PLeft = PadState.Left;
+    private const uint PUp = PadState.Up;
+    private const uint PDown = PadState.Down;
+    private const uint PCircle = PadState.Circle;
+    private const uint PSquare = PadState.Square;
+
+    private const int BlockRecord = 104;
+    private const int RockProgramStart = 6412;
+    private const int GiftProgramStart = 980;
+    // The rectangle of the 0x95 of C[75]: [149, 9, 26, 0, 3, 3, 2, 8, 8, 3].
+    private const int RectX = (9 * 24) << 16, RectY = (26 * 16) << 16, RectZ = 0, RectSX = (3 * 24) << 16, RectSY = (3 * 16) << 16, RectMask = 0x808;
+
+    private sealed class Sounds : ISoundPlayer
+    {
+        internal int Tick;
+        internal readonly List<(int Tick, int Sfx)> Played = new();
+        public void PlaySfx(int sfxId) => Played.Add((Tick, sfxId));
+        public void RemixVoice(int sfxId, int left, int right) { }
+        public void FlushFrameSounds() { }
+        public void StopAllSfx() { }
+    }
+
+    private sealed class Dep : IDisposable
+    {
+        internal readonly ArcRun A;
+        internal readonly Sounds Heard = new();
+        internal int Tick;
+        internal string LastPass = "";
+        internal readonly List<(int Tick, string Pass, ArcInstruction I)> Ops = new();
+        internal readonly List<(int Tick, string Pass, string Census)> Census = new();
+        internal readonly List<string> Rows = new();
+        internal readonly Dictionary<int, (double Hx, double Hy, double Hz, int Hp, uint HAnim, int Money, int BSt, double Bx, double By, double Bz, bool BoxOverlap, int CSt, double Cx, double Cy, double Cz, int CGr, int Sway, double BlockZ)> Snap = new();
+        internal readonly Dictionary<int, ((double X, double Y, double Z) Hero, (double X, double Y, double Z)? Child)> ModdedAtEnd = new();
+
+        internal Dep(string name, int hx, int hy, uint dir, bool bomb, bool sword, int[]? flags, bool arrive = true, int[]? extra = null)
+        {
+            System.Globalization.CultureInfo.CurrentCulture = System.Globalization.CultureInfo.InvariantCulture;
+            var spec = new ArcSpec("h3e1-probe-" + name, "Overworld", "Overworld 2,1-10", flags ?? new[] { 215, 712 }, 0, 0, 0, 3000, RealController: true, Prefabs: true,
+                Arrival: arrive ? new ArcArrival(hx << 16, hy << 16, 0, GameState.ResetAnimationId, DirectionCode(dir)) : null);
+            A = new ArcRun(spec);
+            if (bomb)
+            {
+                A.Give(0x23);
+                A.SetItem(0x23);
+            }
+
+            if (sword)
+            {
+                A.Give(1);
+                A.Equip(1);
+            }
+
+            foreach (var item in extra ?? Array.Empty<int>())
+            {
+                A.Give(item);
+            }
+
+            typeof(WorldProxy).GetField("<SoundPlayer>k__BackingField", BindingFlags.Instance | BindingFlags.NonPublic)!.SetValue(A.Proxy, Heard);
+            A.OnInstruction = i =>
+            {
+                Ops.Add((Tick, LastPass, i));
+                if (i.Opcode == 0x95 && i.ProgramStart == RockProgramStart)
+                {
+                    Census.Add((Tick, LastPass, CensusNow(requireNibble: -1)));
+                }
+            };
+            A.Proxy.TickTraceForTests = pass => LastPass = pass;
+        }
+
+        /// <summary>The arrival direction code of a pad bit (24 east, 16 up, 8 west, 0 down); a value that is already a code (24, 16, 8, 0) is kept.</summary>
+        internal static uint DirectionCode(uint dir) => dir switch { PRight => 24u, PUp => 16u, PLeft => 8u, PDown => 0u, _ => dir };
+
+        internal EntityScriptProxy? Block => A.EntityByRecord(BlockRecord);
+
+        internal EntityScriptProxy? Bomb => A.Entities.FirstOrDefault(e => e.SpriteType == 2);
+
+        internal EntityScriptProxy? Child
+        {
+            get
+            {
+                var block = Block;
+                return block == null ? null : A.Entities.FirstOrDefault(e => e.ParentEntity != null && ReferenceEquals(e.ParentEntity, block.LogicContextEntity));
+            }
+        }
+
+        /// <summary>The attackers that pass every filter of HitOpcodes.Matches except (when requireNibble is -1) the quartet, and whose stored box overlaps the rectangle; with requireNibble 4, the same with the quartet 4.</summary>
+        internal string CensusNow(int requireNibble)
+        {
+            var all = new List<EntityScriptProxy> { A.Hero };
+            all.AddRange(A.Entities.Where(e => !ReferenceEquals(e, A.Hero)));
+            var parts = new List<string>();
+            foreach (var e in all)
+            {
+                if (!e.Status.IsActive() || e.BlockedByEntity != null || (e.Flags & (uint)RectMask) == 0 || !e.HasFrameBox || e.CurrentAttack is not { Attribute: not 0 } attack)
+                {
+                    continue;
+                }
+
+                var nibble = attack.Attribute & 0xF;
+                if (requireNibble >= 0 && nibble != requireNibble)
+                {
+                    continue;
+                }
+
+                var overlap = unchecked(HitPass.AxisOverlaps(e.HitBoxX, e.CollisionWidth, RectX, RectSX - 1)
+                    && HitPass.AxisOverlaps(e.HitBoxY, e.CollisionDepth, RectY, RectSY - 1)
+                    && HitPass.AxisOverlaps(e.HitBoxZ + 1, e.CollisionHeight, RectZ, RectSX - 1));
+                if (overlap)
+                {
+                    parts.Add($"{(ReferenceEquals(e, A.Hero) ? "HERO" : "sprite" + e.SpriteType + "/rec" + e.EntityRefId)}:quartet{nibble}:attr{attack.Attribute}");
+                }
+            }
+
+            return string.Join(";", parts);
+        }
+
+        internal void Step(uint pad)
+        {
+            Tick++;
+            Heard.Tick = Tick;
+            if (pad == PCircle || pad == PSquare)
+            {
+                A.HoldDirections(0);
+                A.Press(pad);
+            }
+            else
+            {
+                A.HoldDirections(pad);
+                A.OneFrame();
+            }
+
+            var hero = A.Hero;
+            var bomb = Bomb;
+            var child = Child;
+            var block = Block;
+            var money = GameState.Instance.PlayerStats.Money;
+            var bst = bomb == null ? 0 : (int)bomb.Status;
+            var overlap = CensusNow(requireNibble: 4).Contains("sprite2");
+            Snap[Tick] = (hero.PosX / 65536.0, hero.PosY / 65536.0, hero.PosZ / 65536.0, hero.Hp, hero.TargetAnimationId, money, bst,
+                bomb == null ? 0 : bomb.PosX / 65536.0, bomb == null ? 0 : bomb.PosY / 65536.0, bomb == null ? 0 : bomb.PosZ / 65536.0, overlap,
+                child == null ? 0 : (int)child.Status, child == null ? 0 : child.PosX / 65536.0, child == null ? 0 : child.PosY / 65536.0, child == null ? 0 : child.PosZ / 65536.0,
+                child == null ? 0 : child.IsOnGround, CameraSway.Instance.Flag, block == null ? double.NaN : block.PosZ / 65536.0);
+            // The positions the pickup of the NEXT tick reads (ModdedPos*): the hero's and the child's, as the end of this tick left them.
+            ModdedAtEnd[Tick] = ((hero.ModdedPosX / 65536.0, hero.ModdedPosY / 65536.0, hero.ModdedPosZ / 65536.0),
+                child == null ? null : (child.ModdedPosX / 65536.0, child.ModdedPosY / 65536.0, child.ModdedPosZ / 65536.0));
+            var ops = string.Join(",", Ops.Where(o => o.Tick == Tick && o.I.ProgramStart == RockProgramStart).Select(o => o.I.Opcode.ToString("X2")));
+            var s = Snap[Tick];
+            Rows.Add($"{Tick}\t{s.Hx:F2}\t{s.Hy:F2}\t{s.Hz:F2}\t{s.Hp}\t{s.HAnim}\t{s.Money}\t{s.BSt}\t{s.Bx:F2}\t{s.By:F2}\t{s.Bz:F2}\t{(s.BoxOverlap ? 1 : 0)}\t{ops}\t{s.CSt}\t{s.Cx:F2}\t{s.Cy:F2}\t{s.Cz:F2}\t{s.CGr}\t{s.Sway}\t{s.BlockZ:F2}");
+        }
+
+        internal static uint PadOf(int t, uint hdir, int sq, int press, int circle, params (int T0, uint Dir, int N)[] walks)
+        {
+            uint h = 0;
+            if (t <= press)
+            {
+                h |= hdir;
+            }
+
+            if (t == circle)
+            {
+                h |= PCircle;
+            }
+
+            if (t == sq)
+            {
+                h |= PSquare;
+            }
+
+            foreach (var (t0, d, n) in walks)
+            {
+                if (t >= t0 && t < t0 + n)
+                {
+                    h |= d;
+                }
+            }
+
+            return h;
+        }
+
+        internal int? FirstTick(Func<(int Tick, string Pass, ArcInstruction I), bool> pred)
+        {
+            foreach (var o in Ops)
+            {
+                if (pred(o))
+                {
+                    return o.Tick;
+                }
+            }
+
+            return null;
+        }
+
+        internal int? TickOf(int opcode, int? after = null) => FirstTick(o => o.I.ProgramStart == RockProgramStart && o.I.Opcode == opcode && (after == null || o.Tick > after));
+
+        internal int? KTick => Snap.Where(kv => kv.Value.BSt == 3).Select(kv => (int?)kv.Key).DefaultIfEmpty(null).Min();
+
+        public void Dispose()
+        {
+            A.Proxy.TickTraceForTests = null;
+            A.OnInstruction = null;
+            A.Dispose();
+        }
+    }
+
+    private static string Header => "t\thx\thy\thz\thp\thanim\tmoney\tbst\tbx\tby\tbz\toverlap_q4_end\tblock_ops\tcst\tcx\tcy\tcz\tcgr\tsway\tblockz";
+
+    private static void Run(Dep d, int last, Func<int, uint> pad)
+    {
+        for (var t = 1; t <= last; t++)
+        {
+            d.Step(pad(t));
+        }
+    }
+
+    private static List<string> Summary(Dep d, string label, int hx)
+    {
+        var o = new List<string> { "# " + label };
+        var k = d.KTick;
+        o.Add($"K (first end-of-tick with the bomb in the status 3) = {k}");
+        string R(int? t) => t == null ? "none" : $"t{t} (K{(k == null ? "?" : (t.Value - k.Value).ToString("+0;-0;+0"))})";
+        var vu = d.TickOf(0x8E);
+        o.Add($"traced 0x95 evaluations: {d.Ops.Count(x => x.I.ProgramStart == RockProgramStart && x.I.Opcode == 0x95)}");
+        o.Add($"0x8E (vu) {R(vu)}; 0x8F {R(d.TickOf(0x8F))}; 0x8B {R(d.TickOf(0x8B))}; 0x5B {R(d.TickOf(0x5B))}; 0x5E {R(d.TickOf(0x5E))}; 0x8D first {R(d.TickOf(0x8D))}; 0x59 {R(d.TickOf(0x59))}");
+        var
+            sway = d.Snap.Where(kv => kv.Value.Sway == 1).Select(kv => kv.Key).ToList();
+        o.Add($"sway flag at 1 at the end of the ticks: {(sway.Count == 0 ? "none" : sway.Min() + ".." + sway.Max() + " (" + sway.Count + " ticks)")}");
+        var money = d.Snap.Where(kv => kv.Value.Money != 0).Select(kv => (int?)kv.Key).DefaultIfEmpty(null).Min();
+        o.Add($"money first non zero {R(money)}");
+        var hurt = d.Snap.Where(kv => kv.Value.Hp != 10).Select(kv => (int?)kv.Key).DefaultIfEmpty(null).Min();
+        o.Add($"hp first below 10 {R(hurt)}");
+        var ov = d.Snap.Where(kv => kv.Value.BoxOverlap).Select(kv => (int?)kv.Key).DefaultIfEmpty(null).Min();
+        o.Add($"first end-of-tick where the stored box of the bomb (quartet 4) overlaps the rectangle {R(ov)}; vu - that tick = {(vu == null || ov == null ? "n/a" : (vu.Value - ov.Value).ToString())}");
+        var ground = vu == null ? null : d.Snap.Where(kv => kv.Key > vu.Value + 26 && kv.Value.CGr == 1).Select(kv => (int?)kv.Key).DefaultIfEmpty(null).Min();
+        o.Add($"child on the ground first {R(ground)}");
+        var census = d.Census.Where(c => c.Census.Length > 0).ToList();
+        o.Add($"P19 census: {d.Census.Count} evaluations of the 0x95, {census.Count} with an attacker passing all filters but the quartet and overlapping");
+        foreach (var grp in census.GroupBy(c => c.Census).Select(g => (g.Key, g.Count(), g.Min(x => x.Tick), g.Max(x => x.Tick))))
+        {
+            o.Add($"   census {{{grp.Key}}} x{grp.Item2} ticks {grp.Item3}..{grp.Item4}");
+        }
+
+        o.Add($"passes in which 0x95 evaluated: {string.Join(",", d.Ops.Where(x => x.I.Opcode == 0x95 && x.I.ProgramStart == RockProgramStart).Select(x => x.Pass).Distinct())}");
+        o.Add($"passes of 0x8E/0x8F/0x8B: {string.Join(",", d.Ops.Where(x => x.I.ProgramStart == RockProgramStart && (x.I.Opcode == 0x8E || x.I.Opcode == 0x8F || x.I.Opcode == 0x8B)).Select(x => x.I.Opcode.ToString("X2") + "@" + x.Pass).Distinct())}");
+        // P9: the pickup rule of the critic's C2 on the DLL's own numbers.
+        int? pred = null;
+        for (var t = 2; t <= d.Tick; t++)
+        {
+            if (d.Snap.TryGetValue(t - 1, out var prev) && prev.CSt == 2 && d.ModdedAtEnd.TryGetValue(t - 1, out var m) && m.Child is { } c)
+            {
+                var h = m.Hero;
+                bool Ok(double cx, double hx2, double lo, double hi) => cx - hx2 > lo && cx - hx2 < hi;
+                if (Ok(c.X, h.X, -16, 17) && Ok(c.Y, h.Y, -11, 12) && Ok(c.Z, h.Z, -8, 32))
+                {
+                    pred = t;
+                    break;
+                }
+            }
+        }
+
+        o.Add($"P9: first tick at which the C2 rule (modded boxes of the end of the previous tick, the child in the status 2) predicts the pickup {R(pred)}; money first non zero {R(money)}; equal: {pred == money}");
+        o.Add($"P9b: the child's status the tick before the pickup / the child's z: {(money == null ? "-" : d.Snap[money.Value - 1].CSt + " / " + d.Snap[money.Value - 1].Cz.ToString("F2") + " (end of the tick before) ; at the gain tick: " + d.Snap[money.Value].CSt + " / " + d.Snap[money.Value].Cz.ToString("F2") + " ground " + d.Snap[money.Value].CGr)}");
+        return o;
+    }
+
+    // ------------------------------------------------------------------------------------------------------------------ the smoke
+
+    [Fact]
+    public void Smoke()
+    {
+        var o = new List<string>();
+        using (var d = new Dep("smoke", 156, 440, 24, bomb: false, sword: false, flags: null))
+        {
+            o.Add($"ItemTables not null: {((IScriptHost)d.A.Proxy).ItemTables != null}");
+            o.Add($"entities at the arrival: {d.A.Entities.Count}; record 104 present: {d.Block != null}; hero at ({d.A.Hero.PosX / 65536.0:F2}, {d.A.Hero.PosY / 65536.0:F2}, z {d.A.Hero.PosZ / 65536.0:F2}) tile ({d.A.Hero.TileX}, {d.A.Hero.TileY}, {d.A.Hero.TileZ})");
+            o.Add("sprite types: " + string.Join(" ", d.A.Entities.Select(e => $"rec{e.EntityRefId}/sprite{e.SpriteType}/st{(int)e.Status}").OrderBy(s => s)));
+            o.Add($"trace entries during the construction: {d.A.Trace.Count}");
+            for (var t = 1; t <= 12; t++)
+            {
+                d.Step(0);
+            }
+
+            var h = d.A.Hero;
+            o.Add($"after 12 frames: hero ({h.PosX / 65536.0:F2}, {h.PosY / 65536.0:F2}, z {h.PosZ / 65536.0:F2}); frames {d.A.Frame}");
+        }
+
+        Save("smoke.txt", o);
+    }
+
+    // ------------------------------------------------------------------------------------------------------------------ P1, P2, P15
+
+    [Theory]
+    [InlineData("bag0_215_712", 0, new[] { 215, 712 })]
+    [InlineData("bag1_215_712", 1, new[] { 215, 712 })]
+    [InlineData("bag0_714_only", 0, new[] { 714 })]
+    [InlineData("bag0_215_only", 0, new[] { 215 })]
+    [InlineData("bag0_712_only", 0, new[] { 712 })]
+    [InlineData("bag0_215_712_714", 0, new[] { 215, 712, 714 })]
+    [InlineData("bag0_noflag", 0, new int[0])]
+    public void P1P2_TheGift(string label, int bag, int[] flags)
+    {
+        var o = new List<string>();
+        using var d = new Dep("gift-" + label, 156, 440, 24, bomb: bag == 1, sword: false, flags: flags);
+        o.Add($"P15 ItemTables not null: {((IScriptHost)d.A.Proxy).ItemTables != null}");
+        o.Add($"before tick 1: count(0x23) = {PlayerManager.GetNumberOfItem(GameState.Instance, 0x23)}; Circle item = {GameState.Instance.PlayerStats.ItemId}; trace entries so far {d.A.Trace.Count}");
+        for (var t = 1; t <= 12; t++)
+        {
+            d.Step(0);
+            var n = PlayerManager.GetNumberOfItem(GameState.Instance, 0x23);
+            var sounds = string.Join(",", d.Heard.Played.Where(p => p.Tick == t && p.Sfx != 0).Select(p => p.Sfx));
+            var gift = d.Ops.Where(x => x.Tick == t && x.I.ProgramStart == GiftProgramStart).Select(x => $"{x.I.Opcode:X2}@pc{x.I.Pc}/{x.Pass}").ToList();
+            o.Add($"tick {t}: count(0x23) {n}; Circle item {GameState.Instance.PlayerStats.ItemId}; sounds [{sounds}]; dialogue open {DialogueDirector.Instance.IsOpen}; B[8] ops [{string.Join(" ", gift)}]; any 0x82 this tick [{string.Join(" ", d.Ops.Where(x => x.Tick == t && x.I.Opcode == 0x82).Select(x => $"slot{x.I.Slot}/start{x.I.ProgramStart}/pc{x.I.Pc}/{x.Pass}"))}]");
+        }
+
+        o.Add($"any 0x82 at pc 995 ever: {d.Ops.Any(x => x.I.Opcode == 0x82 && x.I.Pc == 995)}; ticks: {string.Join(",", d.Ops.Where(x => x.I.Opcode == 0x82 && x.I.Pc == 995).Select(x => x.Tick))}");
+        o.Add($"first ops of the block program: {string.Join(" ", d.Ops.Where(x => x.I.ProgramStart == RockProgramStart).Take(6).Select(x => $"t{x.Tick}:{x.I.Opcode:X2}@{x.I.Pc}/{x.Pass}"))}");
+        o.Add($"all B[8] instructions in 12 ticks: {string.Join(" ", d.Ops.Where(x => x.I.ProgramStart == GiftProgramStart).Select(x => $"t{x.Tick}:{x.I.Opcode:X2}@{x.I.Pc}").Take(40))}");
+        Save("p1p2_" + label + ".txt", o);
+    }
+
+    // ------------------------------------------------------------------------------------------------------------------ P4, P7 (order), P8
+
+    [Fact]
+    public void P4_TheBlockFallsAndStaysOnTheRock()
+    {
+        var o = new List<string>();
+        using var d = new Dep("p4", 156, 440, 24, bomb: false, sword: false, flags: null);
+        var block = d.Block;
+        o.Add($"block entity: {(block == null ? "none" : "rec" + block.EntityRefId + " sprite" + block.SpriteType + " status " + (int)block.Status + " HasLogicalZ " + block.HasLogicalZ + " z at the construction " + block.PosZ / 65536.0)}");
+        for (var t = 1; t <= 100; t++)
+        {
+            d.Step(0);
+            var b = d.Block!;
+            o.Add($"t{t}: block z {b.PosZ / 65536.0:F2} status {(int)b.Status} ground {b.IsOnGround} ops [{string.Join(",", d.Ops.Where(x => x.Tick == t && x.I.ProgramStart == RockProgramStart).Select(x => x.I.Opcode.ToString("X2") + "@pc" + x.I.Pc + "/" + x.Pass))}]");
+        }
+
+        Save("p4.txt", o);
+    }
+
+    [Fact]
+    public void P8_TheCellsOfTheRock()
+    {
+        var o = new List<string>();
+        using var d = new Dep("p8", 156, 440, 24, bomb: false, sword: false, flags: null);
+        var field = d.A.Proxy.CollisionField!;
+        var t = typeof(Alundra.Physics.CellsCollisionField);
+        int[] Arr(string n) => (int[])t.GetField(n, BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(field)!;
+        var walk = Arr("_walkability");
+        var gp = Arr("_groundProperty");
+        var height = Arr("_cellHeight");
+        var width = (int)t.GetField("_width", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(field)!;
+        for (var row = 26; row <= 28; row++)
+        {
+            for (var col = 7; col <= 13; col++)
+            {
+                var i = row * width + col;
+                o.Add($"cell ({col}, {row}): height {height[i]} walkability {walk[i]:X} groundProperty {gp[i]:X} word(gp<<8|walk&0xFF) {((gp[i] << 8) | (walk[i] & 0xFF)):X4}");
+            }
+        }
+
+        Save("p8.txt", o);
+    }
+
+    // ------------------------------------------------------------------------------------------------------------------ the departures
+
+    private sealed record DepSpec(string Name, int Hx, int Hy, uint Dir, (int T0, uint Dir, int N)[] Walks, int Last, bool Sword = false, int Sq = 50, int Press = 3, int Circle = 4);
+
+    private static readonly DepSpec[] Departures =
+    {
+        new("r2a_east156_walkaway", 156, 440, PRight, new[] { (60, PLeft, 40) }, 396),
+        new("r2b_east163_walkaway", 163, 440, PRight, new[] { (60, PLeft, 40) }, 396),
+        new("r2c_south492_walkaway", 252, 492, PUp, new[] { (60, PDown, 40) }, 396),
+        new("r3a_south492", 252, 492, PUp, new (int, uint, int)[0], 396),
+        new("r3b_east156_walkaway_back", 156, 440, PRight, new[] { (60, PLeft, 40), (326, PRight, 45) }, 446),
+        new("r4b_east150", 150, 440, PRight, new (int, uint, int)[0], 396),
+        new("r4c_east198", 198, 440, PRight, new (int, uint, int)[0], 396),
+        new("h1_east176", 176, 440, PRight, new (int, uint, int)[0], 396),
+        new("east153", 153, 440, PRight, new (int, uint, int)[0], 396),
+        new("east156_nowalk", 156, 440, PRight, new (int, uint, int)[0], 396),
+        new("east161_nowalk", 161, 440, PRight, new (int, uint, int)[0], 396),
+        new("east163_nowalk", 163, 440, PRight, new (int, uint, int)[0], 396),
+        new("east164", 164, 440, PRight, new (int, uint, int)[0], 396),
+        new("east180", 180, 440, PRight, new (int, uint, int)[0], 396),
+        new("r4a_sword_south480", 252, 480, PUp, new (int, uint, int)[0], 30, Sword: true, Sq: 4, Press: 0, Circle: -1),
+    };
+
+    [Theory]
+    [MemberData(nameof(DepartureNames))]
+    public void Departure(string name)
+    {
+        var s = Departures.Single(x => x.Name == name);
+        using var d = new Dep(name, s.Hx, s.Hy, s.Dir, bomb: !s.Sword, sword: s.Sword, flags: null);
+        Run(d, s.Last, t => Dep.PadOf(t, s.Dir, s.Sq, s.Press, s.Circle, s.Walks));
+        var o = Summary(d, name, s.Hx);
+        o.Add(Header);
+        o.AddRange(d.Rows);
+        Save("dep_" + name + ".txt", o);
+        // P6 and the search by the code 137 are probed in a dedicated test.
+    }
+
+    public static TheoryData<string> DepartureNames => new(Departures.Select(x => x.Name).ToArray());
+
+
+    [Theory]
+    [InlineData("none", new int[0])]
+    [InlineData("cloth11", new[] { 0x11 })]
+    [InlineData("sword1_cloth11", new[] { 1, 0x11 })]
+    public void H1Variants_TheKitOfTheHero(string label, int[] extra)
+    {
+        using var d = new Dep("h1v-" + label, 176, 440, PRight, bomb: true, sword: false, flags: null, extra: extra);
+        Run(d, 300, t => Dep.PadOf(t, PRight, 50, 3, 4));
+        var o = Summary(d, "h1 variant " + label, 176);
+        o.Add($"hero Hp at the end {d.A.Hero.Hp}; PlayerStats.Hp {GameState.Instance.PlayerStats.Hp} / {GameState.Instance.PlayerStats.HpMax}");
+        Save("h1v_" + label + ".txt", o);
+    }
+
+
+    [Fact]
+    public void P19b_TheSwordOfTheHeroInTheDll()
+    {
+        var o = new List<string>();
+        using var d = new Dep("p19b", 252, 480, PUp, bomb: false, sword: true, flags: null);
+        o.Add("rectangle origin (216, 416, 0) size 72 x 48 x 72; mask 0x808");
+        for (var t = 1; t <= 30; t++)
+        {
+            d.Step(Dep.PadOf(t, PUp, 4, 0, -1));
+            var h = d.A.Hero;
+            var attack = h.CurrentAttack;
+            bool Ax(int pos, int size, int bpos, int bsize) => unchecked(HitPass.AxisOverlaps(pos, size, bpos, bsize));
+            o.Add($"t{t}: anim {h.TargetAnimationId}/{h.CurrentAnimationId} HasFrameBox {h.HasFrameBox} attack {(attack == null ? "null" : "attr" + attack.Attribute)} Flags {h.Flags:X} (mask 0x808 -> {(h.Flags & 0x808):X}) status {(int)h.Status} blockedBy {(h.BlockedByEntity == null ? "none" : "set")} box ({h.HitBoxX / 65536.0:F2}, {h.HitBoxY / 65536.0:F2}, {h.HitBoxZ / 65536.0:F2}) size ({h.CollisionWidth / 65536.0:F2}, {h.CollisionDepth / 65536.0:F2}, {h.CollisionHeight / 65536.0:F2}) overlaps x {Ax(h.HitBoxX, h.CollisionWidth, RectX, RectSX - 1)} y {Ax(h.HitBoxY, h.CollisionDepth, RectY, RectSY - 1)} z {Ax(h.HitBoxZ + 1, h.CollisionHeight, RectZ, RectSX - 1)}; census-now [{d.CensusNow(-1)}]");
+        }
+
+        Save("p19b_sword.txt", o);
+    }
+
+    [Fact]
+    public void P5_TheSway()
+    {
+        var o = new List<string>();
+        using var d = new Dep("p5", 156, 440, PRight, bomb: true, sword: false, flags: null);
+        var s = Departures[0];
+        o.Add($"at the construction: flag {CameraSway.Instance.Flag} limit ({CameraSway.Instance.LimitX},{CameraSway.Instance.LimitY}) speed ({CameraSway.Instance.SpeedX},{CameraSway.Instance.SpeedY}) offset ({CameraSway.Instance.OffsetX},{CameraSway.Instance.OffsetY}) reach ({CameraSway.Instance.ReachX},{CameraSway.Instance.ReachY})");
+        for (var t = 1; t <= 300; t++)
+        {
+            d.Step(Dep.PadOf(t, s.Dir, s.Sq, s.Press, s.Circle, s.Walks));
+            if (t >= 269 && t <= 275 || t >= 293 && t <= 299)
+            {
+                var c = CameraSway.Instance;
+                o.Add($"t{t}: flag {c.Flag} limit ({c.LimitX},{c.LimitY}) speed ({c.SpeedX},{c.SpeedY}) offset ({c.OffsetX},{c.OffsetY}) reach ({c.ReachX},{c.ReachY}); rock ops [{string.Join(",", d.Ops.Where(x => x.Tick == t && x.I.ProgramStart == RockProgramStart).Select(x => x.I.Opcode.ToString("X2") + "@" + x.Pass))}]");
+            }
+        }
+
+        Save("p5.txt", o);
+    }
+
+
+    [Fact]
+    public void P9detail_TheModdedPositionsAtThePickup()
+    {
+        var o = new List<string>();
+        var s = Departures.Single(x => x.Name == "r3a_south492");
+        using var d = new Dep("p9d", s.Hx, s.Hy, s.Dir, bomb: true, sword: false, flags: null);
+        for (var t = 1; t <= 316; t++)
+        {
+            d.Step(Dep.PadOf(t, s.Dir, s.Sq, s.Press, s.Circle, s.Walks));
+            if (t >= 309)
+            {
+                var c = d.Child;
+                var h = d.A.Hero;
+                o.Add($"t{t} (end of the frame): money {GameState.Instance.PlayerStats.Money}; child Pos ({c!.PosX / 65536.0:F2}, {c.PosY / 65536.0:F2}, {c.PosZ / 65536.0:F2}) ModdedPos ({c.ModdedPosX / 65536.0:F2}, {c.ModdedPosY / 65536.0:F2}, {c.ModdedPosZ / 65536.0:F2}) ItemState {c.ItemState} size ({c.Width},{c.Height},{c.Depth}); hero Pos ({h.PosX / 65536.0:F2}, {h.PosY / 65536.0:F2}, {h.PosZ / 65536.0:F2}) ModdedPos ({h.ModdedPosX / 65536.0:F2}, {h.ModdedPosY / 65536.0:F2}, {h.ModdedPosZ / 65536.0:F2}) size ({h.Width},{h.Height},{h.Depth}); child ops this tick [{string.Join(",", d.Ops.Where(x => x.Tick == t && x.I.ProgramStart != RockProgramStart && x.I.ProgramStart != GiftProgramStart).Select(x => x.I.Opcode.ToString("X2") + "@" + x.Pass))}]");
+            }
+        }
+
+        Save("p9detail.txt", o);
+    }
+
+    // ------------------------------------------------------------------------------------------------------------------ P6, P13
+
+    [Fact]
+    public void P6_TheChildHasTheBlockAsParent()
+    {
+        var o = new List<string>();
+        using var d = new Dep("p6", 156, 440, PRight, bomb: true, sword: false, flags: null);
+        var s = Departures[0];
+        var seen8B = -1;
+        for (var t = 1; t <= 330; t++)
+        {
+            d.Step(Dep.PadOf(t, s.Dir, s.Sq, s.Press, s.Circle, s.Walks));
+            var block = d.Block!;
+            var child = d.Child;
+            var search = EntitySearchService.GetMatchingEntitiesBySearchType(block, 137, d.A.Entities, d.A.Hero);
+            if (child != null && seen8B < 0)
+            {
+                seen8B = t;
+            }
+
+            if (child != null && t <= seen8B + 3)
+            {
+                o.Add($"t{t}: child rec{child.EntityRefId} sprite{child.SpriteType} status {(int)child.Status} at ({child.PosX / 65536.0:F2}, {child.PosY / 65536.0:F2}, z {child.PosZ / 65536.0:F2}); ParentEntity is block.LogicContextEntity {ReferenceEquals(child.ParentEntity, block.LogicContextEntity)}; search 137 returns {search.Count} entity/ies [{string.Join(",", search.Select(e => "sprite" + e.SpriteType + "/rec" + e.EntityRefId))}]; 0x8B traced this tick: {d.Ops.Any(x => x.Tick == t && x.I.Opcode == 0x8B)}");
+            }
+        }
+
+        o.Add($"0x8B at {d.TickOf(0x8B)}; 0x8E at {d.TickOf(0x8E)}; child first seen at the end of tick {seen8B}");
+        Save("p6.txt", o);
+    }
+
+    [Fact]
+    public void P13_TheCode137WithoutAMatch()
+    {
+        var o = new List<string>();
+        using (var d = new Dep("p13a", 156, 440, PRight, bomb: true, sword: false, flags: null))
+        {
+            var s = Departures[0];
+            int? removedAt = null;
+            for (var t = 1; t <= 396; t++)
+            {
+                d.Step(Dep.PadOf(t, s.Dir, s.Sq, s.Press, s.Circle, s.Walks));
+                if (removedAt == null && d.TickOf(0x5E) is { } t5e && t > t5e)
+                {
+                    var child = d.Child!;
+                    child.Status = EntityStatus.FlagToDestroy;
+                    d.A.Proxy.RecycleDestroyedEntities();
+                    removedAt = t;
+                    o.Add($"the probe removed the child at the end of the tick {t} (0x5E was traced at {t5e}); child now {(d.Child == null ? "absent" : "present")}");
+                }
+            }
+
+            var ticks8D = d.Ops.Where(x => x.I.ProgramStart == RockProgramStart && x.I.Opcode == 0x8D).Select(x => x.Tick).ToList();
+            o.Add($"0x8D traced on {ticks8D.Count} ticks: {(ticks8D.Count == 0 ? "-" : ticks8D.Min() + ".." + ticks8D.Max())}; contiguous: {ticks8D.Count == 0 || ticks8D.Max() - ticks8D.Min() + 1 == ticks8D.Count}; 0x59 traced: {d.TickOf(0x59)}; pcs of 0x8D: {string.Join(",", d.Ops.Where(x => x.I.ProgramStart == RockProgramStart && x.I.Opcode == 0x8D).Select(x => x.I.Pc).Distinct())}; money {GameState.Instance.PlayerStats.Money}");
+            o.Add($"last tick ops: {string.Join(",", d.Ops.Where(x => x.Tick == 396 && x.I.ProgramStart == RockProgramStart).Select(x => x.I.Opcode.ToString("X2") + "@" + x.I.Pc))}");
+        }
+
+        // The (r4d) shape: the (r2a) run to the tick 396 (no gain), then the reference pad again with the time axis restarted, a second bomb.
+        using (var d = new Dep("p13b", 156, 440, PRight, bomb: true, sword: false, flags: null))
+        {
+            var s = Departures[0];
+            Run(d, 396, t => Dep.PadOf(t, s.Dir, s.Sq, s.Press, s.Circle, s.Walks));
+            var opsPhase1 = d.Ops.Count;
+            var heroEnd = (d.A.Hero.PosX / 65536.0, d.A.Hero.PosY / 65536.0);
+            o.Add($"phase 1 end: 0x59 at {d.TickOf(0x59)}; last rock ops of the tick 396: {string.Join(",", d.Ops.Where(x => x.Tick == 396 && x.I.ProgramStart == RockProgramStart).Select(x => x.I.Opcode.ToString("X2") + "@" + x.I.Pc))}; hero ({heroEnd.Item1:F2}, {heroEnd.Item2:F2}); money {GameState.Instance.PlayerStats.Money}");
+            var baseTick = d.Tick;
+            var kPhase2 = -1;
+            for (var t = 1; t <= 396; t++)
+            {
+                d.Step(Dep.PadOf(t, PRight, 50, 3, 4, s.Walks));
+                if (kPhase2 < 0 && d.Bomb is { } b && (int)b.Status == 3)
+                {
+                    kPhase2 = t;
+                }
+
+                if (kPhase2 > 0 && t >= kPhase2 + 150)
+                {
+                    break;
+                }
+            }
+
+            var after = d.Ops.Skip(opsPhase1).Where(x => x.I.ProgramStart == RockProgramStart).ToList();
+            o.Add($"phase 2 (the time axis restarted, K = {kPhase2}): rock program instructions traced since phase 1: {after.Count}; opcodes: {string.Join(",", after.Select(x => x.I.Opcode.ToString("X2") + "@" + x.I.Pc).Take(20))}; money {GameState.Instance.PlayerStats.Money}; children now: {(d.Child == null ? "none" : "present")}; 0x8E again: {after.Any(x => x.I.Opcode == 0x8E)}; 0x95 again: {after.Any(x => x.I.Opcode == 0x95)}; second bomb reached the status 3: {kPhase2 > 0}; hero ({d.A.Hero.PosX / 65536.0:F2}, {d.A.Hero.PosY / 65536.0:F2})");
+        }
+
+        Save("p13.txt", o);
+    }
+
+    // ------------------------------------------------------------------------------------------------------------------ P20, P5/P16
+
+    [Fact]
+    public void P20_TheReload()
+    {
+        var o = new List<string>();
+        var s = Departures[0];
+        List<string> firstRun;
+        using (var d = new Dep("p20a", 156, 440, PRight, bomb: true, sword: false, flags: null))
+        {
+            Run(d, 396, t => Dep.PadOf(t, s.Dir, s.Sq, s.Press, s.Circle, s.Walks));
+            firstRun = Summary(d, "phase 1", 156);
+            o.Add($"phase 1: money {GameState.Instance.PlayerStats.Money}; 0x59 at {d.TickOf(0x59)}; sway fields at the end: flag {CameraSway.Instance.Flag} limit ({CameraSway.Instance.LimitX},{CameraSway.Instance.LimitY}) speed ({CameraSway.Instance.SpeedX},{CameraSway.Instance.SpeedY}) offset ({CameraSway.Instance.OffsetX},{CameraSway.Instance.OffsetY}) reach ({CameraSway.Instance.ReachX},{CameraSway.Instance.ReachY})");
+        }
+
+        using (var d = new Dep("p20b", 156, 440, PRight, bomb: true, sword: false, flags: null))
+        {
+            o.Add($"phase 2 at the construction: flags G215 {(GameState.Instance.GetFlag(215) & (1u << (215 & 31))) != 0} G712 {(GameState.Instance.GetFlag(712) & (1u << (712 & 31))) != 0}; sway fields flag {CameraSway.Instance.Flag} limit ({CameraSway.Instance.LimitX},{CameraSway.Instance.LimitY}) speed ({CameraSway.Instance.SpeedX},{CameraSway.Instance.SpeedY}) offset ({CameraSway.Instance.OffsetX},{CameraSway.Instance.OffsetY}) reach ({CameraSway.Instance.ReachX},{CameraSway.Instance.ReachY}); money {GameState.Instance.PlayerStats.Money}; hero ({d.A.Hero.PosX / 65536.0:F2}, {d.A.Hero.PosY / 65536.0:F2}) direction {d.A.Hero.TargetDirection}; block {(d.Block == null ? "absent" : "present z " + d.Block.PosZ / 65536.0)}");
+            d.Step(Dep.PadOf(1, s.Dir, s.Sq, s.Press, s.Circle, s.Walks));
+            o.Add($"first tick of phase 2: dialogue open {DialogueDirector.Instance.IsOpen}; PlayerControlFlags {GameState.Instance.PlayerControlFlags}; hero ({d.A.Hero.PosX / 65536.0:F2}, {d.A.Hero.PosY / 65536.0:F2}); 0x82 traced this tick {d.Ops.Any(x => x.Tick == 1 && x.I.Opcode == 0x82)}");
+            for (var t = 2; t <= 396; t++)
+            {
+                d.Step(Dep.PadOf(t, s.Dir, s.Sq, s.Press, s.Circle, s.Walks));
+            }
+
+            var secondRun = Summary(d, "phase 2", 156);
+            o.Add($"summaries equal apart from the label (phase 1 vs phase 2): {firstRun.Skip(1).SequenceEqual(secondRun.Skip(1))}");
+            o.Add("--- phase 1");
+            o.AddRange(firstRun);
+            o.Add("--- phase 2");
+            o.AddRange(secondRun);
+            o.Add($"first block ops phase 2: {string.Join(" ", d.Ops.Where(x => x.I.ProgramStart == RockProgramStart).Take(5).Select(x => $"t{x.Tick}:{x.I.Opcode:X2}@{x.I.Pc}"))}");
+        }
+
+        Save("p20.txt", o);
+    }
+}

@@ -1,0 +1,5 @@
+the probe removed the child at the end of the tick 298 (0x5E was traced at 297); child now absent
+0x8D traced on 99 ticks: 298..396; contiguous: True; 0x59 traced: ; pcs of 0x8D: 6456; money 0
+last tick ops: 8D@6456,04@6458,00@6455
+phase 1 end: 0x59 at 324; last rock ops of the tick 396: FF@6464; hero (88.97, 440.00); money 0
+phase 2 (the time axis restarted, K = 246): rock program instructions traced since phase 1: 396; opcodes: FF@6464,FF@6464,FF@6464,FF@6464,FF@6464,FF@6464,FF@6464,FF@6464,FF@6464,FF@6464,FF@6464,FF@6464,FF@6464,FF@6464,FF@6464,FF@6464,FF@6464,FF@6464,FF@6464,FF@6464; money 0; children now: present; 0x8E again: False; 0x95 again: False; second bomb reached the status 3: True; hero (82.00, 440.00)

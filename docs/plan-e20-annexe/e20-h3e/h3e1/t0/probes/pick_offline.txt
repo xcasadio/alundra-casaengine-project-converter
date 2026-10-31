@@ -1,0 +1,22 @@
+# the DLL probes (rows of probes/dep_*.txt)
+dep_r3a_south492.txt: actual money tick 314 ; C2 both-prev 313 ; child-prev hero-current 313 ; both current 312
+dep_r3b_east156_walkaway_back.txt: actual money tick 353 ; C2 both-prev 352 ; child-prev hero-current 351 ; both current 351
+dep_east153.txt: actual money tick 326 ; C2 both-prev 325 ; child-prev hero-current 325 ; both current 324
+dep_east156_nowalk.txt: actual money tick 323 ; C2 both-prev 322 ; child-prev hero-current 322 ; both current 321
+dep_east161_nowalk.txt: actual money tick 317 ; C2 both-prev 316 ; child-prev hero-current 316 ; both current 315
+dep_east163_nowalk.txt: actual money tick 317 ; C2 both-prev 316 ; child-prev hero-current 316 ; both current 315
+dep_east164.txt: actual money tick None ; C2 both-prev None ; child-prev hero-current None ; both current None
+dep_east180.txt: actual money tick 322 ; C2 both-prev 321 ; child-prev hero-current 321 ; both current 320
+dep_r2a_east156_walkaway.txt: actual money tick None ; C2 both-prev None ; child-prev hero-current None ; both current None
+dep_r4b_east150.txt: actual money tick None ; C2 both-prev None ; child-prev hero-current None ; both current None
+# the oracle keys (tsv)
+dep_north_492.tsv: actual money tick 313 ; C2 both-prev 313 ; child-prev hero-current 313 ; both current 312
+dep_wb_east_156.tsv: actual money tick 354 ; C2 both-prev 354 ; child-prev hero-current 353 ; both current 353
+dep_east_153.tsv: actual money tick 325 ; C2 both-prev 325 ; child-prev hero-current 325 ; both current 324
+dep_east_156.tsv: actual money tick 322 ; C2 both-prev 322 ; child-prev hero-current 322 ; both current 321
+dep_east_161.tsv: actual money tick 316 ; C2 both-prev 316 ; child-prev hero-current 316 ; both current 315
+dep_east_163.tsv: actual money tick 316 ; C2 both-prev 316 ; child-prev hero-current 316 ; both current 315
+dep_east_164.tsv: actual money tick None ; C2 both-prev None ; child-prev hero-current None ; both current None
+dep_east_180.tsv: actual money tick None ; C2 both-prev None ; child-prev hero-current None ; both current None
+dep_wa_east_156.tsv: actual money tick None ; C2 both-prev None ; child-prev hero-current None ; both current None
+dep_east_150.tsv: actual money tick None ; C2 both-prev None ; child-prev hero-current None ; both current None

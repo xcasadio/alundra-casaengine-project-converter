@@ -1,0 +1,17 @@
+P15 ItemTables not null: True
+before tick 1: count(0x23) = 0; Circle item = 0; trace entries so far 0
+tick 1: count(0x23) 1; Circle item 0; sounds []; dialogue open False; B[8] ops [30@pc980/mapEvents 31@pc985/mapEvents 31@pc990/mapEvents 82@pc995/mapEvents 2D@pc997/mapEvents 31@pc999/mapEvents 37@pc1013/mapEvents]; any 0x82 this tick [slot1/start980/pc995/mapEvents]
+tick 2: count(0x23) 1; Circle item 0; sounds []; dialogue open False; B[8] ops [37@pc1013/mapEvents]; any 0x82 this tick []
+tick 3: count(0x23) 1; Circle item 0; sounds []; dialogue open False; B[8] ops [37@pc1013/mapEvents 30@pc1015/mapEvents 30@pc1020/mapEvents 3B@pc1025/mapEvents 03@pc1032/mapEvents 02@pc1035/mapEvents 37@pc1013/mapEvents]; any 0x82 this tick []
+tick 4: count(0x23) 1; Circle item 0; sounds []; dialogue open False; B[8] ops [37@pc1013/mapEvents]; any 0x82 this tick []
+tick 5: count(0x23) 1; Circle item 0; sounds []; dialogue open False; B[8] ops [37@pc1013/mapEvents 30@pc1015/mapEvents 30@pc1020/mapEvents 3B@pc1025/mapEvents 03@pc1032/mapEvents 02@pc1035/mapEvents 37@pc1013/mapEvents]; any 0x82 this tick []
+tick 6: count(0x23) 1; Circle item 0; sounds []; dialogue open False; B[8] ops [37@pc1013/mapEvents]; any 0x82 this tick []
+tick 7: count(0x23) 1; Circle item 0; sounds []; dialogue open False; B[8] ops [37@pc1013/mapEvents 30@pc1015/mapEvents 30@pc1020/mapEvents 3B@pc1025/mapEvents 03@pc1032/mapEvents 02@pc1035/mapEvents 37@pc1013/mapEvents]; any 0x82 this tick []
+tick 8: count(0x23) 1; Circle item 0; sounds []; dialogue open False; B[8] ops [37@pc1013/mapEvents]; any 0x82 this tick []
+tick 9: count(0x23) 1; Circle item 0; sounds []; dialogue open False; B[8] ops [37@pc1013/mapEvents 30@pc1015/mapEvents 30@pc1020/mapEvents 3B@pc1025/mapEvents 03@pc1032/mapEvents 02@pc1035/mapEvents 37@pc1013/mapEvents]; any 0x82 this tick []
+tick 10: count(0x23) 1; Circle item 0; sounds []; dialogue open False; B[8] ops [37@pc1013/mapEvents]; any 0x82 this tick []
+tick 11: count(0x23) 1; Circle item 0; sounds []; dialogue open False; B[8] ops [37@pc1013/mapEvents 30@pc1015/mapEvents 30@pc1020/mapEvents 3B@pc1025/mapEvents 03@pc1032/mapEvents 02@pc1035/mapEvents 37@pc1013/mapEvents]; any 0x82 this tick []
+tick 12: count(0x23) 1; Circle item 0; sounds []; dialogue open False; B[8] ops [37@pc1013/mapEvents]; any 0x82 this tick []
+any 0x82 at pc 995 ever: True; ticks: 1
+first ops of the block program: t2:00@6412/programs t3:2B@6413/programs t3:62@6414/programs t3:95@6418/programs t3:4B@6428/programs t3:00@6412/programs
+all B[8] instructions in 12 ticks: t1:30@980 t1:31@985 t1:31@990 t1:82@995 t1:2D@997 t1:31@999 t1:37@1013 t2:37@1013 t3:37@1013 t3:30@1015 t3:30@1020 t3:3B@1025 t3:03@1032 t3:02@1035 t3:37@1013 t4:37@1013 t5:37@1013 t5:30@1015 t5:30@1020 t5:3B@1025 t5:03@1032 t5:02@1035 t5:37@1013 t6:37@1013 t7:37@1013 t7:30@1015 t7:30@1020 t7:3B@1025 t7:03@1032 t7:02@1035 t7:37@1013 t8:37@1013 t9:37@1013 t9:30@1015 t9:30@1020 t9:3B@1025 t9:03@1032 t9:02@1035 t9:37@1013 t10:37@1013

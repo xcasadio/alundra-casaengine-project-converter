@@ -1,0 +1,5 @@
+t296: child rec105 sprite100 status 1 at (252.00, 440.00, z 64.00); ParentEntity is block.LogicContextEntity True; search 137 returns 1 entity/ies [sprite100/rec105]; 0x8B traced this tick: True
+t297: child rec105 sprite100 status 2 at (249.00, 440.00, z 68.00); ParentEntity is block.LogicContextEntity True; search 137 returns 1 entity/ies [sprite100/rec105]; 0x8B traced this tick: False
+t298: child rec105 sprite100 status 2 at (246.00, 440.00, z 71.50); ParentEntity is block.LogicContextEntity True; search 137 returns 1 entity/ies [sprite100/rec105]; 0x8B traced this tick: False
+t299: child rec105 sprite100 status 2 at (243.00, 440.00, z 74.50); ParentEntity is block.LogicContextEntity True; search 137 returns 1 entity/ies [sprite100/rec105]; 0x8B traced this tick: False
+0x8B at 296; 0x8E at 271; child first seen at the end of tick 296

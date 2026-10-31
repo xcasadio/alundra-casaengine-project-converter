@@ -1,0 +1,17 @@
+P15 ItemTables not null: True
+before tick 1: count(0x23) = 0; Circle item = 0; trace entries so far 0
+tick 1: count(0x23) 0; Circle item 0; sounds []; dialogue open False; B[8] ops [30@pc980/mapEvents 37@pc1096/mapEvents]; any 0x82 this tick []
+tick 2: count(0x23) 0; Circle item 0; sounds []; dialogue open False; B[8] ops [37@pc1096/mapEvents]; any 0x82 this tick []
+tick 3: count(0x23) 0; Circle item 0; sounds []; dialogue open False; B[8] ops [37@pc1096/mapEvents 3B@pc1098/mapEvents 04@pc1105/mapEvents 37@pc1096/mapEvents]; any 0x82 this tick []
+tick 4: count(0x23) 0; Circle item 0; sounds []; dialogue open False; B[8] ops [37@pc1096/mapEvents]; any 0x82 this tick []
+tick 5: count(0x23) 0; Circle item 0; sounds []; dialogue open False; B[8] ops [37@pc1096/mapEvents 3B@pc1098/mapEvents 04@pc1105/mapEvents 37@pc1096/mapEvents]; any 0x82 this tick []
+tick 6: count(0x23) 0; Circle item 0; sounds []; dialogue open False; B[8] ops [37@pc1096/mapEvents]; any 0x82 this tick []
+tick 7: count(0x23) 0; Circle item 0; sounds []; dialogue open False; B[8] ops [37@pc1096/mapEvents 3B@pc1098/mapEvents 04@pc1105/mapEvents 37@pc1096/mapEvents]; any 0x82 this tick []
+tick 8: count(0x23) 0; Circle item 0; sounds []; dialogue open False; B[8] ops [37@pc1096/mapEvents]; any 0x82 this tick []
+tick 9: count(0x23) 0; Circle item 0; sounds []; dialogue open False; B[8] ops [37@pc1096/mapEvents 3B@pc1098/mapEvents 04@pc1105/mapEvents 37@pc1096/mapEvents]; any 0x82 this tick []
+tick 10: count(0x23) 0; Circle item 0; sounds []; dialogue open False; B[8] ops [37@pc1096/mapEvents]; any 0x82 this tick []
+tick 11: count(0x23) 0; Circle item 0; sounds []; dialogue open False; B[8] ops [37@pc1096/mapEvents 3B@pc1098/mapEvents 04@pc1105/mapEvents 37@pc1096/mapEvents]; any 0x82 this tick []
+tick 12: count(0x23) 0; Circle item 0; sounds []; dialogue open False; B[8] ops [37@pc1096/mapEvents]; any 0x82 this tick []
+any 0x82 at pc 995 ever: False; ticks: 
+first ops of the block program: t2:00@6412/programs t3:2B@6413/programs t3:62@6414/programs t3:95@6418/programs t3:4B@6428/programs t3:00@6412/programs
+all B[8] instructions in 12 ticks: t1:30@980 t1:37@1096 t2:37@1096 t3:37@1096 t3:3B@1098 t3:04@1105 t3:37@1096 t4:37@1096 t5:37@1096 t5:3B@1098 t5:04@1105 t5:37@1096 t6:37@1096 t7:37@1096 t7:3B@1098 t7:04@1105 t7:37@1096 t8:37@1096 t9:37@1096 t9:3B@1098 t9:04@1105 t9:37@1096 t10:37@1096 t11:37@1096 t11:3B@1098 t11:04@1105 t11:37@1096 t12:37@1096

@@ -1,0 +1,37 @@
+phase 1: money 0; 0x59 at 324; sway fields at the end: flag 0 limit (0,0) speed (0,0) offset (0,0) reach (1,1)
+phase 2 at the construction: flags G215 True G712 True; sway fields flag 0 limit (0,0) speed (0,0) offset (0,0) reach (0,0); money 0; hero (156.00, 440.00) direction 24; block present z 160
+first tick of phase 2: dialogue open False; PlayerControlFlags 0; hero (157.22, 440.00); 0x82 traced this tick True
+summaries equal apart from the label (phase 1 vs phase 2): True
+--- phase 1
+# phase 1
+K (first end-of-tick with the bomb in the status 3) = 246
+traced 0x95 evaluations: 269
+0x8E (vu) t271 (K+25); 0x8F t296 (K+50); 0x8B t296 (K+50); 0x5B t297 (K+51); 0x5E t297 (K+51); 0x8D first t298 (K+52); 0x59 t324 (K+78)
+sway flag at 1 at the end of the ticks: 271..295 (25 ticks)
+money first non zero none
+hp first below 10 none
+first end-of-tick where the stored box of the bomb (quartet 4) overlaps the rectangle t270 (K+24); vu - that tick = 1
+child on the ground first t323 (K+77)
+P19 census: 269 evaluations of the 0x95, 1 with an attacker passing all filters but the quartet and overlapping
+   census {sprite2/rec-1:quartet4:attr4} x1 ticks 271..271
+passes in which 0x95 evaluated: programs
+passes of 0x8E/0x8F/0x8B: 8E@programs,8F@programs,8B@programs
+P9: first tick at which the C2 rule (modded boxes of the end of the previous tick, the child in the status 2) predicts the pickup none; money first non zero none; equal: True
+P9b: the child's status the tick before the pickup / the child's z: -
+--- phase 2
+# phase 2
+K (first end-of-tick with the bomb in the status 3) = 246
+traced 0x95 evaluations: 269
+0x8E (vu) t271 (K+25); 0x8F t296 (K+50); 0x8B t296 (K+50); 0x5B t297 (K+51); 0x5E t297 (K+51); 0x8D first t298 (K+52); 0x59 t324 (K+78)
+sway flag at 1 at the end of the ticks: 271..295 (25 ticks)
+money first non zero none
+hp first below 10 none
+first end-of-tick where the stored box of the bomb (quartet 4) overlaps the rectangle t270 (K+24); vu - that tick = 1
+child on the ground first t323 (K+77)
+P19 census: 269 evaluations of the 0x95, 1 with an attacker passing all filters but the quartet and overlapping
+   census {sprite2/rec-1:quartet4:attr4} x1 ticks 271..271
+passes in which 0x95 evaluated: programs
+passes of 0x8E/0x8F/0x8B: 8E@programs,8F@programs,8B@programs
+P9: first tick at which the C2 rule (modded boxes of the end of the previous tick, the child in the status 2) predicts the pickup none; money first non zero none; equal: True
+P9b: the child's status the tick before the pickup / the child's z: -
+first block ops phase 2: t2:00@6412 t3:2B@6413 t3:62@6414 t3:95@6418 t3:4B@6428

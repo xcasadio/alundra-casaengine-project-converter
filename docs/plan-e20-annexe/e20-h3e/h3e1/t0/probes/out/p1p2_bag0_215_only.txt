@@ -1,0 +1,17 @@
+P15 ItemTables not null: True
+before tick 1: count(0x23) = 0; Circle item = 0; trace entries so far 0
+tick 1: count(0x23) 0; Circle item 0; sounds []; dialogue open False; B[8] ops [30@pc980/mapEvents 31@pc985/mapEvents 31@pc990/mapEvents FF@pc1129/mapEvents]; any 0x82 this tick []
+tick 2: count(0x23) 0; Circle item 0; sounds []; dialogue open False; B[8] ops [FF@pc1129/mapEvents]; any 0x82 this tick []
+tick 3: count(0x23) 0; Circle item 0; sounds []; dialogue open False; B[8] ops [FF@pc1129/mapEvents]; any 0x82 this tick []
+tick 4: count(0x23) 0; Circle item 0; sounds []; dialogue open False; B[8] ops [FF@pc1129/mapEvents]; any 0x82 this tick []
+tick 5: count(0x23) 0; Circle item 0; sounds []; dialogue open False; B[8] ops [FF@pc1129/mapEvents]; any 0x82 this tick []
+tick 6: count(0x23) 0; Circle item 0; sounds []; dialogue open False; B[8] ops [FF@pc1129/mapEvents]; any 0x82 this tick []
+tick 7: count(0x23) 0; Circle item 0; sounds []; dialogue open False; B[8] ops [FF@pc1129/mapEvents]; any 0x82 this tick []
+tick 8: count(0x23) 0; Circle item 0; sounds []; dialogue open False; B[8] ops [FF@pc1129/mapEvents]; any 0x82 this tick []
+tick 9: count(0x23) 0; Circle item 0; sounds []; dialogue open False; B[8] ops [FF@pc1129/mapEvents]; any 0x82 this tick []
+tick 10: count(0x23) 0; Circle item 0; sounds []; dialogue open False; B[8] ops [FF@pc1129/mapEvents]; any 0x82 this tick []
+tick 11: count(0x23) 0; Circle item 0; sounds []; dialogue open False; B[8] ops [FF@pc1129/mapEvents]; any 0x82 this tick []
+tick 12: count(0x23) 0; Circle item 0; sounds []; dialogue open False; B[8] ops [FF@pc1129/mapEvents]; any 0x82 this tick []
+any 0x82 at pc 995 ever: False; ticks: 
+first ops of the block program: t2:00@6412/programs t3:2B@6413/programs t3:62@6414/programs t3:95@6418/programs t3:4B@6428/programs t3:00@6412/programs
+all B[8] instructions in 12 ticks: t1:30@980 t1:31@985 t1:31@990 t1:FF@1129 t2:FF@1129 t3:FF@1129 t4:FF@1129 t5:FF@1129 t6:FF@1129 t7:FF@1129 t8:FF@1129 t9:FF@1129 t10:FF@1129 t11:FF@1129 t12:FF@1129

@@ -1,0 +1,5 @@
+ItemTables not null: True
+entities at the arrival: 15; record 104 present: True; hero at (156.00, 440.00, z 0.00) tile (6, 27, 0)
+sprite types: rec-1/sprite0/st2 rec1/sprite25/st1 rec100/sprite25/st1 rec101/sprite25/st1 rec102/sprite25/st1 rec103/sprite25/st1 rec104/sprite25/st1 rec109/sprite25/st1 rec110/sprite25/st1 rec116/sprite254/st1 rec18/sprite247/st1 rec19/sprite247/st1 rec20/sprite247/st1 rec21/sprite247/st1 rec99/sprite254/st1
+trace entries during the construction: 0
+after 12 frames: hero (156.00, 440.00, z 0.00); frames 12

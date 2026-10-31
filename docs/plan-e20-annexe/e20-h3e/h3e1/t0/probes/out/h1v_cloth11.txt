@@ -1,0 +1,16 @@
+# h1 variant cloth11
+K (first end-of-tick with the bomb in the status 3) = 246
+traced 0x95 evaluations: 265
+0x8E (vu) t267 (K+21); 0x8F t292 (K+46); 0x8B t292 (K+46); 0x5B t293 (K+47); 0x5E t293 (K+47); 0x8D first t294 (K+48); 0x59 none
+sway flag at 1 at the end of the ticks: 267..291 (25 ticks)
+money first non zero none
+hp first below 10 t267 (K+21)
+first end-of-tick where the stored box of the bomb (quartet 4) overlaps the rectangle t266 (K+20); vu - that tick = 1
+child on the ground first none
+P19 census: 265 evaluations of the 0x95, 1 with an attacker passing all filters but the quartet and overlapping
+   census {sprite2/rec-1:quartet4:attr4} x1 ticks 267..267
+passes in which 0x95 evaluated: programs
+passes of 0x8E/0x8F/0x8B: 8E@programs,8F@programs,8B@programs
+P9: first tick at which the C2 rule (modded boxes of the end of the previous tick, the child in the status 2) predicts the pickup none; money first non zero none; equal: True
+P9b: the child's status the tick before the pickup / the child's z: -
+hero Hp at the end 5; PlayerStats.Hp 5 / 10
