@@ -1,0 +1,8 @@
+register_removed: Échoué!  - échec :     9, réussite :   470, ignorée(s) :     0, total :   479, durée : 2 m 5 s - Alundra.Tests.dll (net9.0)
+three_entries_stubs: Échoué!  - échec :     3, réussite :   476, ignorée(s) :     0, total :   479, durée : 2 m 5 s - Alundra.Tests.dll (net9.0)
+cancel_entry_stub: Échoué!  - échec :     1, réussite :   478, ignorée(s) :     0, total :   479, durée : 2 m 4 s - Alundra.Tests.dll (net9.0)
+cancel_neutralised: Échoué!  - échec :    15, réussite :   464, ignorée(s) :     0, total :   479, durée : 2 m 6 s - Alundra.Tests.dll (net9.0)
+drive_neutralised: Échoué!  - échec :    93, réussite :   386, ignorée(s) :     0, total :   479, durée : 2 m - Alundra.Tests.dll (net9.0)
+tornado_tick_neutralised: Échoué!  - échec :    70, réussite :   409, ignorée(s) :     0, total :   479, durée : 2 m 3 s - Alundra.Tests.dll (net9.0)
+cancel_neutralised: Échoué!  - échec :    15, réussite :   464, ignorée(s) :     0, total :   479, durée : 2 m 3 s - Alundra.Tests.dll (net9.0)
+cancel_neutralised: Échoué!  - échec :    17, réussite :   462, ignorée(s) :     0, total :   479, durée : 2 m 6 s - Alundra.Tests.dll (net9.0)
