@@ -1540,6 +1540,8 @@ public partial class EntityScriptProxy : GameplayProxy, IEffectAnchor
     /// field stands in for the world's one that does not exist yet, the generic kinematics keys its animation set on the target while the animation is not validated). Posed LAST: at the very end of the interface, after
     /// the push of the position to the root, or by the opcode after the position it writes and its own push (so the creation, and the position the opcode writes, never read the field by the fallback). Never by the map
     /// load, never by <c>SpawnEntityByRecordId</c> itself (it is the opcode that poses it), never for the hero, never cloned.
+    /// E20.h3e0 (D-H3E0-2): of the entities that carry it, the objects of the pickup program C255 (<see cref="Alundra.Ai.Objects.PickupAi.IsPickupType"/>) also take the speed of the animation asked
+    /// (<see cref="ScriptedMotion"/>, <c>KeyAnimationOf</c>); the other entities born by a script opcode (the scripted NPCs) keep the animation the last frame validated (D-E19-13, ADR-0018).
     /// </summary>
     internal bool JoinsBirthTick;
 
@@ -1792,6 +1794,15 @@ public partial class EntityScriptProxy : GameplayProxy, IEffectAnchor
         }
 
         TickMotion();
+        // E20.h3e0 (D-H3E0-1): the move ends by writing the position the contacts read (+0x1D8/+0x1DC/+0x1E0 = Pos + Mod) at its one exit (0x80037DC0-0x80037DF4, a force of zero included, 0x800377A0-0x800377A8), so the programs of
+        // the next tick read the position this tick's move left; the head of the pass (WorldProxy) rewrites it too, as the binary does, before the move.
+        if (Status.IsActive())
+        {
+            ModdedPosX = unchecked(PosX + ModX);
+            ModdedPosY = unchecked(PosY + ModY);
+            ModdedPosZ = unchecked(PosZ + ModZ);
+        }
+
         StoreHitBox(); // E20.c1b K3: 0x80038364 ends the pass of every entity with the helper 0x80038064, which stores the HitBox the opcode 0x95 reads.
     }
 

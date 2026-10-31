@@ -12,6 +12,25 @@ namespace Alundra.Tests.Ai.Objects;
 /// </summary>
 public sealed class PickupAiTests
 {
+    /// <summary>E20.h3e0 (c4, D-H3E0-3): the set of the objects that carry C255 is 31 to 118 but 72, and <see cref="PickupAi.SpriteTypes"/> (87 types) derives from it.</summary>
+    [Theory]
+    [InlineData(30, false)]
+    [InlineData(31, true)]
+    [InlineData(71, true)]
+    [InlineData(72, false)]
+    [InlineData(73, true)]
+    [InlineData(118, true)]
+    [InlineData(119, false)]
+    public void IsPickupType_IsThirtyOneToOneHundredEighteenButSeventyTwo(int spriteType, bool expected)
+        => Assert.Equal(expected, PickupAi.IsPickupType(spriteType));
+
+    [Fact]
+    public void SpriteTypes_AreTheEightySevenTypesOfIsPickupType()
+    {
+        Assert.Equal(87, PickupAi.SpriteTypes.Length);
+        Assert.All(PickupAi.SpriteTypes, type => Assert.True(PickupAi.IsPickupType(type), $"type {type}"));
+    }
+
     [Fact]
     public void Word274_IsReadAndWrittenLittleEndian_OnTheFourBytes()
     {

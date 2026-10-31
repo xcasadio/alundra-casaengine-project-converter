@@ -1,6 +1,7 @@
 #nullable enable
 using System;
 using Microsoft.Xna.Framework;
+using Alundra.Ai.Objects;
 using Alundra.Maps;
 using Alundra.Maps.Loop;
 using Alundra.Entities;
@@ -174,12 +175,14 @@ internal static class ScriptedMotion
         // animation set from the target: the binary's creation has switched to it already (0x80038AB4). Guarded by the marker, so no entity of the map load ever sees this line; the entities from a record made by the script opcodes 0x2D, 0x8A and 0x8B do since E20.e0a4.
         // E20.f5 (D-F5-5): an entity born by the interface of the sprite index (marked by its logical Z, E20.e0k1) takes the speed of the animation asked, the one the tick's clock loads (the binary's UpdateAnimation switches at the tick that sees the request), not of the one the end of the frame validated;
         // the motion of the tick is then exact at the tick of a switch (the bounce of an arrow, the explosion of a ball) whatever the number of ticks per frame. The entities of the map load keep the key of the last frame (D-E19-13).
+        // E20.h3e0 (D-H3E0-2, D-E20-104): the objects of the pickup program C255 (the sack the secret rock gives birth to, born by 0x8B) take it too, marked or not: an object the script stops (0x59 [137, 0], the animation 0, speed zero) does not make one
+        // more step. The scripted NPCs born by 0x2D, 0x8A and 0x8B keep the key of the last frame (D-E19-13 stays whole, ADR-0018; the discovery's measure B, which widened it to them, moved nine story arcs).
         RunOneMotionTick(entity, KeyAnimationOf(entity));
     }
 
-    /// <summary>The animation whose set the kinematic tick of an entity that is not the hero reads (see <see cref="TickScriptedNpc"/>): shared with <see cref="PeekAdjustedForce"/>, which plans the tick of a carrier before it runs.</summary>
+    /// <summary>The animation whose set the kinematic tick of an entity that is not the hero reads (see <see cref="TickScriptedNpc"/>): shared with <see cref="PeekAdjustedForce"/>, which plans the tick of a carrier before it runs. The target for the hero, for an entity marked by its logical Z, for an entity born in this tick, and (E20.h3e0, D-H3E0-2) for a pickup object born by a script opcode; the animation the last frame validated for the others.</summary>
     private static uint KeyAnimationOf(EntityScriptProxy entity)
-        => entity.IsPlayer || (entity.JoinsBirthTick && entity.CurrentAnimationId == ~0u) || entity.HasLogicalZ ? entity.TargetAnimationId : entity.CurrentAnimationId;
+        => entity.IsPlayer || (entity.JoinsBirthTick && (entity.CurrentAnimationId == ~0u || PickupAi.IsPickupType(entity.SpriteType))) || entity.HasLogicalZ ? entity.TargetAnimationId : entity.CurrentAnimationId;
 
     /// <summary>One logic tick's worth of motion for either caller - PhysicsEngine.cs:17 (top of
     /// UpdateEntitiesPhysics): <see cref="EntityScriptProxy.ForceAdjusted"/> is cleared exactly once

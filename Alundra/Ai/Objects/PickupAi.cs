@@ -30,7 +30,14 @@ internal static class PickupAi
     internal const uint KindDropped = 1;
 
     /// <summary>The sprite types of the objects of the global page that carry C255: 31 to 118 but 72 (87 types). The object is <c>type - 0x1E</c>. A255 is registered for these 87 and for the chest, type 30 (E20.e0d, <see cref="ChestAi"/>; it was not before: D-E0C-2).</summary>
-    internal static readonly int[] SpriteTypes = Enumerable.Range(31, 118 - 31 + 1).Where(type => type != 72).ToArray();
+    internal static readonly int[] SpriteTypes = Enumerable.Range(FirstSpriteType, LastSpriteType - FirstSpriteType + 1).Where(IsPickupType).ToArray();
+
+    private const int FirstSpriteType = 31;
+    private const int LastSpriteType = 118;
+    private const int NonPickupSpriteType = 72;
+
+    /// <summary>E20.h3e0 (D-H3E0-3): whether the sprite type is one of the objects that carry C255 (<see cref="SpriteTypes"/>): 31 to 118 but 72. The one source of the set.</summary>
+    internal static bool IsPickupType(int spriteType) => spriteType is >= FirstSpriteType and <= LastSpriteType && spriteType != NonPickupSpriteType;
 
     /// <summary>The (slot, code) keys this class registers: A255 and C255.</summary>
     internal static readonly IReadOnlyList<(int Slot, int Code)> Keys = new[] { (ScriptHelper.ProgramALoad, Code), (ScriptHelper.ProgramCTick, Code) };

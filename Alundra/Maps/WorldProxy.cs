@@ -3034,7 +3034,8 @@ public class WorldProxy : GameplayProxy, IEntityWorldContext, IScriptHost
         }
 
         // E20.e0c (T0 (d)): the binary rewrites the position the contacts read (+0x1D8/+0x1DC/+0x1E0 = Pos + Mod) at the head of 0x80038364, for the active entities that nothing blocks, after the clock and BEFORE the move
-        // (0x800383C0-0x800383E0): the pickup of a dropped object reads the positions of the end of the previous tick, the hero's included.
+        // (0x800383C0-0x800383E0). E20.h3e0 (D-H3E0-1): that head is the position of the END of the previous tick, because the move of every tick writes the field again at its exit (0x80037DC0-0x80037DF4, EntityScriptProxy.TickPhysics): the
+        // pickup of a dropped object reads the positions of the end of the previous tick, the hero's included. E20.e0c took the head for the end of the tick itself, which left the programs one tick behind.
         for (var i = 0; i < _tickEntities.Count; i++)
         {
             var entity = _tickEntities[i];
