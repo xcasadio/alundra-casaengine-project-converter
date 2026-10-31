@@ -133,3 +133,4 @@ This folder records the architecture decisions of this repository: architecture,
 | ADR-0117 | The hero's steps, dust and landing are the bodies of the binary, built by queued creators in `NativeEffects` | Accepted | 2026-10-30 |
 | ADR-0118 | The beans in the hands are `BeansAi`, a bomb-like pair of native handlers with no limit, no fuse and no timer | Accepted | 2026-10-31 |
 | ADR-0119 | The wind tome 2 is driven by the pilot `0x80036218`, its tornado by C65 registered for the sprite type 24 alone, and a pulled block slides along a body where the binary freezes it | Accepted | 2026-10-31 |
+| ADR-0120 | The contact position is rewritten after the move, and a pickup object born by a script opcode takes the speed of the animation asked | Accepted | 2026-10-31 |
