@@ -103,7 +103,14 @@ internal sealed class WindTome2Run : IDisposable
 
     /// <summary>The bench of a key: the scenario is the key's own <c>meta</c> (the hero's pixel and direction, the blocks, the blocks that fill the table, the removals, the seed, the interruption), the relief is the key's by its name.</summary>
     internal static WindTome2Run ForKey(string name, WindTome2Key key, Settings settings)
-        => new(name, key.Info, settings, FieldOf(name, key.Info.Cells));
+        => new(name, key.Info, settings, FieldOf(name, key.Info.Cells), production: false);
+
+    /// <summary>
+    /// The bench of a key through the PRODUCTION path (E20.h4e2 T2): the scenario and the relief are the key's, the three seams of h0a are NOT installed, so the three entries <c>0x32</c> of <see cref="PlayerManager"/> alone start, drive and cancel the tome, and C65 is the handler that <see cref="NativeSpriteRegistry.CreateForProduction"/>
+    /// registered in the registry of the runner (looked up before the registry is replaced; wrapped only to note the pushes at its return, like the test handler); a registry without the key leaves the code a no-op, as the game would. The settings are those of production (the row of the key's name).
+    /// </summary>
+    internal static WindTome2Run ForKeyInProduction(string name, WindTome2Key key)
+        => new(name, key.Info, SettingsOf(name), FieldOf(name, key.Info.Cells), production: true);
 
     private IEntityWorldContext World => (IEntityWorldContext)Arena.Arc.Proxy;
 
@@ -134,7 +141,7 @@ internal sealed class WindTome2Run : IDisposable
         throw new InvalidOperationException("no field for " + name);
     }
 
-    private WindTome2Run(string name, WindTome2Key.Meta meta, Settings settings, Func<int, int, CutBench.Cell>? field)
+    private WindTome2Run(string name, WindTome2Key.Meta meta, Settings settings, Func<int, int, CutBench.Cell>? field, bool production)
     {
         _meta = meta;
         _settings = settings;
@@ -173,22 +180,39 @@ internal sealed class WindTome2Run : IDisposable
                 PutBlock(500 + (i % 10) * 10, 300 + (i / 10) * 10, classA: false, 0, 0);
             }
 
-            PlayerManager.ItemStartForTests = PlayerManager.TomeStart;
-            PlayerManager.ItemDriverForTests = (hero, _) => WindTome2Ai.Drive(hero);
-            PlayerManager.ItemCancelForTests = (hero, item) =>
+            if (!production)
             {
-                if (item == Item)
+                PlayerManager.ItemStartForTests = PlayerManager.TomeStart;
+                PlayerManager.ItemDriverForTests = (hero, _) => WindTome2Ai.Drive(hero);
+                PlayerManager.ItemCancelForTests = (hero, item) =>
                 {
-                    WindTome2Ai.Cancel(hero);
-                }
-            };
+                    if (item == Item)
+                    {
+                        WindTome2Ai.Cancel(hero);
+                    }
+                };
+            }
 
             // The registry of the runner is replaced by an empty one holding the test handler of C65 for the type 24 alone: the sprite 25 and the others run their own programs (the precedent FireTome1Run).
             var runner = Arena.Arc.Runner;
             runner.NativeHandlersEnabled = false;
             EventProgramRunner.NativeSpriteTypeFilterForTests = new HashSet<int> { Tornado };
+            NativeSpriteHandler? production65 = null;
+            if (production)
+            {
+                // The registry of the runner is the registry of production: C65 is looked up there BEFORE it is replaced (absent = the code stays a no-op, a red test where the key matters).
+                runner.NativeSprites.TryGet(ScriptHelper.ProgramCTick, WindTome2Ai.TornadoCode, Tornado, out production65);
+            }
+
             typeof(EventProgramRunner).GetField("<NativeSprites>k__BackingField", BindingFlags.Instance | BindingFlags.NonPublic)!.SetValue(runner, new NativeSpriteRegistry());
-            _registrations.Add(runner.NativeSprites.Register(ScriptHelper.ProgramCTick, WindTome2Ai.TornadoCode, new[] { Tornado }, (entity, context, state) => TestHandler(entity, context)));
+            if (!production)
+            {
+                _registrations.Add(runner.NativeSprites.Register(ScriptHelper.ProgramCTick, WindTome2Ai.TornadoCode, new[] { Tornado }, (entity, context, state) => TestHandler(entity, context, () => WindTome2Ai.TornadoTick(entity, context.SpawnedEntities, TargetQuery.StoredCount(context.SpawnedEntities), _settings.InclusiveBound, _settings.SortThreshold))));
+            }
+            else if (production65 is not null)
+            {
+                _registrations.Add(runner.NativeSprites.Register(ScriptHelper.ProgramCTick, WindTome2Ai.TornadoCode, new[] { Tornado }, (entity, context, state) => TestHandler(entity, context, () => production65(entity, context, state))));
+            }
 
             NativeEffects.CreatedForTests = slot =>
             {
@@ -203,11 +227,11 @@ internal sealed class WindTome2Run : IDisposable
         }
     }
 
-    /// <summary>C65 for the bench: the internal overload with the settings of the key, then the pushes it wrote (the entities whose pair of words changed) noted for the tick.</summary>
-    private void TestHandler(EntityScriptProxy tornado, IEntityWorldContext context)
+    /// <summary>C65 for the bench: the call (the internal overload with the settings of the key, or the handler of production), then the pushes it wrote (the entities whose pair of words changed) noted for the tick.</summary>
+    private void TestHandler(EntityScriptProxy tornado, IEntityWorldContext context, Action call)
     {
         var before = context.SpawnedEntities.Select(e => (Entity: e, X: e.PreviousAdjustedForceX, Y: e.PreviousAdjustedForceY)).ToList();
-        WindTome2Ai.TornadoTick(tornado, context.SpawnedEntities, TargetQuery.StoredCount(context.SpawnedEntities), _settings.InclusiveBound, _settings.SortThreshold);
+        call();
         foreach (var (entity, x, y) in before)
         {
             if (entity.PreviousAdjustedForceX != x || entity.PreviousAdjustedForceY != y)

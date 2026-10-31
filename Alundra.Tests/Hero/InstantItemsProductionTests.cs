@@ -106,7 +106,6 @@ public sealed class InstantItemsProductionTests : IDisposable
     [InlineData(0x1Fu, false)]
     [InlineData(0x2Du, true)]
     [InlineData(0x2Eu, true)]
-    [InlineData(0x32u, true)]
     [InlineData(0x20u, false)]
     [InlineData(0x23u, false)]
     [InlineData(0x2Bu, false)]

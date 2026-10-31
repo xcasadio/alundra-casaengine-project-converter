@@ -245,11 +245,12 @@ public sealed class ChargedArrowAiTests : IDisposable
         FireTome2Ai.Register(sum); // E20.h4d1: (E, 28) for the type 21
         FireTome1Ai.Register(sum); // E20.h4d2: (C, 63) for the type 23
         BeansAi.Register(sum); // E20.h3c: (C, 73) and (E, 21) for the type 1
+        WindTome2Ai.Register(sum); // E20.h4e2: (C, 65) for the type 24
 
         Assert.True(production.TryGet(ScriptHelper.ProgramCTick, 94, 7, out _));
         Assert.False(production.TryGet(ScriptHelper.ProgramCTick, 94, 3, out _));
         Assert.Equal(sum.Count, production.Count);
-        Assert.Equal(3 + 3 + 1 + PickupAi.Keys.Count + ChestAi.Keys.Count + ChargedArrowAi.Keys.Count + ArrowAi.Keys.Count + PillarAi.Keys.Count + LiftableAi.Keys.Count + LiftableAi.BreakKeys.Count + LiftableAi.C4Keys.Count + BallAi.Keys.Count + BombAi.Keys.Count + BombLidAi.Keys.Count + TorchAi.Keys.Count + BrambleAi.Keys.Count + WaterDropAi.Keys.Count + EarthTome1Ai.Keys.Count + EarthTome2Ai.Keys.Count + FireTome2Ai.Keys.Count + FireTome1Ai.Keys.Count + BeansAi.Keys.Count, production.Count);
+        Assert.Equal(3 + 3 + 1 + PickupAi.Keys.Count + ChestAi.Keys.Count + ChargedArrowAi.Keys.Count + ArrowAi.Keys.Count + PillarAi.Keys.Count + LiftableAi.Keys.Count + LiftableAi.BreakKeys.Count + LiftableAi.C4Keys.Count + BallAi.Keys.Count + BombAi.Keys.Count + BombLidAi.Keys.Count + TorchAi.Keys.Count + BrambleAi.Keys.Count + WaterDropAi.Keys.Count + EarthTome1Ai.Keys.Count + EarthTome2Ai.Keys.Count + FireTome2Ai.Keys.Count + FireTome1Ai.Keys.Count + BeansAi.Keys.Count + WindTome2Ai.Keys.Count, production.Count);
     }
 
     [Fact]
