@@ -1,0 +1,84 @@
+Série de tests pour D:\development\repo\alundra-casaengine-project-converter\Alundra.Tests\bin\Release\net9.0-windows\Alundra.Tests.dll (.NETCoreApp,Version=v9.0)
+Au total, 1 fichiers de test ont correspondu au modèle spécifié.
+[xUnit.net 00:00:43.11]     Alundra.Tests.Ai.Items.WindTome1ProductionTests.P5_TheInvariants_TheRegistryOfProductionHoldsTheSame31Keys_TheWiredWeaponTypesAreTheSame_NothingIsRegisteredForTheSprite22 [FAIL]
+  Échoué Alundra.Tests.Ai.Items.WindTome1ProductionTests.P5_TheInvariants_TheRegistryOfProductionHoldsTheSame31Keys_TheWiredWeaponTypesAreTheSame_NothingIsRegisteredForTheSprite22 [1 ms]
+  Message d'erreur :
+   Assert.Equal() Failure: Values differ
+Expected: 33
+Actual:   31
+  Arborescence des appels de procédure :
+     at Alundra.Tests.Ai.Items.WindTome1ProductionTests.P5_TheInvariants_TheRegistryOfProductionHoldsTheSame31Keys_TheWiredWeaponTypesAreTheSame_NothingIsRegisteredForTheSprite22() in D:\development\repo\alundra-casaengine-project-converter\Alundra.Tests\Ai\Items\WindTome1ProductionTests.cs:line 121
+   at System.RuntimeMethodHandle.InvokeMethod(Object target, Void** arguments, Signature sig, Boolean isConstructor)
+   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+[xUnit.net 00:00:44.87]     Alundra.Tests.Ai.Items.WindTome1AiTests.E1_NoKeyIsAddedToTheRegistryOfProduction_TheCountIsTheOneOfTheStartingHead [FAIL]
+  Échoué Alundra.Tests.Ai.Items.WindTome1AiTests.E1_NoKeyIsAddedToTheRegistryOfProduction_TheCountIsTheOneOfTheStartingHead [< 1 ms]
+  Message d'erreur :
+   Assert.Equal() Failure: Values differ
+Expected: 33
+Actual:   31
+  Arborescence des appels de procédure :
+     at Alundra.Tests.Ai.Items.WindTome1AiTests.E1_NoKeyIsAddedToTheRegistryOfProduction_TheCountIsTheOneOfTheStartingHead() in D:\development\repo\alundra-casaengine-project-converter\Alundra.Tests\Ai\Items\WindTome1AiTests.cs:line 60
+   at System.RuntimeMethodHandle.InvokeMethod(Object target, Void** arguments, Signature sig, Boolean isConstructor)
+   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+[xUnit.net 00:04:38.91]     Alundra.Tests.Ai.Items.BeansProductionTests.P1_RondWithTheBeans_TheKeyOfW1HoldsThroughTheEntriesOfTheObjectAndTheRegistryOfProduction_NoSeamNothingRegisteredByTheBench [FAIL]
+[xUnit.net 00:04:38.91]     Alundra.Tests.Ai.Items.BeansProductionTests.P2_TheRegistryOfProduction_HoldsC73AndE21_ForTheSpriteType1Alone [FAIL]
+  Échoué Alundra.Tests.Ai.Items.BeansProductionTests.P1_RondWithTheBeans_TheKeyOfW1HoldsThroughTheEntriesOfTheObjectAndTheRegistryOfProduction_NoSeamNothingRegisteredByTheBench [623 ms]
+  Message d'erreur :
+   31 differences with the key; the first ones:
+t50 hero: key (9, False, 31), test (9, True, 31)
+t50 bean: key (2, 2, False, 3351440, 207.6, 200.0, 36.0), test (2, 0, True, 3351424, 206.1, 200.0, 32.0)
+t51 hero: key (9, 0), test (9, 31)
+t72 bean: key (2, 2, 1, 0, 3351440, 240.6, 200.0, 0.0), test (2, 0, 0, 0, 3351424, 206.1, 200.0, 32.0)
+t51 bean in flight: key (2, 2, False, 3351440, 0), test (2, 0, True, 3351424, 0)
+t52 bean in flight: key (2, 2, False, 3351440, 0), test (2, 0, True, 3351424, 0)
+t53 bean in flight: key (2, 2, False, 3351440, 0), test (2, 0, True, 3351424, 0)
+t54 bean in flight: key (2, 2, False, 3351440, 0), test (2, 0, True, 3351424, 0)
+t55 bean in flight: key (2, 2, False, 3351440, 0), test (2, 0, True, 3351424, 0)
+t56 bean in flight: key (2, 2, False, 3351440, 0), test (2, 0, True, 3351424, 0)
+t57 bean in flight: key (2, 2, False, 3351440, 0), test (2, 0, True, 3351424, 0)
+t58 bean in flight: key (2, 2, False, 3351440, 0), test (2, 0, True, 3351424, 0)
+t59 bean in flight: key (2, 2, False, 3351440, 0), test (2, 0, True, 3351424, 0)
+t60 bean in flight: key (2, 2, False, 3351440, 0), test (2, 0, True, 3351424, 0)
+t61 bean in flight: key (2, 2, False, 3351440, 0), test (2, 0, True, 3351424, 0)
+t62 bean in flight: key (2, 2, False, 3351440, 0), test (2, 0, True, 3351424, 0)
+t63 bean in flight: key (2, 2, False, 3351440, 0), test (2, 0, True, 3351424, 0)
+t64 bean in flight: key (2, 2, False, 3351440, 0), test (2, 0, True, 3351424, 0)
+t65 bean in flight: key (2, 2, False, 3351440, 0), test (2, 0, True, 3351424, 0)
+t66 bean in flight: key (2, 2, False, 3351440, 0), test (2, 0, True, 3351424, 0)
+t67 bean in flight: key (2, 2, False, 3351440, 0), test (2, 0, True, 3351424, 0)
+t68 bean in flight: key (2, 2, False, 3351440, 0), test (2, 0, True, 3351424, 0)
+t69 bean in flight: key (2, 2, False, 3351440, 0), test (2, 0, True, 3351424, 0)
+t70 bean in flight: key (2, 2, False, 3351440, 0), test (2, 0, True, 3351424, 0)
+t71 bean in flight: key (2, 2, False, 3351440, 0), test (2, 0, True, 3351424, 0)
+t73 bean: key (3, 1, 1, 0, 3351488, 240.6, 0.0), test (2, 0, 0, 0, 3351424, 206.1, 32.0)
+t74 bean: key (3, 1, 1, 1, 3351488), test (2, 0, 0, 0, 3351424)
+t75 bean: key (4, 1, 1, 1), test (2, 0, 0, 0)
+t76 bean present: key False, test True
+t80 bean present: key False, test True
+the effect 8: key [75], test []
+  Arborescence des appels de procédure :
+     at Alundra.Tests.Ai.Items.BeansWorldTests.Diffs.None() in D:\development\repo\alundra-casaengine-project-converter\Alundra.Tests\Ai\Items\BeansWorldTests.cs:line 125
+   at Alundra.Tests.Ai.Items.BeansWorldTests.AssertTheBasicKey(BombHandsRun run) in D:\development\repo\alundra-casaengine-project-converter\Alundra.Tests\Ai\Items\BeansWorldTests.cs:line 232
+   at Alundra.Tests.Ai.Items.BeansProductionTests.P1_RondWithTheBeans_TheKeyOfW1HoldsThroughTheEntriesOfTheObjectAndTheRegistryOfProduction_NoSeamNothingRegisteredByTheBench() in D:\development\repo\alundra-casaengine-project-converter\Alundra.Tests\Ai\Items\BeansProductionTests.cs:line 51
+   at System.RuntimeMethodHandle.InvokeMethod(Object target, Void** arguments, Signature sig, Boolean isConstructor)
+   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+  Échoué Alundra.Tests.Ai.Items.BeansProductionTests.P2_TheRegistryOfProduction_HoldsC73AndE21_ForTheSpriteType1Alone [< 1 ms]
+  Message d'erreur :
+   (2, 73) for the type 1
+  Arborescence des appels de procédure :
+     at Alundra.Tests.Ai.Items.BeansProductionTests.P2_TheRegistryOfProduction_HoldsC73AndE21_ForTheSpriteType1Alone() in D:\development\repo\alundra-casaengine-project-converter\Alundra.Tests\Ai\Items\BeansProductionTests.cs:line 63
+   at System.RuntimeMethodHandle.InvokeMethod(Object target, Void** arguments, Signature sig, Boolean isConstructor)
+   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+[xUnit.net 00:04:38.94]     Alundra.Tests.Ai.NativeSpriteRegistryTests.ProductionRunner_RegistryHoldsTheHandlersOfTheBeannoidTheMurutaTheSwordWaveAndThePickupObjects_AndTheSwitchIsOn [FAIL]
+  Échoué Alundra.Tests.Ai.NativeSpriteRegistryTests.ProductionRunner_RegistryHoldsTheHandlersOfTheBeannoidTheMurutaTheSwordWaveAndThePickupObjects_AndTheSwitchIsOn [< 1 ms]
+  Message d'erreur :
+   Assert.Equal() Failure: Values differ
+Expected: 33
+Actual:   31
+  Arborescence des appels de procédure :
+     at Alundra.Tests.Ai.NativeSpriteRegistryTests.ProductionRunner_RegistryHoldsTheHandlersOfTheBeannoidTheMurutaTheSwordWaveAndThePickupObjects_AndTheSwitchIsOn() in D:\development\repo\alundra-casaengine-project-converter\Alundra.Tests\Ai\NativeSpriteRegistryTests.cs:line 60
+   at System.RuntimeMethodHandle.InvokeMethod(Object target, Void** arguments, Signature sig, Boolean isConstructor)
+   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+Message du collecteur de données 'Blame' : Tous les tests ont fini de s'exécuter. Le fichier de séquence ne sera pas généré.
+
+Échoué!  - échec :     5, réussite :   663, ignorée(s) :     0, total :   668, durée : 4 m 42 s - Alundra.Tests.dll (net9.0)

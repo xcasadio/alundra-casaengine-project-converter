@@ -7,4 +7,6 @@ Annex of `docs/plan-e20-heros.md` section 1.30.4a. `../e20-h3cd-disc/` is the re
 
 - `t1/`: the T1 of the slice (2026-10-31, phase A: the tests then `BeansAi`, no production caller): `results.md` (what is new, red before and green after, the suite, how each key is read, the deviations), `red-before.tsv` (the 68 cases against the skeleton, all red, with the first line of each message), `green-after.tsv` (the same 68, all green), `suite/` (`part.sh`, the seven partitions of the Release suite and their summary: 9 220 tests, 0 failure).
 
+- `t2/`: the T2 of the slice (2026-10-31, phase B: the tests of production, then the wiring): `results.md` (the tests, the suite, the proof of removal, the deviations), `red-before.tsv`, `green-after.txt`, `mutants/apply.py` (the two real mutants M1 and M2), `suite/` (`part.sh`, the Release and Debug partitions, the two mutant runs and their failure lists).
+
 `SHA1SUMS` lists every file here except itself.

@@ -1,0 +1,55 @@
+Série de tests pour D:\development\repo\alundra-casaengine-project-converter\Alundra.Tests\bin\Release\net9.0-windows\Alundra.Tests.dll (.NETCoreApp,Version=v9.0)
+Au total, 1 fichiers de test ont correspondu au modèle spécifié.
+[xUnit.net 00:04:43.63]     Alundra.Tests.Ai.Items.BeansProductionTests.P1_RondWithTheBeans_TheKeyOfW1HoldsThroughTheEntriesOfTheObjectAndTheRegistryOfProduction_NoSeamNothingRegisteredByTheBench [FAIL]
+  Échoué Alundra.Tests.Ai.Items.BeansProductionTests.P1_RondWithTheBeans_TheKeyOfW1HoldsThroughTheEntriesOfTheObjectAndTheRegistryOfProduction_NoSeamNothingRegisteredByTheBench [678 ms]
+  Message d'erreur :
+   127 differences with the key; the first ones:
+t4 hero: key (5, 10, 31, 206.1, True), test (0, 10, 0, 207.3, False)
+t4 bean: key (1, 0, True, 3351424, 206.1, 200.0, 0.0), test (0, 0, False, 0, 0.0, 0.0, 0.0)
+t4 beans in the world: key 1, test 0
+t5 bean: key (2, 0, True, 3351424, 206.1, 200.0, 1.0), test (0, 0, False, 0, 0.0, 0.0, 0.0)
+t40 hero: key (12, True, 31), test (0, False, 0)
+t5 bean carried: key (2, 0, True, 3351424), test (0, 0, False, 0)
+t5 item in use: key 31, test 0
+t6 bean carried: key (2, 0, True, 3351424), test (0, 0, False, 0)
+t6 item in use: key 31, test 0
+t7 bean carried: key (2, 0, True, 3351424), test (0, 0, False, 0)
+t7 item in use: key 31, test 0
+t8 bean carried: key (2, 0, True, 3351424), test (0, 0, False, 0)
+t8 item in use: key 31, test 0
+t9 bean carried: key (2, 0, True, 3351424), test (0, 0, False, 0)
+t9 item in use: key 31, test 0
+t10 bean carried: key (2, 0, True, 3351424), test (0, 0, False, 0)
+t10 item in use: key 31, test 0
+t11 bean carried: key (2, 0, True, 3351424), test (0, 0, False, 0)
+t11 item in use: key 31, test 0
+t12 bean carried: key (2, 0, True, 3351424), test (0, 0, False, 0)
+t12 item in use: key 31, test 0
+t13 bean carried: key (2, 0, True, 3351424), test (0, 0, False, 0)
+t13 item in use: key 31, test 0
+t14 bean carried: key (2, 0, True, 3351424), test (0, 0, False, 0)
+t14 item in use: key 31, test 0
+t15 bean carried: key (2, 0, True, 3351424), test (0, 0, False, 0)
+t15 item in use: key 31, test 0
+t16 bean carried: key (2, 0, True, 3351424), test (0, 0, False, 0)
+t16 item in use: key 31, test 0
+t17 bean carried: key (2, 0, True, 3351424), test (0, 0, False, 0)
+t17 item in use: key 31, test 0
+t18 bean carried: key (2, 0, True, 3351424), test (0, 0, False, 0)
+t18 item in use: key 31, test 0
+t19 bean carried: key (2, 0, True, 3351424), test (0, 0, False, 0)
+t19 item in use: key 31, test 0
+t20 bean carried: key (2, 0, True, 3351424), test (0, 0, False, 0)
+t20 item in use: key 31, test 0
+t21 bean carried: key (2, 0, True, 3351424), test (0, 0, False, 0)
+t21 item in use: key 31, test 0
+t22 bean carried: key (2, 0, True, 3351424), test (0, 0, False, 0)
+  Arborescence des appels de procédure :
+     at Alundra.Tests.Ai.Items.BeansWorldTests.Diffs.None() in D:\development\repo\alundra-casaengine-project-converter\Alundra.Tests\Ai\Items\BeansWorldTests.cs:line 125
+   at Alundra.Tests.Ai.Items.BeansWorldTests.AssertTheBasicKey(BombHandsRun run) in D:\development\repo\alundra-casaengine-project-converter\Alundra.Tests\Ai\Items\BeansWorldTests.cs:line 232
+   at Alundra.Tests.Ai.Items.BeansProductionTests.P1_RondWithTheBeans_TheKeyOfW1HoldsThroughTheEntriesOfTheObjectAndTheRegistryOfProduction_NoSeamNothingRegisteredByTheBench() in D:\development\repo\alundra-casaengine-project-converter\Alundra.Tests\Ai\Items\BeansProductionTests.cs:line 51
+   at System.RuntimeMethodHandle.InvokeMethod(Object target, Void** arguments, Signature sig, Boolean isConstructor)
+   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+Message du collecteur de données 'Blame' : Tous les tests ont fini de s'exécuter. Le fichier de séquence ne sera pas généré.
+
+Échoué!  - échec :     1, réussite :   667, ignorée(s) :     0, total :   668, durée : 4 m 43 s - Alundra.Tests.dll (net9.0)
