@@ -15207,7 +15207,24 @@ exact, sur ordre de l'auteur, avant le vent 2, dont 44 vecteurs passent par cett
 - **Budget** : un `executor`, deux tentatives ; `plan-verifier` avant ; deux verifiers frais après.
 - **Retour arrière** : le commit de code ; le fichier de tests.
 
-#### 1.31.8 E20.h4e2 — Le vent 2 : le pilote `0x80036218`, la tornade C65 et l'annulation `0x80034EC4` ⏳ (détaillée le 2026-10-29, révision 0 ; thème 2, après E20.h3d et avant E20.h4f1, D-E20-89 ; défauts de Q-H4E2-1 à Q-H4E2-3 pris par la règle de l'auteur du 2026-10-25, D-E20-83 ; révision 0 relue : REVISE ; révision 1 relue : READY ; révision 1.1 du 2026-10-29, nouvelle époque, **READY** à la relecture de clôture, `plan-verifier` frais ; révision 1.2 du 2026-10-30, R-EL-8, D-E20-96, sans blocage à la relecture de clôture commune, **READY**, D-E20-97 ; **révision 1.3** du 2026-10-31 après l'arrêt de T0, D-E20-102, nouvelle époque)
+#### 1.31.8 E20.h4e2 — Le vent 2 : le pilote `0x80036218`, la tornade C65 et l'annulation `0x80034EC4` ✅ (**faite et CONFIRMED le 2026-10-31**, `a663de99` à `476cfb9c` et la clôture, ADR-0119, recette de l'auteur due : `arsenal-b-m14` ; détaillée le 2026-10-29, révision 0 ; thème 2, après E20.h3d et avant E20.h4f1, D-E20-89 ; défauts de Q-H4E2-1 à Q-H4E2-3 pris par la règle de l'auteur du 2026-10-25, D-E20-83 ; révision 0 relue : REVISE ; révision 1 relue : READY ; révision 1.1 du 2026-10-29, nouvelle époque, **READY** à la relecture de clôture, `plan-verifier` frais ; révision 1.2 du 2026-10-30, R-EL-8, D-E20-96, sans blocage à la relecture de clôture commune, **READY**, D-E20-97 ; **révision 1.3** du 2026-10-31 après l'arrêt de T0, D-E20-102, nouvelle époque)
+
+**Résultats et écarts de l'exécution (2026-10-31, acceptés par la session principale, `docs/plan-e20-annexe/e20-h4e2/`).**
+- **Mesures** : 9 370 tests, zéro échec, en Release et en Debug (9 229 + 141, sept partitions) ; T1 : 40 tests rouges au squelette, verts après ; T1 bis : 97 tests, 90 rouges au squelette ; T2 : 11 rouges sur 67 avant le code ;
+  les 3 332 vecteurs comparables de C65, dont les 44 candidats à composante `int.MinValue`, les 500 de l'annulation, les 989 du pilote (les 1 011 autres assertés écartés) ; DLL et PDB du projet égaux à la sortie Debug reconstruite sur `476cfb9c`.
+- **D-H4E2-12 tenue** : aucune clé hors de sa classe (29 E, 35 B, 4 R), `tcD` = `tc` sur les 68 clés jouées (les 43 à `tc` et les 25 sans), mesuré sur la vraie DLL ; le verifier a recalculé les `tc` par un script à lui et a resserré les classes par mutation :
+  les 39 clés B et R rougissent, les 29 E restent vertes. Aucune clé B n'a d'effet 9 dès `tc` : le nombre compare 0 à 0 et la borne ne couvre donc aucune position d'effet 9 réelle.
+- **`finz` (décision de la session principale, avis P3 du verifier)** : la colonne compare `TickForceZ`, non `FinalForceZ`. Mesuré en T1 bis : `FinalForceZ` de la tornade vaut 0 aux ticks 34 à 214 de chaque clé où `finz` vaut −32 768, seul écart, et c'est la représentation documentée de la DLL
+  (E19.d2c2 F2b, `EntityScriptProxy.TickForceZ` : la force du tick telle que les passes du binaire la lisent, avant que l'atterrissage ne la remette à zéro). `TickForceZ` égale la clé à chaque tick de chaque clé ; le retirer de la comparaison aurait perdu une colonne sans raison. Aucun effet en jeu : la tornade ne bouge pas.
+  L'écart n'est pas introduit par la tranche ; P22 n'avait mesuré que X et Y. La phrase de la révision 1.2 est corrigée ci-dessous.
+- **Tests déplacés** : exactement les 8 de `t0/list_d.txt`, les sept sommes du registre par dérivation (`+ WindTome2Ai.Keys.Count`) et le cas `item: 50` de `InstantItemsProductionTests.P7` ; le verifier des épingles a relevé 8 sur 8 dans le diff, aucun autre fichier de test existant ne change.
+- **Preuve de retrait** (par mutations réelles, sur 479 tests choisis) : `Register` retiré, 9 rouges ; les trois entrées au bouchon, (p1), (p2), (p3) ; l'annulation seule, (p3) ; `Cancel` neutralisé, 17 ; `Drive` neutralisé, 93 ((w11) reste vert, il ne lit que les clés) ; `TornadoTick` neutralisé, 70, les 45 clés à poussée de T0 (a).
+- **Mutants** : 47 réels à T3, 45 tués et 2 équivalents déclarés par le plan (F3 et `y < 0` dans `GetDirectionToTarget`), plus 38 à T1 et 28 à T1 bis. Le mutant « C65 au tick de naissance » n'a pas de mutation d'une ligne, l'ordre de la passe est lu par (e1) et (w1) ; le mutant « remise à zéro des autres candidats » n'a pas de support dans le code, ses voisins
+  `push_x_accumulates` et `all_candidates_pushed` sont tués.
+- **Écarts d'écriture de T1** : le `ret` de C65 n'est pas comparé (résidu de registres MIPS, le gestionnaire de la DLL est un `void`) ; (c1) ne compare que les forces du dernier effet, seules gardées par les vecteurs, (c2) compare les 16 par un rejeu indépendant du générateur ; (e1) asserte la tornade dans la table, pas la case 1.
+- **Verifiers** : le premier, sur `476cfb9c` : CONFIRMED (9 370 tests rejoués en Release, 6 mutations à lui tuées, preuve de retrait rejouée) ; le second, sur les épingles et le périmètre : CONFIRMED (suite Debug sur une copie, moteur, convertisseur, données et pointeurs sans diff).
+- **Différé (P4, sans correction)** : le résumé XML de `InstantItemsProductionTests.P7` (`Alundra.Tests/Hero/InstantItemsProductionTests.cs:104`) nomme encore `0x32` parmi les bouchons restants : il en reste deux, `0x2D` et `0x2E`, que h4f1 et h4f2 câblent.
+- **Hors tranche, inchangé** : la cause du glissement contre un corps n'est pas instruite (le déplaceur, comme O-H4D2-1) ; D-E20-102 attend la confirmation de l'auteur.
 
 **Révision 1 (2026-10-29).** La relecture de la révision 0 (REVISE) a relevé deux blocages, corrigés (FIX) : (1) la sonde P13b prédisait que
 le port de la direction lève sur `int.MinValue` ; lu au HEAD (`Alundra/Events/ScriptHelper.cs:77-138`, l'arithmétique par défaut, sans
@@ -15228,8 +15245,8 @@ des bancs ; `EffectStage.CreateNow` ne le fait pas).
 
 **Révision 1.2 (2026-10-30, D-E20-96).** La relecture d'h4f2 a relevé que `+0xDC/+0xE0` porte le pas serré à la carte ; retrouvé ici sur les clés : 194 lignes
 de 12 clés (les bords, `dy240`, `ring8`, dec et fix) ont `adjx`/`adjy` différents de la force plus la poussée, et `AdjustedForceX/Y` de la DLL, brut, n'y
-serait pas égal ((w5) s'arrêterait). Les colonnes comparent `FinalForceX/Y` à `finx`/`finy` (R-EL-8) ; `AdjustedForceX/Y` sort des colonnes ; `FinalForceZ` reste
-comparé, à `finz`, que la seule tornade porte ; P22 le mesure avant T1. Relue à la clôture commune (D-E20-97) : aucun blocage, **READY**.
+serait pas égal ((w5) s'arrêterait). Les colonnes comparent `FinalForceX/Y` à `finx`/`finy` (R-EL-8) ; `AdjustedForceX/Y` sort des colonnes ; `finz`, que la seule
+tornade porte, reste comparé, **à `TickForceZ`, corrigé à l'exécution le 2026-10-31** (rédigé `FinalForceZ`, 0 dans la DLL une fois posée, voir les résultats ci-dessus). Relue à la clôture commune (D-E20-97) : aucun blocage, **READY**.
 
 **Révision 1.3 (2026-10-31, D-E20-102, nouvelle époque).** T0 (`efddc79f`, `e20-h4e2/t0/results.md`) s'est arrêtée à (c) : ses 60 clauses tiennent, P1 à P22 comprises, mais comparée à la clé entière la DLL
 s'écarte sur 39 des 69 clés, dès qu'une cible tirée touche un corps : le mur écrit (6 clés), le héros, ou un autre bloc. Sur l'axe touché les deux s'arrêtent à la même valeur ; sur l'autre, le binaire garde un glissement lent
@@ -15493,7 +15510,7 @@ trois entrées `0x32` et `WindTome2Ai.Register` dans `CreateForProduction`.
   `028e697a`, critique C6), chacun réécrit par dérivation (bloc du §1.24, point 4) ; à surveiller : les tests qui mettent l'objet `0x32` en cours
   avec le pilote bouchon (`HeroItemUseTests`) ; le (p4) neuf ne compte pas ; (e) `check_names.py` sur `WindTome2Ai`, la classe des tables, le
   créateur d'effets et `TornadoTick`.
-- ⏳ **T1 — Phase A1** (tests d'abord, rouges sur un squelette ; chaque « sans effet » accolé à un positif) : (t1) la table 256 contre
+- ✅ **T1 — Phase A1** (fait le 2026-10-31, `a663de99`, `d42dca84` ; tests d'abord, rouges sur un squelette ; chaque « sans effet » accolé à un positif) : (t1) la table 256 contre
   l'exécutable, mot à mot, le sinus et le cosinus, et les 32 valeurs lues par C65 ; (k1) C65 en mode binaire (`InclusiveBound` faux,
   `SortThreshold` 3) contre `vec_c65_8007AF20.json` (les comparables de T0 (b)) en un seul test, par la surcharge à compte, les tableaux de sortie
   de la requête ignorés : les écritures `+0xCC/+0xD0` de chaque entité (écrites ou intactes), le retour ; (k2) les cas nommés : les bords de la
@@ -15514,7 +15531,7 @@ trois entrées `0x32` et `WindTome2Ai.Register` dans `CreateForProduction`.
   `(C, 65)` → `{24}` seul (pas 154), `(A, 254)` et `(E, 1)` absents ; une tornade née par `SpawnEntityBySpriteIndex` appelé par le test, sans
   `Drive`, la clé inscrite sur le banc : son premier C65 à S + 1 (une cible posée reçoit sa poussée), sa mort à S + 180 par l'E1 en ligne, sans
   effet ni son.
-- ⏳ **T1 bis — Phase A2** (tests d'abord ; R-EL-4) : (d1) le pilote contre `vec_wind2_driver_80036218.json` (les 989 comparables) en un seul test :
+- ✅ **T1 bis — Phase A2** (fait le 2026-10-31, `baf22be8`, `ffd820d9` ; tests d'abord ; R-EL-4) : (d1) le pilote contre `vec_wind2_driver_80036218.json` (les 989 comparables) en un seul test :
   le retour, la phase, l'animation du héros, `ItemSpawnedEntity`, les arguments de la naissance, les écritures de l'annulation (effets,
   tirages) ; la garde passe par `ItemCancelForTests`, qui appelle la surcharge de `WindTome2Ai.Cancel` au compte du vecteur et au créateur
   injecté (révision 1.1) ; (d2) la naissance refusée : le pointeur nul rangé, 1, rien
@@ -15538,13 +15555,13 @@ trois entrées `0x32` et `WindTome2Ai.Register` dans `CreateForProduction`.
   compte 63) ; (w9) `not_class_a_pf` (ni tiré ni touché) et `not_class_a_plus_class_a_pf`, en classe B ; (w10) `wind2_cast_pf` à 2 puis 3 ticks par image :
   seulement les ticks de naissance (34), de mort (214), la libération (242) et le nombre de tirages (0), jamais les positions (ADR-0066) ;
   (w11) (révision 1.3) la table : le `tc` lu dans chaque clé égale celui de D-H4E2-12, et `tcD` égale `tc` sur chaque clé qui en a un, `edge_west` et `edge_south` compris.
-- ⏳ **T2 — Phase B et tests de production, rouges avant** (aux réglages de production) : (p1) Rond avec le seul tome 50, PM 4/4 :
+- ✅ **T2 — Phase B et tests de production, rouges avant** (fait le 2026-10-31, `201d5b80`, `11bea773`, `16e24114` ; aux réglages de production) : (p1) Rond avec le seul tome 50, PM 4/4 :
   `wind2_cast_pf` par le chemin de production, PM 3 ; (p2) une cible : `one_far_fix_pf` par le chemin de production, en classe B (la poussée consommée par
   i2b) ; (p3) l'interruption du tick 100 : `hurt100_pf` (R-EL-6) ; (p4) `UnhandledWeaponSpriteCodes({24}, catalogue, registre de production)`
   vide après la phase B, `[(C, 65)]` avant ; (p5) le témoin du sprite 154 (D-H4E2-9) : `UnhandledWeaponSpriteCodes({154}, catalogue, registre
   de production)` vaut `[(C, 65)]` avant et après (vert avant et après) ; les sept épingles de T0 (d) réécrites par dérivation, et le cas `item: 50` retiré de `InstantItemsProductionTests.P7` (l'entrée n'est plus un bouchon ; révision 1.3). La phase B câble les
   trois entrées `0x32` et inscrit `(C, 65)`.
-- ⏳ **T3 — ADR, plan, deux verifiers frais** (l'un sur les clés et leurs réglages). Mutants, au moins 30, tous tués sauf les équivalents
+- ✅ **T3 — ADR, plan, deux verifiers frais** (fait le 2026-10-31, `23d647fc`, `476cfb9c`, ADR-0119, les deux verifiers CONFIRMED ; l'un sur les clés et leurs réglages). Mutants, au moins 30, tous tués sauf les équivalents
   déclarés : les 75 non équivalents du modèle de la découverte (`disc/vec_selftest_w2.txt`) portés sur le C#, chaque famille avec son test
   tueur : la fenêtre ± 1 ((k1), (k2)) ; X et Y échangés ; l'arrêt au premier hors fenêtre, D8 ((k2), (w2) `skip_then_pick`) ; tous les résultats
   poussés ((k2)) ; l'index `+ 0x10` ou `+ 0x13`, les tables échangées, le facteur 3, les décalages 8 et 9 ((k1), (k2) les cardinales) ; le
