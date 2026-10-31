@@ -782,7 +782,7 @@ venu du binaire a été recalculé par un second agent ; les corrections de ces 
 | E20.eR | (2026-10-22, D-E20-60 ; détaillée au §1.27a ; **faite et CONFIRMED le 2026-10-22**, analyseur `d687972`, parent `ce7e1ac7`) Renommage de `BalanceLevel` (l'octet 9 de l'en-tête de carte) en `TileCutEffectId` à la source : l'exporteur Tiled de l'analyseur et sa doc, la ré-extraction des cartes, la copie `data-extracted/`, le convertisseur et l'export | export complet, preuve par manifeste | aucune (rien ne change en jeu) |
 | E20.e | Herbe coupée : `CheckAndTriggerTileEffect`, butin tiré par E20.e0 (les pas et la poussière passent à E20.e2, révision 3 ; **faite et CONFIRMED le 2026-10-23**, §1.27) | oracle ; arcs | L'herbe se coupe à l'épée et à la vague ; argent et cœurs tombent et se ramassent |
 | E20.eC | ✅ (**faite et CONFIRMED le 2026-10-30**, ADR-0116 ; 2026-10-27, D-E20-89 (4), D-E20-90 (1) ; **détaillée au §1.27b** ; avant E20.e2) Renommage de la propriété de carte `C` (l'octet `0xA` de l'en-tête, l'effet de poussière, 7 sur les 483 cartes) en `DustEffectId`, à la source : l'analyseur, la ré-extraction, le miroir, l'export complet ; une garde sur le projet réel | répétition à blanc ; manifeste | Rien en jeu (le nom seulement) |
-| E20.e2 | (2026-10-22, révision 3 d'E20.e ; prérequis E20.e ; **détaillée le 2026-10-27 au §1.27c**, après E20.eC, D-E20-89 (3)) Effets du héros sortis d'E20.e : `CreatePlayerAnimationEffects` (la poussière et le bruit de la course, l'atterrissage, les bruits de pas des sols qui en ont, le plongeon, la poussière de la cape ; la poussière de marche du sable va au thème 3) ; les bouchons « Stub (E20.e) » de `PlayerAnimationEffects` y renvoient | oracle ; arcs | Pas et poussière |
+| E20.e2 | ✅ (**faite et CONFIRMED le 2026-10-31**, ADR-0117 ; 2026-10-22, révision 3 d'E20.e ; prérequis E20.e ; **détaillée le 2026-10-27 au §1.27c**, après E20.eC, D-E20-89 (3)) Effets du héros sortis d'E20.e : `CreatePlayerAnimationEffects` (la poussière et le bruit de la course, l'atterrissage, les bruits de pas des sols qui en ont, le plongeon, la poussière de la cape ; la poussière de marche du sable va au thème 3) ; les bouchons « Stub (E20.e) » de `PlayerAnimationEffects` y renvoient | oracle ; arcs | Pas et poussière |
 | E20.f | Autres armes (D-E20-7) : charge et aura, fléau et rebond, baguettes, arcs, projectiles par l'apparition d'E20.e0 et les gestionnaires propres au héros, vague de l'épée C61 et flèches chargées C94 (D-E20-18), `0xC0`/`0xC1` | oracle ; arcs | Sauvegarde de test avec les armes (à créer) |
 | E20.g | Porter, poser, lancer (`PlayerTryAction`, `UpdatePlayerCarriedEntity`) ; caisses et jarres redeviennent des obstacles (fin de l'écart D-E19-28/D-E19-46) ; barricade de la 392 (O-E20-5) | oracle ; arcs | Soulever et lancer une caisse ; la 392 |
 | E20.h | Objets du Rond (`TryUseItem`) : graines, bombes (gestionnaire E12), magie, potions ; le couvercle de la 362 | oracle ; arcs | La 362 |
@@ -11463,7 +11463,31 @@ convertisseur autre que son commentaire ; le moteur ; les modifications locales 
   copie neutralisée) ; (4) en dernier, un export complet en place, en fenêtre calme : `m` contre `m1` : `report.json` seul, et `rg -l
   --no-ignore DustEffectId alundra-project` vide.
 
-### 1.27c E20.e2 — Les pas et la poussière du héros : les trois bouchons de `CreatePlayerAnimationEffects` (D-E20-88 (2), D-E20-89 (3)) ⏳ (détaillée le 2026-10-27 ; thème 2 ; après E20.eC ; révision 0 relue : REVISE ; révision 1 relue : REVISE ; révision 1.1 du 2026-10-27 après disposition, relue à la clôture : REVISE (un point) ; **révision 1.2** du 2026-10-27, la correction de ce point ; reprise sans nouvelle relecture sur décision de l'auteur, D-E20-91)
+### 1.27c E20.e2 — Les pas et la poussière du héros : les trois bouchons de `CreatePlayerAnimationEffects` (D-E20-88 (2), D-E20-89 (3)) ✅ (**faite et CONFIRMED le 2026-10-31**, `ea3fa44a` à `ae955228` et la clôture, ADR-0117, recettes de l'auteur dues : `herbe-m14`, `swim-m14`, les sols des pentes 1 à 3, `cape-m402` ; détaillée le 2026-10-27 ; thème 2 ; après E20.eC ; révision 0 relue : REVISE ; révision 1 relue : REVISE ; révision 1.1 du 2026-10-27 après disposition, relue à la clôture : REVISE (un point) ; **révision 1.2** du 2026-10-27, la correction de ce point ; reprise sans nouvelle relecture sur décision de l'auteur, D-E20-91)
+
+**Résultats et écarts de l'exécution (2026-10-31, acceptés par la session principale, `docs/plan-e20-annexe/e20-e2/`).**
+- **Mesures** : 9 152 tests, zéro échec, en Release et en Debug (8 412 + 740, sept partitions) ; 692 tests rouges au squelette, dont 419 neufs et 273 existants aux colonnes élargies ; 32 mutants réels
+  tués, aucun survivant, plus 4 et 2 à la reprise ; manifestes de l'oracle identiques sur deux exécutions (884 fichiers) ; DLL du projet égale à la sortie Debug.
+- **Tests déplacés** : exactement les 27 cas en 7 méthodes de T0 (e), mesurés par le troisième verifier en compilant les tests de `17fc710e` contre la production du HEAD : `HeroItemUseTests.A7` (21),
+  `HeroJumpTests.UJSND`, `FlailBounceTests` (2), `SandCapeWorldTests.C4`, `ShipCorridorArcTests.A5r`, `ShipBarricadeArcTests.B6` (un cas). Les quatre derniers ne figuraient pas sur la liste écrite
+  au plan ; T0 les a prédits par exécution, c'est la liste qui fait foi.
+- **D-E2-7 corrigée à l'exécution** (T1, ADR-0117) : voir la décision.
+- **(f1)** : le passage de la direction de 3 à 0 n'est pas atteignable par une diagonale tenue, qui garde l'axe de la direction ; le test porte sur 3 → 2 et 1 → 0, au tick 33, et la clé X9 de l'oracle sert le second nuage.
+- **(m1)** porte sur 573 des 637 clés : G10 sort (son oracle force le quartet du dash, le montage non), `g2/R2-mapedge` sort (le bord de carte a ses tests), neuf clés de mur est s'arrêtent au tick 85 (le `+0x1C`
+  de la DLL y a un tick de retard, O-E19-42). X et Y s'y comparent à 16 unités de 1/65536 px, la convention des tests de nage ; la mesure sans tolérance du premier verifier donne 2 212 effets, 0 écart
+  de nombre, d'id, de Z, de `ForceX` et de `ForceY`, X et Y exacts sauf 9 effets à 1 unité sur ces neuf clés.
+- **(w1)** et **(w2)** tournent sur le vrai monde, sans comparer les forces (le générateur y avance à chaque tick) ; **(w4)** est un test de montage sur `w10/W10-dive-LR`, pas le vrai `swim-m14`.
+- **Mutants** : M15 (`/ 4` en `/ 2`) et M05 (la table d'eau) sont tués par (c1) seul, pas par (w4) ni (m1) comme le plan le prédisait. M20 ne s'applique pas à la lettre (`CreateNow` fait une case, pas une
+  opération) : il applique l'opération tout de suite sur la réserve de la scène.
+- **Le premier verifier a réfuté** : (w5) sous la cape manquait alors que E20.h2 est faite (P2). T1 l'avait renvoyé à T2c, qui ne l'a pas écrit, faute d'oracle pour les nombres. Sa sonde a montré que
+  la cadence, l'id et le Z se dérivent. Corrigé par `b43d76bd` (tests et deux commentaires, aucun comportement) : `W5_TheCapeWalk_…` (ticks 81 à 121 par pas de 8), `W5_TheCapeDash_…` (77, 81, 85, 89),
+  `A1_…` (les axes des forces du corps au créateur).
+- **Verifiers** : le premier REFUTED (F1 ci-dessus) ; le troisième, sur `ae955228` : CONFIRMED (9 152 tests en Release et en Debug, les six mutations de la reprise tuées, la liste déplacée identique
+  à T0 (e)).
+- **Différés (P3, sans correction)** : **A2**, la garde de zéro du binaire (`beqz` en `0x8002FC30`, `0x8002FF14`, `0x800302E8`) manque : la DLL créerait l'effet 0 pour un `DustEffectId` nul, cas
+  inatteignable, 483 cartes à 7 ; le plan disait « si non nul », et T1 n'a aucune ligne d'oracle pour ce cas. **V1**, le second appel de `CreateRunDust` (`PlayerAnimationEffects.cs:264`, la charge et
+  la glissade) n'a pas son épingle d'axes : le code est juste, l'échange des forces y survit aux 1 159 tests ciblés. **`HeroDustDrawCounter`** compte deux tirages par nuage d'atterrissage : faux sur une
+  pente d'eau, où aucun arc qui s'en sert n'atterrit, et la classe le dit.
 
 **Provenance.** Lecture seule du 2026-10-27 (HEAD `539d4cf4`) et sa critique fraîche, CONFIRMÉE avec trois corrections, une citation d'ADR
 redressée et dix ajouts repris ici, dans le scratchpad de la session principale (`scratchpad/t2-feedback/e2-dust/` et `e2-dust-critic/` :
@@ -11579,7 +11603,7 @@ d'atterrissage.
 - **D-E2-6** — La direction des forces de la préparation est celle du début du tick (`TickFacing`, passée à `Create` par ses deux appels),
   jamais `AnimationDirection` (écrite en fin d'image).
 - **D-E2-7** — Le Z d'un effet vaut le sol + 1 (`+0x134` du binaire) : `FloorHeight + 1` sur un sol nu ; sur un support d'entité, la DLL
-  porte déjà la valeur du binaire (`candidateTop + 1`) et rien ne s'ajoute ; un test épingle les deux.
+  porte déjà la valeur du binaire (`candidateTop + 1`) et rien ne s'ajoute ; un test épingle les deux. **Corrigée par T1 le 2026-10-30 (ADR-0117)** : un Beannoid sorti de la vraie fabrique a `PosZ = 0x500000` où le binaire a `0x500001`, le sol sous le héros y vaut donc la valeur du binaire moins un, comme sur un sol nu ; `FloorHeight + 1` vaut partout, le test épingle le `0x80001` de l'oracle.
 - **D-E2-8** — La couture de test : les créateurs des pas et de la poussière notifient une couture dédiée (son nom passe la garde), pas
   `NativeEffects.CreatedForTests` : les bancs qui lisent celle-ci sans filtre ne voient pas les nuages (ils en voient les tirages, que
   l'inventaire de T0 compte).
@@ -11595,7 +11619,7 @@ d'atterrissage.
 natifs qui lisent l'octet ; le moteur ; le convertisseur et les données (le nom de l'octet est E20.eC).
 
 **Tâches.**
-- ⏳ **T0 — Versement, oracle, sondes, inventaire** (commit de docs). (a) Le HEAD de départ et la suite à zéro échec ; la propriété
+- ✅ **T0 — Versement, oracle, sondes, inventaire** (fait le 2026-10-30, `ea3fa44a` ; commit de docs). (a) Le HEAD de départ et la suite à zéro échec ; la propriété
   `DustEffectId` présente dans les `.tileMap` exportés (sinon E20.eC n'est pas faite : arrêt) ; (b) verser la lecture et sa critique à
   `docs/plan-e20-annexe/e20-e2-disc/` ; (c) **l'oracle** : copier `dust_probe.py`, `sand_probe.py` et la copie du harnais d'E20.d à
   `docs/plan-e20-annexe/e20-e2/oracle/`, rejouer les 22 scénarios et les groupes G1 à G10 et W1 à W10 avec le réservoir à emplacements,
@@ -11612,7 +11636,7 @@ natifs qui lisent l'octet ; le moteur ; le convertisseur et les données (le nom
   (`:620-700`), `HeroAttackTests` (`:40`, `:159-161`), `HeroChargeTests` (`:654-685`), `HeroJumpTests` (`:262-312`, `[10]` devient
   `[10, 11]`), `ArrowLifeTests` (`:497-511`, la comparaison du générateur rétablie) et les bancs qui courent ou atterrissent avec une scène
   (les clés de générateur `0xAFBE9EAC`, `0x24D2C78A`, `0xC81B4C37`) ; chacun réécrit par dérivation de l'oracle (D-E0B-8), jamais collé.
-- ⏳ **T1 — Tests d'abord** (rouges avant, puis le code) : (t1) les tables contre l'exécutable, mot à mot ; (c1) les créateurs purs sur un
+- ✅ **T1 — Tests d'abord** (fait le 2026-10-30, `0da80d62`, `4c0e68ed`, `4ab78fb6` ; rouges avant, puis le code) : (t1) les tables contre l'exécutable, mot à mot ; (c1) les créateurs purs sur un
   réservoir nu, graines fixées, contre les lignes de l'oracle (course, glissade et charge, éclaboussure des pentes 1 et 2, préparation,
   plongeon, sable, atterrissage à trois nuages et à éclaboussure), dont le réservoir plein (ni création ni tirage) ; (c2) (révision 1) **les tirages
   différés** : sur un banc à scène d'effets, l'appel du corps de la course et de l'atterrissage ne fait bouger ni le générateur ni le
@@ -11628,10 +11652,10 @@ natifs qui lisent l'octet ; le moteur ; le convertisseur et les données (le nom
   l'eau profonde (`swim-m14`) ; (w5) le sable par un état forcé (`0x23`, `0x24`) et, si E20.h2 est faite, sous la cape ; (g1) (révision 1) la
   couture dédiée (D-E2-8), directement : Alundra court puis atterrit avec une scène ; la couture dédiée reçoit les nuages et les
   éclaboussures, `NativeEffects.CreatedForTests` n'en reçoit aucun ; puis le code.
-- ⏳ **T2 — Le code, trois commits** : (T2a) la course : la préparation (le son, la poussière), `0x03`, `0x04`, `0x2A`, les sons de marche
+- ✅ **T2 — Le code, trois commits** (fait le 2026-10-30, `042b412b`, `9df30764`, `9912b8eb`, `24df5bc9`) : (T2a) la course : la préparation (le son, la poussière), `0x03`, `0x04`, `0x2A`, les sons de marche
   (`0x01`, `0x07`), le lecteur, la garde de l'id, la direction ; (T2b) l'atterrissage ; (T2c) le plongeon et le sable. Les tests de T0 (e)
   réécrits par dérivation au commit qui les fait bouger.
-- ⏳ **T3 — Suites, mutants, ADR.** La suite entière en Release (copie neutralisée) puis en Debug en dernier, zéro échec, partitions
+- ✅ **T3 — Suites, mutants, ADR** (fait le 2026-10-30, `16265714`, ADR-0117). La suite entière en Release (copie neutralisée) puis en Debug en dernier, zéro échec, partitions
   disjointes ; les traces de la 389 ; `cmp` ; `check_names.py --rules` ; au moins 20 mutants réels, chacun tué par le test qu'il nomme : la
   cadence de course `& 3` en `& 7` ((c1), (w1)) ; le facteur de glissade +32 en -128 ((c1) : la glissade `0x2A`, `FX` à +⅛ de la force et non -½) ; le `>> 8` des forces omis ((c1)) ; la base de
   `FZ` omise ((c1)) ; la table d'eau non choisie sur les pentes 1, 2 et 4 ((c1), (m1)) ; `n = +0xB0` au lieu de `+0xB0 - 1` ((c1) : la préparation à `+0xB0 = 0`, aucun nuage, et à `+0xB0 = 1`, le masque `[0]`) ; deux
@@ -11641,7 +11665,7 @@ natifs qui lisent l'octet ; le moteur ; le convertisseur et les données (le nom
   le signe du décalage X du sable ((c1)) ; le mode 1 sans les pas ((w3)) ; le verrou d'atterrissage ignoré ((w3)) ; les créateurs qui
   notifient `CreatedForTests` ((g1), un nuage trouvé dans `CreatedForTests`) ; `CreateNow` au lieu de la file ((c2), les tirages différés) ; un ADR neuf (numéro libre recompté
   sur toutes les branches) ; la ligne d'enveloppe et la doc de classe de `PlayerAnimationEffects` à jour.
-- ⏳ **T4 — Verifiers frais** (la session principale) : un sur la tranche, un sur les épingles.
+- ✅ **T4 — Verifiers frais** (la session principale) : un sur la tranche, un sur les épingles (fait le 2026-10-31 : REFUTED, la correction `b43d76bd`, puis CONFIRMED).
 
 **Acceptation.** Les sorties de T0 (c) identiques sur deux exécutions ; les sondes tenues ; les tests de T1 rouges avant et verts après
 (nommés) ; les mutants tous tués ; la suite en Release et en Debug, zéro échec ; les tests déplacés ⊂ la liste de T0 (e), chacun réécrit par
