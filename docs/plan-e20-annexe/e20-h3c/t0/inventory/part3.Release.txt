@@ -1,0 +1,35 @@
+Série de tests pour D:\development\repo\alundra-casaengine-project-converter\Alundra.Tests\bin\Release\net9.0-windows\Alundra.Tests.dll (.NETCoreApp,Version=v9.0)
+Au total, 1 fichiers de test ont correspondu au modèle spécifié.
+[xUnit.net 00:00:07.06]     Alundra.Tests.Ai.NativeSpriteRegistryTests.ProductionRunner_RegistryHoldsTheHandlersOfTheBeannoidTheMurutaTheSwordWaveAndThePickupObjects_AndTheSwitchIsOn [FAIL]
+  Échoué Alundra.Tests.Ai.NativeSpriteRegistryTests.ProductionRunner_RegistryHoldsTheHandlersOfTheBeannoidTheMurutaTheSwordWaveAndThePickupObjects_AndTheSwitchIsOn [1 ms]
+  Message d'erreur :
+   Assert.Equal() Failure: Values differ
+Expected: 31
+Actual:   33
+  Arborescence des appels de procédure :
+     at Alundra.Tests.Ai.NativeSpriteRegistryTests.ProductionRunner_RegistryHoldsTheHandlersOfTheBeannoidTheMurutaTheSwordWaveAndThePickupObjects_AndTheSwitchIsOn() in D:\development\repo\alundra-casaengine-project-converter\Alundra.Tests\Ai\NativeSpriteRegistryTests.cs:line 60
+   at System.RuntimeMethodHandle.InvokeMethod(Object target, Void** arguments, Signature sig, Boolean isConstructor)
+   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+[xUnit.net 00:00:43.86]     Alundra.Tests.Ai.Items.WindTome1ProductionTests.P5_TheInvariants_TheRegistryOfProductionHoldsTheSame31Keys_TheWiredWeaponTypesAreTheSame_NothingIsRegisteredForTheSprite22 [FAIL]
+  Échoué Alundra.Tests.Ai.Items.WindTome1ProductionTests.P5_TheInvariants_TheRegistryOfProductionHoldsTheSame31Keys_TheWiredWeaponTypesAreTheSame_NothingIsRegisteredForTheSprite22 [< 1 ms]
+  Message d'erreur :
+   Assert.Equal() Failure: Values differ
+Expected: 31
+Actual:   33
+  Arborescence des appels de procédure :
+     at Alundra.Tests.Ai.Items.WindTome1ProductionTests.P5_TheInvariants_TheRegistryOfProductionHoldsTheSame31Keys_TheWiredWeaponTypesAreTheSame_NothingIsRegisteredForTheSprite22() in D:\development\repo\alundra-casaengine-project-converter\Alundra.Tests\Ai\Items\WindTome1ProductionTests.cs:line 120
+   at System.RuntimeMethodHandle.InvokeMethod(Object target, Void** arguments, Signature sig, Boolean isConstructor)
+   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+[xUnit.net 00:00:45.49]     Alundra.Tests.Ai.Items.WindTome1AiTests.E1_NoKeyIsAddedToTheRegistryOfProduction_TheCountIsTheOneOfTheStartingHead [FAIL]
+  Échoué Alundra.Tests.Ai.Items.WindTome1AiTests.E1_NoKeyIsAddedToTheRegistryOfProduction_TheCountIsTheOneOfTheStartingHead [< 1 ms]
+  Message d'erreur :
+   Assert.Equal() Failure: Values differ
+Expected: 31
+Actual:   33
+  Arborescence des appels de procédure :
+     at Alundra.Tests.Ai.Items.WindTome1AiTests.E1_NoKeyIsAddedToTheRegistryOfProduction_TheCountIsTheOneOfTheStartingHead() in D:\development\repo\alundra-casaengine-project-converter\Alundra.Tests\Ai\Items\WindTome1AiTests.cs:line 60
+   at System.RuntimeMethodHandle.InvokeMethod(Object target, Void** arguments, Signature sig, Boolean isConstructor)
+   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+Message du collecteur de données 'Blame' : Tous les tests ont fini de s'exécuter. Le fichier de séquence ne sera pas généré.
+
+Échoué!  - échec :     3, réussite :   595, ignorée(s) :     0, total :   598, durée : 4 m 27 s - Alundra.Tests.dll (net9.0)

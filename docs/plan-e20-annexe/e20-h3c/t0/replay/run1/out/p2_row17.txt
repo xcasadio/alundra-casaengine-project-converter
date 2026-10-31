@@ -1,0 +1,65 @@
+=== P2 oracle: beans thrown north from the tile (11, 17), hero pixel (276, 280) z 16, pot real at (276, 248) z 16
+t001 H ta=0x0 c2c=0x0 x=276.0 y=280.0 z=16.00 | POT st=2 ta=0 z=16.00
+t004 H ta=0x5 c2c=0x80128258 x=276.0 y=280.0 z=16.00 | BEAN2 st=1 ta=0 gr=0 aend=0 pos=(276.00,280.00,16.00) sup=0x0 | snd 44
+t005 BEAN2 st=2 ta=0 gr=0 aend=0 pos=(276.00,280.00,17.00) sup=0x0
+t006 BEAN2 st=2 ta=0 gr=0 aend=0 pos=(276.00,280.00,18.00) sup=0x0
+t007 BEAN2 st=2 ta=0 gr=0 aend=0 pos=(276.00,280.00,19.00) sup=0x0
+t008 BEAN2 st=2 ta=0 gr=0 aend=0 pos=(276.00,280.00,20.00) sup=0x0
+t009 BEAN2 st=2 ta=0 gr=0 aend=0 pos=(276.00,280.00,21.00) sup=0x0
+t010 BEAN2 st=2 ta=0 gr=0 aend=0 pos=(276.00,280.00,22.00) sup=0x0
+t011 BEAN2 st=2 ta=0 gr=0 aend=0 pos=(276.00,280.00,23.00) sup=0x0
+t012 BEAN2 st=2 ta=0 gr=0 aend=0 pos=(276.00,280.00,24.00) sup=0x0
+t013 BEAN2 st=2 ta=0 gr=0 aend=0 pos=(276.00,280.00,25.00) sup=0x0
+t014 BEAN2 st=2 ta=0 gr=0 aend=0 pos=(276.00,280.00,26.00) sup=0x0
+t015 BEAN2 st=2 ta=0 gr=0 aend=0 pos=(276.00,280.00,27.00) sup=0x0
+t016 BEAN2 st=2 ta=0 gr=0 aend=0 pos=(276.00,280.00,28.00) sup=0x0
+t017 BEAN2 st=2 ta=0 gr=0 aend=0 pos=(276.00,280.00,29.00) sup=0x0
+t018 BEAN2 st=2 ta=0 gr=0 aend=0 pos=(276.00,280.00,30.00) sup=0x0
+t019 BEAN2 st=2 ta=0 gr=0 aend=0 pos=(276.00,280.00,31.00) sup=0x0
+t020 BEAN2 st=2 ta=0 gr=0 aend=0 pos=(276.00,280.00,32.00) sup=0x0
+t021 BEAN2 st=2 ta=0 gr=0 aend=0 pos=(276.00,280.00,33.00) sup=0x0
+t022 BEAN2 st=2 ta=0 gr=0 aend=0 pos=(276.00,280.00,34.00) sup=0x0
+t023 BEAN2 st=2 ta=0 gr=0 aend=0 pos=(276.00,280.00,35.00) sup=0x0
+t024 BEAN2 st=2 ta=0 gr=0 aend=0 pos=(276.00,280.00,36.00) sup=0x0
+t025 BEAN2 st=2 ta=0 gr=0 aend=0 pos=(276.00,280.00,37.00) sup=0x0
+t026 BEAN2 st=2 ta=0 gr=0 aend=0 pos=(276.00,280.00,38.00) sup=0x0
+t027 BEAN2 st=2 ta=0 gr=0 aend=0 pos=(276.00,280.00,39.00) sup=0x0
+t028 BEAN2 st=2 ta=0 gr=0 aend=0 pos=(276.00,280.00,40.00) sup=0x0
+t029 BEAN2 st=2 ta=0 gr=0 aend=0 pos=(276.00,280.00,41.00) sup=0x0
+t030 BEAN2 st=2 ta=0 gr=0 aend=0 pos=(276.00,280.00,42.00) sup=0x0
+t031 BEAN2 st=2 ta=0 gr=0 aend=0 pos=(276.00,280.00,43.00) sup=0x0
+t032 BEAN2 st=2 ta=0 gr=0 aend=0 pos=(276.00,280.00,44.00) sup=0x0
+t033 BEAN2 st=2 ta=0 gr=0 aend=0 pos=(276.00,280.00,45.00) sup=0x0
+t034 BEAN2 st=2 ta=0 gr=0 aend=0 pos=(276.00,280.00,46.00) sup=0x0
+t035 BEAN2 st=2 ta=0 gr=0 aend=0 pos=(276.00,280.00,47.00) sup=0x0
+t036 BEAN2 st=2 ta=0 gr=0 aend=0 pos=(276.00,280.00,48.00) sup=0x0
+t050 H ta=0x9 c2c=0x0 x=276.0 y=280.0 z=16.00 | BEAN2 st=2 ta=2 gr=0 aend=0 pos=(276.00,279.00,52.00) sup=0x80127d30 | snd 26
+t051 BEAN2 st=2 ta=2 gr=0 aend=0 pos=(276.00,278.00,55.50) sup=0x0
+t052 BEAN2 st=2 ta=2 gr=0 aend=0 pos=(276.00,277.00,58.50) sup=0x0
+t053 BEAN2 st=2 ta=2 gr=0 aend=0 pos=(276.00,276.00,61.00) sup=0x0
+t054 BEAN2 st=2 ta=2 gr=0 aend=0 pos=(276.00,275.00,63.00) sup=0x0
+t055 BEAN2 st=2 ta=2 gr=0 aend=0 pos=(276.00,274.00,64.50) sup=0x0
+t056 BEAN2 st=2 ta=2 gr=0 aend=0 pos=(276.00,273.00,65.50) sup=0x0
+t057 BEAN2 st=2 ta=2 gr=0 aend=0 pos=(276.00,272.00,66.00) sup=0x0
+t058 BEAN2 st=2 ta=2 gr=0 aend=0 pos=(276.00,271.00,66.00) sup=0x0
+t059 BEAN2 st=2 ta=2 gr=0 aend=0 pos=(276.00,270.00,65.50) sup=0x0
+t060 BEAN2 st=2 ta=2 gr=0 aend=0 pos=(276.00,269.00,64.50) sup=0x0
+t061 BEAN2 st=2 ta=2 gr=0 aend=0 pos=(276.00,268.00,63.00) sup=0x0
+t062 BEAN2 st=2 ta=2 gr=0 aend=0 pos=(276.00,267.00,61.00) sup=0x0
+t063 BEAN2 st=2 ta=2 gr=0 aend=0 pos=(276.00,266.00,58.50) sup=0x0
+t064 BEAN2 st=2 ta=2 gr=0 aend=0 pos=(276.00,265.00,55.50) sup=0x0
+t065 BEAN2 st=2 ta=2 gr=0 aend=0 pos=(276.00,264.00,52.00) sup=0x0
+t066 BEAN2 st=2 ta=2 gr=0 aend=0 pos=(276.00,263.00,48.00) sup=0x0
+t067 BEAN2 st=2 ta=2 gr=0 aend=0 pos=(276.00,262.00,43.50) sup=0x0
+t068 BEAN2 st=2 ta=2 gr=0 aend=0 pos=(276.00,261.00,38.50) sup=0x0
+t069 BEAN2 st=2 ta=2 gr=0 aend=0 pos=(276.00,260.00,33.00) sup=0x0
+t070 BEAN2 st=2 ta=2 gr=1 aend=0 pos=(276.00,259.00,32.00) sup=0x0
+t071 BEAN2 st=3 ta=1 gr=1 aend=0 pos=(276.00,259.00,32.00) sup=0x80127fc4
+t072 BEAN2 st=4 ta=1 gr=1 aend=0 pos=(276.00,259.00,32.00) sup=0x80127fc4 | POT st=2 ta=1 z=16.00 | snd 31
+t073 fx effect_3BDD8 [0, 14, 0, 18087936, 16252928, 1048577]
+t077 fx effect_3BDD8 [0, 14, 0, 18087936, 16252928, 1048577]
+t081 fx effect_3BDD8 [0, 14, 0, 18087936, 16252928, 1048577]
+t085 fx effect_3BDD8 [0, 14, 0, 18087936, 16252928, 1048577]
+t089 fx effect_3BDD8 [0, 14, 0, 18087936, 16252928, 1048577]
+t093 fx effect_3BDD8 [0, 14, 0, 18087936, 16252928, 1048577]
+t094 POT st=2 ta=2 z=16.00

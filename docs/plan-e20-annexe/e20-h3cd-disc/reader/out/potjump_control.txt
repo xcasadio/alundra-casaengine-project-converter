@@ -1,0 +1,25 @@
+=== mode control pot None hero start x 100.0 y 100.0
+ t  1 H ta=0x0 ca=0x0 z=0.0000 fz=0 gnd=1 sup=0x0 st=2 |  
+ t 10 H ta=0x2b ca=0x2b z=5.0000 fz=327680 gnd=0 sup=0x0 st=2 |  [('sound', 10)]
+ t 11 H ta=0x2d ca=0x2d z=9.5000 fz=294912 gnd=0 sup=0x0 st=2 |  [('sound', 0)]
+ t 12 H ta=0x2d ca=0x2d z=13.5000 fz=262144 gnd=0 sup=0x0 st=2 |  
+ t 13 H ta=0x2d ca=0x2d z=17.0000 fz=229376 gnd=0 sup=0x0 st=2 |  
+ t 14 H ta=0x2d ca=0x2d z=20.0000 fz=196608 gnd=0 sup=0x0 st=2 |  
+ t 15 H ta=0x2d ca=0x2d z=22.5000 fz=163840 gnd=0 sup=0x0 st=2 |  
+ t 16 H ta=0x2d ca=0x2d z=24.5000 fz=131072 gnd=0 sup=0x0 st=2 |  
+ t 17 H ta=0x2d ca=0x2d z=26.0000 fz=98304 gnd=0 sup=0x0 st=2 |  
+ t 18 H ta=0x2d ca=0x2d z=27.0000 fz=65536 gnd=0 sup=0x0 st=2 |  
+ t 19 H ta=0x2d ca=0x2d z=27.5000 fz=32768 gnd=0 sup=0x0 st=2 |  
+ t 20 H ta=0x2d ca=0x2d z=27.5000 fz=0 gnd=0 sup=0x0 st=2 |  
+ t 21 H ta=0x2d ca=0x2d z=27.0000 fz=-32768 gnd=0 sup=0x0 st=2 |  
+ t 22 H ta=0x2d ca=0x2d z=26.0000 fz=-65536 gnd=0 sup=0x0 st=2 |  
+ t 23 H ta=0x2d ca=0x2d z=24.5000 fz=-98304 gnd=0 sup=0x0 st=2 |  
+ t 24 H ta=0x2d ca=0x2d z=22.5000 fz=-131072 gnd=0 sup=0x0 st=2 |  
+ t 25 H ta=0x2d ca=0x2d z=20.0000 fz=-163840 gnd=0 sup=0x0 st=2 |  
+ t 26 H ta=0x2d ca=0x2d z=17.0000 fz=-196608 gnd=0 sup=0x0 st=2 |  
+ t 27 H ta=0x2d ca=0x2d z=13.5000 fz=-229376 gnd=0 sup=0x0 st=2 |  
+ t 28 H ta=0x2d ca=0x2d z=9.5000 fz=-262144 gnd=0 sup=0x0 st=2 |  
+ t 29 H ta=0x2d ca=0x2d z=5.0000 fz=-294912 gnd=0 sup=0x0 st=2 |  
+ t 30 H ta=0x2d ca=0x2d z=0.0000 fz=-327680 gnd=1 sup=0x0 st=2 |  
+ t 31 H ta=0x0 ca=0x0 z=0.0000 fz=0 gnd=1 sup=0x0 st=2 |  [('sound', 11), ('effect_3BDD8', [0, 7]), ('effect_3BDD8', [0, 7]), ('effect_3BDD8', [0, 7]), ('sound', 0)]
+ t 32 H ta=0x0 ca=0x0 z=0.0000 fz=0 gnd=1 sup=0x0 st=2 |  

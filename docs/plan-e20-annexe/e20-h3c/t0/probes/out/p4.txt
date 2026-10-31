@@ -1,0 +1,8 @@
+at the birth: Gravity=0 MaxFallSpeed=0 WalkabilityMask=0x00000040 Flags=0x00332380
+flags written as C73 does, Resync NOT called: Gravity=0 MaxFallSpeed=0 WalkabilityMask=0x00000040 Flags=0x00332390
+after ResyncControllerFromFlags (C73): Gravity=0 MaxFallSpeed=0 WalkabilityMask=0x00000040 Flags=0x00332390
+C73: settings identical with and without the call: True
+flags written as E21 does, Resync NOT called: Gravity=0 MaxFallSpeed=0 WalkabilityMask=0x00000040 Flags=0x003323C0
+after ResyncControllerFromFlags (E21): Gravity=0 MaxFallSpeed=0 WalkabilityMask=0x00000040 Flags=0x003323C0
+E21: settings identical with and without the call: True
+WalkabilityMaskFor(0x332380) = 0x00000040, BaseWalkabilityMask = 0x00000040

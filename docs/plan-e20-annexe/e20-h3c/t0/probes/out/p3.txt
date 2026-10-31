@@ -1,0 +1,6 @@
+startAt=500 control(no Circle)=False: itemInUse=1F carrying=1 menuActive=False
+startAt=2 control(no Circle)=True: itemInUse=0 carrying=0 menuActive=True
+startAt=244 control(no Circle)=False: itemInUse=1F carrying=1 menuActive=False
+startAt=243 control(no Circle)=False: itemInUse=1F carrying=1 menuActive=False
+startAt=100 control(no Circle)=False: itemInUse=1F carrying=1 menuActive=False
+startAt=2 control(no Circle)=False: itemInUse=1F carrying=1 menuActive=False

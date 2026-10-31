@@ -1,0 +1,6 @@
+A20  vectors 4000 mismatches 0 covered 3/3
+C74  vectors 4000 mismatches 0 covered 124/124
+
+real	0m14.254s
+user	0m0.015s
+sys	0m0.030s

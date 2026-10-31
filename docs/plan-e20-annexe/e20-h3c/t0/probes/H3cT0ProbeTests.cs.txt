@@ -1,0 +1,390 @@
+#nullable enable
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.IO;
+using System.Linq;
+using System.Reflection;
+using System.Text;
+using Alundra.Audio;
+using Alundra.Entities;
+using Alundra.Events;
+using Alundra.Hero;
+using Alundra.Maps;
+using Alundra.Session;
+using Alundra.Tests.Audio;
+using Alundra.Tests.Support;
+using Alundra.Transitions;
+using Alundra.UI.Inventory;
+using Xunit;
+
+namespace Alundra.Tests.Ai.Items;
+
+/// <summary>
+/// E20.h3c T0 (docs/plan-e20-heros.md section 1.30.4a, T0 (d)): the THROWAWAY probes of the DLL P1 to P4, never committed as code (filed as .cs.txt in docs/plan-e20-annexe/e20-h3c/t0/probes/). The bench is the one of BombHandsRun (a real world of map 14 emptied of its entities, a flat synthetic
+/// field, the real hero, the native handlers on), the beans are the prefab of the global sprite 1 born by the interface; the start, the driver and the cancel of the item 0x1F are throwaway functions installed by the seams of PlayerManager, and a throwaway (C, 73) is registered on the registry of the run.
+/// Rows go to the folder named by the environment variable H3C_OUT.
+/// </summary>
+[Collection(MusicPlayerSingletonCollection.Name)]
+public sealed class H3cT0ProbeTests : IDisposable
+{
+    private const uint Circle = PadState.Circle;
+    private const uint Square = PadState.Square;
+    private const uint Right = PadState.Right;
+    private const uint Start = PadState.Start;
+    private const int BeanItem = 0x1F;
+    private const int PotSprite = 153;
+
+    public H3cT0ProbeTests() => Reset();
+
+    public void Dispose() => Reset();
+
+    private static void Reset()
+    {
+        PlayerManager.ItemStartForTests = null;
+        PlayerManager.ItemDriverForTests = null;
+        PlayerManager.ItemCancelForTests = null;
+        EventProgramRunner.NativeSpriteTypeFilterForTests = null;
+        GameState.Instance.ResetForTests();
+        WarpDirector.Instance.ResetForTests();
+        InventoryDirector.Instance.ResetForTests();
+    }
+
+    private static string Out(string name)
+    {
+        var dir = Environment.GetEnvironmentVariable("H3C_OUT") ?? Path.GetTempPath();
+        Directory.CreateDirectory(dir);
+        return Path.Combine(dir, name);
+    }
+
+    // -------- the throwaway wiring of the item 0x1F --------
+
+    /// <summary>The throwaway start of the beans: the refusals of 0x80034224, the birth by the interface (global page, index 1), the hands. The answer 0 puts the item in use.</summary>
+    private static int ThrowawayStart(EntityScriptProxy hero, uint item)
+    {
+        if (item != BeanItem)
+        {
+            return 1;
+        }
+
+        var host = hero.ScriptHost;
+        if (hero.CarriedEntity != null || hero.Slope_18c == 4 || hero.ItemInUse != 0)
+        {
+            host?.SoundPlayer?.PlaySfx(3);
+            return 1;
+        }
+
+        if (host is not IEntityWorldContext world)
+        {
+            return 1;
+        }
+
+        var bean = world.SpawnEntityBySpriteIndex(hero, false, 1, hero.PosX, hero.PosY, hero.PosZ, 0);
+        if (bean == null)
+        {
+            return 1;
+        }
+
+        bean.JoinsBirthTick = false;
+        PlayerManager.PutInHands(hero, bean);
+        bean.PushLogicalPositionToRoot(keepSubPixel: true);
+        return 0;
+    }
+
+    private static int ThrowawayDriver(EntityScriptProxy hero, uint item)
+        => hero.CarriedEntity?.GameplayProxy is EntityScriptProxy { SpriteType: 1 } ? 0 : 1;
+
+    /// <summary>The throwaway (C, 73) for the sprite type 1: what the binary does at the throw (carried with a code: the flight, the links cleared, DeactivateOnImpact, the flags handed to the controller), the status 3 once free and on the ground.</summary>
+    private static void ThrowawayC73(EntityScriptProxy bean, IEntityWorldContext context, GameState state)
+    {
+        if (bean.PlatformEntity != null)
+        {
+            if (bean.Flags2 == 0)
+            {
+                bean.TargetAnimationId = 0;
+                return;
+            }
+
+            bean.TargetAnimationId = 2;
+            bean.Flags2 = 0;
+            if (bean.PlatformEntity.GameplayProxy is EntityScriptProxy carrier)
+            {
+                carrier.CarriedEntity = null;
+            }
+
+            bean.Flags |= EntityFlags.DeactivateOnImpact;
+            bean.ResyncControllerFromFlags();
+            bean.PlatformEntity = null;
+            return;
+        }
+
+        if (bean.IsOnGround != 0)
+        {
+            bean.Status = EntityStatus.Deactivated;
+        }
+    }
+
+    // -------- the bench --------
+
+    private sealed class Probe : IDisposable
+    {
+        internal readonly ArcRun Arc;
+        internal readonly CutBench Bench;
+        internal readonly List<string> Lines = new();
+        private int _tick;
+        private bool _recording;
+        internal EntityScriptProxy? Pot;
+        internal Action<int>? OnEndOfTick;
+
+        internal Probe(string name, int level, int heroX, int heroY, uint heroDirection = 16, bool wireBeans = true)
+        {
+            var spec = new ArcSpec("H3cT0-" + name, "Overworld", "Overworld 3,1-14", Array.Empty<int>(), 8, 6, 0, 2000, RealController: true, Prefabs: true);
+            Arc = new ArcRun(spec);
+            try
+            {
+                Frames(4);
+                Bench = SyntheticField.Install(Arc, (_, _) => new CutBench.Cell(0, level));
+                foreach (var other in Arc.Entities.Where(e => !ReferenceEquals(e, Arc.Hero)).ToList())
+                {
+                    other.Status = EntityStatus.FlagToDestroy;
+                }
+
+                Arc.Proxy.RecycleDestroyedEntities();
+                Arc.Runner.NativeHandlersEnabled = true;
+                Arc.Hero.TargetDirection = heroDirection;
+                Arc.PlaceHero(heroX, heroY, level * 16);
+                Frames(6);
+                Arc.Give(BeanItem);
+                Arc.SetItem(BeanItem);
+                Arc.Hero.FrameCollisionTickCounter = 0;
+                Arc.Hero.DamagedTickCounter = 0;
+                Arc.Hero.HitCounter = 0;
+                Arc.Hero.TouchingEntity = null;
+                if (wireBeans)
+                {
+                    PlayerManager.ItemStartForTests = ThrowawayStart;
+                    PlayerManager.ItemDriverForTests = ThrowawayDriver;
+                    PlayerManager.ItemCancelForTests = (_, _) => { };
+                    Arc.Runner.NativeSprites.Register(ScriptHelper.ProgramCTick, 73, new[] { 1 }, ThrowawayC73);
+                }
+            }
+            catch
+            {
+                Dispose();
+                throw;
+            }
+        }
+
+        private void Frames(int count)
+        {
+            for (var i = 0; i < count; i++)
+            {
+                Arc.HoldDirections(0);
+                Arc.OneFrame();
+            }
+        }
+
+        internal EntityScriptProxy SpawnPot(int x, int y, int level)
+        {
+            var pot = Arc.Proxy.SpawnEntityBySpriteIndex(null, true, PotSprite, x << 16, y << 16, level * 16 << 16, 0x10) ?? throw new InvalidOperationException("the pot was not born");
+            Pot = pot;
+            return pot;
+        }
+
+        internal List<EntityScriptProxy> Beans() => Arc.Entities.Where(e => e.SpriteType == 1).ToList();
+
+        internal static string F(int raw) => (raw / 65536.0).ToString("F4", CultureInfo.InvariantCulture);
+
+        internal string BeanRow(int tick)
+        {
+            var sb = new StringBuilder();
+            sb.Append(CultureInfo.InvariantCulture, $"t{tick:D3}");
+            sb.Append(CultureInfo.InvariantCulture, $" hero(ta={Arc.Hero.TargetAnimationId} carry={(Arc.Hero.CarriedEntity != null ? 1 : 0)} item={Arc.Hero.ItemInUse:X} x={F(Arc.Hero.PosX)} y={F(Arc.Hero.PosY)} z={F(Arc.Hero.PosZ)})");
+            foreach (var bean in Beans())
+            {
+                var riding = bean.RidingEntity;
+                var onPot = Pot != null && ReferenceEquals(riding, Pot.LogicContextEntity);
+                sb.Append(CultureInfo.InvariantCulture, $" bean(st={(int)bean.Status} ta={bean.TargetAnimationId} ground={bean.IsOnGround} x={F(bean.PosX)} y={F(bean.PosY)} z={F(bean.PosZ)} riding={(riding == null ? "null" : onPot ? "POT" : "other")} platform={(bean.PlatformEntity != null ? 1 : 0)})");
+            }
+
+            if (Pot != null)
+            {
+                sb.Append(CultureInfo.InvariantCulture, $" pot(z={F(Pot.PosZ)} top+1={Pot.PosZ + Pot.ModZ + Pot.Depth + 1} ta={Pot.TargetAnimationId})");
+            }
+
+            return sb.ToString();
+        }
+
+        internal void Go(int lastTick, Func<int, uint> pad, Action<int>? beforeTick = null)
+        {
+            Arc.Proxy.TickTraceForTests = pass => OnPass(pass, beforeTick);
+            _tick = 0;
+            _recording = true;
+            for (var tick = 1; tick <= lastTick; tick++)
+            {
+                var hold = pad(tick);
+                if (hold == Circle || hold == Square || hold == Start)
+                {
+                    Arc.HoldDirections(0);
+                    Arc.Press(hold);
+                }
+                else
+                {
+                    Arc.HoldDirections(hold);
+                    Arc.OneFrame();
+                }
+            }
+
+            _recording = false;
+            Arc.Proxy.TickTraceForTests = null;
+            Arc.HoldDirections(0);
+        }
+
+        private void OnPass(string pass, Action<int>? beforeTick)
+        {
+            if (!_recording)
+            {
+                return;
+            }
+
+            if (pass == "pad")
+            {
+                _tick++;
+                beforeTick?.Invoke(_tick);
+            }
+            else if (pass == "inventory")
+            {
+                Lines.Add(BeanRow(_tick));
+                OnEndOfTick?.Invoke(_tick);
+            }
+        }
+
+        public void Dispose()
+        {
+            Arc.Proxy.TickTraceForTests = null;
+            Arc.Dispose();
+        }
+    }
+
+    // -------- P1 --------
+
+    [Fact]
+    public void P1a_ABeanBornOnThePotInTheTickT_HasThePotAsSupportAtTheEndOfT()
+    {
+        using var run = new Probe("p1a", 0, 100, 100);
+        var pot = run.SpawnPot(150, 100, 0);
+        // let the pot settle (no ticks recorded)
+        run.Go(3, _ => 0);
+        run.Lines.Clear();
+        EntityScriptProxy? bean = null;
+        run.Go(6, _ => 0, t =>
+        {
+            if (t == 2)
+            {
+                bean = run.Arc.Proxy.SpawnEntityBySpriteIndex(run.Arc.Hero, false, 1, pot.PosX, pot.PosY, pot.PosZ + pot.ModZ + pot.Depth, 0);
+                Assert.NotNull(bean);
+                bean!.JoinsBirthTick = false;
+                run.Lines.Add($"t{t:D3} born by the interface in the pad pass: bean.PosZ={Probe.F(bean.PosZ)} ({bean.PosZ}) pot top+1={pot.PosZ + pot.ModZ + pot.Depth + 1} bean.Flags={bean.Flags:X8} width={bean.Width} height={bean.Height} depth={bean.Depth} modZ={bean.ModZ}");
+            }
+        });
+        File.WriteAllLines(Out("p1a.txt"), run.Lines);
+    }
+
+    [Fact]
+    public void P1b_ABeanThatFallsOnThePot_HasThePotAsSupportOneTickAfterItsLanding()
+    {
+        using var run = new Probe("p1b", 0, 100, 100);
+        var pot = run.SpawnPot(150, 100, 0);
+        run.Go(3, _ => 0);
+        run.Lines.Clear();
+        run.Go(40, _ => 0, t =>
+        {
+            if (t == 2)
+            {
+                var bean = run.Arc.Proxy.SpawnEntityBySpriteIndex(run.Arc.Hero, false, 1, pot.PosX, pot.PosY, pot.PosZ + pot.ModZ + pot.Depth + (10 << 16), 0);
+                Assert.NotNull(bean);
+                bean!.JoinsBirthTick = false;
+                run.Lines.Add($"t{t:D3} born by the interface 10 px above the top of the pot: bean.PosZ={Probe.F(bean.PosZ)}");
+            }
+        });
+        File.WriteAllLines(Out("p1b.txt"), run.Lines);
+    }
+
+    // -------- P2 --------
+
+    [Theory]
+    [InlineData(16)]
+    [InlineData(17)]
+    public void P2_TheBeansThrownNorth_FromTheTile_LandOnThePot(int tileRow)
+    {
+        const int level = 1;
+        var heroX = 11 * 24 + 12;
+        var heroY = tileRow * 16 + 8;
+        using var run = new Probe("p2-" + tileRow, level, heroX, heroY);
+        var pot = run.SpawnPot(11 * 24 + 12, 15 * 16 + 8, level);
+        run.Lines.Add($"hero before the ticks: x={Probe.F(run.Arc.Hero.PosX)} y={Probe.F(run.Arc.Hero.PosY)} z={Probe.F(run.Arc.Hero.PosZ)} dir={run.Arc.Hero.TargetDirection}; pot x={Probe.F(pot.PosX)} y={Probe.F(pot.PosY)} z={Probe.F(pot.PosZ)}");
+        run.Go(110, t => t == 4 ? Circle : t == 50 ? Square : 0);
+        File.WriteAllLines(Out("p2_row" + tileRow + ".txt"), run.Lines);
+    }
+
+    [Theory]
+    [InlineData(16)]
+    [InlineData(17)]
+    public void P2_TheBeansThrownNorth_FromTheTile_NoPot(int tileRow)
+    {
+        const int level = 1;
+        using var run = new Probe("p2n-" + tileRow, level, 11 * 24 + 12, tileRow * 16 + 8);
+        run.Go(110, t => t == 4 ? Circle : t == 50 ? Square : 0);
+        File.WriteAllLines(Out("p2_row" + tileRow + "_nopot.txt"), run.Lines);
+    }
+
+    // -------- P3 --------
+
+    [Theory]
+    [InlineData(2, false)]
+    [InlineData(100, false)]
+    [InlineData(243, false)]
+    [InlineData(244, false)]
+    [InlineData(500, false)]
+    [InlineData(2, true)]
+    public void P3_TheStartMenu_IsRefusedWhileTheBeansAreHeld(int startAt, bool control)
+    {
+        using var run = new Probe("p3-" + startAt + control, 0, 100, 100, 24);
+        run.Go(startAt, t => !control && t == 1 ? Circle : t == startAt ? Start : 0);
+        var line = $"startAt={startAt} control(no Circle)={control}: itemInUse={run.Arc.Hero.ItemInUse:X} carrying={(run.Arc.Hero.CarriedEntity != null ? 1 : 0)} menuActive={InventoryDirector.Instance.IsActive}";
+        File.AppendAllText(Out("p3.txt"), line + Environment.NewLine);
+    }
+
+    // -------- P4 --------
+
+    [Fact]
+    public void P4_WhatResyncControllerFromFlagsChangesToTheControllerOfTheBean()
+    {
+        using var run = new Probe("p4", 0, 100, 100, 24);
+        var lines = new List<string>();
+        var bean = run.Arc.Proxy.SpawnEntityBySpriteIndex(run.Arc.Hero, false, 1, 150 << 16, 100 << 16, 0, 0);
+        Assert.NotNull(bean);
+        var controller = bean!.Controller;
+        Assert.NotNull(controller);
+        string S(string what) => $"{what}: Gravity={controller!.Settings.Gravity} MaxFallSpeed={controller.Settings.MaxFallSpeed} WalkabilityMask=0x{controller.Settings.WalkabilityMask:X8} Flags=0x{bean.Flags:X8}";
+        lines.Add(S("at the birth"));
+        // C73 at the throw: DeactivateOnImpact set, then handed to the controller
+        bean.Flags |= EntityFlags.DeactivateOnImpact;
+        lines.Add(S("flags written as C73 does, Resync NOT called"));
+        var before = (controller.Settings.Gravity, controller.Settings.MaxFallSpeed, controller.Settings.WalkabilityMask);
+        bean.ResyncControllerFromFlags();
+        lines.Add(S("after ResyncControllerFromFlags (C73)"));
+        var afterC73 = (controller.Settings.Gravity, controller.Settings.MaxFallSpeed, controller.Settings.WalkabilityMask);
+        lines.Add($"C73: settings identical with and without the call: {before.Equals(afterC73)}");
+        // E21: (flags | 0x40) & ~0x30
+        bean.Flags = (bean.Flags | 0x40u) & ~0x30u;
+        lines.Add(S("flags written as E21 does, Resync NOT called"));
+        var before2 = (controller.Settings.Gravity, controller.Settings.MaxFallSpeed, controller.Settings.WalkabilityMask);
+        bean.ResyncControllerFromFlags();
+        lines.Add(S("after ResyncControllerFromFlags (E21)"));
+        var afterE21 = (controller.Settings.Gravity, controller.Settings.MaxFallSpeed, controller.Settings.WalkabilityMask);
+        lines.Add($"E21: settings identical with and without the call: {before2.Equals(afterE21)}");
+        lines.Add($"WalkabilityMaskFor(0x332380) = 0x{Alundra.Physics.CellsCollisionField.WalkabilityMaskFor(0x332380):X8}, BaseWalkabilityMask = 0x{Alundra.Physics.CellsCollisionField.BaseWalkabilityMask:X8}");
+        File.WriteAllLines(Out("p4.txt"), lines);
+    }
+}

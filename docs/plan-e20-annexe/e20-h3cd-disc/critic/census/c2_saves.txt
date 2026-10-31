@@ -1,0 +1,7 @@
+saves 122 with beans 66
+('191-nava.sav', 144, 'beans=1', 'itemId=35', (10, 18, 1))
+('200-canal-souterrain.sav', 77, 'beans=1', 'itemId=43', (8, 55, 1))
+('201-after-canal-souterrain.sav', 17, 'beans=1', 'itemId=43', (6, 50, 2))
+('240-after-nirude.sav', 17, 'beans=1', 'itemId=44', (35, 41, 21))
+('341-nava.sav', 431, 'beans=1', 'itemId=35', (34, 31, 9))
+('earth-magic-lv2-bug.sav', 17, 'beans=1', 'itemId=44', (6, 41, 22))

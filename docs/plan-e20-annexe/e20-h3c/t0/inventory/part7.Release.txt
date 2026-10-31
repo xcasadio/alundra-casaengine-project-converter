@@ -1,0 +1,16 @@
+Série de tests pour D:\development\repo\alundra-casaengine-project-converter\Alundra.Tests\bin\Release\net9.0-windows\Alundra.Tests.dll (.NETCoreApp,Version=v9.0)
+Au total, 1 fichiers de test ont correspondu au modèle spécifié.
+[xUnit.net 00:01:18.44]     Alundra.Tests.SaveGames.TestSavesTests.TheFortyTwoPresets_AreListed_InTheOrderOfTheTable [FAIL]
+  Échoué Alundra.Tests.SaveGames.TestSavesTests.TheFortyTwoPresets_AreListed_InTheOrderOfTheTable [2 ms]
+  Message d'erreur :
+   Assert.Equal() Failure: Collections differ
+Expected: string[]                            [···, "cape-m19", "cape-m26", "cape-m406", "glissement-m159"]
+Actual:   IListSelectIterator<Preset, string> [···, "cape-m19", "cape-m26", "cape-m406", "glissement-m159", "haricots-m144"]
+                                                                                                            ↑ (pos 42)
+  Arborescence des appels de procédure :
+     at Alundra.Tests.SaveGames.TestSavesTests.TheFortyTwoPresets_AreListed_InTheOrderOfTheTable() in D:\development\repo\alundra-casaengine-project-converter\Alundra.Tests\SaveGames\TestSavesTests.cs:line 149
+   at System.RuntimeMethodHandle.InvokeMethod(Object target, Void** arguments, Signature sig, Boolean isConstructor)
+   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+Message du collecteur de données 'Blame' : Tous les tests ont fini de s'exécuter. Le fichier de séquence ne sera pas généré.
+
+Échoué!  - échec :     1, réussite :  2454, ignorée(s) :     0, total :  2455, durée : 1 m 40 s - Alundra.Tests.dll (net9.0)

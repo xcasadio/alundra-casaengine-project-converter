@@ -1,0 +1,8 @@
+# E20.h3c - the beans in the hands
+
+Annex of `docs/plan-e20-heros.md` section 1.30.4a. `../e20-h3cd-disc/` is the reading of 2026-10-27 (deposited by T0); the bomb and the beans of the first reading are in `../e20-h3/`.
+
+- `t0/`: the T0 of the slice (2026-10-31, no code): `results.md` (the verdict, the replays, the probes, the inventory, the findings for the plan), `predictions.md` (written before the probes), `replay/` (`replay.sh` and the outputs of the first run, the manifests of the two runs, `compare.txt`), `oracle/h3c_p2.py` (the landing of the thrown beans from the tiles (11, 16) and (11, 17) of the map 144, on the oracle of `../e20-h3/`),
+  `keys/` (the new keys: the lock and the exit cell with the item 0x1F, the beans thrown into the deep water, the P2 rows), `probes/` (the throwaway probe test kept as `.cs.txt`, the two throwaway wirings as patches, the rows), `inventory/` (the seven partitions of the run with the first wiring, the list of failures and of reaches, the two partitions with the functional start), `suite/` (the seven partitions of the Release suite at the starting HEAD and their summary).
+
+`SHA1SUMS` lists every file here except itself.

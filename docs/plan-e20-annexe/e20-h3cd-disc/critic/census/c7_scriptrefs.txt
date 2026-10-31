@@ -1,0 +1,44 @@
+opcodes with "entity" in their name: {'0x7': 'Check entity in area', '0xb': 'Wait until entity moves beyond radius', '0x19': 'Deactivate entity', '0x25': 'Wait until collided with entity Z or on ground', '0x26': 'Wait force adjusted or entity collision z', '0x28': 'Set EntityFlags.ClassB', '0x29': 'Clear EntityFlags.ClassB', '0x2a': 'Set EntityFlags.ClassA', '0x2b': 'Clear EntityFlags.ClassA', '0x2c': 'Check no entity by function id', '0x2d': 'Activate entity', '0x2e': 'Destroy entity', '0x3c': 'If entity in zone with flag 0x80', '0x3d': 'If entity in zone', '0x3e': 'Is player riding entity', '0x3f': 'If entity riding me', '0x42': 'SetLogicContextEntity = PlayerEntity', '0x43': 'Set LogicContextEntity', '0x45': 'Clear EntityFlags.NoObstacleSlide', '0x46': 'Set EntityFlags.NoObstacleSlide', '0x59': 'Set entity anim', '0x5a': 'Turn entity', '0x5b': 'Turn entity with anim', '0x5c': 'Dialog with entity', '0x5d': 'Set entity Status = 3', '0x60': 'Is riding entity', '0x61': 'Is riding entity 2', '0x65': 'Move entity position', '0x67': 'Camera follow entity', '0x68': 'Camera stop follow entity', '0x6a': 'Save entity position', '0x6b': 'If entity x < threshold', '0x6c': 'If entity y < threshold', '0x6d': 'If entity z < threshold', '0x6f': 'Is collided with entity Z', '0x87': 'Check TouchingEntity attack type', '0x8a': 'Spawn entity at position', '0x8b': 'Spawn entity next to entity', '0xa1': 'Set effect pos with entity', '0xa3': 'Create effect with entity pos', '0xac': 'Set entity shadow size', '0xad': 'Check entity in AABB', '0xb2': 'Compare entity groups', '0xc4': 'Dialog with entity and name'}
+map  12 pots(record ids) [4]  possible refs: 0
+map  14 pots(record ids) [18]  possible refs: 0
+map  15 pots(record ids) [12]  possible refs: 0
+map  17 pots(record ids) [4, 5]  possible refs: 6
+      (2545, '0x1a', 'Set anim', [26, 4])
+      (2567, '0x1a', 'Set anim', [26, 5])
+      (2697, '0x1a', 'Set anim', [26, 4])
+      (2719, '0x1a', 'Set anim', [26, 5])
+      (2849, '0x1a', 'Set anim', [26, 4])
+      (2871, '0x1a', 'Set anim', [26, 5])
+map  60 pots(record ids) [0, 1, 2, 3, 4, 9]  possible refs: 101
+      (73, '0x1a', 'Set anim', [26, 1])
+      (160, '0x1a', 'Set anim', [26, 0])
+      (165, '0x1a', 'Set anim', [26, 4])
+      (168, '0x6b', 'If entity x < threshold', [107, 96, 0])
+      (181, '0x1a', 'Set anim', [26, 0])
+      (186, '0x1a', 'Set anim', [26, 4])
+      (189, '0x6c', 'If entity y < threshold', [108, 128, 0])
+      (202, '0x1a', 'Set anim', [26, 0])
+      (219, '0x43', 'Set LogicContextEntity', [67, 0])
+      (221, '0x1a', 'Set anim', [26, 2])
+      (236, '0x43', 'Set LogicContextEntity', [67, 0])
+      (238, '0x1a', 'Set anim', [26, 1])
+map  77 pots(record ids) [27, 28]  possible refs: 2
+      (822, '0x7', 'Check entity in area', [7, 24, 28, 43, 10, 16, 6, 20])
+      (854, '0x7', 'Check entity in area', [7, 25, 28, 43, 10, 16, 0, 20])
+map 139 pots(record ids) [13]  possible refs: 0
+map 144 pots(record ids) [42]  possible refs: 0
+map 145 pots(record ids) [12, 13]  possible refs: 0
+map 342 pots(record ids) [11]  possible refs: 0
+map 356 pots(record ids) [3]  possible refs: 0
+map 380 pots(record ids) [11, 12, 13, 14, 15, 16, 17, 18]  possible refs: 0
+map 407 pots(record ids) [2]  possible refs: 0
+map 431 pots(record ids) [1]  possible refs: 0
+map 439 pots(record ids) [4, 5]  possible refs: 6
+      (2545, '0x1a', 'Set anim', [26, 4])
+      (2567, '0x1a', 'Set anim', [26, 5])
+      (2697, '0x1a', 'Set anim', [26, 4])
+      (2719, '0x1a', 'Set anim', [26, 5])
+      (2849, '0x1a', 'Set anim', [26, 4])
+      (2871, '0x1a', 'Set anim', [26, 5])
+map 447 pots(record ids) [24, 25, 26, 27, 28, 29, 30, 31]  possible refs: 0
+total 115

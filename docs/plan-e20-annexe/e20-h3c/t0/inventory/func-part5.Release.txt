@@ -1,0 +1,16 @@
+Série de tests pour D:\development\repo\alundra-casaengine-project-converter\Alundra.Tests\bin\Release\net9.0-windows\Alundra.Tests.dll (.NETCoreApp,Version=v9.0)
+Au total, 1 fichiers de test ont correspondu au modèle spécifié.
+[xUnit.net 00:01:28.73]     Alundra.Tests.Hero.InstantItemsProductionTests.P7_TheEntriesOfTheOtherSlices_StayTheirs_TheStubsAreStillSilent(item: 31, isStub: True) [FAIL]
+  Échoué Alundra.Tests.Hero.InstantItemsProductionTests.P7_TheEntriesOfTheOtherSlices_StayTheirs_TheStubsAreStillSilent(item: 31, isStub: True) [11 ms]
+  Message d'erreur :
+   Assert.Equal() Failure: Collections differ
+                        ↓ (pos 0)
+Expected: string[]     ["start 0x1F"]
+Actual:   List<string> []
+  Arborescence des appels de procédure :
+     at Alundra.Tests.Hero.InstantItemsProductionTests.P7_TheEntriesOfTheOtherSlices_StayTheirs_TheStubsAreStillSilent(UInt32 item, Boolean isStub) in D:\development\repo\alundra-casaengine-project-converter\Alundra.Tests\Hero\InstantItemsProductionTests.cs:line 127
+   at System.RuntimeMethodHandle.InvokeMethod(Object target, Void** arguments, Signature sig, Boolean isConstructor)
+   at System.Reflection.MethodBaseInvoker.InvokeDirectByRefWithFewArgs(Object obj, Span`1 copyOfArgs, BindingFlags invokeAttr)
+Message du collecteur de données 'Blame' : Tous les tests ont fini de s'exécuter. Le fichier de séquence ne sera pas généré.
+
+Échoué!  - échec :     1, réussite :   924, ignorée(s) :     0, total :   925, durée : 2 m 4 s - Alundra.Tests.dll (net9.0)

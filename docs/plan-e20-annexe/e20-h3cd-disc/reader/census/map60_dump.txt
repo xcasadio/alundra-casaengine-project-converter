@@ -1,0 +1,749 @@
+MAP 60 Torla Buggy_ with bar music and random texts / Torla Buggy_ with bar music and random texts (early version of Torla)-60 codes 1468 size 52 x 60
+CASES 162 01 02 03 04 05 06 07 08 09 0A 0B 0C 0D 10 11 12 16 17 19 1A 1B 1C 1D 1E 1F 20 21 22 23 24 25 26 27 28 29 2A 2B 2C 2D 2E 2F 30 31 32 33 34 35 36 37 38 39 3A 3B 3E 3F 40 41 42 43 44 45 46 47 48 49 4A 4B 4C 4D 4E 4F 50 51 52 53 54 55 57 58 59 5A 5B 5C 5D 5E 62 63 64 65 67 68 69 6E 6F 70 71 72 73 74 75 78 79 7B 7C 7D 7E 7F 80 81 82 83 84 85 86 87 89 8A 8B 8C 8D 8E 8F 90 91 92 93 94 95 98 99 9A 9B 9C 9F A0 A1 A2 A3 A4 A5 A6 A7 A8 A9 AA AB AC AD AF B0 B1 B8 BA BC BD BE BF C0 C1 C2 C3 C4
+ table A {1: 68}
+ table B {1: 76, 2: 116, 3: 128}
+ table C {1: 160, 2: 256, 3: 304, 4: 352, 5: 400, 6: 448, 7: 496, 8: 544, 9: 592, 10: 640, 11: 736, 12: 760, 13: 808, 14: 968, 15: 1020, 16: 1180, 17: 1340, 18: 1392, 19: 1444}
+ table D {1: 1448, 2: 1452, 3: 1456, 4: 1460}
+ table E {}
+ table F {1: 1464}
+  ;; entry A[1]
+   68: IMPL 0x31 If flag off                              [116, 1, 7, 0] G372 -> 75
+   73: IMPL 0x1A Set anim                                 [1]
+   75: IMPL 0xFF End script                               []
+  ;; entry B[1]
+   76: IMPL 0x30 If flag on                               [115, 1, 37, 0] G371 -> 113
+   81: IMPL 0x00 Break                                    []
+   82: IMPL 0x2C Check no entity by function id           [5]
+   84: IMPL 0x04 If false goto                            [253, 255] -> 81
+   87: IMPL 0x2C Check no entity by function id           [6]
+   89: IMPL 0x04 If false goto                            [248, 255] -> 81
+   92: IMPL 0x2C Check no entity by function id           [7]
+   94: IMPL 0x04 If false goto                            [243, 255] -> 81
+   97: IMPL 0x2C Check no entity by function id           [8]
+   99: IMPL 0x04 If false goto                            [238, 255] -> 81
+  102: IMPL 0x37 Wait                                     [60]
+  104: IMPL 0xBD Play sound 2                             [49, 0]
+  107: IMPL 0x0D Dialog                                   [135, 0]
+  110: IMPL 0x05 Flag on                                  [115, 1] G371
+  113: IMPL 0x00 Break                                    []
+  114: IMPL 0xFF End script                               []
+  115: IMPL 0x00 Break                                    []
+  ;; entry B[2]
+  116: IMPL 0x30 If flag on                               [115, 1, 7, 0] G371 -> 123
+  121: IMPL 0x2D Activate entity                          [12]
+  123: IMPL 0x00 Break                                    []
+  124: IMPL 0xFF End script                               []
+  125: IMPL 0x00 Break                                    []
+  126: IMPL 0x00 Break                                    []
+  127: IMPL 0x00 Break                                    []
+  ;; entry B[3]
+  128: ---- 0x56 Change area tiles                        [0]
+  130: IMPL 0x00 Break                                    []
+  131: IMPL 0x00 Break                                    []
+  132: IMPL 0x3B Check player in area                     [47, 49, 45, 46, 2, 3]
+  139: IMPL 0x04 If false goto                            [248, 255] -> 131
+  142: IMPL 0x70 Is above ground                          []
+  143: IMPL 0x04 If false goto                            [244, 255] -> 131
+  146: IMPL 0xBD Play sound 2                             [49, 0]
+  149: IMPL 0x53 Change map                               [69, 1, 1, 18, 3, 0, 0]
+  157: IMPL 0x00 Break                                    []
+  158: IMPL 0x00 Break                                    []
+  159: IMPL 0xFF End script                               []
+  ;; entry C[1]
+  160: IMPL 0x1A Set anim                                 [0]
+  162: IMPL 0x08 Add to TargetDirection (modulo 32)       [8]
+  164: ---- 0x6A Save entity position                     []
+  165: IMPL 0x1A Set anim                                 [4]
+  167: IMPL 0x00 Break                                    []
+  168: ---- 0x6B If entity x < threshold                  [96, 0]
+  171: IMPL 0x03 If true goto                             [10, 0] -> 181
+  174: IMPL 0x3E Is player riding entity                  []
+  175: IMPL 0x79 Jump if choice accepted                  [27, 0] -> 202
+  178: IMPL 0x02 Goto                                     [243, 255] -> 165
+  181: IMPL 0x1A Set anim                                 [0]
+  183: IMPL 0x08 Add to TargetDirection (modulo 32)       [8]
+  185: ---- 0x6A Save entity position                     []
+  186: IMPL 0x1A Set anim                                 [4]
+  188: IMPL 0x00 Break                                    []
+  189: ---- 0x6C If entity y < threshold                  [128, 0]
+  192: IMPL 0x03 If true goto                             [224, 255] -> 160
+  195: IMPL 0x3E Is player riding entity                  []
+  196: IMPL 0x79 Jump if choice accepted                  [6, 0] -> 202
+  199: IMPL 0x02 Goto                                     [243, 255] -> 186
+  202: IMPL 0x1A Set anim                                 [0]
+  204: IMPL 0x42 SetLogicContextEntity = PlayerEntity     []
+  205: IMPL 0x73 Set loop counter _30                     [10]
+  207: IMPL 0x70 Is above ground                          []
+  208: IMPL 0x04 If false goto                            [24, 0] -> 232
+  211: IMPL 0x00 Break                                    []
+  212: IMPL 0x74 Decrement _30 and jump while positive    [251, 255] -> 207
+  215: IMPL 0x1B Fly                                      [0, 4]
+  218: IMPL 0x00 Break                                    []
+  219: IMPL 0x43 Set LogicContextEntity                   [0]
+  221: IMPL 0x1A Set anim                                 [2]
+  223: IMPL 0x73 Set loop counter _30                     [12]
+  225: IMPL 0x00 Break                                    []
+  226: IMPL 0x74 Decrement _30 and jump while positive    [255, 255] -> 225
+  229: IMPL 0x02 Goto                                     [20, 0] -> 249
+  232: IMPL 0x1B Fly                                      [0, 10]
+  235: IMPL 0x00 Break                                    []
+  236: IMPL 0x43 Set LogicContextEntity                   [0]
+  238: IMPL 0x1A Set anim                                 [1]
+  240: IMPL 0x73 Set loop counter _30                     [34]
+  242: IMPL 0x00 Break                                    []
+  243: IMPL 0x74 Decrement _30 and jump while positive    [255, 255] -> 242
+  246: IMPL 0x02 Goto                                     [3, 0] -> 249
+  249: IMPL 0x1A Set anim                                 [0]
+  251: IMPL 0x7D Jump relative from stored param          []
+  252: IMPL 0xFF End script                               []
+  253: IMPL 0x00 Break                                    []
+  254: IMPL 0x00 Break                                    []
+  255: IMPL 0x00 Break                                    []
+  ;; entry C[2]
+  256: IMPL 0x00 Break                                    []
+  257: IMPL 0x3E Is player riding entity                  []
+  258: IMPL 0x04 If false goto                            [254, 255] -> 256
+  261: IMPL 0x42 SetLogicContextEntity = PlayerEntity     []
+  262: IMPL 0x73 Set loop counter _30                     [10]
+  264: IMPL 0x70 Is above ground                          []
+  265: IMPL 0x04 If false goto                            [20, 0] -> 285
+  268: IMPL 0x00 Break                                    []
+  269: IMPL 0x74 Decrement _30 and jump while positive    [251, 255] -> 264
+  272: IMPL 0x1B Fly                                      [0, 4]
+  275: IMPL 0x00 Break                                    []
+  276: IMPL 0x43 Set LogicContextEntity                   [1]
+  278: IMPL 0x1A Set anim                                 [2]
+  280: IMPL 0x1C Wait for animation ends (Hold flag or end counter) [1]
+  282: IMPL 0x02 Goto                                     [16, 0] -> 298
+  285: IMPL 0x1B Fly                                      [0, 10]
+  288: IMPL 0x00 Break                                    []
+  289: IMPL 0x43 Set LogicContextEntity                   [1]
+  291: IMPL 0x1A Set anim                                 [1]
+  293: IMPL 0x1C Wait for animation ends (Hold flag or end counter) [1]
+  295: IMPL 0x02 Goto                                     [3, 0] -> 298
+  298: IMPL 0x1A Set anim                                 [0]
+  300: IMPL 0x02 Goto                                     [212, 255] -> 256
+  303: IMPL 0xFF End script                               []
+  ;; entry C[3]
+  304: IMPL 0x00 Break                                    []
+  305: IMPL 0x3E Is player riding entity                  []
+  306: IMPL 0x04 If false goto                            [254, 255] -> 304
+  309: IMPL 0x42 SetLogicContextEntity = PlayerEntity     []
+  310: IMPL 0x73 Set loop counter _30                     [10]
+  312: IMPL 0x70 Is above ground                          []
+  313: IMPL 0x04 If false goto                            [20, 0] -> 333
+  316: IMPL 0x00 Break                                    []
+  317: IMPL 0x74 Decrement _30 and jump while positive    [251, 255] -> 312
+  320: IMPL 0x1B Fly                                      [0, 4]
+  323: IMPL 0x00 Break                                    []
+  324: IMPL 0x43 Set LogicContextEntity                   [2]
+  326: IMPL 0x1A Set anim                                 [2]
+  328: IMPL 0x1C Wait for animation ends (Hold flag or end counter) [1]
+  330: IMPL 0x02 Goto                                     [16, 0] -> 346
+  333: IMPL 0x1B Fly                                      [0, 10]
+  336: IMPL 0x00 Break                                    []
+  337: IMPL 0x43 Set LogicContextEntity                   [2]
+  339: IMPL 0x1A Set anim                                 [1]
+  341: IMPL 0x1C Wait for animation ends (Hold flag or end counter) [1]
+  343: IMPL 0x02 Goto                                     [3, 0] -> 346
+  346: IMPL 0x1A Set anim                                 [0]
+  348: IMPL 0x02 Goto                                     [212, 255] -> 304
+  351: IMPL 0xFF End script                               []
+  ;; entry C[4]
+  352: IMPL 0x00 Break                                    []
+  353: IMPL 0x3E Is player riding entity                  []
+  354: IMPL 0x04 If false goto                            [254, 255] -> 352
+  357: IMPL 0x42 SetLogicContextEntity = PlayerEntity     []
+  358: IMPL 0x73 Set loop counter _30                     [10]
+  360: IMPL 0x70 Is above ground                          []
+  361: IMPL 0x04 If false goto                            [20, 0] -> 381
+  364: IMPL 0x00 Break                                    []
+  365: IMPL 0x74 Decrement _30 and jump while positive    [251, 255] -> 360
+  368: IMPL 0x1B Fly                                      [0, 4]
+  371: IMPL 0x00 Break                                    []
+  372: IMPL 0x43 Set LogicContextEntity                   [3]
+  374: IMPL 0x1A Set anim                                 [2]
+  376: IMPL 0x1C Wait for animation ends (Hold flag or end counter) [1]
+  378: IMPL 0x02 Goto                                     [16, 0] -> 394
+  381: IMPL 0x1B Fly                                      [0, 10]
+  384: IMPL 0x00 Break                                    []
+  385: IMPL 0x43 Set LogicContextEntity                   [3]
+  387: IMPL 0x1A Set anim                                 [1]
+  389: IMPL 0x1C Wait for animation ends (Hold flag or end counter) [1]
+  391: IMPL 0x02 Goto                                     [3, 0] -> 394
+  394: IMPL 0x1A Set anim                                 [0]
+  396: IMPL 0x02 Goto                                     [212, 255] -> 352
+  399: IMPL 0xFF End script                               []
+  ;; entry C[5]
+  400: IMPL 0x00 Break                                    []
+  401: IMPL 0x3E Is player riding entity                  []
+  402: IMPL 0x04 If false goto                            [254, 255] -> 400
+  405: IMPL 0x42 SetLogicContextEntity = PlayerEntity     []
+  406: IMPL 0x73 Set loop counter _30                     [10]
+  408: IMPL 0x70 Is above ground                          []
+  409: IMPL 0x04 If false goto                            [20, 0] -> 429
+  412: IMPL 0x00 Break                                    []
+  413: IMPL 0x74 Decrement _30 and jump while positive    [251, 255] -> 408
+  416: IMPL 0x1B Fly                                      [0, 4]
+  419: IMPL 0x00 Break                                    []
+  420: IMPL 0x43 Set LogicContextEntity                   [4]
+  422: IMPL 0x1A Set anim                                 [2]
+  424: IMPL 0x1C Wait for animation ends (Hold flag or end counter) [1]
+  426: IMPL 0x02 Goto                                     [16, 0] -> 442
+  429: IMPL 0x1B Fly                                      [0, 10]
+  432: IMPL 0x00 Break                                    []
+  433: IMPL 0x43 Set LogicContextEntity                   [4]
+  435: IMPL 0x1A Set anim                                 [1]
+  437: IMPL 0x1C Wait for animation ends (Hold flag or end counter) [1]
+  439: IMPL 0x02 Goto                                     [3, 0] -> 442
+  442: IMPL 0x1A Set anim                                 [0]
+  444: IMPL 0x02 Goto                                     [212, 255] -> 400
+  447: IMPL 0xFF End script                               []
+  ;; entry C[6]
+  448: IMPL 0x2A Set EntityFlags.ClassA                   []
+  449: ---- 0x6A Save entity position                     []
+  450: IMPL 0x1B Fly                                      [128, 255]
+  453: IMPL 0x00 Break                                    []
+  454: ---- 0x6D If entity z < threshold                  [32, 0]
+  457: IMPL 0x03 If true goto                             [11, 0] -> 468
+  460: IMPL 0x30 If flag on                               [200, 128, 27, 0] T200 -> 487
+  465: IMPL 0x02 Goto                                     [241, 255] -> 450
+  468: ---- 0x6A Save entity position                     []
+  469: IMPL 0x1B Fly                                      [128, 0]
+  472: IMPL 0x00 Break                                    []
+  473: ---- 0x6D If entity z < threshold                  [32, 0]
+  476: IMPL 0x03 If true goto                             [228, 255] -> 448
+  479: IMPL 0x30 If flag on                               [200, 128, 8, 0] T200 -> 487
+  484: IMPL 0x02 Goto                                     [241, 255] -> 469
+  487: IMPL 0x2B Clear EntityFlags.ClassA                 []
+  488: IMPL 0x1A Set anim                                 [1]
+  490: IMPL 0x1C Wait for animation ends (Hold flag or end counter) [1]
+  492: IMPL 0x2E Destroy entity                           [5]
+  494: IMPL 0x00 Break                                    []
+  495: IMPL 0xFF End script                               []
+  ;; entry C[7]
+  496: IMPL 0x2A Set EntityFlags.ClassA                   []
+  497: ---- 0x6A Save entity position                     []
+  498: IMPL 0x1B Fly                                      [128, 255]
+  501: IMPL 0x00 Break                                    []
+  502: ---- 0x6D If entity z < threshold                  [32, 0]
+  505: IMPL 0x03 If true goto                             [11, 0] -> 516
+  508: IMPL 0x30 If flag on                               [201, 128, 27, 0] T201 -> 535
+  513: IMPL 0x02 Goto                                     [241, 255] -> 498
+  516: ---- 0x6A Save entity position                     []
+  517: IMPL 0x1B Fly                                      [128, 0]
+  520: IMPL 0x00 Break                                    []
+  521: ---- 0x6D If entity z < threshold                  [32, 0]
+  524: IMPL 0x03 If true goto                             [228, 255] -> 496
+  527: IMPL 0x30 If flag on                               [201, 128, 8, 0] T201 -> 535
+  532: IMPL 0x02 Goto                                     [241, 255] -> 517
+  535: IMPL 0x2B Clear EntityFlags.ClassA                 []
+  536: IMPL 0x1A Set anim                                 [1]
+  538: IMPL 0x1C Wait for animation ends (Hold flag or end counter) [1]
+  540: IMPL 0x2E Destroy entity                           [6]
+  542: IMPL 0x00 Break                                    []
+  543: IMPL 0xFF End script                               []
+  ;; entry C[8]
+  544: IMPL 0x2A Set EntityFlags.ClassA                   []
+  545: ---- 0x6A Save entity position                     []
+  546: IMPL 0x1B Fly                                      [128, 255]
+  549: IMPL 0x00 Break                                    []
+  550: ---- 0x6D If entity z < threshold                  [32, 0]
+  553: IMPL 0x03 If true goto                             [11, 0] -> 564
+  556: IMPL 0x30 If flag on                               [202, 128, 27, 0] T202 -> 583
+  561: IMPL 0x02 Goto                                     [241, 255] -> 546
+  564: ---- 0x6A Save entity position                     []
+  565: IMPL 0x1B Fly                                      [128, 0]
+  568: IMPL 0x00 Break                                    []
+  569: ---- 0x6D If entity z < threshold                  [32, 0]
+  572: IMPL 0x03 If true goto                             [228, 255] -> 544
+  575: IMPL 0x30 If flag on                               [202, 128, 8, 0] T202 -> 583
+  580: IMPL 0x02 Goto                                     [241, 255] -> 565
+  583: IMPL 0x2B Clear EntityFlags.ClassA                 []
+  584: IMPL 0x1A Set anim                                 [1]
+  586: IMPL 0x1C Wait for animation ends (Hold flag or end counter) [1]
+  588: IMPL 0x2E Destroy entity                           [7]
+  590: IMPL 0x00 Break                                    []
+  591: IMPL 0xFF End script                               []
+  ;; entry C[9]
+  592: IMPL 0x2A Set EntityFlags.ClassA                   []
+  593: ---- 0x6A Save entity position                     []
+  594: IMPL 0x1B Fly                                      [128, 255]
+  597: IMPL 0x00 Break                                    []
+  598: ---- 0x6D If entity z < threshold                  [32, 0]
+  601: IMPL 0x03 If true goto                             [11, 0] -> 612
+  604: IMPL 0x30 If flag on                               [203, 128, 27, 0] T203 -> 631
+  609: IMPL 0x02 Goto                                     [241, 255] -> 594
+  612: ---- 0x6A Save entity position                     []
+  613: IMPL 0x1B Fly                                      [128, 0]
+  616: IMPL 0x00 Break                                    []
+  617: ---- 0x6D If entity z < threshold                  [32, 0]
+  620: IMPL 0x03 If true goto                             [228, 255] -> 592
+  623: IMPL 0x30 If flag on                               [203, 128, 8, 0] T203 -> 631
+  628: IMPL 0x02 Goto                                     [241, 255] -> 613
+  631: IMPL 0x2B Clear EntityFlags.ClassA                 []
+  632: IMPL 0x1A Set anim                                 [1]
+  634: IMPL 0x1C Wait for animation ends (Hold flag or end counter) [1]
+  636: IMPL 0x2E Destroy entity                           [8]
+  638: IMPL 0x00 Break                                    []
+  639: IMPL 0xFF End script                               []
+  ;; entry C[10]
+  640: IMPL 0x1A Set anim                                 [0]
+  642: IMPL 0x08 Add to TargetDirection (modulo 32)       [8]
+  644: ---- 0x6A Save entity position                     []
+  645: IMPL 0x1A Set anim                                 [4]
+  647: IMPL 0x00 Break                                    []
+  648: ---- 0x6B If entity x < threshold                  [96, 0]
+  651: IMPL 0x03 If true goto                             [10, 0] -> 661
+  654: IMPL 0x3E Is player riding entity                  []
+  655: IMPL 0x79 Jump if choice accepted                  [27, 0] -> 682
+  658: IMPL 0x02 Goto                                     [243, 255] -> 645
+  661: IMPL 0x1A Set anim                                 [0]
+  663: IMPL 0x08 Add to TargetDirection (modulo 32)       [8]
+  665: ---- 0x6A Save entity position                     []
+  666: IMPL 0x1A Set anim                                 [4]
+  668: IMPL 0x00 Break                                    []
+  669: ---- 0x6C If entity y < threshold                  [128, 0]
+  672: IMPL 0x03 If true goto                             [224, 255] -> 640
+  675: IMPL 0x3E Is player riding entity                  []
+  676: IMPL 0x79 Jump if choice accepted                  [6, 0] -> 682
+  679: IMPL 0x02 Goto                                     [243, 255] -> 666
+  682: IMPL 0x1A Set anim                                 [0]
+  684: IMPL 0x42 SetLogicContextEntity = PlayerEntity     []
+  685: IMPL 0x73 Set loop counter _30                     [10]
+  687: IMPL 0x70 Is above ground                          []
+  688: IMPL 0x04 If false goto                            [24, 0] -> 712
+  691: IMPL 0x00 Break                                    []
+  692: IMPL 0x74 Decrement _30 and jump while positive    [251, 255] -> 687
+  695: IMPL 0x1B Fly                                      [0, 4]
+  698: IMPL 0x00 Break                                    []
+  699: IMPL 0x43 Set LogicContextEntity                   [9]
+  701: IMPL 0x1A Set anim                                 [2]
+  703: IMPL 0x73 Set loop counter _30                     [12]
+  705: IMPL 0x00 Break                                    []
+  706: IMPL 0x74 Decrement _30 and jump while positive    [255, 255] -> 705
+  709: IMPL 0x02 Goto                                     [20, 0] -> 729
+  712: IMPL 0x1B Fly                                      [0, 10]
+  715: IMPL 0x00 Break                                    []
+  716: IMPL 0x43 Set LogicContextEntity                   [9]
+  718: IMPL 0x1A Set anim                                 [1]
+  720: IMPL 0x73 Set loop counter _30                     [34]
+  722: IMPL 0x00 Break                                    []
+  723: IMPL 0x74 Decrement _30 and jump while positive    [255, 255] -> 722
+  726: IMPL 0x02 Goto                                     [3, 0] -> 729
+  729: IMPL 0x1A Set anim                                 [0]
+  731: IMPL 0x7D Jump relative from stored param          []
+  732: IMPL 0xFF End script                               []
+  733: IMPL 0x00 Break                                    []
+  734: IMPL 0x00 Break                                    []
+  735: IMPL 0x00 Break                                    []
+  ;; entry C[11]
+  736: IMPL 0x1A Set anim                                 [1]
+  738: IMPL 0x1E Walk                                     [96, 0]
+  741: IMPL 0x1A Set anim                                 [0]
+  743: IMPL 0x08 Add to TargetDirection (modulo 32)       [24]
+  745: IMPL 0x1A Set anim                                 [1]
+  747: IMPL 0x1E Walk                                     [96, 0]
+  750: IMPL 0x1A Set anim                                 [0]
+  752: IMPL 0x08 Add to TargetDirection (modulo 32)       [24]
+  754: IMPL 0x02 Goto                                     [238, 255] -> 736
+  757: IMPL 0xFF End script                               []
+  758: IMPL 0x00 Break                                    []
+  759: IMPL 0x00 Break                                    []
+  ;; entry C[12]
+  760: IMPL 0x16 High gravity                             []
+  761: IMPL 0x36 Wait until flag on                       [208, 135] T2000
+  764: IMPL 0x06 Flag off                                 [208, 135] T2000
+  767: IMPL 0x10 Player lose control                      []
+  768: IMPL 0x59 Set entity anim                          [129, 0]
+  771: IMPL 0x30 If flag on                               [116, 1, 27, 0] G372 -> 798
+  776: IMPL 0xBD Play sound 2                             [16, 0]
+  779: IMPL 0x1A Set anim                                 [2]
+  781: IMPL 0x1C Wait for animation ends (Hold flag or end counter) [1]
+  783: IMPL 0x1A Set anim                                 [1]
+  785: IMPL 0x37 Wait                                     [30]
+  787: IMPL 0x0D Dialog                                   [130, 0]
+  790: IMPL 0x05 Flag on                                  [116, 1] G372
+  793: IMPL 0x39 Wait for dialog                          []
+  794: IMPL 0x11 Player gain control                      []
+  795: IMPL 0x02 Goto                                     [222, 255] -> 761
+  798: IMPL 0x0D Dialog                                   [2, 0]
+  801: IMPL 0x11 Player gain control                      []
+  802: IMPL 0x02 Goto                                     [215, 255] -> 761
+  805: IMPL 0xFF End script                               []
+  806: IMPL 0x00 Break                                    []
+  807: IMPL 0x00 Break                                    []
+  ;; entry C[13]
+  808: IMPL 0x00 Break                                    []
+  809: IMPL 0x3E Is player riding entity                  []
+  810: IMPL 0x03 If true goto                             [6, 0] -> 816
+  813: IMPL 0x02 Goto                                     [251, 255] -> 808
+  816: IMPL 0xBD Play sound 2                             [18, 0]
+  819: IMPL 0x1A Set anim                                 [1]
+  821: IMPL 0x1C Wait for animation ends (Hold flag or end counter) [1]
+  823: IMPL 0x1A Set anim                                 [0]
+  825: IMPL 0x73 Set loop counter _30                     [20]
+  827: IMPL 0x00 Break                                    []
+  828: IMPL 0x3E Is player riding entity                  []
+  829: IMPL 0x04 If false goto                            [14, 0] -> 843
+  832: IMPL 0x74 Decrement _30 and jump while positive    [251, 255] -> 827
+  835: IMPL 0x00 Break                                    []
+  836: IMPL 0x3E Is player riding entity                  []
+  837: IMPL 0x03 If true goto                             [254, 255] -> 835
+  840: IMPL 0x02 Goto                                     [224, 255] -> 808
+  843: IMPL 0x73 Set loop counter _30                     [20]
+  845: IMPL 0x00 Break                                    []
+  846: IMPL 0x3E Is player riding entity                  []
+  847: IMPL 0x03 If true goto                             [14, 0] -> 861
+  850: IMPL 0x74 Decrement _30 and jump while positive    [251, 255] -> 845
+  853: IMPL 0x00 Break                                    []
+  854: IMPL 0x3E Is player riding entity                  []
+  855: IMPL 0x03 If true goto                             [254, 255] -> 853
+  858: IMPL 0x02 Goto                                     [206, 255] -> 808
+  861: IMPL 0xBD Play sound 2                             [18, 0]
+  864: IMPL 0x1A Set anim                                 [1]
+  866: IMPL 0x1C Wait for animation ends (Hold flag or end counter) [1]
+  868: IMPL 0x1A Set anim                                 [0]
+  870: IMPL 0x73 Set loop counter _30                     [20]
+  872: IMPL 0x00 Break                                    []
+  873: IMPL 0x3E Is player riding entity                  []
+  874: IMPL 0x04 If false goto                            [14, 0] -> 888
+  877: IMPL 0x74 Decrement _30 and jump while positive    [251, 255] -> 872
+  880: IMPL 0x00 Break                                    []
+  881: IMPL 0x3E Is player riding entity                  []
+  882: IMPL 0x03 If true goto                             [254, 255] -> 880
+  885: IMPL 0x02 Goto                                     [179, 255] -> 808
+  888: IMPL 0x73 Set loop counter _30                     [20]
+  890: IMPL 0x00 Break                                    []
+  891: IMPL 0x3E Is player riding entity                  []
+  892: IMPL 0x03 If true goto                             [14, 0] -> 906
+  895: IMPL 0x74 Decrement _30 and jump while positive    [251, 255] -> 890
+  898: IMPL 0x00 Break                                    []
+  899: IMPL 0x3E Is player riding entity                  []
+  900: IMPL 0x03 If true goto                             [254, 255] -> 898
+  903: IMPL 0x02 Goto                                     [161, 255] -> 808
+  906: IMPL 0xBD Play sound 2                             [18, 0]
+  909: IMPL 0x1A Set anim                                 [1]
+  911: IMPL 0x1C Wait for animation ends (Hold flag or end counter) [1]
+  913: IMPL 0x1A Set anim                                 [0]
+  915: IMPL 0x73 Set loop counter _30                     [20]
+  917: IMPL 0x00 Break                                    []
+  918: IMPL 0x3E Is player riding entity                  []
+  919: IMPL 0x04 If false goto                            [14, 0] -> 933
+  922: IMPL 0x74 Decrement _30 and jump while positive    [251, 255] -> 917
+  925: IMPL 0x00 Break                                    []
+  926: IMPL 0x3E Is player riding entity                  []
+  927: IMPL 0x03 If true goto                             [254, 255] -> 925
+  930: IMPL 0x02 Goto                                     [134, 255] -> 808
+  933: IMPL 0x73 Set loop counter _30                     [20]
+  935: IMPL 0x00 Break                                    []
+  936: IMPL 0x3E Is player riding entity                  []
+  937: IMPL 0x03 If true goto                             [14, 0] -> 951
+  940: IMPL 0x74 Decrement _30 and jump while positive    [251, 255] -> 935
+  943: IMPL 0x00 Break                                    []
+  944: IMPL 0x3E Is player riding entity                  []
+  945: IMPL 0x03 If true goto                             [254, 255] -> 943
+  948: IMPL 0x02 Goto                                     [116, 255] -> 808
+  951: IMPL 0xBD Play sound 2                             [45, 0]
+  954: IMPL 0x1A Set anim                                 [2]
+  956: IMPL 0x1C Wait for animation ends (Hold flag or end counter) [1]
+  958: IMPL 0x1A Set anim                                 [3]
+  960: IMPL 0xBD Play sound 2                             [45, 0]
+  963: IMPL 0x05 Flag on                                  [200, 128] T200
+  966: IMPL 0xFF End script                               []
+  967: IMPL 0x00 Break                                    []
+  ;; entry C[14]
+  968: IMPL 0x1A Set anim                                 [2]
+  970: IMPL 0x1C Wait for animation ends (Hold flag or end counter) [1]
+  972: IMPL 0x1A Set anim                                 [1]
+  974: IMPL 0x73 Set loop counter _30                     [60]
+  976: IMPL 0x00 Break                                    []
+  977: IMPL 0x30 If flag on                               [200, 128, 28, 0] T200 -> 1005
+  982: IMPL 0x74 Decrement _30 and jump while positive    [250, 255] -> 976
+  985: IMPL 0x1A Set anim                                 [3]
+  987: IMPL 0x1C Wait for animation ends (Hold flag or end counter) [1]
+  989: IMPL 0x1A Set anim                                 [0]
+  991: IMPL 0x73 Set loop counter _30                     [60]
+  993: IMPL 0x00 Break                                    []
+  994: IMPL 0x30 If flag on                               [200, 128, 11, 0] T200 -> 1005
+  999: IMPL 0x74 Decrement _30 and jump while positive    [250, 255] -> 993
+ 1002: IMPL 0x02 Goto                                     [222, 255] -> 968
+ 1005: IMPL 0xBD Play sound 2                             [45, 0]
+ 1008: IMPL 0x2E Destroy entity                           [14]
+ 1010: IMPL 0x2E Destroy entity                           [15]
+ 1012: IMPL 0x2E Destroy entity                           [16]
+ 1014: IMPL 0x2E Destroy entity                           [17]
+ 1016: IMPL 0x00 Break                                    []
+ 1017: IMPL 0xFF End script                               []
+ 1018: IMPL 0x00 Break                                    []
+ 1019: IMPL 0x00 Break                                    []
+  ;; entry C[15]
+ 1020: IMPL 0x00 Break                                    []
+ 1021: IMPL 0x3E Is player riding entity                  []
+ 1022: IMPL 0x03 If true goto                             [6, 0] -> 1028
+ 1025: IMPL 0x02 Goto                                     [251, 255] -> 1020
+ 1028: IMPL 0xBD Play sound 2                             [18, 0]
+ 1031: IMPL 0x1A Set anim                                 [1]
+ 1033: IMPL 0x1C Wait for animation ends (Hold flag or end counter) [1]
+ 1035: IMPL 0x1A Set anim                                 [0]
+ 1037: IMPL 0x73 Set loop counter _30                     [20]
+ 1039: IMPL 0x00 Break                                    []
+ 1040: IMPL 0x3E Is player riding entity                  []
+ 1041: IMPL 0x04 If false goto                            [14, 0] -> 1055
+ 1044: IMPL 0x74 Decrement _30 and jump while positive    [251, 255] -> 1039
+ 1047: IMPL 0x00 Break                                    []
+ 1048: IMPL 0x3E Is player riding entity                  []
+ 1049: IMPL 0x03 If true goto                             [254, 255] -> 1047
+ 1052: IMPL 0x02 Goto                                     [224, 255] -> 1020
+ 1055: IMPL 0x73 Set loop counter _30                     [20]
+ 1057: IMPL 0x00 Break                                    []
+ 1058: IMPL 0x3E Is player riding entity                  []
+ 1059: IMPL 0x03 If true goto                             [14, 0] -> 1073
+ 1062: IMPL 0x74 Decrement _30 and jump while positive    [251, 255] -> 1057
+ 1065: IMPL 0x00 Break                                    []
+ 1066: IMPL 0x3E Is player riding entity                  []
+ 1067: IMPL 0x03 If true goto                             [254, 255] -> 1065
+ 1070: IMPL 0x02 Goto                                     [206, 255] -> 1020
+ 1073: IMPL 0xBD Play sound 2                             [18, 0]
+ 1076: IMPL 0x1A Set anim                                 [1]
+ 1078: IMPL 0x1C Wait for animation ends (Hold flag or end counter) [1]
+ 1080: IMPL 0x1A Set anim                                 [0]
+ 1082: IMPL 0x73 Set loop counter _30                     [20]
+ 1084: IMPL 0x00 Break                                    []
+ 1085: IMPL 0x3E Is player riding entity                  []
+ 1086: IMPL 0x04 If false goto                            [14, 0] -> 1100
+ 1089: IMPL 0x74 Decrement _30 and jump while positive    [251, 255] -> 1084
+ 1092: IMPL 0x00 Break                                    []
+ 1093: IMPL 0x3E Is player riding entity                  []
+ 1094: IMPL 0x03 If true goto                             [254, 255] -> 1092
+ 1097: IMPL 0x02 Goto                                     [179, 255] -> 1020
+ 1100: IMPL 0x73 Set loop counter _30                     [20]
+ 1102: IMPL 0x00 Break                                    []
+ 1103: IMPL 0x3E Is player riding entity                  []
+ 1104: IMPL 0x03 If true goto                             [14, 0] -> 1118
+ 1107: IMPL 0x74 Decrement _30 and jump while positive    [251, 255] -> 1102
+ 1110: IMPL 0x00 Break                                    []
+ 1111: IMPL 0x3E Is player riding entity                  []
+ 1112: IMPL 0x03 If true goto                             [254, 255] -> 1110
+ 1115: IMPL 0x02 Goto                                     [161, 255] -> 1020
+ 1118: IMPL 0xBD Play sound 2                             [18, 0]
+ 1121: IMPL 0x1A Set anim                                 [1]
+ 1123: IMPL 0x1C Wait for animation ends (Hold flag or end counter) [1]
+ 1125: IMPL 0x1A Set anim                                 [0]
+ 1127: IMPL 0x73 Set loop counter _30                     [20]
+ 1129: IMPL 0x00 Break                                    []
+ 1130: IMPL 0x3E Is player riding entity                  []
+ 1131: IMPL 0x04 If false goto                            [14, 0] -> 1145
+ 1134: IMPL 0x74 Decrement _30 and jump while positive    [251, 255] -> 1129
+ 1137: IMPL 0x00 Break                                    []
+ 1138: IMPL 0x3E Is player riding entity                  []
+ 1139: IMPL 0x03 If true goto                             [254, 255] -> 1137
+ 1142: IMPL 0x02 Goto                                     [134, 255] -> 1020
+ 1145: IMPL 0x73 Set loop counter _30                     [20]
+ 1147: IMPL 0x00 Break                                    []
+ 1148: IMPL 0x3E Is player riding entity                  []
+ 1149: IMPL 0x03 If true goto                             [14, 0] -> 1163
+ 1152: IMPL 0x74 Decrement _30 and jump while positive    [251, 255] -> 1147
+ 1155: IMPL 0x00 Break                                    []
+ 1156: IMPL 0x3E Is player riding entity                  []
+ 1157: IMPL 0x03 If true goto                             [254, 255] -> 1155
+ 1160: IMPL 0x02 Goto                                     [116, 255] -> 1020
+ 1163: IMPL 0xBD Play sound 2                             [45, 0]
+ 1166: IMPL 0x1A Set anim                                 [2]
+ 1168: IMPL 0x1C Wait for animation ends (Hold flag or end counter) [1]
+ 1170: IMPL 0x1A Set anim                                 [3]
+ 1172: IMPL 0xBD Play sound 2                             [45, 0]
+ 1175: IMPL 0x05 Flag on                                  [201, 128] T201
+ 1178: IMPL 0xFF End script                               []
+ 1179: IMPL 0x00 Break                                    []
+  ;; entry C[16]
+ 1180: IMPL 0x00 Break                                    []
+ 1181: IMPL 0x3E Is player riding entity                  []
+ 1182: IMPL 0x03 If true goto                             [6, 0] -> 1188
+ 1185: IMPL 0x02 Goto                                     [251, 255] -> 1180
+ 1188: IMPL 0xBD Play sound 2                             [18, 0]
+ 1191: IMPL 0x1A Set anim                                 [1]
+ 1193: IMPL 0x1C Wait for animation ends (Hold flag or end counter) [1]
+ 1195: IMPL 0x1A Set anim                                 [0]
+ 1197: IMPL 0x73 Set loop counter _30                     [20]
+ 1199: IMPL 0x00 Break                                    []
+ 1200: IMPL 0x3E Is player riding entity                  []
+ 1201: IMPL 0x04 If false goto                            [14, 0] -> 1215
+ 1204: IMPL 0x74 Decrement _30 and jump while positive    [251, 255] -> 1199
+ 1207: IMPL 0x00 Break                                    []
+ 1208: IMPL 0x3E Is player riding entity                  []
+ 1209: IMPL 0x03 If true goto                             [254, 255] -> 1207
+ 1212: IMPL 0x02 Goto                                     [224, 255] -> 1180
+ 1215: IMPL 0x73 Set loop counter _30                     [20]
+ 1217: IMPL 0x00 Break                                    []
+ 1218: IMPL 0x3E Is player riding entity                  []
+ 1219: IMPL 0x03 If true goto                             [14, 0] -> 1233
+ 1222: IMPL 0x74 Decrement _30 and jump while positive    [251, 255] -> 1217
+ 1225: IMPL 0x00 Break                                    []
+ 1226: IMPL 0x3E Is player riding entity                  []
+ 1227: IMPL 0x03 If true goto                             [254, 255] -> 1225
+ 1230: IMPL 0x02 Goto                                     [206, 255] -> 1180
+ 1233: IMPL 0xBD Play sound 2                             [18, 0]
+ 1236: IMPL 0x1A Set anim                                 [1]
+ 1238: IMPL 0x1C Wait for animation ends (Hold flag or end counter) [1]
+ 1240: IMPL 0x1A Set anim                                 [0]
+ 1242: IMPL 0x73 Set loop counter _30                     [20]
+ 1244: IMPL 0x00 Break                                    []
+ 1245: IMPL 0x3E Is player riding entity                  []
+ 1246: IMPL 0x04 If false goto                            [14, 0] -> 1260
+ 1249: IMPL 0x74 Decrement _30 and jump while positive    [251, 255] -> 1244
+ 1252: IMPL 0x00 Break                                    []
+ 1253: IMPL 0x3E Is player riding entity                  []
+ 1254: IMPL 0x03 If true goto                             [254, 255] -> 1252
+ 1257: IMPL 0x02 Goto                                     [179, 255] -> 1180
+ 1260: IMPL 0x73 Set loop counter _30                     [20]
+ 1262: IMPL 0x00 Break                                    []
+ 1263: IMPL 0x3E Is player riding entity                  []
+ 1264: IMPL 0x03 If true goto                             [14, 0] -> 1278
+ 1267: IMPL 0x74 Decrement _30 and jump while positive    [251, 255] -> 1262
+ 1270: IMPL 0x00 Break                                    []
+ 1271: IMPL 0x3E Is player riding entity                  []
+ 1272: IMPL 0x03 If true goto                             [254, 255] -> 1270
+ 1275: IMPL 0x02 Goto                                     [161, 255] -> 1180
+ 1278: IMPL 0xBD Play sound 2                             [18, 0]
+ 1281: IMPL 0x1A Set anim                                 [1]
+ 1283: IMPL 0x1C Wait for animation ends (Hold flag or end counter) [1]
+ 1285: IMPL 0x1A Set anim                                 [0]
+ 1287: IMPL 0x73 Set loop counter _30                     [20]
+ 1289: IMPL 0x00 Break                                    []
+ 1290: IMPL 0x3E Is player riding entity                  []
+ 1291: IMPL 0x04 If false goto                            [14, 0] -> 1305
+ 1294: IMPL 0x74 Decrement _30 and jump while positive    [251, 255] -> 1289
+ 1297: IMPL 0x00 Break                                    []
+ 1298: IMPL 0x3E Is player riding entity                  []
+ 1299: IMPL 0x03 If true goto                             [254, 255] -> 1297
+ 1302: IMPL 0x02 Goto                                     [134, 255] -> 1180
+ 1305: IMPL 0x73 Set loop counter _30                     [20]
+ 1307: IMPL 0x00 Break                                    []
+ 1308: IMPL 0x3E Is player riding entity                  []
+ 1309: IMPL 0x03 If true goto                             [14, 0] -> 1323
+ 1312: IMPL 0x74 Decrement _30 and jump while positive    [251, 255] -> 1307
+ 1315: IMPL 0x00 Break                                    []
+ 1316: IMPL 0x3E Is player riding entity                  []
+ 1317: IMPL 0x03 If true goto                             [254, 255] -> 1315
+ 1320: IMPL 0x02 Goto                                     [116, 255] -> 1180
+ 1323: IMPL 0xBD Play sound 2                             [45, 0]
+ 1326: IMPL 0x1A Set anim                                 [2]
+ 1328: IMPL 0x1C Wait for animation ends (Hold flag or end counter) [1]
+ 1330: IMPL 0x1A Set anim                                 [3]
+ 1332: IMPL 0xBD Play sound 2                             [45, 0]
+ 1335: IMPL 0x05 Flag on                                  [202, 128] T202
+ 1338: IMPL 0xFF End script                               []
+ 1339: IMPL 0x00 Break                                    []
+  ;; entry C[17]
+ 1340: IMPL 0x1A Set anim                                 [2]
+ 1342: IMPL 0x1C Wait for animation ends (Hold flag or end counter) [1]
+ 1344: IMPL 0x1A Set anim                                 [1]
+ 1346: IMPL 0x73 Set loop counter _30                     [60]
+ 1348: IMPL 0x00 Break                                    []
+ 1349: IMPL 0x30 If flag on                               [201, 128, 28, 0] T201 -> 1377
+ 1354: IMPL 0x74 Decrement _30 and jump while positive    [250, 255] -> 1348
+ 1357: IMPL 0x1A Set anim                                 [3]
+ 1359: IMPL 0x1C Wait for animation ends (Hold flag or end counter) [1]
+ 1361: IMPL 0x1A Set anim                                 [0]
+ 1363: IMPL 0x73 Set loop counter _30                     [60]
+ 1365: IMPL 0x00 Break                                    []
+ 1366: IMPL 0x30 If flag on                               [201, 128, 11, 0] T201 -> 1377
+ 1371: IMPL 0x74 Decrement _30 and jump while positive    [250, 255] -> 1365
+ 1374: IMPL 0x02 Goto                                     [222, 255] -> 1340
+ 1377: IMPL 0xBD Play sound 2                             [45, 0]
+ 1380: IMPL 0x2E Destroy entity                           [20]
+ 1382: IMPL 0x2E Destroy entity                           [21]
+ 1384: IMPL 0x2E Destroy entity                           [22]
+ 1386: IMPL 0x2E Destroy entity                           [23]
+ 1388: IMPL 0x00 Break                                    []
+ 1389: IMPL 0xFF End script                               []
+ 1390: IMPL 0x00 Break                                    []
+ 1391: IMPL 0x00 Break                                    []
+  ;; entry C[18]
+ 1392: IMPL 0x1A Set anim                                 [2]
+ 1394: IMPL 0x1C Wait for animation ends (Hold flag or end counter) [1]
+ 1396: IMPL 0x1A Set anim                                 [1]
+ 1398: IMPL 0x73 Set loop counter _30                     [60]
+ 1400: IMPL 0x00 Break                                    []
+ 1401: IMPL 0x30 If flag on                               [202, 128, 28, 0] T202 -> 1429
+ 1406: IMPL 0x74 Decrement _30 and jump while positive    [250, 255] -> 1400
+ 1409: IMPL 0x1A Set anim                                 [3]
+ 1411: IMPL 0x1C Wait for animation ends (Hold flag or end counter) [1]
+ 1413: IMPL 0x1A Set anim                                 [0]
+ 1415: IMPL 0x73 Set loop counter _30                     [60]
+ 1417: IMPL 0x00 Break                                    []
+ 1418: IMPL 0x30 If flag on                               [202, 128, 11, 0] T202 -> 1429
+ 1423: IMPL 0x74 Decrement _30 and jump while positive    [250, 255] -> 1417
+ 1426: IMPL 0x02 Goto                                     [222, 255] -> 1392
+ 1429: IMPL 0xBD Play sound 2                             [45, 0]
+ 1432: IMPL 0x2E Destroy entity                           [24]
+ 1434: IMPL 0x2E Destroy entity                           [25]
+ 1436: IMPL 0x2E Destroy entity                           [26]
+ 1438: IMPL 0x2E Destroy entity                           [27]
+ 1440: IMPL 0x00 Break                                    []
+ 1441: IMPL 0xFF End script                               []
+ 1442: IMPL 0x00 Break                                    []
+ 1443: IMPL 0x00 Break                                    []
+  ;; entry C[19]
+ 1444: IMPL 0x1A Set anim                                 [1]
+ 1446: IMPL 0x00 Break                                    []
+ 1447: IMPL 0xFF End script                               []
+  ;; entry D[1]
+ 1448: IMPL 0x05 Flag on                                  [200, 128] T200
+ 1451: IMPL 0xFF End script                               []
+  ;; entry D[2]
+ 1452: IMPL 0x05 Flag on                                  [201, 128] T201
+ 1455: IMPL 0xFF End script                               []
+  ;; entry D[3]
+ 1456: IMPL 0x05 Flag on                                  [202, 128] T202
+ 1459: IMPL 0xFF End script                               []
+  ;; entry D[4]
+ 1460: IMPL 0x05 Flag on                                  [203, 128] T203
+ 1463: IMPL 0xFF End script                               []
+  ;; entry F[1]
+ 1464: IMPL 0x05 Flag on                                  [208, 135] T2000
+ 1467: IMPL 0xFF End script                               []
+Records:
+  {'Index': '0', 'SpriteTableIndex': '153', 'SpriteDirection': '193', 'IsEnabled': '1', 'XPos': '54', 'YPos': '24', 'Height': '2', 'EventCodesA_LoadIndex': '0', 'EventCodesC_TickIndex': '1', 'EventCodesD_TouchIndex': '0', 'EventCodesE_DeactivateIndex': '0', 'EventCodesF_InteractIndex': '0', 'EntityName': 'Pot magique (boïng)'}
+  {'Index': '1', 'SpriteTableIndex': '153', 'SpriteDirection': '192', 'IsEnabled': '1', 'XPos': '52', 'YPos': '22', 'Height': '6', 'EventCodesA_LoadIndex': '0', 'EventCodesC_TickIndex': '4', 'EventCodesD_TouchIndex': '0', 'EventCodesE_DeactivateIndex': '0', 'EventCodesF_InteractIndex': '0', 'EntityName': 'Pot magique (boïng)'}
+  {'Index': '2', 'SpriteTableIndex': '153', 'SpriteDirection': '192', 'IsEnabled': '1', 'XPos': '64', 'YPos': '22', 'Height': '6', 'EventCodesA_LoadIndex': '0', 'EventCodesC_TickIndex': '4', 'EventCodesD_TouchIndex': '0', 'EventCodesE_DeactivateIndex': '0', 'EventCodesF_InteractIndex': '0', 'EntityName': 'Pot magique (boïng)'}
+  {'Index': '3', 'SpriteTableIndex': '153', 'SpriteDirection': '192', 'IsEnabled': '1', 'XPos': '52', 'YPos': '42', 'Height': '6', 'EventCodesA_LoadIndex': '0', 'EventCodesC_TickIndex': '4', 'EventCodesD_TouchIndex': '0', 'EventCodesE_DeactivateIndex': '0', 'EventCodesF_InteractIndex': '0', 'EntityName': 'Pot magique (boïng)'}
+  {'Index': '4', 'SpriteTableIndex': '153', 'SpriteDirection': '192', 'IsEnabled': '1', 'XPos': '64', 'YPos': '42', 'Height': '6', 'EventCodesA_LoadIndex': '0', 'EventCodesC_TickIndex': '4', 'EventCodesD_TouchIndex': '0', 'EventCodesE_DeactivateIndex': '0', 'EventCodesF_InteractIndex': '0', 'EntityName': 'Pot magique (boïng)'}
+  {'Index': '5', 'SpriteTableIndex': '173', 'SpriteDirection': '192', 'IsEnabled': '1', 'XPos': '54', 'YPos': '24', 'Height': '24', 'EventCodesA_LoadIndex': '0', 'EventCodesC_TickIndex': '134', 'EventCodesD_TouchIndex': '129', 'EventCodesE_DeactivateIndex': '0', 'EventCodesF_InteractIndex': '0', 'EntityName': 'Interrupteur à ballon'}
+  {'Index': '6', 'SpriteTableIndex': '173', 'SpriteDirection': '192', 'IsEnabled': '1', 'XPos': '54', 'YPos': '40', 'Height': '24', 'EventCodesA_LoadIndex': '0', 'EventCodesC_TickIndex': '135', 'EventCodesD_TouchIndex': '130', 'EventCodesE_DeactivateIndex': '0', 'EventCodesF_InteractIndex': '0', 'EntityName': 'Interrupteur à ballon'}
+  {'Index': '7', 'SpriteTableIndex': '173', 'SpriteDirection': '192', 'IsEnabled': '1', 'XPos': '62', 'YPos': '40', 'Height': '24', 'EventCodesA_LoadIndex': '0', 'EventCodesC_TickIndex': '136', 'EventCodesD_TouchIndex': '131', 'EventCodesE_DeactivateIndex': '0', 'EventCodesF_InteractIndex': '0', 'EntityName': 'Interrupteur à ballon'}
+  {'Index': '8', 'SpriteTableIndex': '173', 'SpriteDirection': '192', 'IsEnabled': '1', 'XPos': '62', 'YPos': '24', 'Height': '24', 'EventCodesA_LoadIndex': '0', 'EventCodesC_TickIndex': '137', 'EventCodesD_TouchIndex': '132', 'EventCodesE_DeactivateIndex': '0', 'EventCodesF_InteractIndex': '0', 'EntityName': 'Interrupteur à ballon'}
+  {'Index': '9', 'SpriteTableIndex': '153', 'SpriteDirection': '193', 'IsEnabled': '1', 'XPos': '82', 'YPos': '24', 'Height': '2', 'EventCodesA_LoadIndex': '0', 'EventCodesC_TickIndex': '10', 'EventCodesD_TouchIndex': '0', 'EventCodesE_DeactivateIndex': '0', 'EventCodesF_InteractIndex': '0', 'EntityName': 'Pot magique (boïng)'}
+  {'Index': '10', 'SpriteTableIndex': '57', 'SpriteDirection': '192', 'IsEnabled': '1', 'XPos': '81', 'YPos': '21', 'Height': '12', 'EventCodesA_LoadIndex': '0', 'EventCodesC_TickIndex': '139', 'EventCodesD_TouchIndex': '0', 'EventCodesE_DeactivateIndex': '0', 'EventCodesF_InteractIndex': '0', 'EntityName': 'Plateforme flottante (grande)'}
+  {'Index': '11', 'SpriteTableIndex': '30', 'SpriteDirection': '64', 'IsEnabled': '1', 'XPos': '80', 'YPos': '20', 'Height': '14', 'EventCodesA_LoadIndex': '129', 'EventCodesC_TickIndex': '140', 'EventCodesD_TouchIndex': '0', 'EventCodesE_DeactivateIndex': '0', 'EventCodesF_InteractIndex': '129', 'EntityName': 'Coffre au trésor'}
+  {'Index': '12', 'SpriteTableIndex': '70', 'SpriteDirection': '128', 'IsEnabled': '1', 'XPos': '17', 'YPos': '22', 'Height': '2', 'EventCodesA_LoadIndex': '0', 'EventCodesC_TickIndex': '0', 'EventCodesD_TouchIndex': '0', 'EventCodesE_DeactivateIndex': '0', 'EventCodesF_InteractIndex': '0', 'EntityName': 'Grille de fer (grande)'}
+  {'Index': '13', 'SpriteTableIndex': '86', 'SpriteDirection': '192', 'IsEnabled': '1', 'XPos': '24', 'YPos': '96', 'Height': '18', 'EventCodesA_LoadIndex': '0', 'EventCodesC_TickIndex': '141', 'EventCodesD_TouchIndex': '0', 'EventCodesE_DeactivateIndex': '0', 'EventCodesF_InteractIndex': '0', 'EntityName': 'Tourelle à 4 directions'}
+  {'Index': '14', 'SpriteTableIndex': '87', 'SpriteDirection': '194', 'IsEnabled': '1', 'XPos': '24', 'YPos': '96', 'Height': '18', 'EventCodesA_LoadIndex': '0', 'EventCodesC_TickIndex': '142', 'EventCodesD_TouchIndex': '0', 'EventCodesE_DeactivateIndex': '0', 'EventCodesF_InteractIndex': '0', 'EntityName': 'Flammes horizontales'}
+  {'Index': '15', 'SpriteTableIndex': '87', 'SpriteDirection': '193', 'IsEnabled': '1', 'XPos': '24', 'YPos': '96', 'Height': '18', 'EventCodesA_LoadIndex': '0', 'EventCodesC_TickIndex': '142', 'EventCodesD_TouchIndex': '0', 'EventCodesE_DeactivateIndex': '0', 'EventCodesF_InteractIndex': '0', 'EntityName': 'Flammes horizontales'}
+  {'Index': '16', 'SpriteTableIndex': '87', 'SpriteDirection': '195', 'IsEnabled': '1', 'XPos': '24', 'YPos': '96', 'Height': '18', 'EventCodesA_LoadIndex': '0', 'EventCodesC_TickIndex': '142', 'EventCodesD_TouchIndex': '0', 'EventCodesE_DeactivateIndex': '0', 'EventCodesF_InteractIndex': '0', 'EntityName': 'Flammes horizontales'}
+  {'Index': '17', 'SpriteTableIndex': '87', 'SpriteDirection': '192', 'IsEnabled': '1', 'XPos': '24', 'YPos': '96', 'Height': '18', 'EventCodesA_LoadIndex': '0', 'EventCodesC_TickIndex': '142', 'EventCodesD_TouchIndex': '0', 'EventCodesE_DeactivateIndex': '0', 'EventCodesF_InteractIndex': '0', 'EntityName': 'Flammes horizontales'}
+  {'Index': '18', 'SpriteTableIndex': '86', 'SpriteDirection': '192', 'IsEnabled': '1', 'XPos': '40', 'YPos': '96', 'Height': '16', 'EventCodesA_LoadIndex': '0', 'EventCodesC_TickIndex': '143', 'EventCodesD_TouchIndex': '0', 'EventCodesE_DeactivateIndex': '0', 'EventCodesF_InteractIndex': '0', 'EntityName': 'Tourelle à 4 directions'}
+  {'Index': '19', 'SpriteTableIndex': '86', 'SpriteDirection': '192', 'IsEnabled': '1', 'XPos': '48', 'YPos': '94', 'Height': '12', 'EventCodesA_LoadIndex': '0', 'EventCodesC_TickIndex': '144', 'EventCodesD_TouchIndex': '0', 'EventCodesE_DeactivateIndex': '0', 'EventCodesF_InteractIndex': '0', 'EntityName': 'Tourelle à 4 directions'}
+  {'Index': '20', 'SpriteTableIndex': '87', 'SpriteDirection': '194', 'IsEnabled': '1', 'XPos': '40', 'YPos': '96', 'Height': '16', 'EventCodesA_LoadIndex': '0', 'EventCodesC_TickIndex': '145', 'EventCodesD_TouchIndex': '0', 'EventCodesE_DeactivateIndex': '0', 'EventCodesF_InteractIndex': '0', 'EntityName': 'Flammes horizontales'}
+  {'Index': '21', 'SpriteTableIndex': '87', 'SpriteDirection': '195', 'IsEnabled': '1', 'XPos': '40', 'YPos': '96', 'Height': '16', 'EventCodesA_LoadIndex': '0', 'EventCodesC_TickIndex': '145', 'EventCodesD_TouchIndex': '0', 'EventCodesE_DeactivateIndex': '0', 'EventCodesF_InteractIndex': '0', 'EntityName': 'Flammes horizontales'}
+  {'Index': '22', 'SpriteTableIndex': '87', 'SpriteDirection': '193', 'IsEnabled': '1', 'XPos': '40', 'YPos': '96', 'Height': '16', 'EventCodesA_LoadIndex': '0', 'EventCodesC_TickIndex': '145', 'EventCodesD_TouchIndex': '0', 'EventCodesE_DeactivateIndex': '0', 'EventCodesF_InteractIndex': '0', 'EntityName': 'Flammes horizontales'}
+  {'Index': '23', 'SpriteTableIndex': '87', 'SpriteDirection': '192', 'IsEnabled': '1', 'XPos': '40', 'YPos': '96', 'Height': '16', 'EventCodesA_LoadIndex': '0', 'EventCodesC_TickIndex': '145', 'EventCodesD_TouchIndex': '0', 'EventCodesE_DeactivateIndex': '0', 'EventCodesF_InteractIndex': '0', 'EntityName': 'Flammes horizontales'}
+  {'Index': '24', 'SpriteTableIndex': '87', 'SpriteDirection': '194', 'IsEnabled': '1', 'XPos': '48', 'YPos': '94', 'Height': '12', 'EventCodesA_LoadIndex': '0', 'EventCodesC_TickIndex': '146', 'EventCodesD_TouchIndex': '0', 'EventCodesE_DeactivateIndex': '0', 'EventCodesF_InteractIndex': '0', 'EntityName': 'Flammes horizontales'}
+  {'Index': '25', 'SpriteTableIndex': '87', 'SpriteDirection': '195', 'IsEnabled': '1', 'XPos': '48', 'YPos': '94', 'Height': '12', 'EventCodesA_LoadIndex': '0', 'EventCodesC_TickIndex': '146', 'EventCodesD_TouchIndex': '0', 'EventCodesE_DeactivateIndex': '0', 'EventCodesF_InteractIndex': '0', 'EntityName': 'Flammes horizontales'}
+  {'Index': '26', 'SpriteTableIndex': '87', 'SpriteDirection': '192', 'IsEnabled': '1', 'XPos': '48', 'YPos': '94', 'Height': '12', 'EventCodesA_LoadIndex': '0', 'EventCodesC_TickIndex': '146', 'EventCodesD_TouchIndex': '0', 'EventCodesE_DeactivateIndex': '0', 'EventCodesF_InteractIndex': '0', 'EntityName': 'Flammes horizontales'}
+  {'Index': '27', 'SpriteTableIndex': '87', 'SpriteDirection': '193', 'IsEnabled': '1', 'XPos': '48', 'YPos': '94', 'Height': '12', 'EventCodesA_LoadIndex': '0', 'EventCodesC_TickIndex': '146', 'EventCodesD_TouchIndex': '0', 'EventCodesE_DeactivateIndex': '0', 'EventCodesF_InteractIndex': '0', 'EntityName': 'Flammes horizontales'}
+  {'Index': '28', 'SpriteTableIndex': '61', 'SpriteDirection': '193', 'IsEnabled': '1', 'XPos': '40', 'YPos': '96', 'Height': '14', 'EventCodesA_LoadIndex': '0', 'EventCodesC_TickIndex': '147', 'EventCodesD_TouchIndex': '0', 'EventCodesE_DeactivateIndex': '0', 'EventCodesF_InteractIndex': '0', 'EntityName': 'Rampe de lancement'}
+MapEvents:
+  {'Index': '0', 'X1': '19', 'Y1': '1', 'X2': '51', 'Y2': '30', 'EventCodesBIndex': '129', 'EventCodesBIndexMasked': '1', 'Ub1': '0', 'Ub2': '0', 'Ub3': '0'}
+  {'Index': '1', 'X1': '0', 'Y1': '8', 'X2': '21', 'Y2': '27', 'EventCodesBIndex': '130', 'EventCodesBIndexMasked': '2', 'Ub1': '0', 'Ub2': '0', 'Ub3': '0'}
+  {'Index': '2', 'X1': '0', 'Y1': '32', 'X2': '51', 'Y2': '56', 'EventCodesBIndex': '131', 'EventCodesBIndexMasked': '3', 'Ub1': '0', 'Ub2': '0', 'Ub3': '0'}
+Portals:
+  {'Index': '0', 'X1': '2', 'Y1': '12', 'X2': '3', 'Y2': '12', 'DestMapId': '60', 'DestTileX': '31', 'DestTileY': '23', 'ZLevel': '0', 'Flags': '20482'}
+  {'Index': '1', 'X1': '14', 'Y1': '12', 'X2': '15', 'Y2': '12', 'DestMapId': '60', 'DestTileX': '42', 'DestTileY': '23', 'ZLevel': '0', 'Flags': '20482'}
+  {'Index': '2', 'X1': '31', 'Y1': '25', 'X2': '32', 'Y2': '25', 'DestMapId': '60', 'DestTileX': '2', 'DestTileY': '13', 'ZLevel': '0', 'Flags': '2'}
+  {'Index': '3', 'X1': '42', 'Y1': '25', 'X2': '43', 'Y2': '25', 'DestMapId': '60', 'DestTileX': '14', 'DestTileY': '13', 'ZLevel': '0', 'Flags': '2'}
+  {'Index': '4', 'X1': '8', 'Y1': '23', 'X2': '9', 'Y2': '23', 'DestMapId': '59', 'DestTileX': '47', 'DestTileY': '7', 'ZLevel': '0', 'Flags': '2'}
+  {'Index': '5', 'X1': '8', 'Y1': '56', 'X2': '9', 'Y2': '56', 'DestMapId': '60', 'DestTileX': '8', 'DestTileY': '11', 'ZLevel': '0', 'Flags': '2'}
+  {'Index': '6', 'X1': '8', 'Y1': '11', 'X2': '9', 'Y2': '11', 'DestMapId': '60', 'DestTileX': '8', 'DestTileY': '56', 'ZLevel': '0', 'Flags': '20482'}
+cell layers: {'map_index': 60, 'cell_count': 3120, 'walkability': 3120, 'ground_property': 3120, 'slope': 3120, 'height': 3120, 'tile_id': 3120, 'palette': 3120, 'tile': 3120, 'flags': 3120, 'wall_tiles_offset': 3120, 'wall_tiles': {'337': {'offset': 0, 'tiles': [4108, 4118, 4128]}, '338': {'offset': 0, 'tiles': [4109, 4119, 4129]}, '339': {'offset': 0, 'tiles': [4110, 4120, 4130]}, '340': {'offset': 0, 'tiles': [4111, 4121, 4131]}, '341': {'offset': 0, 'tiles': [4108, 4118, 4128]}, '342': {'offset': 0, 'tiles': [4109, 4119, 4129]}, '343': {'offset': 0, 'tiles': [4110, 4120, 4130]}, '344': {'offset': 0, 'tiles': [4111, 4121, 4131]}, '345': {'offset': 0, 'tiles': [4108, 4118, 4128]}, '346': {'offset': 0, 'tiles': [4109, 4119, 4129]}, '347': {'offset': 0, 'tiles': [4110, 4120, 4130]}, '350': {'offset': 0, 'tiles': [4108, 4118, 4128]}, '351': {'offset': 0, 'tiles': [4109, 4119, 4129]}, '352': {'offset': 0, 'tiles': [4110, 4120, 4130]}, '353': {'offset': 0, 'tiles': [4108, 4118, 4128]}, '354': {'offset': 0, 'tiles': [4109, 4119, 4129]}, '355': {'offset': 0, 'tiles': [4110, 4120, 4130]}, '356': {'offset': 0, 'tiles': [4111, 4121, 4131]}, '357': {'offset': 0, 'tiles': [4108, 4118, 4128]}, '388': {'offset': 0, 'tiles': [4122, 4132, 4142]}, '410': {'offset': 0, 'tiles': [4124, 4134, 4144]}, '411': {'offset': 0, 'tiles': [4108, 4118, 4128]}, '412': {'offset': 0, 'tiles': [4109, 4119, 4129]}, '439': {'offset': 0, 'tiles': [4122, 4132, 4142]}, '447': {'offset': 2, 'tiles': [383, 393]}, '459': {'offset': 2, 'tiles': [383, 393]}, '465': {'offset': 0, 'tiles': [4124, 4134, 4144]}, '526': {'offset': 0, 'tiles': [4106, 4106, 4098, 4108, 4118, 4128]}, '527': {'offset': 0, 'tiles': [4106, 4612, 4622, 4632, 4642, 4652, 4222]}, '528': {'offset': 0, 'tiles': [4106, 4613, 4623, 4633, 4643, 4653]}, '529': {'offset': 0, 'tiles': [4106, 4614, 4624, 4634, 4644, 4654]}, '530': {'offset': 0, 'tiles': [4106, 4615, 4625, 4635, 4645, 4655, 4222]}, '531': {'offset': 0, 'tiles': [4106, 4106, 4115, 4125, 4135, 4145]}, '545': {'offset': -1, 'tiles': [4232, 4212]}, '546': {'offset': -1, 'tiles': [4232, 4212]}, '552': {'offset': -1, 'tiles': [4232, 4212]}, '553': {'offset': -1, 'tiles': [4232, 4212]}, '554': {'offset': 0, 'tiles': [4255]}, '555': {'offset': 0, 'tiles': [4242]}, '560': {'offset': -1, 'tiles': [4153, 4212]}, '561': {'offset': -1, 'tiles': [4154, 4212]}, '564': {'offset': -3, 'tiles': [4153, 4212]}, '565': {'offset': -2, 'tiles': [4154, 4212]}, '577': {'offset': 0, 'tiles': [4106, 4102, 4112, 4122, 4132, 4142]}, '584': {'offset': 0, 'tiles': [4106, 4104, 4114, 4124, 4134, 4144]}, '597': {'offset': 0, 'tiles': [25356, 25366]}, '598': {'offset': 0, 'tiles': [25357, 25367]}, '604': {'offset': 0, 'tiles': [25356, 25366]}, '605': {'offset': 0, 'tiles': [25357, 25367]}, '606': {'offset': 0, 'tiles': [25277]}, '612': {'offset': 0, 'tiles': [25356, 25366]}, '613': {'offset': 0, 'tiles': [25357, 25367]}, '616': {'offset': 0, 'tiles': [25296, 25306, 25316, 25326]}, '617': {'offset': 0, 'tiles': [25307, 25317, 25327]}, '620': {'offset': 2, 'tiles': [383, 393]}, '628': {'offset': 0, 'tiles': [4106, 4102, 4112, 4122, 4132, 4142]}, '637': {'offset': 0, 'tiles': [4106, 4104, 4114, 4124, 4134, 4144]}, '662': {'offset': 0, 'tiles': [36921]}, '678': {'offset': 0, 'tiles': [375]}, '679': {'offset': 0, 'tiles': [376]}, '690': {'offset': 0, 'tiles': [375]}, '691': {'offset': 0, 'tiles': [376]}, '710': {'offset': 0, 'tiles': [4153]}, '715': {'offset': 0, 'tiles': [4163]}, '730': {'offset': 0, 'tiles': [375]}, '731': {'offset': 0, 'tiles': [376]}, '742': {'offset': 0, 'tiles': [375]}, '743': {'offset': 0, 'tiles': [376]}, '751': {'offset': 0, 'tiles': [4154]}, '752': {'offset': 2, 'tiles': [383, 393]}, '782': {'offset': 0, 'tiles': [375, 65535, 4222]}, '783': {'offset': 0, 'tiles': [376, 65535, 4223]}, '790': {'offset': 2, 'tiles': [383, 393]}, '794': {'offset': 0, 'tiles': [375, 65535, 4222]}, '795': {'offset': 0, 'tiles': [376, 65535, 4223]}, '834': {'offset': 0, 'tiles': [395, 37014]}, '835': {'offset': 0, 'tiles': [396]}, '846': {'offset': 0, 'tiles': [395]}, '847': {'offset': 0, 'tiles': [396]}, '886': {'offset': 0, 'tiles': [4153]}, '887': {'offset': 0, 'tiles': [4153]}, '889': {'offset': 2, 'tiles': [383, 393]}, '933': {'offset': 0, 'tiles': [4164]}, '937': {'offset': 0, 'tiles': [4166, 4116, 4126, 4156, 4166, 4106, 4106]}, '940': {'offset': 0, 'tiles': [4153]}, '949': {'offset': 0, 'tiles': [4153]}, '950': {'offset': 0, 'tiles': [4153]}, '952': {'offset': 0, 'tiles': [4236, 4186, 4196, 4216, 4236, 4106, 4106]}, '958': {'offset': 0, 'tiles': [4106, 4106, 4106, 4106]}, '984': {'offset': 0, 'tiles': [4163]}, '985': {'offset': 2, 'tiles': [383, 393]}, '994': {'offset': 0, 'tiles': [4153]}, '999': {'offset': 0, 'tiles': [4153]}, '1012': {'offset': 0, 'tiles': [4153]}, '1042': {'offset': 0, 'tiles': [4106, 4106]}, '1043': {'offset': 0, 'tiles': [4106, 4106]}, '1046': {'offset': 0, 'tiles': [4153]}, '1047': {'offset': 0, 'tiles': [4153]}, '1050': {'offset': 0, 'tiles': [4153]}, '1051': {'offset': 0, 'tiles': [4153]}, '1054': {'offset': 0, 'tiles': [4106, 4106]}, '1055': {'offset': 0, 'tiles': [4106, 4106]}, '1087': {'offset': 0, 'tiles': [4232]}, '1096': {'offset': 0, 'tiles': [4106, 4106]}, '1097': {'offset': 0, 'tiles': [4106, 4106]}, '1099': {'offset': 0, 'tiles': [4153]}, '1100': {'offset': 0, 'tiles': [4353]}, '1101': {'offset': 0, 'tiles': [4354]}, '1102': {'offset': 0, 'tiles': [4153]}, '1104': {'offset': 0, 'tiles': [4106, 4106]}, '1105': {'offset': 0, 'tiles': [4106, 4106]}, '1117': {'offset': -1, 'tiles': [4244, 4212]}, '1118': {'offset': -1, 'tiles': [4244, 4212]}, '1124': {'offset': -1, 'tiles': [4244, 4212]}, '1125': {'offset': -1, 'tiles': [4244, 4212]}, '1132': {'offset': -1, 'tiles': [4153, 4212]}, '1133': {'offset': -1, 'tiles': [4154, 4212]}, '1136': {'offset': -3, 'tiles': [4153, 4212]}, '1137': {'offset': -2, 'tiles': [4154, 4212]}, '1142': {'offset': 0, 'tiles': [4106, 4106, 4106, 4106]}, '1150': {'offset': 0, 'tiles': [4106, 4106]}, '1155': {'offset': 0, 'tiles': [4106, 4106]}, '1169': {'offset': 0, 'tiles': [25356, 25366]}, '1170': {'offset': 0, 'tiles': [25357, 25367]}, '1176': {'offset': 0, 'tiles': [25356, 25366]}, '1177': {'offset': 0, 'tiles': [25357, 25367]}, '1178': {'offset': 0, 'tiles': [4154, 4164, 4154, 4578]}, '1183': {'offset': -1, 'tiles': [4164, 4154, 4154]}, '1184': {'offset': 0, 'tiles': [25356, 25366]}, '1185': {'offset': 0, 'tiles': [25357, 25367]}, '1188': {'offset': 0, 'tiles': [25296, 25306, 25316, 25326]}, '1189': {'offset': 0, 'tiles': [25307, 25317, 25327]}, '1226': {'offset': 0, 'tiles': [4163]}, '1229': {'offset': 0, 'tiles': [4163]}, '1230': {'offset': 0, 'tiles': [4123, 4133, 4143]}, '1237': {'offset': 0, 'tiles': [4164]}, '1240': {'offset': 0, 'tiles': [4164]}, '1255': {'offset': 0, 'tiles': [4106, 4106]}, '1256': {'offset': 0, 'tiles': [4106, 4106]}, '1257': {'offset': 0, 'tiles': [4106, 4106]}, '1258': {'offset': 0, 'tiles': [4106, 4106]}, '1273': {'offset': 0, 'tiles': [4232]}, '1278': {'offset': 0, 'tiles': [4153]}, '1279': {'offset': 0, 'tiles': [260]}, '1280': {'offset': 0, 'tiles': [261]}, '1281': {'offset': 0, 'tiles': [4153]}, '1283': {'offset': -3, 'tiles': [4578]}, '1287': {'offset': 0, 'tiles': [4117, 4127, 4142]}, '1289': {'offset': 0, 'tiles': [4153]}, '1290': {'offset': 0, 'tiles': [260]}, '1291': {'offset': 0, 'tiles': [261]}, '1292': {'offset': 0, 'tiles': [4153]}, '1297': {'offset': 0, 'tiles': [4106, 4106, 4106, 4106]}, '1326': {'offset': 0, 'tiles': [4153]}, '1330': {'offset': -2, 'tiles': [4242]}, '1331': {'offset': 1, 'tiles': [4284]}, '1332': {'offset': 1, 'tiles': [4284]}, '1333': {'offset': -2, 'tiles': [4242]}, '1335': {'offset': 0, 'tiles': [4124, 4134, 4143]}, '1339': {'offset': 0, 'tiles': [4153]}, '1341': {'offset': -2, 'tiles': [4164]}, '1342': {'offset': 1, 'tiles': [4284]}, '1343': {'offset': 1, 'tiles': [4284]}, '1344': {'offset': -2, 'tiles': [4164]}, '1346': {'offset': 0, 'tiles': [4153]}, '1348': {'offset': 0, 'tiles': [4106, 4106, 4106, 4106]}, '1375': {'offset': 0, 'tiles': [4106, 4106, 4106, 4106]}, '1376': {'offset': 0, 'tiles': [4166, 4321, 4106, 4106]}, '1377': {'offset': 0, 'tiles': [4242]}, '1379': {'offset': 0, 'tiles': [4153]}, '1380': {'offset': 0, 'tiles': [4153]}, '1381': {'offset': 0, 'tiles': [4153]}, '1382': {'offset': 0, 'tiles': [616, 626, 4153]}, '1383': {'offset': 0, 'tiles': [617, 627, 4153]}, '1384': {'offset': 0, 'tiles': [618, 628, 4153]}, '1385': {'offset': 0, 'tiles': [619, 629, 4153]}, '1386': {'offset': 0, 'tiles': [4153]}, '1388': {'offset': -3, 'tiles': [4106]}, '1389': {'offset': 0, 'tiles': [4106, 4106, 4106, 4106]}, '1390': {'offset': -2, 'tiles': [4321, 4106]}, '1392': {'offset': 0, 'tiles': [4153]}, '1393': {'offset': 0, 'tiles': [616, 626, 4153]}, '1394': {'offset': 0, 'tiles': [617, 627, 4153]}, '1395': {'offset': 0, 'tiles': [618, 628, 4153]}, '1396': {'offset': 0, 'tiles': [619, 629, 4153]}, '1397': {'offset': 0, 'tiles': [4153]}, '1429': {'offset': 0, 'tiles': [4106, 4106]}, '1443': {'offset': 0, 'tiles': [4106]}, '1482': {'offset': 0, 'tiles': [4106, 4106]}, '1483': {'offset': 0, 'tiles': [4106, 4106]}, '1484': {'offset': 0, 'tiles': [4106, 4106]}, '1485': {'offset': 0, 'tiles': [4106, 4106]}, '1486': {'offset': 0, 'tiles': [4106, 4106]}, '1487': {'offset': 0, 'tiles': [4106, 4106]}, '1488': {'offset': 0, 'tiles': [4106, 4106]}, '1489': {'offset': 0, 'tiles': [4106, 4106]}, '1490': {'offset': 0, 'tiles': [4106, 4106]}, '1491': {'offset': 0, 'tiles': [4557, 4106, 4106]}, '1492': {'offset': 0, 'tiles': [4236, 65535, 4106, 4106]}, '1493': {'offset': -2, 'tiles': [4106, 4106]}, '1494': {'offset': 0, 'tiles': [4166, 4106, 4106, 4106]}, '1495': {'offset': 0, 'tiles': [4556, 65535, 4106]}, '1496': {'offset': 0, 'tiles': [4106, 4106]}, '1497': {'offset': 0, 'tiles': [4106, 4106]}, '1498': {'offset': 0, 'tiles': [4106, 4106]}, '1499': {'offset': 0, 'tiles': [4106, 4106]}, '1500': {'offset': 0, 'tiles': [4106, 4106]}, '1501': {'offset': 0, 'tiles': [4106, 4106]}, '1502': {'offset': 0, 'tiles': [4557, 4106, 4106]}, '1503': {'offset': 0, 'tiles': [4236, 4106, 4106, 4106]}, '2118': {'offset': 0, 'tiles': [4106, 4106, 4106, 4098, 4108, 4118, 4189, 8992]}, '2119': {'offset': 0, 'tiles': [4106, 4106, 4106, 4099, 4109, 4119, 4190, 8993]}, '2120': {'offset': 0, 'tiles': [4106, 4106, 4106, 4100, 4110, 4120, 4191, 8992]}, '2121': {'offset': 0, 'tiles': [4106, 4106, 4106, 4101, 4111, 4121, 4192, 8993]}, '2122': {'offset': 0, 'tiles': [4106, 4106, 4106, 4098, 4108, 4118, 4189, 8992]}, '2123': {'offset': 0, 'tiles': [4106, 4106, 4106, 4099, 4109, 4119, 4190, 8993]}, '2124': {'offset': 0, 'tiles': [4106, 4106, 4106, 4100, 4110, 4120, 4191, 8992]}, '2125': {'offset': 0, 'tiles': [4106, 4106, 4106, 4101, 4111, 4121, 4192, 8993]}, '2126': {'offset': 0, 'tiles': [4106, 4106, 4106, 4098, 4108, 4118, 4189, 8992]}, '2127': {'offset': 0, 'tiles': [4106, 4106, 4106, 4099, 4109, 4119, 4190, 8993]}, '2128': {'offset': 0, 'tiles': [4106, 4106, 4106, 4100, 4110, 4120, 4191, 8992]}, '2169': {'offset': -4, 'tiles': [4511, 4511, 8993, 8992]}, '2181': {'offset': 0, 'tiles': [4106, 4106, 4104, 4114, 4124, 4134, 4143]}, '2221': {'offset': 0, 'tiles': [4106, 4106, 4102, 4107, 4117, 4127, 4137]}, '2238': {'offset': 0, 'tiles': [4109, 4119, 4129, 4140]}, '2239': {'offset': 0, 'tiles': [4110, 4120, 4130, 4140]}, '2240': {'offset': 0, 'tiles': [4125, 4135, 4145, 4141]}, '2241': {'offset': 0, 'tiles': [4098, 4108, 4118, 4128, 4140]}, '2242': {'offset': 0, 'tiles': [4099, 4109, 4119, 4129, 4141]}, '2243': {'offset': 0, 'tiles': [4100, 4110, 4120, 4130, 4140]}, '2244': {'offset': 0, 'tiles': [4115, 4125, 4135, 4145, 4141]}, '2246': {'offset': -4, 'tiles': [4140]}, '2247': {'offset': -4, 'tiles': [4141]}, '2248': {'offset': -4, 'tiles': [4259]}, '2249': {'offset': -5, 'tiles': [4222, 37000]}, '2254': {'offset': -2, 'tiles': [4108, 4118, 4189]}, '2255': {'offset': -2, 'tiles': [4109, 4119, 4190]}, '2256': {'offset': -2, 'tiles': [4110, 4120, 4191]}, '2258': {'offset': 0, 'tiles': [4106]}, '2263': {'offset': 0, 'tiles': [4106]}, '2264': {'offset': 0, 'tiles': [4106]}, '2267': {'offset': 0, 'tiles': [4106, 4106, 4106, 4098, 4108, 4118, 4189]}, '2268': {'offset': 0, 'tiles': [4106, 4106, 4106, 4099, 4109, 4119, 4190]}, '2269': {'offset': 0, 'tiles': [4106, 4106, 4106, 4100, 4108, 4118, 4189]}, '2270': {'offset': 0, 'tiles': [4106, 4106, 4106, 4101, 4109, 4119, 4190, 8993]}, '2271': {'offset': 0, 'tiles': [4106, 4106, 4106, 4098, 4110, 4120, 4130, 8992]}, '2272': {'offset': 0, 'tiles': [4106, 4106, 4102, 4112, 4122, 4132, 4137, 9008]}, '2279': {'offset': 0, 'tiles': [9012]}, '2297': {'offset': 0, 'tiles': [4124, 4134, 4144]}, '2298': {'offset': 0, 'tiles': [4109, 4119, 4129]}, '2299': {'offset': 0, 'tiles': [4110, 4120, 4130]}, '2300': {'offset': 0, 'tiles': [4125, 4121, 4131]}, '2301': {'offset': 0, 'tiles': [4098, 4108, 4118, 4128]}, '2302': {'offset': 0, 'tiles': [4099, 4109, 4119, 4129, 4140]}, '2303': {'offset': 0, 'tiles': [4100, 4110, 4120, 4130, 4141]}, '2304': {'offset': 0, 'tiles': [4101, 4111, 4121, 4131, 4140]}, '2305': {'offset': 0, 'tiles': [4125, 4121, 4131, 4259]}, '2306': {'offset': 0, 'tiles': [4098, 65535, 65535, 65535, 4140]}, '2307': {'offset': 0, 'tiles': [4099, 65535, 65535, 65535, 4141]}, '2308': {'offset': 0, 'tiles': [4100, 65535, 65535, 65535, 4140]}, '2309': {'offset': 0, 'tiles': [4115, 4125, 4121, 4131, 4259]}, '2310': {'offset': 0, 'tiles': [4106, 4099, 4109, 4119, 4129, 33343]}, '2311': {'offset': 0, 'tiles': [4098, 4108, 4118, 4128, 32813]}, '2312': {'offset': 0, 'tiles': [4115, 4125, 4121, 4131, 32931]}, '2313': {'offset': 0, 'tiles': [4106, 4099, 4109, 4119, 4129, 33343]}, '2314': {'offset': 0, 'tiles': [4106, 4100, 4110, 4120, 4130, 32813]}, '2315': {'offset': 0, 'tiles': [4106, 4115, 4125, 4121, 4131, 32931]}, '2316': {'offset': 0, 'tiles': [4106, 4099, 4109, 4119, 4129, 33343]}, '2317': {'offset': 0, 'tiles': [4106, 4098, 4108, 4118, 4128, 32813]}, '2318': {'offset': 0, 'tiles': [4115, 4125, 4135, 4145, 32931]}, '2335': {'offset': 0, 'tiles': [28809]}, '2336': {'offset': 0, 'tiles': [28810]}, '2374': {'offset': 0, 'tiles': [9010]}, '2387': {'offset': 0, 'tiles': [28739]}, '2388': {'offset': 0, 'tiles': [28740]}, '2395': {'offset': 2, 'tiles': [383, 393]}, '2400': {'offset': 2, 'tiles': [383, 393]}, '2412': {'offset': 2, 'tiles': [383, 393]}, '2413': {'offset': -1, 'tiles': [33251]}, '2416': {'offset': -1, 'tiles': [33251]}, '2418': {'offset': 2, 'tiles': [383, 393]}, '2419': {'offset': -1, 'tiles': [33251]}, '2421': {'offset': 2, 'tiles': [383, 393]}, '2422': {'offset': -1, 'tiles': [28809, 28809, 29155]}, '2446': {'offset': 0, 'tiles': [4244, 4244, 65535, 65535, 65535, 65535, 4106, 4106, 4106, 4106]}, '2452': {'offset': 0, 'tiles': [4153]}, '2453': {'offset': 0, 'tiles': [4164]}, '2459': {'offset': 2, 'tiles': [383, 393]}, '2461': {'offset': -1, 'tiles': [4579]}, '2465': {'offset': 0, 'tiles': [4417]}, '2468': {'offset': 0, 'tiles': [33089, 33261, 32835]}, '2471': {'offset': 0, 'tiles': [33089]}, '2473': {'offset': 0, 'tiles': [4437, 32872]}, '2474': {'offset': 0, 'tiles': [4328, 4338]}, '2485': {'offset': -1, 'tiles': [9001]}, '2486': {'offset': 0, 'tiles': [4550, 8993]}, '2487': {'offset': 0, 'tiles': [4551, 8992]}, '2488': {'offset': 0, 'tiles': [4552, 8993]}, '2489': {'offset': 0, 'tiles': [4550, 8992]}, '2490': {'offset': 0, 'tiles': [4551, 8993]}, '2491': {'offset': 0, 'tiles': [4552, 8992]}, '2492': {'offset': 0, 'tiles': [4552, 8993]}, '2493': {'offset': 0, 'tiles': [4551]}, '2494': {'offset': 0, 'tiles': [4106]}, '2497': {'offset': 0, 'tiles': [4166, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 4106, 4106, 4106, 4106, 4106]}, '2506': {'offset': 0, 'tiles': [4243]}, '2507': {'offset': 0, 'tiles': [4233]}, '2510': {'offset': 0, 'tiles': [4681, 4164]}, '2513': {'offset': 0, 'tiles': [4417]}, '2516': {'offset': -1, 'tiles': [33251]}, '2525': {'offset': -1, 'tiles': [28842]}, '2526': {'offset': 0, 'tiles': [28740, 4106]}, '2527': {'offset': 0, 'tiles': [28740, 4106]}, '2528': {'offset': 0, 'tiles': [28740, 4106]}, '2530': {'offset': -1, 'tiles': [8992]}, '2531': {'offset': -1, 'tiles': [8993]}, '2532': {'offset': -1, 'tiles': [8992]}, '2533': {'offset': 0, 'tiles': [4550, 8993]}, '2534': {'offset': 0, 'tiles': [4551, 8992]}, '2535': {'offset': 0, 'tiles': [4552, 8993]}, '2536': {'offset': 0, 'tiles': [4550, 8992]}, '2537': {'offset': 0, 'tiles': [4553]}, '2544': {'offset': 0, 'tiles': [9012]}, '2545': {'offset': 0, 'tiles': [4361, 4352, 4106]}, '2559': {'offset': 0, 'tiles': [4153]}, '2560': {'offset': 2, 'tiles': [383, 393]}, '2568': {'offset': 0, 'tiles': [4417]}, '2575': {'offset': 0, 'tiles': [32825, 4106, 4106]}, '2576': {'offset': 0, 'tiles': [32953, 4106, 4106, 4106]}, '2577': {'offset': -1, 'tiles': [4106, 4106]}, '2581': {'offset': 0, 'tiles': [45143, 4106]}, '2582': {'offset': 0, 'tiles': [4560]}, '2583': {'offset': 0, 'tiles': [4561]}, '2584': {'offset': 0, 'tiles': [4562]}, '2597': {'offset': 0, 'tiles': [4186, 4236, 4106]}, '2620': {'offset': 0, 'tiles': [32825, 65535, 4106, 4106, 4106]}, '2621': {'offset': 0, 'tiles': [32905, 65535, 4106, 4106, 4106]}, '2622': {'offset': 2, 'tiles': [383, 393, 32825, 65535, 4106, 4106, 4106]}, '2625': {'offset': -1, 'tiles': [4106, 4106]}, '2626': {'offset': -1, 'tiles': [4106, 4106]}, '2630': {'offset': -1, 'tiles': [4106, 4106]}, '2631': {'offset': -1, 'tiles': [4106, 4106]}, '2632': {'offset': -1, 'tiles': [4106, 4106]}, '2634': {'offset': 0, 'tiles': [4106, 4106]}, '2635': {'offset': 0, 'tiles': [4106, 4106]}, '2649': {'offset': -2, 'tiles': [4106]}, '2658': {'offset': 2, 'tiles': [383, 393]}, '2667': {'offset': 0, 'tiles': [4681, 65535, 4106, 4106, 4106, 4106, 4106, 4106]}, '2669': {'offset': 0, 'tiles': [4691, 65535, 4106, 4106, 4106, 4106]}, '2670': {'offset': 0, 'tiles': [4244, 4106, 4106, 4106, 4106]}, '2671': {'offset': 0, 'tiles': [4242, 4106, 4106, 4106, 4106]}, '2675': {'offset': -1, 'tiles': [4106, 4106, 4106]}, '2676': {'offset': 0, 'tiles': [32953, 4106, 4106, 4106]}, '2679': {'offset': -2, 'tiles': [4106, 4106, 4106]}, '2680': {'offset': 0, 'tiles': [32925, 65535, 65535, 4106, 4106]}, '2681': {'offset': -2, 'tiles': [4106, 4106]}, '2684': {'offset': -2, 'tiles': [4106]}, '2685': {'offset': -1, 'tiles': [4106, 4106]}, '2686': {'offset': -2, 'tiles': [4106]}, '2687': {'offset': -2, 'tiles': [4106]}, '2688': {'offset': 0, 'tiles': [4556, 4106, 4106]}, '2689': {'offset': 0, 'tiles': [4106, 4106]}, '2690': {'offset': 0, 'tiles': [4106, 4106]}, '2691': {'offset': 0, 'tiles': [4106, 4106]}, '2692': {'offset': 0, 'tiles': [4106, 4106]}, '2693': {'offset': 0, 'tiles': [4106, 4106]}, '2694': {'offset': 0, 'tiles': [4106, 4106]}, '2695': {'offset': 0, 'tiles': [4106, 4106]}, '2696': {'offset': 0, 'tiles': [4106, 4106]}, '2697': {'offset': 0, 'tiles': [4106, 4106]}, '2698': {'offset': 0, 'tiles': [4106, 4106]}, '2699': {'offset': 0, 'tiles': [4106, 4106]}, '2700': {'offset': 0, 'tiles': [4254, 4106, 4106]}, '2707': {'offset': 0, 'tiles': [4244, 65535, 4106, 4106, 4106, 4106, 4106, 4106, 4106, 4106]}, '2708': {'offset': 0, 'tiles': [4244, 65535, 4106, 4106, 4106, 4106, 4106, 4106, 4106]}, '2716': {'offset': 0, 'tiles': [4153, 65535, 4106, 4106, 4106, 4106, 4106, 4106, 4106]}, '2717': {'offset': 0, 'tiles': [4163, 4106, 4106, 4106, 4106, 4106, 4106, 4106, 4106]}, '2718': {'offset': 0, 'tiles': [4256, 4106, 4106, 4106, 4106, 4106, 4106, 4106, 4106]}, '2720': {'offset': 0, 'tiles': [4242, 4106, 4106, 4106, 4106, 4106]}, '2725': {'offset': 0, 'tiles': [4106, 65535, 65535, 65535, 4106, 4106, 4106]}, '2729': {'offset': -2, 'tiles': [4106, 4106, 4106, 4106]}, '2730': {'offset': -2, 'tiles': [4106, 4106, 4106, 4106]}, '2761': {'offset': 0, 'tiles': [4244, 65535, 4106, 4106, 4106, 4106, 4106, 4106]}, '2762': {'offset': 0, 'tiles': [4244, 4163, 65535, 4106, 4106, 4106, 4106, 4106, 4106, 4106]}, '2767': {'offset': 0, 'tiles': [4266, 4234, 65535, 4106, 4106, 4106, 4106, 4106, 4106, 4106]}, '2774': {'offset': -4, 'tiles': [4106, 4106, 4106, 4106]}, '2775': {'offset': -4, 'tiles': [4106, 4106, 4106, 4106]}, '2776': {'offset': -3, 'tiles': [4106, 4106, 4106, 4106]}, '2778': {'offset': -3, 'tiles': [4106, 4106, 4106, 4106]}, '2779': {'offset': -3, 'tiles': [4106, 4106, 4106, 4106]}, '2780': {'offset': -3, 'tiles': [4106, 4106, 4106, 4106]}, '2810': {'offset': -4, 'tiles': [4106, 4106, 4106, 4106, 4106, 4106, 4106]}, '2811': {'offset': 0, 'tiles': [4106, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 4106, 4106]}, '2821': {'offset': -8, 'tiles': [4106, 4106]}, '2822': {'offset': -8, 'tiles': [4106, 4106]}, '2823': {'offset': -6, 'tiles': [4106, 4106, 4106]}, '2824': {'offset': -5, 'tiles': [4106, 4106, 4106, 4106]}, '2825': {'offset': -4, 'tiles': [4106, 4106, 4106, 4106]}, '2864': {'offset': -7, 'tiles': [4106, 4106, 4106, 4106]}, '2865': {'offset': 0, 'tiles': [4106, 65535, 65535, 65535, 65535, 65535, 65535, 4106, 4106, 4106, 4106]}, '2867': {'offset': -1, 'tiles': [4106, 4106, 4106, 4106, 4106, 4106, 4106]}, '2868': {'offset': 0, 'tiles': [4154, 4106, 4106, 4106, 4106, 4106, 4106, 4106]}, '2869': {'offset': 0, 'tiles': [4163, 4106, 4106, 4106, 4106, 4106, 4106, 4106]}, '2870': {'offset': -1, 'tiles': [4106, 4106, 4106, 4106, 4106, 4106, 4106]}, '2872': {'offset': -7, 'tiles': [4106, 4106, 4106]}, '2947': {'offset': 0, 'tiles': [28739]}, '2948': {'offset': 0, 'tiles': [28740]}, '2949': {'offset': 0, 'tiles': [28739]}, '2950': {'offset': 0, 'tiles': [28740]}, '2970': {'offset': -7, 'tiles': [4106, 4106, 4106, 4106]}, '2971': {'offset': -7, 'tiles': [4106, 4106, 4106, 4106]}, '2972': {'offset': -7, 'tiles': [4106, 4106, 4106, 4106]}, '2973': {'offset': -7, 'tiles': [4106, 4106, 4106, 4106]}, '2974': {'offset': -7, 'tiles': [4106, 4106, 4106, 4106]}, '2975': {'offset': -7, 'tiles': [4106, 4106, 4106, 4106]}, '2999': {'offset': 0, 'tiles': [28818]}, '3000': {'offset': 0, 'tiles': [28809]}, '3001': {'offset': 0, 'tiles': [28818]}, '3002': {'offset': 0, 'tiles': [28809]}, '3103': {'offset': 0, 'tiles': [4106, 4106, 4106, 4106, 4106, 4106, 4106]}, '3104': {'offset': 0, 'tiles': [4106, 4106, 4106, 4106, 4106, 4106, 4106]}, '3105': {'offset': 0, 'tiles': [4106, 4106, 4106, 4106, 4106, 4106, 4106]}, '3106': {'offset': 0, 'tiles': [4106, 4106, 4106, 4106, 4106, 4106, 4106]}}}

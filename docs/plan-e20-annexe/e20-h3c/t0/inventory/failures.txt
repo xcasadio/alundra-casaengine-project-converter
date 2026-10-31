@@ -1,0 +1,25 @@
+E20.h3c T0 (e): the inventory by execution at the starting HEAD 8193af3cf3236696b760f47d779db96f7ff4c07b (Release, copy neutralised, the seven partitions of ../suite/part.sh, 9 152 tests).
+
+Wiring 1 (probes/temp-wiring.patch.txt, reverted): (C, 73) and (E, 21) registered for the type 1 with empty handlers (+2 keys), the preset haricots-m144 added at the end of TestSaves.Presets, and a log of every reach of the item 0x1F
+at the three sites of PlayerManager (StartItem, UpdateItemUseDriver, CancelItemMode) when no seam is installed (inventory/reach.txt). Behaviour otherwise unchanged. 8 failures of 9 152:
+
+part1  Alundra.Tests.Ai.Objects.LiftableAiRegistrationTests.R1_TheKeyIsInTheSlotCOnly_AndTheCountOfTheProductionRegistryIsTheSumOfTheCountsOfTheClasses            (sum, Expected 31 Actual 33)
+part2  Alundra.Tests.Ai.Projectiles.WaveSwordLifeTests.V3_TheProductionRegistryHoldsTheKeysOfItsClasses_TheWaveTypesHaveC61AndE10InLineAndNoOtherProgram_TheInvariantHoldsForThem   (sum)
+part2  Alundra.Tests.Ai.Projectiles.ChargedArrowAiTests.C2_TheProductionRegistry_HoldsTheKeyForTheType7_AndItsCountIsTheSumOfTheCountsOfTheClasses                    (sum)
+part2  Alundra.Tests.Ai.Projectiles.BallFlamesTests.M3_TheProductionRegistryHoldsC60AndE9_ForTheSixBallTypesAlone_AndItsCountIsTheSumOfTheCountsOfTheClassesPlusTwoKeys   (sum)
+part3  Alundra.Tests.Ai.NativeSpriteRegistryTests.ProductionRunner_RegistryHoldsTheHandlersOfTheBeannoidTheMurutaTheSwordWaveAndThePickupObjects_AndTheSwitchIsOn         (sum)
+part3  Alundra.Tests.Ai.Items.WindTome1ProductionTests.P5_TheInvariants_TheRegistryOfProductionHoldsTheSame31Keys_TheWiredWeaponTypesAreTheSame_NothingIsRegisteredForTheSprite22   (literal 31 keys: NOT one of the plan's five sums)
+part3  Alundra.Tests.Ai.Items.WindTome1AiTests.E1_NoKeyIsAddedToTheRegistryOfProduction_TheCountIsTheOneOfTheStartingHead                                              (literal 31 keys: NOT one of the plan's five sums)
+part7  Alundra.Tests.SaveGames.TestSavesTests.TheFortyTwoPresets_AreListed_InTheOrderOfTheTable                                                                          (the list AllPresetNames: 42 presets before, 43 after)
+
+Reach of the item 0x1F without a seam (inventory/reach.txt, three tests):
+  start  HeroStepEffectsTests.M1_TheDustAndTheStepSounds_AreTheOracle_OnEveryKey   (through RunMontage / JumpHeroRig: reaches the start stub; does not move under wiring 2)
+  start  HeroItemUseTests.A4_TheStubOfAnItemAnotherSliceCarries_StartsNothing_PlaysNoSound_AndJournalsTheCall_TheSeamedStartDoesPutTheItemInUse
+  start  InstantItemsProductionTests.P7_TheEntriesOfTheOtherSlices_StayTheirs_TheStubsAreStillSilent  (the case item 0x1F, isStub true)
+  driver and cancel: no test reaches them with the item 0x1F without a seam.
+
+Wiring 2 (probes/temp-wiring-functional.patch.txt, reverted): wiring 1 plus a functional throwaway start (the refusals, the birth by the interface, the hands) and driver of the item 0x1F in PlayerManager. Partitions 4 and 5 (the only ones with a reach) re-run
+(inventory/func-part4.Release.txt, func-part5.Release.txt): 2 failures:
+part4  Alundra.Tests.Hero.HeroItemUseTests.A4_TheStubOfAnItemAnotherSliceCarries_StartsNothing_PlaysNoSound_AndJournalsTheCall_TheSeamedStartDoesPutTheItemInUse   (Expected ["start 0x1F"], Actual [])
+part5  Alundra.Tests.Hero.InstantItemsProductionTests.P7_TheEntriesOfTheOtherSlices_StayTheirs_TheStubsAreStillSilent(item: 31, isStub: True)                       (Expected ["start 0x1F"], Actual [])
+M1 reaches the start and passes.

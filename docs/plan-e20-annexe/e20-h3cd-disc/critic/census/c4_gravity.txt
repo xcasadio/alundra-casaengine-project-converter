@@ -1,0 +1,17 @@
+launch 0x98000 = 9.50 px/tick, minus gravity step, clamped to ZViscosity<<8 (px/tick = ZViscosity/256)
+map  12 Gravity  128 (0.500 px/tick^2)  ZViscosity  4096 (terminal 16.00 px/tick) launch-after-gravity 9.000 px  clamped=False
+map  14 Gravity  128 (0.500 px/tick^2)  ZViscosity  4096 (terminal 16.00 px/tick) launch-after-gravity 9.000 px  clamped=False
+map  15 Gravity  128 (0.500 px/tick^2)  ZViscosity  4096 (terminal 16.00 px/tick) launch-after-gravity 9.000 px  clamped=False
+map  17 Gravity  128 (0.500 px/tick^2)  ZViscosity  4096 (terminal 16.00 px/tick) launch-after-gravity 9.000 px  clamped=False
+map  60 Gravity  128 (0.500 px/tick^2)  ZViscosity  4096 (terminal 16.00 px/tick) launch-after-gravity 9.000 px  clamped=False
+map  77 Gravity  128 (0.500 px/tick^2)  ZViscosity  4096 (terminal 16.00 px/tick) launch-after-gravity 9.000 px  clamped=False
+map 139 Gravity  128 (0.500 px/tick^2)  ZViscosity  4096 (terminal 16.00 px/tick) launch-after-gravity 9.000 px  clamped=False
+map 144 Gravity  128 (0.500 px/tick^2)  ZViscosity  4096 (terminal 16.00 px/tick) launch-after-gravity 9.000 px  clamped=False
+map 145 Gravity  128 (0.500 px/tick^2)  ZViscosity  4096 (terminal 16.00 px/tick) launch-after-gravity 9.000 px  clamped=False
+map 342 Gravity  128 (0.500 px/tick^2)  ZViscosity  4096 (terminal 16.00 px/tick) launch-after-gravity 9.000 px  clamped=False
+map 356 Gravity  128 (0.500 px/tick^2)  ZViscosity  4096 (terminal 16.00 px/tick) launch-after-gravity 9.000 px  clamped=False
+map 380 Gravity  128 (0.500 px/tick^2)  ZViscosity  4096 (terminal 16.00 px/tick) launch-after-gravity 9.000 px  clamped=False
+map 407 Gravity  128 (0.500 px/tick^2)  ZViscosity  4096 (terminal 16.00 px/tick) launch-after-gravity 9.000 px  clamped=False
+map 431 Gravity  128 (0.500 px/tick^2)  ZViscosity  4096 (terminal 16.00 px/tick) launch-after-gravity 9.000 px  clamped=False
+map 439 Gravity  128 (0.500 px/tick^2)  ZViscosity  4096 (terminal 16.00 px/tick) launch-after-gravity 9.000 px  clamped=False
+map 447 Gravity  128 (0.500 px/tick^2)  ZViscosity  4096 (terminal 16.00 px/tick) launch-after-gravity 9.000 px  clamped=False
