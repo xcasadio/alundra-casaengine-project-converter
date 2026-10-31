@@ -1,4 +1,4 @@
-42b1c98a1fce290352e2b0f018367117dfb8eeaf *./README.md
+98e035d98cb5fe232137f65e3596418416622d71 *./README.md
 2aeeebd6e872134f64bd5581ba95a8a4b6a159e2 *./t0/inventory/failures.txt
 14bb5a59b4ae965a3318998ab294b0484feb2ed8 *./t0/inventory/func-part4.Release.txt
 768d437c957adf2e20ce68aa1fc365071043fe63 *./t0/inventory/func-part5.Release.txt
@@ -69,3 +69,15 @@ ba3b6e6844ceba67e975d37a92db157ac340bcbd *./t0/suite/part4.Release.txt
 f45c1aeb0f827b43f96d03eebf687377a87af707 *./t0/suite/part6.Release.txt
 e9d0b3f16426be47daaa390b89f1ba8c4e01308a *./t0/suite/part7.Release.txt
 a54fb4e1c356897365095e8f1a99dbeead8a934f *./t0/suite/release.summary
+b73827dd356bc3c02a6cf242f2d2418e061e8896 *./t1/green-after.tsv
+75735eb2037670a5270650c9533897406d436fb2 *./t1/red-before.tsv
+0a4f4916b1eb76805c60f0906e648fc9536a38ab *./t1/results.md
+ea2312e8f04fde1af4b5c174d00ec4e3759d8447 *./t1/suite/part.sh
+86a8fc35fae5b2c53bd3338304deb2661e882f3f *./t1/suite/part1.Release.txt
+1fbfff9d7cabd4fb9bb77ef189cbe73302384a0f *./t1/suite/part2.Release.txt
+0145a57a3df494808f88174613a056104d2889d4 *./t1/suite/part3.Release.txt
+0f88ba2c0d21124e309d48af47662ac6c6c9a489 *./t1/suite/part4.Release.txt
+cc953f35a58e90661a473b781dd5beea056198b1 *./t1/suite/part5.Release.txt
+f45c1aeb0f827b43f96d03eebf687377a87af707 *./t1/suite/part6.Release.txt
+e2954ab6840bb1b6f916801451dd38387ab9680c *./t1/suite/part7.Release.txt
+761dedab95d2391b334b262422f1171aebc3968c *./t1/suite/release.summary
