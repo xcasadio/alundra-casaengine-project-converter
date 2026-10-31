@@ -25,8 +25,9 @@ internal static class WindTome2Vectors
 
     internal const long CosineTable = 0x800206F0;
 
+    /// <summary>A vector: the first read and the last write of each address, the journal of the stubs, the answer (<c>Return</c>) and, for the pilot's vectors, the item in use the scenario was drawn with (<c>CaseItem</c>, -1 for the other files).</summary>
     internal sealed record Vector(int Id, string? Kind, bool NoAttack, long Argument, IReadOnlyDictionary<long, (int Size, long Value)> Reads, IReadOnlyDictionary<long, (int Size, long Value)> Writes,
-        IReadOnlyList<(string Name, IReadOnlyList<long> Arguments)> Journal, IReadOnlyList<long> StubEffectReturns)
+        IReadOnlyList<(string Name, IReadOnlyList<long> Arguments)> Journal, IReadOnlyList<long> StubEffectReturns, long Return, int CaseItem)
     {
         internal bool Read(long address) => Reads.ContainsKey(address);
 
@@ -40,6 +41,16 @@ internal static class WindTome2Vectors
 
         internal int WroteInt(long address) => unchecked((int)(uint)Writes[address].Value);
     }
+
+    /// <summary>The words of the pilot <c>0x80036218</c>: the phase, the item in use, the pointer of the tornado and its identity (<c>[ptr + 4]</c> is stored in the second).</summary>
+    internal const long Phase = 0x80127160;
+
+    internal const long ItemInUse = 0x80127164;
+    internal const long Pointer = 0x80127130;
+    internal const long Identity = 0x80127134;
+
+    /// <summary>The 2 000 vectors of the pilot <c>0x80036218</c> (the guard, the general cancellation and the cancellation of the wind tome 2 are the real code, the birth and the creation of the effects are journalling stubs): 989 are comparable, those whose item in use is <c>0x32</c> or none.</summary>
+    internal static IReadOnlyList<Vector> Pilot() => Load("disc/vec_final1/vec_wind2_driver_80036218.json");
 
     /// <summary>The 500 vectors of the cancellation (277 without an effect created, 223 with).</summary>
     internal static IReadOnlyList<Vector> Cancel() => Load("disc/vec_final1/vec_cancel_wind2_80034EC4.json");
@@ -60,7 +71,9 @@ internal static class WindTome2Vectors
             v.TryGetProperty("journal", out var journal)
                 ? journal.EnumerateArray().Select(j => (j[1].GetString()!, (IReadOnlyList<long>)j[2].EnumerateArray().Select(a => a.GetInt64()).ToList())).ToList()
                 : new List<(string, IReadOnlyList<long>)>(),
-            v.TryGetProperty("stub_effect_ret", out var stub) ? stub.EnumerateArray().Select(a => a.GetInt64()).ToList() : new List<long>())).ToList();
+            v.TryGetProperty("stub_effect_ret", out var stub) ? stub.EnumerateArray().Select(a => a.GetInt64()).ToList() : new List<long>(),
+            v.TryGetProperty("ret", out var ret) && ret.ValueKind == JsonValueKind.Number ? ret.GetInt64() : 0,
+            v.TryGetProperty("case", out var scenario) && scenario.TryGetProperty("inuse", out var inuse) ? inuse.GetInt32() : -1)).ToList();
     }
 
     private static Dictionary<long, (int Size, long Value)> ByAddress(JsonElement words)

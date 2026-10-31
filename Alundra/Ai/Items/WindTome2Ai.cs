@@ -50,6 +50,9 @@ internal static class WindTome2Ai
     private const int PushShiftX = 8;
     private const int PushShiftY = 9;
 
+    /// <summary>The pilot <c>0x80036218</c> of the item <c>0x32</c> (E20.h4e2 T1 bis, phase A2): see the class. A skeleton in the commit of the tests.</summary>
+    internal static int Drive(EntityScriptProxy hero) => throw new NotImplementedException();
+
     /// <summary>C65 as the registry runs it: the count of the query is the highest slot of the entities born (<see cref="TargetQuery.StoredCount"/>), the settings of the query those of production.</summary>
     internal static void TornadoTick(EntityScriptProxy tornado, IEntityWorldContext context)
         => TornadoTick(tornado, context.SpawnedEntities, TargetQuery.StoredCount(context.SpawnedEntities));
