@@ -12605,7 +12605,24 @@ plan, l'index des ADR et un ADR.
 
 **Questions de l'auteur** (défauts réversibles retenus en mode autonome ; §2) : Q-H3-1 à Q-H3-8.
 
-#### 1.30.4a E20.h3c — Les haricots dans les mains : le départ `0x80034224`, le pilote, l'annulation, C73 et E21 ⏳ (détaillée le 2026-10-27 ; thème 2 ; D-E20-88, D-E20-90 ; après E20.e2 ; révision 0 relue : REVISE ; révision 1 du 2026-10-27, **READY** à la deuxième relecture, `plan-verifier` frais)
+#### 1.30.4a E20.h3c — Les haricots dans les mains : le départ `0x80034224`, le pilote, l'annulation, C73 et E21 ✅ (**faite et CONFIRMED le 2026-10-31**, `b014379b` à `7b3d15a9` et la clôture, ADR-0118, recette de l'auteur due : `haricots-m144` ; détaillée le 2026-10-27 ; thème 2 ; D-E20-88, D-E20-90 ; après E20.e2 ; révision 0 relue : REVISE ; révision 1 du 2026-10-27, **READY** à la deuxième relecture, `plan-verifier` frais)
+
+**Résultats et écarts de l'exécution (2026-10-31, acceptés par la session principale, `docs/plan-e20-annexe/e20-h3c/`).**
+- **Mesures** : 9 229 tests, zéro échec, en Release et en Debug (9 152 + 77, sept partitions) ; 68 cas rouges au squelette en phase A, 17 rouges avant le câblage en phase B ; 20 mutants réels tués, plus
+  3 à la reprise ; vecteurs et clés rejoués à l'identique, 6 000 vecteurs aléatoires par fonction à 0 écart ; DLL du projet égale à la sortie Debug.
+- **Tests déplacés** : les dix mesurés par le dernier verifier (l'ancienne suite sur la production du HEAD), égaux à T0 (e) : les épingles du registre, **sept et non cinq** (`WindTome1ProductionTests.P5` et
+  `WindTome1AiTests.E1` portent aussi le compte littéral), `TestSavesTests.TheFortyTwoPresets_…`, `HeroItemUseTests.A4`, `InstantItemsProductionTests.P7[31]`.
+- **Preuve de retrait** : les branches `0x1F` retirées, 3 échecs exacts ; l'inscription retirée, 9 ; les deux ensemble, 11, l'union.
+- **Le premier verifier a réfuté** (P2) : depuis la case (11, 16) du préréglage, le haricot lancé au nord bute à y 247 sur la corniche de la rangée 14, passe au statut 3 en l'air et meurt à z 33 ; le pot ne se
+  réveille pas, dans la DLL comme dans l'oracle aux vraies cellules. La sonde P2 de T0 avait tourné sur un champ plat, limite qu'elle notait, et son « holds » cachait la corniche. Le port n'est pas en cause.
+  Corrigé par `9cb924c2` : le préréglage passe à (11, 17, 1), dans ce que D-H3C-6 prévoyait de mesurer, et `BeansProductionTests.P4` le prouve sur la vraie carte 144 et le vrai pot (rouge sur (11, 16)).
+- **(w6)** tourne avec `NativeSpriteTypeFilterForTests = {1}` et non sur un registre neuf : l'effet est le même, le pot garde sa feuille et reste sans A20 ni C74.
+- **(w7)** : la case de sortie et la mort ne sont pas portées (E18), `CancelItemMode` le dit. (w7b) appelle `CancelItemMode` au passage du héros du tick 61 et (w7c) lâche le haricot par le mode 2 de
+  `CarryRules.UpdateCarried`, chacun contre les colonnes du haricot de sa clé. **Hypothèse non prouvée** : la mort lâche le haricot comme la blessure ; la clé montre le même état au tick 61, la branche
+  de mort du binaire n'a pas été lue (ADR-0118). À trancher par E18.
+- **Le mutant `ResyncControllerFromFlags`** est équivalent (sonde P4, rejoué : 70 sur 70 verts, preuve dans `t3/results.md`) ; M12, E21 sans le `& ~0x30`, le remplace et il est tué.
+- **Verifiers** : le premier REFUTED (F1 ci-dessus), 10 mutations à lui tuées ; le dernier, sur `7b3d15a9` : CONFIRMED (9 229 tests en Release et en Debug, 3 mutations tuées).
+- **Différés (P4, sans correction)** : deux renvois de commentaires périmés (`TestSavesTests.cs:129` cite `t3/results.md, F1`, c'est `t4/results.md` ; `TestSaves.cs:260` renvoie à la mesure sur champ plat de T0, remplacée par `t4/results.md`).
 
 **Provenance.** Lecture seule du 2026-10-27 (HEAD `539d4cf4`) et sa critique fraîche, CONFIRMÉE avec trois corrections et sept ajouts repris
 ici (`scratchpad/t2-feedback/h3c-beans/` et `h3c-beans-critic/` : désassemblages, 6 000 vecteurs aléatoires rejoués contre le vrai code, les
@@ -12683,9 +12700,8 @@ minuteur (Q-H3-4, D-E20-90 (3)). Aujourd'hui Rond avec les haricots ne fait rien
   compare à l'entité logique du pot (`LogicContextEntity`), comme `WaterDropAi`.
 - **D-H3C-4** — Les effets naissent à `PosZ + 1` (ADR-0026), comme `BombAi.Cancel`.
 - **D-H3C-5** — Phase B : une constante de l'objet `0x1F` à côté de `BombItem`, les trois branches de `StartItem`, `UpdateItemUseDriver` et
-  `CancelItemMode`, `BeansAi.Register` dans `CreateForProduction` ; les cinq sommes du registre suivent par dérivation (+2 clés).
-- **D-H3C-6** (D-E20-90 (2)) — Le préréglage `haricots-m144` : la carte 144, la case (11, 16, 1) (le lancer vers le nord y tombe sur le pot ;
-  la position d'atterrissage depuis (11, 16) et (11, 17) se mesure à l'oracle en T0), `Loadout(31)`, `Item: 31`, aucun drapeau.
+  `CancelItemMode`, `BeansAi.Register` dans `CreateForProduction` ; les cinq sommes du registre suivent par dérivation (+2 clés ; **sept à l'exécution**, T0 (e)).
+- **D-H3C-6** (D-E20-90 (2)) — Le préréglage `haricots-m144` : la carte 144, la case **(11, 17, 1), corrigée le 2026-10-31** (rédigée (11, 16, 1) ; aux vraies cellules le lancer vers le nord n'y tombe sur le pot que depuis (11, 17), `9cb924c2`), `Loadout(31)`, `Item: 31`, aucun drapeau.
 
 **Périmètre.** `Alundra/Ai/Items/BeansAi.cs` (neuf) ; `Alundra/Hero/PlayerManager.cs` (les trois branches) ; `Alundra/Ai/NativeSpriteRegistry.cs`
 (l'inscription) ; `Alundra/SaveGames/TestSaves.cs` et `docs/test-saves.md` (le préréglage) ; `Alundra.Tests/` (dont `Ai/Items/BeansTests.cs`,
@@ -12693,7 +12709,7 @@ minuteur (Q-H3-4, D-E20-90 (3)). Aujourd'hui Rond avec les haricots ne fait rien
 pot (A20, C74 : h3d) ; les pots de la carte 60 ; les sons inconnus des effets (Q-H3-8) ; le moteur.
 
 **Tâches.**
-- ⏳ **T0 — Versement, oracle, sondes, liste prédite** (commit de docs). (a) Le HEAD de départ et la suite à zéro échec ; (b) verser la lecture
+- ✅ **T0 — Versement, oracle, sondes, liste prédite** (fait le 2026-10-31, `b014379b` ; commit de docs). (a) Le HEAD de départ et la suite à zéro échec ; (b) verser la lecture
   et sa critique ; (c) rejouer depuis des copies les vecteurs (`goldens_critic.json` : `start_beans`, `drv_beans`, `cancel_beans`, C73, E21,
   et les vecteurs aléatoires de la critique) et les clés (`beans_basic`, `beans_hurt`, `beans_water`, `beans_carry_long`, `beans_throw_4dirs`,
   `beans_pot` de la critique, `beans_nopot`, `cancels_beans_death`) ; (révision 1) **les clés neuves**, produites depuis des copies des
@@ -12705,7 +12721,7 @@ pot (A20, C74 : h3d) ; les pots de la carte 60 ; les sons inconnus des effets (Q
   (11, 17) de la carte 144 (D-H3C-6, mesuré aussi à l'oracle avec les vraies boîtes) ; P3 `InventoryDirector` refuse le menu tant que
   `ItemInUse == 0x1F` ; P4 (révision 1) ce que `ResyncControllerFromFlags` change au contrôleur du haricot après C73 et après E21 (les
   réglages que lit la physique) : la sonde nomme le test qui tue le mutant de T3, ou montre qu'il est équivalent ; (e) la liste prédite (les cinq épingles +2, `TestSavesTests` et les lignes d'`EveryPresetName`), recomptée au HEAD.
-- ⏳ **T1 — Phase A, tests d'abord** (rouges avant, puis `BeansAi` ; aucun appelant de production) : (c1) le départ : les trois refus avec le
+- ✅ **T1 — Phase A, tests d'abord** (fait le 2026-10-31, `bf563d94`, `8770ddc6` ; rouges avant, puis `BeansAi` ; aucun appelant de production) : (c1) le départ : les trois refus avec le
   son 3, chacun accolé au départ qui réussit (l'animation 5 au sol, `0x0B` en l'air ; le sprite né, l'indice 1 de la page globale ; un
   départ qui réussit avec trois haricots déjà en jeu : aucun plafond), la naissance nulle (1, sans son), le lien ; (c2) le
   pilote ; (c3) l'annulation (le test de `+0x24`, l'effet 8 à `PosZ + 1`, `DestroyEntity` à un argument) ; (c4) C73 contre les vecteurs ;
@@ -12718,27 +12734,27 @@ pot (A20, C74 : h3d) ; les pots de la carte 60 ; les sons inconnus des effets (Q
   enfoncement) et `beans_nopot` ; (w7) (révision 1) les trois clés : le verrou (`lock20`) et la case de sortie
   (`exitcell`), par l'annulation (l'effet 8 à la position du haricot), et la mort (`cancels_beans_death` : le haricot lâché puis éclaté par
   E12).
-- ⏳ **T2 — Phase B et tests de production** (rouges avant) : (p1) Rond avec les haricots par le chemin de production : la clé de (w1) ; (p2)
+- ✅ **T2 — Phase B et tests de production** (fait le 2026-10-31, `a45fc873`, `ff28b9a1`, `d013f68d` ; rouges avant) : (p1) Rond avec les haricots par le chemin de production : la clé de (w1) ; (p2)
   l'inscription : (C, 73) et (E, 21) pour le sprite global 1 seul ; (p3) le préréglage `haricots-m144` se construit et ses épingles tiennent ; les
   épingles du registre et des préréglages réécrites par dérivation ; la preuve de retrait (révision 1) : retirer les branches `0x1F` rend
   rouges (p1) et les seuls autres tests qui passent par `StartItem`, `UpdateItemUseDriver` ou `CancelItemMode` avec `0x1F` sans couture (T0
   (e) les nomme) ; retirer l'inscription rend rouges (p1), (p2) et les cinq épingles du registre (`NativeSpriteRegistryTests`,
   `LiftableAiRegistrationTests` R1, `BallFlamesTests` M3, `ChargedArrowAiTests` C2, `WaveSwordLifeTests` V3), rien d'autre ; la suite entière en Release (copie neutralisée) puis en Debug en dernier,
   zéro échec, partitions disjointes ; `cmp` ; `check_names.py --rules`.
-- ⏳ **T3 — Mutants, ADR.** Au moins 14 mutants réels, chacun tué par le test qu'il nomme : un plafond de trois ((c1)) ; l'indice de naissance 2
+- ✅ **T3 — Mutants, ADR** (fait le 2026-10-31, `da3bf705`, `6bd94b54`, ADR-0118). Au moins 14 mutants réels, chacun tué par le test qu'il nomme : un plafond de trois ((c1)) ; l'indice de naissance 2
   ((c1), (w1)) ; les animations 5 et `0x0B` échangées ((c1)) ; le pilote qui n'annule pas sur la pente 4 ((c2), (w3) porté dans l'eau) ; l'annulation sur `+0x20`
   ((c3)) ; l'effet 12 au lieu de 8 ((c3), (w7) au verrou et à la case de sortie) ; C73 qui efface `Collidable` ((c4)) ; C73 sans `DeactivateOnImpact` ((c4), (w1)) ; E21 sans le
   test du type `0x199` ((c5)) ; E21 qui réveille un pot déjà réveillé ((c5)) ; E21 qui détruit avec l'effet au réveil ((c5), (w6)) ;
   `ResyncControllerFromFlags` omis (tué par le test que nomme la sonde P4 ; s'il est équivalent, sa preuve est écrite et il est
   remplacé par un mutant tué, pour garder au moins 14 mutants tués) ; l'inscription pour un autre type ((p2)) ; la naissance qui joue son tick
   ((w1)) ; chacun appliqué par script puis annulé ; un ADR neuf (numéro libre recompté sur toutes les branches).
-- ⏳ **T4 — Verifiers frais** (la session principale) : un sur la tranche, un sur les épingles.
+- ✅ **T4 — Verifiers frais** (la session principale) : un sur la tranche, un sur les épingles (fait le 2026-10-31 : REFUTED, la correction `9cb924c2`, puis CONFIRMED).
 
 **Acceptation.** Les vecteurs et les clés rejoués à l'identique ; les sondes tenues ; (c1) à (c5) et (w1) à (w7) rouges avant et verts après ; (p1)
 à (p3) rouges avant la phase B et verts après ; la preuve de retrait exacte ; les mutants tous tués ; la suite en Release et en Debug, zéro
 échec ; les tests déplacés ⊂ la liste de T0 (e) ; le moteur, le convertisseur et les données sans diff. **Recette de l'auteur** (non
 bloquante) : `haricots-m144` : Rond, le haricot dans les mains (devant Alundra), le lancer, il éclate ; lancé sur le pot, le pot se réveille
-(son animation et son son ; le grand saut vient avec h3d).
+(son animation et son son ; le grand saut vient avec h3d). Pour le tourner vers le nord, un appui **bref** sur Haut : mesuré sur la vraie carte, de 0 à 9 ticks le lancer réveille le pot, à partir de 10 ticks Alundra est trop avancé, le haricot bute sur la corniche et meurt en l'air ; `F9` et on recommence.
 
 **Arrêts.** Une clé qui diffère d'une exécution à l'autre ; une sonde contredite ; une valeur de (w1) à (w7) qui diffère de sa clé (aucune
 tolérance) ; un test hors de la liste prédite qui bouge ; un besoin de toucher au moteur ; un nom refusé ; un test qui boucle.
