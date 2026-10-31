@@ -1,0 +1,49 @@
+Série de tests pour D:\development\repo\alundra-casaengine-project-converter\Alundra.Tests\bin\Release\net9.0-windows\Alundra.Tests.dll (.NETCoreApp,Version=v9.0)
+Au total, 1 fichiers de test ont correspondu au modèle spécifié.
+[xUnit.net 00:00:02.31]     Alundra.Tests.Arcs.ThrownObjectContactArcTests.C3_R3b_TheSackOfTheChildAtRestIsPickedUpWhenTheHeroTouchesIt [FAIL]
+  Échoué Alundra.Tests.Arcs.ThrownObjectContactArcTests.C3_R3b_TheSackOfTheChildAtRestIsPickedUpWhenTheHeroTouchesIt [1 s]
+  Message d'erreur :
+   tick 353 (K + 107): money 5, 0 expected
+  Arborescence des appels de procédure :
+     at Alundra.Tests.Arcs.ThrownObjectContactArcTests.C3_R3b_TheSackOfTheChildAtRestIsPickedUpWhenTheHeroTouchesIt() in D:\development\repo\alundra-casaengine-project-converter\Alundra.Tests\Arcs\ThrownObjectContactArcTests.cs:line 221
+   at System.RuntimeMethodHandle.InvokeMethod(Object target, Void** arguments, Signature sig, Boolean isConstructor)
+   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+[xUnit.net 00:00:03.51]     Alundra.Tests.Arcs.ThrownObjectContactArcTests.C2_TheChildStopsWhereItLands_TheTickTheScriptAsksForTheAnimationZero(hx: 156, hy: 440, dir: 8192, away: 32768, vu: 271, expectedX: 171, expectedY: 440) [FAIL]
+  Échoué Alundra.Tests.Arcs.ThrownObjectContactArcTests.C2_TheChildStopsWhereItLands_TheTickTheScriptAsksForTheAnimationZero(hx: 156, hy: 440, dir: 8192, away: 32768, vu: 271, expectedX: 171, expectedY: 440) [1 s]
+  Message d'erreur :
+   tick 324 (vu + 53): child x: 168 px, 171 px expected
+  Arborescence des appels de procédure :
+     at Alundra.Tests.Arcs.ThrownObjectContactArcTests.AssertPx(Double expected, Int32 actualFixed, String what) in D:\development\repo\alundra-casaengine-project-converter\Alundra.Tests\Arcs\ThrownObjectContactArcTests.cs:line 129
+   at Alundra.Tests.Arcs.ThrownObjectContactArcTests.<C2_TheChildStopsWhereItLands_TheTickTheScriptAsksForTheAnimationZero>g__AssertChildAt|14_0(Int32 tick, <>c__DisplayClass14_0&) in D:\development\repo\alundra-casaengine-project-converter\Alundra.Tests\Arcs\ThrownObjectContactArcTests.cs:line 187
+   at Alundra.Tests.Arcs.ThrownObjectContactArcTests.C2_TheChildStopsWhereItLands_TheTickTheScriptAsksForTheAnimationZero(Int32 hx, Int32 hy, UInt32 dir, UInt32 away, Int32 vu, Double expectedX, Double expectedY) in D:\development\repo\alundra-casaengine-project-converter\Alundra.Tests\Arcs\ThrownObjectContactArcTests.cs:line 203
+   at System.RuntimeMethodHandle.InvokeMethod(Object target, Void** arguments, Signature sig, Boolean isConstructor)
+   at System.Reflection.MethodBaseInvoker.InvokeWithManyArgs(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+[xUnit.net 00:00:04.81]     Alundra.Tests.Arcs.ThrownObjectContactArcTests.C2_TheChildStopsWhereItLands_TheTickTheScriptAsksForTheAnimationZero(hx: 252, hy: 492, dir: 4096, away: 16384, vu: 264, expectedX: 252, expectedY: 494) [FAIL]
+[xUnit.net 00:00:05.64]     Alundra.Tests.Arcs.ThrownObjectContactArcTests.C1_R3a_TheSackIsPickedUpInTheAir_TheTickTheRuleSays [FAIL]
+  Échoué Alundra.Tests.Arcs.ThrownObjectContactArcTests.C2_TheChildStopsWhereItLands_TheTickTheScriptAsksForTheAnimationZero(hx: 252, hy: 492, dir: 4096, away: 16384, vu: 264, expectedX: 252, expectedY: 494) [1 s]
+  Message d'erreur :
+   tick 317 (vu + 53): child y: 496 px, 494 px expected
+  Arborescence des appels de procédure :
+     at Alundra.Tests.Arcs.ThrownObjectContactArcTests.AssertPx(Double expected, Int32 actualFixed, String what) in D:\development\repo\alundra-casaengine-project-converter\Alundra.Tests\Arcs\ThrownObjectContactArcTests.cs:line 129
+   at Alundra.Tests.Arcs.ThrownObjectContactArcTests.<C2_TheChildStopsWhereItLands_TheTickTheScriptAsksForTheAnimationZero>g__AssertChildAt|14_0(Int32 tick, <>c__DisplayClass14_0&) in D:\development\repo\alundra-casaengine-project-converter\Alundra.Tests\Arcs\ThrownObjectContactArcTests.cs:line 188
+   at Alundra.Tests.Arcs.ThrownObjectContactArcTests.C2_TheChildStopsWhereItLands_TheTickTheScriptAsksForTheAnimationZero(Int32 hx, Int32 hy, UInt32 dir, UInt32 away, Int32 vu, Double expectedX, Double expectedY) in D:\development\repo\alundra-casaengine-project-converter\Alundra.Tests\Arcs\ThrownObjectContactArcTests.cs:line 203
+   at InvokeStub_ThrownObjectContactArcTests.C2_TheChildStopsWhereItLands_TheTickTheScriptAsksForTheAnimationZero(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithManyArgs(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Échoué Alundra.Tests.Arcs.ThrownObjectContactArcTests.C1_R3a_TheSackIsPickedUpInTheAir_TheTickTheRuleSays [828 ms]
+  Message d'erreur :
+   tick 313 (K + 67): money 0, 5 expected
+  Arborescence des appels de procédure :
+     at Alundra.Tests.Arcs.ThrownObjectContactArcTests.C1_R3a_TheSackIsPickedUpInTheAir_TheTickTheRuleSays() in D:\development\repo\alundra-casaengine-project-converter\Alundra.Tests\Arcs\ThrownObjectContactArcTests.cs:line 167
+   at System.RuntimeMethodHandle.InvokeMethod(Object target, Void** arguments, Signature sig, Boolean isConstructor)
+   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+[xUnit.net 00:00:06.32]     Alundra.Tests.Arcs.ThrownObjectContactArcTests.C5_R3a_AtTheEndOfTheTick_TheModdedPositionIsThePositionPlusTheOffset_ForTheChildAndForTheHero [FAIL]
+Message du collecteur de données 'Blame' : Tous les tests ont fini de s'exécuter. Le fichier de séquence ne sera pas généré.
+  Échoué Alundra.Tests.Arcs.ThrownObjectContactArcTests.C5_R3a_AtTheEndOfTheTick_TheModdedPositionIsThePositionPlusTheOffset_ForTheChildAndForTheHero [675 ms]
+  Message d'erreur :
+   child: ModdedPosY 31457280, Pos + Mod 31588352 expected
+  Arborescence des appels de procédure :
+     at Alundra.Tests.Arcs.ThrownObjectContactArcTests.C5_R3a_AtTheEndOfTheTick_TheModdedPositionIsThePositionPlusTheOffset_ForTheChildAndForTheHero() in D:\development\repo\alundra-casaengine-project-converter\Alundra.Tests\Arcs\ThrownObjectContactArcTests.cs:line 255
+   at System.RuntimeMethodHandle.InvokeMethod(Object target, Void** arguments, Signature sig, Boolean isConstructor)
+   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+
+Échoué!  - échec :     5, réussite :     0, ignorée(s) :     0, total :     5, durée : 5 s - Alundra.Tests.dll (net9.0)
