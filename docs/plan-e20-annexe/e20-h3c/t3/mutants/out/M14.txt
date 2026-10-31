@@ -1,0 +1,127 @@
+Série de tests pour D:\development\repo\alundra-casaengine-project-converter\Alundra.Tests\bin\Release\net9.0-windows\Alundra.Tests.dll (.NETCoreApp,Version=v9.0)
+Au total, 1 fichiers de test ont correspondu au modèle spécifié.
+[xUnit.net 00:00:02.31]     Alundra.Tests.Ai.Items.BeansWorldTests.W2_TheSquare_ThrowsTheBean_34Point5PixelsEastAndWest_23NorthAndSouth_ItLandsAt72_StandingOrWalking_TheKey(name: "left", bit: 32768, direction: 8, x4: "193.91", y4: "200.00", x50: "192.41", y50: "200.00", x72: "159.41", y72: "200.00", walking: True) [FAIL]
+  Échoué Alundra.Tests.Ai.Items.BeansWorldTests.W2_TheSquare_ThrowsTheBean_34Point5PixelsEastAndWest_23NorthAndSouth_ItLandsAt72_StandingOrWalking_TheKey(name: "left", bit: 32768, direction: 8, x4: "193.91", y4: "200.00", x50: "192.41", y50: "200.00", x72: "159.41", y72: "200.00", walking: True) [1 s]
+  Message d'erreur :
+   1 differences with the key; the first ones:
+t4 bean: key (1, 0, True, 193.91, 200.00, 0.00), test (2, 0, True, 193.91, 200.00, 0.00)
+  Arborescence des appels de procédure :
+     at Alundra.Tests.Ai.Items.BeansWorldTests.Diffs.None() in D:\development\repo\alundra-casaengine-project-converter\Alundra.Tests\Ai\Items\BeansWorldTests.cs:line 125
+   at Alundra.Tests.Ai.Items.BeansWorldTests.W2_TheSquare_ThrowsTheBean_34Point5PixelsEastAndWest_23NorthAndSouth_ItLandsAt72_StandingOrWalking_TheKey(String name, UInt32 bit, UInt32 direction, String x4, String y4, String x50, String y50, String x72, String y72, Boolean walking) in D:\development\repo\alundra-casaengine-project-converter\Alundra.Tests\Ai\Items\BeansWorldTests.cs:line 297
+   at System.RuntimeMethodHandle.InvokeMethod(Object target, Void** arguments, Signature sig, Boolean isConstructor)
+   at System.Reflection.MethodBaseInvoker.InvokeWithManyArgs(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+[xUnit.net 00:00:03.44]     Alundra.Tests.Ai.Items.BeansWorldTests.W2_TheSquare_ThrowsTheBean_34Point5PixelsEastAndWest_23NorthAndSouth_ItLandsAt72_StandingOrWalking_TheKey(name: "right", bit: 8192, direction: 24, x4: "206.09", y4: "200.00", x50: "207.59", y50: "200.00", x72: "240.59", y72: "200.00", walking: False) [FAIL]
+  Échoué Alundra.Tests.Ai.Items.BeansWorldTests.W2_TheSquare_ThrowsTheBean_34Point5PixelsEastAndWest_23NorthAndSouth_ItLandsAt72_StandingOrWalking_TheKey(name: "right", bit: 8192, direction: 24, x4: "206.09", y4: "200.00", x50: "207.59", y50: "200.00", x72: "240.59", y72: "200.00", walking: False) [1 s]
+  Message d'erreur :
+   1 differences with the key; the first ones:
+t4 bean: key (1, 0, True, 206.09, 200.00, 0.00), test (2, 0, True, 206.09, 200.00, 0.00)
+  Arborescence des appels de procédure :
+     at Alundra.Tests.Ai.Items.BeansWorldTests.Diffs.None() in D:\development\repo\alundra-casaengine-project-converter\Alundra.Tests\Ai\Items\BeansWorldTests.cs:line 125
+   at Alundra.Tests.Ai.Items.BeansWorldTests.W2_TheSquare_ThrowsTheBean_34Point5PixelsEastAndWest_23NorthAndSouth_ItLandsAt72_StandingOrWalking_TheKey(String name, UInt32 bit, UInt32 direction, String x4, String y4, String x50, String y50, String x72, String y72, Boolean walking) in D:\development\repo\alundra-casaengine-project-converter\Alundra.Tests\Ai\Items\BeansWorldTests.cs:line 297
+   at InvokeStub_BeansWorldTests.W2_TheSquare_ThrowsTheBean_34Point5PixelsEastAndWest_23NorthAndSouth_ItLandsAt72_StandingOrWalking_TheKey(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithManyArgs(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+[xUnit.net 00:00:04.66]     Alundra.Tests.Ai.Items.BeansWorldTests.W2_TheSquare_ThrowsTheBean_34Point5PixelsEastAndWest_23NorthAndSouth_ItLandsAt72_StandingOrWalking_TheKey(name: "down", bit: 16384, direction: 0, x4: "200.00", y4: "204.06", x50: "200.00", y50: "205.06", x72: "200.00", y72: "227.06", walking: False) [FAIL]
+[xUnit.net 00:00:05.48]     Alundra.Tests.Ai.Items.BeansWorldTests.W2_TheSquare_ThrowsTheBean_34Point5PixelsEastAndWest_23NorthAndSouth_ItLandsAt72_StandingOrWalking_TheKey(name: "up", bit: 4096, direction: 16, x4: "200.00", y4: "195.94", x50: "200.00", y50: "194.94", x72: "200.00", y72: "172.94", walking: False) [FAIL]
+  Échoué Alundra.Tests.Ai.Items.BeansWorldTests.W2_TheSquare_ThrowsTheBean_34Point5PixelsEastAndWest_23NorthAndSouth_ItLandsAt72_StandingOrWalking_TheKey(name: "down", bit: 16384, direction: 0, x4: "200.00", y4: "204.06", x50: "200.00", y50: "205.06", x72: "200.00", y72: "227.06", walking: False) [1 s]
+  Message d'erreur :
+   1 differences with the key; the first ones:
+t4 bean: key (1, 0, True, 200.00, 204.06, 0.00), test (2, 0, True, 200.00, 204.06, 0.00)
+  Arborescence des appels de procédure :
+     at Alundra.Tests.Ai.Items.BeansWorldTests.Diffs.None() in D:\development\repo\alundra-casaengine-project-converter\Alundra.Tests\Ai\Items\BeansWorldTests.cs:line 125
+   at Alundra.Tests.Ai.Items.BeansWorldTests.W2_TheSquare_ThrowsTheBean_34Point5PixelsEastAndWest_23NorthAndSouth_ItLandsAt72_StandingOrWalking_TheKey(String name, UInt32 bit, UInt32 direction, String x4, String y4, String x50, String y50, String x72, String y72, Boolean walking) in D:\development\repo\alundra-casaengine-project-converter\Alundra.Tests\Ai\Items\BeansWorldTests.cs:line 297
+   at InvokeStub_BeansWorldTests.W2_TheSquare_ThrowsTheBean_34Point5PixelsEastAndWest_23NorthAndSouth_ItLandsAt72_StandingOrWalking_TheKey(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithManyArgs(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Échoué Alundra.Tests.Ai.Items.BeansWorldTests.W2_TheSquare_ThrowsTheBean_34Point5PixelsEastAndWest_23NorthAndSouth_ItLandsAt72_StandingOrWalking_TheKey(name: "up", bit: 4096, direction: 16, x4: "200.00", y4: "195.94", x50: "200.00", y50: "194.94", x72: "200.00", y72: "172.94", walking: False) [817 ms]
+  Message d'erreur :
+   1 differences with the key; the first ones:
+t4 bean: key (1, 0, True, 200.00, 195.94, 0.00), test (2, 0, True, 200.00, 195.94, 0.00)
+  Arborescence des appels de procédure :
+     at Alundra.Tests.Ai.Items.BeansWorldTests.Diffs.None() in D:\development\repo\alundra-casaengine-project-converter\Alundra.Tests\Ai\Items\BeansWorldTests.cs:line 125
+   at Alundra.Tests.Ai.Items.BeansWorldTests.W2_TheSquare_ThrowsTheBean_34Point5PixelsEastAndWest_23NorthAndSouth_ItLandsAt72_StandingOrWalking_TheKey(String name, UInt32 bit, UInt32 direction, String x4, String y4, String x50, String y50, String x72, String y72, Boolean walking) in D:\development\repo\alundra-casaengine-project-converter\Alundra.Tests\Ai\Items\BeansWorldTests.cs:line 297
+   at InvokeStub_BeansWorldTests.W2_TheSquare_ThrowsTheBean_34Point5PixelsEastAndWest_23NorthAndSouth_ItLandsAt72_StandingOrWalking_TheKey(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithManyArgs(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+[xUnit.net 00:00:06.19]     Alundra.Tests.Ai.Items.BeansWorldTests.W2_TheSquare_ThrowsTheBean_34Point5PixelsEastAndWest_23NorthAndSouth_ItLandsAt72_StandingOrWalking_TheKey(name: "up", bit: 4096, direction: 16, x4: "200.00", y4: "195.94", x50: "200.00", y50: "194.94", x72: "200.00", y72: "172.94", walking: True) [FAIL]
+[xUnit.net 00:00:06.98]     Alundra.Tests.Ai.Items.BeansWorldTests.W2_TheSquare_ThrowsTheBean_34Point5PixelsEastAndWest_23NorthAndSouth_ItLandsAt72_StandingOrWalking_TheKey(name: "down", bit: 16384, direction: 0, x4: "200.00", y4: "204.06", x50: "200.00", y50: "205.06", x72: "200.00", y72: "227.06", walking: True) [FAIL]
+  Échoué Alundra.Tests.Ai.Items.BeansWorldTests.W2_TheSquare_ThrowsTheBean_34Point5PixelsEastAndWest_23NorthAndSouth_ItLandsAt72_StandingOrWalking_TheKey(name: "up", bit: 4096, direction: 16, x4: "200.00", y4: "195.94", x50: "200.00", y50: "194.94", x72: "200.00", y72: "172.94", walking: True) [707 ms]
+  Message d'erreur :
+   1 differences with the key; the first ones:
+t4 bean: key (1, 0, True, 200.00, 195.94, 0.00), test (2, 0, True, 200.00, 195.94, 0.00)
+  Arborescence des appels de procédure :
+     at Alundra.Tests.Ai.Items.BeansWorldTests.Diffs.None() in D:\development\repo\alundra-casaengine-project-converter\Alundra.Tests\Ai\Items\BeansWorldTests.cs:line 125
+   at Alundra.Tests.Ai.Items.BeansWorldTests.W2_TheSquare_ThrowsTheBean_34Point5PixelsEastAndWest_23NorthAndSouth_ItLandsAt72_StandingOrWalking_TheKey(String name, UInt32 bit, UInt32 direction, String x4, String y4, String x50, String y50, String x72, String y72, Boolean walking) in D:\development\repo\alundra-casaengine-project-converter\Alundra.Tests\Ai\Items\BeansWorldTests.cs:line 297
+   at InvokeStub_BeansWorldTests.W2_TheSquare_ThrowsTheBean_34Point5PixelsEastAndWest_23NorthAndSouth_ItLandsAt72_StandingOrWalking_TheKey(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithManyArgs(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Échoué Alundra.Tests.Ai.Items.BeansWorldTests.W2_TheSquare_ThrowsTheBean_34Point5PixelsEastAndWest_23NorthAndSouth_ItLandsAt72_StandingOrWalking_TheKey(name: "down", bit: 16384, direction: 0, x4: "200.00", y4: "204.06", x50: "200.00", y50: "205.06", x72: "200.00", y72: "227.06", walking: True) [793 ms]
+  Message d'erreur :
+   1 differences with the key; the first ones:
+t4 bean: key (1, 0, True, 200.00, 204.06, 0.00), test (2, 0, True, 200.00, 204.06, 0.00)
+  Arborescence des appels de procédure :
+     at Alundra.Tests.Ai.Items.BeansWorldTests.Diffs.None() in D:\development\repo\alundra-casaengine-project-converter\Alundra.Tests\Ai\Items\BeansWorldTests.cs:line 125
+   at Alundra.Tests.Ai.Items.BeansWorldTests.W2_TheSquare_ThrowsTheBean_34Point5PixelsEastAndWest_23NorthAndSouth_ItLandsAt72_StandingOrWalking_TheKey(String name, UInt32 bit, UInt32 direction, String x4, String y4, String x50, String y50, String x72, String y72, Boolean walking) in D:\development\repo\alundra-casaengine-project-converter\Alundra.Tests\Ai\Items\BeansWorldTests.cs:line 297
+   at InvokeStub_BeansWorldTests.W2_TheSquare_ThrowsTheBean_34Point5PixelsEastAndWest_23NorthAndSouth_ItLandsAt72_StandingOrWalking_TheKey(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithManyArgs(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+[xUnit.net 00:00:07.60]     Alundra.Tests.Ai.Items.BeansWorldTests.W2_TheSquare_ThrowsTheBean_34Point5PixelsEastAndWest_23NorthAndSouth_ItLandsAt72_StandingOrWalking_TheKey(name: "right", bit: 8192, direction: 24, x4: "206.09", y4: "200.00", x50: "207.59", y50: "200.00", x72: "240.59", y72: "200.00", walking: True) [FAIL]
+[xUnit.net 00:00:08.20]     Alundra.Tests.Ai.Items.BeansWorldTests.W2_TheSquare_ThrowsTheBean_34Point5PixelsEastAndWest_23NorthAndSouth_ItLandsAt72_StandingOrWalking_TheKey(name: "left", bit: 32768, direction: 8, x4: "193.91", y4: "200.00", x50: "192.41", y50: "200.00", x72: "159.41", y72: "200.00", walking: False) [FAIL]
+  Échoué Alundra.Tests.Ai.Items.BeansWorldTests.W2_TheSquare_ThrowsTheBean_34Point5PixelsEastAndWest_23NorthAndSouth_ItLandsAt72_StandingOrWalking_TheKey(name: "right", bit: 8192, direction: 24, x4: "206.09", y4: "200.00", x50: "207.59", y50: "200.00", x72: "240.59", y72: "200.00", walking: True) [612 ms]
+  Message d'erreur :
+   1 differences with the key; the first ones:
+t4 bean: key (1, 0, True, 206.09, 200.00, 0.00), test (2, 0, True, 206.09, 200.00, 0.00)
+  Arborescence des appels de procédure :
+     at Alundra.Tests.Ai.Items.BeansWorldTests.Diffs.None() in D:\development\repo\alundra-casaengine-project-converter\Alundra.Tests\Ai\Items\BeansWorldTests.cs:line 125
+   at Alundra.Tests.Ai.Items.BeansWorldTests.W2_TheSquare_ThrowsTheBean_34Point5PixelsEastAndWest_23NorthAndSouth_ItLandsAt72_StandingOrWalking_TheKey(String name, UInt32 bit, UInt32 direction, String x4, String y4, String x50, String y50, String x72, String y72, Boolean walking) in D:\development\repo\alundra-casaengine-project-converter\Alundra.Tests\Ai\Items\BeansWorldTests.cs:line 297
+   at InvokeStub_BeansWorldTests.W2_TheSquare_ThrowsTheBean_34Point5PixelsEastAndWest_23NorthAndSouth_ItLandsAt72_StandingOrWalking_TheKey(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithManyArgs(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Échoué Alundra.Tests.Ai.Items.BeansWorldTests.W2_TheSquare_ThrowsTheBean_34Point5PixelsEastAndWest_23NorthAndSouth_ItLandsAt72_StandingOrWalking_TheKey(name: "left", bit: 32768, direction: 8, x4: "193.91", y4: "200.00", x50: "192.41", y50: "200.00", x72: "159.41", y72: "200.00", walking: False) [599 ms]
+  Message d'erreur :
+   1 differences with the key; the first ones:
+t4 bean: key (1, 0, True, 193.91, 200.00, 0.00), test (2, 0, True, 193.91, 200.00, 0.00)
+  Arborescence des appels de procédure :
+     at Alundra.Tests.Ai.Items.BeansWorldTests.Diffs.None() in D:\development\repo\alundra-casaengine-project-converter\Alundra.Tests\Ai\Items\BeansWorldTests.cs:line 125
+   at Alundra.Tests.Ai.Items.BeansWorldTests.W2_TheSquare_ThrowsTheBean_34Point5PixelsEastAndWest_23NorthAndSouth_ItLandsAt72_StandingOrWalking_TheKey(String name, UInt32 bit, UInt32 direction, String x4, String y4, String x50, String y50, String x72, String y72, Boolean walking) in D:\development\repo\alundra-casaengine-project-converter\Alundra.Tests\Ai\Items\BeansWorldTests.cs:line 297
+   at InvokeStub_BeansWorldTests.W2_TheSquare_ThrowsTheBean_34Point5PixelsEastAndWest_23NorthAndSouth_ItLandsAt72_StandingOrWalking_TheKey(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithManyArgs(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+[xUnit.net 00:00:16.30]     Alundra.Tests.Ai.Items.BeansWorldTests.W1_TheCircle_BornsTheBeanInTheHands_TheSquareThrowsIt_ItLandsAt72_IsStatus3At73_BreaksWithTheEffect8At75_AndLeavesItsSlotAt76_TickByTickTheKey [FAIL]
+  Échoué Alundra.Tests.Ai.Items.BeansWorldTests.W1_TheCircle_BornsTheBeanInTheHands_TheSquareThrowsIt_ItLandsAt72_IsStatus3At73_BreaksWithTheEffect8At75_AndLeavesItsSlotAt76_TickByTickTheKey [615 ms]
+  Message d'erreur :
+   1 differences with the key; the first ones:
+t4 bean: key (1, 0, True, 3351424, 206.1, 200.0, 0.0), test (2, 0, True, 3351424, 206.1, 200.0, 0.0)
+  Arborescence des appels de procédure :
+     at Alundra.Tests.Ai.Items.BeansWorldTests.Diffs.None() in D:\development\repo\alundra-casaengine-project-converter\Alundra.Tests\Ai\Items\BeansWorldTests.cs:line 125
+   at Alundra.Tests.Ai.Items.BeansWorldTests.AssertTheBasicKey(BombHandsRun run) in D:\development\repo\alundra-casaengine-project-converter\Alundra.Tests\Ai\Items\BeansWorldTests.cs:line 232
+   at Alundra.Tests.Ai.Items.BeansWorldTests.W1_TheCircle_BornsTheBeanInTheHands_TheSquareThrowsIt_ItLandsAt72_IsStatus3At73_BreaksWithTheEffect8At75_AndLeavesItsSlotAt76_TickByTickTheKey() in D:\development\repo\alundra-casaengine-project-converter\Alundra.Tests\Ai\Items\BeansWorldTests.cs:line 169
+   at System.RuntimeMethodHandle.InvokeMethod(Object target, Void** arguments, Signature sig, Boolean isConstructor)
+   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+[xUnit.net 00:00:16.88]     Alundra.Tests.Ai.Items.BeansWorldTests.W3_TheBeansCarriedIntoTheDeepWater_AreDestroyedAt80ByTheCancellationOfTheDriver_WithTheEffect8_TheItemIsFreed_TheKey [FAIL]
+  Échoué Alundra.Tests.Ai.Items.BeansWorldTests.W3_TheBeansCarriedIntoTheDeepWater_AreDestroyedAt80ByTheCancellationOfTheDriver_WithTheEffect8_TheItemIsFreed_TheKey [582 ms]
+  Message d'erreur :
+   1 differences with the key; the first ones:
+t4 bean: key (1, True), test (2, True)
+  Arborescence des appels de procédure :
+     at Alundra.Tests.Ai.Items.BeansWorldTests.Diffs.None() in D:\development\repo\alundra-casaengine-project-converter\Alundra.Tests\Ai\Items\BeansWorldTests.cs:line 125
+   at Alundra.Tests.Ai.Items.BeansWorldTests.W3_TheBeansCarriedIntoTheDeepWater_AreDestroyedAt80ByTheCancellationOfTheDriver_WithTheEffect8_TheItemIsFreed_TheKey() in D:\development\repo\alundra-casaengine-project-converter\Alundra.Tests\Ai\Items\BeansWorldTests.cs:line 330
+   at System.RuntimeMethodHandle.InvokeMethod(Object target, Void** arguments, Signature sig, Boolean isConstructor)
+   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+[xUnit.net 00:00:20.78]     Alundra.Tests.Ai.Items.BeansTests.B1_Start_BirthsTheBeanByTheInterfaceAtTheHero_IndexOneOfTheGlobalPage_LinksBothWays_AndTheBeanDoesNotPlayItsBirthTick [FAIL]
+  Échoué Alundra.Tests.Ai.Items.BeansTests.B1_Start_BirthsTheBeanByTheInterfaceAtTheHero_IndexOneOfTheGlobalPage_LinksBothWays_AndTheBeanDoesNotPlayItsBirthTick [< 1 ms]
+  Message d'erreur :
+   Assert.False() Failure
+Expected: False
+Actual:   True
+  Arborescence des appels de procédure :
+     at Alundra.Tests.Ai.Items.BeansTests.B1_Start_BirthsTheBeanByTheInterfaceAtTheHero_IndexOneOfTheGlobalPage_LinksBothWays_AndTheBeanDoesNotPlayItsBirthTick() in D:\development\repo\alundra-casaengine-project-converter\Alundra.Tests\Ai\Items\BeansTests.cs:line 287
+   at System.RuntimeMethodHandle.InvokeMethod(Object target, Void** arguments, Signature sig, Boolean isConstructor)
+   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+[xUnit.net 00:00:21.49]     Alundra.Tests.Ai.Items.BeansProductionTests.P1_RondWithTheBeans_TheKeyOfW1HoldsThroughTheEntriesOfTheObjectAndTheRegistryOfProduction_NoSeamNothingRegisteredByTheBench [FAIL]
+Message du collecteur de données 'Blame' : Tous les tests ont fini de s'exécuter. Le fichier de séquence ne sera pas généré.
+  Échoué Alundra.Tests.Ai.Items.BeansProductionTests.P1_RondWithTheBeans_TheKeyOfW1HoldsThroughTheEntriesOfTheObjectAndTheRegistryOfProduction_NoSeamNothingRegisteredByTheBench [664 ms]
+  Message d'erreur :
+   1 differences with the key; the first ones:
+t4 bean: key (1, 0, True, 3351424, 206.1, 200.0, 0.0), test (2, 0, True, 3351424, 206.1, 200.0, 0.0)
+  Arborescence des appels de procédure :
+     at Alundra.Tests.Ai.Items.BeansWorldTests.Diffs.None() in D:\development\repo\alundra-casaengine-project-converter\Alundra.Tests\Ai\Items\BeansWorldTests.cs:line 125
+   at Alundra.Tests.Ai.Items.BeansWorldTests.AssertTheBasicKey(BombHandsRun run) in D:\development\repo\alundra-casaengine-project-converter\Alundra.Tests\Ai\Items\BeansWorldTests.cs:line 232
+   at Alundra.Tests.Ai.Items.BeansProductionTests.P1_RondWithTheBeans_TheKeyOfW1HoldsThroughTheEntriesOfTheObjectAndTheRegistryOfProduction_NoSeamNothingRegisteredByTheBench() in D:\development\repo\alundra-casaengine-project-converter\Alundra.Tests\Ai\Items\BeansProductionTests.cs:line 51
+   at System.RuntimeMethodHandle.InvokeMethod(Object target, Void** arguments, Signature sig, Boolean isConstructor)
+   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+
+Échoué!  - échec :    12, réussite :    58, ignorée(s) :     0, total :    70, durée : 20 s - Alundra.Tests.dll (net9.0)

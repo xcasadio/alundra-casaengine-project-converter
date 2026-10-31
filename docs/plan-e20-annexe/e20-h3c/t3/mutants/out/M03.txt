@@ -1,0 +1,490 @@
+Série de tests pour D:\development\repo\alundra-casaengine-project-converter\Alundra.Tests\bin\Release\net9.0-windows\Alundra.Tests.dll (.NETCoreApp,Version=v9.0)
+Au total, 1 fichiers de test ont correspondu au modèle spécifié.
+[xUnit.net 00:00:02.28]     Alundra.Tests.Ai.Items.BeansWorldTests.W2_TheSquare_ThrowsTheBean_34Point5PixelsEastAndWest_23NorthAndSouth_ItLandsAt72_StandingOrWalking_TheKey(name: "left", bit: 32768, direction: 8, x4: "193.91", y4: "200.00", x50: "192.41", y50: "200.00", x72: "159.41", y72: "200.00", walking: True) [FAIL]
+  Échoué Alundra.Tests.Ai.Items.BeansWorldTests.W2_TheSquare_ThrowsTheBean_34Point5PixelsEastAndWest_23NorthAndSouth_ItLandsAt72_StandingOrWalking_TheKey(name: "left", bit: 32768, direction: 8, x4: "193.91", y4: "200.00", x50: "192.41", y50: "200.00", x72: "159.41", y72: "200.00", walking: True) [1 s]
+  Message d'erreur :
+   50 differences with the key; the first ones:
+t4 hero: key (5, True), test (11, True)
+t5 bean: key (2, 0, True, 193.91, 200.00, 1.00), test (2, 0, True, 192.69, 200.00, 1.00)
+t50 bean: key (2, 2, False, 8, 192.41, 200.00, 36.00), test (2, 2, False, 8, 188.75, 200.00, 36.00)
+t72 bean: key (2, 2, 1, 8, 159.41, 200.00, 0.00), test (2, 2, 1, 8, 155.75, 200.00, 0.00)
+t73 bean: key (3, 1, 1, 8, 159.41, 200.00), test (3, 1, 1, 8, 155.75, 200.00)
+t75 bean: key (4, 1, 159.41, 200.00), test (4, 1, 155.75, 200.00)
+t6 bean held: key (2, 0, True, 193.91, 200.00), test (2, 0, True, 192.69, 200.00)
+t7 bean held: key (2, 0, True, 193.91, 200.00), test (2, 0, True, 192.69, 200.00)
+t8 bean held: key (2, 0, True, 193.91, 200.00), test (2, 0, True, 192.69, 200.00)
+t9 bean held: key (2, 0, True, 193.91, 200.00), test (2, 0, True, 192.69, 200.00)
+t10 bean held: key (2, 0, True, 193.91, 200.00), test (2, 0, True, 192.69, 200.00)
+t11 bean held: key (2, 0, True, 193.91, 200.00), test (2, 0, True, 192.69, 200.00)
+t12 bean held: key (2, 0, True, 193.91, 200.00), test (2, 0, True, 192.69, 200.00)
+t13 bean held: key (2, 0, True, 193.91, 200.00), test (2, 0, True, 192.69, 200.00)
+t14 bean held: key (2, 0, True, 193.91, 200.00), test (2, 0, True, 192.69, 200.00)
+t15 bean held: key (2, 0, True, 193.91, 200.00), test (2, 0, True, 192.69, 200.00)
+t16 bean held: key (2, 0, True, 193.91, 200.00), test (2, 0, True, 192.69, 200.00)
+t17 bean held: key (2, 0, True, 193.91, 200.00), test (2, 0, True, 192.69, 200.00)
+t18 bean held: key (2, 0, True, 193.91, 200.00), test (2, 0, True, 192.69, 200.00)
+t19 bean held: key (2, 0, True, 193.91, 200.00), test (2, 0, True, 192.69, 200.00)
+t20 bean held: key (2, 0, True, 193.91, 200.00), test (2, 0, True, 192.69, 200.00)
+t21 bean held: key (2, 0, True, 193.91, 200.00), test (2, 0, True, 192.69, 200.00)
+t22 bean held: key (2, 0, True, 193.91, 200.00), test (2, 0, True, 192.69, 200.00)
+t23 bean held: key (2, 0, True, 193.91, 200.00), test (2, 0, True, 192.69, 200.00)
+t24 bean held: key (2, 0, True, 193.91, 200.00), test (2, 0, True, 192.69, 200.00)
+t25 bean held: key (2, 0, True, 193.91, 200.00), test (2, 0, True, 192.69, 200.00)
+t26 bean held: key (2, 0, True, 193.91, 200.00), test (2, 0, True, 192.69, 200.00)
+t27 bean held: key (2, 0, True, 193.91, 200.00), test (2, 0, True, 192.69, 200.00)
+t28 bean held: key (2, 0, True, 193.91, 200.00), test (2, 0, True, 192.69, 200.00)
+t29 bean held: key (2, 0, True, 193.91, 200.00), test (2, 0, True, 192.69, 200.00)
+t30 bean held: key (2, 0, True, 193.91, 200.00), test (2, 0, True, 192.69, 200.00)
+t31 bean held: key (2, 0, True, 193.91, 200.00), test (2, 0, True, 192.69, 200.00)
+t32 bean held: key (2, 0, True, 193.91, 200.00), test (2, 0, True, 192.69, 200.00)
+t33 bean held: key (2, 0, True, 193.91, 200.00), test (2, 0, True, 192.69, 200.00)
+t34 bean held: key (2, 0, True, 193.91, 200.00), test (2, 0, True, 192.69, 200.00)
+t35 bean held: key (2, 0, True, 193.91, 200.00), test (2, 0, True, 191.69, 200.00)
+t36 bean held: key (2, 0, True, 193.91, 200.00), test (2, 0, True, 190.69, 200.00)
+t37 bean held: key (2, 0, True, 193.91, 200.00), test (2, 0, True, 190.25, 200.00)
+t38 bean held: key (2, 0, True, 193.91, 200.00), test (2, 0, True, 190.25, 200.00)
+t39 bean held: key (2, 0, True, 193.91, 200.00), test (2, 0, True, 190.25, 200.00)
+  Arborescence des appels de procédure :
+     at Alundra.Tests.Ai.Items.BeansWorldTests.Diffs.None() in D:\development\repo\alundra-casaengine-project-converter\Alundra.Tests\Ai\Items\BeansWorldTests.cs:line 125
+   at Alundra.Tests.Ai.Items.BeansWorldTests.W2_TheSquare_ThrowsTheBean_34Point5PixelsEastAndWest_23NorthAndSouth_ItLandsAt72_StandingOrWalking_TheKey(String name, UInt32 bit, UInt32 direction, String x4, String y4, String x50, String y50, String x72, String y72, Boolean walking) in D:\development\repo\alundra-casaengine-project-converter\Alundra.Tests\Ai\Items\BeansWorldTests.cs:line 297
+   at System.RuntimeMethodHandle.InvokeMethod(Object target, Void** arguments, Signature sig, Boolean isConstructor)
+   at System.Reflection.MethodBaseInvoker.InvokeWithManyArgs(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+[xUnit.net 00:00:03.58]     Alundra.Tests.Ai.Items.BeansWorldTests.W2_TheSquare_ThrowsTheBean_34Point5PixelsEastAndWest_23NorthAndSouth_ItLandsAt72_StandingOrWalking_TheKey(name: "right", bit: 8192, direction: 24, x4: "206.09", y4: "200.00", x50: "207.59", y50: "200.00", x72: "240.59", y72: "200.00", walking: False) [FAIL]
+  Échoué Alundra.Tests.Ai.Items.BeansWorldTests.W2_TheSquare_ThrowsTheBean_34Point5PixelsEastAndWest_23NorthAndSouth_ItLandsAt72_StandingOrWalking_TheKey(name: "right", bit: 8192, direction: 24, x4: "206.09", y4: "200.00", x50: "207.59", y50: "200.00", x72: "240.59", y72: "200.00", walking: False) [1 s]
+  Message d'erreur :
+   50 differences with the key; the first ones:
+t4 hero: key (5, True), test (11, True)
+t5 bean: key (2, 0, True, 206.09, 200.00, 1.00), test (2, 0, True, 207.31, 200.00, 1.00)
+t50 bean: key (2, 2, False, 24, 207.59, 200.00, 36.00), test (2, 2, False, 24, 211.25, 200.00, 36.00)
+t72 bean: key (2, 2, 1, 24, 240.59, 200.00, 0.00), test (2, 2, 1, 24, 244.25, 200.00, 0.00)
+t73 bean: key (3, 1, 1, 24, 240.59, 200.00), test (3, 1, 1, 24, 244.25, 200.00)
+t75 bean: key (4, 1, 240.59, 200.00), test (4, 1, 244.25, 200.00)
+t6 bean held: key (2, 0, True, 206.09, 200.00), test (2, 0, True, 207.31, 200.00)
+t7 bean held: key (2, 0, True, 206.09, 200.00), test (2, 0, True, 207.31, 200.00)
+t8 bean held: key (2, 0, True, 206.09, 200.00), test (2, 0, True, 207.31, 200.00)
+t9 bean held: key (2, 0, True, 206.09, 200.00), test (2, 0, True, 207.31, 200.00)
+t10 bean held: key (2, 0, True, 206.09, 200.00), test (2, 0, True, 207.31, 200.00)
+t11 bean held: key (2, 0, True, 206.09, 200.00), test (2, 0, True, 207.31, 200.00)
+t12 bean held: key (2, 0, True, 206.09, 200.00), test (2, 0, True, 207.31, 200.00)
+t13 bean held: key (2, 0, True, 206.09, 200.00), test (2, 0, True, 207.31, 200.00)
+t14 bean held: key (2, 0, True, 206.09, 200.00), test (2, 0, True, 207.31, 200.00)
+t15 bean held: key (2, 0, True, 206.09, 200.00), test (2, 0, True, 207.31, 200.00)
+t16 bean held: key (2, 0, True, 206.09, 200.00), test (2, 0, True, 207.31, 200.00)
+t17 bean held: key (2, 0, True, 206.09, 200.00), test (2, 0, True, 207.31, 200.00)
+t18 bean held: key (2, 0, True, 206.09, 200.00), test (2, 0, True, 207.31, 200.00)
+t19 bean held: key (2, 0, True, 206.09, 200.00), test (2, 0, True, 207.31, 200.00)
+t20 bean held: key (2, 0, True, 206.09, 200.00), test (2, 0, True, 207.31, 200.00)
+t21 bean held: key (2, 0, True, 206.09, 200.00), test (2, 0, True, 207.31, 200.00)
+t22 bean held: key (2, 0, True, 206.09, 200.00), test (2, 0, True, 207.31, 200.00)
+t23 bean held: key (2, 0, True, 206.09, 200.00), test (2, 0, True, 207.31, 200.00)
+t24 bean held: key (2, 0, True, 206.09, 200.00), test (2, 0, True, 207.31, 200.00)
+t25 bean held: key (2, 0, True, 206.09, 200.00), test (2, 0, True, 207.31, 200.00)
+t26 bean held: key (2, 0, True, 206.09, 200.00), test (2, 0, True, 207.31, 200.00)
+t27 bean held: key (2, 0, True, 206.09, 200.00), test (2, 0, True, 207.31, 200.00)
+t28 bean held: key (2, 0, True, 206.09, 200.00), test (2, 0, True, 207.31, 200.00)
+t29 bean held: key (2, 0, True, 206.09, 200.00), test (2, 0, True, 207.31, 200.00)
+t30 bean held: key (2, 0, True, 206.09, 200.00), test (2, 0, True, 207.31, 200.00)
+t31 bean held: key (2, 0, True, 206.09, 200.00), test (2, 0, True, 207.31, 200.00)
+t32 bean held: key (2, 0, True, 206.09, 200.00), test (2, 0, True, 207.31, 200.00)
+t33 bean held: key (2, 0, True, 206.09, 200.00), test (2, 0, True, 207.31, 200.00)
+t34 bean held: key (2, 0, True, 206.09, 200.00), test (2, 0, True, 207.31, 200.00)
+t35 bean held: key (2, 0, True, 206.09, 200.00), test (2, 0, True, 208.31, 200.00)
+t36 bean held: key (2, 0, True, 206.09, 200.00), test (2, 0, True, 209.31, 200.00)
+t37 bean held: key (2, 0, True, 206.09, 200.00), test (2, 0, True, 209.75, 200.00)
+t38 bean held: key (2, 0, True, 206.09, 200.00), test (2, 0, True, 209.75, 200.00)
+t39 bean held: key (2, 0, True, 206.09, 200.00), test (2, 0, True, 209.75, 200.00)
+  Arborescence des appels de procédure :
+     at Alundra.Tests.Ai.Items.BeansWorldTests.Diffs.None() in D:\development\repo\alundra-casaengine-project-converter\Alundra.Tests\Ai\Items\BeansWorldTests.cs:line 125
+   at Alundra.Tests.Ai.Items.BeansWorldTests.W2_TheSquare_ThrowsTheBean_34Point5PixelsEastAndWest_23NorthAndSouth_ItLandsAt72_StandingOrWalking_TheKey(String name, UInt32 bit, UInt32 direction, String x4, String y4, String x50, String y50, String x72, String y72, Boolean walking) in D:\development\repo\alundra-casaengine-project-converter\Alundra.Tests\Ai\Items\BeansWorldTests.cs:line 297
+   at InvokeStub_BeansWorldTests.W2_TheSquare_ThrowsTheBean_34Point5PixelsEastAndWest_23NorthAndSouth_ItLandsAt72_StandingOrWalking_TheKey(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithManyArgs(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+[xUnit.net 00:00:04.96]     Alundra.Tests.Ai.Items.BeansWorldTests.W2_TheSquare_ThrowsTheBean_34Point5PixelsEastAndWest_23NorthAndSouth_ItLandsAt72_StandingOrWalking_TheKey(name: "down", bit: 16384, direction: 0, x4: "200.00", y4: "204.06", x50: "200.00", y50: "205.06", x72: "200.00", y72: "227.06", walking: False) [FAIL]
+[xUnit.net 00:00:05.86]     Alundra.Tests.Ai.Items.BeansWorldTests.W2_TheSquare_ThrowsTheBean_34Point5PixelsEastAndWest_23NorthAndSouth_ItLandsAt72_StandingOrWalking_TheKey(name: "up", bit: 4096, direction: 16, x4: "200.00", y4: "195.94", x50: "200.00", y50: "194.94", x72: "200.00", y72: "172.94", walking: False) [FAIL]
+  Échoué Alundra.Tests.Ai.Items.BeansWorldTests.W2_TheSquare_ThrowsTheBean_34Point5PixelsEastAndWest_23NorthAndSouth_ItLandsAt72_StandingOrWalking_TheKey(name: "down", bit: 16384, direction: 0, x4: "200.00", y4: "204.06", x50: "200.00", y50: "205.06", x72: "200.00", y72: "227.06", walking: False) [1 s]
+  Message d'erreur :
+   50 differences with the key; the first ones:
+t4 hero: key (5, True), test (11, True)
+t5 bean: key (2, 0, True, 200.00, 204.06, 1.00), test (2, 0, True, 200.00, 204.87, 1.00)
+t50 bean: key (2, 2, False, 0, 200.00, 205.06, 36.00), test (2, 2, False, 0, 200.00, 207.50, 36.00)
+t72 bean: key (2, 2, 1, 0, 200.00, 227.06, 0.00), test (2, 2, 1, 0, 200.00, 229.50, 0.00)
+t73 bean: key (3, 1, 1, 0, 200.00, 227.06), test (3, 1, 1, 0, 200.00, 229.50)
+t75 bean: key (4, 1, 200.00, 227.06), test (4, 1, 200.00, 229.50)
+t6 bean held: key (2, 0, True, 200.00, 204.06), test (2, 0, True, 200.00, 204.87)
+t7 bean held: key (2, 0, True, 200.00, 204.06), test (2, 0, True, 200.00, 204.87)
+t8 bean held: key (2, 0, True, 200.00, 204.06), test (2, 0, True, 200.00, 204.87)
+t9 bean held: key (2, 0, True, 200.00, 204.06), test (2, 0, True, 200.00, 204.87)
+t10 bean held: key (2, 0, True, 200.00, 204.06), test (2, 0, True, 200.00, 204.87)
+t11 bean held: key (2, 0, True, 200.00, 204.06), test (2, 0, True, 200.00, 204.87)
+t12 bean held: key (2, 0, True, 200.00, 204.06), test (2, 0, True, 200.00, 204.87)
+t13 bean held: key (2, 0, True, 200.00, 204.06), test (2, 0, True, 200.00, 204.87)
+t14 bean held: key (2, 0, True, 200.00, 204.06), test (2, 0, True, 200.00, 204.87)
+t15 bean held: key (2, 0, True, 200.00, 204.06), test (2, 0, True, 200.00, 204.87)
+t16 bean held: key (2, 0, True, 200.00, 204.06), test (2, 0, True, 200.00, 204.87)
+t17 bean held: key (2, 0, True, 200.00, 204.06), test (2, 0, True, 200.00, 204.87)
+t18 bean held: key (2, 0, True, 200.00, 204.06), test (2, 0, True, 200.00, 204.87)
+t19 bean held: key (2, 0, True, 200.00, 204.06), test (2, 0, True, 200.00, 204.87)
+t20 bean held: key (2, 0, True, 200.00, 204.06), test (2, 0, True, 200.00, 204.87)
+t21 bean held: key (2, 0, True, 200.00, 204.06), test (2, 0, True, 200.00, 204.87)
+t22 bean held: key (2, 0, True, 200.00, 204.06), test (2, 0, True, 200.00, 204.87)
+t23 bean held: key (2, 0, True, 200.00, 204.06), test (2, 0, True, 200.00, 204.87)
+t24 bean held: key (2, 0, True, 200.00, 204.06), test (2, 0, True, 200.00, 204.87)
+t25 bean held: key (2, 0, True, 200.00, 204.06), test (2, 0, True, 200.00, 204.87)
+t26 bean held: key (2, 0, True, 200.00, 204.06), test (2, 0, True, 200.00, 204.87)
+t27 bean held: key (2, 0, True, 200.00, 204.06), test (2, 0, True, 200.00, 204.87)
+t28 bean held: key (2, 0, True, 200.00, 204.06), test (2, 0, True, 200.00, 204.87)
+t29 bean held: key (2, 0, True, 200.00, 204.06), test (2, 0, True, 200.00, 204.87)
+t30 bean held: key (2, 0, True, 200.00, 204.06), test (2, 0, True, 200.00, 204.87)
+t31 bean held: key (2, 0, True, 200.00, 204.06), test (2, 0, True, 200.00, 204.87)
+t32 bean held: key (2, 0, True, 200.00, 204.06), test (2, 0, True, 200.00, 204.87)
+t33 bean held: key (2, 0, True, 200.00, 204.06), test (2, 0, True, 200.00, 204.87)
+t34 bean held: key (2, 0, True, 200.00, 204.06), test (2, 0, True, 200.00, 204.87)
+t35 bean held: key (2, 0, True, 200.00, 204.06), test (2, 0, True, 200.00, 204.87)
+t36 bean held: key (2, 0, True, 200.00, 204.06), test (2, 0, True, 200.00, 205.87)
+t37 bean held: key (2, 0, True, 200.00, 204.06), test (2, 0, True, 200.00, 206.50)
+t38 bean held: key (2, 0, True, 200.00, 204.06), test (2, 0, True, 200.00, 206.50)
+t39 bean held: key (2, 0, True, 200.00, 204.06), test (2, 0, True, 200.00, 206.50)
+  Arborescence des appels de procédure :
+     at Alundra.Tests.Ai.Items.BeansWorldTests.Diffs.None() in D:\development\repo\alundra-casaengine-project-converter\Alundra.Tests\Ai\Items\BeansWorldTests.cs:line 125
+   at Alundra.Tests.Ai.Items.BeansWorldTests.W2_TheSquare_ThrowsTheBean_34Point5PixelsEastAndWest_23NorthAndSouth_ItLandsAt72_StandingOrWalking_TheKey(String name, UInt32 bit, UInt32 direction, String x4, String y4, String x50, String y50, String x72, String y72, Boolean walking) in D:\development\repo\alundra-casaengine-project-converter\Alundra.Tests\Ai\Items\BeansWorldTests.cs:line 297
+   at InvokeStub_BeansWorldTests.W2_TheSquare_ThrowsTheBean_34Point5PixelsEastAndWest_23NorthAndSouth_ItLandsAt72_StandingOrWalking_TheKey(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithManyArgs(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Échoué Alundra.Tests.Ai.Items.BeansWorldTests.W2_TheSquare_ThrowsTheBean_34Point5PixelsEastAndWest_23NorthAndSouth_ItLandsAt72_StandingOrWalking_TheKey(name: "up", bit: 4096, direction: 16, x4: "200.00", y4: "195.94", x50: "200.00", y50: "194.94", x72: "200.00", y72: "172.94", walking: False) [898 ms]
+  Message d'erreur :
+   50 differences with the key; the first ones:
+t4 hero: key (5, True), test (11, True)
+t5 bean: key (2, 0, True, 200.00, 195.94, 1.00), test (2, 0, True, 200.00, 195.13, 1.00)
+t50 bean: key (2, 2, False, 16, 200.00, 194.94, 36.00), test (2, 2, False, 16, 200.00, 192.50, 36.00)
+t72 bean: key (2, 2, 1, 16, 200.00, 172.94, 0.00), test (2, 2, 1, 16, 200.00, 170.50, 0.00)
+t73 bean: key (3, 1, 1, 16, 200.00, 172.94), test (3, 1, 1, 16, 200.00, 170.50)
+t75 bean: key (4, 1, 200.00, 172.94), test (4, 1, 200.00, 170.50)
+t6 bean held: key (2, 0, True, 200.00, 195.94), test (2, 0, True, 200.00, 195.13)
+t7 bean held: key (2, 0, True, 200.00, 195.94), test (2, 0, True, 200.00, 195.13)
+t8 bean held: key (2, 0, True, 200.00, 195.94), test (2, 0, True, 200.00, 195.13)
+t9 bean held: key (2, 0, True, 200.00, 195.94), test (2, 0, True, 200.00, 195.13)
+t10 bean held: key (2, 0, True, 200.00, 195.94), test (2, 0, True, 200.00, 195.13)
+t11 bean held: key (2, 0, True, 200.00, 195.94), test (2, 0, True, 200.00, 195.13)
+t12 bean held: key (2, 0, True, 200.00, 195.94), test (2, 0, True, 200.00, 195.13)
+t13 bean held: key (2, 0, True, 200.00, 195.94), test (2, 0, True, 200.00, 195.13)
+t14 bean held: key (2, 0, True, 200.00, 195.94), test (2, 0, True, 200.00, 195.13)
+t15 bean held: key (2, 0, True, 200.00, 195.94), test (2, 0, True, 200.00, 195.13)
+t16 bean held: key (2, 0, True, 200.00, 195.94), test (2, 0, True, 200.00, 195.13)
+t17 bean held: key (2, 0, True, 200.00, 195.94), test (2, 0, True, 200.00, 195.13)
+t18 bean held: key (2, 0, True, 200.00, 195.94), test (2, 0, True, 200.00, 195.13)
+t19 bean held: key (2, 0, True, 200.00, 195.94), test (2, 0, True, 200.00, 195.13)
+t20 bean held: key (2, 0, True, 200.00, 195.94), test (2, 0, True, 200.00, 195.13)
+t21 bean held: key (2, 0, True, 200.00, 195.94), test (2, 0, True, 200.00, 195.13)
+t22 bean held: key (2, 0, True, 200.00, 195.94), test (2, 0, True, 200.00, 195.13)
+t23 bean held: key (2, 0, True, 200.00, 195.94), test (2, 0, True, 200.00, 195.13)
+t24 bean held: key (2, 0, True, 200.00, 195.94), test (2, 0, True, 200.00, 195.13)
+t25 bean held: key (2, 0, True, 200.00, 195.94), test (2, 0, True, 200.00, 195.13)
+t26 bean held: key (2, 0, True, 200.00, 195.94), test (2, 0, True, 200.00, 195.13)
+t27 bean held: key (2, 0, True, 200.00, 195.94), test (2, 0, True, 200.00, 195.13)
+t28 bean held: key (2, 0, True, 200.00, 195.94), test (2, 0, True, 200.00, 195.13)
+t29 bean held: key (2, 0, True, 200.00, 195.94), test (2, 0, True, 200.00, 195.13)
+t30 bean held: key (2, 0, True, 200.00, 195.94), test (2, 0, True, 200.00, 195.13)
+t31 bean held: key (2, 0, True, 200.00, 195.94), test (2, 0, True, 200.00, 195.13)
+t32 bean held: key (2, 0, True, 200.00, 195.94), test (2, 0, True, 200.00, 195.13)
+t33 bean held: key (2, 0, True, 200.00, 195.94), test (2, 0, True, 200.00, 195.13)
+t34 bean held: key (2, 0, True, 200.00, 195.94), test (2, 0, True, 200.00, 195.13)
+t35 bean held: key (2, 0, True, 200.00, 195.94), test (2, 0, True, 200.00, 195.13)
+t36 bean held: key (2, 0, True, 200.00, 195.94), test (2, 0, True, 200.00, 194.13)
+t37 bean held: key (2, 0, True, 200.00, 195.94), test (2, 0, True, 200.00, 193.50)
+t38 bean held: key (2, 0, True, 200.00, 195.94), test (2, 0, True, 200.00, 193.50)
+t39 bean held: key (2, 0, True, 200.00, 195.94), test (2, 0, True, 200.00, 193.50)
+  Arborescence des appels de procédure :
+     at Alundra.Tests.Ai.Items.BeansWorldTests.Diffs.None() in D:\development\repo\alundra-casaengine-project-converter\Alundra.Tests\Ai\Items\BeansWorldTests.cs:line 125
+   at Alundra.Tests.Ai.Items.BeansWorldTests.W2_TheSquare_ThrowsTheBean_34Point5PixelsEastAndWest_23NorthAndSouth_ItLandsAt72_StandingOrWalking_TheKey(String name, UInt32 bit, UInt32 direction, String x4, String y4, String x50, String y50, String x72, String y72, Boolean walking) in D:\development\repo\alundra-casaengine-project-converter\Alundra.Tests\Ai\Items\BeansWorldTests.cs:line 297
+   at InvokeStub_BeansWorldTests.W2_TheSquare_ThrowsTheBean_34Point5PixelsEastAndWest_23NorthAndSouth_ItLandsAt72_StandingOrWalking_TheKey(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithManyArgs(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+[xUnit.net 00:00:06.60]     Alundra.Tests.Ai.Items.BeansWorldTests.W2_TheSquare_ThrowsTheBean_34Point5PixelsEastAndWest_23NorthAndSouth_ItLandsAt72_StandingOrWalking_TheKey(name: "up", bit: 4096, direction: 16, x4: "200.00", y4: "195.94", x50: "200.00", y50: "194.94", x72: "200.00", y72: "172.94", walking: True) [FAIL]
+[xUnit.net 00:00:07.35]     Alundra.Tests.Ai.Items.BeansWorldTests.W2_TheSquare_ThrowsTheBean_34Point5PixelsEastAndWest_23NorthAndSouth_ItLandsAt72_StandingOrWalking_TheKey(name: "down", bit: 16384, direction: 0, x4: "200.00", y4: "204.06", x50: "200.00", y50: "205.06", x72: "200.00", y72: "227.06", walking: True) [FAIL]
+  Échoué Alundra.Tests.Ai.Items.BeansWorldTests.W2_TheSquare_ThrowsTheBean_34Point5PixelsEastAndWest_23NorthAndSouth_ItLandsAt72_StandingOrWalking_TheKey(name: "up", bit: 4096, direction: 16, x4: "200.00", y4: "195.94", x50: "200.00", y50: "194.94", x72: "200.00", y72: "172.94", walking: True) [736 ms]
+  Message d'erreur :
+   50 differences with the key; the first ones:
+t4 hero: key (5, True), test (11, True)
+t5 bean: key (2, 0, True, 200.00, 195.94, 1.00), test (2, 0, True, 200.00, 195.13, 1.00)
+t50 bean: key (2, 2, False, 16, 200.00, 194.94, 36.00), test (2, 2, False, 16, 200.00, 192.50, 36.00)
+t72 bean: key (2, 2, 1, 16, 200.00, 172.94, 0.00), test (2, 2, 1, 16, 200.00, 170.50, 0.00)
+t73 bean: key (3, 1, 1, 16, 200.00, 172.94), test (3, 1, 1, 16, 200.00, 170.50)
+t75 bean: key (4, 1, 200.00, 172.94), test (4, 1, 200.00, 170.50)
+t6 bean held: key (2, 0, True, 200.00, 195.94), test (2, 0, True, 200.00, 195.13)
+t7 bean held: key (2, 0, True, 200.00, 195.94), test (2, 0, True, 200.00, 195.13)
+t8 bean held: key (2, 0, True, 200.00, 195.94), test (2, 0, True, 200.00, 195.13)
+t9 bean held: key (2, 0, True, 200.00, 195.94), test (2, 0, True, 200.00, 195.13)
+t10 bean held: key (2, 0, True, 200.00, 195.94), test (2, 0, True, 200.00, 195.13)
+t11 bean held: key (2, 0, True, 200.00, 195.94), test (2, 0, True, 200.00, 195.13)
+t12 bean held: key (2, 0, True, 200.00, 195.94), test (2, 0, True, 200.00, 195.13)
+t13 bean held: key (2, 0, True, 200.00, 195.94), test (2, 0, True, 200.00, 195.13)
+t14 bean held: key (2, 0, True, 200.00, 195.94), test (2, 0, True, 200.00, 195.13)
+t15 bean held: key (2, 0, True, 200.00, 195.94), test (2, 0, True, 200.00, 195.13)
+t16 bean held: key (2, 0, True, 200.00, 195.94), test (2, 0, True, 200.00, 195.13)
+t17 bean held: key (2, 0, True, 200.00, 195.94), test (2, 0, True, 200.00, 195.13)
+t18 bean held: key (2, 0, True, 200.00, 195.94), test (2, 0, True, 200.00, 195.13)
+t19 bean held: key (2, 0, True, 200.00, 195.94), test (2, 0, True, 200.00, 195.13)
+t20 bean held: key (2, 0, True, 200.00, 195.94), test (2, 0, True, 200.00, 195.13)
+t21 bean held: key (2, 0, True, 200.00, 195.94), test (2, 0, True, 200.00, 195.13)
+t22 bean held: key (2, 0, True, 200.00, 195.94), test (2, 0, True, 200.00, 195.13)
+t23 bean held: key (2, 0, True, 200.00, 195.94), test (2, 0, True, 200.00, 195.13)
+t24 bean held: key (2, 0, True, 200.00, 195.94), test (2, 0, True, 200.00, 195.13)
+t25 bean held: key (2, 0, True, 200.00, 195.94), test (2, 0, True, 200.00, 195.13)
+t26 bean held: key (2, 0, True, 200.00, 195.94), test (2, 0, True, 200.00, 195.13)
+t27 bean held: key (2, 0, True, 200.00, 195.94), test (2, 0, True, 200.00, 195.13)
+t28 bean held: key (2, 0, True, 200.00, 195.94), test (2, 0, True, 200.00, 195.13)
+t29 bean held: key (2, 0, True, 200.00, 195.94), test (2, 0, True, 200.00, 195.13)
+t30 bean held: key (2, 0, True, 200.00, 195.94), test (2, 0, True, 200.00, 195.13)
+t31 bean held: key (2, 0, True, 200.00, 195.94), test (2, 0, True, 200.00, 195.13)
+t32 bean held: key (2, 0, True, 200.00, 195.94), test (2, 0, True, 200.00, 195.13)
+t33 bean held: key (2, 0, True, 200.00, 195.94), test (2, 0, True, 200.00, 195.13)
+t34 bean held: key (2, 0, True, 200.00, 195.94), test (2, 0, True, 200.00, 195.13)
+t35 bean held: key (2, 0, True, 200.00, 195.94), test (2, 0, True, 200.00, 195.13)
+t36 bean held: key (2, 0, True, 200.00, 195.94), test (2, 0, True, 200.00, 194.13)
+t37 bean held: key (2, 0, True, 200.00, 195.94), test (2, 0, True, 200.00, 193.50)
+t38 bean held: key (2, 0, True, 200.00, 195.94), test (2, 0, True, 200.00, 193.50)
+t39 bean held: key (2, 0, True, 200.00, 195.94), test (2, 0, True, 200.00, 193.50)
+  Arborescence des appels de procédure :
+     at Alundra.Tests.Ai.Items.BeansWorldTests.Diffs.None() in D:\development\repo\alundra-casaengine-project-converter\Alundra.Tests\Ai\Items\BeansWorldTests.cs:line 125
+   at Alundra.Tests.Ai.Items.BeansWorldTests.W2_TheSquare_ThrowsTheBean_34Point5PixelsEastAndWest_23NorthAndSouth_ItLandsAt72_StandingOrWalking_TheKey(String name, UInt32 bit, UInt32 direction, String x4, String y4, String x50, String y50, String x72, String y72, Boolean walking) in D:\development\repo\alundra-casaengine-project-converter\Alundra.Tests\Ai\Items\BeansWorldTests.cs:line 297
+   at InvokeStub_BeansWorldTests.W2_TheSquare_ThrowsTheBean_34Point5PixelsEastAndWest_23NorthAndSouth_ItLandsAt72_StandingOrWalking_TheKey(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithManyArgs(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Échoué Alundra.Tests.Ai.Items.BeansWorldTests.W2_TheSquare_ThrowsTheBean_34Point5PixelsEastAndWest_23NorthAndSouth_ItLandsAt72_StandingOrWalking_TheKey(name: "down", bit: 16384, direction: 0, x4: "200.00", y4: "204.06", x50: "200.00", y50: "205.06", x72: "200.00", y72: "227.06", walking: True) [738 ms]
+  Message d'erreur :
+   50 differences with the key; the first ones:
+t4 hero: key (5, True), test (11, True)
+t5 bean: key (2, 0, True, 200.00, 204.06, 1.00), test (2, 0, True, 200.00, 204.87, 1.00)
+t50 bean: key (2, 2, False, 0, 200.00, 205.06, 36.00), test (2, 2, False, 0, 200.00, 207.50, 36.00)
+t72 bean: key (2, 2, 1, 0, 200.00, 227.06, 0.00), test (2, 2, 1, 0, 200.00, 229.50, 0.00)
+t73 bean: key (3, 1, 1, 0, 200.00, 227.06), test (3, 1, 1, 0, 200.00, 229.50)
+t75 bean: key (4, 1, 200.00, 227.06), test (4, 1, 200.00, 229.50)
+t6 bean held: key (2, 0, True, 200.00, 204.06), test (2, 0, True, 200.00, 204.87)
+t7 bean held: key (2, 0, True, 200.00, 204.06), test (2, 0, True, 200.00, 204.87)
+t8 bean held: key (2, 0, True, 200.00, 204.06), test (2, 0, True, 200.00, 204.87)
+t9 bean held: key (2, 0, True, 200.00, 204.06), test (2, 0, True, 200.00, 204.87)
+t10 bean held: key (2, 0, True, 200.00, 204.06), test (2, 0, True, 200.00, 204.87)
+t11 bean held: key (2, 0, True, 200.00, 204.06), test (2, 0, True, 200.00, 204.87)
+t12 bean held: key (2, 0, True, 200.00, 204.06), test (2, 0, True, 200.00, 204.87)
+t13 bean held: key (2, 0, True, 200.00, 204.06), test (2, 0, True, 200.00, 204.87)
+t14 bean held: key (2, 0, True, 200.00, 204.06), test (2, 0, True, 200.00, 204.87)
+t15 bean held: key (2, 0, True, 200.00, 204.06), test (2, 0, True, 200.00, 204.87)
+t16 bean held: key (2, 0, True, 200.00, 204.06), test (2, 0, True, 200.00, 204.87)
+t17 bean held: key (2, 0, True, 200.00, 204.06), test (2, 0, True, 200.00, 204.87)
+t18 bean held: key (2, 0, True, 200.00, 204.06), test (2, 0, True, 200.00, 204.87)
+t19 bean held: key (2, 0, True, 200.00, 204.06), test (2, 0, True, 200.00, 204.87)
+t20 bean held: key (2, 0, True, 200.00, 204.06), test (2, 0, True, 200.00, 204.87)
+t21 bean held: key (2, 0, True, 200.00, 204.06), test (2, 0, True, 200.00, 204.87)
+t22 bean held: key (2, 0, True, 200.00, 204.06), test (2, 0, True, 200.00, 204.87)
+t23 bean held: key (2, 0, True, 200.00, 204.06), test (2, 0, True, 200.00, 204.87)
+t24 bean held: key (2, 0, True, 200.00, 204.06), test (2, 0, True, 200.00, 204.87)
+t25 bean held: key (2, 0, True, 200.00, 204.06), test (2, 0, True, 200.00, 204.87)
+t26 bean held: key (2, 0, True, 200.00, 204.06), test (2, 0, True, 200.00, 204.87)
+t27 bean held: key (2, 0, True, 200.00, 204.06), test (2, 0, True, 200.00, 204.87)
+t28 bean held: key (2, 0, True, 200.00, 204.06), test (2, 0, True, 200.00, 204.87)
+t29 bean held: key (2, 0, True, 200.00, 204.06), test (2, 0, True, 200.00, 204.87)
+t30 bean held: key (2, 0, True, 200.00, 204.06), test (2, 0, True, 200.00, 204.87)
+t31 bean held: key (2, 0, True, 200.00, 204.06), test (2, 0, True, 200.00, 204.87)
+t32 bean held: key (2, 0, True, 200.00, 204.06), test (2, 0, True, 200.00, 204.87)
+t33 bean held: key (2, 0, True, 200.00, 204.06), test (2, 0, True, 200.00, 204.87)
+t34 bean held: key (2, 0, True, 200.00, 204.06), test (2, 0, True, 200.00, 204.87)
+t35 bean held: key (2, 0, True, 200.00, 204.06), test (2, 0, True, 200.00, 204.87)
+t36 bean held: key (2, 0, True, 200.00, 204.06), test (2, 0, True, 200.00, 205.87)
+t37 bean held: key (2, 0, True, 200.00, 204.06), test (2, 0, True, 200.00, 206.50)
+t38 bean held: key (2, 0, True, 200.00, 204.06), test (2, 0, True, 200.00, 206.50)
+t39 bean held: key (2, 0, True, 200.00, 204.06), test (2, 0, True, 200.00, 206.50)
+  Arborescence des appels de procédure :
+     at Alundra.Tests.Ai.Items.BeansWorldTests.Diffs.None() in D:\development\repo\alundra-casaengine-project-converter\Alundra.Tests\Ai\Items\BeansWorldTests.cs:line 125
+   at Alundra.Tests.Ai.Items.BeansWorldTests.W2_TheSquare_ThrowsTheBean_34Point5PixelsEastAndWest_23NorthAndSouth_ItLandsAt72_StandingOrWalking_TheKey(String name, UInt32 bit, UInt32 direction, String x4, String y4, String x50, String y50, String x72, String y72, Boolean walking) in D:\development\repo\alundra-casaengine-project-converter\Alundra.Tests\Ai\Items\BeansWorldTests.cs:line 297
+   at InvokeStub_BeansWorldTests.W2_TheSquare_ThrowsTheBean_34Point5PixelsEastAndWest_23NorthAndSouth_ItLandsAt72_StandingOrWalking_TheKey(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithManyArgs(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+[xUnit.net 00:00:08.13]     Alundra.Tests.Ai.Items.BeansWorldTests.W2_TheSquare_ThrowsTheBean_34Point5PixelsEastAndWest_23NorthAndSouth_ItLandsAt72_StandingOrWalking_TheKey(name: "right", bit: 8192, direction: 24, x4: "206.09", y4: "200.00", x50: "207.59", y50: "200.00", x72: "240.59", y72: "200.00", walking: True) [FAIL]
+[xUnit.net 00:00:08.86]     Alundra.Tests.Ai.Items.BeansWorldTests.W2_TheSquare_ThrowsTheBean_34Point5PixelsEastAndWest_23NorthAndSouth_ItLandsAt72_StandingOrWalking_TheKey(name: "left", bit: 32768, direction: 8, x4: "193.91", y4: "200.00", x50: "192.41", y50: "200.00", x72: "159.41", y72: "200.00", walking: False) [FAIL]
+  Échoué Alundra.Tests.Ai.Items.BeansWorldTests.W2_TheSquare_ThrowsTheBean_34Point5PixelsEastAndWest_23NorthAndSouth_ItLandsAt72_StandingOrWalking_TheKey(name: "right", bit: 8192, direction: 24, x4: "206.09", y4: "200.00", x50: "207.59", y50: "200.00", x72: "240.59", y72: "200.00", walking: True) [777 ms]
+  Message d'erreur :
+   50 differences with the key; the first ones:
+t4 hero: key (5, True), test (11, True)
+t5 bean: key (2, 0, True, 206.09, 200.00, 1.00), test (2, 0, True, 207.31, 200.00, 1.00)
+t50 bean: key (2, 2, False, 24, 207.59, 200.00, 36.00), test (2, 2, False, 24, 211.25, 200.00, 36.00)
+t72 bean: key (2, 2, 1, 24, 240.59, 200.00, 0.00), test (2, 2, 1, 24, 244.25, 200.00, 0.00)
+t73 bean: key (3, 1, 1, 24, 240.59, 200.00), test (3, 1, 1, 24, 244.25, 200.00)
+t75 bean: key (4, 1, 240.59, 200.00), test (4, 1, 244.25, 200.00)
+t6 bean held: key (2, 0, True, 206.09, 200.00), test (2, 0, True, 207.31, 200.00)
+t7 bean held: key (2, 0, True, 206.09, 200.00), test (2, 0, True, 207.31, 200.00)
+t8 bean held: key (2, 0, True, 206.09, 200.00), test (2, 0, True, 207.31, 200.00)
+t9 bean held: key (2, 0, True, 206.09, 200.00), test (2, 0, True, 207.31, 200.00)
+t10 bean held: key (2, 0, True, 206.09, 200.00), test (2, 0, True, 207.31, 200.00)
+t11 bean held: key (2, 0, True, 206.09, 200.00), test (2, 0, True, 207.31, 200.00)
+t12 bean held: key (2, 0, True, 206.09, 200.00), test (2, 0, True, 207.31, 200.00)
+t13 bean held: key (2, 0, True, 206.09, 200.00), test (2, 0, True, 207.31, 200.00)
+t14 bean held: key (2, 0, True, 206.09, 200.00), test (2, 0, True, 207.31, 200.00)
+t15 bean held: key (2, 0, True, 206.09, 200.00), test (2, 0, True, 207.31, 200.00)
+t16 bean held: key (2, 0, True, 206.09, 200.00), test (2, 0, True, 207.31, 200.00)
+t17 bean held: key (2, 0, True, 206.09, 200.00), test (2, 0, True, 207.31, 200.00)
+t18 bean held: key (2, 0, True, 206.09, 200.00), test (2, 0, True, 207.31, 200.00)
+t19 bean held: key (2, 0, True, 206.09, 200.00), test (2, 0, True, 207.31, 200.00)
+t20 bean held: key (2, 0, True, 206.09, 200.00), test (2, 0, True, 207.31, 200.00)
+t21 bean held: key (2, 0, True, 206.09, 200.00), test (2, 0, True, 207.31, 200.00)
+t22 bean held: key (2, 0, True, 206.09, 200.00), test (2, 0, True, 207.31, 200.00)
+t23 bean held: key (2, 0, True, 206.09, 200.00), test (2, 0, True, 207.31, 200.00)
+t24 bean held: key (2, 0, True, 206.09, 200.00), test (2, 0, True, 207.31, 200.00)
+t25 bean held: key (2, 0, True, 206.09, 200.00), test (2, 0, True, 207.31, 200.00)
+t26 bean held: key (2, 0, True, 206.09, 200.00), test (2, 0, True, 207.31, 200.00)
+t27 bean held: key (2, 0, True, 206.09, 200.00), test (2, 0, True, 207.31, 200.00)
+t28 bean held: key (2, 0, True, 206.09, 200.00), test (2, 0, True, 207.31, 200.00)
+t29 bean held: key (2, 0, True, 206.09, 200.00), test (2, 0, True, 207.31, 200.00)
+t30 bean held: key (2, 0, True, 206.09, 200.00), test (2, 0, True, 207.31, 200.00)
+t31 bean held: key (2, 0, True, 206.09, 200.00), test (2, 0, True, 207.31, 200.00)
+t32 bean held: key (2, 0, True, 206.09, 200.00), test (2, 0, True, 207.31, 200.00)
+t33 bean held: key (2, 0, True, 206.09, 200.00), test (2, 0, True, 207.31, 200.00)
+t34 bean held: key (2, 0, True, 206.09, 200.00), test (2, 0, True, 207.31, 200.00)
+t35 bean held: key (2, 0, True, 206.09, 200.00), test (2, 0, True, 208.31, 200.00)
+t36 bean held: key (2, 0, True, 206.09, 200.00), test (2, 0, True, 209.31, 200.00)
+t37 bean held: key (2, 0, True, 206.09, 200.00), test (2, 0, True, 209.75, 200.00)
+t38 bean held: key (2, 0, True, 206.09, 200.00), test (2, 0, True, 209.75, 200.00)
+t39 bean held: key (2, 0, True, 206.09, 200.00), test (2, 0, True, 209.75, 200.00)
+  Arborescence des appels de procédure :
+     at Alundra.Tests.Ai.Items.BeansWorldTests.Diffs.None() in D:\development\repo\alundra-casaengine-project-converter\Alundra.Tests\Ai\Items\BeansWorldTests.cs:line 125
+   at Alundra.Tests.Ai.Items.BeansWorldTests.W2_TheSquare_ThrowsTheBean_34Point5PixelsEastAndWest_23NorthAndSouth_ItLandsAt72_StandingOrWalking_TheKey(String name, UInt32 bit, UInt32 direction, String x4, String y4, String x50, String y50, String x72, String y72, Boolean walking) in D:\development\repo\alundra-casaengine-project-converter\Alundra.Tests\Ai\Items\BeansWorldTests.cs:line 297
+   at InvokeStub_BeansWorldTests.W2_TheSquare_ThrowsTheBean_34Point5PixelsEastAndWest_23NorthAndSouth_ItLandsAt72_StandingOrWalking_TheKey(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithManyArgs(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Échoué Alundra.Tests.Ai.Items.BeansWorldTests.W2_TheSquare_ThrowsTheBean_34Point5PixelsEastAndWest_23NorthAndSouth_ItLandsAt72_StandingOrWalking_TheKey(name: "left", bit: 32768, direction: 8, x4: "193.91", y4: "200.00", x50: "192.41", y50: "200.00", x72: "159.41", y72: "200.00", walking: False) [732 ms]
+  Message d'erreur :
+   50 differences with the key; the first ones:
+t4 hero: key (5, True), test (11, True)
+t5 bean: key (2, 0, True, 193.91, 200.00, 1.00), test (2, 0, True, 192.69, 200.00, 1.00)
+t50 bean: key (2, 2, False, 8, 192.41, 200.00, 36.00), test (2, 2, False, 8, 188.75, 200.00, 36.00)
+t72 bean: key (2, 2, 1, 8, 159.41, 200.00, 0.00), test (2, 2, 1, 8, 155.75, 200.00, 0.00)
+t73 bean: key (3, 1, 1, 8, 159.41, 200.00), test (3, 1, 1, 8, 155.75, 200.00)
+t75 bean: key (4, 1, 159.41, 200.00), test (4, 1, 155.75, 200.00)
+t6 bean held: key (2, 0, True, 193.91, 200.00), test (2, 0, True, 192.69, 200.00)
+t7 bean held: key (2, 0, True, 193.91, 200.00), test (2, 0, True, 192.69, 200.00)
+t8 bean held: key (2, 0, True, 193.91, 200.00), test (2, 0, True, 192.69, 200.00)
+t9 bean held: key (2, 0, True, 193.91, 200.00), test (2, 0, True, 192.69, 200.00)
+t10 bean held: key (2, 0, True, 193.91, 200.00), test (2, 0, True, 192.69, 200.00)
+t11 bean held: key (2, 0, True, 193.91, 200.00), test (2, 0, True, 192.69, 200.00)
+t12 bean held: key (2, 0, True, 193.91, 200.00), test (2, 0, True, 192.69, 200.00)
+t13 bean held: key (2, 0, True, 193.91, 200.00), test (2, 0, True, 192.69, 200.00)
+t14 bean held: key (2, 0, True, 193.91, 200.00), test (2, 0, True, 192.69, 200.00)
+t15 bean held: key (2, 0, True, 193.91, 200.00), test (2, 0, True, 192.69, 200.00)
+t16 bean held: key (2, 0, True, 193.91, 200.00), test (2, 0, True, 192.69, 200.00)
+t17 bean held: key (2, 0, True, 193.91, 200.00), test (2, 0, True, 192.69, 200.00)
+t18 bean held: key (2, 0, True, 193.91, 200.00), test (2, 0, True, 192.69, 200.00)
+t19 bean held: key (2, 0, True, 193.91, 200.00), test (2, 0, True, 192.69, 200.00)
+t20 bean held: key (2, 0, True, 193.91, 200.00), test (2, 0, True, 192.69, 200.00)
+t21 bean held: key (2, 0, True, 193.91, 200.00), test (2, 0, True, 192.69, 200.00)
+t22 bean held: key (2, 0, True, 193.91, 200.00), test (2, 0, True, 192.69, 200.00)
+t23 bean held: key (2, 0, True, 193.91, 200.00), test (2, 0, True, 192.69, 200.00)
+t24 bean held: key (2, 0, True, 193.91, 200.00), test (2, 0, True, 192.69, 200.00)
+t25 bean held: key (2, 0, True, 193.91, 200.00), test (2, 0, True, 192.69, 200.00)
+t26 bean held: key (2, 0, True, 193.91, 200.00), test (2, 0, True, 192.69, 200.00)
+t27 bean held: key (2, 0, True, 193.91, 200.00), test (2, 0, True, 192.69, 200.00)
+t28 bean held: key (2, 0, True, 193.91, 200.00), test (2, 0, True, 192.69, 200.00)
+t29 bean held: key (2, 0, True, 193.91, 200.00), test (2, 0, True, 192.69, 200.00)
+t30 bean held: key (2, 0, True, 193.91, 200.00), test (2, 0, True, 192.69, 200.00)
+t31 bean held: key (2, 0, True, 193.91, 200.00), test (2, 0, True, 192.69, 200.00)
+t32 bean held: key (2, 0, True, 193.91, 200.00), test (2, 0, True, 192.69, 200.00)
+t33 bean held: key (2, 0, True, 193.91, 200.00), test (2, 0, True, 192.69, 200.00)
+t34 bean held: key (2, 0, True, 193.91, 200.00), test (2, 0, True, 192.69, 200.00)
+t35 bean held: key (2, 0, True, 193.91, 200.00), test (2, 0, True, 191.69, 200.00)
+t36 bean held: key (2, 0, True, 193.91, 200.00), test (2, 0, True, 190.69, 200.00)
+t37 bean held: key (2, 0, True, 193.91, 200.00), test (2, 0, True, 190.25, 200.00)
+t38 bean held: key (2, 0, True, 193.91, 200.00), test (2, 0, True, 190.25, 200.00)
+t39 bean held: key (2, 0, True, 193.91, 200.00), test (2, 0, True, 190.25, 200.00)
+  Arborescence des appels de procédure :
+     at Alundra.Tests.Ai.Items.BeansWorldTests.Diffs.None() in D:\development\repo\alundra-casaengine-project-converter\Alundra.Tests\Ai\Items\BeansWorldTests.cs:line 125
+   at Alundra.Tests.Ai.Items.BeansWorldTests.W2_TheSquare_ThrowsTheBean_34Point5PixelsEastAndWest_23NorthAndSouth_ItLandsAt72_StandingOrWalking_TheKey(String name, UInt32 bit, UInt32 direction, String x4, String y4, String x50, String y50, String x72, String y72, Boolean walking) in D:\development\repo\alundra-casaengine-project-converter\Alundra.Tests\Ai\Items\BeansWorldTests.cs:line 297
+   at InvokeStub_BeansWorldTests.W2_TheSquare_ThrowsTheBean_34Point5PixelsEastAndWest_23NorthAndSouth_ItLandsAt72_StandingOrWalking_TheKey(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithManyArgs(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+[xUnit.net 00:00:17.39]     Alundra.Tests.Ai.Items.BeansWorldTests.W1_TheCircle_BornsTheBeanInTheHands_TheSquareThrowsIt_ItLandsAt72_IsStatus3At73_BreaksWithTheEffect8At75_AndLeavesItsSlotAt76_TickByTickTheKey [FAIL]
+[xUnit.net 00:00:18.00]     Alundra.Tests.Ai.Items.BeansWorldTests.W3_TheBeansCarriedIntoTheDeepWater_AreDestroyedAt80ByTheCancellationOfTheDriver_WithTheEffect8_TheItemIsFreed_TheKey [FAIL]
+  Échoué Alundra.Tests.Ai.Items.BeansWorldTests.W1_TheCircle_BornsTheBeanInTheHands_TheSquareThrowsIt_ItLandsAt72_IsStatus3At73_BreaksWithTheEffect8At75_AndLeavesItsSlotAt76_TickByTickTheKey [675 ms]
+  Message d'erreur :
+   5 differences with the key; the first ones:
+t4 hero: key (5, 10, 31, 206.1, True), test (11, 10, 31, 208.5, True)
+t5 bean: key (2, 0, True, 3351424, 206.1, 200.0, 1.0), test (2, 0, True, 3351424, 207.3, 200.0, 1.0)
+t50 bean: key (2, 2, False, 3351440, 207.6, 200.0, 36.0), test (2, 2, False, 3351440, 211.2, 200.0, 36.0)
+t72 bean: key (2, 2, 1, 0, 3351440, 240.6, 200.0, 0.0), test (2, 2, 1, 0, 3351440, 244.2, 200.0, 0.0)
+t73 bean: key (3, 1, 1, 0, 3351488, 240.6, 0.0), test (3, 1, 1, 0, 3351488, 244.2, 0.0)
+  Arborescence des appels de procédure :
+     at Alundra.Tests.Ai.Items.BeansWorldTests.Diffs.None() in D:\development\repo\alundra-casaengine-project-converter\Alundra.Tests\Ai\Items\BeansWorldTests.cs:line 125
+   at Alundra.Tests.Ai.Items.BeansWorldTests.AssertTheBasicKey(BombHandsRun run) in D:\development\repo\alundra-casaengine-project-converter\Alundra.Tests\Ai\Items\BeansWorldTests.cs:line 232
+   at Alundra.Tests.Ai.Items.BeansWorldTests.W1_TheCircle_BornsTheBeanInTheHands_TheSquareThrowsIt_ItLandsAt72_IsStatus3At73_BreaksWithTheEffect8At75_AndLeavesItsSlotAt76_TickByTickTheKey() in D:\development\repo\alundra-casaengine-project-converter\Alundra.Tests\Ai\Items\BeansWorldTests.cs:line 169
+   at System.RuntimeMethodHandle.InvokeMethod(Object target, Void** arguments, Signature sig, Boolean isConstructor)
+   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+  Échoué Alundra.Tests.Ai.Items.BeansWorldTests.W3_TheBeansCarriedIntoTheDeepWater_AreDestroyedAt80ByTheCancellationOfTheDriver_WithTheEffect8_TheItemIsFreed_TheKey [608 ms]
+  Message d'erreur :
+   7 differences with the key; the first ones:
+t61 hero: key (7, 208.5, True, 31), test (7, 212.2, True, 31)
+t79 bean status: key 2, test 0
+t80 hero: key (29, 254.5, False, 0), test (15, 257.5, False, 0)
+t80 bean: key (4, 0, True, 252.4, 200.0, 32.0), test (0, 0, False, 0.0, 0.0, 0.0)
+the effect 8: key [(80, 16541696, 13107200, 2097153)], test [(78, 16461818, 13107200, 2097153)]
+t81 hero: key (15, 256.6), test (15, 259.6)
+sounds: key [(4, 44), (81, 22)], test [(4, 44), (5, 11), (79, 22)]
+  Arborescence des appels de procédure :
+     at Alundra.Tests.Ai.Items.BeansWorldTests.Diffs.None() in D:\development\repo\alundra-casaengine-project-converter\Alundra.Tests\Ai\Items\BeansWorldTests.cs:line 125
+   at Alundra.Tests.Ai.Items.BeansWorldTests.W3_TheBeansCarriedIntoTheDeepWater_AreDestroyedAt80ByTheCancellationOfTheDriver_WithTheEffect8_TheItemIsFreed_TheKey() in D:\development\repo\alundra-casaengine-project-converter\Alundra.Tests\Ai\Items\BeansWorldTests.cs:line 330
+   at System.RuntimeMethodHandle.InvokeMethod(Object target, Void** arguments, Signature sig, Boolean isConstructor)
+   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+[xUnit.net 00:00:20.52]     Alundra.Tests.Ai.Items.BeansWorldTests.W4_TheHeroHurtWhileHeCarriesTheBeans_DropsThemInTheTick83_TheItemIsFreedAt84_TheyLandAt105AndBreakAt108_TickByTickTheKey [FAIL]
+  Échoué Alundra.Tests.Ai.Items.BeansWorldTests.W4_TheHeroHurtWhileHeCarriesTheBeans_DropsThemInTheTick83_TheItemIsFreedAt84_TheyLandAt105AndBreakAt108_TickByTickTheKey [610 ms]
+  Message d'erreur :
+   8 differences with the key; the first ones:
+t61 bean: key (2, 0, True, 206.1, 200.0, 32.0), test (2, 0, True, 209.7, 200.0, 32.0)
+t82 centre of the hit: key [(13896703, 13107199, 360447)], test [(14016508, 13107199, 360447)]
+t83 hero: key (49, False, 5, 31, 203.1), test (49, False, 5, 31, 206.7)
+t83 bean: key (2, 2, False, 204.6, 200.0, 36.0), test (2, 2, False, 208.2, 200.0, 36.0)
+t84 hero: key (49, 5, 0, 200.1), test (49, 5, 0, 203.7)
+t87 hero: key (28, 191.3), test (28, 194.9)
+t98 hero: key (0, 173.0), test (0, 176.7)
+t105 bean: key (2, 2, 1, 237.6, 200.0, 0.0), test (2, 2, 1, 241.2, 200.0, 0.0)
+  Arborescence des appels de procédure :
+     at Alundra.Tests.Ai.Items.BeansWorldTests.Diffs.None() in D:\development\repo\alundra-casaengine-project-converter\Alundra.Tests\Ai\Items\BeansWorldTests.cs:line 125
+   at Alundra.Tests.Ai.Items.BeansWorldTests.W4_TheHeroHurtWhileHeCarriesTheBeans_DropsThemInTheTick83_TheItemIsFreedAt84_TheyLandAt105AndBreakAt108_TickByTickTheKey() in D:\development\repo\alundra-casaengine-project-converter\Alundra.Tests\Ai\Items\BeansWorldTests.cs:line 408
+   at System.RuntimeMethodHandle.InvokeMethod(Object target, Void** arguments, Signature sig, Boolean isConstructor)
+   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+[xUnit.net 00:00:21.73]     Alundra.Tests.Ai.Items.BeansWorldTests.W5_TheBeansCarriedForSevenHundredTicks_AreStillInTheHands_TheKeyPrintsNothingAfterTheTick40 [FAIL]
+  Échoué Alundra.Tests.Ai.Items.BeansWorldTests.W5_TheBeansCarriedForSevenHundredTicks_AreStillInTheHands_TheKeyPrintsNothingAfterTheTick40 [644 ms]
+  Message d'erreur :
+   1 differences with the key; the first ones:
+sounds: key [(4, 44)], test [(4, 44), (5, 11)]
+  Arborescence des appels de procédure :
+     at Alundra.Tests.Ai.Items.BeansWorldTests.Diffs.None() in D:\development\repo\alundra-casaengine-project-converter\Alundra.Tests\Ai\Items\BeansWorldTests.cs:line 125
+   at Alundra.Tests.Ai.Items.BeansWorldTests.W5_TheBeansCarriedForSevenHundredTicks_AreStillInTheHands_TheKeyPrintsNothingAfterTheTick40() in D:\development\repo\alundra-casaengine-project-converter\Alundra.Tests\Ai\Items\BeansWorldTests.cs:line 435
+   at System.RuntimeMethodHandle.InvokeMethod(Object target, Void** arguments, Signature sig, Boolean isConstructor)
+   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+[xUnit.net 00:00:21.80]     Alundra.Tests.Ai.Items.BeansTests.B1_Start_TheTwentyFiveVectorsOfTheOracle_AreReplayedWordForWord_TheRefusalsTheNullBirthAndTheStart [FAIL]
+  Échoué Alundra.Tests.Ai.Items.BeansTests.B1_Start_TheTwentyFiveVectorsOfTheOracle_AreReplayedWordForWord_TheRefusalsTheNullBirthAndTheStart [3 ms]
+  Message d'erreur :
+   Assert.Equal() Failure: Values differ
+Expected: 11
+Actual:   5
+  Arborescence des appels de procédure :
+     at Alundra.Tests.Ai.Items.BeansTests.B1_Start_TheTwentyFiveVectorsOfTheOracle_AreReplayedWordForWord_TheRefusalsTheNullBirthAndTheStart() in D:\development\repo\alundra-casaengine-project-converter\Alundra.Tests\Ai\Items\BeansTests.cs:line 159
+   at System.RuntimeMethodHandle.InvokeMethod(Object target, Void** arguments, Signature sig, Boolean isConstructor)
+   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+[xUnit.net 00:00:21.83]     Alundra.Tests.Ai.Items.BeansTests.B1_Start_TheHeroTakesTheLiftAnimation5OnTheGround_AndTheAirOne0x0B_InTheAir [FAIL]
+  Échoué Alundra.Tests.Ai.Items.BeansTests.B1_Start_TheHeroTakesTheLiftAnimation5OnTheGround_AndTheAirOne0x0B_InTheAir [< 1 ms]
+  Message d'erreur :
+   Assert.Equal() Failure: Values differ
+Expected: 11
+Actual:   5
+  Arborescence des appels de procédure :
+     at Alundra.Tests.Ai.Items.BeansTests.B1_Start_TheHeroTakesTheLiftAnimation5OnTheGround_AndTheAirOne0x0B_InTheAir() in D:\development\repo\alundra-casaengine-project-converter\Alundra.Tests\Ai\Items\BeansTests.cs:line 304
+   at System.RuntimeMethodHandle.InvokeMethod(Object target, Void** arguments, Signature sig, Boolean isConstructor)
+   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+[xUnit.net 00:00:22.51]     Alundra.Tests.Ai.Items.BeansProductionTests.P1_RondWithTheBeans_TheKeyOfW1HoldsThroughTheEntriesOfTheObjectAndTheRegistryOfProduction_NoSeamNothingRegisteredByTheBench [FAIL]
+Message du collecteur de données 'Blame' : Tous les tests ont fini de s'exécuter. Le fichier de séquence ne sera pas généré.
+  Échoué Alundra.Tests.Ai.Items.BeansProductionTests.P1_RondWithTheBeans_TheKeyOfW1HoldsThroughTheEntriesOfTheObjectAndTheRegistryOfProduction_NoSeamNothingRegisteredByTheBench [642 ms]
+  Message d'erreur :
+   5 differences with the key; the first ones:
+t4 hero: key (5, 10, 31, 206.1, True), test (11, 10, 31, 208.5, True)
+t5 bean: key (2, 0, True, 3351424, 206.1, 200.0, 1.0), test (2, 0, True, 3351424, 207.3, 200.0, 1.0)
+t50 bean: key (2, 2, False, 3351440, 207.6, 200.0, 36.0), test (2, 2, False, 3351440, 211.2, 200.0, 36.0)
+t72 bean: key (2, 2, 1, 0, 3351440, 240.6, 200.0, 0.0), test (2, 2, 1, 0, 3351440, 244.2, 200.0, 0.0)
+t73 bean: key (3, 1, 1, 0, 3351488, 240.6, 0.0), test (3, 1, 1, 0, 3351488, 244.2, 0.0)
+  Arborescence des appels de procédure :
+     at Alundra.Tests.Ai.Items.BeansWorldTests.Diffs.None() in D:\development\repo\alundra-casaengine-project-converter\Alundra.Tests\Ai\Items\BeansWorldTests.cs:line 125
+   at Alundra.Tests.Ai.Items.BeansWorldTests.AssertTheBasicKey(BombHandsRun run) in D:\development\repo\alundra-casaengine-project-converter\Alundra.Tests\Ai\Items\BeansWorldTests.cs:line 232
+   at Alundra.Tests.Ai.Items.BeansProductionTests.P1_RondWithTheBeans_TheKeyOfW1HoldsThroughTheEntriesOfTheObjectAndTheRegistryOfProduction_NoSeamNothingRegisteredByTheBench() in D:\development\repo\alundra-casaengine-project-converter\Alundra.Tests\Ai\Items\BeansProductionTests.cs:line 51
+   at System.RuntimeMethodHandle.InvokeMethod(Object target, Void** arguments, Signature sig, Boolean isConstructor)
+   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+
+Échoué!  - échec :    15, réussite :    55, ignorée(s) :     0, total :    70, durée : 21 s - Alundra.Tests.dll (net9.0)

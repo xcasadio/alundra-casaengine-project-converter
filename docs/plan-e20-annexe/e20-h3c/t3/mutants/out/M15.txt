@@ -1,0 +1,55 @@
+Série de tests pour D:\development\repo\alundra-casaengine-project-converter\Alundra.Tests\bin\Release\net9.0-windows\Alundra.Tests.dll (.NETCoreApp,Version=v9.0)
+Au total, 1 fichiers de test ont correspondu au modèle spécifié.
+[xUnit.net 00:00:16.20]     Alundra.Tests.Ai.Items.BeansWorldTests.W1_TheCircle_BornsTheBeanInTheHands_TheSquareThrowsIt_ItLandsAt72_IsStatus3At73_BreaksWithTheEffect8At75_AndLeavesItsSlotAt76_TickByTickTheKey [FAIL]
+  Échoué Alundra.Tests.Ai.Items.BeansWorldTests.W1_TheCircle_BornsTheBeanInTheHands_TheSquareThrowsIt_ItLandsAt72_IsStatus3At73_BreaksWithTheEffect8At75_AndLeavesItsSlotAt76_TickByTickTheKey [656 ms]
+  Message d'erreur :
+   1 differences with the key; the first ones:
+t51 hero: key (9, 0), test (9, 31)
+  Arborescence des appels de procédure :
+     at Alundra.Tests.Ai.Items.BeansWorldTests.Diffs.None() in D:\development\repo\alundra-casaengine-project-converter\Alundra.Tests\Ai\Items\BeansWorldTests.cs:line 125
+   at Alundra.Tests.Ai.Items.BeansWorldTests.AssertTheBasicKey(BombHandsRun run) in D:\development\repo\alundra-casaengine-project-converter\Alundra.Tests\Ai\Items\BeansWorldTests.cs:line 232
+   at Alundra.Tests.Ai.Items.BeansWorldTests.W1_TheCircle_BornsTheBeanInTheHands_TheSquareThrowsIt_ItLandsAt72_IsStatus3At73_BreaksWithTheEffect8At75_AndLeavesItsSlotAt76_TickByTickTheKey() in D:\development\repo\alundra-casaengine-project-converter\Alundra.Tests\Ai\Items\BeansWorldTests.cs:line 169
+   at System.RuntimeMethodHandle.InvokeMethod(Object target, Void** arguments, Signature sig, Boolean isConstructor)
+   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+[xUnit.net 00:00:19.42]     Alundra.Tests.Ai.Items.BeansWorldTests.W4_TheHeroHurtWhileHeCarriesTheBeans_DropsThemInTheTick83_TheItemIsFreedAt84_TheyLandAt105AndBreakAt108_TickByTickTheKey [FAIL]
+  Échoué Alundra.Tests.Ai.Items.BeansWorldTests.W4_TheHeroHurtWhileHeCarriesTheBeans_DropsThemInTheTick83_TheItemIsFreedAt84_TheyLandAt105AndBreakAt108_TickByTickTheKey [565 ms]
+  Message d'erreur :
+   1 differences with the key; the first ones:
+t84 hero: key (49, 5, 0, 200.1), test (49, 5, 31, 200.1)
+  Arborescence des appels de procédure :
+     at Alundra.Tests.Ai.Items.BeansWorldTests.Diffs.None() in D:\development\repo\alundra-casaengine-project-converter\Alundra.Tests\Ai\Items\BeansWorldTests.cs:line 125
+   at Alundra.Tests.Ai.Items.BeansWorldTests.W4_TheHeroHurtWhileHeCarriesTheBeans_DropsThemInTheTick83_TheItemIsFreedAt84_TheyLandAt105AndBreakAt108_TickByTickTheKey() in D:\development\repo\alundra-casaengine-project-converter\Alundra.Tests\Ai\Items\BeansWorldTests.cs:line 408
+   at System.RuntimeMethodHandle.InvokeMethod(Object target, Void** arguments, Signature sig, Boolean isConstructor)
+   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+[xUnit.net 00:00:20.75]     Alundra.Tests.Ai.Items.BeansTests.B2_Drive_TheTwentyFiveVectorsOfTheOracle_AreReplayedWordForWord_Answer1OrWhileTheBeanIsCarried0_AndTheOneDeepWaterVectorCancels [FAIL]
+  Échoué Alundra.Tests.Ai.Items.BeansTests.B2_Drive_TheTwentyFiveVectorsOfTheOracle_AreReplayedWordForWord_Answer1OrWhileTheBeanIsCarried0_AndTheOneDeepWaterVectorCancels [6 ms]
+  Message d'erreur :
+   Assert.Equal() Failure: Values differ
+Expected: 1
+Actual:   0
+  Arborescence des appels de procédure :
+     at Alundra.Tests.Ai.Items.BeansTests.B2_Drive_TheTwentyFiveVectorsOfTheOracle_AreReplayedWordForWord_Answer1OrWhileTheBeanIsCarried0_AndTheOneDeepWaterVectorCancels() in D:\development\repo\alundra-casaengine-project-converter\Alundra.Tests\Ai\Items\BeansTests.cs:line 357
+   at System.RuntimeMethodHandle.InvokeMethod(Object target, Void** arguments, Signature sig, Boolean isConstructor)
+   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+[xUnit.net 00:00:20.86]     Alundra.Tests.Ai.Items.BeansTests.B2_Drive_WithNothingInTheHandsOrAnotherTypeInThem_Answers1_AndDoesNothing_EvenInTheDeepWater_NextToTheBeanThatIsHeld [FAIL]
+  Échoué Alundra.Tests.Ai.Items.BeansTests.B2_Drive_WithNothingInTheHandsOrAnotherTypeInThem_Answers1_AndDoesNothing_EvenInTheDeepWater_NextToTheBeanThatIsHeld [< 1 ms]
+  Message d'erreur :
+   nothing, slope 0
+  Arborescence des appels de procédure :
+     at Alundra.Tests.Ai.Items.BeansTests.B2_Drive_WithNothingInTheHandsOrAnotherTypeInThem_Answers1_AndDoesNothing_EvenInTheDeepWater_NextToTheBeanThatIsHeld() in D:\development\repo\alundra-casaengine-project-converter\Alundra.Tests\Ai\Items\BeansTests.cs:line 404
+   at System.RuntimeMethodHandle.InvokeMethod(Object target, Void** arguments, Signature sig, Boolean isConstructor)
+   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+[xUnit.net 00:00:21.51]     Alundra.Tests.Ai.Items.BeansProductionTests.P1_RondWithTheBeans_TheKeyOfW1HoldsThroughTheEntriesOfTheObjectAndTheRegistryOfProduction_NoSeamNothingRegisteredByTheBench [FAIL]
+Message du collecteur de données 'Blame' : Tous les tests ont fini de s'exécuter. Le fichier de séquence ne sera pas généré.
+  Échoué Alundra.Tests.Ai.Items.BeansProductionTests.P1_RondWithTheBeans_TheKeyOfW1HoldsThroughTheEntriesOfTheObjectAndTheRegistryOfProduction_NoSeamNothingRegisteredByTheBench [641 ms]
+  Message d'erreur :
+   1 differences with the key; the first ones:
+t51 hero: key (9, 0), test (9, 31)
+  Arborescence des appels de procédure :
+     at Alundra.Tests.Ai.Items.BeansWorldTests.Diffs.None() in D:\development\repo\alundra-casaengine-project-converter\Alundra.Tests\Ai\Items\BeansWorldTests.cs:line 125
+   at Alundra.Tests.Ai.Items.BeansWorldTests.AssertTheBasicKey(BombHandsRun run) in D:\development\repo\alundra-casaengine-project-converter\Alundra.Tests\Ai\Items\BeansWorldTests.cs:line 232
+   at Alundra.Tests.Ai.Items.BeansProductionTests.P1_RondWithTheBeans_TheKeyOfW1HoldsThroughTheEntriesOfTheObjectAndTheRegistryOfProduction_NoSeamNothingRegisteredByTheBench() in D:\development\repo\alundra-casaengine-project-converter\Alundra.Tests\Ai\Items\BeansProductionTests.cs:line 51
+   at System.RuntimeMethodHandle.InvokeMethod(Object target, Void** arguments, Signature sig, Boolean isConstructor)
+   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+
+Échoué!  - échec :     5, réussite :    65, ignorée(s) :     0, total :    70, durée : 20 s - Alundra.Tests.dll (net9.0)

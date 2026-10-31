@@ -1,0 +1,41 @@
+Série de tests pour D:\development\repo\alundra-casaengine-project-converter\Alundra.Tests\bin\Release\net9.0-windows\Alundra.Tests.dll (.NETCoreApp,Version=v9.0)
+Au total, 1 fichiers de test ont correspondu au modèle spécifié.
+[xUnit.net 00:00:21.05]     Alundra.Tests.Ai.Items.BeansTests.B1_Start_HasNoLimit_ThreeBeansAlreadyInTheWorldOfAnyStatusAreNoObstacle_AndTheBombLimitOfThreeIsNotTheirs [FAIL]
+  Échoué Alundra.Tests.Ai.Items.BeansTests.B1_Start_HasNoLimit_ThreeBeansAlreadyInTheWorldOfAnyStatusAreNoObstacle_AndTheBombLimitOfThreeIsNotTheirs [9 ms]
+  Message d'erreur :
+   Assert.Equal() Failure: Collections differ
+           ↓ (pos 0)
+Expected: [3]
+Actual:   [4]
+           ↑ (pos 0)
+  Arborescence des appels de procédure :
+     at Alundra.Tests.Ai.Items.BeansTests.B1_Start_HasNoLimit_ThreeBeansAlreadyInTheWorldOfAnyStatusAreNoObstacle_AndTheBombLimitOfThreeIsNotTheirs() in D:\development\repo\alundra-casaengine-project-converter\Alundra.Tests\Ai\Items\BeansTests.cs:line 251
+   at System.RuntimeMethodHandle.InvokeMethod(Object target, Void** arguments, Signature sig, Boolean isConstructor)
+   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+[xUnit.net 00:00:21.11]     Alundra.Tests.Ai.Items.BeansTests.B1_Start_TheTwentyFiveVectorsOfTheOracle_AreReplayedWordForWord_TheRefusalsTheNullBirthAndTheStart [FAIL]
+[xUnit.net 00:00:21.15]     Alundra.Tests.Ai.Items.BeansTests.B1_Start_ARefusal_PlaysTheSound3_BornNothing_AndLeavesTheHeroAlone_NextToTheStartThatSucceeds [FAIL]
+  Échoué Alundra.Tests.Ai.Items.BeansTests.B1_Start_TheTwentyFiveVectorsOfTheOracle_AreReplayedWordForWord_TheRefusalsTheNullBirthAndTheStart [4 ms]
+  Message d'erreur :
+   Assert.Equal() Failure: Collections differ
+           ↓ (pos 0)
+Expected: [3]
+Actual:   [4]
+           ↑ (pos 0)
+  Arborescence des appels de procédure :
+     at Alundra.Tests.Ai.Items.BeansTests.B1_Start_TheTwentyFiveVectorsOfTheOracle_AreReplayedWordForWord_TheRefusalsTheNullBirthAndTheStart() in D:\development\repo\alundra-casaengine-project-converter\Alundra.Tests\Ai\Items\BeansTests.cs:line 123
+   at System.RuntimeMethodHandle.InvokeMethod(Object target, Void** arguments, Signature sig, Boolean isConstructor)
+   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+  Échoué Alundra.Tests.Ai.Items.BeansTests.B1_Start_ARefusal_PlaysTheSound3_BornNothing_AndLeavesTheHeroAlone_NextToTheStartThatSucceeds [11 ms]
+  Message d'erreur :
+   Assert.Equal() Failure: Collections differ
+           ↓ (pos 0)
+Expected: [3]
+Actual:   [4]
+           ↑ (pos 0)
+  Arborescence des appels de procédure :
+     at Alundra.Tests.Ai.Items.BeansTests.B1_Start_ARefusal_PlaysTheSound3_BornNothing_AndLeavesTheHeroAlone_NextToTheStartThatSucceeds() in D:\development\repo\alundra-casaengine-project-converter\Alundra.Tests\Ai\Items\BeansTests.cs:line 199
+   at System.RuntimeMethodHandle.InvokeMethod(Object target, Void** arguments, Signature sig, Boolean isConstructor)
+   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+Message du collecteur de données 'Blame' : Tous les tests ont fini de s'exécuter. Le fichier de séquence ne sera pas généré.
+
+Échoué!  - échec :     3, réussite :    67, ignorée(s) :     0, total :    70, durée : 20 s - Alundra.Tests.dll (net9.0)

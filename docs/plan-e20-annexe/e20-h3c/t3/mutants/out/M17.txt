@@ -1,0 +1,55 @@
+Série de tests pour D:\development\repo\alundra-casaengine-project-converter\Alundra.Tests\bin\Release\net9.0-windows\Alundra.Tests.dll (.NETCoreApp,Version=v9.0)
+Au total, 1 fichiers de test ont correspondu au modèle spécifié.
+[xUnit.net 00:00:20.30]     Alundra.Tests.Ai.Items.BeansTests.B2_Drive_TheTwentyFiveVectorsOfTheOracle_AreReplayedWordForWord_Answer1OrWhileTheBeanIsCarried0_AndTheOneDeepWaterVectorCancels [FAIL]
+  Échoué Alundra.Tests.Ai.Items.BeansTests.B2_Drive_TheTwentyFiveVectorsOfTheOracle_AreReplayedWordForWord_Answer1OrWhileTheBeanIsCarried0_AndTheOneDeepWaterVectorCancels [18 ms]
+  Message d'erreur :
+   Assert.Null() Failure: Value is not null
+Expected: null
+Actual:   Entity { AssetId = 00000000-0000-0000-0000-000000000000, Children = [], Components = [], FileName = null, GameplayProxy = EntityScriptProxy { _16c = 0, _17c = 0, Acceleration = 0, AdjustedForceX = 0, AdjustedForceY = 0, ··· }, ··· }
+  Arborescence des appels de procédure :
+     at Alundra.Tests.Ai.Items.BeansTests.B2_Drive_TheTwentyFiveVectorsOfTheOracle_AreReplayedWordForWord_Answer1OrWhileTheBeanIsCarried0_AndTheOneDeepWaterVectorCancels() in D:\development\repo\alundra-casaengine-project-converter\Alundra.Tests\Ai\Items\BeansTests.cs:line 364
+   at System.RuntimeMethodHandle.InvokeMethod(Object target, Void** arguments, Signature sig, Boolean isConstructor)
+   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+[xUnit.net 00:00:20.37]     Alundra.Tests.Ai.Items.BeansTests.B3_Cancel_WithoutAWorld_ClearsTheLinkAndHasNothingToDestroy_NextToTheWorldThatDestroys [FAIL]
+  Échoué Alundra.Tests.Ai.Items.BeansTests.B3_Cancel_WithoutAWorld_ClearsTheLinkAndHasNothingToDestroy_NextToTheWorldThatDestroys [1 ms]
+  Message d'erreur :
+   Assert.Null() Failure: Value is not null
+Expected: null
+Actual:   Entity { AssetId = 00000000-0000-0000-0000-000000000000, Children = [], Components = [], FileName = null, GameplayProxy = EntityScriptProxy { _16c = 0, _17c = 0, Acceleration = 0, AdjustedForceX = 0, AdjustedForceY = 0, ··· }, ··· }
+  Arborescence des appels de procédure :
+     at Alundra.Tests.Ai.Items.BeansTests.B3_Cancel_WithoutAWorld_ClearsTheLinkAndHasNothingToDestroy_NextToTheWorldThatDestroys() in D:\development\repo\alundra-casaengine-project-converter\Alundra.Tests\Ai\Items\BeansTests.cs:line 612
+   at System.RuntimeMethodHandle.InvokeMethod(Object target, Void** arguments, Signature sig, Boolean isConstructor)
+   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+[xUnit.net 00:00:20.38]     Alundra.Tests.Ai.Items.BeansTests.B2_Drive_ABeanCarriedIntoTheDeepWater4_CancelsTheItem_Answers1_TheBeanIsDestroyedWithTheEffect8_TheItemIsFreed [FAIL]
+[xUnit.net 00:00:20.38]     Alundra.Tests.Ai.Items.BeansTests.B3_Cancel_ABeanInTheHandsWithNoCodeOfThrow_ClearsTheHerosLink_PutsTheEffect8AtTheBean_AndDestroysItWithOneArgument [FAIL]
+[xUnit.net 00:00:20.39]     Alundra.Tests.Ai.Items.BeansTests.B3_Cancel_TheTwentyFiveVectorsOfTheOracle_AreReplayedWordForWord_NoneOfThemHoldsABean_AllTwentyFiveLeaveTheHeroAlone [FAIL]
+  Échoué Alundra.Tests.Ai.Items.BeansTests.B2_Drive_ABeanCarriedIntoTheDeepWater4_CancelsTheItem_Answers1_TheBeanIsDestroyedWithTheEffect8_TheItemIsFreed [2 ms]
+  Message d'erreur :
+   Assert.Null() Failure: Value is not null
+Expected: null
+Actual:   Entity { AssetId = 00000000-0000-0000-0000-000000000000, Children = [], Components = [], FileName = null, GameplayProxy = EntityScriptProxy { _16c = 0, _17c = 0, Acceleration = 0, AdjustedForceX = 0, AdjustedForceY = 0, ··· }, ··· }
+  Arborescence des appels de procédure :
+     at Alundra.Tests.Ai.Items.BeansTests.B2_Drive_ABeanCarriedIntoTheDeepWater4_CancelsTheItem_Answers1_TheBeanIsDestroyedWithTheEffect8_TheItemIsFreed() in D:\development\repo\alundra-casaengine-project-converter\Alundra.Tests\Ai\Items\BeansTests.cs:line 474
+   at System.RuntimeMethodHandle.InvokeMethod(Object target, Void** arguments, Signature sig, Boolean isConstructor)
+   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+  Échoué Alundra.Tests.Ai.Items.BeansTests.B3_Cancel_ABeanInTheHandsWithNoCodeOfThrow_ClearsTheHerosLink_PutsTheEffect8AtTheBean_AndDestroysItWithOneArgument [< 1 ms]
+  Message d'erreur :
+   Assert.Null() Failure: Value is not null
+Expected: null
+Actual:   Entity { AssetId = 00000000-0000-0000-0000-000000000000, Children = [], Components = [], FileName = null, GameplayProxy = EntityScriptProxy { _16c = 0, _17c = 0, Acceleration = 0, AdjustedForceX = 0, AdjustedForceY = 0, ··· }, ··· }
+  Arborescence des appels de procédure :
+     at Alundra.Tests.Ai.Items.BeansTests.B3_Cancel_ABeanInTheHandsWithNoCodeOfThrow_ClearsTheHerosLink_PutsTheEffect8AtTheBean_AndDestroysItWithOneArgument() in D:\development\repo\alundra-casaengine-project-converter\Alundra.Tests\Ai\Items\BeansTests.cs:line 535
+   at System.RuntimeMethodHandle.InvokeMethod(Object target, Void** arguments, Signature sig, Boolean isConstructor)
+   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+  Échoué Alundra.Tests.Ai.Items.BeansTests.B3_Cancel_TheTwentyFiveVectorsOfTheOracle_AreReplayedWordForWord_NoneOfThemHoldsABean_AllTwentyFiveLeaveTheHeroAlone [11 ms]
+  Message d'erreur :
+   Assert.Null() Failure: Value is not null
+Expected: null
+Actual:   Entity { AssetId = 00000000-0000-0000-0000-000000000000, Children = [], Components = [], FileName = null, GameplayProxy = EntityScriptProxy { _16c = 0, _17c = 0, Acceleration = 0, AdjustedForceX = 0, AdjustedForceY = 0, ··· }, ··· }
+  Arborescence des appels de procédure :
+     at Alundra.Tests.Ai.Items.BeansTests.B3_Cancel_TheTwentyFiveVectorsOfTheOracle_AreReplayedWordForWord_NoneOfThemHoldsABean_AllTwentyFiveLeaveTheHeroAlone() in D:\development\repo\alundra-casaengine-project-converter\Alundra.Tests\Ai\Items\BeansTests.cs:line 518
+   at System.RuntimeMethodHandle.InvokeMethod(Object target, Void** arguments, Signature sig, Boolean isConstructor)
+   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+Message du collecteur de données 'Blame' : Tous les tests ont fini de s'exécuter. Le fichier de séquence ne sera pas généré.
+
+Échoué!  - échec :     5, réussite :    65, ignorée(s) :     0, total :    70, durée : 20 s - Alundra.Tests.dll (net9.0)

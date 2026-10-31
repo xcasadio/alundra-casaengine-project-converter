@@ -1,0 +1,84 @@
+Série de tests pour D:\development\repo\alundra-casaengine-project-converter\Alundra.Tests\bin\Release\net9.0-windows\Alundra.Tests.dll (.NETCoreApp,Version=v9.0)
+Au total, 1 fichiers de test ont correspondu au modèle spécifié.
+[xUnit.net 00:00:16.46]     Alundra.Tests.Ai.Items.BeansWorldTests.W3_TheBeansCarriedIntoTheDeepWater_AreDestroyedAt80ByTheCancellationOfTheDriver_WithTheEffect8_TheItemIsFreed_TheKey [FAIL]
+  Échoué Alundra.Tests.Ai.Items.BeansWorldTests.W3_TheBeansCarriedIntoTheDeepWater_AreDestroyedAt80ByTheCancellationOfTheDriver_WithTheEffect8_TheItemIsFreed_TheKey [647 ms]
+  Message d'erreur :
+   4 differences with the key; the first ones:
+t80 hero: key (29, 254.5, False, 0), test (29, 254.5, False, 31)
+t80 bean: key (4, 0, True, 252.4, 200.0, 32.0), test (2, 2, False, 256.0, 200.0, 36.0)
+the effect 8: key [(80, 16541696, 13107200, 2097153)], test [(99, 18573824, 13107200, 2097153)]
+t81 bean present: key False, test True
+  Arborescence des appels de procédure :
+     at Alundra.Tests.Ai.Items.BeansWorldTests.Diffs.None() in D:\development\repo\alundra-casaengine-project-converter\Alundra.Tests\Ai\Items\BeansWorldTests.cs:line 125
+   at Alundra.Tests.Ai.Items.BeansWorldTests.W3_TheBeansCarriedIntoTheDeepWater_AreDestroyedAt80ByTheCancellationOfTheDriver_WithTheEffect8_TheItemIsFreed_TheKey() in D:\development\repo\alundra-casaengine-project-converter\Alundra.Tests\Ai\Items\BeansWorldTests.cs:line 330
+   at System.RuntimeMethodHandle.InvokeMethod(Object target, Void** arguments, Signature sig, Boolean isConstructor)
+   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+[xUnit.net 00:00:20.21]     Alundra.Tests.Ai.Items.BeansTests.B2_Drive_TheTwentyFiveVectorsOfTheOracle_AreReplayedWordForWord_Answer1OrWhileTheBeanIsCarried0_AndTheOneDeepWaterVectorCancels [FAIL]
+  Échoué Alundra.Tests.Ai.Items.BeansTests.B2_Drive_TheTwentyFiveVectorsOfTheOracle_AreReplayedWordForWord_Answer1OrWhileTheBeanIsCarried0_AndTheOneDeepWaterVectorCancels [16 ms]
+  Message d'erreur :
+   Assert.Equal() Failure: Values differ
+Expected: 1
+Actual:   0
+  Arborescence des appels de procédure :
+     at Alundra.Tests.Ai.Items.BeansTests.B2_Drive_TheTwentyFiveVectorsOfTheOracle_AreReplayedWordForWord_Answer1OrWhileTheBeanIsCarried0_AndTheOneDeepWaterVectorCancels() in D:\development\repo\alundra-casaengine-project-converter\Alundra.Tests\Ai\Items\BeansTests.cs:line 357
+   at System.RuntimeMethodHandle.InvokeMethod(Object target, Void** arguments, Signature sig, Boolean isConstructor)
+   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+[xUnit.net 00:00:20.22]     Alundra.Tests.Ai.Items.BeansTests.B1_Start_AnySlopeButTheDeepWater4_Starts(slope: 3) [FAIL]
+[xUnit.net 00:00:20.23]     Alundra.Tests.Ai.Items.BeansTests.B2_Drive_ABeanCarriedOutOfTheDeepWater_Answers0_ItIsStillInUse_ThereIsNoTimer(slope: 3) [FAIL]
+  Échoué Alundra.Tests.Ai.Items.BeansTests.B1_Start_AnySlopeButTheDeepWater4_Starts(slope: 3) [< 1 ms]
+  Message d'erreur :
+   Assert.Equal() Failure: Values differ
+Expected: 0
+Actual:   1
+  Arborescence des appels de procédure :
+     at Alundra.Tests.Ai.Items.BeansTests.B1_Start_AnySlopeButTheDeepWater4_Starts(Int32 slope) in D:\development\repo\alundra-casaengine-project-converter\Alundra.Tests\Ai\Items\BeansTests.cs:line 219
+   at InvokeStub_BeansTests.B1_Start_AnySlopeButTheDeepWater4_Starts(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithOneArg(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Échoué Alundra.Tests.Ai.Items.BeansTests.B2_Drive_ABeanCarriedOutOfTheDeepWater_Answers0_ItIsStillInUse_ThereIsNoTimer(slope: 3) [1 ms]
+  Message d'erreur :
+   Assert.Equal() Failure: Values differ
+Expected: 0
+Actual:   1
+  Arborescence des appels de procédure :
+     at Alundra.Tests.Ai.Items.BeansTests.B2_Drive_ABeanCarriedOutOfTheDeepWater_Answers0_ItIsStillInUse_ThereIsNoTimer(Int32 slope) in D:\development\repo\alundra-casaengine-project-converter\Alundra.Tests\Ai\Items\BeansTests.cs:line 444
+   at System.RuntimeMethodHandle.InvokeMethod(Object target, Void** arguments, Signature sig, Boolean isConstructor)
+   at System.Reflection.MethodBaseInvoker.InvokeDirectByRefWithFewArgs(Object obj, Span`1 copyOfArgs, BindingFlags invokeAttr)
+[xUnit.net 00:00:20.26]     Alundra.Tests.Ai.Items.BeansTests.B1_Start_TheTwentyFiveVectorsOfTheOracle_AreReplayedWordForWord_TheRefusalsTheNullBirthAndTheStart [FAIL]
+[xUnit.net 00:00:20.27]     Alundra.Tests.Ai.Items.BeansTests.B1_Start_ARefusal_PlaysTheSound3_BornNothing_AndLeavesTheHeroAlone_NextToTheStartThatSucceeds [FAIL]
+  Échoué Alundra.Tests.Ai.Items.BeansTests.B1_Start_TheTwentyFiveVectorsOfTheOracle_AreReplayedWordForWord_TheRefusalsTheNullBirthAndTheStart [20 ms]
+  Message d'erreur :
+   Assert.Equal() Failure: Values differ
+Expected: 1
+Actual:   0
+  Arborescence des appels de procédure :
+     at Alundra.Tests.Ai.Items.BeansTests.B1_Start_TheTwentyFiveVectorsOfTheOracle_AreReplayedWordForWord_TheRefusalsTheNullBirthAndTheStart() in D:\development\repo\alundra-casaengine-project-converter\Alundra.Tests\Ai\Items\BeansTests.cs:line 119
+   at System.RuntimeMethodHandle.InvokeMethod(Object target, Void** arguments, Signature sig, Boolean isConstructor)
+   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+  Échoué Alundra.Tests.Ai.Items.BeansTests.B1_Start_ARefusal_PlaysTheSound3_BornNothing_AndLeavesTheHeroAlone_NextToTheStartThatSucceeds [1 ms]
+  Message d'erreur :
+   slope 4
+  Arborescence des appels de procédure :
+     at Alundra.Tests.Ai.Items.BeansTests.B1_Start_ARefusal_PlaysTheSound3_BornNothing_AndLeavesTheHeroAlone_NextToTheStartThatSucceeds() in D:\development\repo\alundra-casaengine-project-converter\Alundra.Tests\Ai\Items\BeansTests.cs:line 197
+   at System.RuntimeMethodHandle.InvokeMethod(Object target, Void** arguments, Signature sig, Boolean isConstructor)
+   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+[xUnit.net 00:00:20.29]     Alundra.Tests.Ai.Items.BeansTests.B2_Drive_ABeanCarriedIntoTheDeepWater4_CancelsTheItem_Answers1_TheBeanIsDestroyedWithTheEffect8_TheItemIsFreed [FAIL]
+[xUnit.net 00:00:20.33]     Alundra.Tests.Ai.Items.BeansTests.B2_Drive_WithNothingInTheHandsOrAnotherTypeInThem_Answers1_AndDoesNothing_EvenInTheDeepWater_NextToTheBeanThatIsHeld [FAIL]
+  Échoué Alundra.Tests.Ai.Items.BeansTests.B2_Drive_ABeanCarriedIntoTheDeepWater4_CancelsTheItem_Answers1_TheBeanIsDestroyedWithTheEffect8_TheItemIsFreed [< 1 ms]
+  Message d'erreur :
+   Assert.Equal() Failure: Values differ
+Expected: 1
+Actual:   0
+  Arborescence des appels de procédure :
+     at Alundra.Tests.Ai.Items.BeansTests.B2_Drive_ABeanCarriedIntoTheDeepWater4_CancelsTheItem_Answers1_TheBeanIsDestroyedWithTheEffect8_TheItemIsFreed() in D:\development\repo\alundra-casaengine-project-converter\Alundra.Tests\Ai\Items\BeansTests.cs:line 470
+   at System.RuntimeMethodHandle.InvokeMethod(Object target, Void** arguments, Signature sig, Boolean isConstructor)
+   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+  Échoué Alundra.Tests.Ai.Items.BeansTests.B2_Drive_WithNothingInTheHandsOrAnotherTypeInThem_Answers1_AndDoesNothing_EvenInTheDeepWater_NextToTheBeanThatIsHeld [2 ms]
+  Message d'erreur :
+   a bean, slope 4
+  Arborescence des appels de procédure :
+     at Alundra.Tests.Ai.Items.BeansTests.B2_Drive_WithNothingInTheHandsOrAnotherTypeInThem_Answers1_AndDoesNothing_EvenInTheDeepWater_NextToTheBeanThatIsHeld() in D:\development\repo\alundra-casaengine-project-converter\Alundra.Tests\Ai\Items\BeansTests.cs:line 421
+   at System.RuntimeMethodHandle.InvokeMethod(Object target, Void** arguments, Signature sig, Boolean isConstructor)
+   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+Message du collecteur de données 'Blame' : Tous les tests ont fini de s'exécuter. Le fichier de séquence ne sera pas généré.
+
+Échoué!  - échec :     8, réussite :    62, ignorée(s) :     0, total :    70, durée : 20 s - Alundra.Tests.dll (net9.0)

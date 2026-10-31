@@ -1,0 +1,34 @@
+Série de tests pour D:\development\repo\alundra-casaengine-project-converter\Alundra.Tests\bin\Release\net9.0-windows\Alundra.Tests.dll (.NETCoreApp,Version=v9.0)
+Au total, 1 fichiers de test ont correspondu au modèle spécifié.
+[xUnit.net 00:00:21.37]     Alundra.Tests.Ai.Items.BeansTests.B5_E21_AnAlreadyWokenPot_IsLeftAlone_TheBeanBreaksTheNormalWay(potAnimation: 11) [FAIL]
+[xUnit.net 00:00:21.38]     Alundra.Tests.Ai.Items.BeansTests.B5_E21_AnAlreadyWokenPot_IsLeftAlone_TheBeanBreaksTheNormalWay(potAnimation: 2) [FAIL]
+[xUnit.net 00:00:21.38]     Alundra.Tests.Ai.Items.BeansTests.B5_E21_AnAlreadyWokenPot_IsLeftAlone_TheBeanBreaksTheNormalWay(potAnimation: 1) [FAIL]
+  Échoué Alundra.Tests.Ai.Items.BeansTests.B5_E21_AnAlreadyWokenPot_IsLeftAlone_TheBeanBreaksTheNormalWay(potAnimation: 11) [1 ms]
+  Message d'erreur :
+   Assert.Equal() Failure: Values differ
+Expected: 11
+Actual:   1
+  Arborescence des appels de procédure :
+     at Alundra.Tests.Ai.Items.BeansTests.B5_E21_AnAlreadyWokenPot_IsLeftAlone_TheBeanBreaksTheNormalWay(UInt32 potAnimation) in D:\development\repo\alundra-casaengine-project-converter\Alundra.Tests\Ai\Items\BeansTests.cs:line 915
+   at System.RuntimeMethodHandle.InvokeMethod(Object target, Void** arguments, Signature sig, Boolean isConstructor)
+   at System.Reflection.MethodBaseInvoker.InvokeDirectByRefWithFewArgs(Object obj, Span`1 copyOfArgs, BindingFlags invokeAttr)
+  Échoué Alundra.Tests.Ai.Items.BeansTests.B5_E21_AnAlreadyWokenPot_IsLeftAlone_TheBeanBreaksTheNormalWay(potAnimation: 2) [< 1 ms]
+  Message d'erreur :
+   Assert.Equal() Failure: Values differ
+Expected: 2
+Actual:   1
+  Arborescence des appels de procédure :
+     at Alundra.Tests.Ai.Items.BeansTests.B5_E21_AnAlreadyWokenPot_IsLeftAlone_TheBeanBreaksTheNormalWay(UInt32 potAnimation) in D:\development\repo\alundra-casaengine-project-converter\Alundra.Tests\Ai\Items\BeansTests.cs:line 915
+   at InvokeStub_BeansTests.B5_E21_AnAlreadyWokenPot_IsLeftAlone_TheBeanBreaksTheNormalWay(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithOneArg(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Échoué Alundra.Tests.Ai.Items.BeansTests.B5_E21_AnAlreadyWokenPot_IsLeftAlone_TheBeanBreaksTheNormalWay(potAnimation: 1) [3 ms]
+  Message d'erreur :
+   Assert.Empty() Failure: Collection was not empty
+Collection: [EntityScriptProxy { _16c = 0, _17c = 0, Acceleration = 0, AdjustedForceX = 0, AdjustedForceY = 0, ··· }]
+  Arborescence des appels de procédure :
+     at Alundra.Tests.Ai.Items.BeansTests.B5_E21_AnAlreadyWokenPot_IsLeftAlone_TheBeanBreaksTheNormalWay(UInt32 potAnimation) in D:\development\repo\alundra-casaengine-project-converter\Alundra.Tests\Ai\Items\BeansTests.cs:line 916
+   at InvokeStub_BeansTests.B5_E21_AnAlreadyWokenPot_IsLeftAlone_TheBeanBreaksTheNormalWay(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithOneArg(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+Message du collecteur de données 'Blame' : Tous les tests ont fini de s'exécuter. Le fichier de séquence ne sera pas généré.
+
+Échoué!  - échec :     3, réussite :    67, ignorée(s) :     0, total :    70, durée : 21 s - Alundra.Tests.dll (net9.0)

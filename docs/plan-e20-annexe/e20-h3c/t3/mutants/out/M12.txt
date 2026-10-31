@@ -1,0 +1,79 @@
+Série de tests pour D:\development\repo\alundra-casaengine-project-converter\Alundra.Tests\bin\Release\net9.0-windows\Alundra.Tests.dll (.NETCoreApp,Version=v9.0)
+Au total, 1 fichiers de test ont correspondu au modèle spécifié.
+[xUnit.net 00:00:17.15]     Alundra.Tests.Ai.Items.BeansWorldTests.W1_TheCircle_BornsTheBeanInTheHands_TheSquareThrowsIt_ItLandsAt72_IsStatus3At73_BreaksWithTheEffect8At75_AndLeavesItsSlotAt76_TickByTickTheKey [FAIL]
+  Échoué Alundra.Tests.Ai.Items.BeansWorldTests.W1_TheCircle_BornsTheBeanInTheHands_TheSquareThrowsIt_ItLandsAt72_IsStatus3At73_BreaksWithTheEffect8At75_AndLeavesItsSlotAt76_TickByTickTheKey [601 ms]
+  Message d'erreur :
+   2 differences with the key; the first ones:
+t73 bean: key (3, 1, 1, 0, 3351488, 240.6, 0.0), test (3, 1, 1, 0, 3351504, 240.6, 0.0)
+t74 bean: key (3, 1, 1, 1, 3351488), test (3, 1, 1, 1, 3351504)
+  Arborescence des appels de procédure :
+     at Alundra.Tests.Ai.Items.BeansWorldTests.Diffs.None() in D:\development\repo\alundra-casaengine-project-converter\Alundra.Tests\Ai\Items\BeansWorldTests.cs:line 125
+   at Alundra.Tests.Ai.Items.BeansWorldTests.AssertTheBasicKey(BombHandsRun run) in D:\development\repo\alundra-casaengine-project-converter\Alundra.Tests\Ai\Items\BeansWorldTests.cs:line 232
+   at Alundra.Tests.Ai.Items.BeansWorldTests.W1_TheCircle_BornsTheBeanInTheHands_TheSquareThrowsIt_ItLandsAt72_IsStatus3At73_BreaksWithTheEffect8At75_AndLeavesItsSlotAt76_TickByTickTheKey() in D:\development\repo\alundra-casaengine-project-converter\Alundra.Tests\Ai\Items\BeansWorldTests.cs:line 169
+   at System.RuntimeMethodHandle.InvokeMethod(Object target, Void** arguments, Signature sig, Boolean isConstructor)
+   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+[xUnit.net 00:00:21.72]     Alundra.Tests.Ai.Items.BeansTests.B5_E21_TheCommonPath_BreaksWithTheEffectOfTheSheetWhenTheAnimation1HasEnded_OtherwiseAsksForIt_NextToEachOther [FAIL]
+[xUnit.net 00:00:21.72]     Alundra.Tests.Ai.Items.BeansTests.B5_E21_WithoutAWorld_WritesItsFieldsAndWakesThePot_ButDestroysNothing_NextToTheWorldThatDestroys [FAIL]
+  Échoué Alundra.Tests.Ai.Items.BeansTests.B5_E21_TheCommonPath_BreaksWithTheEffectOfTheSheetWhenTheAnimation1HasEnded_OtherwiseAsksForIt_NextToEachOther [6 ms]
+  Message d'erreur :
+   Assert.Equal() Failure: Values differ
+Expected: 3351488
+Actual:   3351504
+  Arborescence des appels de procédure :
+     at Alundra.Tests.Ai.Items.BeansTests.B5_E21_TheCommonPath_BreaksWithTheEffectOfTheSheetWhenTheAnimation1HasEnded_OtherwiseAsksForIt_NextToEachOther() in D:\development\repo\alundra-casaengine-project-converter\Alundra.Tests\Ai\Items\BeansTests.cs:line 980
+   at System.RuntimeMethodHandle.InvokeMethod(Object target, Void** arguments, Signature sig, Boolean isConstructor)
+   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+  Échoué Alundra.Tests.Ai.Items.BeansTests.B5_E21_WithoutAWorld_WritesItsFieldsAndWakesThePot_ButDestroysNothing_NextToTheWorldThatDestroys [1 ms]
+  Message d'erreur :
+   Assert.Equal() Failure: Values differ
+Expected: 3351488
+Actual:   3351504
+  Arborescence des appels de procédure :
+     at Alundra.Tests.Ai.Items.BeansTests.B5_E21_WithoutAWorld_WritesItsFieldsAndWakesThePot_ButDestroysNothing_NextToTheWorldThatDestroys() in D:\development\repo\alundra-casaengine-project-converter\Alundra.Tests\Ai\Items\BeansTests.cs:line 1012
+   at System.RuntimeMethodHandle.InvokeMethod(Object target, Void** arguments, Signature sig, Boolean isConstructor)
+   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+[xUnit.net 00:00:21.78]     Alundra.Tests.Ai.Items.BeansTests.B5_E21_ASleepingPotUnderTheBean_IsWoken_TheBeanIsDestroyedWithOneArgumentAndNoEffect_ThenTheCommonPathRuns_NextToThePotsThatAreNotWoken [FAIL]
+  Échoué Alundra.Tests.Ai.Items.BeansTests.B5_E21_ASleepingPotUnderTheBean_IsWoken_TheBeanIsDestroyedWithOneArgumentAndNoEffect_ThenTheCommonPathRuns_NextToThePotsThatAreNotWoken [< 1 ms]
+  Message d'erreur :
+   Assert.Equal() Failure: Values differ
+Expected: 3351488
+Actual:   3351504
+  Arborescence des appels de procédure :
+     at Alundra.Tests.Ai.Items.BeansTests.B5_E21_ASleepingPotUnderTheBean_IsWoken_TheBeanIsDestroyedWithOneArgumentAndNoEffect_ThenTheCommonPathRuns_NextToThePotsThatAreNotWoken() in D:\development\repo\alundra-casaengine-project-converter\Alundra.Tests\Ai\Items\BeansTests.cs:line 900
+   at System.RuntimeMethodHandle.InvokeMethod(Object target, Void** arguments, Signature sig, Boolean isConstructor)
+   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+[xUnit.net 00:00:21.79]     Alundra.Tests.Ai.Items.BeansTests.B5_E21_ASupportOfAnotherType_OrNone_WakesNothing_TheBeanDoesTheCommonPath_NextToTheMagicPot [FAIL]
+  Échoué Alundra.Tests.Ai.Items.BeansTests.B5_E21_ASupportOfAnotherType_OrNone_WakesNothing_TheBeanDoesTheCommonPath_NextToTheMagicPot [< 1 ms]
+  Message d'erreur :
+   Assert.Equal() Failure: Values differ
+Expected: 3351488
+Actual:   3351504
+  Arborescence des appels de procédure :
+     at Alundra.Tests.Ai.Items.BeansTests.B5_E21_ASupportOfAnotherType_OrNone_WakesNothing_TheBeanDoesTheCommonPath_NextToTheMagicPot() in D:\development\repo\alundra-casaengine-project-converter\Alundra.Tests\Ai\Items\BeansTests.cs:line 944
+   at System.RuntimeMethodHandle.InvokeMethod(Object target, Void** arguments, Signature sig, Boolean isConstructor)
+   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+[xUnit.net 00:00:21.83]     Alundra.Tests.Ai.Items.BeansTests.B5_E21_TheTwentyFiveVectorsOfTheOracle_AreReplayedWordForWord_TheFlagsTheAnimationAndNoDestruction_ThePotIsNeverWokenBecauseNoSupportOfTheSampleIsOne [FAIL]
+  Échoué Alundra.Tests.Ai.Items.BeansTests.B5_E21_TheTwentyFiveVectorsOfTheOracle_AreReplayedWordForWord_TheFlagsTheAnimationAndNoDestruction_ThePotIsNeverWokenBecauseNoSupportOfTheSampleIsOne [1 ms]
+  Message d'erreur :
+   Assert.Equal() Failure: Values differ
+Expected: 3371645762
+Actual:   3371645810
+  Arborescence des appels de procédure :
+     at Alundra.Tests.Ai.Items.BeansTests.B5_E21_TheTwentyFiveVectorsOfTheOracle_AreReplayedWordForWord_TheFlagsTheAnimationAndNoDestruction_ThePotIsNeverWokenBecauseNoSupportOfTheSampleIsOne() in D:\development\repo\alundra-casaengine-project-converter\Alundra.Tests\Ai\Items\BeansTests.cs:line 873
+   at System.RuntimeMethodHandle.InvokeMethod(Object target, Void** arguments, Signature sig, Boolean isConstructor)
+   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+[xUnit.net 00:00:22.54]     Alundra.Tests.Ai.Items.BeansProductionTests.P1_RondWithTheBeans_TheKeyOfW1HoldsThroughTheEntriesOfTheObjectAndTheRegistryOfProduction_NoSeamNothingRegisteredByTheBench [FAIL]
+Message du collecteur de données 'Blame' : Tous les tests ont fini de s'exécuter. Le fichier de séquence ne sera pas généré.
+  Échoué Alundra.Tests.Ai.Items.BeansProductionTests.P1_RondWithTheBeans_TheKeyOfW1HoldsThroughTheEntriesOfTheObjectAndTheRegistryOfProduction_NoSeamNothingRegisteredByTheBench [698 ms]
+  Message d'erreur :
+   2 differences with the key; the first ones:
+t73 bean: key (3, 1, 1, 0, 3351488, 240.6, 0.0), test (3, 1, 1, 0, 3351504, 240.6, 0.0)
+t74 bean: key (3, 1, 1, 1, 3351488), test (3, 1, 1, 1, 3351504)
+  Arborescence des appels de procédure :
+     at Alundra.Tests.Ai.Items.BeansWorldTests.Diffs.None() in D:\development\repo\alundra-casaengine-project-converter\Alundra.Tests\Ai\Items\BeansWorldTests.cs:line 125
+   at Alundra.Tests.Ai.Items.BeansWorldTests.AssertTheBasicKey(BombHandsRun run) in D:\development\repo\alundra-casaengine-project-converter\Alundra.Tests\Ai\Items\BeansWorldTests.cs:line 232
+   at Alundra.Tests.Ai.Items.BeansProductionTests.P1_RondWithTheBeans_TheKeyOfW1HoldsThroughTheEntriesOfTheObjectAndTheRegistryOfProduction_NoSeamNothingRegisteredByTheBench() in D:\development\repo\alundra-casaengine-project-converter\Alundra.Tests\Ai\Items\BeansProductionTests.cs:line 51
+   at System.RuntimeMethodHandle.InvokeMethod(Object target, Void** arguments, Signature sig, Boolean isConstructor)
+   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+
+Échoué!  - échec :     7, réussite :    63, ignorée(s) :     0, total :    70, durée : 21 s - Alundra.Tests.dll (net9.0)

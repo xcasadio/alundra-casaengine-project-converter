@@ -9,4 +9,6 @@ Annex of `docs/plan-e20-heros.md` section 1.30.4a. `../e20-h3cd-disc/` is the re
 
 - `t2/`: the T2 of the slice (2026-10-31, phase B: the tests of production, then the wiring): `results.md` (the tests, the suite, the proof of removal, the deviations), `red-before.tsv`, `green-after.txt`, `mutants/apply.py` (the two real mutants M1 and M2), `suite/` (`part.sh`, the Release and Debug partitions, the two mutant runs and their failure lists).
 
+- `t3/`: the T3 of the slice (2026-10-31, mutants and ADR): `results.md` (the suites in Release and Debug, 9 227 tests, 0 failure; the 20 real mutants and the equivalent Resync mutant), `mutants/` (`apply.py`, `run.sh`, `failures.txt`, `out/`), `suite/` (`part.sh`, the Release and Debug partitions and their summaries). ADR-0118.
+
 `SHA1SUMS` lists every file here except itself.

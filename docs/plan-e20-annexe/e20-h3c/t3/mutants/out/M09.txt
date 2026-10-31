@@ -1,0 +1,23 @@
+Série de tests pour D:\development\repo\alundra-casaengine-project-converter\Alundra.Tests\bin\Release\net9.0-windows\Alundra.Tests.dll (.NETCoreApp,Version=v9.0)
+Au total, 1 fichiers de test ont correspondu au modèle spécifié.
+[xUnit.net 00:00:20.61]     Alundra.Tests.Ai.Items.BeansTests.B5_E21_ASupportOfAnotherType_OrNone_WakesNothing_TheBeanDoesTheCommonPath_NextToTheMagicPot [FAIL]
+  Échoué Alundra.Tests.Ai.Items.BeansTests.B5_E21_ASupportOfAnotherType_OrNone_WakesNothing_TheBeanDoesTheCommonPath_NextToTheMagicPot [1 ms]
+  Message d'erreur :
+   type 0
+  Arborescence des appels de procédure :
+     at Alundra.Tests.Ai.Items.BeansTests.B5_E21_ASupportOfAnotherType_OrNone_WakesNothing_TheBeanDoesTheCommonPath_NextToTheMagicPot() in D:\development\repo\alundra-casaengine-project-converter\Alundra.Tests\Ai\Items\BeansTests.cs:line 940
+   at System.RuntimeMethodHandle.InvokeMethod(Object target, Void** arguments, Signature sig, Boolean isConstructor)
+   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+[xUnit.net 00:00:20.65]     Alundra.Tests.Ai.Items.BeansTests.B5_E21_TheTwentyFiveVectorsOfTheOracle_AreReplayedWordForWord_TheFlagsTheAnimationAndNoDestruction_ThePotIsNeverWokenBecauseNoSupportOfTheSampleIsOne [FAIL]
+  Échoué Alundra.Tests.Ai.Items.BeansTests.B5_E21_TheTwentyFiveVectorsOfTheOracle_AreReplayedWordForWord_TheFlagsTheAnimationAndNoDestruction_ThePotIsNeverWokenBecauseNoSupportOfTheSampleIsOne [5 ms]
+  Message d'erreur :
+   Assert.Equal() Failure: Values differ
+Expected: 0
+Actual:   1
+  Arborescence des appels de procédure :
+     at Alundra.Tests.Ai.Items.BeansTests.B5_E21_TheTwentyFiveVectorsOfTheOracle_AreReplayedWordForWord_TheFlagsTheAnimationAndNoDestruction_ThePotIsNeverWokenBecauseNoSupportOfTheSampleIsOne() in D:\development\repo\alundra-casaengine-project-converter\Alundra.Tests\Ai\Items\BeansTests.cs:line 874
+   at System.RuntimeMethodHandle.InvokeMethod(Object target, Void** arguments, Signature sig, Boolean isConstructor)
+   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+Message du collecteur de données 'Blame' : Tous les tests ont fini de s'exécuter. Le fichier de séquence ne sera pas généré.
+
+Échoué!  - échec :     2, réussite :    68, ignorée(s) :     0, total :    70, durée : 20 s - Alundra.Tests.dll (net9.0)

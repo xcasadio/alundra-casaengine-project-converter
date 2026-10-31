@@ -1,0 +1,13 @@
+Série de tests pour D:\development\repo\alundra-casaengine-project-converter\Alundra.Tests\bin\Release\net9.0-windows\Alundra.Tests.dll (.NETCoreApp,Version=v9.0)
+Au total, 1 fichiers de test ont correspondu au modèle spécifié.
+[xUnit.net 00:00:20.58]     Alundra.Tests.Ai.Items.BeansTests.B1_Start_HasNoLimit_ThreeBeansAlreadyInTheWorldOfAnyStatusAreNoObstacle_AndTheBombLimitOfThreeIsNotTheirs [FAIL]
+  Échoué Alundra.Tests.Ai.Items.BeansTests.B1_Start_HasNoLimit_ThreeBeansAlreadyInTheWorldOfAnyStatusAreNoObstacle_AndTheBombLimitOfThreeIsNotTheirs [2 ms]
+  Message d'erreur :
+   thirteen beans of status Normal
+  Arborescence des appels de procédure :
+     at Alundra.Tests.Ai.Items.BeansTests.B1_Start_HasNoLimit_ThreeBeansAlreadyInTheWorldOfAnyStatusAreNoObstacle_AndTheBombLimitOfThreeIsNotTheirs() in D:\development\repo\alundra-casaengine-project-converter\Alundra.Tests\Ai\Items\BeansTests.cs:line 236
+   at System.RuntimeMethodHandle.InvokeMethod(Object target, Void** arguments, Signature sig, Boolean isConstructor)
+   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+Message du collecteur de données 'Blame' : Tous les tests ont fini de s'exécuter. Le fichier de séquence ne sera pas généré.
+
+Échoué!  - échec :     1, réussite :    69, ignorée(s) :     0, total :    70, durée : 20 s - Alundra.Tests.dll (net9.0)

@@ -1,0 +1,26 @@
+Série de tests pour D:\development\repo\alundra-casaengine-project-converter\Alundra.Tests\bin\Release\net9.0-windows\Alundra.Tests.dll (.NETCoreApp,Version=v9.0)
+Au total, 1 fichiers de test ont correspondu au modèle spécifié.
+[xUnit.net 00:00:20.22]     Alundra.Tests.Ai.Items.BeansTests.B3_Cancel_ReadsTheCodeOfThrowAt0x24_NotTheBlockerAt0x20_TheBinaryAgainstTheDecompilation [FAIL]
+[xUnit.net 00:00:20.24]     Alundra.Tests.Ai.Items.BeansTests.B3_Cancel_DoesNothing_WithoutABeanInTheHands_OnAnotherType_OrWhenTheBeanHasACodeOfThrow [FAIL]
+  Échoué Alundra.Tests.Ai.Items.BeansTests.B3_Cancel_ReadsTheCodeOfThrowAt0x24_NotTheBlockerAt0x20_TheBinaryAgainstTheDecompilation [8 ms]
+  Message d'erreur :
+   Assert.Equal() Failure: Collections differ
+                                   ↓ (pos 0)
+Expected: EntityScriptProxy[]     [EntityScriptProxy { _16c = 0, _17c = 0, Acceleration = 0, AdjustedForceX = 0, AdjustedForceY = 0, ··· }]
+Actual:   List<EntityScriptProxy> []
+  Arborescence des appels de procédure :
+     at Alundra.Tests.Ai.Items.BeansTests.B3_Cancel_ReadsTheCodeOfThrowAt0x24_NotTheBlockerAt0x20_TheBinaryAgainstTheDecompilation() in D:\development\repo\alundra-casaengine-project-converter\Alundra.Tests\Ai\Items\BeansTests.cs:line 587
+   at System.RuntimeMethodHandle.InvokeMethod(Object target, Void** arguments, Signature sig, Boolean isConstructor)
+   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+  Échoué Alundra.Tests.Ai.Items.BeansTests.B3_Cancel_DoesNothing_WithoutABeanInTheHands_OnAnotherType_OrWhenTheBeanHasACodeOfThrow [2 ms]
+  Message d'erreur :
+   Assert.Same() Failure: Values are not the same instance
+Expected: Entity { AssetId = 00000000-0000-0000-0000-000000000000, Children = [], Components = [], FileName = null, GameplayProxy = EntityScriptProxy { _16c = 0, _17c = 0, Acceleration = 0, AdjustedForceX = 0, AdjustedForceY = 0, ··· }, ··· }
+Actual:   null
+  Arborescence des appels de procédure :
+     at Alundra.Tests.Ai.Items.BeansTests.B3_Cancel_DoesNothing_WithoutABeanInTheHands_OnAnotherType_OrWhenTheBeanHasACodeOfThrow() in D:\development\repo\alundra-casaengine-project-converter\Alundra.Tests\Ai\Items\BeansTests.cs:line 565
+   at System.RuntimeMethodHandle.InvokeMethod(Object target, Void** arguments, Signature sig, Boolean isConstructor)
+   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+Message du collecteur de données 'Blame' : Tous les tests ont fini de s'exécuter. Le fichier de séquence ne sera pas généré.
+
+Échoué!  - échec :     2, réussite :    68, ignorée(s) :     0, total :    70, durée : 20 s - Alundra.Tests.dll (net9.0)
