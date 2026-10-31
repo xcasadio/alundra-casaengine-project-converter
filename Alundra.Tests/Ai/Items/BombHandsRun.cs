@@ -44,6 +44,7 @@ internal sealed class BombHandsRun : IDisposable
     private int _tick;
     private bool _recording;
     private int _sparksOfTheTick;
+    private readonly int _spriteType;
 
     internal readonly ArcRun Arc;
     internal readonly CutBench Bench;
@@ -68,7 +69,7 @@ internal sealed class BombHandsRun : IDisposable
     internal readonly record struct HeroTick(int Hp, uint State, double X, double Y, double Z, bool Carrying, uint ItemInUse, int DamagedTickCounter);
 
     /// <summary>The state of a bomb at the end of a tick (positions in pixels; the fuse is <c>+0x274</c>).</summary>
-    internal readonly record struct BombTick(bool Present, int Status, uint TargetAnimation, int End, int Fuse, double X, double Y, double Z, bool Linked, uint Direction, int OnGround)
+    internal readonly record struct BombTick(bool Present, int Status, uint TargetAnimation, int End, int Fuse, double X, double Y, double Z, bool Linked, uint Direction, int OnGround, uint Flags = 0)
     {
         internal static readonly BombTick Absent = default;
     }
@@ -100,8 +101,12 @@ internal sealed class BombHandsRun : IDisposable
     /// <param name="cell">The cells of the field (default: all zero, flat ground).</param>
     /// <param name="heroDirection">24 east, 8 west, 16 up, 0 down.</param>
     /// <param name="extraItems">The other items given (the boots <c>0x1B</c> of the swim).</param>
-    internal BombHandsRun(string name, int heroX = 100, int heroY = 100, Func<int, int, CutBench.Cell>? cell = null, uint heroDirection = 24, int[]? extraItems = null)
+    /// <param name="givenItem">The item given and put on the Circle (E20.h3c: the beans <c>0x1F</c>; default the bomb <c>0x23</c>).</param>
+    /// <param name="spriteType">The sprite type the run follows as "bombs" (E20.h3c: the beans, 1; default the bomb, 2).</param>
+    /// <param name="nativeHandlers">false leaves the native handlers off for the caller to restrict them by <c>EventProgramRunner.NativeSpriteTypeFilterForTests</c> (E20.h3c (w6)).</param>
+    internal BombHandsRun(string name, int heroX = 100, int heroY = 100, Func<int, int, CutBench.Cell>? cell = null, uint heroDirection = 24, int[]? extraItems = null, int givenItem = 35, int spriteType = 2, bool nativeHandlers = true)
     {
+        _spriteType = spriteType;
         var spec = new ArcSpec("E20h3b-" + name, "Overworld", "Overworld 3,1-14", Array.Empty<int>(), 8, 6, 0, 2000, RealController: true, Prefabs: true);
         Arc = new ArcRun(spec);
         try
@@ -115,7 +120,7 @@ internal sealed class BombHandsRun : IDisposable
 
             Arc.Proxy.RecycleDestroyedEntities();
             typeof(WorldProxy).GetField("<SoundPlayer>k__BackingField", BindingFlags.Instance | BindingFlags.NonPublic)!.SetValue(Arc.Proxy, Heard);
-            Arc.Runner.NativeHandlersEnabled = true;
+            Arc.Runner.NativeHandlersEnabled = nativeHandlers;
             Arc.Hero.TargetDirection = heroDirection;
             Arc.PlaceHero(heroX, heroY, 0);
             Frames(6);
@@ -125,13 +130,13 @@ internal sealed class BombHandsRun : IDisposable
             Assert.Equal(1, Arc.Hero.IsOnGround);
 
             // The bomb in the inventory and on the Circle (the oracle's make(0x23)); the boots of the swim when asked for.
-            Arc.Give(35);
+            Arc.Give(givenItem);
             foreach (var item in extraItems ?? Array.Empty<int>())
             {
                 Arc.Give(item);
             }
 
-            Arc.SetItem(35);
+            Arc.SetItem(givenItem);
             Arc.Hero.FrameCollisionTickCounter = 0;
             Arc.Hero.DamagedTickCounter = 0;
             Arc.Hero.HitCounter = 0;
@@ -222,7 +227,7 @@ internal sealed class BombHandsRun : IDisposable
             var hero = Arc.Hero;
             Hero[_tick] = new HeroTick(hero.Hp, hero.TargetAnimationId, hero.PosX / 65536.0, hero.PosY / 65536.0, hero.PosZ / 65536.0, hero.CarriedEntity != null, hero.ItemInUse, hero.DamagedTickCounter);
 
-            var inWorld = Arc.Entities.Where(e => e.SpriteType == 2).ToList();
+            var inWorld = Arc.Entities.Where(e => e.SpriteType == _spriteType).ToList();
             foreach (var bomb in inWorld.Where(b => !_present.Contains(b)))
             {
                 _births.Add(bomb);
@@ -270,7 +275,7 @@ internal sealed class BombHandsRun : IDisposable
 
     private static BombTick Snapshot(EntityScriptProxy bomb) => new(
         true, (int)bomb.Status, bomb.TargetAnimationId, bomb.ForceResetAnimationFlag, BombAi.Fuse(bomb),
-        bomb.PosX / 65536.0, bomb.PosY / 65536.0, bomb.PosZ / 65536.0, bomb.PlatformEntity != null, bomb.TargetDirection, bomb.IsOnGround);
+        bomb.PosX / 65536.0, bomb.PosY / 65536.0, bomb.PosZ / 65536.0, bomb.PlatformEntity != null, bomb.TargetDirection, bomb.IsOnGround, bomb.Flags);
 
     /// <summary>The bomb born <paramref name="birth"/>th (0 based) at the end of <paramref name="tick"/>: absent before its birth and after it left the world.</summary>
     internal BombTick BombAt(int birth, int tick)
