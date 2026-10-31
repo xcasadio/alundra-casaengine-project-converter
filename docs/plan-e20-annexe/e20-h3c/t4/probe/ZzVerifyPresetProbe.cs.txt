@@ -1,0 +1,87 @@
+#nullable enable
+using System;
+using System.IO;
+using System.Linq;
+using System.Text;
+using Xunit;
+using Alundra.Ai.Items;
+using Alundra.Entities;
+using Alundra.Events;
+using Alundra.Hero;
+using Alundra.SaveGames;
+using Alundra.Session;
+using Alundra.Tests.Audio;
+using Alundra.Tests.Support;
+using Alundra.Transitions;
+using Alundra.UI.Inventory;
+
+namespace Alundra.Tests.Ai.Items;
+
+[Collection(MusicPlayerSingletonCollection.Name)]
+public sealed class ZzVerifyPresetProbe : IDisposable
+{
+    public ZzVerifyPresetProbe() => Reset();
+    public void Dispose() => Reset();
+    private static void Reset()
+    {
+        GameState.Instance.ResetForTests();
+        WarpDirector.Instance.ResetForTests();
+        InventoryDirector.Instance.ResetForTests();
+    }
+
+    private static ArcSpec Spec(string name, int row = 16)
+    {
+        Assert.True(TestSaves.TryFind("haricots-m144", out var preset));
+        var p = preset!;
+        return new ArcSpec(name, "Magyscar Entrance", "Magyscar Entrance-144", Array.Empty<int>(), 0, 0, 0, 3000, RealController: true, Prefabs: true,
+            Arrival: new ArcArrival((p.TileX * 24 + 12) << 16, (row * 16 + 8) << 16, p.TileZ << 20, GameState.ResetAnimationId, 0));
+    }
+
+    private static string Line(ArcRun a, EntityScriptProxy pot)
+    {
+        var beans = a.Entities.Where(e => e.SpriteType == 1).Select(b => $"bean st={(int)b.Status} ta={b.TargetAnimationId} ({b.PosX / 65536.0:F2},{b.PosY / 65536.0:F2},{b.PosZ / 65536.0:F2}) gr={b.IsOnGround} rid={(b.RidingEntity == null ? "-" : b.RidingEntity.GameplayProxy == pot ? "POT" : "other")}");
+        return $"f{a.Frame} hero ({a.Hero.PosX / 65536.0:F2},{a.Hero.PosY / 65536.0:F2},{a.Hero.PosZ / 65536.0:F2}) ta={a.Hero.TargetAnimationId} dir={a.Hero.TargetDirection} item={a.Hero.ItemInUse:X} carry={a.Hero.CarriedEntity != null} pot(ta={pot.TargetAnimationId} st={(int)pot.Status}) {string.Join(" ", beans)}";
+    }
+
+    [Theory]
+    [InlineData("poked", 0)]
+    [InlineData("press-up", 1)]
+    [InlineData("walk-to-pot", 40)]
+    [InlineData("row17-poked", 0, 17)]
+    [InlineData("row17-press-up", 1, 17)]
+    public void Scenario(string name, int upFrames, int row = 16)
+    {
+        var sb = new StringBuilder();
+        using var a = new ArcRun(Spec("zz-" + name, row));
+        a.Runner.NativeHandlersEnabled = true;
+        var sbx = new StringBuilder(); foreach (var e in a.Entities.Concat(((Alundra.Maps.IEntityWorldContext)a.Proxy).SpawnedEntities).Distinct()) sbx.AppendLine($"rec={e.EntityRefId} type={e.SpriteType} ({e.PosX / 65536.0:F1},{e.PosY / 65536.0:F1},{e.PosZ / 65536.0:F1}) st={(int)e.Status}");
+        File.WriteAllText(Path.Combine(Environment.GetEnvironmentVariable("ZZ_OUT")!, "ents.txt"), sbx.ToString());
+        var pot = a.Entities.FirstOrDefault(e => e.SpriteType == 0x199);
+        sb.AppendLine($"pot null={pot == null} type={(pot == null ? -1 : pot.SpriteType)} spawned={a.Entities.Count}");
+        Assert.NotNull(pot);
+        for (var i = 0; i < 4; i++) a.OneFrame();
+        a.Give(0x1F); a.SetItem(0x1F);
+        sb.AppendLine(Line(a, pot!));
+        if (upFrames == 0) { a.Hero.TargetDirection = 16; }
+        else { a.HoldDirections(PadState.Up); for (var i = 0; i < upFrames; i++) a.OneFrame(); a.ReleaseDirections(); a.OneFrame(); }
+        sb.AppendLine("after up: " + Line(a, pot!));
+        a.Press(PadState.Circle);
+        sb.AppendLine("circle: " + Line(a, pot!));
+        for (var i = 0; i < 45; i++) a.OneFrame();
+        sb.AppendLine("held: " + Line(a, pot!));
+        a.Press(PadState.Start);
+        sb.AppendLine($"menu while held: {InventoryDirector.Instance.IsActive}");
+        a.OneFrame();
+        a.Press(PadState.Square);
+        sb.AppendLine("square: " + Line(a, pot!));
+        uint last = pot!.TargetAnimationId;
+        for (var i = 0; i < 40; i++)
+        {
+            a.OneFrame();
+            sb.AppendLine(Line(a, pot));
+        }
+        a.Press(PadState.Start);
+        sb.AppendLine($"menu after: {InventoryDirector.Instance.IsActive}");
+        File.WriteAllText(Path.Combine(Environment.GetEnvironmentVariable("ZZ_OUT")!, name + ".txt"), sb.ToString());
+    }
+}

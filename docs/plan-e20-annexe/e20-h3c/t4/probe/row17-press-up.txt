@@ -1,0 +1,48 @@
+pot null=False type=409 spawned=3
+f4 hero (276,00,280,00,16,00) ta=0 dir=0 item=0 carry=False pot(ta=0 st=2) 
+after up: f6 hero (276,00,278,78,16,00) ta=0 dir=16 item=0 carry=False pot(ta=0 st=2) 
+circle: f7 hero (276,00,278,78,16,00) ta=5 dir=16 item=1F carry=True pot(ta=0 st=2) bean st=1 ta=0 (276,00,278,78,16,00) gr=0 rid=-
+held: f52 hero (276,00,278,78,16,00) ta=12 dir=16 item=1F carry=True pot(ta=0 st=2) bean st=2 ta=0 (276,00,278,78,48,00) gr=0 rid=-
+menu while held: False
+square: f55 hero (276,00,278,78,16,00) ta=9 dir=16 item=1F carry=False pot(ta=0 st=2) bean st=2 ta=2 (276,00,277,78,52,00) gr=0 rid=other
+f56 hero (276,00,278,78,16,00) ta=9 dir=16 item=0 carry=False pot(ta=0 st=2) bean st=2 ta=2 (276,00,276,78,55,50) gr=0 rid=-
+f57 hero (276,00,278,78,16,00) ta=9 dir=16 item=0 carry=False pot(ta=0 st=2) bean st=2 ta=2 (276,00,275,78,58,50) gr=0 rid=-
+f58 hero (276,00,278,78,16,00) ta=9 dir=16 item=0 carry=False pot(ta=0 st=2) bean st=2 ta=2 (276,00,274,78,61,00) gr=0 rid=-
+f59 hero (276,00,278,78,16,00) ta=9 dir=16 item=0 carry=False pot(ta=0 st=2) bean st=2 ta=2 (276,00,273,78,63,00) gr=0 rid=-
+f60 hero (276,00,278,78,16,00) ta=9 dir=16 item=0 carry=False pot(ta=0 st=2) bean st=2 ta=2 (276,00,272,78,64,50) gr=0 rid=-
+f61 hero (276,00,278,78,16,00) ta=9 dir=16 item=0 carry=False pot(ta=0 st=2) bean st=2 ta=2 (276,00,271,78,65,50) gr=0 rid=-
+f62 hero (276,00,278,78,16,00) ta=9 dir=16 item=0 carry=False pot(ta=0 st=2) bean st=2 ta=2 (276,00,270,78,66,00) gr=0 rid=-
+f63 hero (276,00,278,78,16,00) ta=9 dir=16 item=0 carry=False pot(ta=0 st=2) bean st=2 ta=2 (276,00,269,78,66,00) gr=0 rid=-
+f64 hero (276,00,278,78,16,00) ta=9 dir=16 item=0 carry=False pot(ta=0 st=2) bean st=2 ta=2 (276,00,268,78,65,50) gr=0 rid=-
+f65 hero (276,00,278,78,16,00) ta=9 dir=16 item=0 carry=False pot(ta=0 st=2) bean st=2 ta=2 (276,00,267,78,64,50) gr=0 rid=-
+f66 hero (276,00,278,78,16,00) ta=9 dir=16 item=0 carry=False pot(ta=0 st=2) bean st=2 ta=2 (276,00,266,78,63,00) gr=0 rid=-
+f67 hero (276,00,278,78,16,00) ta=9 dir=16 item=0 carry=False pot(ta=0 st=2) bean st=2 ta=2 (276,00,265,78,61,00) gr=0 rid=-
+f68 hero (276,00,278,78,16,00) ta=9 dir=16 item=0 carry=False pot(ta=0 st=2) bean st=2 ta=2 (276,00,264,78,58,50) gr=0 rid=-
+f69 hero (276,00,278,78,16,00) ta=9 dir=16 item=0 carry=False pot(ta=0 st=2) bean st=2 ta=2 (276,00,263,78,55,50) gr=0 rid=-
+f70 hero (276,00,278,78,16,00) ta=9 dir=16 item=0 carry=False pot(ta=0 st=2) bean st=2 ta=2 (276,00,262,78,52,00) gr=0 rid=-
+f71 hero (276,00,278,78,16,00) ta=9 dir=16 item=0 carry=False pot(ta=0 st=2) bean st=2 ta=2 (276,00,261,78,48,00) gr=0 rid=-
+f72 hero (276,00,278,78,16,00) ta=9 dir=16 item=0 carry=False pot(ta=0 st=2) bean st=2 ta=2 (276,00,260,78,43,50) gr=0 rid=-
+f73 hero (276,00,278,78,16,00) ta=9 dir=16 item=0 carry=False pot(ta=0 st=2) bean st=2 ta=2 (276,00,259,78,38,50) gr=0 rid=-
+f74 hero (276,00,278,78,16,00) ta=0 dir=16 item=0 carry=False pot(ta=0 st=2) bean st=2 ta=2 (276,00,258,78,33,00) gr=0 rid=-
+f75 hero (276,00,278,78,16,00) ta=0 dir=16 item=0 carry=False pot(ta=0 st=2) bean st=2 ta=2 (276,00,257,78,32,00) gr=1 rid=-
+f76 hero (276,00,278,78,16,00) ta=0 dir=16 item=0 carry=False pot(ta=0 st=2) bean st=3 ta=1 (276,00,257,78,32,00) gr=1 rid=POT
+f77 hero (276,00,278,78,16,00) ta=0 dir=16 item=0 carry=False pot(ta=1 st=2) bean st=4 ta=1 (276,00,257,78,32,00) gr=1 rid=-
+f78 hero (276,00,278,78,16,00) ta=0 dir=16 item=0 carry=False pot(ta=1 st=2) 
+f79 hero (276,00,278,78,16,00) ta=0 dir=16 item=0 carry=False pot(ta=1 st=2) 
+f80 hero (276,00,278,78,16,00) ta=0 dir=16 item=0 carry=False pot(ta=1 st=2) 
+f81 hero (276,00,278,78,16,00) ta=0 dir=16 item=0 carry=False pot(ta=1 st=2) 
+f82 hero (276,00,278,78,16,00) ta=0 dir=16 item=0 carry=False pot(ta=1 st=2) 
+f83 hero (276,00,278,78,16,00) ta=0 dir=16 item=0 carry=False pot(ta=1 st=2) 
+f84 hero (276,00,278,78,16,00) ta=0 dir=16 item=0 carry=False pot(ta=1 st=2) 
+f85 hero (276,00,278,78,16,00) ta=0 dir=16 item=0 carry=False pot(ta=1 st=2) 
+f86 hero (276,00,278,78,16,00) ta=0 dir=16 item=0 carry=False pot(ta=1 st=2) 
+f87 hero (276,00,278,78,16,00) ta=0 dir=16 item=0 carry=False pot(ta=1 st=2) 
+f88 hero (276,00,278,78,16,00) ta=0 dir=16 item=0 carry=False pot(ta=1 st=2) 
+f89 hero (276,00,278,78,16,00) ta=0 dir=16 item=0 carry=False pot(ta=1 st=2) 
+f90 hero (276,00,278,78,16,00) ta=0 dir=16 item=0 carry=False pot(ta=1 st=2) 
+f91 hero (276,00,278,78,16,00) ta=0 dir=16 item=0 carry=False pot(ta=1 st=2) 
+f92 hero (276,00,278,78,16,00) ta=0 dir=16 item=0 carry=False pot(ta=1 st=2) 
+f93 hero (276,00,278,78,16,00) ta=0 dir=16 item=0 carry=False pot(ta=1 st=2) 
+f94 hero (276,00,278,78,16,00) ta=0 dir=16 item=0 carry=False pot(ta=1 st=2) 
+f95 hero (276,00,278,78,16,00) ta=0 dir=16 item=0 carry=False pot(ta=1 st=2) 
+menu after: True

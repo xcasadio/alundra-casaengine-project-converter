@@ -1,4 +1,4 @@
-94b80916c1a4ec4f2cca0442c9d2655574aeadf2 *./README.md
+fa9ec194bc77fcaa77d87ccee130b18d1a56e791 *./README.md
 2aeeebd6e872134f64bd5581ba95a8a4b6a159e2 *./t0/inventory/failures.txt
 14bb5a59b4ae965a3318998ab294b0484feb2ed8 *./t0/inventory/func-part4.Release.txt
 768d437c957adf2e20ce68aa1fc365071043fe63 *./t0/inventory/func-part5.Release.txt
@@ -162,3 +162,14 @@ c4de3d16222ea89438f4dd7faf5dab7dbb319a78 *./t3/suite/release/part4.Release.txt
 04e7b465254207989f46f02458c581f1a8eb2199 *./t3/suite/release/part5.Release.txt
 7ac33c6ab27df4c485128ecc777e29d125e1d39c *./t3/suite/release/part6.Release.txt
 fde433e730c4ab97cca021e317641cd1311e6aa5 *./t3/suite/release/part7.Release.txt
+67b91a0584704f2d7dfe293a89941d6c2774a331 *./t4/probe/ZzVerifyPresetProbe.cs.txt
+e827f89740d9c8f6504f316f5f77580d38b17135 *./t4/probe/press-up.txt
+4003d74e66c92caf64bb816e355b450aae6e7ef6 *./t4/probe/row17-press-up.txt
+c75eacde75087f51254e848c84f21cd39c93190b *./t4/results.md
+9544acfaa59e5afdeec64655fcf221a4e23a5d0c *./t4/suite/part1.Release.txt
+e26a9fe236725fe5657773dfe1146d0ce72c4767 *./t4/suite/part2.Release.txt
+c20c6c6e491b6a7d91ae9334a16e95f4a27a6936 *./t4/suite/part3.Release.txt
+43de401be35bd8156163d6aa317bf710fb9b932d *./t4/suite/part4.Release.txt
+4eca7a3ff9b7d107561203efa9f2e697f2fbc804 *./t4/suite/part5.Release.txt
+366c51399d7b87cc89318513e1683b8d04976403 *./t4/suite/part6.Release.txt
+30c4f11b8dd874509bfeab9c47e820573d25266a *./t4/suite/part7.Release.txt

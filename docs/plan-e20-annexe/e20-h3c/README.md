@@ -11,4 +11,6 @@ Annex of `docs/plan-e20-heros.md` section 1.30.4a. `../e20-h3cd-disc/` is the re
 
 - `t3/`: the T3 of the slice (2026-10-31, mutants and ADR): `results.md` (the suites in Release and Debug, 9 227 tests, 0 failure; the 20 real mutants and the equivalent Resync mutant), `mutants/` (`apply.py`, `run.sh`, `failures.txt`, `out/`), `suite/` (`part.sh`, the Release and Debug partitions and their summaries). ADR-0118.
 
+- `t4/`: the fix of the finding F1 of the verifier (2026-10-31): `results.md` (the preset moves to the tile (11, 17), the test P4, the suite 9 229), `suite/` (the Release partitions), `probe/` (the throwaway probe and the traces of the verifier).
+
 `SHA1SUMS` lists every file here except itself.
