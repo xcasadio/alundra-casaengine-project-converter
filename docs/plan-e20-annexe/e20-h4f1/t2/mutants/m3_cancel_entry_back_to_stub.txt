@@ -1,0 +1,8 @@
+mutant m3_cancel_entry_back_to_stub
+ Alundra/Hero/PlayerManager.cs | 4 ----
+ 1 file changed, 4 deletions(-)
+
+build ok: True
+Échoué Alundra.Tests.Ai.Items.WaterTome1ProductionTests.P3_AnInterruptionAtTheTick62_TheKeyOfHurt62Holds_TheItemFreedAt62_EveryLivingOrbGivesItsEffect26ThenIsDestroyed [638 ms]
+Échoué!  - échec :     1, réussite :   420, ignorée(s) :     0, total :   421, durée : 1 m 17 s - Alundra.Tests.dll (net9.0)
+restored, cmp identical: True

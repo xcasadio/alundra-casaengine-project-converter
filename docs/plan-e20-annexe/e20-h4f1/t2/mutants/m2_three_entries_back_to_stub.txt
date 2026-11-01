@@ -1,0 +1,11 @@
+mutant m2_three_entries_back_to_stub
+ Alundra/Hero/PlayerManager.cs | 8 ++------
+ 1 file changed, 2 insertions(+), 6 deletions(-)
+
+build ok: True
+Échoué Alundra.Tests.Ai.Items.WaterTome1ProductionTests.P1_RondWithTheTome45Alone_TheKeyOfCastHoldsThroughTheEntriesOfTheObject_ThreeOrbsAt42_62_82_TheHealAt112_TheReleaseAt342_TheItemFreedAt343_TheMagic3 [529 ms]
+Échoué Alundra.Tests.Ai.Items.WaterTome1ProductionTests.P2_OneTargetAtTheRelease_TheKeyOfTgtDropNearQfixHoldsAtTheSettingsOfProduction_TheDropDrawsAsTheKey [686 ms]
+Échoué Alundra.Tests.Ai.Items.WaterTome1ProductionTests.P3_AnInterruptionAtTheTick62_TheKeyOfHurt62Holds_TheItemFreedAt62_EveryLivingOrbGivesItsEffect26ThenIsDestroyed [627 ms]
+Échoué Alundra.Tests.Ai.Items.WaterTome1ProductionTests.P5_TheCircleHeldRightAfterTheRelease_TheKeyOfCircleHold343_350Circfix_TheOrbsAreReleasedOnce_TheNewCastOf343Starts_TheLandingsAre381And382 [596 ms]
+Échoué!  - échec :     4, réussite :   417, ignorée(s) :     0, total :   421, durée : 1 m 16 s - Alundra.Tests.dll (net9.0)
+restored, cmp identical: True

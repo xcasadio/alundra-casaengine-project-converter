@@ -1,0 +1,13 @@
+mutant m7_releaseonce_ignored
+ Alundra/Ai/Items/WaterTome1Ai.cs | 2 ++
+ 1 file changed, 2 insertions(+)
+
+build ok: True
+Échoué Alundra.Tests.Ai.Items.WaterTome1WorldTests.W4_TheCorrectedRelease_TheOrbsAreReleasedOnce_TheCircleHeldFrom343StartsOnlyTheNewCast_TheLandingsAre381And382 [632 ms]
+Échoué Alundra.Tests.Ai.Items.WaterTome1ProductionTests.P1_RondWithTheTome45Alone_TheKeyOfCastHoldsThroughTheEntriesOfTheObject_ThreeOrbsAt42_62_82_TheHealAt112_TheReleaseAt342_TheItemFreedAt343_TheMagic3 [573 ms]
+Échoué Alundra.Tests.Ai.Items.WaterTome1ProductionTests.P2_OneTargetAtTheRelease_TheKeyOfTgtDropNearQfixHoldsAtTheSettingsOfProduction_TheDropDrawsAsTheKey [647 ms]
+Échoué Alundra.Tests.Ai.Items.WaterTome1ProductionTests.P5_TheCircleHeldRightAfterTheRelease_TheKeyOfCircleHold343_350Circfix_TheOrbsAreReleasedOnce_TheNewCastOf343Starts_TheLandingsAre381And382 [592 ms]
+Échoué Alundra.Tests.Ai.Items.WaterTome1AiTests.K3_TheRegisteredHandler_UsesTheSettingsOfProduction_TheNearestFirstAndTheReleaseOnce [< 1 ms]
+Échoué Alundra.Tests.Ai.Items.WaterTome1AiTests.K2_ReleaseOnce_WritesMinusOneAtTheRelease_SoTheCircleHeldAfterwardsDoesNotReleaseAgain_NextToTheBinaryThatDoes [< 1 ms]
+Échoué!  - échec :     6, réussite :   415, ignorée(s) :     0, total :   421, durée : 1 m 20 s - Alundra.Tests.dll (net9.0)
+restored, cmp identical: True

@@ -1,0 +1,19 @@
+mutant m1_register_removed
+ Alundra/Ai/NativeSpriteRegistry.cs | 1 -
+ 1 file changed, 1 deletion(-)
+
+build ok: True
+Échoué Alundra.Tests.Ai.Items.WindTome1ProductionTests.P5_TheInvariants_TheRegistryOfProductionHoldsTheSame31Keys_TheWiredWeaponTypesAreTheSame_NothingIsRegisteredForTheSprite22 [1 ms]
+Échoué Alundra.Tests.Ai.Items.WindTome1AiTests.E1_NoKeyIsAddedToTheRegistryOfProduction_TheCountIsTheOneOfTheStartingHead [< 1 ms]
+Échoué Alundra.Tests.Ai.Items.WaterTome1ProductionTests.P1_RondWithTheTome45Alone_TheKeyOfCastHoldsThroughTheEntriesOfTheObject_ThreeOrbsAt42_62_82_TheHealAt112_TheReleaseAt342_TheItemFreedAt343_TheMagic3 [752 ms]
+Échoué Alundra.Tests.Ai.Items.WaterTome1ProductionTests.P2_OneTargetAtTheRelease_TheKeyOfTgtDropNearQfixHoldsAtTheSettingsOfProduction_TheDropDrawsAsTheKey [765 ms]
+Échoué Alundra.Tests.Ai.Items.WaterTome1ProductionTests.P3_AnInterruptionAtTheTick62_TheKeyOfHurt62Holds_TheItemFreedAt62_EveryLivingOrbGivesItsEffect26ThenIsDestroyed [824 ms]
+Échoué Alundra.Tests.Ai.Items.WaterTome1ProductionTests.P4_TheProductionRegistryHandlesTheCodeOfTheType19_AnEmptyOneLacksC75 [13 ms]
+Échoué Alundra.Tests.Ai.Items.WaterTome1ProductionTests.P5_TheCircleHeldRightAfterTheRelease_TheKeyOfCircleHold343_350Circfix_TheOrbsAreReleasedOnce_TheNewCastOf343Starts_TheLandingsAre381And382 [775 ms]
+Échoué Alundra.Tests.Ai.Projectiles.WaveSwordLifeTests.V3_TheProductionRegistryHoldsTheKeysOfItsClasses_TheWaveTypesHaveC61AndE10InLineAndNoOtherProgram_TheInvariantHoldsForThem [13 ms]
+Échoué Alundra.Tests.Ai.Projectiles.ChargedArrowAiTests.C2_TheProductionRegistry_HoldsTheKeyForTheType7_AndItsCountIsTheSumOfTheCountsOfTheClasses [< 1 ms]
+Échoué Alundra.Tests.Ai.Projectiles.BallFlamesTests.M3_TheProductionRegistryHoldsC60AndE9_ForTheSixBallTypesAlone_AndItsCountIsTheSumOfTheCountsOfTheClassesPlusTwoKeys [7 ms]
+Échoué Alundra.Tests.Ai.NativeSpriteRegistryTests.ProductionRunner_RegistryHoldsTheHandlersOfTheBeannoidTheMurutaTheSwordWaveAndThePickupObjects_AndTheSwitchIsOn [< 1 ms]
+Échoué Alundra.Tests.Ai.Objects.LiftableAiRegistrationTests.R1_TheKeyIsInTheSlotCOnly_AndTheCountOfTheProductionRegistryIsTheSumOfTheCountsOfTheClasses [< 1 ms]
+Échoué!  - échec :    12, réussite :   409, ignorée(s) :     0, total :   421, durée : 1 m 31 s - Alundra.Tests.dll (net9.0)
+restored, cmp identical: True
