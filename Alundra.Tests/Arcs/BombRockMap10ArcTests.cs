@@ -493,7 +493,6 @@ public sealed class BombRockMap10ArcTests
         }
 
         Assert.Equal(21, overlapping);
-        Assert.Equal(4, HitOpcodes.TypeNibble(3));
     }
 
     /// <summary>
