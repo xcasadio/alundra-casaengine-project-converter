@@ -201,8 +201,6 @@ internal static class BombAi
             return 1;
         }
 
-        // The bomb does NOT take part in the tick of its birth (the oracle's key: status 1 at the tick of the Circle, 2 at the next, the fuse counting from the third), unlike the entities of the other births of the interface (E20.e0a3b, the marker posed last by the creation).
-        bomb.JoinsBirthTick = false;
         SetFuse(bomb, StartFuse);
         PlayerManager.PutInHands(hero, bomb);
         // The bomb is at the hero's sub-pixel position (the key prints 206.09 for a hero at 206.09); the root of the creation is at a whole pixel and the first tick of the bomb pulls it back before the carrying takes over, so the root keeps the fraction.

@@ -97,7 +97,6 @@ internal static class BeansAi
             return 1;
         }
 
-        bean.JoinsBirthTick = false;
         PlayerManager.PutInHands(hero, bean);
         // The bean is at the hero's sub-pixel position; the root of the creation is at a whole pixel, so the root keeps the fraction (as the bomb's).
         bean.PushLogicalPositionToRoot(keepSubPixel: true);
