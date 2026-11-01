@@ -1,0 +1,23 @@
+# g2: hero (780, 696) level 1 dir 8; bomb forced at (684, 696, z 16); seed 12345678; hp0 10; ticks 60
+construction: entities 21; hero (780.00, 696.00, z 16.00); bean records at ((132,424,80) (540,552,48) (660,456,80) (684,744,16) (156,504,80) (180,840,64) (324,488,80)); cuttable cells 179
+P22 contents word of the record 1 at the construction: 0x47
+t1: bomb at (684.00, 696.00, z 16.00) raw z 1048576 status 2 frame box False
+t1: NEW entity rec10 sprite252 st2 at (1044.00, 696.00, z 16.00) kind274 0
+t1: NEW entity rec21 sprite252 st2 at (1068.00, 696.00, z 16.00) kind274 0
+t1: NEW entity rec22 sprite252 st2 at (1056.00, 696.00, z 32.00) kind274 0
+t1: NEW entity rec24 sprite243 st2 at (480.00, 184.00, z 80.00) kind274 0
+t1: sounds [162] effects []
+t6: sounds [46] effects []
+t23: CUT cells (28,43)
+t23: sounds [31] effects [2]
+t26: CUT cells (27,42) (29,42) (27,44)
+t26: sounds [31,31,31] effects [2,2,2]
+P21 bomb status sequence (change points): t1:st2 t5:st3 t58:st4 t59:st0
+K (first end-of-tick with the bomb in the status 3): 5
+P22 contents word of the record 1 up to K + 17: 0x47
+P17 deviations of the non-target beans: 0
+target contact first tick -1 (K+?); D1 (life 0) first tick -1 (K+?)
+P23 block z: t1:160.00 t2:160.00 t3:159.50 t4:158.50 t5:157.00 t6:155.00 t7:152.50 t8:149.50 t9:146.00 t10:144.00 t20:144.00
+P18 steps from the seed: t6(K+1):1 t7(K+2):2 t8(K+3):3 t9(K+4):4 t10(K+5):5 t11(K+6):6 t12(K+7):7 t13(K+8):8 t14(K+9):9 t15(K+10):10 t16(K+11):11 t17(K+12):12 t18(K+13):13 t19(K+14):14 t20(K+15):15 t21(K+16):16 t22(K+17):17 t23(K+18):19 t24(K+19):20 t25(K+20):21 t26(K+21):25 t27(K+22):26 t28(K+23):27 t29(K+24):28 t30(K+25):29 t31(K+26):30 t32(K+27):31 t33(K+28):32 t34(K+29):33 t35(K+30):34 t36(K+31):35 t37(K+32):36 t38(K+33):37 t39(K+34):38 t40(K+35):39 t41(K+36):40 t42(K+37):41 t43(K+38):42 t44(K+39):43 t45(K+40):44 t46(K+41):45 t47(K+42):46 t48(K+43):47 t49(K+44):48 t50(K+45):49 t51(K+46):50 t52(K+47):51 t53(K+48):52 t54(K+49):53 t55(K+50):54 t56(K+51):55 t57(K+52):56 t58(K+53):57 t59(K+54):58 t60(K+55):59
+cuttable cells at the end: 175
+hero at the end: (780.00, 696.00, z 16.00) hp 10

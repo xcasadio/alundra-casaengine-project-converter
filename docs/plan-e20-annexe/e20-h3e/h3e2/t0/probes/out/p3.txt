@@ -1,0 +1,2 @@
+points read: 251 (grid 117, axes 102, edges 32)
+P3 differences: 0 of 251; points where the oracle has a Result 1: 75; points where the DLL has one: 75

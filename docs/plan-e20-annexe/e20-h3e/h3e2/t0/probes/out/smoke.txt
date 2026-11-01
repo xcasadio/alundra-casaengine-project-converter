@@ -1,0 +1,16 @@
+ItemTables not null: True
+entities at the arrival: 20; hero at (540.00, 472.00, z 96.00)
+records: rec-1/sprite0/st2 rec0/sprite335/st1 rec1/sprite335/st1 rec11/sprite392/st1 rec12/sprite392/st1 rec13/sprite30/st1 rec14/sprite25/st1 rec16/sprite254/st1 rec17/sprite238/st1 rec18/sprite409/st1 rec19/sprite30/st1 rec2/sprite335/st1 rec20/sprite30/st1 rec3/sprite335/st1 rec4/sprite335/st1 rec5/sprite335/st1 rec6/sprite335/st1 rec7/sprite455/st1 rec8/sprite455/st1 rec9/sprite455/st1
+child (sprite 115) present: False; lid (sprite 243) present: False; flag 1786 up: False; beans (records 0-6, sprite 79): 7; rock record 14 sprite: 25
+tick 1: flag1786 False; lid st2 (480.00, 184.00, z 80.00); hero (540.00, 472.00, z 96.00)
+tick 2: flag1786 False; lid st2 (476.00, 180.00, z 80.00); hero (540.00, 472.00, z 96.00)
+tick 3: flag1786 False; lid st2 (476.00, 180.00, z 80.00); hero (540.00, 472.00, z 96.00)
+tick 4: flag1786 False; lid st2 (476.00, 180.00, z 80.00); hero (540.00, 472.00, z 96.00)
+tick 5: flag1786 False; lid st2 (476.00, 180.00, z 80.00); hero (540.00, 472.00, z 96.00)
+tick 6: flag1786 False; lid st2 (476.00, 180.00, z 80.00); hero (540.00, 472.00, z 96.00)
+tick 7: flag1786 False; lid st2 (476.00, 180.00, z 80.00); hero (540.00, 472.00, z 96.00)
+tick 8: flag1786 False; lid st2 (476.00, 180.00, z 80.00); hero (540.00, 472.00, z 96.00)
+tick 9: flag1786 False; lid st2 (476.00, 180.00, z 80.00); hero (540.00, 472.00, z 96.00)
+tick 10: flag1786 False; lid st2 (476.00, 180.00, z 80.00); hero (540.00, 472.00, z 96.00)
+tick 11: flag1786 False; lid st2 (476.00, 180.00, z 80.00); hero (540.00, 472.00, z 96.00)
+tick 12: flag1786 False; lid st2 (476.00, 180.00, z 80.00); hero (540.00, 472.00, z 96.00)

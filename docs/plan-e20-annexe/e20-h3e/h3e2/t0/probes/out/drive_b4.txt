@@ -1,0 +1,23 @@
+# b4: hero (540, 472) level 6 dir 0; bomb interface at (520, 552, z 48); seed none; hp0 10; ticks 70
+construction: entities 21; hero (540.00, 472.00, z 96.00); bean records at ((132,424,80) (540,552,48) (660,456,80) (684,744,16) (156,504,80) (180,840,64) (324,488,80)); cuttable cells 179
+P22 contents word of the record 1 at the construction: 0x47
+t1: bomb at (520.00, 552.00, z 48.00) raw z 3145728 status 2 frame box False
+t1: NEW entity rec10 sprite252 st2 at (1044.00, 696.00, z 16.00) kind274 0
+t1: NEW entity rec21 sprite252 st2 at (1068.00, 696.00, z 16.00) kind274 0
+t1: NEW entity rec22 sprite252 st2 at (1056.00, 696.00, z 32.00) kind274 0
+t1: NEW entity rec24 sprite243 st2 at (480.00, 184.00, z 80.00) kind274 0
+t1: sounds [162] effects []
+t5: sounds [46] effects []
+t24: HIT SPARKS asked: 1 (the seam of the hit pass)
+t25: sounds [65] effects []
+t38: sounds [64] effects []
+t47: NEW entity rec-1 sprite101 st1 at (540.00, 569.00, z 48.00) kind274 1
+t47: sounds [84] effects []
+P21 bomb status sequence (change points): t1:st2 t4:st3 t57:st4 t58:st0
+K (first end-of-tick with the bomb in the status 3): 4
+P22 contents word of the record 1 up to K + 17: 0x47
+P17 deviations of the non-target beans: 2; first: t48: bean 1 absent | t49: bean 1 absent
+target contact first tick 24 (K+20); D1 (life 0) first tick 25 (K+21)
+P23 block z: t1:160.00 t2:160.00 t3:159.50 t4:158.50 t5:157.00 t6:155.00 t7:152.50 t8:149.50 t9:146.00 t10:144.00 t20:144.00
+cuttable cells at the end: 179
+hero at the end: (540.00, 472.00, z 96.00) hp 10

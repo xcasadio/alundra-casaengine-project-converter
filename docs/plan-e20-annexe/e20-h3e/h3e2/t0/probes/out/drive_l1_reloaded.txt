@@ -1,0 +1,13 @@
+flag 1786 up at the construction: True; lid present: False
+tick 1: lid none; flag1786 True
+tick 2: lid none; flag1786 True
+tick 3: lid none; flag1786 True
+tick 4: lid none; flag1786 True
+tick 5: lid none; flag1786 True
+tick 6: lid none; flag1786 True
+tick 7: lid none; flag1786 True
+tick 8: lid none; flag1786 True
+tick 9: lid none; flag1786 True
+tick 10: lid none; flag1786 True
+tick 11: lid none; flag1786 True
+tick 12: lid none; flag1786 True

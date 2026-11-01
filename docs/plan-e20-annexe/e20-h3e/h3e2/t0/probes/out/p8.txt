@@ -1,0 +1,16 @@
+cell (7, 24): height 5 walkability 2 groundProperty 0 word 0002 has0x1001 False
+cell (8, 24): height 5 walkability 0 groundProperty 10 word 1000 has0x1001 False
+cell (9, 24): height 5 walkability 0 groundProperty 10 word 1000 has0x1001 False
+cell (10, 24): height 5 walkability 0 groundProperty 10 word 1000 has0x1001 False
+cell (11, 24): height 5 walkability 0 groundProperty 0 word 0000 has0x1001 False
+cell (7, 25): height 5 walkability 0 groundProperty 0 word 0000 has0x1001 False
+cell (8, 25): height 9 walkability 1 groundProperty 10 word 1001 has0x1001 True
+cell (9, 25): height 9 walkability 1 groundProperty 10 word 1001 has0x1001 True
+cell (10, 25): height 9 walkability 1 groundProperty 10 word 1001 has0x1001 True
+cell (11, 25): height 5 walkability 0 groundProperty 0 word 0000 has0x1001 False
+cell (7, 26): height 5 walkability 0 groundProperty 0 word 0000 has0x1001 False
+cell (8, 26): height 5 walkability 0 groundProperty 0 word 0000 has0x1001 False
+cell (9, 26): height 5 walkability 0 groundProperty 0 word 0000 has0x1001 False
+cell (10, 26): height 5 walkability 0 groundProperty 0 word 0000 has0x1001 False
+cell (11, 26): height 5 walkability 0 groundProperty 0 word 0000 has0x1001 False
+cuttable cells (walkability & 2) of the map: 179

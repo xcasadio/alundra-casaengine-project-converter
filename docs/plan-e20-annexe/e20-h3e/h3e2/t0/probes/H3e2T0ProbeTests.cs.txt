@@ -1,0 +1,613 @@
+#nullable enable
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Reflection;
+using System.Text;
+using System.Text.RegularExpressions;
+using Xunit;
+using Alundra.Ai.Enemies;
+using Alundra.Ai.Items;
+using Alundra.Audio;
+using Alundra.Combat;
+using Alundra.Entities;
+using Alundra.Events;
+using Alundra.Hero;
+using Alundra.Maps;
+using Alundra.Rendering.Effects;
+using Alundra.Rng;
+using Alundra.Session;
+using Alundra.Tests.Ai.Projectiles;
+using Alundra.Tests.Audio;
+using Alundra.Tests.Support;
+
+namespace Alundra.Tests.Arcs;
+
+/// <summary>
+/// E20.h3e2 T0b: THROWAWAY probes of the DLL on the real map 14 (docs/plan-e20-annexe/e20-h3e/h3e2/t0/predictions.md, written before the first run). Never committed as code: filed as a .txt in the annex.
+/// Output folder: the environment variable H3E2_OUT.
+/// </summary>
+[Collection(MusicPlayerSingletonCollection.Name)]
+public sealed class H3e2T0ProbeTests
+{
+    private static string OutDir => Environment.GetEnvironmentVariable("H3E2_OUT") ?? throw new InvalidOperationException("H3E2_OUT not set");
+
+    private static void Save(string name, IEnumerable<string> lines) => File.WriteAllLines(Path.Combine(OutDir, name), lines, new UTF8Encoding(false));
+
+    private const uint PLeft = PadState.Left;
+    private const uint PCircle = PadState.Circle;
+    private const uint PSquare = PadState.Square;
+    private const int RockProgramStart = 488;
+    private const int LidPc = 544;
+
+    private sealed class Sounds : ISoundPlayer
+    {
+        internal int Tick;
+        internal readonly List<(int Tick, int Sfx)> Played = new();
+        public void PlaySfx(int sfxId) => Played.Add((Tick, sfxId));
+        public void RemixVoice(int sfxId, int left, int right) { }
+        public void FlushFrameSounds() { }
+        public void StopAllSfx() { }
+    }
+
+    private static bool FlagUp(int flag) => (GameState.Instance.GetFlag((uint)flag) & (1u << (flag & 0x1f))) != 0;
+
+    private sealed record Scn(string Name, int Hx, int Hy, int Level, uint Dir, int Ticks, string BombKind, int Bx, int By, int Bz, uint? Seed = null, int Hp0 = 10, int[]? Flags = null, int[]? Walk = null, bool Throw = false);
+
+    private sealed class Run : IDisposable
+    {
+        internal readonly ArcRun A;
+        internal readonly Sounds Heard = new();
+        internal int Tick;
+        internal string LastPass = "";
+        internal readonly List<(int Tick, string Pass, ArcInstruction I)> Ops = new();
+        internal readonly List<(int Tick, int Id, double X, double Y, double Z)> Effects = new();
+        internal EntityScriptProxy? BombE;
+        internal readonly List<(int Tick, int X, int Y, int Z)> Sparks = new();
+
+        internal int Fx(int effect) => A.Proxy._effectStage.Reservoir.Slots.Count(s => s.Active && s.TargetEffect == effect);
+
+        internal Run(Scn s)
+        {
+            System.Globalization.CultureInfo.CurrentCulture = System.Globalization.CultureInfo.InvariantCulture;
+            var spec = new ArcSpec("h3e2-probe-" + s.Name, "Overworld", "Overworld 3,1-14", s.Flags ?? Array.Empty<int>(), 0, 0, 0, 100000, RealController: true, Prefabs: true,
+                Arrival: new ArcArrival(s.Hx << 16, s.Hy << 16, s.Level << 20, GameState.ResetAnimationId, s.Dir));
+            A = new ArcRun(spec);
+            typeof(WorldProxy).GetField("<SoundPlayer>k__BackingField", BindingFlags.Instance | BindingFlags.NonPublic)!.SetValue(A.Proxy, Heard);
+            A.OnInstruction = i => Ops.Add((Tick, LastPass, i));
+            A.Proxy.TickTraceForTests = pass => LastPass = pass;
+            A.Proxy.HitSparksForTests = (x, y, z) => Sparks.Add((Tick, x, y, z));
+            NativeEffects.CreatedForTests = slot =>
+            {
+                if (!slot.TargetMapTable)
+                {
+                    Effects.Add((Tick, slot.TargetEffect, slot.X / 65536.0, slot.Y / 65536.0, slot.Z / 65536.0));
+                }
+            };
+        }
+
+        internal EntityScriptProxy? Bean(int i) => A.EntityByRecord(i);
+
+        internal EntityScriptProxy? Lid => A.Entities.FirstOrDefault(e => e.SpriteType == 243);
+
+        internal EntityScriptProxy? Block => A.EntityByRecord(14);
+
+        internal EntityScriptProxy? Bomb => BombE != null && A.Entities.Contains(BombE) ? BombE : A.Entities.FirstOrDefault(e => e.SpriteType == 2);
+
+        internal void Step(uint pad)
+        {
+            Tick++;
+            Heard.Tick = Tick;
+            if (pad == PCircle || pad == PSquare)
+            {
+                A.HoldDirections(0);
+                A.Press(pad);
+            }
+            else
+            {
+                A.HoldDirections(pad);
+                A.OneFrame();
+            }
+        }
+
+        public void Dispose()
+        {
+            NativeEffects.CreatedForTests = null;
+            A.Proxy.TickTraceForTests = null;
+            A.OnInstruction = null;
+            A.Dispose();
+        }
+    }
+
+    private static string F(double v) => v.ToString("F2");
+
+    private static uint PadOf(int t, bool thrown, int[]? walk)
+    {
+        uint h = 0;
+        if (!thrown)
+        {
+            return 0;
+        }
+
+        if (t <= 3)
+        {
+            h |= PLeft;
+        }
+
+        if (t == 4)
+        {
+            h |= PCircle;
+        }
+
+        if (t == 50)
+        {
+            h |= PSquare;
+        }
+
+        if (walk != null && t >= walk[0] && t < walk[0] + walk[1])
+        {
+            h |= PLeft;
+        }
+
+        return h;
+    }
+
+    private static uint[] CuttableCells(Run r)
+    {
+        var field = r.A.Proxy.CollisionField!;
+        var t = typeof(Alundra.Physics.CellsCollisionField);
+        var walk = (int[])t.GetField("_walkability", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(field)!;
+        var width = (int)t.GetField("_width", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(field)!;
+        var list = new List<uint>();
+        for (var i = 0; i < walk.Length; i++)
+        {
+            if ((walk[i] & 2) != 0)
+            {
+                list.Add((uint)((i % width) | ((i / width) << 16)));
+            }
+        }
+
+        return list.ToArray();
+    }
+
+    // ------------------------------------------------------------------------------------------------------------------ the smoke
+
+    [Fact]
+    public void Smoke()
+    {
+        var o = new List<string>();
+        using var d = new Run(new Scn("smoke", 540, 472, 6, 0, 12, "none", 0, 0, 0));
+        o.Add($"ItemTables not null: {((IScriptHost)d.A.Proxy).ItemTables != null}");
+        o.Add($"entities at the arrival: {d.A.Entities.Count}; hero at ({F(d.A.Hero.PosX / 65536.0)}, {F(d.A.Hero.PosY / 65536.0)}, z {F(d.A.Hero.PosZ / 65536.0)})");
+        o.Add("records: " + string.Join(" ", d.A.Entities.Select(e => $"rec{e.EntityRefId}/sprite{e.SpriteType}/st{(int)e.Status}").OrderBy(s => s)));
+        o.Add($"child (sprite 115) present: {d.A.Entities.Any(e => e.SpriteType == 115)}; lid (sprite 243) present: {d.Lid != null}; flag 1786 up: {FlagUp(1786)}; beans (records 0-6, sprite 79): {Enumerable.Range(0, 7).Count(i => d.Bean(i)?.SpriteType == BeannoideAi.SpriteType)}; rock record 14 sprite: {d.Block?.SpriteType}");
+        for (var t = 1; t <= 12; t++)
+        {
+            d.Step(0);
+            o.Add($"tick {t}: flag1786 {FlagUp(1786)}; lid {(d.Lid == null ? "none" : "st" + (int)d.Lid.Status + " (" + F(d.Lid.PosX / 65536.0) + ", " + F(d.Lid.PosY / 65536.0) + ", z " + F(d.Lid.PosZ / 65536.0) + ")")}; hero ({F(d.A.Hero.PosX / 65536.0)}, {F(d.A.Hero.PosY / 65536.0)}, z {F(d.A.Hero.PosZ / 65536.0)})");
+        }
+
+        Save("smoke.txt", o);
+    }
+
+    // ------------------------------------------------------------------------------------------------------------------ P8
+
+    [Fact]
+    public void P8_TheCellsOfTheRock()
+    {
+        var o = new List<string>();
+        using var d = new Run(new Scn("p8", 540, 472, 6, 0, 1, "none", 0, 0, 0));
+        var field = d.A.Proxy.CollisionField!;
+        var t = typeof(Alundra.Physics.CellsCollisionField);
+        int[] Arr(string n) => (int[])t.GetField(n, BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(field)!;
+        var walk = Arr("_walkability");
+        var gp = Arr("_groundProperty");
+        var height = Arr("_cellHeight");
+        var width = (int)t.GetField("_width", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(field)!;
+        for (var row = 24; row <= 26; row++)
+        {
+            for (var col = 7; col <= 11; col++)
+            {
+                var i = row * width + col;
+                var word = (gp[i] << 8) | (walk[i] & 0xFF);
+                o.Add($"cell ({col}, {row}): height {height[i]} walkability {walk[i]:X} groundProperty {gp[i]:X} word {word:X4} has0x1001 {(word & 0x1001) == 0x1001}");
+            }
+        }
+
+        o.Add($"cuttable cells (walkability & 2) of the map: {walk.Count(w => (w & 2) != 0)}");
+        Save("p8.txt", o);
+    }
+
+    // ------------------------------------------------------------------------------------------------------------------ the drivers (P10, P12, P17, P18, P21, P22, P23)
+
+    private static List<string> Drive(Scn s)
+    {
+        var o = new List<string>();
+        using var r = new Run(s);
+        var a = r.A;
+        var known = new HashSet<EntityScriptProxy>(a.Entities);
+        var beanAt = Enumerable.Range(0, 7).Select(i => r.Bean(i) is { } b ? (b.PosX, b.PosY, b.PosZ) : (0, 0, 0)).ToArray();
+        var cuttable0 = CuttableCells(r);
+        var cutNow = new HashSet<uint>(cuttable0);
+        if (s.Hp0 != 10)
+        {
+            GameState.Instance.PlayerStats.Hp = (short)s.Hp0;
+            a.Hero.Hp = (short)s.Hp0;
+        }
+
+        if (s.BombKind == "interface" || s.BombKind == "forced")
+        {
+            var bomb = ((IEntityWorldContext)a.Proxy).SpawnEntityBySpriteIndex(a.Hero, false, 2, s.Bx << 16, s.By << 16, s.Bz << 16, 0) ?? throw new InvalidOperationException("the bomb was not born");
+            BombAi.SetFuse(bomb, s.BombKind == "interface" ? 2 : 240);
+            r.BombE = bomb;
+            known.Add(bomb);
+        }
+        else if (s.Throw)
+        {
+            a.Give(0x23);
+            a.SetItem(0x23);
+        }
+
+        var target = s.Name.StartsWith("b") ? 1 : -1;
+        o.Add($"# {s.Name}: hero ({s.Hx}, {s.Hy}) level {s.Level} dir {s.Dir}; bomb {s.BombKind} at ({s.Bx}, {s.By}, z {s.Bz}); seed {(s.Seed.HasValue ? s.Seed.Value.ToString("X8") : "none")}; hp0 {s.Hp0}; ticks {s.Ticks}");
+        o.Add($"construction: entities {a.Entities.Count}; hero ({F(a.Hero.PosX / 65536.0)}, {F(a.Hero.PosY / 65536.0)}, z {F(a.Hero.PosZ / 65536.0)}); bean records at ({string.Join(" ", beanAt.Select(b => "(" + (b.Item1 >> 16) + "," + (b.Item2 >> 16) + "," + (b.Item3 >> 16) + ")"))}); cuttable cells {cuttable0.Length}");
+        var b1 = r.Bean(1);
+        o.Add($"P22 contents word of the record 1 at the construction: 0x{b1?.ContentsItemId:X2}");
+        var contents = new SortedSet<uint>();
+        var statusSeq = new List<string>();
+        var deviations = new List<string>();
+        var blockZ = new List<string>();
+        int? kTick = null;
+        uint seedState = 0;
+        var stepsLine = new List<string>();
+        int firstContact = -1, firstD1 = -1;
+        var lidRows = new List<string>();
+        int? tick8B = null;
+        var first8D = false;
+        int? lastStatus = null;
+        for (var t = 1; t <= s.Ticks; t++)
+        {
+            r.Step(PadOf(t, s.Throw, s.Walk));
+            var bomb = r.Bomb;
+            var st = bomb == null ? 0 : (int)bomb.Status;
+            if (s.BombKind == "forced" && t == 5 && bomb != null)
+            {
+                bomb.Status = EntityStatus.Deactivated;
+                st = 3;
+            }
+
+            if (t == 1 && bomb != null) { o.Add($"t1: bomb at ({F(bomb.PosX / 65536.0)}, {F(bomb.PosY / 65536.0)}, z {F(bomb.PosZ / 65536.0)}) raw z {bomb.PosZ} status {st} frame box {bomb.HasFrameBox}"); }
+            if (kTick == null && st == 3)
+            {
+                kTick = t;
+                if (s.Seed.HasValue)
+                {
+                    GameRandom.RandomSeed = s.Seed.Value;
+                    seedState = (uint)GameRandom.RandomSeed;
+                }
+            }
+
+            if (lastStatus != st)
+            {
+                statusSeq.Add($"t{t}:st{st}");
+                lastStatus = st;
+            }
+
+            if (b1 != null && (kTick == null || t <= kTick + 17))
+            {
+                contents.Add(b1.ContentsItemId);
+            }
+
+            // P17: the census of the seven beans.
+            for (var i = 0; i < 7; i++)
+            {
+                var b = r.Bean(i);
+                var present = b != null && b.SpriteType == BeannoideAi.SpriteType;
+                var isTarget = i == target;
+                if (!present)
+                {
+                    if (!isTarget || firstD1 < 0 || t < firstD1 + 25)
+                    {
+                        deviations.Add($"t{t}: bean {i} absent");
+                    }
+
+                    continue;
+                }
+
+                if (!isTarget && (b!.Status != EntityStatus.Normal || b.Hp != 9 || b.TargetAnimationId != 2 || b.TouchingEntity != null || (b.PosX, b.PosY, b.PosZ) != beanAt[i]))
+                {
+                    deviations.Add($"t{t}: bean {i} st{(int)b.Status} hp{b.Hp} anim{b.TargetAnimationId} touching {(b.TouchingEntity != null)} pos ({F(b.PosX / 65536.0)}, {F(b.PosY / 65536.0)})");
+                }
+            }
+
+            if (b1 != null && target == 1)
+            {
+                if (firstContact < 0 && b1.TouchingEntity != null)
+                {
+                    firstContact = t;
+                }
+
+                if (firstD1 < 0 && b1.Hp == 0)
+                {
+                    firstD1 = t;
+                }
+            }
+
+            // new entities
+            foreach (var e in a.Entities.Where(e => !known.Contains(e)).ToList())
+            {
+                known.Add(e);
+                o.Add($"t{t}: NEW entity rec{e.EntityRefId} sprite{e.SpriteType} st{(int)e.Status} at ({F(e.PosX / 65536.0)}, {F(e.PosY / 65536.0)}, z {F(e.PosZ / 65536.0)}) kind274 {e.Bytes[0]}");
+            }
+
+            // cut cells
+            var now = new HashSet<uint>(CuttableCells(r));
+            var cut = cutNow.Where(c => !now.Contains(c)).ToList();
+            if (cut.Count > 0)
+            {
+                o.Add($"t{t}: CUT cells {string.Join(" ", cut.Select(c => "(" + (c & 0xFFFF) + "," + (c >> 16) + ")"))}");
+                cutNow = now;
+            }
+
+            // generator
+            if (kTick != null && s.Seed.HasValue && t > kTick)
+            {
+                var steps = ArrowRun.Steps(seedState, (uint)GameRandom.RandomSeed);
+                stepsLine.Add($"t{t}(K+{t - kTick}):{steps}");
+            }
+
+            var sounds = r.Heard.Played.Where(p => p.Tick == t && p.Sfx != 0).Select(p => p.Sfx).ToList();
+            var fx = r.Effects.Where(e => e.Tick == t).Select(e => e.Id).ToList();
+            var sparkCount = r.Sparks.Count(p => p.Tick == t);
+            if (sparkCount > 0)
+            {
+                o.Add($"t{t}: HIT SPARKS asked: {sparkCount} (the seam of the hit pass)");
+            }
+
+            if (sounds.Count > 0 || fx.Count > 0)
+            {
+                o.Add($"t{t}: sounds [{string.Join(",", sounds)}] effects [{string.Join(",", fx)}]");
+            }
+
+            // block
+            if (r.Block is { } blk && (t <= 10 || t == 20 || t == 100))
+            {
+                blockZ.Add($"t{t}:{F(blk.PosZ / 65536.0)}");
+            }
+
+            var ops8B = r.Ops.Where(x => x.Tick == t && x.I.ProgramStart == RockProgramStart && x.I.Opcode == 0x8B).Any();
+            if (ops8B && tick8B == null)
+            {
+                tick8B = t;
+                o.Add($"t{t}: 0x8B traced; block z {(r.Block == null ? "none" : F(r.Block.PosZ / 65536.0))}");
+            }
+
+            foreach (var op in r.Ops.Where(x => x.Tick == t && x.I.ProgramStart == RockProgramStart && (x.I.Opcode == 0x8E || x.I.Opcode == 0x5B || x.I.Opcode == 0x5E || x.I.Opcode == 0x8D || x.I.Opcode == 0x8F)))
+            {
+                if (op.I.Opcode == 0x8D && first8D)
+                {
+                    continue;
+                }
+
+                first8D |= op.I.Opcode == 0x8D;
+                o.Add($"t{t}: rock op {op.I.Opcode:X2}@pc{op.I.Pc}/{op.Pass}");
+            }
+
+            // the lid
+            if (s.Name == "l1")
+            {
+                var lid = r.Lid;
+                var dOps = string.Join(",", r.Ops.Where(x => x.Tick == t && x.I.Slot == ScriptHelper.ProgramDTouch).Select(x => $"{x.I.Opcode:X2}@{x.I.Pc}"));
+                var bOps = t <= 3 ? string.Join(",", r.Ops.Where(x => x.Tick == t && x.I.Slot == ScriptHelper.ProgramBMap).Select(x => $"{x.I.Opcode:X2}@{x.I.Pc}")) : "";
+                var cOps = t <= 3 ? string.Join(",", r.Ops.Where(x => x.Tick == t && x.I.Slot == ScriptHelper.ProgramCTick && x.I.ProgramStart != RockProgramStart).Select(x => $"{x.I.Opcode:X2}@{x.I.Pc}").Take(12)) : "";
+                lidRows.Add($"t{t}\tlid {(lid == null ? "none" : "st" + (int)lid.Status + " (" + F(lid.PosX / 65536.0) + "," + F(lid.PosY / 65536.0) + ",z" + F(lid.PosZ / 65536.0) + ") touching " + (lid.TouchingEntity != null ? "YES" : "no"))}\tflag1786 {FlagUp(1786)} fx11 {r.Fx(11)}\tD[{dOps}]\tB[{bOps}]\tC[{cOps}]");
+            }
+        }
+
+        o.Add("P21 bomb status sequence (change points): " + string.Join(" ", statusSeq));
+        o.Add($"K (first end-of-tick with the bomb in the status 3): {kTick}");
+        if (b1 != null)
+        {
+            o.Add($"P22 contents word of the record 1 up to K + 17: {string.Join(",", contents.Select(c => "0x" + c.ToString("X2")))}");
+        }
+
+        o.Add($"P17 deviations of the non-target beans: {deviations.Count}" + (deviations.Count > 0 ? "; first: " + deviations[0] + (deviations.Count > 1 ? " | " + deviations[1] : "") : ""));
+        o.Add($"target contact first tick {firstContact} (K+{(kTick == null || firstContact < 0 ? "?" : (firstContact - kTick.Value).ToString())}); D1 (life 0) first tick {firstD1} (K+{(kTick == null || firstD1 < 0 ? "?" : (firstD1 - kTick.Value).ToString())})");
+        o.Add("P23 block z: " + string.Join(" ", blockZ));
+        if (stepsLine.Count > 0)
+        {
+            o.Add("P18 steps from the seed: " + string.Join(" ", stepsLine.Take(70)));
+        }
+
+        o.Add($"cuttable cells at the end: {CuttableCells(r).Length}");
+        o.Add($"hero at the end: ({F(a.Hero.PosX / 65536.0)}, {F(a.Hero.PosY / 65536.0)}, z {F(a.Hero.PosZ / 65536.0)}) hp {a.Hero.Hp}");
+        if (lidRows.Count > 0)
+        {
+            o.Add("--- lid rows");
+            o.AddRange(lidRows);
+        }
+
+        return o;
+    }
+
+    [Fact]
+    public void Drive_B1()
+    {
+        var o = Drive(new Scn("b1", 540, 472, 6, 0, 70, "interface", 540, 552, 48));
+        Save("drive_b1.txt", o);
+    }
+
+    [Fact]
+    public void Drive_B4()
+    {
+        Save("drive_b4.txt", Drive(new Scn("b4", 540, 472, 6, 0, 70, "interface", 520, 552, 48)));
+    }
+
+    public static IEnumerable<object[]> B2Lines() => new[]
+    {
+        new object[] { "E33", 33, 0 }, new object[] { "E34", 34, 0 }, new object[] { "W33", -33, 0 }, new object[] { "W34", -34, 0 }, new object[] { "S22", 0, 22 }, new object[] { "S23", 0, 23 },
+        new object[] { "SE33S22", 33, 22 }, new object[] { "SW33S22", -33, 22 }, new object[] { "SE34S22", 34, 22 }, new object[] { "SW34S22", -34, 22 }, new object[] { "SE33S23", 33, 23 }, new object[] { "SW33S23", -33, 23 },
+        new object[] { "N17", 0, -17 }, new object[] { "N18", 0, -18 },
+    };
+
+    [Theory]
+    [MemberData(nameof(B2Lines))]
+    public void Drive_B2(string label, int dx, int dy)
+    {
+        Save("drive_b2_" + label + ".txt", Drive(new Scn("b2" + label, 540, 472, 6, 0, 70, "interface", 540 + dx, 552 + dy, 48)));
+    }
+
+    [Fact]
+    public void Drive_L1()
+    {
+        Save("drive_l1.txt", Drive(new Scn("l1", 100, 100, 0, 0, 40, "interface", 476, 190, 80)));
+    }
+
+    [Fact]
+    public void Drive_L1_Reloaded_Flag1786Up()
+    {
+        var o = new List<string>();
+        using var d = new Run(new Scn("l1r", 100, 100, 0, 0, 12, "none", 0, 0, 0, Flags: new[] { 1786 }));
+        o.Add($"flag 1786 up at the construction: {FlagUp(1786)}; lid present: {d.Lid != null}");
+        for (var t = 1; t <= 12; t++)
+        {
+            d.Step(0);
+            o.Add($"tick {t}: lid {(d.Lid == null ? "none" : "present")}; flag1786 {FlagUp(1786)}");
+        }
+
+        Save("drive_l1_reloaded.txt", o);
+    }
+
+    [Fact]
+    public void Drive_G1()
+    {
+        Save("drive_g1.txt", Drive(new Scn("g1", 780, 696, 1, 8, 60, "forced", 684, 696, 16, Seed: 0x12345679)));
+    }
+
+    [Fact]
+    public void Drive_G2()
+    {
+        Save("drive_g2.txt", Drive(new Scn("g2", 780, 696, 1, 8, 60, "forced", 684, 696, 16, Seed: 0x12345678)));
+    }
+
+    [Fact]
+    public void Drive_S1()
+    {
+        Save("drive_s1.txt", Drive(new Scn("s1", 324, 408, 5, 8, 340, "thrown", 0, 0, 0, Seed: 0x12345678, Hp0: 5, Throw: true)));
+    }
+
+    [Fact]
+    public void Drive_H1()
+    {
+        Save("drive_h1.txt", Drive(new Scn("h1", 300, 408, 5, 8, 340, "thrown", 0, 0, 0, Seed: 0x12345678, Hp0: 10, Walk: new[] { 320, 7 }, Throw: true)));
+    }
+
+    // ------------------------------------------------------------------------------------------------------------------ P3
+
+    [Fact]
+    public void P3_TheOpcode95AgainstTheK1Points()
+    {
+        var root = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", "..", "..", ".."));
+        var keys = Path.Combine(root, "docs", "plan-e20-annexe", "e20-h3e", "disc", "keys", "runA");
+        var points = new List<(string Src, int Dx, int Dy, int? First, int Count)>();
+        var grid = File.ReadAllLines(Path.Combine(keys, "rock95_m14_grid.txt"));
+        foreach (var line in grid)
+        {
+            var m = Regex.Match(line, @"^dy\s+([+-]?\d+)\s+\|(.*)$");
+            if (!m.Success)
+            {
+                continue;
+            }
+
+            var dy = int.Parse(m.Groups[1].Value);
+            var cells = Regex.Matches(m.Groups[2].Value, @"(\.|[+-]\d+)/(\d+)");
+            for (var i = 0; i < cells.Count; i++)
+            {
+                var dx = -96 + 16 * i;
+                points.Add(("grid", dx, dy, cells[i].Groups[1].Value == "." ? null : int.Parse(cells[i].Groups[1].Value), int.Parse(cells[i].Groups[2].Value)));
+            }
+        }
+
+        foreach (var (file, tag) in new[] { ("rock95_m14_axes.txt", "axes"), ("rock95_m14_edges.txt", "edges") })
+        {
+            foreach (var line in File.ReadAllLines(Path.Combine(keys, file)))
+            {
+                var m = Regex.Match(line, @"^\s*d([xy])\s+([+-]?\d+)\s+->\s+(\.|[+-]?\d+)\s+/\s+(\d+)");
+                if (!m.Success)
+                {
+                    continue;
+                }
+
+                var v = int.Parse(m.Groups[2].Value);
+                points.Add((tag, m.Groups[1].Value == "x" ? v : 0, m.Groups[1].Value == "y" ? v : 0, m.Groups[3].Value == "." ? null : int.Parse(m.Groups[3].Value), int.Parse(m.Groups[4].Value)));
+            }
+        }
+
+        var o = new List<string> { $"points read: {points.Count} (grid {points.Count(p => p.Src == "grid")}, axes {points.Count(p => p.Src == "axes")}, edges {points.Count(p => p.Src == "edges")})" };
+        var arena = new HitArena("h3e2-p3", 100, 100, null, 24, 0, 0);
+        var diffs = 0;
+        var dllWith = 0;
+        try
+        {
+            SyntheticField.Install(arena.Arc, (c, rw) => new CutBench.Cell(0, 5));
+            var keep = new HashSet<EntityScriptProxy> { arena.Hero };
+            foreach (var other in arena.Arc.Entities.Where(e => !keep.Contains(e)).ToList())
+            {
+                other.Status = EntityStatus.FlagToDestroy;
+            }
+
+            arena.Arc.Proxy.RecycleDestroyedEntities();
+            arena.EnableNativeHandlers();
+            arena.Begin();
+            var tick = 0;
+            var results = new List<bool>();
+            arena.AfterTick = _ => { };
+            foreach (var p in points)
+            {
+                var bomb = ((IEntityWorldContext)arena.Arc.Proxy).SpawnEntityBySpriteIndex(arena.Hero, false, 2, (228 + p.Dx) << 16, (408 + p.Dy) << 16, 80 << 16, 0)
+                    ?? throw new InvalidOperationException("the bomb was not born");
+                BombAi.SetFuse(bomb, 240);
+                results.Clear();
+                tick = 0;
+                arena.AfterTick = _ =>
+                {
+                    tick++;
+                    if (tick == 5)
+                    {
+                        bomb.Status = EntityStatus.Deactivated;
+                    }
+
+                    if (tick > 5)
+                    {
+                        results.Add(HitOpcodes.AnyAttackerInRectangle(arena.Arc.Entities, arena.Hero, 0x0808, 3, (8 * 24) << 16, (24 * 16) << 16, (5 * 16) << 16, (3 * 24) << 16, (3 * 16) << 16));
+                    }
+                };
+                for (var t = 1; t <= 45; t++)
+                {
+                    arena.Frame(0, 1);
+                }
+
+                var first = results.IndexOf(true);
+                var count = results.Count(x => x);
+                var dllFirst = first < 0 ? (int?)null : first + 1;
+                if (dllFirst != null) { dllWith++; }
+                if (dllFirst != p.First || count != p.Count)
+                {
+                    diffs++;
+                    o.Add($"DIFF {p.Src} ({p.Dx}, {p.Dy}): oracle first {(p.First?.ToString() ?? ".")} count {p.Count}; DLL first {(dllFirst?.ToString() ?? ".")} count {count}");
+                }
+
+                bomb.Status = EntityStatus.FlagToDestroy;
+                arena.Arc.Proxy.RecycleDestroyedEntities();
+            }
+        }
+        finally
+        {
+            arena.Dispose();
+        }
+
+        o.Add($"P3 differences: {diffs} of {points.Count}; points where the oracle has a Result 1: {points.Count(p => p.First != null)}; points where the DLL has one: {dllWith}");
+        Save("p3.txt", o);
+    }
+}

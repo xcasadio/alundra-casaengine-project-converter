@@ -1,0 +1,61 @@
+# l1: hero (100, 100) level 0 dir 0; bomb interface at (476, 190, z 80); seed none; hp0 10; ticks 40
+construction: entities 21; hero (100.00, 100.00, z 0.00); bean records at ((132,424,80) (540,552,48) (660,456,80) (684,744,16) (156,504,80) (180,840,64) (324,488,80)); cuttable cells 179
+P22 contents word of the record 1 at the construction: 0x47
+t1: bomb at (476.00, 190.00, z 80.00) raw z 5242880 status 2 frame box False
+t1: NEW entity rec10 sprite252 st2 at (1044.00, 696.00, z 16.00) kind274 0
+t1: NEW entity rec21 sprite252 st2 at (1068.00, 696.00, z 16.00) kind274 0
+t1: NEW entity rec22 sprite252 st2 at (1056.00, 696.00, z 32.00) kind274 0
+t1: NEW entity rec24 sprite243 st2 at (480.00, 184.00, z 80.00) kind274 0
+t1: sounds [162] effects []
+t5: sounds [46] effects []
+t21: HIT SPARKS asked: 1 (the seam of the hit pass)
+t23: sounds [230] effects []
+P21 bomb status sequence (change points): t1:st2 t4:st3
+K (first end-of-tick with the bomb in the status 3): 4
+P22 contents word of the record 1 up to K + 17: 0x47
+P17 deviations of the non-target beans: 0
+target contact first tick -1 (K+?); D1 (life 0) first tick -1 (K+?)
+P23 block z: t1:160.00 t2:160.00 t3:159.50 t4:158.50 t5:157.00 t6:155.00 t7:152.50 t8:149.50 t9:146.00 t10:144.00 t20:144.00
+cuttable cells at the end: 179
+hero at the end: (100.00, 100.00, z 0.00) hp 10
+--- lid rows
+t1	lid st2 (480.00,184.00,z80.00) touching no	flag1786 False fx11 0	D[]	B[30@72,2D@77,2D@79,2D@81,02@83,FF@186,00@188,31@192,FF@204,55@208,31@213,FF@236,BD@240,BF@243,06@248,00@251,30@428,2D@433,FF@435]	C[]
+t2	lid st2 (476.00,180.00,z80.00) touching no	flag1786 False fx11 0	D[]	B[FF@186,FF@189,FF@204,FF@236,2C@252,04@254,AD@267,03@276,AD@279,03@288,AD@291,03@300,31@303,00@251,FF@435]	C[62@476,63@480,FF@484,62@476,63@480,FF@484,62@476,63@480,FF@484,65@464,FF@472]
+t3	lid st2 (476.00,180.00,z80.00) touching no	flag1786 False fx11 0	D[]	B[FF@186,FF@189,FF@204,FF@236,2C@252,04@254,AD@267,03@276,AD@279,03@288,AD@291,03@300,31@303,00@251,FF@435]	C[FF@484,FF@484,FF@484,FF@472]
+t4	lid st2 (476.00,180.00,z80.00) touching no	flag1786 False fx11 0	D[]	B[]	C[]
+t5	lid st2 (476.00,180.00,z80.00) touching no	flag1786 False fx11 0	D[]	B[]	C[]
+t6	lid st2 (476.00,180.00,z80.00) touching no	flag1786 False fx11 0	D[]	B[]	C[]
+t7	lid st2 (476.00,180.00,z80.00) touching no	flag1786 False fx11 0	D[]	B[]	C[]
+t8	lid st2 (476.00,180.00,z80.00) touching no	flag1786 False fx11 0	D[]	B[]	C[]
+t9	lid st2 (476.00,180.00,z80.00) touching no	flag1786 False fx11 0	D[]	B[]	C[]
+t10	lid st2 (476.00,180.00,z80.00) touching no	flag1786 False fx11 0	D[]	B[]	C[]
+t11	lid st2 (476.00,180.00,z80.00) touching no	flag1786 False fx11 0	D[]	B[]	C[]
+t12	lid st2 (476.00,180.00,z80.00) touching no	flag1786 False fx11 0	D[]	B[]	C[]
+t13	lid st2 (476.00,180.00,z80.00) touching no	flag1786 False fx11 0	D[]	B[]	C[]
+t14	lid st2 (476.00,180.00,z80.00) touching no	flag1786 False fx11 0	D[]	B[]	C[]
+t15	lid st2 (476.00,180.00,z80.00) touching no	flag1786 False fx11 0	D[]	B[]	C[]
+t16	lid st2 (476.00,180.00,z80.00) touching no	flag1786 False fx11 0	D[]	B[]	C[]
+t17	lid st2 (476.00,180.00,z80.00) touching no	flag1786 False fx11 0	D[]	B[]	C[]
+t18	lid st2 (476.00,180.00,z80.00) touching no	flag1786 False fx11 0	D[]	B[]	C[]
+t19	lid st2 (476.00,180.00,z80.00) touching no	flag1786 False fx11 0	D[]	B[]	C[]
+t20	lid st2 (476.00,180.00,z80.00) touching no	flag1786 False fx11 0	D[]	B[]	C[]
+t21	lid st2 (476.00,180.00,z80.00) touching YES	flag1786 False fx11 0	D[]	B[]	C[]
+t22	lid st3 (476.00,180.00,z80.00) touching no	flag1786 True fx11 0	D[87@544,04@547,05@550,5D@553,FF@555]	B[]	C[]
+t23	lid st4 (476.00,180.00,z80.00) touching no	flag1786 True fx11 1	D[]	B[]	C[]
+t24	lid none	flag1786 True fx11 1	D[]	B[]	C[]
+t25	lid none	flag1786 True fx11 1	D[]	B[]	C[]
+t26	lid none	flag1786 True fx11 1	D[]	B[]	C[]
+t27	lid none	flag1786 True fx11 1	D[]	B[]	C[]
+t28	lid none	flag1786 True fx11 1	D[]	B[]	C[]
+t29	lid none	flag1786 True fx11 1	D[]	B[]	C[]
+t30	lid none	flag1786 True fx11 1	D[]	B[]	C[]
+t31	lid none	flag1786 True fx11 1	D[]	B[]	C[]
+t32	lid none	flag1786 True fx11 1	D[]	B[]	C[]
+t33	lid none	flag1786 True fx11 1	D[]	B[]	C[]
+t34	lid none	flag1786 True fx11 1	D[]	B[]	C[]
+t35	lid none	flag1786 True fx11 1	D[]	B[]	C[]
+t36	lid none	flag1786 True fx11 1	D[]	B[]	C[]
+t37	lid none	flag1786 True fx11 1	D[]	B[]	C[]
+t38	lid none	flag1786 True fx11 1	D[]	B[]	C[]
+t39	lid none	flag1786 True fx11 1	D[]	B[]	C[]
+t40	lid none	flag1786 True fx11 1	D[]	B[]	C[]

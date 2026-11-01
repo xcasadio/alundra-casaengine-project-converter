@@ -1,0 +1,32 @@
+# s1: hero (324, 408) level 5 dir 8; bomb thrown at (0, 0, z 0); seed 12345678; hp0 5; ticks 340
+construction: entities 20; hero (324.00, 408.00, z 80.00); bean records at ((132,424,80) (540,552,48) (660,456,80) (684,744,16) (156,504,80) (180,840,64) (324,488,80)); cuttable cells 179
+P22 contents word of the record 1 at the construction: 0x47
+t1: NEW entity rec10 sprite252 st2 at (1044.00, 696.00, z 16.00) kind274 0
+t1: NEW entity rec21 sprite252 st2 at (1068.00, 696.00, z 16.00) kind274 0
+t1: NEW entity rec22 sprite252 st2 at (1056.00, 696.00, z 32.00) kind274 0
+t1: NEW entity rec24 sprite243 st2 at (480.00, 184.00, z 80.00) kind274 0
+t1: sounds [162] effects []
+t4: NEW entity rec-1 sprite2 st2 at (317.91, 408.00, z 80.00) kind274 240
+t4: sounds [44] effects []
+t50: sounds [26] effects []
+t73: sounds [24] effects []
+t246: sounds [46] effects []
+t266: CUT cells (12,24)
+t266: sounds [31] effects [2]
+t270: rock op 8E@pc505/programs
+t295: NEW entity rec23 sprite115 st1 at (228.00, 408.00, z 144.00) kind274 0
+t295: 0x8B traced; block z 144.00
+t295: rock op 8F@pc512/programs
+t296: rock op 5B@pc523/programs
+t296: rock op 5E@pc527/programs
+t297: rock op 8D@pc532/programs
+t321: sounds [52] effects []
+P21 bomb status sequence (change points): t1:st0 t4:st2 t245:st3 t298:st4 t299:st0
+K (first end-of-tick with the bomb in the status 3): 245
+P22 contents word of the record 1 up to K + 17: 0x47
+P17 deviations of the non-target beans: 0
+target contact first tick -1 (K+?); D1 (life 0) first tick -1 (K+?)
+P23 block z: t1:160.00 t2:160.00 t3:159.50 t4:158.50 t5:157.00 t6:155.00 t7:152.50 t8:149.50 t9:146.00 t10:144.00 t20:144.00 t100:144.00
+P18 steps from the seed: t246(K+1):1 t247(K+2):2 t248(K+3):3 t249(K+4):4 t250(K+5):5 t251(K+6):6 t252(K+7):7 t253(K+8):8 t254(K+9):9 t255(K+10):10 t256(K+11):11 t257(K+12):12 t258(K+13):13 t259(K+14):14 t260(K+15):15 t261(K+16):16 t262(K+17):17 t263(K+18):18 t264(K+19):19 t265(K+20):20 t266(K+21):22 t267(K+22):23 t268(K+23):24 t269(K+24):25 t270(K+25):26 t271(K+26):27 t272(K+27):28 t273(K+28):29 t274(K+29):30 t275(K+30):31 t276(K+31):32 t277(K+32):33 t278(K+33):34 t279(K+34):35 t280(K+35):36 t281(K+36):37 t282(K+37):38 t283(K+38):39 t284(K+39):40 t285(K+40):41 t286(K+41):42 t287(K+42):43 t288(K+43):44 t289(K+44):45 t290(K+45):46 t291(K+46):47 t292(K+47):48 t293(K+48):49 t294(K+49):50 t295(K+50):51 t296(K+51):52 t297(K+52):53 t298(K+53):54 t299(K+54):55 t300(K+55):56 t301(K+56):57 t302(K+57):58 t303(K+58):59 t304(K+59):60 t305(K+60):61 t306(K+61):62 t307(K+62):63 t308(K+63):64 t309(K+64):-1 t310(K+65):-1 t311(K+66):-1 t312(K+67):-1 t313(K+68):-1 t314(K+69):-1 t315(K+70):-1
+cuttable cells at the end: 178
+hero at the end: (317.91, 408.00, z 80.00) hp 7
