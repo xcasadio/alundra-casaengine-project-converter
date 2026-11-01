@@ -311,14 +311,14 @@ public sealed class HeroItemUseTests : IDisposable
     [Fact]
     public void A4_TheStubOfAnItemAnotherSliceCarries_StartsNothing_PlaysNoSound_AndJournalsTheCall_TheSeamedStartDoesPutTheItemInUse()
     {
-        // E20.h3b: the bomb 0x23 is no stub any more (its entries are BombAi's); E20.h2: nor is the cape 0x20 (SandCape's); E20.h3c: nor are the beans 0x1F (BeansAi's); the item 0x2D (h4) is still one.
-        const uint Stub = 0x2D;
+        // E20.h3b: the bomb 0x23 is no stub any more (its entries are BombAi's); E20.h2: nor is the cape 0x20 (SandCape's); E20.h3c: nor are the beans 0x1F (BeansAi's); E20.h4f1: nor is the water tome 1 0x2D (WaterTome1Ai's); the item 0x2E (h4f2) is still one.
+        const uint Stub = 0x2E;
         var rig = NewRig(item: (int)Stub);
         var journal = new List<string>();
         PlayerManager.ItemStubCallsForTests = journal;
 
         Front(rig, Right);
-        Assert.Equal(new[] { "start 0x2D" }, journal);
+        Assert.Equal(new[] { "start 0x2E" }, journal);
         Assert.Equal(0u, rig.Hero.ItemInUse);
         Assert.Empty(rig.Sounds.Requests);
         Assert.Equal(Moving, rig.Hero.TargetAnimationId);
@@ -327,7 +327,7 @@ public sealed class HeroItemUseTests : IDisposable
         rig.Hero.TargetAnimationId = Idle;
         Front(rig, Right);
         Assert.Equal(Stub, rig.Hero.ItemInUse);
-        Assert.Equal(new[] { "start 0x2D" }, journal); // the seam replaced the stub.
+        Assert.Equal(new[] { "start 0x2E" }, journal); // the seam replaced the stub.
     }
 
     [Fact]

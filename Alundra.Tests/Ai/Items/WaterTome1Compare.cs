@@ -20,8 +20,30 @@ namespace Alundra.Tests.Ai.Items;
 /// </summary>
 internal static class WaterTome1Compare
 {
-    /// <summary>What of a key is compared: the last line, the interruption (the hero is poorer from that line, R-EL-6, and never has a life), the line where the DLL's orbs are the destroyed ones of the line before (the lock keys, D-H4F1-12 (4)).</summary>
-    internal sealed record Options(int? Last = null, int? Hurt = null, int? OrbsSkippedAt = null);
+    /// <summary>
+    /// What of a key is compared: the last line, the interruption (the hero is poorer from that line, R-EL-6, and never has a life), the line where the DLL's orbs are the destroyed ones of the line before (the lock keys, D-H4F1-12 (4)), and the release made once
+    /// (<paramref name="ReleasedOnce"/>, D-H4F1-9): the DLL of production writes one more -1 to the word <c>+0x290</c> of an orb at its release, so from the first line where the key's word of that orb is 0 (the line of the release) the word is the key's less one; no other column changes. Not set for a key that already has the corrected release (<c>_circfix</c>).
+    /// </summary>
+    internal sealed record Options(int? Last = null, int? Hurt = null, int? OrbsSkippedAt = null, bool ReleasedOnce = false);
+
+    /// <summary>The word <c>+0x290</c> the DLL is expected to hold: the key's, less one from the line of the release of the orb (the first line of this entity where the key's word is 0) when the release is made once.</summary>
+    private static int Expected290(WaterTome1Key key, int tick, int slot, WaterTome1Key.KeyEntity k, Options options)
+    {
+        if (!options.ReleasedOnce || k.Type != WaterTome1Run.Orb)
+        {
+            return k.W290;
+        }
+
+        for (var t = tick; t >= 1 && key.At(t).Ents.TryGetValue(slot, out var e) && e.Id == k.Id; t--)
+        {
+            if (e.W290 == 0)
+            {
+                return k.W290 - 1;
+            }
+        }
+
+        return k.W290;
+    }
 
     /// <summary>The tick of birth of an entity in the key: the slot was free at the tick before (absent, or in the status 4 that frees it for the tick after), or held another entity.</summary>
     private static bool IsBirth(WaterTome1Key key, int tick, int slot)
@@ -160,7 +182,7 @@ internal static class WaterTome1Compare
             Check("+0x284", r.Word284, k.W284);
             Check("+0x288", r.Word288, k.W288);
             Check("+0x28C", r.Word28C, k.W28C);
-            Check("+0x290", r.Word290, k.W290);
+            Check("+0x290", r.Word290, Expected290(key, tick, slot, k, options));
             Check("+0xCC", r.Push0, k.Cc);
             Check("+0xD0", r.Push1, k.D0);
             Check("final x (+0xDC)", r.FinalX, k.Dc);

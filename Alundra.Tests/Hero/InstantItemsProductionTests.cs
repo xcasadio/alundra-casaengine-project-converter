@@ -101,10 +101,9 @@ public sealed class InstantItemsProductionTests : IDisposable
         Assert.Equal(0u, rig.Hero.ItemInUse);
     }
 
-    /// <summary>The entries that h1 does not carry stay what they were: the three silent stubs of h0a that remain (<c>0x2D</c>, <c>0x2E</c>, <c>0x32</c>) journal their start (the paired positive of the test above); the beans (E20.h3c, <c>0x1F</c>), the cape (E20.h2), the bomb and the tomes are wired and journal no stub.</summary>
+    /// <summary>The entries that h1 does not carry stay what they were: the silent stub of h0a that remains (<c>0x2E</c>, E20.h4f2) journals its start (the paired positive of the test above); the beans (E20.h3c, <c>0x1F</c>), the cape (E20.h2), the bomb and the tomes are wired and journal no stub.</summary>
     [Theory]
     [InlineData(0x1Fu, false)]
-    [InlineData(0x2Du, true)]
     [InlineData(0x2Eu, true)]
     [InlineData(0x20u, false)]
     [InlineData(0x23u, false)]

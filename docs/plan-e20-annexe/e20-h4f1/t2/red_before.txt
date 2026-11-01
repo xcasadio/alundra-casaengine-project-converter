@@ -1,0 +1,14 @@
+Échoué Alundra.Tests.Ai.Items.WindTome1ProductionTests.P5_TheInvariants_TheRegistryOfProductionHoldsTheSame31Keys_TheWiredWeaponTypesAreTheSame_NothingIsRegisteredForTheSprite22 [1 ms]
+Échoué Alundra.Tests.Ai.Items.WindTome1AiTests.E1_NoKeyIsAddedToTheRegistryOfProduction_TheCountIsTheOneOfTheStartingHead [< 1 ms]
+Échoué Alundra.Tests.Ai.Items.WaterTome1ProductionTests.P1_RondWithTheTome45Alone_TheKeyOfCastHoldsThroughTheEntriesOfTheObject_ThreeOrbsAt42_62_82_TheHealAt112_TheReleaseAt342_TheItemFreedAt343_TheMagic3 [617 ms]
+Échoué Alundra.Tests.Ai.Items.WaterTome1ProductionTests.P2_OneTargetAtTheRelease_TheKeyOfTgtDropNearQfixHoldsAtTheSettingsOfProduction_TheDropDrawsAsTheKey [659 ms]
+Échoué Alundra.Tests.Ai.Items.WaterTome1ProductionTests.P3_AnInterruptionAtTheTick62_TheKeyOfHurt62Holds_TheItemFreedAt62_EveryLivingOrbGivesItsEffect26ThenIsDestroyed [576 ms]
+Échoué Alundra.Tests.Ai.Items.WaterTome1ProductionTests.P4_TheProductionRegistryHandlesTheCodeOfTheType19_AnEmptyOneLacksC75 [9 ms]
+Échoué Alundra.Tests.Ai.Items.WaterTome1ProductionTests.P5_TheCircleHeldRightAfterTheRelease_TheKeyOfCircleHold343_350Circfix_TheOrbsAreReleasedOnce_TheNewCastOf343Starts_TheLandingsAre381And382 [691 ms]
+Échoué Alundra.Tests.Ai.Projectiles.WaveSwordLifeTests.V3_TheProductionRegistryHoldsTheKeysOfItsClasses_TheWaveTypesHaveC61AndE10InLineAndNoOtherProgram_TheInvariantHoldsForThem [11 ms]
+Échoué Alundra.Tests.Ai.Projectiles.ChargedArrowAiTests.C2_TheProductionRegistry_HoldsTheKeyForTheType7_AndItsCountIsTheSumOfTheCountsOfTheClasses [< 1 ms]
+Échoué Alundra.Tests.Ai.Projectiles.BallFlamesTests.M3_TheProductionRegistryHoldsC60AndE9_ForTheSixBallTypesAlone_AndItsCountIsTheSumOfTheCountsOfTheClassesPlusTwoKeys [< 1 ms]
+Échoué Alundra.Tests.Ai.Objects.LiftableAiRegistrationTests.R1_TheKeyIsInTheSlotCOnly_AndTheCountOfTheProductionRegistryIsTheSumOfTheCountsOfTheClasses [< 1 ms]
+Échoué Alundra.Tests.Ai.NativeSpriteRegistryTests.ProductionRunner_RegistryHoldsTheHandlersOfTheBeannoidTheMurutaTheSwordWaveAndThePickupObjects_AndTheSwitchIsOn [< 1 ms]
+Échoué!  - échec :    12, réussite :   254, ignorée(s) :     0, total :   266, durée : 34 s - Alundra.Tests.dll (net9.0)
+(green before, not listed: WaterTome1ProductionTests.P6_..., HeroItemUseTests.A4_TheStubOfAnItemAnotherSliceCarries_... on 0x2E, InstantItemsProductionTests.P7 without its 0x2D case)

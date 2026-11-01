@@ -118,7 +118,7 @@ public sealed class WindTome1ProductionTests : IDisposable
     [Fact]
     public void P5_TheInvariants_TheRegistryOfProductionHoldsTheSame31Keys_TheWiredWeaponTypesAreTheSame_NothingIsRegisteredForTheSprite22()
     {
-        Assert.Equal(31 + BeansAi.Keys.Count + WindTome2Ai.Keys.Count, NativeSpriteRegistry.CreateForProduction().Count); // E20.h3c: the 31 keys of the head of h4e1 the two of the beans (C73, E21) and the one of the wind tome 2 (C65, E20.h4e2).
+        Assert.Equal(31 + BeansAi.Keys.Count + WindTome2Ai.Keys.Count + WaterTome1Ai.Keys.Count, NativeSpriteRegistry.CreateForProduction().Count); // E20.h3c: the 31 keys of the head of h4e1 the two of the beans (C73, E21) the one of the wind tome 2 (C65, E20.h4e2) and the one of the water tome 1 (C75, E20.h4f1).
         Assert.Equal(new[] { 3, 4, 7, 11, 12, 14, 15, 27, 28, 29 }, PlayerManager.ProductionWiredWeaponTypes.OrderBy(t => t).ToArray());
     }
 

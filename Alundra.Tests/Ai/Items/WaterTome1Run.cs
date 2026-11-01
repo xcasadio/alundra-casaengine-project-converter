@@ -162,11 +162,21 @@ internal sealed class WaterTome1Run : IDisposable
     internal static WaterTome1Run ForKey(string name, WaterTome1Key key, Settings? settings = null)
     {
         var m = key.Info;
-        return new WaterTome1Run(new Scenario(name, m.Ticks, m.Seed, m.HeroX, m.HeroY, m.Hp, m.HpMax, m.Hurt, m.Targets, m.Remove, FieldOf(name), PadOf(name), null), settings ?? SettingsOf(name));
+        return new WaterTome1Run(new Scenario(name, m.Ticks, m.Seed, m.HeroX, m.HeroY, m.Hp, m.HpMax, m.Hurt, m.Targets, m.Remove, FieldOf(name), PadOf(name), null), settings ?? SettingsOf(name), production: false);
+    }
+
+    /// <summary>
+    /// The bench of a key through the PRODUCTION path (E20.h4f1 T2): the scenario, the relief and the pad are the key's, the three seams of h0a are NOT installed, so the three entries <c>0x2D</c> of <see cref="PlayerManager"/> alone start, drive and cancel the tome, and C75 is the handler that <see cref="NativeSpriteRegistry.CreateForProduction"/> registered in the registry of the runner
+    /// (looked up before the registry is replaced; a registry without the key leaves the code a no-op, as the game would). The settings of the query and the release are those of production, whatever the key's name says.
+    /// </summary>
+    internal static WaterTome1Run ForKeyInProduction(string name, WaterTome1Key key)
+    {
+        var m = key.Info;
+        return new WaterTome1Run(new Scenario(name, m.Ticks, m.Seed, m.HeroX, m.HeroY, m.Hp, m.HpMax, m.Hurt, m.Targets, m.Remove, FieldOf(name), PadOf(name), null), SettingsOf(name), production: true);
     }
 
     /// <summary>The scenarios of the five keys of the critic: the hero at (40, 100) (the edge), the lock of the player's controls in the head of the tick T (the locked branch of <see cref="PlayerManager"/>, which calls the cancellation), 62 blocks (the one-free table), the Cross at the ticks 200 to 202 (the hero jumps).</summary>
-    internal static WaterTome1Run ForCritic(string name) => new(CriticScenario(name), new Settings(false, 3, false));
+    internal static WaterTome1Run ForCritic(string name) => new(CriticScenario(name), new Settings(false, 3, false), production: false);
 
     internal static Scenario CriticScenario(string name)
     {
@@ -184,7 +194,7 @@ internal sealed class WaterTome1Run : IDisposable
 
     private IEntityWorldContext World => (IEntityWorldContext)Arena.Arc.Proxy;
 
-    private WaterTome1Run(Scenario scenario, Settings settings)
+    private WaterTome1Run(Scenario scenario, Settings settings, bool production)
     {
         _scenario = scenario;
         _settings = settings;
@@ -220,23 +230,40 @@ internal sealed class WaterTome1Run : IDisposable
                 Arena.Targets.Add(PutBlock(x, y));
             }
 
-            PlayerManager.ItemStartForTests = PlayerManager.TomeStart;
-            PlayerManager.ItemDriverForTests = (hero, _) => WaterTome1Ai.Drive(hero);
-            PlayerManager.ItemCancelForTests = (hero, item) =>
+            if (!production)
             {
-                if (item is Item or 0x2E)
+                PlayerManager.ItemStartForTests = PlayerManager.TomeStart;
+                PlayerManager.ItemDriverForTests = (hero, _) => WaterTome1Ai.Drive(hero);
+                PlayerManager.ItemCancelForTests = (hero, item) =>
                 {
-                    WaterTome1Ai.Cancel(hero);
-                }
-            };
+                    if (item is Item or 0x2E)
+                    {
+                        WaterTome1Ai.Cancel(hero);
+                    }
+                };
+            }
 
-            // The registry of the runner is replaced by an empty one holding the test handler of C75 for the type 19 alone: the sprite 25 and the others run their own programs (the precedent FireTome1Run, D-H4D2-10).
+            // The registry of the runner is replaced by an empty one holding the handler of C75 for the type 19 alone: the sprite 25 and the others run their own programs (the precedent FireTome1Run, D-H4D2-10). In production the handler is the one the registry of production held (looked up BEFORE the replacement).
             var runner = Arena.Arc.Runner;
             runner.NativeHandlersEnabled = false;
             EventProgramRunner.NativeSpriteTypeFilterForTests = new HashSet<int> { Orb };
+            NativeSpriteHandler? production75 = null;
+            if (production)
+            {
+                runner.NativeSprites.TryGet(ScriptHelper.ProgramCTick, WaterTome1Ai.OrbCode, Orb, out production75);
+            }
+
             typeof(EventProgramRunner).GetField("<NativeSprites>k__BackingField", BindingFlags.Instance | BindingFlags.NonPublic)!.SetValue(runner, new NativeSpriteRegistry());
-            _registrations.Add(runner.NativeSprites.Register(ScriptHelper.ProgramCTick, WaterTome1Ai.OrbCode, new[] { Orb }, (entity, context, state) =>
-                WaterTome1Ai.OrbTick(entity, Arena.Hero, context.SpawnedEntities, TargetQuery.StoredCount(context.SpawnedEntities), _settings.InclusiveBound, _settings.SortThreshold, (state.TickPad.ButtonsHold & PadState.Circle) != 0, _settings.ReleaseOnce)));
+            if (!production)
+            {
+                _registrations.Add(runner.NativeSprites.Register(ScriptHelper.ProgramCTick, WaterTome1Ai.OrbCode, new[] { Orb }, (entity, context, state) =>
+                    WaterTome1Ai.OrbTick(entity, Arena.Hero, context.SpawnedEntities, TargetQuery.StoredCount(context.SpawnedEntities), _settings.InclusiveBound, _settings.SortThreshold, (state.TickPad.ButtonsHold & PadState.Circle) != 0, _settings.ReleaseOnce)));
+            }
+            else if (production75 is not null)
+            {
+                _registrations.Add(runner.NativeSprites.Register(ScriptHelper.ProgramCTick, WaterTome1Ai.OrbCode, new[] { Orb }, production75));
+            }
+
             NativeEffects.CreatedForTests = slot => _events.Add((_tick, $"fx({slot.TargetEffect},{slot.TargetAnimation},{slot.X},{slot.Y},{slot.Z})"));
         }
         catch
