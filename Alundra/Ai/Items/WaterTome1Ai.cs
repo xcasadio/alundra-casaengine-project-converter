@@ -196,6 +196,12 @@ internal static class WaterTome1Ai
         }
     }
 
+    /// <summary>The pilot <c>0x80035790</c> (skeleton of the tests first, E20.h4f1 T1 bis): answers 0 and does nothing.</summary>
+    internal static int Drive(EntityScriptProxy hero) => 0;
+
+    /// <summary>The pilot with the entities and the count given (skeleton of the tests first).</summary>
+    internal static int Drive(EntityScriptProxy hero, IReadOnlyList<EntityScriptProxy> entities, int count) => 0;
+
     /// <summary>The cancellation <c>0x80034C54</c> of the items <c>0x2D</c> and <c>0x2E</c>, as the entry of the item runs it: the count is the one of the world, the effects are created at once on the effect stage. See the class.</summary>
     internal static void Cancel(EntityScriptProxy hero)
     {
