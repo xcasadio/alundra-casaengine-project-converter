@@ -1,0 +1,5 @@
+P24 sounds after a direct LargeHeart call: 0
+P18 aimed/unaimed first results checked 272, mismatches 0
+P-dir aimed vectors checked 200, direction differences 0
+P-dir int.MinValue component: id=4030 dx=-2147483648 dy=-2147483648 binary=12 dll=12
+P-dir int.MinValue component: id=4031 dx=-2147483648 dy=-2147483648 binary=12 dll=12

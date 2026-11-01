@@ -1,0 +1,87 @@
+P1   PASS  the catalog: prefab 19 exists, A 254, C 75, E 0, break effect 8, born flags 0x32034
+P1   PASS  no orb before 42; born at 42, 62, 82 in the cases 1, 2, 3, status 2, PosZ 524289, flags, X/Y, the eight words, radius 0 (no step at S)  [{1: True, 2: True, 3: True}]
+P2   PASS  S+1: radius 80, angle 31, duration 299, X/Y, PosZ 524288, AdjustedForce (42240, 29600), PreviousAdjustedForce consumed to 0, Force 0
+P3   PASS  walk_east: the push of every orbit tick equals the relation with the hero of the end of the previous tick (837 pushes)  [bad=0]
+P3   PASS  walk_south_west: the push of every orbit tick equals the relation with the hero of the end of the previous tick (476 pushes)  [bad=0]
+P3   PASS  walk_north_into_wall: the push of every orbit tick equals the relation with the hero of the end of the previous tick (270 pushes)  [bad=0]
+P4   PASS  the heal at 112: Hp 4 -> 10, the sound 49 once, four effects 14 animation 0 at the hero, binary Z 1048577 (seen at the end of 113 after one update: position minus force)  [effects=4]
+P4   PASS  the generator after the frame 112 equals the key rng2; the head of every tick equals the key rng0 (so the 8 draws of the heal are the DLL's)
+P4   PASS  the heal counter 29 at 111, 30 at 112, 60 at 142
+P5   PASS  the lift at 342: flags 0x32134, ForceZ 622592, the three pushes
+P5   PASS  three draws at 342 (a random direction each)
+P5   PASS  tgt_drop_near: no draw at 342 (an aimed drop)
+P5   MEASURE controller at the lift: 342:slot1: controller=yes gravity before=0 after=0 maxfall before=0 after=0 flags before=0x32034 after=0x32134 walkabilityMask before=64 after=64
+P5   FAIL  the controller gravity is the map's after ResyncControllerFromFlags and 0 before it  [MEASURED 0 before and 0 after (ApplyGravitySettingsToController zeroes Settings.Gravity and MaxFallSpeed), WalkabilityMask 64 before and after; the flight (ForceZ, Z, landings) equals the key with and without the resync call (run with H4F1_NORESYNC=1: same survey)]
+P6   PASS  the orbs 1 and 3 land at 381 (PosZ 0, on the ground), the orb 2 hit the west edge at 380 (x 589824, ForceAdjusted 1) and dies at 381
+P6   PASS  the in-line E1 gives the break effect 8 at each death; the cases are free at 383  [[(382, [589824, 9675808, 524289]), (383, [14982240, 8466400, 1]), (383, [13903408, 6076224, 1])]]
+P7   PASS  cast: the hero animation 0x34 at 142, the item freed at 343
+P7   PASS  table_full: freed at 169, not at 168
+P8   PASS  hurt62: item, orbs (status, X, Y, Z), the effects 26 and the sound 23 equal the key at every tick; no sound 49 when T <= 112
+P8   PASS  hurt112: item, orbs (status, X, Y, Z), the effects 26 and the sound 23 equal the key at every tick; no sound 49 when T <= 112
+P8   PASS  hurt143: item, orbs (status, X, Y, Z), the effects 26 and the sound 23 equal the key at every tick; no sound 49 when T <= 112
+P8   PASS  hurt300: item, orbs (status, X, Y, Z), the effects 26 and the sound 23 equal the key at every tick; no sound 49 when T <= 112
+P8   PASS  hurt43: item, orbs (status, X, Y, Z), the effects 26 and the sound 23 equal the key at every tick; no sound 49 when T <= 112
+P9   PASS  tgt_orbit_touch: the touch at 49 (block FrameCollisionTickCounter 25), nine steps of the generator, the orb status 4 at 50
+P9   MEASURE the block Hp at 50 is 5000 in the bench (the key holds 4936 from the oracle's damage stub: D-H4D2-11, the Hp of the blocks is not compared; the plan's P9 does not state it)
+P10  PASS  wall_col5: all columns equal to the key up to min(tc, tcD) - 1 = 72  [[]]
+P10  MEASURE wall_col5: tc(key)=73 (plan 73) tcD(dll)=73; per orb [ForceAdjusted raised / not Normal] key {'1': (80, 81), '2': (108, 109)} dll {'1': (80, 81), '2': (74, 75)}; item freed key 169 dll 169; floor 169; tm=130 tm+2 alive in dll: []
+P10  PASS  wall_col5: (a) no orb lives at the row tm + 2 = 132 in the DLL
+P10  PASS  wall_col5: (b) the item is freed at rel + 1 = 170 at the latest and not before 169  [freed 169]
+P10  PASS  wall_col5: (c) the last row: Hp and magic equal the key  [(10, 3) (10, 3)]
+P10  PASS  wall_col5: tcD is present and within one tick of tc (R-EL-5)  [tc=73 tcD=73]
+P10  PASS  step_hb1_col5_9: all columns equal to the key up to min(tc, tcD) - 1 = 72  [[]]
+P10  MEASURE step_hb1_col5_9: tc(key)=73 (plan 73) tcD(dll)=73; per orb [ForceAdjusted raised / not Normal] key {'1': (80, 81), '2': (108, 109)} dll {'1': (80, 81), '2': (74, 75)}; item freed key 169 dll 169; floor 169; tm=130 tm+2 alive in dll: []
+P10  PASS  step_hb1_col5_9: (a) no orb lives at the row tm + 2 = 132 in the DLL
+P10  PASS  step_hb1_col5_9: (b) the item is freed at rel + 1 = 170 at the latest and not before 169  [freed 169]
+P10  PASS  step_hb1_col5_9: (c) the last row: Hp and magic equal the key  [(10, 3) (10, 3)]
+P10  PASS  step_hb1_col5_9: tcD is present and within one tick of tc (R-EL-5)  [tc=73 tcD=73]
+P10  PASS  walk_north_into_wall: all columns equal to the key up to min(tc, tcD) - 1 = 126  [[]]
+P10  MEASURE walk_north_into_wall: tc(key)=127 (plan 127) tcD(dll)=127; per orb [ForceAdjusted raised / not Normal] key {'1': (195, 196), '2': (184, 185), '3': (178, 179)} dll {'1': (128, 129), '2': (152, 153), '3': (176, 177)}; item freed key 197 dll 178; floor 169; tm=195 tm+2 alive in dll: []
+P10  PASS  walk_north_into_wall: (a) no orb lives at the row tm + 2 = 197 in the DLL
+P10  PASS  walk_north_into_wall: (b) the item is freed at rel + 1 = 198 at the latest and not before 169  [freed 178]
+P10  PASS  walk_north_into_wall: (c) the last row: Hp and magic equal the key  [(10, 3) (10, 3)]
+P10  PASS  walk_north_into_wall: tcD is present and within one tick of tc (R-EL-5)  [tc=127 tcD=127]
+P11  PASS  edge_west_x20: the first orb dies at 64 (key 64) at x = 589824 with ForceAdjusted 1
+P11  PASS  edge_north_y10: the first orb dies at 53 (key 53) at y = 393216 with ForceAdjusted 1
+P11  PASS  edge_east_x1235: the first orb dies at 47 (key 47) at x = 81133568 with ForceAdjusted 1
+P11  PASS  edge_south_y950: the first orb dies at 69 (key 69) at y = 62455808 with ForceAdjusted 1
+P12  PASS  circle_tap_200: the sound 3 at 200, the item freed at 348
+P12  PASS  circle_hold_330_360: the item freed at 374
+P13  PASS  circle_hold_343_350 (ReleaseOnce false): ForceZ 622592 and three draws at every tick 342..350, the orbs on the ground at 396 and dead at 397 as the key (the 397 of the plan is the death row); the new cast at 343 (45, phase 0, counter 0, mp 2, animation 0x32)  [dll ground 396 dead 397 key ground 396 dead 397]
+P13  PASS  circle_hold_343_350_circfix (ReleaseOnce true): on the ground at 381 and 382; the new cast at 343  [ground rows [381, 382]]
+P14  PASS  table_full: no orb, no exception, freed at 169
+P14  PASS  table_one_free: one orb, the case 63
+P14  PASS  table_two_free: two orbs, the cases 62 and 63
+P15  PASS  attack attribute & 0xF = 9 and power 64 in the animation 0 (S+1) and 1 (342)
+P16  PASS  the animation 0 -> 1 at 66, 86, 106 (target animation; the current animation lags one tick in the DLL: see MEASURE) and the box 24x16x23 from then (20x14x23 before)  [dll [66, 86, 106] key [66, 86, 106]]
+P16  MEASURE CurrentAnimationId: 4294967295 at the births S and S+1, 0 from S+2, 1 at [67, 87, 107] (the key: 0 from S, 1 at [66, 86, 106]); the TargetAnimationId equals the key at every tick
+P17  PASS  StoredCount equals the key count at 341 to 343 (tgt_drop_near, tgt_three, tgt_topslot)
+P18  MEASURE P24 sounds after a direct LargeHeart call: 0
+P18  MEASURE P18 aimed/unaimed first results checked 272, mismatches 0
+P18  MEASURE P-dir aimed vectors checked 200, direction differences 0
+P18  MEASURE P-dir int.MinValue component: id=4030 dx=-2147483648 dy=-2147483648 binary=12 dll=12
+P18  MEASURE P-dir int.MinValue component: id=4031 dx=-2147483648 dy=-2147483648 binary=12 dll=12
+P18  PASS  DistanceKey(orb, first) equals the binary key of every vector with a first result (272); the direction port equals the binary direction on the 200 aimed vectors (the two int.MinValue corner vectors included)
+P19  PASS  tgt_two_wrong_order__prod (production settings) equals the key tgt_two_wrong_order_qfix  [rows differing 0]
+P19  PASS  tgt_topslot__prod (production settings) equals the key tgt_topslot_qfix  [rows differing 0]
+P19  PASS  tgt_drop_near__prod (production settings) equals the key tgt_drop_near  [rows differing 0]
+P19  PASS  tgt_three__prod (production settings) equals the key tgt_three  [rows differing 0]
+P20  PASS  cast: ForceX/Y 0 and AdjustedForceX/Y = the push written during the whole free orbit (837 orb-ticks)  [bad=0]
+P21  PASS  crit_edge_west_x40: orbs die at 175, 199, 223 at x 589824; the item freed at 224 (not 223, not 225); orbs and item equal the critic key at every tick  [bad ticks [] dead [175, 199, 223]]
+P22  PASS  lock200: the lock bit at the head of 200 reaches the seam (CancelItemMode, MovePlayer locked branch) and gives the effects 26 in the order of the cases at the key positions (x3), the orbs destroyed, the item freed at 200, no draw  [got ['fx(26,0,7956400,5472800,524289)', 'fx(26,0,4276528,6257248,524289)', 'fx(26,0,7202560,7867744,524289)']]
+P22  MEASURE lock200: at the row 200 the DLL holds the destroyed orbs with the status 4 (3 of them, recycled at the next row); the critic key holds none at that row (its emulation destroys at the head of the tick)
+P22  MEASURE lock200 cancel stack at the seam: ['200:MovePlayer < RunEntityBlock < Update < OneFrame']
+P22  PASS  lock342: the lock bit at the head of 342 reaches the seam (CancelItemMode, MovePlayer locked branch) and gives the effects 26 in the order of the cases at the key positions (x3), the orbs destroyed, the item freed at 342, no draw  [got ['fx(26,0,7711840,6459360,524289)', 'fx(26,0,6006400,6061600,524289)', 'fx(26,0,6192688,7100224,524289)']]
+P22  MEASURE lock342: at the row 342 the DLL holds the destroyed orbs with the status 4 (3 of them, recycled at the next row); the critic key holds none at that row (its emulation destroys at the head of the tick)
+P22  MEASURE lock342 cancel stack at the seam: ['342:MovePlayer < RunEntityBlock < Update < OneFrame']
+P22  PASS  lockfull100: the lock bit at the head of 100 reaches the seam (CancelItemMode, MovePlayer locked branch) and gives the effects 26 in the order of the cases at the key positions (x1), the orbs destroyed, the item freed at 100, no draw  [got ['fx(26,0,5460112,6040864,524289)']]
+P22  MEASURE lockfull100: at the row 100 the DLL holds the destroyed orbs with the status 4 (1 of them, recycled at the next row); the critic key holds none at that row (its emulation destroys at the head of the tick)
+P22  MEASURE lockfull100 cancel stack at the seam: ['100:MovePlayer < RunEntityBlock < Update < OneFrame']
+P23  PASS  crit_jump200: the orb Z (binary) equals the key at every orbit tick (653 orb-ticks, 0 bad); the orb Z follows the hero Z of the previous tick + 0x80000 on 237 of the orbit ticks of the case 1 in the key
+site MEASURE hero_in_water_cols3_5: the cancel seam is reached at ['2:Driver < MovePlayer < RunEntityBlock < Update']
+P25  PASS  cast, the orb of the case 2: FinalForceX -134272 at 380 and 381 (381 status 4), AdjustedForceX -139008, ForceAdjusted 1
+P25  PASS  cast: FinalForceX/Y equals the key dc/e0 at every row (the lift tick included)  [[]]
+P25  PASS  wall_col5: FinalForceX/Y equals dc/e0 on every row up to 72 (the first contact of the key is 73); HalvingStepSearch bounds no compared tick (the equality holds)  [[]]
+P25  MEASURE wall_col5 at the first contacts (t, slot, FinalForceX, AdjustedForceX): [(73, '1', 149088, 149088), (73, '2', 55920, 55920), (74, '1', 168960, 168960)]
+
+clauses: 66, PASS 65, FAIL 1

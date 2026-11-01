@@ -1,0 +1,3 @@
+prefab 19: True
+header 19: A(load)=254 C(tick)=75 D(touch)=0 E(deactivate)=0 interact=0 offset=(-9,-6,0) size=(19,13,24) more=0x34 pick=0x20 fpst=0x3
+born: flags=0x32034 breakEffect=8 A=254 C=75 slot=1 z=1 status=Loaded
