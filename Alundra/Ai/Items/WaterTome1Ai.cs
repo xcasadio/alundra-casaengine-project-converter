@@ -13,7 +13,7 @@ namespace Alundra.Ai.Items;
 
 /// <summary>
 /// E20.h4f1 (docs/plan-e20-heros.md section 1.31.9, D-H4F1-1 to D-H4F1-12): the water tome 1, the item <c>0x2D</c>: the table of the births of the pilot <c>0x80035790</c> (<see cref="Table"/>), the native handler C75 (<c>0x8007BD8C</c>, slot C) for the sprite type 19, the orb (<see cref="OrbTick(EntityScriptProxy, IEntityWorldContext, GameState)"/>),
-/// and the cancellation <c>0x80034C54</c> (<see cref="Cancel(EntityScriptProxy)"/>). The pilot itself (<c>Drive</c>) is the phase A2 of the slice, the entries <c>0x2D</c> of the three seams of the item in use and the key of C75 in <see cref="NativeSpriteRegistry.CreateForProduction"/> its phase B: in the phase A1 this class is inert in production (the tests install the key themselves). The heal <c>0x80032F84</c> is
+/// and the cancellation <c>0x80034C54</c> (<see cref="Cancel(EntityScriptProxy)"/>). The pilot <c>0x80035790</c> (<see cref="Drive(EntityScriptProxy)"/>, the phase A2 of the slice) is called by the seam of the tests only: the entries <c>0x2D</c> of the three seams of the item in use and the key of C75 in <see cref="NativeSpriteRegistry.CreateForProduction"/> are its phase B: in the phases A1 and A2 this class is inert in production (the tests install the key themselves). The heal <c>0x80032F84</c> is
 /// <see cref="HeroHeals.LargeHeart"/> (E20.e0c). The program A254 of the sprite 19 is empty and its E0 is in line in <see cref="EventProgramRunner"/>: neither is registered.
 /// <list type="bullet">
 /// <item><description>C75, each tick of an orb from the tick after its birth. Unless the Circle is held (the bit <c>0x20</c> of the pad, a halfword) the duration (<c>+0x290</c>, <see cref="TomeWords.ReadAiWord"/> 4) loses one; held, it is frozen (D-H4F1-10). <b>Duration above zero, the orbit</b>: the radius (<c>+0x288</c>) tends to the target of its mode
@@ -196,11 +196,152 @@ internal static class WaterTome1Ai
         }
     }
 
-    /// <summary>The pilot <c>0x80035790</c> (skeleton of the tests first, E20.h4f1 T1 bis): answers 0 and does nothing.</summary>
-    internal static int Drive(EntityScriptProxy hero) => 0;
+    /// <summary>The answers of the pilot: 0, the item is still in use; 1, it is finished or was cancelled by the guard (the wrapper of the binary, <c>0x8003634C</c>, increments the counter after the pilot and frees the item on a non-zero answer).</summary>
+    private const int StillInUse = 0;
 
-    /// <summary>The pilot with the entities and the count given (skeleton of the tests first).</summary>
-    internal static int Drive(EntityScriptProxy hero, IReadOnlyList<EntityScriptProxy> entities, int count) => 0;
+    private const int Finished = 1;
+
+    /// <summary>The heal at the 30th call of the phase 1 (the counter after its increment) and the end pose at the 60th (and after).</summary>
+    private const int HealCall = 30;
+
+    private const int EndCall = 60;
+
+    /// <summary>An orb is born 8 px above the hero's Z: <c>0x80000</c>.</summary>
+    private const int BirthLift = 0x80000;
+
+    /// <summary>The first mode of an orb: 1, the second target (p1) first.</summary>
+    private const int BirthMode = 1;
+
+    /// <summary>
+    /// The pilot <c>0x80035790</c> of the item <c>0x2D</c> (0: still in use; 1: finished, or cancelled by the guard), called every tick of the item (the counter is 0 at its first call, the tick after the start; the wrapper increments it after the pilot and frees the item when the pilot answers non-zero). The count of the sweeps is the highest slot of the entities born
+    /// (<see cref="TargetQuery.StoredCount"/>). <b>Phase 0</b>: the guard of the slope (<see cref="PlayerManager.TomeSlopeGuard"/>: non-zero, the answer), then the records of the <see cref="Table"/> while the counter has reached their tick (signed): <b>a birth at the equality only</b>, never for a record the counter went past; the sentinel (the counter has reached the last record: 80 or more) puts the heal counter
+    /// (<see cref="EntityScriptProxy.ItemHealCounter"/>) to 0 and the phase to 1 and answers 0, the phase 1 running at the next tick, not in this call; a record after the counter's tick ends the loop with the answer 0. <b>The birth</b>: an orb of the sprite 19 (global page, direction 0) at the hero's X and Y and 8 px above his Z, by the interface; a refused birth writes nothing and the loop goes on. The words:
+    /// <c>+0x274</c> p0, <c>+0x278</c> p1, <c>+0x27C</c> p2, <c>+0x280</c> p3 ALONE (the decompilation ranges p3 times the counter, wrongly: D5), <c>+0x284</c> 1, <c>+0x288</c> 0, <c>+0x28C</c> the base plus p3 times the counter by the remainder of the C (signed), <c>+0x290</c> the duration less the counter; no number is drawn, no sound is played.
+    /// <b>Phase 1</b>: the guard, then the heal counter up by one (signed); at 30 the heal (<see cref="HeroHeals.LargeHeart"/>, E20.e0c) and the sound <c>0x31</c> (<see cref="NativeEffects.LifeVesselSfx"/>) once; at 60 or more the end pose <c>0x34</c> and the phase 2; the answer is 0. <b>Phase 2</b>, with no guard: 0 while the animation is <c>0x34</c>; otherwise 1 when the count is 0 or less; otherwise the slots 1 to the count INCLUDED
+    /// are swept, an entity of the type 19 with a duration (<c>+0x290</c>) above zero (signed) answers 0 whatever its STATUS (an orb dead or deactivated still holds the item until it is recycled), and 1 when none does. Any other phase, negative ones included: 0, nothing written. The hero is not moved.
+    /// </summary>
+    internal static int Drive(EntityScriptProxy hero)
+        => hero.ScriptHost is IEntityWorldContext world
+            ? Drive(hero, world.SpawnedEntities, TargetQuery.StoredCount(world.SpawnedEntities))
+            : Drive(hero, Array.Empty<EntityScriptProxy>(), -1);
+
+    /// <summary>The pilot with the entities and the count given (the word <c>[0x80134360]</c> of the vectors, -1 included: no slot): see <see cref="Drive(EntityScriptProxy)"/>.</summary>
+    internal static int Drive(EntityScriptProxy hero, IReadOnlyList<EntityScriptProxy> entities, int count)
+    {
+        switch (hero.ItemUsePhase)
+        {
+            case 0:
+                return Birth(hero);
+            case 1:
+                return Heal(hero);
+            case 2:
+                return Wait(hero, entities, count);
+            default:
+                return StillInUse;
+        }
+    }
+
+    private static int Birth(EntityScriptProxy hero)
+    {
+        var guard = PlayerManager.TomeSlopeGuard(hero);
+        if (guard != 0)
+        {
+            return guard;
+        }
+
+        var counter = hero.ItemUseCounter;
+        foreach (var entry in Table)
+        {
+            if (counter < entry.Tick)
+            {
+                return StillInUse;
+            }
+
+            if (counter == entry.Tick)
+            {
+                BirthOrb(hero, entry, counter);
+            }
+        }
+
+        // The sentinel: the counter has reached every record (a counter of 0xFFFF or more reads past the table in the binary: the item is freed long before).
+        hero.ItemHealCounter = 0;
+        hero.ItemUsePhase = 1;
+        return StillInUse;
+    }
+
+    private static void BirthOrb(EntityScriptProxy hero, TableEntry entry, int counter)
+    {
+        var orb = (hero.ScriptHost as IEntityWorldContext)?.SpawnEntityBySpriteIndex(hero, false, OrbType, hero.PosX, hero.PosY, unchecked(hero.PosZ + BirthLift), 0);
+        if (orb is null)
+        {
+            return;
+        }
+
+        unchecked
+        {
+            TomeWords.Write274(orb, entry.P0);
+            orb.DelayOrAngleOrEntityId = entry.P1;
+            orb.ItemState = entry.P2;
+            TomeWords.WriteAiWord(orb, Step, entry.P3);
+            TomeWords.WriteAiWord(orb, Mode, BirthMode);
+            TomeWords.WriteAiWord(orb, Radius, 0);
+            TomeWords.WriteAiWord(orb, Angle, (entry.Base + entry.P3 * counter) % 256); // the remainder of the C: signed.
+            TomeWords.WriteAiWord(orb, Duration, entry.Duration - counter);
+        }
+    }
+
+    private static int Heal(EntityScriptProxy hero)
+    {
+        var guard = PlayerManager.TomeSlopeGuard(hero);
+        if (guard != 0)
+        {
+            return guard;
+        }
+
+        var call = unchecked(hero.ItemHealCounter + 1);
+        hero.ItemHealCounter = call;
+        if (call == HealCall)
+        {
+            var host = hero.ScriptHost;
+            if (host is IEntityWorldContext world)
+            {
+                HeroHeals.LargeHeart(world, host.GameState, hero);
+            }
+
+            host?.SoundPlayer?.PlaySfx(NativeEffects.LifeVesselSfx);
+        }
+
+        if (call >= EndCall)
+        {
+            hero.TargetAnimationId = PlayerManager.TomeEndAnimationId;
+            hero.ItemUsePhase = 2;
+        }
+
+        return StillInUse;
+    }
+
+    private static int Wait(EntityScriptProxy hero, IReadOnlyList<EntityScriptProxy> entities, int count)
+    {
+        if (hero.TargetAnimationId == PlayerManager.TomeEndAnimationId)
+        {
+            return StillInUse;
+        }
+
+        if (count <= 0)
+        {
+            return Finished;
+        }
+
+        foreach (var entity in entities)
+        {
+            if (entity.Slot >= 1 && entity.Slot <= count && entity.SpriteType == OrbType && TomeWords.ReadAiWord(entity, Duration) > 0)
+            {
+                return StillInUse;
+            }
+        }
+
+        return Finished;
+    }
 
     /// <summary>The cancellation <c>0x80034C54</c> of the items <c>0x2D</c> and <c>0x2E</c>, as the entry of the item runs it: the count is the one of the world, the effects are created at once on the effect stage. See the class.</summary>
     internal static void Cancel(EntityScriptProxy hero)
