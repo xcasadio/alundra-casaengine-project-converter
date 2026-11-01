@@ -651,6 +651,24 @@ public sealed class WaterTome1AiTests : IDisposable
     }
 
     [Fact]
+    public void K2_TheRelease_TheMaskOfTheQueryIsTheClassABitAlone_AnEntityOfTheBit4WithoutTheClassABitIsNotAimedAt_NextToTheClassAThatIs()
+    {
+        const ulong seed = 0x13579BDF;
+
+        var orb = ReadyToRelease();
+        var hitsClassA = Enemy(2, orb.PosX + 10 * Pixel, orb.PosY, EntityFlags.HitsClassA);
+        GameRandom.RandomSeed = seed;
+        Tick(orb, Hero(), false, false, hitsClassA);
+        Assert.Equal(1, Steps((uint)seed, unchecked((uint)GameRandom.RandomSeed))); // the bit 4 alone does not pass the mask: a lucky direction.
+
+        var next = ReadyToRelease();
+        var classA = Enemy(2, next.PosX + 10 * Pixel, next.PosY, EntityFlags.ClassA | EntityFlags.HitsClassA);
+        GameRandom.RandomSeed = seed;
+        Tick(next, Hero(), false, false, classA);
+        Assert.Equal(0, Steps((uint)seed, unchecked((uint)GameRandom.RandomSeed))); // the bit 1 passes: aimed, no number drawn.
+    }
+
+    [Fact]
     public void K2_TheRelease_RaisesTheFlagsBy0x2130_SetsTheZForceTo0xA0000_AndPushesTheFlightAtTheSameTick()
     {
         var orb = ReadyToRelease();
