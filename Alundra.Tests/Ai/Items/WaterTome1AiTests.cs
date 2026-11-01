@@ -374,10 +374,11 @@ public sealed class WaterTome1AiTests : IDisposable
         bool Released(WaterTome1Vectors.Vector v) => v.Wrote(FireTome1Vectors.Word(FireTome1Vectors.SlotOf(v.Argument), 0x278)) && v.Wrote(FireTome1Vectors.Word(FireTome1Vectors.SlotOf(v.Argument), 0x274)) && v.Wrote(FireTome1Vectors.Word(FireTome1Vectors.SlotOf(v.Argument), 0x6C));
         var released = vectors.Where(Released).ToList();
         var aimed = released.Where(v => !v.Wrote(FireTome1Vectors.GeneratorWord)).ToList(); // an aimed release draws no number.
-        Assert.Equal(885, released.Count);
-        Assert.Equal(200, aimed.Count);
+        Assert.Equal(515, released.Count); // the duration reached zero: 484 of the kinds release and release-range, 31 of the kind orbit (its last tick of the orbit).
+        Assert.Equal(231, aimed.Count);
+        Assert.Equal(200, aimed.Count(v => v.Kind is "release" or "release-range")); // T0's 200 aimed vectors (the key below 0x3840, signed), 16 of them by range.
         Assert.Equal(16, aimed.Count(v => v.Kind == "release-range"));
-        Assert.Equal(685, released.Count(v => v.Wrote(FireTome1Vectors.GeneratorWord))); // the random direction: no result (613) or a result too far (72).
+        Assert.Equal(284, released.Count(v => v.Wrote(FireTome1Vectors.GeneratorWord))); // the random direction: no result or a result too far.
 
         // The corner (-32 768 px on both axes): the key is 2^31, negative as an int, and the target is kept (two vectors, both aimed).
         var corner = new List<int>();
@@ -431,6 +432,7 @@ public sealed class WaterTome1AiTests : IDisposable
     [InlineData(250, 1)] // 257 & 255.
     [InlineData(249, 0)] // 256 & 255.
     [InlineData(24, 31)] // no wrap.
+    [InlineData(200, 207)] // the high bit of the byte is kept: 0xFF, not 0x7F.
     [InlineData(255, 6)]
     public void K2_TheAngleAdvancesByTheStep_AndIsMaskedTo255(int before, int after)
     {

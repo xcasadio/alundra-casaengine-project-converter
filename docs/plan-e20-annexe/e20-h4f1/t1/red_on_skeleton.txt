@@ -1,6 +1,6 @@
 # E20.h4f1 T1 phase A1, tests first: red on the skeleton (WaterTome1Ai with no behaviour, TomeWords.ReadAiWord/WriteAiWord returning 0 and writing nothing)
 # Release, neutralised copy, filter FullyQualifiedName~WaterTome1|FullyQualifiedName~TomeWordsTests, --blame-hang-timeout 60s: 81 test cases, 54 fail, 27 pass.
-# The 27 green: the 21 existing TomeWordsTests cases (T1 of h4d2, untouched), the 6 cases of WaterTome1HealTests (h1): the heal is HeroHeals.LargeHeart since E20.e0c, so (h1) is a guard, green before and after, as the heals of E20.h1 (InstantItemsVectorTests).
+# The 27 green: the 19 existing TomeWordsTests cases (T1 of h4d2, untouched), the 6 cases of WaterTome1HealTests (h1) (the heal is HeroHeals.LargeHeart since E20.e0c, so (h1) is a guard, green before and after, as the heals of E20.h1 in InstantItemsVectorTests), and 2 cases the zeros of the skeleton satisfy: T2 (index 0, value 0) and K2 angle (249 -> 0). The case K2 angle (200 -> 207) was added after this run (it makes the mutant 'angle mask 0x7F' die in (k2), not only in (k1)); on the skeleton it fails like its siblings (the angle reads 0).
 
 ## red (54)
 Alundra.Tests.Ai.Items.TomeWordsTests.T2_AnAiWordWritten_IsReadBack_WhateverItsSign_AtEachOfTheFivePairs(index: 0, value: 65536)

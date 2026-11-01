@@ -23,11 +23,17 @@ internal static class TomeWords
         entity.Bytes[3] = (byte)(value >> 24);
     }
 
-    /// <summary>T1 skeleton: the 32-bit signed words <c>+0x280</c> to <c>+0x290</c> (no behaviour yet).</summary>
-    internal static int ReadAiWord(EntityScriptProxy entity, int index) => 0;
+    /// <summary>
+    /// E20.h4f1 (D-H4F1-2): the signed 32-bit word number <paramref name="index"/> (0 to 4) of <c>+0x280</c> to <c>+0x290</c> of <paramref name="entity"/>, a pair of halfwords of <see cref="EntityScriptProxy.AIValues"/>, the low one first (<c>AIValues[2 index]</c> is the low half, <c>AIValues[2 index + 1]</c> the high one). The orb of the water tome 1 keeps its
+    /// step, its mode, its radius, its angle and its duration there. Proper to the tomes (D-E20-55): <see cref="EntityScriptProxy"/> carries no accessor of its own.
+    /// </summary>
+    internal static int ReadAiWord(EntityScriptProxy entity, int index)
+        => (entity.AIValues[2 * index] & 0xFFFF) | (entity.AIValues[2 * index + 1] << 16);
 
-    /// <summary>T1 skeleton.</summary>
+    /// <summary>Writes the word <paramref name="index"/> (0 to 4) of <c>+0x280</c> to <c>+0x290</c> as two halfwords, the low one first (see <see cref="ReadAiWord"/>).</summary>
     internal static void WriteAiWord(EntityScriptProxy entity, int index, int value)
     {
+        entity.AIValues[2 * index] = unchecked((short)value);
+        entity.AIValues[2 * index + 1] = unchecked((short)(value >> 16));
     }
 }
