@@ -129,9 +129,12 @@ public sealed class TestSavesTests : IDisposable
     // E20.h3c T2 (docs/plan-e20-heros.md section 1.30.4a, D-H3C-6): the preset of the beans, the last of the table. `haricots-m144`: the map 144, tile (11, 17, 1), the weapon loadout with the beans (item 0x1F), the beans on the Circle, no flag. The pot (the entity record 42, sprite 153) stands two tiles north of the cell: the beans thrown to the north land on it (docs/plan-e20-annexe/e20-h3c/t3/results.md, F1; the proof is BeansProductionTests.P4 on the real cells; the tile (11, 16) does not work, the ledge of the row 14 stops the bean).
     private const string BeansPresetName = "haricots-m144";
 
+    // E20.h3e1 T1 (docs/plan-e20-heros.md section 1.30.4c, D-H3E-4): the preset of the secret rock, the last of the table. `roche-m10`: the map 10, tile (6, 27, 0) (the pixel (156, 440)), the flags G215 and G712 alone, the weapon loadout (the bomb 35 among its items), the bomb on the Circle, the basic sword, life 10 of 10.
+    private const string RockPresetName = "roche-m10";
+
     private static readonly string[] ArmourPresetNames = ["blessure-m15-tissu", "blessure-m15-cuir", "blessure-m15-ancienne", "blessure-m15-argent"];
 
-    private static readonly string[] AllPresetNames = [Day3.Name, Day4.Name, .. WeaponPresetNames, SwimPresetName, WallPresetName, .. PickupPresetNames, GrassPresetName, ElevatorPresetName, BarricadePresetName, LiftPresetName, LiftPlatformPresetName, C4Map22PresetName, C4Map70PresetName, .. ChestPresetNames, LegendM14PresetName, LegendM7PresetName, .. HurtPresetNames, .. ArmourPresetNames, OlenPresetName, TorchPresetName, DropsPresetName, BombPresetName, HealPresetName, .. CapePresets.Select(c => c.Name), SlidePresetName, BeansPresetName];
+    private static readonly string[] AllPresetNames = [Day3.Name, Day4.Name, .. WeaponPresetNames, SwimPresetName, WallPresetName, .. PickupPresetNames, GrassPresetName, ElevatorPresetName, BarricadePresetName, LiftPresetName, LiftPlatformPresetName, C4Map22PresetName, C4Map70PresetName, .. ChestPresetNames, LegendM14PresetName, LegendM7PresetName, .. HurtPresetNames, .. ArmourPresetNames, OlenPresetName, TorchPresetName, DropsPresetName, BombPresetName, HealPresetName, .. CapePresets.Select(c => c.Name), SlidePresetName, BeansPresetName, RockPresetName];
 
     public static TheoryData<string> WeaponNames => new([.. WeaponPresetNames, GrassPresetName, LegendM14PresetName]);
 
@@ -147,7 +150,7 @@ public sealed class TestSavesTests : IDisposable
     }
 
     [Fact]
-    public void TheFortyThreePresets_AreListed_InTheOrderOfTheTable()
+    public void TheFortyFourPresets_AreListed_InTheOrderOfTheTable()
     {
         Assert.Equal(AllPresetNames, TestSaves.Presets.Select(p => p.Name));
         Assert.Equal(AllPresetNames.Length, TestSaves.Presets.Count);
@@ -763,6 +766,30 @@ public sealed class TestSavesTests : IDisposable
         Assert.Equal(((short)10, (short)10, (short)1, (short)0x1F), (save.Hp, save.HpMax, save.WeaponId, save.ItemId));
         Assert.True(save.TryValidate(rules, out var error), error);
         Assert.Equal("test-" + BeansPresetName, TestSaves.Presets.Single(p => p.Name == BeansPresetName).Slot);
+    }
+
+    [Fact]
+    public void TheRockPreset_IsTheWeaponLoadoutOnTheCellOfTheMap10_WithTheFlags215And712Alone_AndTheBombOnTheCircle()
+    {
+        var rules = RealRules();
+        var save = Build(RockPresetName);
+
+        // Map 10 ("Overworld 2,1-10"), tile (6, 27), level 0: the pixel (6 * 24 + 12, 27 * 16 + 8) = (156, 440), the departure of the arc (r2a) (docs/plan-e20-annexe/e20-h3e/h3e1/t0c/table_b.md).
+        Assert.Equal(10, save.InitialMapId);
+        Assert.Equal((6, 27, 0), (save.CameraTileX, save.CameraTileY, save.CameraTileZ));
+        Assert.Equal((6 * 24 + 12, 27 * 16 + 8), (156, 440));
+
+        // G215 is the word 6 (215 / 32), bit 23 (215 % 32): 0x00800000; G712 is the word 22 (712 / 32), bit 8 (712 % 32): 0x00000100; nothing else is set (G714 stays down: with it the gift of the bomb is skipped).
+        for (var word = 0; word < save.GameFlags.Length; word++)
+        {
+            Assert.Equal(word == 6 ? 0x00800000u : word == 22 ? 0x00000100u : 0u, save.GameFlags[word]);
+        }
+
+        // The bomb (item 0x23, raw index 2 * 0x23 + 1 = 71) owned once and on the Circle; the weapon slot 1 with the basic sword; life 10 of 10.
+        Assert.Equal(1, (int)save.NumberOfItems[71]);
+        Assert.Equal(((short)10, (short)10, (short)1, (short)0x23), (save.Hp, save.HpMax, save.WeaponId, save.ItemId));
+        Assert.True(save.TryValidate(rules, out var error), error);
+        Assert.Equal("test-" + RockPresetName, TestSaves.Presets.Single(p => p.Name == RockPresetName).Slot);
     }
 
     [Fact]

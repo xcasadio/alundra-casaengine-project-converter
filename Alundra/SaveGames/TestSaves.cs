@@ -260,6 +260,11 @@ public static class TestSaves
         // agree to the pixel and the tick: docs/plan-e20-annexe/e20-h3c/t0/results.md, P2). The weapon loadout with the beans (item 0x1F) added, the beans on the Circle, the basic sword, life 10 of 10, no flag. A save cannot carry the direction (always south): press Up to turn north, the Circle (the beans are born in the hands),
         // the Square (they are thrown); the pot wakes when they land on it (the animation 1 and the sound 31; its jump is h3d).
         new Preset("haricots-m144", "test-haricots-m144", 144, 11, 17, 1, [], [], [], Loadout(31), Weapon: 1, Item: 31),
+
+        // E20.h3e1 T1 (docs/plan-e20-heros.md section 1.30.4c, D-H3E-4, Q-H3E-3 answered A): the secret rock of the map 10 ("Overworld 2,1-10"). Tile (6, 27), level 0, the pixel (156, 440), the departure of the arc (r2a) and of the keys of docs/plan-e20-annexe/e20-h3e/h3e1/t0c/table_b.md: the flags G215 and G712 raised (the gift of the bomb needs them and the chain
+        // carried so far does not raise them), the weapon loadout (the bomb, item 35, among its items) with the bomb on the Circle and the basic sword, life 10 of 10. A save cannot carry the direction (always south): turn east first. The bomb dropped without moving falls just short of the rock (nothing opens); half a step towards the rock, the throw opens it
+        // without hurting Alundra (the camera shakes, a sack of 5 coins jumps out); one step further (the tile (7, 27)) Alundra is hurt by her own bomb; stuck to the rock the bomb rebounds and opens nothing; a second bomb does not reopen it; leave the map and come back: the rock is shut again.
+        new Preset("roche-m10", "test-roche-m10", 10, 6, 27, 0, [215u, 712u], [], [], Loadout(), Weapon: 1, Item: 35),
     ];
 
     /// <summary>Finds a preset by its exact name.</summary>

@@ -308,6 +308,16 @@ For the beans in the hands (docs/plan-e20-heros.md section 1.30.4a, "E20.h3c"): 
 
 A save does not carry the direction (always south): press Up briefly first to turn north (the pot is a wall: the hero cannot walk up to it, and the landing follows his position: measured on the real map, from 0 to 9 ticks of Up the throw wakes the pot, from 10 ticks on the bean stops on the ledge and dies in the air). Press the Circle: the beans are born in the hands (sound 44) and Alundra lifts them; there is no limit on their number and no timer, they can be held for ever (the Start menu stays closed while they are held). Press the Square to throw them (34.5 pixels east or west, 23 north or south); they break 3 ticks after landing (the effect 8). Thrown to the north from this cell they land on the pot (21 pixels in front of the hero, y 259, z 32) and the pot wakes: its animation and the sound 31 (its sparks and its great jump are E20.h3d's). Carried into deep water they go out in smoke, and they fall from the hands when Alundra is hurt.
 
+### Rock preset (E20.h3e1)
+
+For the secret rock of the map 10 ("Overworld 2,1-10", docs/plan-e20-heros.md section 1.30.4c, "E20.h3e1"): the cell (6, 27) of the map 10, level 0 (the pixel (156, 440)), with the flags G215 and G712 raised (the silent gift of the bomb by the automaton B[8] needs both, and the chain carried so far raises neither), the weapon loadout (the bomb, item 35, among its items), the bomb on the Circle and the basic sword (life 10/10).
+
+| Preset | Map, tile, z | Flag | Owned | Equipped |
+|---|---|---|---|---|
+| `roche-m10` | 10 (Overworld 2,1-10), (6, 27), 0 | G215, G712 | the kit, the weapon loadout (the bomb 35 and the others) | the basic sword, the bomb on the Circle |
+
+A save does not carry the direction (always south): turn east first (the rock stands to the east, its face at x = 205). Press the Circle and then the Square without moving: the bomb falls just short of the rock and nothing opens. Take half a step towards the rock, then drop and throw: the explosion opens the rock without hurting Alundra, the camera shakes about 0.4 s later and a sack of 5 coins jumps out towards her (walk into it to pick it up, or away to leave it). One more step towards the rock (the tile (7, 27)) and Alundra is hurt by her own bomb (10 to 5), the rock opens all the same. Stuck to the rock (less than one tile) the bomb rebounds and opens nothing. A second bomb does not reopen the rock; leave the map and come back: it is shut again (as the original). Stay west of the column 26: east of it the tutorial scene starts (the flags G215 and G712 raise two more characters on this map).
+
 ## What a save cannot carry
 
 - the temporary flags (id 0x8000 and above): the tool refuses them;
