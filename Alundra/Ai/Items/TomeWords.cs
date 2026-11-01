@@ -22,4 +22,12 @@ internal static class TomeWords
         entity.Bytes[2] = (byte)(value >> 16);
         entity.Bytes[3] = (byte)(value >> 24);
     }
+
+    /// <summary>T1 skeleton: the 32-bit signed words <c>+0x280</c> to <c>+0x290</c> (no behaviour yet).</summary>
+    internal static int ReadAiWord(EntityScriptProxy entity, int index) => 0;
+
+    /// <summary>T1 skeleton.</summary>
+    internal static void WriteAiWord(EntityScriptProxy entity, int index, int value)
+    {
+    }
 }

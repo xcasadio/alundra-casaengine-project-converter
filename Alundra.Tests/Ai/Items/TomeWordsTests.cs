@@ -103,4 +103,79 @@ public sealed class TomeWordsTests
         Assert.Equal((7, 9), (TomeWords.Read274(entity), TomeWords.Read274(clone)));
         Assert.True(clone.Bytes.SequenceEqual(new byte[] { 9, 0, 0, 0 }));
     }
+
+    // E20.h4f1 T1, test (t2) (docs/plan-e20-heros.md section 1.31.9, D-H4F1-2): the signed 32-bit words +0x280 to +0x290, five pairs of the halfwords of AIValues, the low halfword first.
+
+    [Theory]
+    [InlineData(0, 0)]
+    [InlineData(1, 1)]
+    [InlineData(2, -1)]
+    [InlineData(3, 0x7FFF8000)] // the low halfword is negative as a short: the read must not sign-extend it into the high one.
+    [InlineData(4, int.MinValue)]
+    [InlineData(0, 0x00010000)]
+    [InlineData(1, 0x0001FFFF)]
+    [InlineData(2, -65536)]
+    [InlineData(3, -32768)]
+    [InlineData(4, 0x12345678)]
+    [InlineData(4, -2)]
+    public void T2_AnAiWordWritten_IsReadBack_WhateverItsSign_AtEachOfTheFivePairs(int index, int value)
+    {
+        var entity = new EntityScriptProxy();
+
+        TomeWords.WriteAiWord(entity, index, value);
+
+        Assert.Equal(value, TomeWords.ReadAiWord(entity, index));
+    }
+
+    [Fact]
+    public void T2_TheWordIsTwoHalfwords_TheLowFirst_TheHighSecond_AtTheFiveOffsetsFrom0x280()
+    {
+        for (var index = 0; index < 5; index++)
+        {
+            var entity = new EntityScriptProxy();
+
+            TomeWords.WriteAiWord(entity, index, 0x12345678);
+
+            Assert.Equal((short)0x5678, entity.AIValues[2 * index]);
+            Assert.Equal((short)0x1234, entity.AIValues[2 * index + 1]);
+            Assert.Equal(2, entity.AIValues.Count(v => v != 0)); // nothing else of the ten halfwords moved.
+        }
+
+        var negative = new EntityScriptProxy();
+        TomeWords.WriteAiWord(negative, 4, -2);
+        Assert.Equal((short)-2, negative.AIValues[8]);
+        Assert.Equal((short)-1, negative.AIValues[9]);
+    }
+
+    [Fact]
+    public void T2_TheHighBytesOfTheHalfwordsAreKept_ThePairsAreIndependent_AndTheWordOf0x274IsNotTouched()
+    {
+        var entity = new EntityScriptProxy();
+        TomeWords.Write274(entity, 0x01020304);
+        for (var index = 0; index < 5; index++)
+        {
+            TomeWords.WriteAiWord(entity, index, unchecked((int)0x80007FFF) + index);
+        }
+
+        for (var index = 0; index < 5; index++)
+        {
+            Assert.Equal(unchecked((int)0x80007FFF) + index, TomeWords.ReadAiWord(entity, index));
+        }
+
+        Assert.Equal(0x01020304, TomeWords.Read274(entity));
+        TomeWords.WriteAiWord(entity, 2, 7);
+        Assert.Equal(new[] { unchecked((int)0x80007FFF), unchecked((int)0x80007FFF) + 1, 7, unchecked((int)0x80007FFF) + 3, unchecked((int)0x80007FFF) + 4 }, Enumerable.Range(0, 5).Select(i => TomeWords.ReadAiWord(entity, i)).ToArray());
+    }
+
+    [Fact]
+    public void T2_TheWordsDoNotShareTheStorageWithAClone()
+    {
+        var entity = new EntityScriptProxy();
+        TomeWords.WriteAiWord(entity, 4, 300);
+
+        var clone = (EntityScriptProxy)entity.Clone();
+        TomeWords.WriteAiWord(clone, 4, -1);
+
+        Assert.Equal((300, -1), (TomeWords.ReadAiWord(entity, 4), TomeWords.ReadAiWord(clone, 4)));
+    }
 }

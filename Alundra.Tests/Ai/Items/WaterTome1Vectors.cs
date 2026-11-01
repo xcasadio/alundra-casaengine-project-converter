@@ -1,0 +1,79 @@
+#nullable enable
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Text.Json;
+using Alundra.Tests.Support;
+
+namespace Alundra.Tests.Ai.Items;
+
+/// <summary>
+/// E20.h4f1 T1: the vectors of the oracle of the water tome 1 (the real code of <c>ALUN_CD.EXE</c> in the MIPS machine, replayed by T0 and T0r from copies, identical on two runs): the 500 of the cancellation <c>0x80034C54</c>, the 504 of the heal <c>0x80032F84</c> and the 4 050 of C75 <c>0x8007BD8C</c>
+/// (<c>e20-h4f1/disc/vec/</c>; the 4 120 of the pilot are the phase A2's, the 504 of the full heal <c>0x80033274</c> are h4f2's). Read by address: <c>reads</c> (the first read of an address, with its size) and <c>writes</c> (the last value written), as the vectors of the other h4 bricks. The table of the slots is the one of
+/// <see cref="FireTome1Vectors"/> (base <c>0x80127D30</c>, stride <c>0x294</c>). The vectors flagged <c>binary_only</c> (a non-zero <c>+0x1B8</c> or <c>+0x28</c> of a destroyed entity, a heal whose first argument is not the hero, the C75 paths the DLL has no member for) are skipped by their flag.
+/// </summary>
+internal static class WaterTome1Vectors
+{
+    /// <summary>The words the stub of the creation answers (<c>0x801E8000</c> + <c>0x54/0x58/0x5C</c>): the forces of the LAST effect created, the only one the "last value written" keeps.</summary>
+    internal const long EffectForceX = 0x801E8054;
+
+    internal const long EffectForceY = 0x801E8058;
+    internal const long EffectForceZ = 0x801E805C;
+
+    /// <summary>The halfword of the pad (<c>0x80126F28</c>): the Circle is the bit <c>0x20</c>, read as a halfword.</summary>
+    internal const long PadWord = 0x80126F28;
+
+    /// <summary>A vector: the first read and the last write of each address, the journal of the stubs and, for the heal, the mask of the creations the stub answered (<c>effect_mask</c>, the bit i for the i-th creation tried; null: all).</summary>
+    internal sealed record Vector(int Id, string? Kind, bool BinaryOnly, bool A0IsHero, long? EffectMask, long Argument, IReadOnlyDictionary<long, (int Size, long Value)> Reads, IReadOnlyDictionary<long, (int Size, long Value)> Writes,
+        IReadOnlyList<(string Name, IReadOnlyList<long> Arguments)> Journal)
+    {
+        internal bool Read(long address) => Reads.ContainsKey(address);
+
+        internal long ReadWord(long address, long fallback = 0) => Reads.TryGetValue(address, out var read) ? read.Value : fallback;
+
+        internal int ReadInt(long address, int fallback = 0) => unchecked((int)(uint)ReadWord(address, (uint)fallback));
+
+        internal bool Wrote(long address) => Writes.ContainsKey(address);
+
+        internal long WroteWord(long address) => Writes[address].Value;
+
+        internal int WroteInt(long address) => unchecked((int)(uint)Writes[address].Value);
+    }
+
+    /// <summary>The 500 vectors of the cancellation (338 comparable).</summary>
+    internal static IReadOnlyList<Vector> Cancel() => Load("disc/vec/vec_cancel_water_80034C54.json");
+
+    /// <summary>The 504 vectors of the heal of the water tome 1 (336 not flagged: 168 with a mask a real reservoir reproduces).</summary>
+    internal static IReadOnlyList<Vector> Heal() => Load("disc/vec/vec_heal_water_80032F84.json");
+
+    /// <summary>The 4 050 vectors of C75 (the orbit, the release, the flight and the 50 of the release by range).</summary>
+    internal static IReadOnlyList<Vector> Orb() => Load("disc/vec/vec_c75_8007BD8C.json");
+
+    private static IReadOnlyList<Vector> Load(string relative)
+    {
+        using var document = JsonDocument.Parse(File.ReadAllText(AnnexFiles.WaterTome1Annex(relative)));
+        return document.RootElement.GetProperty("vectors").EnumerateArray().Select(v => new Vector(
+            v.GetProperty("id").GetInt32(),
+            v.TryGetProperty("kind", out var kind) ? kind.GetString() : null,
+            v.GetProperty("binary_only").GetBoolean(),
+            v.TryGetProperty("a0_is_hero", out var hero) && hero.GetBoolean(),
+            v.TryGetProperty("effect_mask", out var mask) && mask.ValueKind == JsonValueKind.Number ? mask.GetInt64() : null,
+            v.GetProperty("args").GetArrayLength() > 0 ? v.GetProperty("args")[0].GetInt64() : 0,
+            ByAddress(v.GetProperty("reads")),
+            ByAddress(v.GetProperty("writes")),
+            v.TryGetProperty("journal", out var journal)
+                ? journal.EnumerateArray().Select(j => (j[1].GetString()!, (IReadOnlyList<long>)j[2].EnumerateArray().Select(a => a.GetInt64()).ToList())).ToList()
+                : new List<(string, IReadOnlyList<long>)>())).ToList();
+    }
+
+    private static Dictionary<long, (int Size, long Value)> ByAddress(JsonElement words)
+    {
+        var map = new Dictionary<long, (int, long)>();
+        foreach (var word in words.EnumerateArray())
+        {
+            map[word[0].GetInt64()] = (word[1].GetInt32(), word[2].GetInt64());
+        }
+
+        return map;
+    }
+}
