@@ -68,6 +68,7 @@ public sealed class BombRockMap10ArcTests
         /// <summary>The arrival at the pixel, the regard written. The pad is the key's: the press of <c>press</c> ticks towards the regard, Circle at <c>circleAt</c>, Square at <c>squareAt</c> (-1: never), then the walks.</summary>
         internal Rock(string name, int[] flags, int hx, int hy, uint dir, bool bomb, bool sword = false, int[]? extra = null, int press = 3, int circleAt = 4, int squareAt = 50, params (int T0, uint Dir, int N)[] walks)
         {
+            CameraSway.Instance.ResetForTests();
             _dir = dir;
             _press = press;
             _circleAt = circleAt;
@@ -177,6 +178,7 @@ public sealed class BombRockMap10ArcTests
         {
             A.OnInstruction = null;
             A.Dispose();
+            CameraSway.Instance.ResetForTests();
         }
     }
 
@@ -491,7 +493,7 @@ public sealed class BombRockMap10ArcTests
         }
 
         Assert.Equal(21, overlapping);
-        Assert.Equal(BombNibble, HitOpcodes.TypeNibble(3));
+        Assert.Equal(4, HitOpcodes.TypeNibble(3));
     }
 
     /// <summary>
