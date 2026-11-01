@@ -13248,7 +13248,9 @@ contredite ; un besoin de code de production ; un test hors de la liste prédite
 
 **Retour arrière.** Retirer le fichier de l'arc, le soutien d'`ArcRun` et le préréglage ; rien d'autre ne change.
 
-#### 1.30.4d E20.h3e2 — Les arcs de la bombe sur la carte 14 : le Beannoïde en un coup, le couvercle, la roche et l'herbe ⏳ (révision 1.1 du 2026-11-01, D-E20-106 ; détaillée le 2026-10-29 ; révision 0 relue : REVISE ; révision 1 du 2026-10-30 sur le second tour de l'oracle, **READY** à la deuxième relecture, `plan-verifier` frais ; thème 2, après E20.h3e1, D-E20-93 ; défauts de Q-H3E-1 à Q-H3E-8 pris par la règle de l'auteur du 2026-10-25, D-E20-83)
+#### 1.30.4d E20.h3e2 — Les arcs de la bombe sur la carte 14 : le Beannoïde en un coup, le couvercle, la roche et l'herbe ⏳ (T0 faite le 2026-11-01, **T1 prête** ; révision 1.2 du 2026-11-01 ; révision 1.1 du 2026-11-01, D-E20-106 ; détaillée le 2026-10-29 ; révision 0 relue : REVISE ; révision 1 du 2026-10-30 sur le second tour de l'oracle, **READY** à la deuxième relecture, `plan-verifier` frais ; thème 2, après E20.h3e1, D-E20-93 ; défauts de Q-H3E-1 à Q-H3E-8 pris par la règle de l'auteur du 2026-10-25, D-E20-83)
+
+**Révision 1.2 (2026-11-01, après l'arrêt de T0 sur P18, `1862d47a`, `41898ea2`).** La phrase de P18 pour (h1) était fausse : le plan disait qu'aucun tirage ne tombe entre K et la coupe du buisson. Mesuré sur le banc semé, tick par tick (`h3e2/t0/p18/p18_oracle.txt`, deux exécutions identiques), sur l'oracle, les pas du générateur depuis la graine, à la fin de chaque tick : (h1) 19 à K + 19, **29 à K + 20**, 30 à 33 de K + 21 à K + 24, **35 à K + 25**, puis un par tick ; (s1) 20 à K + 20, **22 à K + 21**, puis un par tick. Les neuf tirages de K + 20 sont les trois étincelles de l'effet 9 du contact de la bombe avec Alundra, comme au contact du Beannoïde (`b1_main_heroN.txt:7`) ; la blessure suit à K + 21. **La DLL égale l'oracle à chaque tick** (`h3e2/t0/probes/out/drive_h1.txt`, `drive_s1.txt`, la ligne `P18`) : aucun écart de jeu, seul le texte de P18 change. T1 n'affirme pas les tirages des arcs de la roche et ne bouge pas. Les valeurs de T1 remplacées par la révision 1.1 sont dans `h3e2/t0/table_b.md` : la marche de (h1) tombe à K + 75 .. K + 81, son soin à K + 77, son ramassage à K + 78 ; (s1) ne change pas.
 
 **Révision 1.1 (2026-11-01, D-E20-106).** Les clés `r2-m14` viennent du banc sans index de case (O-H-4). E20.h3e0b (§1.30.4b2) les refait : `h3e0b/keys/m14/` et leur écart, clé par clé, `h3e0b/t0/diff.md`. T0a lit ses valeurs sur ces clés ; une valeur de cette section qui diffère de la clé semée dans une des quatre classes d'h3e0b se remplace dans T0a, l'ancienne écrite à côté, sans arrêt : la marche de (h1), posée aux ticks absolus 320 à 326, est de la classe (A) ; un écart hors de ces classes reste un arrêt.
 
@@ -13354,7 +13356,7 @@ production ; pas d'ADR ; aucun préréglage.
 la bombe vers un Beannoïde ou l'herbe (non mesuré) ; la mort d'Alundra (E18) ; le moteur.
 
 **Tâches.**
-- ⏳ **T0 — Chronologie écrite d'avance, sondes, fumée** (deux commits de docs, dans cet ordre). **T0a** (avant toute exécution de la carte 14
+- ✅ **T0 — Chronologie écrite d'avance, sondes, fumée** (fait le 2026-11-01, `1862d47a`, `41898ea2` ; arrêt sur P18, disposé par la révision 1.2 ; deux commits de docs, dans cet ordre). **T0a** (avant toute exécution de la carte 14
   dans un arc neuf) : (a) rejouer depuis une copie `e20-h3e/r2-m14-critic/run_critic.sh A` et `run_loot.sh` (le chemin de tête, la variable `C`,
   remis à la copie, seule modification), leurs sorties égales à celles de l'annexe et à `r2-m14/out/` (`md5sum -c r2-m14/out/MANIFEST.md5`), et
   `e20-h3e/r2-main/arc_rock_combined.py` (égal à `arc_rock_combined_A.txt`) ; (b) **la table des ticks attendus**, chaque valeur recopiée d'une
@@ -13370,7 +13372,7 @@ la bombe vers un Beannoïde ou l'herbe (non mesuré) ; la mort d'Alundra (E18) ;
   à chaque tick de chaque arc), P18 (la graine posée de sorte que le premier tirage du tick K + 1 parte d'elle, comme la clé, `r2_grass.py:49-96` ;
   un seul pas par image entre les passes de deux ticks ; jusqu'à K + 21, les seuls tirages des cases coupées : le nombre de pas du générateur,
   de la graine au pas par image qui suit les passes de K + 21, vaut 21 + d, d les tirages de la table, 5 pour `0x12345679` et 4 pour
-  `0x12345678` ; pour (s1) et (h1), aucun tirage entre K et la coupe du buisson hors d'elle), P21 (la bombe née par
+  `0x12345678` ; pour (s1), aucun tirage entre K et la coupe du buisson hors d'elle ; pour (h1), les neuf tirages des trois étincelles du contact de la bombe avec Alundra à K + 20, puis celui de la coupe (révision 1.2)), P21 (la bombe née par
   l'interface au pixel, la mèche réduite à 2 : le statut 3 au tick 4 ; le statut forcé de l'herbe à la fin du tick 5), P22 (le contenu de
   l'enregistrement 1 lu avant l'explosion : `0x47`), P23 (le bloc de la roche : `PosZ` de 160 à 144,0 en 8 ticks, 144,0 au tick de `0x8B`).
 - ⏳ **T1 — Les arcs** (un tick par image ; chaque étiquette est un Fact, ou une théorie dont chaque ligne est nommée en T0a (c)) : (b1) le Beannoïde
