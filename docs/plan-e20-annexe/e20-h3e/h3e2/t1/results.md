@@ -1,0 +1,39 @@
+# E20.h3e2 T1 - results: STOP, two deviations of the DLL from the table written in advance (annex, no production code)
+
+Starting HEAD `8f6a0231` (branch `chantier/theme2-attaques-objets`, 2026-11-01). T0 (`1862d47a`, `41898ea2`) and the revisions 1.2 and 1.3 of the plan (with `t0/addendum-rev13.md`, which prevails on the cloth armour of (h1), the gain as the last assertion of (s1) and (h1), and the reading of `Hero.Hp`) are the inputs. No production file and no preset is touched. The test file is **not** added to `Alundra.Tests/` (it is red on four cases): it is filed here as `BombMap14ArcTests.cs.txt` (class `BombMap14ArcTests`, file name controlled by `check_names.py --rules` when it is moved in: not run, nothing was added to the tree), with the throwaway diagnostics in `diag/`. The suite was not run (no code changed; only the filter `BombMap14ArcTests` / the two throwaway classes were run, Release, `skipcopy.targets`, `--blame-hang-timeout 60s`).
+
+## 1. What was written
+
+21 cases, the names fixed by `t0/t0a.md` (c): `B1_TheBeannoideDies_InOneBlast_TickByTick`, `B2_TheEdgesOfTheZone` (14 lines), `B4_TheBombAt20PxWest_RecoilsToTheSouth`, `L1_TheLidIsDestroyedByTheBomb`, `S1_TheRockFromTheEast_PicksTheChildUpInFlight`, `H1_Wounded_ThenThePickedUpHeart`, `G1_TheGrassSeed12345679_GivesTheObject101`, `G2_TheGrassSeed12345678_GivesNoObject`. One tick per frame, the real controller and the production path; the montage of each arc is the one of `t0/probes/H3e2T0ProbeTests.cs.txt` (bomb born by the interface with the fuse 2, or the status 3 forced at the end of the tick 5 with the fuse 240, or the real throw; the seed posed at the end of the tick K). Every expected value is a line of `t0/table_b.md` (or a key it cites); nothing is copied from a test output. A value printed by a key with n decimals is compared to half of its last digit. (s1) and (h1) end at the tick of the gain (K + 76, K + 77) and read the life on `Hero.Hp`; (h1) gives `Give(0x11)`. No test reads `Damage`, `EnemyHelpers`, `LootDrop` or `HitOpcodes.TypeNibbles`.
+
+## 2. Result at the first honest run (Release): 17 green, 4 red
+
+| case | result |
+|---|---|
+| `B2_TheEdgesOfTheZone` x 14 lines, `L1_...`, `G1_...`, `G2_...` | **green** |
+| `S1_...`, `H1_...` | **red at the tick 72 only**: the bomb at rest, z (section 3.2); everything else of the two arcs is green |
+| `B1_...`, `B4_...` | **red**: the recoil of the dying Beannoid (section 3.1); everything else of the two arcs is green |
+
+With every assertion made soft (a mechanical copy of the file, `diag/H3e2CollectTmp.cs.txt`; all 21 cases run to the end), the complete list of misses is `diag/misses_b1.txt`, `misses_b4.txt`, `misses_s1.txt`, `misses_h1.txt`: nothing else misses. In particular the following equal the table: the contact and D1 ticks, the animations 5, 7, 6 at their ticks, the sounds 46, 65, 64, 84 at their ticks, the break effect 8 at K + 40 (one), the object of the type 101 at its birth tick (status 1, +0x274 = 1, (540, 569, 48)), the slot free, the bomb in the status 4 at K + 53 and free at K + 54, the fourteen edges, the lid chronology (born at the tick 1 in (480, 184, 80), placed in (476, 180, 80) at the tick 2, touched at K + 17, `0x87` at pc 544 at K + 18 with 1786 raised and the status 3, status 4 + sound 230 once + one effect 11 at K + 19, out at K + 20), the grass (cells at K + 18 and K + 21, the 179 -> 178 -> 175 cuttable cells, the sounds, the steps of the generator 17, 19, 20, 21, 26 / 25, the object at (660, 680, 16)), the rock (K = 245, the bomb at K, the `0x95` Result at K + 25 / K + 21, `0x8E`, the sway word, the bush (12, 24) cut at K + 21 / K + 25 with no object, the child born at K + 50 / K + 46 alone from K on, `0x5B` / `0x5E` one tick later, the child on the ground in (309, 408, 80) at K + 73 and not at K + 72, `0x59` at K + 74, the walk x at 320, 321, 322, the life 5 -> 7 at K + 76 and the wound 10 -> 5 then 5 -> 7 at K + 77).
+
+## 3. The two deviations (the rule of the plan: a deviation from the table is a stop)
+
+### 3.1 The recoil of the dying Beannoid starts one tick late and ends in one step less (B1, B4)
+
+Table (`b1_main_heroN.txt`, the `RESULT recoil` lines; `bean_bomb_west20_heroN_A.txt` for b4), the y of the Beannoid from the tick of D1 (K + 18, K + 21 for b4): 554, 556, 558, 560, 561.25, 562.5, 563.75, 565, 566.25, 567.5, 568.75, 568.999985, 569.0 (13 ticks, the last two steps 0.249985 and 0.000015). DLL (`diag/diag_bean.txt`, the same arcs, raw positions read at the end of each tick): at the tick of D1 the life is 0, the animation 5 and the y is **still 552** (the binary moves it in the same tick), then 554, 556, 558, 560, 561.25, 562.5, 563.75, 565, 566.25, 567.5, 568.75 and **569.0** (K + 30 for b1, K + 33 for b4, the same tick as the table): the series of the table delayed by one tick, and its last two steps (0.249985, 0.000015) a single step of 0.25. The animation timeline of the DLL equals the table's (5 at D1, 7 four ticks later, 6 nine ticks after that), so the DLL moves the Beannoid by the speed of the previous tick's animation. Not diagnosed further (that is production code; I did not read the movement of the animation 5). The BeannoideGrateArcTests of E14.a1b never read this y.
+
+### 3.2 The z of the thrown bomb at rest, tick 72 (S1, H1)
+
+Table (`arc_rock_combined_A.txt`, `bomb_rest`): z = 80.00001525878906 (raw 5242881) at the tick 72, x and y equal (283.40625 / 274.0, 408). DLL (`diag/diag_bomb.txt`, raw): z = 80.0 (raw 5242880) at the tick 72 and after; the bomb at K equals the table (282.65625, 408, 80.0). One raw unit (1/65536 px). The DLL also has the +1 raw at the birth of the throw (t4 raw 5242881) and loses it on landing at the tick 72; the oracle keeps it at the tick 72. I assert the table's value (the plan writes none for the bomb at rest, T0a (c) lists "the bomb at rest" and `table_b.md` gives that figure).
+
+## 4. Readings that are not deviations (decided without stopping, written here so that the verifier can contest them)
+
+- The child of the rock at its birth: `table_b.md` gives z = 144.00003051757812, the value at the creation instant (`rock_x300_walk_K74_K80.txt:5`, "child born (0x8B) ... at (x, y, z px, status, kind)"); the end-of-tick rows of the key (`child_path`, `arc_rock_combined_A.txt`) and the text of the plan say 144.0. The DLL has exactly 144.0 at the end of the birth tick; I compare to 144.0 at two decimals (the precision of the rows). If the creation-instant dust is meant, it is a second one-raw-unit class like 3.2 (2 raw units here).
+- The camera sway word of the rock arcs is 1 from the tick the `0x95` is seen up to the tick before 0x8B, and 0 from the tick of 0x8B on (the h3e1 rows of the same program show the same: "x|0" at the birth row). My first reading (1 until the end) was wrong, not the DLL.
+- The positions of the object born (the Beannoid's loot, the grass object) are compared at its birth tick only, at the two decimals / one decimal the keys print (it rises and bounces afterwards); the DLL has 48.000015 for z at the birth of the Beannoid's object, equal to 48.00.
+
+## 5. What the main session has to decide
+
+1. 3.1: either a production slice (the recoil of the dying Beannoid moves in the tick of D1 and ends 0.249985 + 0.000015; the binary decides) before T1 can be green, or an amendment of the table to the DLL's series with the one-tick delay named as a known deviation. T1 cannot choose.
+2. 3.2: accept the dust at the two decimals (as h3e1 compared the bomb at 205.00) or treat it as a deviation.
+3. Once decided, the file `BombMap14ArcTests.cs.txt` moves to `Alundra.Tests/Arcs/BombMap14ArcTests.cs` (name to check with `check_names.py --rules`), the two assertions are edited to the decided values, the suite (seven partitions, Release with `skipcopy.targets`, then Debug last) is run, and the expected count is 9 405 + 21 = 9 426. The mutations of T2 were not run (they are the verifier's).

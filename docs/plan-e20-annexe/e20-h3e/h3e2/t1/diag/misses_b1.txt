@@ -1,0 +1,12 @@
+B1 tick 22: the Beannoid's y 552.000000, 554 expected
+B1 tick 23: the Beannoid's y 554.000000, 556 expected
+B1 tick 24: the Beannoid's y 556.000000, 558 expected
+B1 tick 25: the Beannoid's y 558.000000, 560 expected
+B1 tick 26: the Beannoid's y 560.000000, 561.25 expected
+B1 tick 27: the Beannoid's y 561.250000, 562.5 expected
+B1 tick 28: the Beannoid's y 562.500000, 563.75 expected
+B1 tick 29: the Beannoid's y 563.750000, 565 expected
+B1 tick 30: the Beannoid's y 565.000000, 566.25 expected
+B1 tick 31: the Beannoid's y 566.250000, 567.5 expected
+B1 tick 32: the Beannoid's y 567.500000, 568.75 expected
+B1 tick 33: the Beannoid's y 568.750000, 568.999985 expected

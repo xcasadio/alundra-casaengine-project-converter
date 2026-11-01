@@ -1,0 +1,73 @@
+#nullable enable
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Reflection;
+using System.Text;
+using Xunit;
+using Alundra.Ai.Items;
+using Alundra.Entities;
+using Alundra.Hero;
+using Alundra.Maps;
+using Alundra.Rng;
+using Alundra.Session;
+using Alundra.Tests.Audio;
+using Alundra.Tests.Support;
+
+namespace Alundra.Tests.Arcs;
+
+[Collection(MusicPlayerSingletonCollection.Name)]
+public sealed class H3e2DiagTmp
+{
+    private static string Out => Environment.GetEnvironmentVariable("H3E2_OUT") ?? throw new InvalidOperationException("H3E2_OUT not set");
+
+    [Fact]
+    public void DiagBean()
+    {
+        var o = new List<string>();
+        foreach (var (name, bx) in new[] { ("b1", 540), ("b4", 520) })
+        {
+            var spec = new ArcSpec("diag-" + name, "Overworld", "Overworld 3,1-14", Array.Empty<int>(), 0, 0, 0, 100000, RealController: true, Prefabs: true,
+                Arrival: new ArcArrival(540 << 16, 472 << 16, 6 << 20, GameState.ResetAnimationId, 0));
+            using var a = new ArcRun(spec);
+            var bomb = ((IEntityWorldContext)a.Proxy).SpawnEntityBySpriteIndex(a.Hero, false, 2, bx << 16, 552 << 16, 48 << 16, 0)!;
+            BombAi.SetFuse(bomb, 2);
+            var bean = a.EntityByRecord(1)!;
+            for (var t = 1; t <= 50; t++)
+            {
+                a.HoldDirections(0);
+                a.OneFrame();
+                o.Add($"{name} t{t} bean hp {bean.Hp} ta {bean.TargetAnimationId} st {(int)bean.Status} pos ({bean.PosX / 65536.0:F6}, {bean.PosY / 65536.0:F6}, {bean.PosZ / 65536.0:F6}) touching {bean.TouchingEntity != null}");
+            }
+        }
+
+        File.WriteAllLines(Path.Combine(Out, "diag_bean.txt"), o, new UTF8Encoding(false));
+    }
+
+    [Fact]
+    public void DiagBomb()
+    {
+        var o = new List<string>();
+        var spec = new ArcSpec("diag-s1", "Overworld", "Overworld 3,1-14", Array.Empty<int>(), 0, 0, 0, 100000, RealController: true, Prefabs: true,
+            Arrival: new ArcArrival(324 << 16, 408 << 16, 5 << 20, GameState.ResetAnimationId, 8));
+        using var a = new ArcRun(spec);
+        a.Give(0x23);
+        a.SetItem(0x23);
+        for (var t = 1; t <= 250; t++)
+        {
+            uint pad = 0;
+            if (t <= 3) { pad |= PadState.Left; }
+            if (t == 4) { pad |= PadState.Circle; }
+            if (t == 50) { pad |= PadState.Square; }
+            if (pad == PadState.Circle || pad == PadState.Square) { a.HoldDirections(0); a.Press(pad); } else { a.HoldDirections(pad); a.OneFrame(); }
+            var b = a.Entities.FirstOrDefault(e => e.SpriteType == 2);
+            if (b != null && (t < 8 || (t >= 60 && t <= 80) || t >= 240))
+            {
+                o.Add($"t{t} bomb st {(int)b.Status} raw ({b.PosX}, {b.PosY}, {b.PosZ}) px ({b.PosX / 65536.0:F8}, {b.PosY / 65536.0:F8}, {b.PosZ / 65536.0:F8})");
+            }
+        }
+
+        File.WriteAllLines(Path.Combine(Out, "diag_bomb.txt"), o, new UTF8Encoding(false));
+    }
+}

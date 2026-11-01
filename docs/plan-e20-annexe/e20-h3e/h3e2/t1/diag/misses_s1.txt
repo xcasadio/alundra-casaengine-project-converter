@@ -1,0 +1,1 @@
+S1 tick 72: the bomb at rest, z 80.000000, 80.00001525878906 expected
