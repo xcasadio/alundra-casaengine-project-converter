@@ -1,0 +1,14 @@
+bean main (hero N, bomb on it)     lid touched at ticks NEVER ; lid statuses seen [2]
+bean hero W                        lid touched at ticks NEVER ; lid statuses seen [2]
+grass seed 12345679 hero 780       lid touched at ticks NEVER ; lid statuses seen [2]
+grass seed 12345678 hero 756       lid touched at ticks NEVER ; lid statuses seen [2]
+rock x=300                         lid touched at ticks NEVER ; lid statuses seen [2]
+rock x=308                         lid touched at ticks NEVER ; lid statuses seen [2]
+rock x=312                         lid touched at ticks NEVER ; lid statuses seen [2]
+rock x=316                         lid touched at ticks NEVER ; lid statuses seen [2]
+rock x=324                         lid touched at ticks NEVER ; lid statuses seen [2]
+control: bomb 10 px south of the lid lid touched at ticks [21] ; lid statuses seen [2]
+distance from bean arc bomb (540, 552) to the lid (476, 180): dx +64.00, dy +372.00
+distance from grass bomb (684, 696) to the lid (476, 180): dx +208.00, dy +516.00
+distance from rock bombs at K (274, 408) to the lid (476, 180): dx -202.00, dy +228.00
+distance from rock bomb at K, x=324 (282.66, 408) to the lid (476, 180): dx -193.34, dy +228.00

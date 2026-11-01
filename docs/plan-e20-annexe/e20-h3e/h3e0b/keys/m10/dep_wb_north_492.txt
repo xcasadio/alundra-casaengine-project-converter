@@ -1,0 +1,14 @@
+DEPARTURE hero (252, 492) facing up ; pad: up held ticks 1-3, Circle 4, Square 50 ; walks=[(60, 'down', 40), (326, 'up', 45)] ; map events=1 ; flags=[215, 712] ; item 0x23 count at start 1
+K = tick 245
+hero after the 3-tick press (tick 4): (252.0, 487.9375) ; hero at K: ('252.00', '536.69', '0.00')
+bomb born none ; thrown t50 (K-195) ; rest at K: (252.00, 464.44, z 0.00) ; status 4 at t298 (K+53) ; slot free at t299 (K+54)
+0x95 program run returned 1: t263 (K+18) ; 0x8E: t263 (K+18) ; 0x8F: t288 (K+43) ; 0x8B (child born): t288 (K+43) ; child first seen: t288 (K+43)
+0x5B: t289 (K+44) ; 0x5E: t289 (K+44) ; 0x8D pass (0x59 ran): t316 (K+71)
+camera sway word 0x800E4338 (written by 0x8E, cleared by 0x8F): set to 1 at t263 (K+18) ; cleared at t288 (K+43) ; parameters read (byte1, byte2, byte3, byte4) = (12, 12, 6, 2)
+at the 0x5B tick: hero (252.00, 536.69) HP 10 ; child target direction 0 (0 south, 8 west, 16 north, 24 east) ; child (252.00, 442.00, z 68.00)
+child ground flag first set: t315 (K+70) at (252.00, 494.00, z 0.00)
+money 0 -> 5 at t347 (K+102) ; child position the tick before: ('252.00', '494.00', '0.00', 1) ; child slot free at t349 (K+104)
+hero HP never changed (10)
+end of run tick 445: rock program pc offset 6464 (6412 = start of C[75]), block z 64.00
+hero at the end of the run: (252.00, 463.56) HP 10 money 5
+uninitialised reads: 0

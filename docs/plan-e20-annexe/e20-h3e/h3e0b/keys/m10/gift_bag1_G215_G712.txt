@@ -1,0 +1,7 @@
+GIFT bag=1 flags=[215, 712] ; hero (156, 440) still ; count of the item 0x23 before frame 1: 1 ; equipped item id (stats+0xC): 35 ; flags 214..216 (as the binary reads them): [0, 1, 0]
+G712=1 G713=0 G714=0
+frame  1 : 0x82 events [('0x82', 'owner=hero'), ('82:Result=0', '0x23')] ; count(0x23) after the frame = 1 ; equipped item id 35
+frame  2 : 0x82 events [] ; count(0x23) after the frame = 1 ; equipped item id 35
+frame  3 : 0x82 events [] ; count(0x23) after the frame = 1 ; equipped item id 35
+frame  6 : 0x82 events [] ; count(0x23) after the frame = 1 ; equipped item id 35
+uninitialised reads: 0

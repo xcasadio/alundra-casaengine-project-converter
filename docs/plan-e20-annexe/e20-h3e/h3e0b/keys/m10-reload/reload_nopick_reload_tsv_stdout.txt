@@ -1,0 +1,6 @@
+PHASE 1 (first load, walk-away only): K=245 ; 0x95 run returned 1 t270 (K+25) ; 0x8E t270 (K+25) ; 0x8F/0x8B t295 (K+50) ; 0x5B/0x5E t296 (K+51) ; 0x8D pass t323 (K+78) ; child landed t322 (K+77) at (171.00, 440.00) ; money unchanged (0) ; block program pc at the end 6464 ; hero at the end (88.97, 440.00) PV 10
+PHASE 1 (first load, walk-away only): 0x95 executed in the program on ticks [3, 4, 5, '...']
+reload: block respawned in slot 1 (record 104, program index byte -53, pc cell 0x0), map events re-initialised
+PHASE 2 (after the reload, walk-away and return): K=245 ; 0x95 run returned 1 t270 (K+25) ; 0x8E t270 (K+25) ; 0x8F/0x8B t295 (K+50) ; 0x5B/0x5E t296 (K+51) ; 0x8D pass t323 (K+78) ; child landed t322 (K+77) at (171.00, 440.00) ; money 0 -> 5 at t353 (K+108) ; block program pc at the end 6464 ; hero at the end (198.66, 440.00) PV 10
+PHASE 2 (after the reload, walk-away and return): 0x95 executed in the program on ticks [3, 4, 5, '...']
+uninitialised reads: 0

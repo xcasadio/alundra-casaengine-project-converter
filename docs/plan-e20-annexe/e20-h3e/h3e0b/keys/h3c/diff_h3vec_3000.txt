@@ -1,0 +1,4 @@
+vectors 3000 seed 100 mismatches 0
+   1579 start_beans result=0
+   1421 start_beans result=1
+coverage start_beans    63/ 63  never executed: 

@@ -1,0 +1,34 @@
+SETUP map 14 cells real; hero (540, 472, z 96.0 px, cell height byte 6) ; Beannoid page 79 at (540, 552, z 48 px) tile (22, 34) ; bomb at (540, 552, z 48 px) tile (22, 34) ; seed 12345678, per-frame step on
+SETUP creation of the Beannoid: generator 12345678 -> 24D2C78A (2 draws by the creation roll 0x80032A40) ; content word +0x3C = 69 (item 0x45), +0x40 = 0 ; Beannoid slot 0x80128258 bomb slot 0x80127fc4
+RESULT K (status 3 of the bomb) = t4
+RESULT first contact (+0x224 of the Beannoid non-zero) = K+17 (t21)
+RESULT D1 (animation 5 / life change) = K+18 (t22) ; life history [('K+18', 0)]
+RESULT animations (target animation +0x88 transitions) = [('t1', 2), ('K+18', 5), ('K+22', 7), ('K+31', 6), ('K+41', 0)]
+RESULT sound 46 at ['K+1 (t5)']
+RESULT sound 64 at ['K+31 (t35)']
+RESULT sound 65 at ['K+18 (t22)']
+RESULT sound 84 at ['K+40 (t44)']
+RESULT effect 9 (3BDD8) at [('K+17', (540.0, 552.0, 52.0)), ('K+17', (540.0, 552.0, 52.0)), ('K+17', (540.0, 552.0, 52.0))]
+RESULT effect 8 (3BE74 break effect) at [('K+40', (-32749.49, 0.0, 0.0))]
+RESULT status 4 of the Beannoid = K+40 (t44) ; slot free (status 0) = K+41 (t45) ; bomb slot free = K+54 (t58)
+RESULT at K: bomb (x, y, z) = (540.0, 552.0, 48.0) ; Beannoid (x, y, z) = (540.0, 552.0, 48.0)
+RESULT content word drawn at the creation (+0x3C) = 69 ; draws at the creation = 2
+RESULT objects born (t, K+, slot, type, status, kind +0x274, x, y, z) = [(44, 40, 3, 99, 1, 1, 540.0, 569.0, 48.0)]
+RESULT recoil per tick, Beannoid status 2 only (t, K+, dx, dy, x, y, target animation):
+RESULT   recoil t22 K+18 d=(+0.000000, +2.000000) pos=(540.000000, 554.000000) anim 5
+RESULT   recoil t23 K+19 d=(+0.000000, +2.000000) pos=(540.000000, 556.000000) anim 5
+RESULT   recoil t24 K+20 d=(+0.000000, +2.000000) pos=(540.000000, 558.000000) anim 5
+RESULT   recoil t25 K+21 d=(+0.000000, +2.000000) pos=(540.000000, 560.000000) anim 5
+RESULT   recoil t26 K+22 d=(+0.000000, +1.250000) pos=(540.000000, 561.250000) anim 7
+RESULT   recoil t27 K+23 d=(+0.000000, +1.250000) pos=(540.000000, 562.500000) anim 7
+RESULT   recoil t28 K+24 d=(+0.000000, +1.250000) pos=(540.000000, 563.750000) anim 7
+RESULT   recoil t29 K+25 d=(+0.000000, +1.250000) pos=(540.000000, 565.000000) anim 7
+RESULT   recoil t30 K+26 d=(+0.000000, +1.250000) pos=(540.000000, 566.250000) anim 7
+RESULT   recoil t31 K+27 d=(+0.000000, +1.250000) pos=(540.000000, 567.500000) anim 7
+RESULT   recoil t32 K+28 d=(+0.000000, +1.250000) pos=(540.000000, 568.750000) anim 7
+RESULT   recoil t33 K+29 d=(+0.000000, +0.249985) pos=(540.000000, 568.999985) anim 7
+RESULT   recoil t34 K+30 d=(+0.000000, +0.000015) pos=(540.000000, 569.000000) anim 7
+RESULT recoil total = (+0.0000, +17.0000) from (540.00, 552.00, 48.00) to (540.0000, 569.0000)
+RESULT the Beannoid woke before the contact (target animation 0/1/3/4 right after 2 with no touch): None
+RESULT hero hp: first change [] ; at the end 10
+ONELINE bombz 48.0 contact K+17 d1 K+18 life [0] anim [('K+18', 5), ('K+22', 7), ('K+31', 6), ('K+41', 0)] snd {64: ['K+31'], 65: ['K+18'], 84: ['K+40']} fx {9: ['K+17', 'K+17', 'K+17']} st4 K+40 free K+41 obj [(40, 99, 540.0, 569.0, 48.0)] herohp 10 woke None

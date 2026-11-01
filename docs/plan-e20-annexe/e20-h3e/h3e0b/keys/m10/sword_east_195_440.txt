@@ -1,0 +1,29 @@
+rectangle: origin (216, 416, 0) size 72 x 48 x 72 px ; hero (195, 440) facing right ; Square at tick 4
+nibble byte of the type index 3 at 80098fa7 = 4
+t01 hero anim 0  box_on no attack_ptr 0x80144209 attr 0 stored box x 0.00 y 0.00 z 0.00  +w 0.00 +d 0.00 +h 0.00 | program Result 0 | real 0x95 as is: 0 ; with the nibble poked to the attribute nibble: None
+t02 hero anim 0  box_on no attack_ptr 0x80144209 attr 0 stored box x 0.00 y 0.00 z 0.00  +w 0.00 +d 0.00 +h 0.00 | program Result 0 | real 0x95 as is: 0 ; with the nibble poked to the attribute nibble: None
+t03 hero anim 0  box_on no attack_ptr 0x80144209 attr 0 stored box x 0.00 y 0.00 z 0.00  +w 0.00 +d 0.00 +h 0.00 | program Result 0 | real 0x95 as is: 0 ; with the nibble poked to the attribute nibble: None
+t04 hero anim 16  box_on yes attack_ptr 0x80144229 attr 129 stored box x 195.00 y 440.00 z 0.00  +w 29.00 +d 15.00 +h 15.00 | program Result 0 | real 0x95 as is: 0 ; with the nibble poked to the attribute nibble: 1
+t05 hero anim 16  box_on yes attack_ptr 0x80144229 attr 129 stored box x 195.00 y 440.00 z 0.00  +w 29.00 +d 15.00 +h 15.00 | program Result 0 | real 0x95 as is: 0 ; with the nibble poked to the attribute nibble: 1
+t06 hero anim 16  box_on yes attack_ptr 0x80144229 attr 129 stored box x 195.00 y 440.00 z 0.00  +w 29.00 +d 15.00 +h 15.00 | program Result 0 | real 0x95 as is: 0 ; with the nibble poked to the attribute nibble: 1
+t07 hero anim 16  box_on yes attack_ptr 0x80144229 attr 129 stored box x 195.00 y 440.00 z 0.00  +w 29.00 +d 15.00 +h 15.00 | program Result 0 | real 0x95 as is: 0 ; with the nibble poked to the attribute nibble: 1
+t08 hero anim 16  box_on yes attack_ptr 0x80144229 attr 129 stored box x 216.00 y 432.00 z 0.00  +w 29.00 +d 15.00 +h 15.00 | program Result 0 | real 0x95 as is: 0 ; with the nibble poked to the attribute nibble: 1
+t09 hero anim 16  box_on yes attack_ptr 0x80144229 attr 129 stored box x 216.00 y 432.00 z 0.00  +w 29.00 +d 15.00 +h 15.00 | program Result 0 | real 0x95 as is: 0 ; with the nibble poked to the attribute nibble: 1
+t10 hero anim 16  box_on yes attack_ptr 0x80144229 attr 129 stored box x 217.00 y 424.00 z 0.00  +w 23.00 +d 15.00 +h 15.00 | program Result 0 | real 0x95 as is: 0 ; with the nibble poked to the attribute nibble: 1
+t11 hero anim 16  box_on yes attack_ptr 0x80144229 attr 129 stored box x 217.00 y 424.00 z 0.00  +w 23.00 +d 15.00 +h 15.00 | program Result 0 | real 0x95 as is: 0 ; with the nibble poked to the attribute nibble: 1
+t12 hero anim 16  box_on yes attack_ptr 0x80144229 attr 129 stored box x 217.00 y 424.00 z 0.00  +w 23.00 +d 15.00 +h 15.00 | program Result 0 | real 0x95 as is: 0 ; with the nibble poked to the attribute nibble: 1
+t13 hero anim 16  box_on yes attack_ptr 0x80144229 attr 129 stored box x 217.00 y 424.00 z 0.00  +w 23.00 +d 15.00 +h 15.00 | program Result 0 | real 0x95 as is: 0 ; with the nibble poked to the attribute nibble: 1
+t14 hero anim 16  box_on yes attack_ptr 0x80144229 attr 129 stored box x 217.00 y 424.00 z 0.00  +w 23.00 +d 15.00 +h 15.00 | program Result 0 | real 0x95 as is: 0 ; with the nibble poked to the attribute nibble: 1
+t15 hero anim 16  box_on yes attack_ptr 0x80144229 attr 129 stored box x 190.00 y 422.00 z 0.00  +w 23.00 +d 15.00 +h 15.00 | program Result 0 | real 0x95 as is: 0 ; with the nibble poked to the attribute nibble: 0
+t16 hero anim 16  box_on yes attack_ptr 0x80144229 attr 129 stored box x 190.00 y 422.00 z 0.00  +w 23.00 +d 15.00 +h 15.00 | program Result 0 | real 0x95 as is: 0 ; with the nibble poked to the attribute nibble: 0
+t17 hero anim 16  box_on yes attack_ptr 0x80144229 attr 129 stored box x 190.00 y 422.00 z 0.00  +w 23.00 +d 15.00 +h 15.00 | program Result 0 | real 0x95 as is: 0 ; with the nibble poked to the attribute nibble: 0
+t18 hero anim 16  box_on yes attack_ptr 0x80144229 attr 129 stored box x 190.00 y 422.00 z 0.00  +w 23.00 +d 15.00 +h 15.00 | program Result 0 | real 0x95 as is: 0 ; with the nibble poked to the attribute nibble: 0
+t19 hero anim 16  box_on yes attack_ptr 0x80144229 attr 129 stored box x 190.00 y 422.00 z 0.00  +w 23.00 +d 15.00 +h 15.00 | program Result 0 | real 0x95 as is: 0 ; with the nibble poked to the attribute nibble: 0
+t20 hero anim 16  box_on yes attack_ptr 0x80144229 attr 129 stored box x 190.00 y 422.00 z 0.00  +w 23.00 +d 15.00 +h 15.00 | program Result 0 | real 0x95 as is: 0 ; with the nibble poked to the attribute nibble: 0
+t21 hero anim 16  box_on yes attack_ptr 0x80144229 attr 129 stored box x 190.00 y 422.00 z 0.00  +w 23.00 +d 15.00 +h 15.00 | program Result 0 | real 0x95 as is: 0 ; with the nibble poked to the attribute nibble: 0
+t22 hero anim 16  box_on yes attack_ptr 0x80144229 attr 129 stored box x 190.00 y 422.00 z 0.00  +w 23.00 +d 15.00 +h 15.00 | program Result 0 | real 0x95 as is: 0 ; with the nibble poked to the attribute nibble: 0
+t23 hero anim 16  box_on yes attack_ptr 0x80144229 attr 129 stored box x 190.00 y 422.00 z 0.00  +w 23.00 +d 15.00 +h 15.00 | program Result 0 | real 0x95 as is: 0 ; with the nibble poked to the attribute nibble: 0
+t24 hero anim 16  box_on yes attack_ptr 0x80144229 attr 129 stored box x 190.00 y 422.00 z 0.00  +w 23.00 +d 15.00 +h 15.00 | program Result 0 | real 0x95 as is: 0 ; with the nibble poked to the attribute nibble: 0
+first tick with the frame box on: 4
+ticks with a box: 21 ; as-is results [0] ; counterfactual results [0, 1] ; program Result [0]
+rock program pc offset at the end: 6413 (6413 = running the 0x95 loop) ; block z 64.00 ; uninitialised reads 0

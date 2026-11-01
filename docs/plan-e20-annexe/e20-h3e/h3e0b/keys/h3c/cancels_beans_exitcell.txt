@@ -1,0 +1,4 @@
+=== mode exitcell item 0x1f event at tick 60
+ t 58 hero tanim 12 link 80127fc4 item 1f hp 10 {1: (2, 0, 0, 0, 32.0)} []
+ t 61 hero tanim 0 link 0 item 0 hp 10 {1: (4, 0, 0, 0, 32.0)} [('effect_3BDD8', [0, 8, 0, 6553600, 6553600, 2097153, 2148695344, 2147701008, 0, 0]), ('sound', 0)]
+ t 62 hero tanim 0 link 0 item 0 hp 10 {} []

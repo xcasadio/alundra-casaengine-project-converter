@@ -1,0 +1,12 @@
+word 52E6B438 (model: item 0x00): creation content +0x3C = 0 draws 1 ; objects born [] ; sound 84 at [] ; hero hp 10
+   expected sprite type none (no object, no sound 84) ; Beannoid position at the status 4 = recoil end (540.0, 552.0, 48.00001525878906)
+word 6513270E (model: item 0x45): creation content +0x3C = 69 draws 2 ; objects born [(40, 99, 540.0, 569.0, 48.0)] ; sound 84 at ['K+40'] ; hero hp 10
+   expected sprite type 99 ; Beannoid position at the status 4 = recoil end (540.0, 552.0, 48.00001525878906)
+word 6F03675A (model: item 0x46): creation content +0x3C = 70 draws 2 ; objects born [(40, 100, 540.0, 569.0, 48.0)] ; sound 84 at ['K+40'] ; hero hp 10
+   expected sprite type 100 ; Beannoid position at the status 4 = recoil end (540.0, 552.0, 48.00001525878906)
+word 269E0D37 (model: item 0x47): creation content +0x3C = 71 draws 2 ; objects born [(40, 101, 540.0, 569.0, 48.0)] ; sound 84 at ['K+40'] ; hero hp 10
+   expected sprite type 101 ; Beannoid position at the status 4 = recoil end (540.0, 552.0, 48.00001525878906)
+word 892F902B (model: item 0x54): creation content +0x3C = 84 draws 2 ; objects born [(40, 114, 540.0, 569.0, 48.0)] ; sound 84 at ['K+40'] ; hero hp 10
+   expected sprite type 114 ; Beannoid position at the status 4 = recoil end (540.0, 552.0, 48.00001525878906)
+word A6A3A450 (model: item 0x55): creation content +0x3C = 85 draws 2 ; objects born [(40, 115, 540.0, 569.0, 48.0)] ; sound 84 at ['K+40'] ; hero hp 10
+   expected sprite type 115 ; Beannoid position at the status 4 = recoil end (540.0, 552.0, 48.00001525878906)

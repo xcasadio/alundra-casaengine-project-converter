@@ -1,0 +1,17 @@
+m10 run_all.sh run A vs run B: identical (83 files)
+m14 run_all.sh run A vs run B: identical (121 files)
+h3b (table b, plain and pf, sparks, circle262) run A vs run B: identical (58 files)
+h3c replay.sh run A vs run B (two copies of the oracle): identical (20 files)
+h3d replay.sh run A vs run B (two copies of the oracle): identical (20 files)
+block_first_ticks: A == B
+reload_nopick_reload: A == B
+reload_nopick_noreload: A == B
+arc_rock_combined: A == B
+reload_nopick_reload_tsv_stdout: A == B
+gift_bag0_noflag_12: A == B
+reload_nopick_reload_phase2.tsv: A == B
+m14 critic run_critic.sh A vs B (38 outputs): identical
+m14 critic run A == m14 run_all.sh run A (bean, grass, rock, bean_alt)
+bean_bomb_west20_heroN: A == B
+bean_bomb_south16_heroN: A == B
+bean_main_dllcontent: m14 run == critic run
