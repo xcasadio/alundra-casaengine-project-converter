@@ -1,0 +1,143 @@
+== the head of the map load, 0x8003B24C
+8003B24C addiu $sp, $sp, -0x28
+8003B250 sw $s0, 0x10($sp)
+8003B254 move $s0, $zero
+8003B258 lui $v0, 0x8012
+8003B25C addiu $t0, $v0, 0x7d30
+8003B260 lui $v0, 0x8013
+8003B264 addiu $t1, $v0, 0x4368
+8003B268 addiu $t2, $t1, 0x290
+8003B26C sw $ra, 0x20($sp)
+8003B270 sw $s3, 0x1c($sp)
+8003B274 sw $s2, 0x18($sp)
+8003B278 sw $s1, 0x14($sp)
+8003B27C move $a3, $t0
+8003B280 move $a2, $t1
+8003B284 lw $v0, ($a2)
+8003B288 lw $v1, 4($a2)
+8003B28C lw $a0, 8($a2)
+8003B290 lw $a1, 0xc($a2)
+8003B294 sw $v0, ($a3)
+8003B298 sw $v1, 4($a3)
+8003B29C sw $a0, 8($a3)
+8003B2A0 sw $a1, 0xc($a3)
+8003B2A4 addiu $a2, $a2, 0x10
+8003B2A8 bne $a2, $t2, 0x8003b284
+8003B2AC addiu $a3, $a3, 0x10
+8003B2B0 lw $v0, ($a2)
+8003B2B4 nop 
+8003B2B8 sw $v0, ($a3)
+8003B2BC sw $s0, ($t0)
+8003B2C0 addiu $s0, $s0, 1
+8003B2C4 slti $v0, $s0, 0x40
+8003B2C8 bnez $v0, 0x8003b27c
+8003B2CC addiu $t0, $t0, 0x294
+8003B2D0 lui $v0, 0x8013
+8003B2D4 jal 0x80031974
+8003B2D8 sw $zero, 0x4360($v0)
+8003B2DC move $s0, $zero
+== the slot pass, 0x80038634
+80038634 move $t2, $zero
+80038638 move $t1, $t2
+8003863C lui $v0, 0x8012
+80038640 addiu $t0, $v0, 0x7d30
+80038644 addiu $t5, $zero, 4
+80038648 lui $v0, 0x8013
+8003864C addiu $t3, $v0, 0x4368
+80038650 addiu $t4, $t3, 0x290
+80038654 lw $v0, 0x10($t0)
+80038658 nop 
+8003865C bne $v0, $t5, 0x800386a8
+80038660 move $a3, $t0
+80038664 move $a2, $t3
+80038668 lw $v0, ($a2)
+8003866C lw $v1, 4($a2)
+80038670 lw $a0, 8($a2)
+80038674 lw $a1, 0xc($a2)
+80038678 sw $v0, ($a3)
+8003867C sw $v1, 4($a3)
+80038680 sw $a0, 8($a3)
+80038684 sw $a1, 0xc($a3)
+80038688 addiu $a2, $a2, 0x10
+8003868C bne $a2, $t4, 0x80038668
+80038690 addiu $a3, $a3, 0x10
+80038694 lw $v0, ($a2)
+80038698 nop 
+8003869C sw $v0, ($a3)
+800386A0 j 0x800386b4
+800386A4 sw $t1, ($t0)
+800386A8 beqz $v0, 0x800386b4
+800386AC nop 
+800386B0 move $t2, $t1
+800386B4 addiu $t1, $t1, 1
+800386B8 slti $v0, $t1, 0x40
+800386BC bnez $v0, 0x80038654
+800386C0 addiu $t0, $t0, 0x294
+800386C4 lui $v0, 0x8013
+800386C8 jr $ra
+800386CC sw $t2, 0x4360($v0)
+== the head of 0x80039D04
+80039D04 addiu $sp, $sp, -0x30
+80039D08 sw $s0, 0x20($sp)
+80039D0C move $s0, $a0
+80039D10 addiu $t2, $s0, 0x194
+80039D14 lui $a0, 0x8013
+80039D18 sw $s1, 0x24($sp)
+80039D1C sw $ra, 0x28($sp)
+80039D20 lw $v1, ($s0)
+80039D24 lw $v0, 0x4360($a0)
+80039D28 lw $t0, 0x54($sp)
+80039D2C lw $t1, 0x58($sp)
+80039D30 slt $v0, $v0, $v1
+80039D34 beqz $v0, 0x80039d40
+80039D38 addiu $s1, $a2, 0x18
+80039D3C sw $v1, 0x4360($a0)
+80039D40 beqz $a1, 0x80039d60
+80039D44 sw $a1, 0xc($s0)
+== the pass of the triggers, 0x800386D0
+800386D0 addiu $sp, $sp, -0x30
+800386D4 sw $ra, 0x28($sp)
+800386D8 sw $s5, 0x24($sp)
+800386DC sw $s4, 0x20($sp)
+800386E0 sw $s3, 0x1c($sp)
+800386E4 sw $s2, 0x18($sp)
+800386E8 sw $s1, 0x14($sp)
+800386EC jal 0x80031b50
+800386F0 sw $s0, 0x10($sp)
+800386F4 addiu $s2, $zero, 1
+800386F8 lui $v0, 0x8012
+800386FC lui $v1, 0x8013
+80038700 lw $v1, 0x4360($v1)
+80038704 nop 
+80038708 blez $v1, 0x800388b4
+8003870C addiu $s1, $v0, 0x7fc4
+80038710 lui $v0, 0x8002
+80038714 addiu $s3, $v0, 0x37b4
+80038718 addiu $s0, $s1, 0x228
+8003871C lw $v0, -0x208($s0)
+80038720 nop 
+80038724 bnez $v0, 0x80038890
+80038728 addiu $a1, $zero, -1
+8003872C lw $v1, -0x218($s0)
+80038730 nop 
+80038734 sltiu $v0, $v1, 5
+80038738 beqz $v0, 0x80038890
+8003873C sll $v0, $v1, 2
+80038740 addu $v0, $v0, $s3
+80038744 lw $v0, ($v0)
+80038748 nop 
+8003874C jr $v0
+80038750 nop 
+80038754 move $a1, $zero
+80038758 addiu $v0, $zero, 2
+8003875C j 0x80038890
+80038760 sw $v0, -0x218($s0)
+80038890 addiu $s2, $s2, 1
+80038894 sw $a1, ($s0)
+80038898 addiu $s0, $s0, 0x294
+8003889C lui $v0, 0x8013
+800388A0 lw $v0, 0x4360($v0)
+800388A4 nop 
+800388A8 slt $v0, $v0, $s2
+800388AC beqz $v0, 0x8003871c
+800388B0 addiu $s1, $s1, 0x294

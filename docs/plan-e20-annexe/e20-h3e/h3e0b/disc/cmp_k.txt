@@ -1,0 +1,54 @@
+east_150       K 246>245 after K diffs: {}
+    before K on the absolute tick: {'bst': (4, 4, 1)}
+east_153       K 246>245 after K diffs: {}
+    before K on the absolute tick: {'bst': (4, 4, 1)}
+east_156       K 246>245 after K diffs: {}
+    before K on the absolute tick: {'bst': (4, 4, 1)}
+east_161       K 246>245 after K diffs: {}
+    before K on the absolute tick: {'bst': (4, 4, 1)}
+east_163       K 246>245 after K diffs: {}
+    before K on the absolute tick: {'bst': (4, 4, 1)}
+east_164       K 246>245 after K diffs: {}
+    before K on the absolute tick: {'bst': (4, 4, 1)}
+east_165       K 246>245 after K diffs: {}
+    before K on the absolute tick: {'bst': (4, 4, 1)}
+east_168       K 246>245 after K diffs: {}
+    before K on the absolute tick: {'bst': (4, 4, 1)}
+east_176       K 246>245 after K diffs: {}
+    before K on the absolute tick: {'bst': (4, 4, 1)}
+east_180       K 246>245 after K diffs: {}
+    before K on the absolute tick: {'bst': (4, 4, 1)}
+north_468      K 246>245 after K diffs: {}
+    before K on the absolute tick: {'bst': (4, 4, 1)}
+north_492      K 246>245 after K diffs: {}
+    before K on the absolute tick: {'bst': (4, 4, 1)}
+north_498      K 246>245 after K diffs: {}
+    before K on the absolute tick: {'bst': (4, 4, 1)}
+reb_190        K 246>245 after K diffs: {}
+    before K on the absolute tick: {'bst': (4, 4, 1)}
+reb_194        K 246>245 after K diffs: {}
+    before K on the absolute tick: {'bst': (4, 4, 1)}
+reb_198        K 246>245 after K diffs: {}
+    before K on the absolute tick: {'bst': (4, 4, 1)}
+reb_202        K 246>245 after K diffs: {}
+    before K on the absolute tick: {'bst': (4, 4, 1)}
+wa_east_156    K 246>245 after K diffs: {}
+    before K on the absolute tick: {'bst': (4, 4, 1)}
+wa_east_161    K 246>245 after K diffs: {}
+    before K on the absolute tick: {'bst': (4, 4, 1)}
+wa_east_163    K 246>245 after K diffs: {}
+    before K on the absolute tick: {'bst': (4, 4, 1)}
+wa_east_176    K 246>245 after K diffs: {}
+    before K on the absolute tick: {'bst': (4, 4, 1)}
+wa_east_180    K 246>245 after K diffs: {}
+    before K on the absolute tick: {'bst': (4, 4, 1)}
+wa_north_492   K 246>245 after K diffs: {}
+    before K on the absolute tick: {'bst': (4, 4, 1)}
+wa_north_498   K 246>245 after K diffs: {}
+    before K on the absolute tick: {'bst': (4, 4, 1)}
+wb_east_156    K 246>245 after K diffs: {'hx': (80, 125, 46), 'hanim': (80, 125, 2), 'htarg': (80, 125, 2), 'money': (108, 108, 1), 'cst': (109, 110, 2), 'cx': (110, 110, 1), 'cy': (110, 110, 1), 'cz': (110, 110, 1), 'cgr': (110, 110, 1), 'cdir': (110, 110, 1)}
+    before K on the absolute tick: {'bst': (4, 4, 1)}
+wb_east_163    K 246>245 after K diffs: {'hx': (76, 121, 46), 'hanim': (76, 121, 2), 'htarg': (76, 121, 2), 'money': (101, 101, 1), 'cst': (102, 103, 2), 'cx': (103, 103, 1), 'cy': (103, 103, 1), 'cz': (103, 103, 1), 'cgr': (103, 103, 1), 'cdir': (103, 103, 1)}
+    before K on the absolute tick: {'bst': (4, 4, 1)}
+wb_north_492   K 246>245 after K diffs: {'hy': (80, 125, 46), 'hanim': (80, 125, 2), 'htarg': (80, 125, 2), 'money': (101, 101, 1), 'cst': (102, 103, 2), 'cx': (103, 103, 1), 'cy': (103, 103, 1), 'cz': (103, 103, 1), 'cgr': (103, 103, 1), 'cdir': (103, 103, 1)}
+    before K on the absolute tick: {'bst': (4, 4, 1)}
