@@ -1,0 +1,28 @@
+E20.h3e2 T0a (a): the replay of the seeded bench of the map 14, from a copy, in the foreground (2026-11-01; the commands in scripts/replay.sh)
+
+Method. The annexes e20-h3, e20-h3b, e20-h3c, e20-h3d, e20-h3e, e20-h3cd-disc, e20-a362-disc were copied to the scratchpad of the session; the seeded bench of h3e0b (D-H3E0B-2, R-EL-1) was
+applied to the copy by the script of the slice itself (h3e0b/t0/scripts/patch_spell.py, on every spellworld.py of the copy: 12 files, "seeded" printed 12 times); the only other change in the
+scripts is the leading path of the runners (the variable S of r2-m14/run_all.sh, C of r2-m14-critic/run_critic.sh and run_loot.sh) and the path of my_maps.py, put back to the copy. The file
+EventOpcodeSizeTable.cs my_maps.py reads is the one of the HEAD of departure (Alundra/Events/EventOpcodeSizeTable.cs, copied to cp/head/). Nothing was run in place; the bench reads the binary and
+data-extracted/ at the absolute paths it names. Every comparison is on the files (cmp / diff -r / md5sum -c), never on a count.
+
+What was compared and the result:
+
+1. r2-m14/run_all.sh, twice (runA, runB): 120 files each (the 120 files of h3e0b/keys/m14 other than arc_rock_combined_A.txt and critic/*); `diff -r runA runB`: no difference
+   (replay/MANIFEST.runA.md5 and MANIFEST.runB.md5 are equal, `cmp`).
+2. runA against the seeded keys h3e0b/keys/m14/: `md5sum -c` on the 120 lines of h3e0b/t0/keys.md5 that name those files: 120 OK, 0 failed (byte equal, CR included).
+   runA against the OLD r2-m14/out/MANIFEST.md5: NOT equal, as h3e0b/t0/diff.md says (the files that give birth to a bomb in MovePlayer differ: the rock keys, rock_births_and_cuts, rock_child_path;
+   101 keys of the map 14 are byte-identical to their old twin, among them the Beannoid, the lid, the grass and the loot ones); the plan's "plus a r2-m14/out/MANIFEST.md5" is replaced by
+   h3e0b/keys/m14 (revision 1.1), the differences being classified (N) (M) (A) (T) with 0 unclassified line (h3e0b/t0/diff.md, last line).
+3. r2-m14-critic/run_critic.sh A and B (38 outputs each): every `_A` equal to its `_B` (diff -r); every `_A` that has a twin in run_all.sh's output (bean, grass, rock, bean_alt, the loot and
+   lid files, rock_births_and_cuts, rock_child_path_per_tick, check_uninit) equal to it. (`uninit_final_A.txt` is a stored file of the critic folder, not made by run_critic.sh; it has no `_B`
+   and is not part of the comparison; the run_all.sh output uninit_final.txt is among the 120 files of item 2.) The critic's other stored `c_*_A.txt` and `k4_replay_A.txt` are not made by
+   run_critic.sh either.
+4. r2-m14-critic/run_loot.sh C: loot_create, loot_death, loot_indep, loot_sequence and loot_table_model equal to the files of run_critic.sh A (cmp, 5 of 5).
+5. r2-main/arc_rock_combined.py <bench>, twice: equal to each other and (cmp) to h3e0b/keys/m14/arc_rock_combined_A.txt (the seeded one; it differs from r2-main/arc_rock_combined_A.txt in the
+   classes (N) (M) (A) only: K = t245, the child's tick of the walk).
+6. r2_bean.py --hero 540 472 --bean 540 552 --bomb 520 552 --quiet (twice) and --bomb 540 568 (once): cmp-equal to keys/m14/critic/bean_bomb_west20_heroN_A.txt and bean_bomb_south16_heroN_A.txt.
+
+Verdict: the three sets (runA = runB = h3e0b/keys/m14), no difference outside the four classes of h3e0b. No stop.
+
+Not run: the keys of the other maps of h3e0b (keys/m10, h3b, h3c, h3d): not read by h3e2.

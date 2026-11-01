@@ -1,0 +1,4 @@
+map 14: sites naming the attack type index 3: 2
+  table C[14] pc 494 0x95 [149, 8, 24, 5, 3, 3, 2, 8, 8, 3]
+  table D[1] pc 544 0x87 [135, 128, 3]
+entity record keys: ['Contents', 'EventCodesA_LoadIndex', 'EventCodesB_MapIndex', 'EventCodesC_TickIndex', 'EventCodesD_TouchIndex', 'EventCodesE_DeactivateIndex', 'EventCodesF_InteractIndex', 'Height', 'IsEnabled', 'MemoryAddress', 'SpriteDirection', 'SpriteTableIndex', 'XMax', 'XMin', 'XPos', 'YMax', 'YMin', 'YPos', '_10']
