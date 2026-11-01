@@ -39,7 +39,6 @@ public sealed class BeansWorldTests : IDisposable
     private const uint Down = BombHandsRun.Down;
     private const uint Start = BombHandsRun.Start;
 
-    private const int Born = 1;
     private const int Normal = 2;
     private const int Deactivated = 3;
     private const int Dying = 4;
@@ -174,18 +173,23 @@ public sealed class BeansWorldTests : IDisposable
     {
         var d = new Diffs();
 
+        // The key's file says what the data says: the bean is at the status 2 on the row of its birth (the tick 4) and the next printed row is the tick 40.
+        var keyLines = File.ReadAllLines(AnnexFiles.BombAnnex("e20-h3e/h3e0b/keys/h3c/beans_basic.txt"));
+        Assert.Contains("E1(ty1) st=2 ta=0", keyLines.Single(l => l.StartsWith("t004 ", StringComparison.Ordinal)));
+        Assert.DoesNotContain(keyLines, l => l.StartsWith("t005 ", StringComparison.Ordinal));
+
         // t001 H ta=0x1 hp=10 inuse=0x0 x=201.2 (the hero walks right for three ticks)
         d.Eq("t1 hero", (1u, 10, 0u, "201.2", false), (run.Hero[1].State, run.Hero[1].Hp, run.Hero[1].ItemInUse, P1(run.Hero[1].X), run.Hero[1].Carrying));
         d.Eq("t1 beans in the world", 0, run.PresentAt(1).Count);
 
-        // t004 H ta=0x5 c2c=link inuse=0x1f x=206.1 | E1(ty1) st=1 ta=0 c28=link fl=3351424 pos=(206.1,200.0,0.0) | snd 44
+        // t004 H ta=0x5 c2c=link inuse=0x1f x=206.1 | E1(ty1) st=2 ta=0 c28=link fl=3351424 pos=(206.1,200.0,0.0) | snd 44 (docs/plan-e20-annexe/e20-h3e/h3e0b/keys/h3c/beans_basic.txt:2: the bean is born in the pass of the hero and takes part in the tick of its birth, the slot index being written, D-H3E0B-1)
         var h4 = run.Hero[4];
         d.Eq("t4 hero", (5u, 10, BeansItem, "206.1", true), (h4.State, h4.Hp, h4.ItemInUse, P1(h4.X), h4.Carrying));
         var b4 = run.BombAt(0, 4);
-        d.Eq("t4 bean", (Born, 0u, true, 0x332380u, "206.1", "200.0", "0.0"), (b4.Status, b4.TargetAnimation, b4.Linked, b4.Flags, P1(b4.X), P1(b4.Y), P1(b4.Z)));
+        d.Eq("t4 bean", (Normal, 0u, true, 0x332380u, "206.1", "200.0", "0.0"), (b4.Status, b4.TargetAnimation, b4.Linked, b4.Flags, P1(b4.X), P1(b4.Y), P1(b4.Z)));
         d.Eq("t4 beans in the world", 1, run.PresentAt(4).Count);
 
-        // t005 E1(ty1) st=2 ta=0 c28=link fl=3351424 pos=(206.1,200.0,1.0): the bean does not play its birth tick.
+        // t005 E1(ty1) st=2 ta=0 c28=link fl=3351424 pos=(206.1,200.0,1.0): the seeded key prints no row at the tick 5 (it prints the changes, and only the Z changes); the row is read from the seeded oracle (docs/plan-e20-annexe/e20-h3e/h3e0b/t1/probe_bean_t5.txt).
         var b5 = run.BombAt(0, 5);
         d.Eq("t5 bean", (Normal, 0u, true, 0x332380u, "206.1", "200.0", "1.0"), (b5.Status, b5.TargetAnimation, b5.Linked, b5.Flags, P1(b5.X), P1(b5.Y), P1(b5.Z)));
 
@@ -254,7 +258,7 @@ public sealed class BeansWorldTests : IDisposable
     public void W2_TheSquare_ThrowsTheBean_34Point5PixelsEastAndWest_23NorthAndSouth_ItLandsAt72_StandingOrWalking_TheKey(string name, uint bit, uint direction, string x4, string y4, string x50, string y50, string x72, string y72, bool walking)
     {
         // The key's file is the source of the values typed here: it must say what the data says (the block of the direction and of the pace, the rows of the ticks 4, 50 and 72).
-        var lines = File.ReadAllLines(AnnexFiles.BombAnnex("e20-h3/bin/results/scenarios/beans_throw_4dirs.txt"));
+        var lines = File.ReadAllLines(AnnexFiles.BombAnnex("e20-h3e/h3e0b/keys/h3c/beans_throw_4dirs.txt"));
         var start = Array.FindIndex(lines, l => l == $"=== item 0x1f facing {name} {(walking ? "walking" : "standing")}");
         Assert.True(start >= 0, "the block of the key");
         var block = lines.Skip(start + 1).TakeWhile(l => !l.StartsWith("===", StringComparison.Ordinal)).ToList();
@@ -262,15 +266,16 @@ public sealed class BeansWorldTests : IDisposable
         Assert.Contains($"pos=({x50},{y50},36.00)", block.Single(l => l.StartsWith("  t050", StringComparison.Ordinal)));
         Assert.Contains($"pos=({x72},{y72},0.00)", block.Single(l => l.StartsWith("  t072", StringComparison.Ordinal)));
         Assert.Contains($"dr={direction}", block.Single(l => l.StartsWith("  t050", StringComparison.Ordinal)));
+        Assert.Contains("st=2", block.Single(l => l.StartsWith("  t004", StringComparison.Ordinal)));
 
         using var run = Beans("w2-" + name + walking, 200, 200);
         using var wiring = new Wiring(run);
         run.Go(80, t => t <= 3 ? bit : t == 4 ? Circle : t == 50 ? Square | (walking ? bit : 0u) : walking && t > 50 ? bit : 0u);
         var d = new Diffs();
 
-        // t004: st=1 ta=0 c28=link at the hero's place, the hero in the state 5 with the link; t005 st=2 and one unit above the hero's Z.
+        // t004: st=2 (the bean takes part in the tick of its birth) ta=0 c28=link at the hero's place, the hero in the state 5 with the link; t005 one unit above the hero's Z.
         var b4 = run.BombAt(0, 4);
-        d.Eq("t4 bean", (Born, 0u, true, x4, y4, "0.00"), (b4.Status, b4.TargetAnimation, b4.Linked, P2(b4.X), P2(b4.Y), P2(b4.Z)));
+        d.Eq("t4 bean", (Normal, 0u, true, x4, y4, "0.00"), (b4.Status, b4.TargetAnimation, b4.Linked, P2(b4.X), P2(b4.Y), P2(b4.Z)));
         d.Eq("t4 hero", (5u, true), (run.Hero[4].State, run.Hero[4].Carrying));
         d.Eq("t5 bean", (Normal, 0u, true, x4, y4, "1.00"), (run.BombAt(0, 5).Status, run.BombAt(0, 5).TargetAnimation, run.BombAt(0, 5).Linked, P2(run.BombAt(0, 5).X), P2(run.BombAt(0, 5).Y), P2(run.BombAt(0, 5).Z)));
 
@@ -309,8 +314,8 @@ public sealed class BeansWorldTests : IDisposable
         run.Go(120, Reading(extra: t => t > 60 ? Right : 0u));
         var d = new Diffs();
 
-        // t004 ta=0x5, inuse=0x1f, st=1; t005 st=2; t040 ta=0xc; t061 ta=0x7 x=208.5 carrying.
-        d.Eq("t4 bean", (Born, true), (run.BombAt(0, 4).Status, run.BombAt(0, 4).Linked));
+        // t004 ta=0x5, inuse=0x1f, st=2 (keys/h3c/beans_water.txt:2); t040 ta=0xc; t061 ta=0x7 x=208.5 carrying.
+        d.Eq("t4 bean", (Normal, true), (run.BombAt(0, 4).Status, run.BombAt(0, 4).Linked));
         d.Eq("t40 hero state", 0x0Cu, run.Hero[40].State);
         d.Eq("t61 hero", (0x07u, "208.5", true, BeansItem), (run.Hero[61].State, P1(run.Hero[61].X), run.Hero[61].Carrying, run.Hero[61].ItemInUse));
         d.Eq("t79 bean status", Normal, run.BombAt(0, 79).Status);

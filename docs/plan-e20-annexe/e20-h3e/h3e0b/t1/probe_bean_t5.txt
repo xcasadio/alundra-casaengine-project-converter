@@ -1,0 +1,23 @@
+# E20.h3e0b T1: the bean at the ticks 3 to 7 on the seeded bench (the slot index written, D-H3E0B-2)
+# made from the run directory of T0 (rd_seeded, patch_spell.py applied) with the probe below; the key beans_basic.txt prints the changes only and has no row at the tick 5
+# command: python -B -I L.py run zz_probe5.py
+# ---- zz_probe5.py
+# import sys
+# import h3_game as G
+# import sc_misc as SCM
+# from h3_game import *
+# def px(v): return v/65536
+# m, STATS = G.make(0x1F, hero_px=(200, 200))
+# r = Run(m, SCM.basic_holds(square_at=50))
+# def extra(m, t):
+#     if 3 <= t <= 7:
+#         p = W.ent(1)
+#         return 'PROBE t%d st=%d pos=(%.2f,%.2f,%.2f) fl=%d' % (t, m.peeks(p+0x10), px(m.peeks(p+0x114)), px(m.peeks(p+0x118)), px(m.peeks(p+0x11C)), m.peek(p+0x6C))
+# for l in SCM.watch(m, r, 8, slots_types=(1,), keys=('st','ta','c28','gr','aend','t24','fl'), extra=extra): print(l)
+# ---- output
+t001 H ta=0x1 c2c=0x0 hp=10 inuse=0x0 x=201.2 y=200.0
+t003 PROBE t3 st=0 pos=(0.00,0.00,0.00) fl=0
+t004 H ta=0x5 c2c=0x80127fc4 hp=10 inuse=0x1f x=206.1 y=200.0 | E1(ty1) st=2 ta=0 c28=0x80127d30 gr=0 aend=0 t24=0 fl=3351424 pos=(206.1,200.0,0.0) | PROBE t4 st=2 pos=(206.09,200.00,0.00) fl=3351424 | snd 44
+t005 PROBE t5 st=2 pos=(206.09,200.00,1.00) fl=3351424
+t006 PROBE t6 st=2 pos=(206.09,200.00,2.00) fl=3351424
+t007 PROBE t7 st=2 pos=(206.09,200.00,3.00) fl=3351424

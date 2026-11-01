@@ -14,7 +14,7 @@ namespace Alundra.Tests.Arcs;
 
 /// <summary>
 /// E20.h3e0 (docs/plan-e20-heros.md section 1.30.4b1, D-H3E0-1 to D-H3E0-3, D-E20-104): two ports the sack of the secret rock of the map 10 shows, played on the real map with the real controller, one tick per frame, the pad and the ticks of the
-/// keys of the oracle (docs/plan-e20-annexe/e20-h3e/r2-m10/keys/A/, K = 246 in every key, one row of a key is the tick t on its line t + 2): the position the contacts read (<c>ModdedPos</c>, <c>+0x1D8</c>) is the one the move of the same
+/// keys of the oracle made with the slot index (docs/plan-e20-annexe/e20-h3e/h3e0b/keys/m10/, K = 245 in every key, one row of a key is the tick t on its line t + 2): the position the contacts read (<c>ModdedPos</c>, <c>+0x1D8</c>) is the one the move of the same
 /// tick leaves, not the one of the tick before; and the object a script stops (<c>0x59 [137, 0]</c>) does not make one more step. Every expected value is recopied from a row of a key (the file and the line are written with it, see
 /// docs/plan-e20-annexe/e20-h3e/h3e0/t0/results.md), never from the output of a test. Nothing is posed by the test: the rock, its program, the child and the bomb are the ones the load and the game make. The tick of the gain is the last
 /// assertion of an arc (the DLL's box "gained" stops the entities, which the oracle does not model).
@@ -34,7 +34,7 @@ public sealed class ThrownObjectContactArcTests
     private const int Px = 65536;
 
     /// <summary>K: the tick where the bomb passes to the status 3, in every key used here.</summary>
-    private const int K = 246;
+    private const int K = 245;
 
     private sealed class Departure : IDisposable
     {
@@ -140,14 +140,14 @@ public sealed class ThrownObjectContactArcTests
     // ------------------------------------------------------------------------------------------------------------------ (c1)
 
     /// <summary>
-    /// (c1) (r3a), key dep_north_492.tsv: Alundra at (252, 492) facing up. The sack is picked up in the air: the money is 0 at K + 66 (tick 312, line 314) and 5 at K + 67 (tick 313, line 315), the child at (252, 488, z 22) at the tick of the gain
+    /// (c1) (r3a), key dep_north_492.tsv: Alundra at (252, 492) facing up. The sack is picked up in the air: the money is 0 at K + 66 (tick 311, line 313) and 5 at K + 67 (tick 312, line 314), the child at (252, 488, z 22) at the tick of the gain
     /// (the pickup of the sack reads the boxes of the end of the previous tick, the moves of that tick included). The tick of the gain is the last assertion.
     /// </summary>
     [Fact]
     public void C1_R3a_TheSackIsPickedUpInTheAir_TheTickTheRuleSays()
     {
         using var d = new Departure(252, 492, PUp);
-        for (var t = 1; t <= 312; t++)
+        for (var t = 1; t <= 311; t++)
         {
             d.Step();
             if (t == K)
@@ -159,24 +159,24 @@ public sealed class ThrownObjectContactArcTests
         }
 
         d.Step();
-        Assert.Equal(313, d.Tick);
-        var child = TheChild(d, 313);
+        Assert.Equal(312, d.Tick);
+        var child = TheChild(d, 312);
         AssertPx(252.00, child.PosX, "child x at the gain");
         AssertPx(488.00, child.PosY, "child y at the gain");
         AssertPx(22.00, child.PosZ, "child z at the gain");
-        Assert.True(Departure.Money == 5, $"tick 313 (K + 67): money {Departure.Money}, 5 expected");
+        Assert.True(Departure.Money == 5, $"tick 312 (K + 67): money {Departure.Money}, 5 expected");
     }
 
     // ------------------------------------------------------------------------------------------------------------------ (c2)
 
     /// <summary>
     /// (c2) the child stops where it lands. <c>vu</c> is the tick of the first 0x8E of the rock's program; the child is on the ground at <c>vu</c> + 52 (the row of the key, in the position written), and the program's <c>0x59 [137, 0]</c> runs at
-    /// <c>vu</c> + 53: the child is at the same point then, and at the last tick of the key (396). Lines: (r2a) dep_wa_east_156.tsv:325, :326, :398 (Alundra at (156, 440) facing right, walks away to the left from the tick 60 for 40 ticks);
-    /// (r2c) dep_wa_north_492.tsv:318, :319, :398 (Alundra at (252, 492) facing up, walks away downwards from the tick 60 for 40 ticks).
+    /// <c>vu</c> + 53: the child is at the same point then, and at the last tick of the key (396). Lines: (r2a) dep_wa_east_156.tsv:324, :325, :397 (Alundra at (156, 440) facing right, walks away to the left from the tick 60 for 40 ticks);
+    /// (r2c) dep_wa_north_492.tsv:317, :318, :397 (Alundra at (252, 492) facing up, walks away downwards from the tick 60 for 40 ticks).
     /// </summary>
     [Theory]
-    [InlineData(156, 440, PadState.Right, PadState.Left, 271, 171.0, 440.0)]
-    [InlineData(252, 492, PadState.Up, PadState.Down, 264, 252.0, 494.0)]
+    [InlineData(156, 440, PadState.Right, PadState.Left, 270, 171.0, 440.0)]
+    [InlineData(252, 492, PadState.Up, PadState.Down, 263, 252.0, 494.0)]
     public void C2_TheChildStopsWhereItLands_TheTickTheScriptAsksForTheAnimationZero(int hx, int hy, uint dir, uint away, int vu, double expectedX, double expectedY)
     {
         using var d = new Departure(hx, hy, dir, (60, away, 40));
@@ -190,7 +190,7 @@ public sealed class ThrownObjectContactArcTests
             Assert.Equal(1, (int)child.IsOnGround);
         }
 
-        for (var t = 1; t <= 396; t++)
+        for (var t = 1; t <= 395; t++)
         {
             d.Step();
             if (t == vu)
@@ -198,7 +198,7 @@ public sealed class ThrownObjectContactArcTests
                 Assert.Equal(vu, d.FirstDestinationTick);
             }
 
-            if (t == vu + 52 || t == vu + 53 || t == 396)
+            if (t == vu + 52 || t == vu + 53 || t == 395)
             {
                 AssertChildAt(t);
             }
@@ -209,7 +209,7 @@ public sealed class ThrownObjectContactArcTests
 
     /// <summary>
     /// (c3) (r3b), key dep_wb_east_156.tsv: Alundra at (156, 440) facing right walks away to the left from the tick 60 for 40 ticks, and comes back to the right from the tick 326 for 45 ticks. The child rests at (171, 440); the money is 0 at
-    /// K + 107 (tick 353, line 355) and 5 at K + 108 (tick 354, line 356), Alundra at (158.44, 440) at the tick of the gain, which is the last assertion.
+    /// K + 108 (tick 353, line 355) and 5 at K + 109 (tick 354, line 356), Alundra at (158.44, 440) at the tick of the gain, which is the last assertion.
     /// </summary>
     [Fact]
     public void C3_R3b_TheSackOfTheChildAtRestIsPickedUpWhenTheHeroTouchesIt()
@@ -225,25 +225,25 @@ public sealed class ThrownObjectContactArcTests
         Assert.Equal(354, d.Tick);
         AssertPx(158.44, d.A.Hero.PosX, "Alundra x at the gain");
         AssertPx(440.00, d.A.Hero.PosY, "Alundra y at the gain");
-        Assert.True(Departure.Money == 5, $"tick 354 (K + 108): money {Departure.Money}, 5 expected");
+        Assert.True(Departure.Money == 5, $"tick 354 (K + 109): money {Departure.Money}, 5 expected");
     }
 
     // ------------------------------------------------------------------------------------------------------------------ (c5)
 
     /// <summary>
     /// (c5) the position the contacts read is the position the move of the tick leaves (the binary writes +0x1D8/+0x1DC/+0x1E0 = Pos + Mod at the one exit of its move, 0x80037DC0-0x80037DF4, docs/plan-e20-annexe/e20-h3e/h3e0/disc/stores.txt):
-    /// the departure of (r3a) read at K + 66 (tick 312), at the end of the frame, the child in the air at (252, 486, z 29.5) (dep_north_492.tsv:314). The relation holds for the child, which moves, and for the hero.
+    /// the departure of (r3a) read at K + 66 (tick 311), at the end of the frame, the child in the air at (252, 486, z 29.5) (dep_north_492.tsv:313). The relation holds for the child, which moves, and for the hero.
     /// </summary>
     [Fact]
     public void C5_R3a_AtTheEndOfTheTick_TheModdedPositionIsThePositionPlusTheOffset_ForTheChildAndForTheHero()
     {
         using var d = new Departure(252, 492, PUp);
-        for (var t = 1; t <= 312; t++)
+        for (var t = 1; t <= 311; t++)
         {
             d.Step();
         }
 
-        var child = TheChild(d, 312);
+        var child = TheChild(d, 311);
         AssertPx(252.00, child.PosX, "child x in flight");
         AssertPx(486.00, child.PosY, "child y in flight");
         AssertPx(29.50, child.PosZ, "child z in flight");

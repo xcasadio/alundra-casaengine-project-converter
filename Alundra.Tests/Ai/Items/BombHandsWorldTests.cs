@@ -38,15 +38,14 @@ public sealed class BombHandsWorldTests : IDisposable
     private const uint Down = BombHandsRun.Down;
     private const uint Start = BombHandsRun.Start;
 
-    private const int Born = 1;
     private const int Normal = 2;
     private const int Deactivated = 3;
     private const int Dying = 4;
 
     private const uint BombCircle = 0x23;
-    private const string KeyW8 = "e20-h3b/explode_in_hands.txt";
-    private const string KeyW10 = "e20-h3b/k_throw_explode.txt";
-    private const string KeyW11 = "e20-h3/bin/results/scenarios/bomb_hurt_while_carrying_bomb.txt";
+    private const string KeyW8 = "e20-h3e/h3e0b/keys/h3b/explode_in_hands.txt";
+    private const string KeyW10 = "e20-h3e/h3e0b/keys/h3b/k_throw_explode.txt";
+    private const string KeyW11 = "e20-h3e/h3e0b/keys/h3b/bomb_hurt_while_carrying_bomb.txt";
 
     public BombHandsWorldTests() => Reset();
 
@@ -112,61 +111,59 @@ public sealed class BombHandsWorldTests : IDisposable
     // (w1) the chronology of a bomb started by the Circle (critic: bomb_timeline.txt, hero_hit.txt, the sparks of k_h3b_sparks.py with the per-frame step)
     // -----------------------------------------------------------------------------------------
 
-    /// <summary>The forces of the seven sparks (<c>docs/plan-e20-annexe/e20-h3b/sparks/spark_values_pf.txt</c>, slot words <c>+0x54</c> and <c>+0x58</c>): force X, force Y.</summary>
+    /// <summary>The forces of the seven sparks (<c>docs/plan-e20-annexe/e20-h3e/h3e0b/keys/h3b/spark_values_pf.txt</c>, slot words <c>+0x54</c> and <c>+0x58</c>, made on the bench with the slot index written): force X, force Y. The draws are the same generator at another tick: the sparks fall one tick earlier (D-H3E0B-1).</summary>
     private static readonly (int Tick, int ForceX, int ForceY)[] SparkForces =
     {
-        (187, unchecked((int)0xffffdff3), 0xe28e),
-        (195, 0x9584, unchecked((int)0xffffd900)),
-        (203, unchecked((int)0xffff5891), unchecked((int)0xffff1fc8)),
-        (211, 0x7733, 0x56b2),
-        (219, 0x1606b, unchecked((int)0xffff865f)),
-        (227, unchecked((int)0xfffefed8), 0x6e59),
-        (235, unchecked((int)0xffff7878), unchecked((int)0xffff21ca)),
+        (186, unchecked((int)0xffff547a), unchecked((int)0xffffeaa2)),
+        (194, unchecked((int)0xfffed89e), 0x63ad),
+        (202, unchecked((int)0xffff0933), unchecked((int)0xffff9061)),
+        (210, 0x12351, 0x4f77),
+        (218, unchecked((int)0xffff877e), 0xeaf2),
+        (226, unchecked((int)0xfffe8e62), unchecked((int)0xffff5490)),
+        (234, 0x23a7, unchecked((int)0xffffa5a5)),
     };
 
     [Fact]
-    public void W1_TheCircle_BornsTheBombInTheHands_ItIsLifted_SevenSparksFall_StatusIs3At243_ItExplodesHurtingTheHero_AndLeavesItsSlotAt297_TickByTickTheKey()
+    public void W1_TheCircle_BornsTheBombInTheHands_ItIsLifted_SevenSparksFall_StatusIs3At242_ItExplodesHurtingTheHero_AndLeavesItsSlotAt296_TickByTickTheKey()
     {
         using var run = new BombHandsRun("w1");
         run.Go(300, t => t == 1 ? Circle : 0, seeded: true);
         var d = new Diffs();
 
-        // The start (tick 1): the hero in the state 5, the bomb in his hands, the item in use, the fuse at 240, the sound 44.
+        // The start (tick 1): the hero in the state 5, the bomb in his hands, the item in use, the bomb at the status 2 (it takes part in the tick of its birth, bomb_timeline.txt:1), the fuse at 240, the sound 44.
         var h1 = run.Hero[1];
         d.Eq("t1 hero state", 5u, h1.State);
         d.Eq("t1 hero carries", true, h1.Carrying);
         d.Eq("t1 item in use", BombCircle, h1.ItemInUse);
         d.Eq("t1 bombs in the world", 1, run.PresentAt(1).Count);
-        d.Eq("t1 bomb status", Born, run.BombAt(0, 1).Status);
+        d.Eq("t1 bomb status", Normal, run.BombAt(0, 1).Status);
         d.Eq("t1 bomb fuse", 240, run.BombAt(0, 1).Fuse);
-        d.Eq("t2 bomb status", Normal, run.BombAt(0, 2).Status);
-        d.Eq("t2 bomb fuse", 240, run.BombAt(0, 2).Fuse);
-        d.Seq("sounds of the run", new[] { (1, 44), (244, 46), (261, 23) }, run.AllSounds());
+        d.Seq("sounds of the run", new[] { (1, 44), (243, 46), (260, 23) }, run.AllSounds());
 
-        // The fuse runs from the tick 3 (one a tick) while the bomb is carried (the keys print it at 37, 187 to 235: 205, 55, 47, ...).
-        for (var t = 3; t <= 242; t++)
+        // The fuse runs from the tick 2 (one a tick) while the bomb is carried (the keys print it at 1, 37, 186 to 234: 240, 204, 55, 47, ...).
+        for (var t = 2; t <= 241; t++)
         {
-            d.Eq($"t{t} fuse", 242 - t, run.BombAt(0, t).Fuse);
+            d.Eq($"t{t} fuse", 241 - t, run.BombAt(0, t).Fuse);
         }
 
-        // The hero: the lift (state 5) up to 36, the carry (state 12) from 37 to 243, free (state 0) from 244; the link up to 242; the item up to 243.
-        for (var t = 1; t <= 276; t++)
+        // The hero: the lift (state 5) up to 36, the carry (state 12) from 37 to 242, free (state 0) from 243; the link up to 241; the item up to 242.
+        for (var t = 1; t <= 275; t++)
         {
             var hero = run.Hero[t];
-            var state = t <= 36 ? 5u : t <= 243 ? 12u : t <= 260 ? 0u : t <= 264 ? 49u : t <= 275 ? 28u : 0u;
+            var state = t <= 36 ? 5u : t <= 242 ? 12u : t <= 259 ? 0u : t <= 263 ? 49u : t <= 274 ? 28u : 0u;
             d.Eq($"t{t} hero state", state, hero.State);
-            d.Eq($"t{t} hero carries", t <= 242, hero.Carrying);
-            d.Eq($"t{t} item in use", t <= 243 ? BombCircle : 0u, hero.ItemInUse);
-            d.Eq($"t{t} hero hp", t <= 260 ? 10 : 5, hero.Hp);
+            d.Eq($"t{t} hero carries", t <= 241, hero.Carrying);
+            d.Eq($"t{t} item in use", t <= 242 ? BombCircle : 0u, hero.ItemInUse);
+            d.Eq($"t{t} hero hp", t <= 259 ? 10 : 5, hero.Hp);
         }
 
         // The Z of the bomb at the rows of the key: 32.0 in the hands, 31.5 and 30.5 once let go, 0.0 at the explosion.
-        foreach (var (t, z) in new[] { (37, 32.0), (187, 32.0), (195, 32.0), (203, 32.0), (211, 32.0), (219, 32.0), (227, 32.0), (235, 32.0), (243, 31.5), (244, 30.5), (260, 0.0) })
+        foreach (var (t, z) in new[] { (37, 32.0), (186, 32.0), (194, 32.0), (202, 32.0), (210, 32.0), (218, 32.0), (226, 32.0), (234, 32.0), (242, 31.5), (243, 30.5), (259, 0.0) })
         {
             d.Eq($"t{t} bomb z", z, run.BombAt(0, t).Z);
         }
 
-        // The seven sparks (effect 9 at (100, 100, 40 px + 1 unit)) at 187, 195, ..., 235, with the forces the draws gave (the generator posed at the seed of the key, the per-frame step of the engine).
+        // The seven sparks (effect 9 at (100, 100, 40 px + 1 unit)) at 186, 194, ..., 234, with the forces the draws gave (the generator posed at the seed of the key, the per-frame step of the engine).
         var carried = run.Effects.Where(e => e.Id == 9 && e.Tick < 250).ToList();
         d.Seq("ticks of the sparks", SparkForces.Select(s => s.Tick), carried.Select(e => e.Tick));
         foreach (var spark in carried)
@@ -181,30 +178,30 @@ public sealed class BombHandsWorldTests : IDisposable
             d.Eq($"t{t} spark force Y", fy, spark.ForceY);
         }
 
-        // The status 3 at 243 (the fuse at -1, the hands free), the animation 1 at 244 (E12), the end flag at 295, the status 4 at 296, the slot free at 297.
-        d.Eq("t242 bomb status", Normal, run.BombAt(0, 242).Status);
-        d.Eq("t243 bomb status", Deactivated, run.BombAt(0, 243).Status);
-        d.Eq("t243 bomb fuse", -1, run.BombAt(0, 243).Fuse);
-        d.Eq("t243 bomb linked", false, run.BombAt(0, 243).Linked);
-        d.Eq("t243 bomb animation", 0u, run.BombAt(0, 243).TargetAnimation);
-        d.Eq("t244 bomb animation", 1u, run.BombAt(0, 244).TargetAnimation);
-        d.Eq("t294 bomb end", 0, run.BombAt(0, 294).End);
-        d.Eq("t295 bomb end", 1, run.BombAt(0, 295).End);
-        d.Eq("t295 bomb status", Deactivated, run.BombAt(0, 295).Status);
-        d.Eq("t296 bomb status", Dying, run.BombAt(0, 296).Status);
-        d.Eq("t297 bomb present", false, run.BombAt(0, 297).Present);
+        // The status 3 at 242 (the fuse at -1, the hands free), the animation 1 at 243 (E12), the end flag at 294, the status 4 at 295, the slot free at 296.
+        d.Eq("t241 bomb status", Normal, run.BombAt(0, 241).Status);
+        d.Eq("t242 bomb status", Deactivated, run.BombAt(0, 242).Status);
+        d.Eq("t242 bomb fuse", -1, run.BombAt(0, 242).Fuse);
+        d.Eq("t242 bomb linked", false, run.BombAt(0, 242).Linked);
+        d.Eq("t242 bomb animation", 0u, run.BombAt(0, 242).TargetAnimation);
+        d.Eq("t243 bomb animation", 1u, run.BombAt(0, 243).TargetAnimation);
+        d.Eq("t293 bomb end", 0, run.BombAt(0, 293).End);
+        d.Eq("t294 bomb end", 1, run.BombAt(0, 294).End);
+        d.Eq("t294 bomb status", Deactivated, run.BombAt(0, 294).Status);
+        d.Eq("t295 bomb status", Dying, run.BombAt(0, 295).Status);
+        d.Eq("t296 bomb present", false, run.BombAt(0, 296).Present);
         d.Eq("t300 bomb present", false, run.BombAt(0, 300).Present);
 
-        // The wound of the hero (hero_hit.txt, A4): the box at 260 gives the three sparks of the hit at (6553599, 6553599, 360448), the state 49 at 261 (hp 5, x 103), 28 at 265 (114.81), 0 at 276 (133.09); y stays 100.
+        // The wound of the hero (hero_hit.txt, A4): the box at 259 gives the three sparks of the hit at (6553599, 6553599, 360448), the state 49 at 260 (hp 5, x 103), 28 at 264 (114.81), 0 at 275 (133.09); y stays 100.
         // (The seam hands over the centre in the DLL's Z, the binary's minus one unit, ADR-0026: the key's 360448 is 360447 here.)
-        d.Seq("t260 centre of the hit (the three sparks are made there)", new[] { (6553599, 6553599, 360447) }, run.HitSparks.TryGetValue(260, out var hits) ? hits : new List<(int X, int Y, int Z)>());
-        d.Eq("t260 sparks of the effect 9", 3, run.Effects.Count(e => e.Id == 9 && e.Tick == 260));
+        d.Seq("t259 centre of the hit (the three sparks are made there)", new[] { (6553599, 6553599, 360447) }, run.HitSparks.TryGetValue(259, out var hits) ? hits : new List<(int X, int Y, int Z)>());
+        d.Eq("t259 sparks of the effect 9", 3, run.Effects.Count(e => e.Id == 9 && e.Tick == 259));
         d.Eq("sparks of the effect 9 in all", 7 + 3, run.Effects.Count(e => e.Id == 9));
-        d.Seq("hero x up to the explosion", Enumerable.Repeat("100.00", 260), Enumerable.Range(1, 260).Select(t => P2(run.Hero[t].X)));
-        d.Eq("t261 hero x", "103.00", P2(run.Hero[261].X));
-        d.Eq("t265 hero x", "114.81", P2(run.Hero[265].X));
-        d.Eq("t276 hero x", "133.09", P2(run.Hero[276].X));
-        d.Eq("t276 hero y", "100.00", P2(run.Hero[276].Y));
+        d.Seq("hero x up to the explosion", Enumerable.Repeat("100.00", 259), Enumerable.Range(1, 259).Select(t => P2(run.Hero[t].X)));
+        d.Eq("t260 hero x", "103.00", P2(run.Hero[260].X));
+        d.Eq("t264 hero x", "114.81", P2(run.Hero[264].X));
+        d.Eq("t275 hero x", "133.09", P2(run.Hero[275].X));
+        d.Eq("t275 hero y", "100.00", P2(run.Hero[275].Y));
         d.None();
     }
 
@@ -212,19 +209,19 @@ public sealed class BombHandsWorldTests : IDisposable
     // (w2) three bombs at most (critic: bomb_limit3.txt)
     // -----------------------------------------------------------------------------------------
 
-    /// <summary>The rows of the key: tick, the sounds 3, 44 and 46 of the tick, the bombs (status, fuse) in the order of their births, the hero state, the item in use.</summary>
+    /// <summary>The rows of the key (docs/plan-e20-annexe/e20-h3e/h3e0b/keys/h3b/scen_limit3.txt, the critic's bomb_limit3.txt made with the slot index): tick, the sounds 3, 44 and 46 of the tick, the bombs (status, fuse) in the order of their births, the hero state, the item in use.</summary>
     private static readonly (int Tick, int[] Sounds, (int Status, int Fuse)[] Bombs, uint Hero, uint Item)[] LimitRows =
     {
-        (1, new[] { 44 }, new[] { (1, 240) }, 5, 0x23),
-        (43, Array.Empty<int>(), new[] { (2, 199) }, 9, 0x23),
-        (71, new[] { 44 }, new[] { (2, 171), (1, 240) }, 5, 0x23),
-        (113, Array.Empty<int>(), new[] { (2, 129), (2, 199) }, 9, 0x23),
-        (141, new[] { 44 }, new[] { (2, 101), (2, 171), (1, 240) }, 5, 0x23),
-        (183, Array.Empty<int>(), new[] { (2, 59), (2, 129), (2, 199) }, 9, 0x23),
-        (211, new[] { 3 }, new[] { (2, 31), (2, 101), (2, 171) }, 0, 0),
-        (244, new[] { 46 }, new[] { (3, -1), (2, 68), (2, 138) }, 0, 0),
-        (253, Array.Empty<int>(), new[] { (3, -1), (2, 59), (2, 129) }, 16, 0),
-        (262, new[] { 46, 46 }, new[] { (3, -1), (3, 52), (3, 122) }, 16, 0),
+        (1, new[] { 44 }, new[] { (2, 240) }, 5, 0x23),
+        (43, Array.Empty<int>(), new[] { (2, 198) }, 9, 0x23),
+        (71, new[] { 44 }, new[] { (2, 170), (2, 240) }, 5, 0x23),
+        (113, Array.Empty<int>(), new[] { (2, 128), (2, 198) }, 9, 0x23),
+        (141, new[] { 44 }, new[] { (2, 100), (2, 170), (2, 240) }, 5, 0x23),
+        (183, Array.Empty<int>(), new[] { (2, 58), (2, 128), (2, 198) }, 9, 0x23),
+        (211, new[] { 3 }, new[] { (2, 30), (2, 100), (2, 170) }, 0, 0),
+        (243, new[] { 46 }, new[] { (3, -1), (2, 68), (2, 138) }, 0, 0),
+        (253, Array.Empty<int>(), new[] { (3, -1), (2, 58), (2, 128) }, 16, 0),
+        (261, new[] { 46, 46 }, new[] { (3, -1), (3, 52), (3, 122) }, 16, 0),
         (281, new[] { 3 }, new[] { (3, -1), (3, 52), (3, 122) }, 0, 0),
         (323, Array.Empty<int>(), Array.Empty<(int, int)>(), 16, 0),
     };
@@ -246,8 +243,8 @@ public sealed class BombHandsWorldTests : IDisposable
             d.Eq($"t{tick} item in use", (uint)item, run.Hero[tick].ItemInUse);
         }
 
-        // The table is empty by 323 (the key's last bomb leaves at 318); the start of 351 is accepted with all the slots free: one bomb, the fuse at 240, the sound 44, the hero in the state 5 with the item in use.
-        // (The key prints that bomb in the status 2 at once, a trait of the oracle's recycled slots; the test compares what the plan lists: the bomb, the fuse, the sound and the hero.)
+        // The table is empty by 323 (the key's last bomb leaves at 316); the start of 351 is accepted with all the slots free: one bomb, the fuse at 240, the sound 44, the hero in the state 5 with the item in use.
+        // (The key prints that bomb in the status 2 at once, like every bomb of the key; the test compares what the plan lists: the bomb, the fuse, the sound and the hero.)
         d.Eq("t351 bombs", 1, run.PresentAt(351).Count);
         d.Eq("t351 fuse", 240, run.PresentAt(351).Select(b => b.Fuse).FirstOrDefault());
         d.Seq("t351 sounds", new[] { 44 }, run.SoundsAt(351).Where(s => s is 3 or 44 or 46));
@@ -550,14 +547,14 @@ public sealed class BombHandsWorldTests : IDisposable
     }
 
     [Fact]
-    public void W8_ASecondBombBornInTheBoxOfTheFirst_AfterTheWound_ExplodesInTheHands_TheHeroIsNotHurtTwice_TheLinkAndTheItemStayUntil318_TickByTickTheKey()
+    public void W8_ASecondBombBornInTheBoxOfTheFirst_AfterTheWound_ExplodesInTheHands_TheHeroIsNotHurtTwice_TheLinkAndTheItemStayUntil316_TickByTickTheKey()
     {
         var key = ReadExplodeKey();
         Assert.Equal(240, key[0].Tick);
-        Assert.Equal(318, key[^1].Tick);
+        Assert.Equal(316, key[^1].Tick);
 
         using var run = new BombHandsRun("w8");
-        run.Go(320, t => t is 1 or 262 ? Circle : 0, seeded: true);
+        run.Go(320, t => t is 1 or 261 ? Circle : 0, seeded: true);
         var d = new Diffs();
 
         // A tick without a row holds the state of the last row before it (the key prints only the changes) and plays no sound.
@@ -586,34 +583,34 @@ public sealed class BombHandsWorldTests : IDisposable
             }
         }
 
-        // The wound once, at 261 (hp 10 -> 5), none at the second explosion (the counter of the wound is not zero when the box of the second bomb touches him).
-        d.Eq("t260 hp", 10, run.Hero[260].Hp);
-        d.Eq("t261 hp", 5, run.Hero[261].Hp);
-        d.Eq("t261 hero state", 0x31u, run.Hero[261].State);
-        d.Eq("hp from 261 on", 0, Enumerable.Range(261, 60).Count(t => run.Hero[t].Hp != 5));
-        d.Eq("the second explosion finds the wound counter set", true, run.Hero[265].DamagedTickCounter != 0);
-        d.Seq("the sounds of the run", new[] { (1, 44), (244, 46), (261, 23), (262, 44), (265, 46) }, run.AllSounds());
+        // The wound once, at 260 (hp 10 -> 5), none at the second explosion (the counter of the wound is not zero when the box of the second bomb touches him). The Circle of the second bomb is one tick after the wound, at 261 (D-H3E0B-6).
+        d.Eq("t259 hp", 10, run.Hero[259].Hp);
+        d.Eq("t260 hp", 5, run.Hero[260].Hp);
+        d.Eq("t260 hero state", 0x31u, run.Hero[260].State);
+        d.Eq("hp from 260 on", 0, Enumerable.Range(260, 60).Count(t => run.Hero[t].Hp != 5));
+        d.Eq("the second explosion finds the wound counter set", true, run.Hero[263].DamagedTickCounter != 0);
+        d.Seq("the sounds of the run", new[] { (1, 44), (243, 46), (260, 23), (261, 44), (263, 46) }, run.AllSounds());
         d.None();
     }
 
     // -----------------------------------------------------------------------------------------
-    // (w9) the Start menu is refused from the start to T+243 and opens after (the items in use of bomb_timeline.txt: 0x23 up to the tick 243, 0 from 244)
+    // (w9) the Start menu is refused from the start to T+242 and opens after (the items in use of bomb_timeline.txt: 0x23 up to the tick 242, 0 from 243)
     // -----------------------------------------------------------------------------------------
 
     [Theory]
     [InlineData(2, false)]
     [InlineData(100, false)]
-    [InlineData(243, false)]
+    [InlineData(242, false)]
+    [InlineData(243, true)]
     [InlineData(244, true)]
-    [InlineData(245, true)]
-    public void W9_TheStartMenu_IsRefusedWhileTheBombIsInUse_FromTheStartToTheTick243_AndOpensAfter(int startAt, bool opens)
+    public void W9_TheStartMenu_IsRefusedWhileTheBombIsInUse_FromTheStartToTheTick242_AndOpensAfter(int startAt, bool opens)
     {
         using var run = new BombHandsRun("w9-" + startAt);
         run.Go(startAt, t => t == 1 ? Circle : t == startAt ? Start : 0);
         var d = new Diffs();
 
         d.Eq("the Circle of the tick 1 puts the bomb in use", BombCircle, run.Hero[1].ItemInUse);
-        d.Eq($"the item in use at the tick {startAt}", startAt <= 243 ? BombCircle : 0u, run.Hero[startAt].ItemInUse);
+        d.Eq($"the item in use at the tick {startAt}", startAt <= 242 ? BombCircle : 0u, run.Hero[startAt].ItemInUse);
         d.Eq($"the menu open after the Start of the tick {startAt}", opens, InventoryDirector.Instance.IsActive);
         d.None();
     }
@@ -628,12 +625,12 @@ public sealed class BombHandsWorldTests : IDisposable
         { "RIGHT", Right, "101.83", "100.00", "35.25", "0.00", 0, 10 },
         { "LEFT", Left, "98.17", "100.00", "-35.25", "0.00", 0, 10 },
         { "UP", Up, "100.00", "98.78", "0.00", "-23.50", 0, 10 },
-        { "DOWN", Down, "100.00", "101.22", "0.00", "23.50", 273, 5 },
+        { "DOWN", Down, "100.00", "101.22", "0.00", "23.50", 272, 5 },
     };
 
     [Theory]
     [MemberData(nameof(Zones))]
-    public void W10_TheBombThrownDownwards_LandsHalfAPixelInsideItsZone_TheHeroWhoStaysIsHurtAtTheTick273_TheOtherDirectionsPassBy_TheKey(string name, uint bit, string hx, string hy, string dx, string dy, int hurtAt, int finalHp)
+    public void W10_TheBombThrownDownwards_LandsHalfAPixelInsideItsZone_TheHeroWhoStaysIsHurtAtTheTick272_TheOtherDirectionsPassBy_TheKey(string name, uint bit, string hx, string hy, string dx, string dy, int hurtAt, int finalHp)
     {
         // The key's file is the source of the values typed here (one line a direction): it must say what the data says.
         var line = File.ReadAllLines(AnnexFiles.BombAnnex(KeyW10)).Single(l => l.StartsWith(name, StringComparison.Ordinal));
@@ -697,18 +694,18 @@ public sealed class BombHandsWorldTests : IDisposable
     }
 
     [Fact]
-    public void W11_TheHeroHurtWhileHeCarriesABomb_DropsItInTheSameTick264_TheItemIsFreedAt265_ItRestsAt287Unbroken_AndExplodesAtItsOwnTime_TickByTickTheKey()
+    public void W11_TheHeroHurtWhileHeCarriesABomb_DropsItInTheSameTick263_TheItemIsFreedAt264_ItRestsAt286Unbroken_AndExplodesAtItsOwnTime_TickByTickTheKey()
     {
         var key = ReadHurtKey();
         Assert.Equal(1, key[0].Tick);
-        Assert.Equal(386, key[^1].Tick);
+        Assert.Equal(385, key[^1].Tick);
 
         using var run = new BombHandsRun("w11", 200, 200);
         run.Go(390, Reading(squareAt: 50, extra: t => t == 90 ? Circle : t >= 140 && (run.HeroProxy.PosX >> 16) < 222 ? Right : 0u));
         var d = new Diffs();
 
         // A row of the key prints the whole line (the hero and every bomb of the type 2); a tick without a row holds the columns of the key (the hero's points, state, link and item, the bombs' status, animation and link) of the row before it.
-        for (var t = 1; t <= 386; t++)
+        for (var t = 1; t <= 385; t++)
         {
             var row = key.Last(r => r.Tick <= t);
             var printed = row.Tick == t;
@@ -740,21 +737,21 @@ public sealed class BombHandsWorldTests : IDisposable
             }
         }
 
-        // The facts of the plan, read from the key: the wound and the drop in the same tick 264, the item freed at 265, the landing at 286, the rest at 287 (animation 0), the fuse going on: status 3 at 332.
-        d.Eq("t263 hero hp", 10, run.Hero[263].Hp);
-        d.Eq("t264 hero hp", 5, run.Hero[264].Hp);
-        d.Eq("t264 hero state", 0x31u, run.Hero[264].State);
-        d.Eq("t264 the bomb is let go", false, run.BombAt(1, 264).Linked);
-        d.Eq("t264 the bomb flies", 2u, run.BombAt(1, 264).TargetAnimation);
-        d.Eq("t264 item in use", BombCircle, run.Hero[264].ItemInUse);
-        d.Eq("t265 item in use", 0u, run.Hero[265].ItemInUse);
-        d.Eq("t286 the bomb lands (Z 0)", 0.0, run.BombAt(1, 286).Z);
-        d.Eq("t287 the bomb rests", 0u, run.BombAt(1, 287).TargetAnimation);
-        d.Eq("t287 the bomb is not broken", Normal, run.BombAt(1, 287).Status);
-        d.Eq("t331 the bomb is in the status 2", Normal, run.BombAt(1, 331).Status);
-        d.Eq("t332 the fuse is over: status 3", Deactivated, run.BombAt(1, 332).Status);
+        // The facts of the plan, read from the key: the wound and the drop in the same tick 263, the item freed at 264, the landing at 285, the rest at 286 (animation 0), the fuse going on: status 3 at 331.
+        d.Eq("t262 hero hp", 10, run.Hero[262].Hp);
+        d.Eq("t263 hero hp", 5, run.Hero[263].Hp);
+        d.Eq("t263 hero state", 0x31u, run.Hero[263].State);
+        d.Eq("t263 the bomb is let go", false, run.BombAt(1, 263).Linked);
+        d.Eq("t263 the bomb flies", 2u, run.BombAt(1, 263).TargetAnimation);
+        d.Eq("t263 item in use", BombCircle, run.Hero[263].ItemInUse);
+        d.Eq("t264 item in use", 0u, run.Hero[264].ItemInUse);
+        d.Eq("t285 the bomb lands (Z 0)", 0.0, run.BombAt(1, 285).Z);
+        d.Eq("t286 the bomb rests", 0u, run.BombAt(1, 286).TargetAnimation);
+        d.Eq("t286 the bomb is not broken", Normal, run.BombAt(1, 286).Status);
+        d.Eq("t330 the bomb is in the status 2", Normal, run.BombAt(1, 330).Status);
+        d.Eq("t331 the fuse is over: status 3", Deactivated, run.BombAt(1, 331).Status);
         // (The stored key prints the journal after the tick 240 only; the oracle replayed with the whole journal plays the sound 24 at 73 too, the landing of the first bomb thrown at 50.)
-        d.Seq("the sounds 23 and 24", new[] { (73, 24), (264, 23), (287, 24) }, run.AllSounds().Where(s => s.Sfx is 23 or 24));
+        d.Seq("the sounds 23 and 24", new[] { (73, 24), (263, 23), (286, 24) }, run.AllSounds().Where(s => s.Sfx is 23 or 24));
         d.None();
     }
 }
