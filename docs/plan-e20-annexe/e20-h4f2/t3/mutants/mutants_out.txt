@@ -1,0 +1,263 @@
+#0 T01 table 2: record 1 tick 40 -> 41: KILLED (113 failing of 313); prefixes: D1 D2 K1 P1 P2 P3 P4 P5 P6 P7 T1 W1 W10 W2 W2c W3 W4 W5 W6 W7 W8
+    K1_C75_OnTheSixLinesOfTheTable_EqualsTheKeyCastPf_EveryOrbitTickOfTheSixOrbs_TheWordsOfTheModeTheRadiusTheAngleAndTheDuration_AndThePushAgainstDcAndE0
+    D1_ThePilot_TheComparableVectorsOfTheH4f1FileWhoseArgumentIs0x2E_AreReplayed_NextToTheOnesOfTheFileOfTheItem
+    D1_ThePilot_TheComparableVectorsOfTheOracleOfTheItem0x2E_AreReplayed_EightThousandSixHundredAndThree_AnswerPhaseAnimationItemCounterLifeBirthsWordsEff
+    D2_TheObjectPicksTheTable_ABirthAtTheTickOfARecord_TheWordsAreTheRecordsOfThatItem(item: 46, counter: 40, p0: 3584, p1: 3584, p2: 0, p3: 8, duration: 
+#1 T02 table 2: record 2 p0 3584 -> 3583: KILLED (102 failing of 313); prefixes: D1 D2 P1 P2 P3 P4 P5 P6 P7 T1 W1 W2 W2c W3 W4 W5 W6 W7 W8
+    D1_ThePilot_TheComparableVectorsOfTheH4f1FileWhoseArgumentIs0x2E_AreReplayed_NextToTheOnesOfTheFileOfTheItem
+    D1_ThePilot_TheComparableVectorsOfTheOracleOfTheItem0x2E_AreReplayed_EightThousandSixHundredAndThree_AnswerPhaseAnimationItemCounterLifeBirthsWordsEff
+    D2_TheObjectPicksTheTable_ABirthAtTheTickOfARecord_TheWordsAreTheRecordsOfThatItem(item: 46, counter: 60, p0: 3584, p1: 3584, p2: 0, p3: 8, duration: 
+    T1_TheTable2_HoldsTheTicks40To140_ThreeBigOrbsThenThreeSmallOnes_NextToTheTableOfTheWater1ThatIsNotTouched
+#2 T03 table 2: record 3 p1 3584 -> 3585: KILLED (84 failing of 313); prefixes: D1 D2 K1 P1 P2 P3 P4 P5 P6 P7 T1 W1 W2 W2c W3 W4 W5 W6 W7 W8
+    K1_C75_OnTheSixLinesOfTheTable_EqualsTheKeyCastPf_EveryOrbitTickOfTheSixOrbs_TheWordsOfTheModeTheRadiusTheAngleAndTheDuration_AndThePushAgainstDcAndE0
+    D1_ThePilot_TheComparableVectorsOfTheH4f1FileWhoseArgumentIs0x2E_AreReplayed_NextToTheOnesOfTheFileOfTheItem
+    D1_ThePilot_TheComparableVectorsOfTheOracleOfTheItem0x2E_AreReplayed_EightThousandSixHundredAndThree_AnswerPhaseAnimationItemCounterLifeBirthsWordsEff
+    D2_TheObjectPicksTheTable_ABirthAtTheTickOfARecord_TheWordsAreTheRecordsOfThatItem(item: 46, counter: 80, p0: 3584, p1: 3584, p2: 0, p3: 8, duration: 
+#3 T04 table 2: record 4 p2 32 -> 31: KILLED (94 failing of 313); prefixes: D1 D2 P1 P2 P3 P4 P5 P6 P7 T1 W1 W2 W2c W3 W4 W5 W6 W7 W8
+    D1_ThePilot_TheComparableVectorsOfTheH4f1FileWhoseArgumentIs0x2E_AreReplayed_NextToTheOnesOfTheFileOfTheItem
+    D1_ThePilot_TheComparableVectorsOfTheOracleOfTheItem0x2E_AreReplayed_EightThousandSixHundredAndThree_AnswerPhaseAnimationItemCounterLifeBirthsWordsEff
+    D2_TheItemIsTheArgument_NotTheItemInUse_AHeroHoldingTheWater1DrivenAsTheWater2_TakesTheTable2
+    D2_TheObjectPicksTheTable_ABirthAtTheTickOfARecord_TheWordsAreTheRecordsOfThatItem(item: 46, counter: 100, p0: 2048, p1: 3072, p2: 32, p3: -6, duratio
+#4 T05 table 2: record 5 p3 -6 -> 6: KILLED (91 failing of 313); prefixes: D1 D2 K1 P1 P2 P3 P4 P5 P6 P7 T1 W1 W2 W2c W3 W4 W5 W6 W7 W8
+    K1_C75_OnTheSixLinesOfTheTable_EqualsTheKeyCastPf_EveryOrbitTickOfTheSixOrbs_TheWordsOfTheModeTheRadiusTheAngleAndTheDuration_AndThePushAgainstDcAndE0
+    D1_ThePilot_TheComparableVectorsOfTheH4f1FileWhoseArgumentIs0x2E_AreReplayed_NextToTheOnesOfTheFileOfTheItem
+    D1_ThePilot_TheComparableVectorsOfTheOracleOfTheItem0x2E_AreReplayed_EightThousandSixHundredAndThree_AnswerPhaseAnimationItemCounterLifeBirthsWordsEff
+    D2_TheObjectPicksTheTable_ABirthAtTheTickOfARecord_TheWordsAreTheRecordsOfThatItem(item: 46, counter: 120, p0: 2048, p1: 3072, p2: 32, p3: -6, duratio
+#5 T06 table 2: record 6 base 42 -> 43: KILLED (87 failing of 313); prefixes: D1 P1 P2 P3 P4 P5 P6 P7 T1 W1 W2 W2c W3 W4 W5 W6 W7 W8
+    D1_ThePilot_TheComparableVectorsOfTheH4f1FileWhoseArgumentIs0x2E_AreReplayed_NextToTheOnesOfTheFileOfTheItem
+    D1_ThePilot_TheComparableVectorsOfTheOracleOfTheItem0x2E_AreReplayed_EightThousandSixHundredAndThree_AnswerPhaseAnimationItemCounterLifeBirthsWordsEff
+    T1_TheTable2_HoldsTheTicks40To140_ThreeBigOrbsThenThreeSmallOnes_NextToTheTableOfTheWater1ThatIsNotTouched
+    T1_TheTable2_IsTheExecutables_SixRecordsOfFourteenBytesAndTheSentinel_FortyThreeHalfWords_MeasuredWordForWord
+#8 T09 table 2: record 4 tick 100 -> 101: KILLED (99 failing of 313); prefixes: D1 D2 K1 P1 P2 P3 P4 P5 P6 P7 T1 W1 W10 W2 W2c W3 W4 W5 W6 W7 W8
+    K1_C75_OnTheSixLinesOfTheTable_EqualsTheKeyCastPf_EveryOrbitTickOfTheSixOrbs_TheWordsOfTheModeTheRadiusTheAngleAndTheDuration_AndThePushAgainstDcAndE0
+    D1_ThePilot_TheComparableVectorsOfTheH4f1FileWhoseArgumentIs0x2E_AreReplayed_NextToTheOnesOfTheFileOfTheItem
+    D1_ThePilot_TheComparableVectorsOfTheOracleOfTheItem0x2E_AreReplayed_EightThousandSixHundredAndThree_AnswerPhaseAnimationItemCounterLifeBirthsWordsEff
+    D2_TheItemIsTheArgument_NotTheItemInUse_AHeroHoldingTheWater1DrivenAsTheWater2_TakesTheTable2
+#9 T10 table 2: record 1 p2 0 -> 1: KILLED (108 failing of 313); prefixes: D1 D2 P1 P2 P3 P4 P5 P6 P7 T1 W1 W2 W2c W3 W4 W5 W6 W7 W8
+    D1_ThePilot_TheComparableVectorsOfTheH4f1FileWhoseArgumentIs0x2E_AreReplayed_NextToTheOnesOfTheFileOfTheItem
+    D1_ThePilot_TheComparableVectorsOfTheOracleOfTheItem0x2E_AreReplayed_EightThousandSixHundredAndThree_AnswerPhaseAnimationItemCounterLifeBirthsWordsEff
+    D2_TheObjectPicksTheTable_ABirthAtTheTickOfARecord_TheWordsAreTheRecordsOfThatItem(item: 46, counter: 40, p0: 3584, p1: 3584, p2: 0, p3: 8, duration: 
+    T1_TheTable2_HoldsTheTicks40To140_ThreeBigOrbsThenThreeSmallOnes_NextToTheTableOfTheWater1ThatIsNotTouched
+#12 T13 table 2: records 2 and 3 swapped: KILLED (105 failing of 313); prefixes: D1 D2 P1 P2 P3 P4 P5 P6 P7 T1 W1 W10 W2 W2c W3 W4 W5 W6 W7 W8
+    D1_ThePilot_TheComparableVectorsOfTheH4f1FileWhoseArgumentIs0x2E_AreReplayed_NextToTheOnesOfTheFileOfTheItem
+    D1_ThePilot_TheComparableVectorsOfTheOracleOfTheItem0x2E_AreReplayed_EightThousandSixHundredAndThree_AnswerPhaseAnimationItemCounterLifeBirthsWordsEff
+    D2_TheObjectPicksTheTable_ABirthAtTheTickOfARecord_TheWordsAreTheRecordsOfThatItem(item: 46, counter: 60, p0: 3584, p1: 3584, p2: 0, p3: 8, duration: 
+    T1_TheTable2_HoldsTheTicks40To140_ThreeBigOrbsThenThreeSmallOnes_NextToTheTableOfTheWater1ThatIsNotTouched
+#13 T14 table 2: record 1 lost: KILLED (112 failing of 313); prefixes: D1 D2 K1 P1 P2 P3 P4 P5 P6 P7 T1 W1 W10 W2 W2c W3 W4 W5 W6 W7 W8
+    K1_C75_OnTheSixLinesOfTheTable_EqualsTheKeyCastPf_EveryOrbitTickOfTheSixOrbs_TheWordsOfTheModeTheRadiusTheAngleAndTheDuration_AndThePushAgainstDcAndE0
+    D1_ThePilot_TheComparableVectorsOfTheH4f1FileWhoseArgumentIs0x2E_AreReplayed_NextToTheOnesOfTheFileOfTheItem
+    D1_ThePilot_TheComparableVectorsOfTheOracleOfTheItem0x2E_AreReplayed_EightThousandSixHundredAndThree_AnswerPhaseAnimationItemCounterLifeBirthsWordsEff
+    D2_TheObjectPicksTheTable_ABirthAtTheTickOfARecord_TheWordsAreTheRecordsOfThatItem(item: 46, counter: 40, p0: 3584, p1: 3584, p2: 0, p3: 8, duration: 
+#14 T15 table 2: the tables swapped for the item: KILLED (193 failing of 313); prefixes: D1 D2 D4 D7 P1 P2 P3 P4 P5 P6 P7 W1 W10 W2 W2c W3 W4 W5 W6 W7 W8 W9 json&quot;, tick: 200) json&quot;, tick: 342)
+    D1_ThePilot_TheComparableVectorsOfTheOracleOfTheItem0x2D_AreReplayed_AnswerPhaseAnimationItemCounterLifeBirthsWordsEffectsSoundsAndGenerator
+    D2_ARefusedBirth_WritesNothing_TheLoopGoesOn_NextToABirthThatSucceeds
+    D4_ThePhase0_ABirthAtTheEqualityOfTheCounterAndTheTickOfARecordOnly_TheSentinelAfterTheTickOf80_GivesThePhase1AndTheHealCounterZero_WithoutAChain(coun
+    D4_ThePhase0_ABirthAtTheEqualityOfTheCounterAndTheTickOfARecordOnly_TheSentinelAfterTheTickOf80_GivesThePhase1AndTheHealCounterZero_WithoutAChain(coun
+#15 O01 the water 2 takes the table 1 only (the table is not read for the item): KILLED (119 failing of 313); prefixes: D1 D2 P1 P2 P3 P4 P5 P6 P7 W1 W10 W2 W2c W3 W4 W5 W6 W7 W8
+    D1_ThePilot_TheComparableVectorsOfTheH4f1FileWhoseArgumentIs0x2E_AreReplayed_NextToTheOnesOfTheFileOfTheItem
+    D1_ThePilot_TheComparableVectorsOfTheOracleOfTheItem0x2E_AreReplayed_EightThousandSixHundredAndThree_AnswerPhaseAnimationItemCounterLifeBirthsWordsEff
+    D2_TheItemIsTheArgument_NotTheItemInUse_AHeroHoldingTheWater1DrivenAsTheWater2_TakesTheTable2
+    D2_TheObjectPicksTheTable_ABirthAtTheTickOfARecord_TheWordsAreTheRecordsOfThatItem(item: 46, counter: 100, p0: 2048, p1: 3072, p2: 32, p3: -6, duratio
+#16 O02 the water 1 takes the table 2: KILLED (75 failing of 313); prefixes: D1 D2 D4 D7 P1 P2 P3 P5 W1 W10 W2 W2c W3 W4 W5 W6 W7 W8 W9 json&quot;, tick: 200) json&quot;, tick: 342)
+    D1_ThePilot_TheComparableVectorsOfTheOracleOfTheItem0x2D_AreReplayed_AnswerPhaseAnimationItemCounterLifeBirthsWordsEffectsSoundsAndGenerator
+    D2_ARefusedBirth_WritesNothing_TheLoopGoesOn_NextToABirthThatSucceeds
+    D4_ThePhase0_ABirthAtTheEqualityOfTheCounterAndTheTickOfARecordOnly_TheSentinelAfterTheTickOf80_GivesThePhase1AndTheHealCounterZero_WithoutAChain(coun
+    D4_ThePhase0_ABirthAtTheEqualityOfTheCounterAndTheTickOfARecordOnly_TheSentinelAfterTheTickOf80_GivesThePhase1AndTheHealCounterZero_WithoutAChain(coun
+#17 O03 the heal of the water 2 is the heart: KILLED (99 failing of 313); prefixes: D1 D2 P1 P2 P4 P5 P6 P7 S1 W1 W10 W2 W2c W3 W4 W5 W6 W7 W8
+    D1_ThePilot_TheComparableVectorsOfTheH4f1FileWhoseArgumentIs0x2E_AreReplayed_NextToTheOnesOfTheFileOfTheItem
+    D1_ThePilot_TheComparableVectorsOfTheOracleOfTheItem0x2E_AreReplayed_EightThousandSixHundredAndThree_AnswerPhaseAnimationItemCounterLifeBirthsWordsEff
+    D2_TheHeal_TheWater1HealsByTheHeartAndPlaysTheSound0x31_TheWater2ByThePotionAndPlaysTheSound0x30_AtTheCounter30
+    S1_TheHealCallsOfTheWholePhase1_PlayTheSound0x30OnceAndTheEndPoseAtTheSixtieth_TheWater2LikeTheWater1
+#18 O04 the heal of the water 1 is the potion: KILLED (53 failing of 313); prefixes: D1 D2 D5 P1 P2 P5 W1 W10 W2 W2c W3 W4 W5 W6 W7 W8 json&quot;, tick: 200) json&quot;, tick: 342)
+    D1_ThePilot_TheComparableVectorsOfTheOracleOfTheItem0x2D_AreReplayed_AnswerPhaseAnimationItemCounterLifeBirthsWordsEffectsSoundsAndGenerator
+    D5_ThePhase1_TheHealCounterGoesUp_AtTheThirtiethCallTheHealAndTheSound0x31OnceAtTheSixtiethTheEndPoseAndThePhase2(before: 29, after: 30, heals: True, 
+    P1_RondWithTheTome45Alone_TheKeyOfCastHoldsThroughTheEntriesOfTheObject_ThreeOrbsAt42_62_82_TheHealAt112_TheReleaseAt342_TheItemFreedAt343_TheMagic3
+    P2_OneTargetAtTheRelease_TheKeyOfTgtDropNearQfixHoldsAtTheSettingsOfProduction_TheDropDrawsAsTheKey
+#19 O05 the sound of the water 2 is 0x31: KILLED (98 failing of 313); prefixes: D1 D2 P1 P2 P4 P5 P6 P7 S1 W1 W10 W2 W2c W3 W4 W5 W6 W7 W8
+    D1_ThePilot_TheComparableVectorsOfTheH4f1FileWhoseArgumentIs0x2E_AreReplayed_NextToTheOnesOfTheFileOfTheItem
+    D1_ThePilot_TheComparableVectorsOfTheOracleOfTheItem0x2E_AreReplayed_EightThousandSixHundredAndThree_AnswerPhaseAnimationItemCounterLifeBirthsWordsEff
+    D2_TheHeal_TheWater1HealsByTheHeartAndPlaysTheSound0x31_TheWater2ByThePotionAndPlaysTheSound0x30_AtTheCounter30
+    S1_TheHealCallsOfTheWholePhase1_PlayTheSound0x30OnceAndTheEndPoseAtTheSixtieth_TheWater2LikeTheWater1
+#20 O06 the sound of the water 1 is 0x30: KILLED (50 failing of 313); prefixes: D1 D2 D5 P1 P2 P5 W1 W10 W2 W2c W3 W4 W5 W6 W7 W8
+    D1_ThePilot_TheComparableVectorsOfTheOracleOfTheItem0x2D_AreReplayed_AnswerPhaseAnimationItemCounterLifeBirthsWordsEffectsSoundsAndGenerator
+    D5_TheHeal_HappensOnceAcrossTheWholePhase1_AndTheSignedCounterWrapsWithoutAHeal
+    D5_ThePhase1_TheHealCounterGoesUp_AtTheThirtiethCallTheHealAndTheSound0x31OnceAtTheSixtiethTheEndPoseAndThePhase2(before: 29, after: 30, heals: True, 
+    P1_RondWithTheTome45Alone_TheKeyOfCastHoldsThroughTheEntriesOfTheObject_ThreeOrbsAt42_62_82_TheHealAt112_TheReleaseAt342_TheItemFreedAt343_TheMagic3
+#21 O07 the sound of the water 2 absent: KILLED (98 failing of 313); prefixes: D1 D2 P1 P2 P4 P5 P6 P7 S1 W1 W10 W2 W2c W3 W4 W5 W6 W7 W8
+    D1_ThePilot_TheComparableVectorsOfTheH4f1FileWhoseArgumentIs0x2E_AreReplayed_NextToTheOnesOfTheFileOfTheItem
+    D1_ThePilot_TheComparableVectorsOfTheOracleOfTheItem0x2E_AreReplayed_EightThousandSixHundredAndThree_AnswerPhaseAnimationItemCounterLifeBirthsWordsEff
+    D2_TheHeal_TheWater1HealsByTheHeartAndPlaysTheSound0x31_TheWater2ByThePotionAndPlaysTheSound0x30_AtTheCounter30
+    S1_TheHealCallsOfTheWholePhase1_PlayTheSound0x30OnceAndTheEndPoseAtTheSixtieth_TheWater2LikeTheWater1
+#22 O08 the sound of the water 2 played twice: KILLED (141 failing of 313); prefixes: D1 D2 D5 P1 P2 P4 P5 P6 P7 S1 W1 W2 W2c W3 W4 W5 W6 W7 W8
+    D1_ThePilot_TheComparableVectorsOfTheOracleOfTheItem0x2D_AreReplayed_AnswerPhaseAnimationItemCounterLifeBirthsWordsEffectsSoundsAndGenerator
+    D5_TheHeal_HappensOnceAcrossTheWholePhase1_AndTheSignedCounterWrapsWithoutAHeal
+    D5_ThePhase1_TheHealCounterGoesUp_AtTheThirtiethCallTheHealAndTheSound0x31OnceAtTheSixtiethTheEndPoseAndThePhase2(before: 29, after: 30, heals: True, 
+    P1_RondWithTheTome45Alone_TheKeyOfCastHoldsThroughTheEntriesOfTheObject_ThreeOrbsAt42_62_82_TheHealAt112_TheReleaseAt342_TheItemFreedAt343_TheMagic3
+#23 O09 the sound before the heal: KILLED (3 failing of 313); prefixes: S1
+    S1_TheSound0x30_IsPlayedOnceAtTheHeal_AfterTheLifeIsRaised_AtFullLifeToo_NeverThe0x31(hp: 1, hpMax: 40)
+    S1_TheSound0x30_IsPlayedOnceAtTheHeal_AfterTheLifeIsRaised_AtFullLifeToo_NeverThe0x31(hp: 13, hpMax: 12)
+    S1_TheSound0x30_IsPlayedOnceAtTheHeal_AfterTheLifeIsRaised_AtFullLifeToo_NeverThe0x31(hp: 4, hpMax: 12)
+#24 O10 the heal only when the life is not full (the guard of the great potion): KILLED (7 failing of 313); prefixes: D1 P6 S1 W1
+    D1_ThePilot_TheComparableVectorsOfTheH4f1FileWhoseArgumentIs0x2E_AreReplayed_NextToTheOnesOfTheFileOfTheItem
+    D1_ThePilot_TheComparableVectorsOfTheOracleOfTheItem0x2E_AreReplayed_EightThousandSixHundredAndThree_AnswerPhaseAnimationItemCounterLifeBirthsWordsEff
+    S1_TheSound0x30_IsPlayedOnceAtTheHeal_AfterTheLifeIsRaised_AtFullLifeToo_NeverThe0x31(hp: 13, hpMax: 12)
+    P6_TheFullHeal_AtFullLife_TheKeyOfCastHpfullHolds_TheLifeStays12_TheSound48IsPlayedOnceAt172_NeverThe49
+#26 E01 [declared equivalent] the three comparisons read item != 0x2E: SURVIVED (0 failing of 313); prefixes: 
+#27 P01 the heal at the 31st call: KILLED (148 failing of 313); prefixes: D1 D2 D5 P1 P2 P4 P5 P6 P7 S1 W1 W10 W2 W2c W3 W4 W5 W6 W7 W8 json&quot;, tick: 200) json&quot;, tick: 342)
+    D1_ThePilot_TheComparableVectorsOfTheOracleOfTheItem0x2D_AreReplayed_AnswerPhaseAnimationItemCounterLifeBirthsWordsEffectsSoundsAndGenerator
+    D5_ThePhase1_TheHealCounterGoesUp_AtTheThirtiethCallTheHealAndTheSound0x31OnceAtTheSixtiethTheEndPoseAndThePhase2(before: 29, after: 30, heals: True, 
+    D5_ThePhase1_TheHealCounterGoesUp_AtTheThirtiethCallTheHealAndTheSound0x31OnceAtTheSixtiethTheEndPoseAndThePhase2(before: 30, after: 31, heals: False,
+    P1_RondWithTheTome45Alone_TheKeyOfCastHoldsThroughTheEntriesOfTheObject_ThreeOrbsAt42_62_82_TheHealAt112_TheReleaseAt342_TheItemFreedAt343_TheMagic3
+#28 P02 the end pose after the 60th call (>): KILLED (139 failing of 313); prefixes: D1 D5 P1 P2 P4 P5 P6 P7 S1 W1 W10 W2 W2c W3 W4 W5 W6 W7 W8 W9 json&quot;, tick: 200) json&quot;, tick: 342)
+    D1_ThePilot_TheComparableVectorsOfTheOracleOfTheItem0x2D_AreReplayed_AnswerPhaseAnimationItemCounterLifeBirthsWordsEffectsSoundsAndGenerator
+    D5_TheHeal_HappensOnceAcrossTheWholePhase1_AndTheSignedCounterWrapsWithoutAHeal
+    D5_ThePhase1_TheHealCounterGoesUp_AtTheThirtiethCallTheHealAndTheSound0x31OnceAtTheSixtiethTheEndPoseAndThePhase2(before: 59, after: 60, heals: False,
+    P1_RondWithTheTome45Alone_TheKeyOfCastHoldsThroughTheEntriesOfTheObject_ThreeOrbsAt42_62_82_TheHealAt112_TheReleaseAt342_TheItemFreedAt343_TheMagic3
+#29 P03 the sentinel does not reset the heal counter: KILLED (6 failing of 313); prefixes: D2 D4
+    D2_ARefusedBirth_WritesNothing_TheLoopGoesOn_NextToABirthThatSucceeds
+    D4_ThePhase0_ABirthAtTheEqualityOfTheCounterAndTheTickOfARecordOnly_TheSentinelAfterTheTickOf80_GivesThePhase1AndTheHealCounterZero_WithoutAChain(coun
+    D4_ThePhase0_ABirthAtTheEqualityOfTheCounterAndTheTickOfARecordOnly_TheSentinelAfterTheTickOf80_GivesThePhase1AndTheHealCounterZero_WithoutAChain(coun
+    D4_ThePhase0_ABirthAtTheEqualityOfTheCounterAndTheTickOfARecordOnly_TheSentinelAfterTheTickOf80_GivesThePhase1AndTheHealCounterZero_WithoutAChain(coun
+#30 P04 the sentinel goes to the phase 2: KILLED (162 failing of 313); prefixes: D1 D2 D4 P1 P2 P3 P4 P5 P6 P7 W1 W10 W2 W2c W3 W4 W5 W6 W7 W8 W9 json&quot;, tick: 200) json&quot;, tick: 342)
+    D1_ThePilot_TheComparableVectorsOfTheOracleOfTheItem0x2D_AreReplayed_AnswerPhaseAnimationItemCounterLifeBirthsWordsEffectsSoundsAndGenerator
+    D2_ARefusedBirth_WritesNothing_TheLoopGoesOn_NextToABirthThatSucceeds
+    D4_ThePhase0_ABirthAtTheEqualityOfTheCounterAndTheTickOfARecordOnly_TheSentinelAfterTheTickOf80_GivesThePhase1AndTheHealCounterZero_WithoutAChain(coun
+    D4_ThePhase0_ABirthAtTheEqualityOfTheCounterAndTheTickOfARecordOnly_TheSentinelAfterTheTickOf80_GivesThePhase1AndTheHealCounterZero_WithoutAChain(coun
+#31 P05 the birth at counter >= tick: KILLED (184 failing of 313); prefixes: D1 D2 D4 D7 P1 P2 P3 P4 P5 P6 P7 W1 W10 W2 W2c W3 W4 W5 W6 W7 W8 W9 json&quot;, tick: 200) json&quot;, tick: 342)
+    D1_ThePilot_TheComparableVectorsOfTheOracleOfTheItem0x2D_AreReplayed_AnswerPhaseAnimationItemCounterLifeBirthsWordsEffectsSoundsAndGenerator
+    D2_ARefusedBirth_WritesNothing_TheLoopGoesOn_NextToABirthThatSucceeds
+    D4_ThePhase0_ABirthAtTheEqualityOfTheCounterAndTheTickOfARecordOnly_TheSentinelAfterTheTickOf80_GivesThePhase1AndTheHealCounterZero_WithoutAChain(coun
+    D4_ThePhase0_ABirthAtTheEqualityOfTheCounterAndTheTickOfARecordOnly_TheSentinelAfterTheTickOf80_GivesThePhase1AndTheHealCounterZero_WithoutAChain(coun
+#32 P06 the loop stops at counter <= tick: KILLED (186 failing of 313); prefixes: D1 D2 D4 D7 P1 P2 P3 P4 P5 P6 P7 W1 W10 W2 W2c W3 W4 W5 W6 W7 W8 W9 json&quot;, tick: 200) json&quot;, tick: 342)
+    D1_ThePilot_TheComparableVectorsOfTheOracleOfTheItem0x2D_AreReplayed_AnswerPhaseAnimationItemCounterLifeBirthsWordsEffectsSoundsAndGenerator
+    D2_ARefusedBirth_WritesNothing_TheLoopGoesOn_NextToABirthThatSucceeds
+    D4_ThePhase0_ABirthAtTheEqualityOfTheCounterAndTheTickOfARecordOnly_TheSentinelAfterTheTickOf80_GivesThePhase1AndTheHealCounterZero_WithoutAChain(coun
+    D4_ThePhase0_ABirthAtTheEqualityOfTheCounterAndTheTickOfARecordOnly_TheSentinelAfterTheTickOf80_GivesThePhase1AndTheHealCounterZero_WithoutAChain(coun
+#33 P07 the guard ignored in the phase 0: KILLED (35 failing of 313); prefixes: D1 D3 P3 P7 W5 W8
+    D1_ThePilot_TheComparableVectorsOfTheOracleOfTheItem0x2D_AreReplayed_AnswerPhaseAnimationItemCounterLifeBirthsWordsEffectsSoundsAndGenerator
+    D3_TheGuard_ADeepWaterSlopeOrAnAnimationOutside0x32And0x33_CancelsTheItemAndAnswersOne_InThePhases0And1(phase: 0, animation: 0, slope: 0)
+    D3_TheGuard_ADeepWaterSlopeOrAnAnimationOutside0x32And0x33_CancelsTheItemAndAnswersOne_InThePhases0And1(phase: 0, animation: 49, slope: 0)
+    D3_TheGuard_ADeepWaterSlopeOrAnAnimationOutside0x32And0x33_CancelsTheItemAndAnswersOne_InThePhases0And1(phase: 0, animation: 50, slope: 4)
+#34 P08 the guard ignored in the phase 1: KILLED (18 failing of 313); prefixes: D1 D3 P3 W5
+    D1_ThePilot_TheComparableVectorsOfTheOracleOfTheItem0x2D_AreReplayed_AnswerPhaseAnimationItemCounterLifeBirthsWordsEffectsSoundsAndGenerator
+    D3_NoGuardInThePhase2_ADeepWaterSlopeDoesNotCancel_NextToThePhase1ThatDoes
+    D3_TheGuard_ADeepWaterSlopeOrAnAnimationOutside0x32And0x33_CancelsTheItemAndAnswersOne_InThePhases0And1(phase: 1, animation: 0, slope: 0)
+    D3_TheGuard_ADeepWaterSlopeOrAnAnimationOutside0x32And0x33_CancelsTheItemAndAnswersOne_InThePhases0And1(phase: 1, animation: 49, slope: 0)
+#36 P10 the birth mode 1 -> 0: KILLED (170 failing of 313); prefixes: D1 D2 D7 P1 P2 P3 P4 P5 P6 P7 W1 W2 W2c W3 W4 W5 W6 W7 W8 json&quot;, tick: 200) json&quot;, tick: 342)
+    D1_ThePilot_TheComparableVectorsOfTheOracleOfTheItem0x2D_AreReplayed_AnswerPhaseAnimationItemCounterLifeBirthsWordsEffectsSoundsAndGenerator
+    D7_TheWordsOfTheBirth_TheStepIsP3Alone_TheModeIs1_TheRadiusIs0_TheAngleIsTheBasePlusP3TimesTheCounterByTheRemainderOfTheC_TheDurationIsTheRecordsLessT
+    D7_TheWordsOfTheBirth_TheStepIsP3Alone_TheModeIs1_TheRadiusIs0_TheAngleIsTheBasePlusP3TimesTheCounterByTheRemainderOfTheC_TheDurationIsTheRecordsLessT
+    D7_TheWordsOfTheBirth_TheStepIsP3Alone_TheModeIs1_TheRadiusIs0_TheAngleIsTheBasePlusP3TimesTheCounterByTheRemainderOfTheC_TheDurationIsTheRecordsLessT
+#38 P12 the birth duration without the counter: KILLED (177 failing of 313); prefixes: D1 D2 D7 P1 P2 P3 P4 P5 P6 P7 W1 W10 W2 W2c W3 W4 W5 W6 W7 W8 W9 json&quot;, tick: 200) json&quot;, tick: 342)
+    D1_ThePilot_TheComparableVectorsOfTheOracleOfTheItem0x2D_AreReplayed_AnswerPhaseAnimationItemCounterLifeBirthsWordsEffectsSoundsAndGenerator
+    D7_TheWordsOfTheBirth_TheStepIsP3Alone_TheModeIs1_TheRadiusIs0_TheAngleIsTheBasePlusP3TimesTheCounterByTheRemainderOfTheC_TheDurationIsTheRecordsLessT
+    D7_TheWordsOfTheBirth_TheStepIsP3Alone_TheModeIs1_TheRadiusIs0_TheAngleIsTheBasePlusP3TimesTheCounterByTheRemainderOfTheC_TheDurationIsTheRecordsLessT
+    D7_TheWordsOfTheBirth_TheStepIsP3Alone_TheModeIs1_TheRadiusIs0_TheAngleIsTheBasePlusP3TimesTheCounterByTheRemainderOfTheC_TheDurationIsTheRecordsLessT
+#39 P13 the birth angle without the step: KILLED (162 failing of 313); prefixes: D1 D7 P1 P2 P3 P4 P5 P6 P7 W1 W2 W2c W3 W4 W5 W6 W7 W8 json&quot;, tick: 200) json&quot;, tick: 342)
+    D1_ThePilot_TheComparableVectorsOfTheOracleOfTheItem0x2D_AreReplayed_AnswerPhaseAnimationItemCounterLifeBirthsWordsEffectsSoundsAndGenerator
+    D7_TheWordsOfTheBirth_TheStepIsP3Alone_TheModeIs1_TheRadiusIs0_TheAngleIsTheBasePlusP3TimesTheCounterByTheRemainderOfTheC_TheDurationIsTheRecordsLessT
+    D7_TheWordsOfTheBirth_TheStepIsP3Alone_TheModeIs1_TheRadiusIs0_TheAngleIsTheBasePlusP3TimesTheCounterByTheRemainderOfTheC_TheDurationIsTheRecordsLessT
+    D7_TheWordsOfTheBirth_TheStepIsP3Alone_TheModeIs1_TheRadiusIs0_TheAngleIsTheBasePlusP3TimesTheCounterByTheRemainderOfTheC_TheDurationIsTheRecordsLessT
+#41 P15 the birth p2 is p3: KILLED (175 failing of 313); prefixes: D1 D2 D4 D7 P1 P2 P3 P4 P5 P6 P7 W1 W2 W2c W3 W4 W5 W6 W7 W8 json&quot;, tick: 200) json&quot;, tick: 342)
+    D1_ThePilot_TheComparableVectorsOfTheOracleOfTheItem0x2D_AreReplayed_AnswerPhaseAnimationItemCounterLifeBirthsWordsEffectsSoundsAndGenerator
+    D4_ThePhase0_ABirthAtTheEqualityOfTheCounterAndTheTickOfARecordOnly_TheSentinelAfterTheTickOf80_GivesThePhase1AndTheHealCounterZero_WithoutAChain(coun
+    D4_ThePhase0_ABirthAtTheEqualityOfTheCounterAndTheTickOfARecordOnly_TheSentinelAfterTheTickOf80_GivesThePhase1AndTheHealCounterZero_WithoutAChain(coun
+    D4_ThePhase0_ABirthAtTheEqualityOfTheCounterAndTheTickOfARecordOnly_TheSentinelAfterTheTickOf80_GivesThePhase1AndTheHealCounterZero_WithoutAChain(coun
+#42 P16 the birth at the hero Y for X: KILLED (18 failing of 313); prefixes: D1 W6
+    D1_ThePilot_TheComparableVectorsOfTheOracleOfTheItem0x2D_AreReplayed_AnswerPhaseAnimationItemCounterLifeBirthsWordsEffectsSoundsAndGenerator
+    D1_ThePilot_TheComparableVectorsOfTheH4f1FileWhoseArgumentIs0x2E_AreReplayed_NextToTheOnesOfTheFileOfTheItem
+    D1_ThePilot_TheComparableVectorsOfTheOracleOfTheItem0x2E_AreReplayed_EightThousandSixHundredAndThree_AnswerPhaseAnimationItemCounterLifeBirthsWordsEff
+    W6_AnOrbAtTheEdgeOfTheMap_IsClampedByTheStep_DiesWithForceAdjusted1_AtTheTickOfTheKey_TheSixOrbsAreDead_TheItemIsFreedAt229(name: &quot;edge_east_x123
+#43 P17 the wait: the pose test answers Finished: KILLED (142 failing of 313); prefixes: D1 D3 D6 P1 P2 P4 P5 P6 P7 W1 W10 W2 W2c W3 W4 W5 W6 W7 W8 json&quot;, tick: 200) json&quot;, tick: 342)
+    D1_ThePilot_TheComparableVectorsOfTheOracleOfTheItem0x2D_AreReplayed_AnswerPhaseAnimationItemCounterLifeBirthsWordsEffectsSoundsAndGenerator
+    D3_NoGuardInThePhase2_ADeepWaterSlopeDoesNotCancel_NextToThePhase1ThatDoes
+    D6_ThePhase2_AnswersZeroWhileTheAnimationIs0x34_NoOrb_AnswersOne_AnOrbOfTheType19WithADurationAboveZero_AnswersZero_EvenWhenItIsDeactivatedOrDead_TheS
+    P1_RondWithTheTome45Alone_TheKeyOfCastHoldsThroughTheEntriesOfTheObject_ThreeOrbsAt42_62_82_TheHealAt112_TheReleaseAt342_TheItemFreedAt343_TheMagic3
+#40 P14 the birth p0 and p1 swapped: KILLED (157 failing of 313); prefixes: D1 D2 D4 D7 P1 P2 P3 P4 P5 P6 P7 W1 W2 W2c W3 W4 W5 W6 W7 W8 json&quot;, tick: 200) json&quot;, tick: 342)
+    D1_ThePilot_TheComparableVectorsOfTheOracleOfTheItem0x2D_AreReplayed_AnswerPhaseAnimationItemCounterLifeBirthsWordsEffectsSoundsAndGenerator
+    D4_ThePhase0_ABirthAtTheEqualityOfTheCounterAndTheTickOfARecordOnly_TheSentinelAfterTheTickOf80_GivesThePhase1AndTheHealCounterZero_WithoutAChain(coun
+    D4_ThePhase0_ABirthAtTheEqualityOfTheCounterAndTheTickOfARecordOnly_TheSentinelAfterTheTickOf80_GivesThePhase1AndTheHealCounterZero_WithoutAChain(coun
+    D4_ThePhase0_ABirthAtTheEqualityOfTheCounterAndTheTickOfARecordOnly_TheSentinelAfterTheTickOf80_GivesThePhase1AndTheHealCounterZero_WithoutAChain(coun
+#44 P18 the wait: an orb with a duration of zero holds the item (>= 0): KILLED (91 failing of 313); prefixes: D1 D6 W1 W10 W2 W2c W3 W4 W5 W6 W7 W8
+    D1_ThePilot_TheComparableVectorsOfTheOracleOfTheItem0x2D_AreReplayed_AnswerPhaseAnimationItemCounterLifeBirthsWordsEffectsSoundsAndGenerator
+    D6_ThePhase2_AnswersZeroWhileTheAnimationIs0x34_NoOrb_AnswersOne_AnOrbOfTheType19WithADurationAboveZero_AnswersZero_EvenWhenItIsDeactivatedOrDead_TheS
+    D1_ThePilot_TheComparableVectorsOfTheH4f1FileWhoseArgumentIs0x2E_AreReplayed_NextToTheOnesOfTheFileOfTheItem
+    D1_ThePilot_TheComparableVectorsOfTheOracleOfTheItem0x2E_AreReplayed_EightThousandSixHundredAndThree_AnswerPhaseAnimationItemCounterLifeBirthsWordsEff
+#45 P19 the wait: the slot bound excluded (< count): KILLED (13 failing of 313); prefixes: D1 D6 W2 W3 W6 W7
+    D1_ThePilot_TheComparableVectorsOfTheOracleOfTheItem0x2D_AreReplayed_AnswerPhaseAnimationItemCounterLifeBirthsWordsEffectsSoundsAndGenerator
+    D6_ThePhase2_AnswersZeroWhileTheAnimationIs0x34_NoOrb_AnswersOne_AnOrbOfTheType19WithADurationAboveZero_AnswersZero_EvenWhenItIsDeactivatedOrDead_TheS
+    D6_ThePhase2_SweepsFromTheCase1ToTheCountIncluded_TheLastCaseIsCounted_TheCasesAboveItAreNot
+    D1_ThePilot_TheComparableVectorsOfTheH4f1FileWhoseArgumentIs0x2E_AreReplayed_NextToTheOnesOfTheFileOfTheItem
+#46 P20 the wait: any sprite type holds the item: KILLED (3 failing of 313); prefixes: D1 D6
+    D1_ThePilot_TheComparableVectorsOfTheOracleOfTheItem0x2D_AreReplayed_AnswerPhaseAnimationItemCounterLifeBirthsWordsEffectsSoundsAndGenerator
+    D6_ThePhase2_AnswersZeroWhileTheAnimationIs0x34_NoOrb_AnswersOne_AnOrbOfTheType19WithADurationAboveZero_AnswersZero_EvenWhenItIsDeactivatedOrDead_TheS
+    D1_ThePilot_TheComparableVectorsOfTheH4f1FileWhoseArgumentIs0x2E_AreReplayed_NextToTheOnesOfTheFileOfTheItem
+#47 P21 [declared equivalent] the wait: count < 0 for count <= 0 (an empty sweep answers 1 as well): SURVIVED (0 failing of 313); prefixes: 
+#48 C01 the release repeats (ReleaseOnce false): KILLED (10 failing of 313); prefixes: K3 P1 P2 P4 P5 P6 P7
+    K3_TheRegisteredHandler_UsesTheSettingsOfProduction_TheNearestFirstAndTheReleaseOnce
+    P1_RondWithTheTome45Alone_TheKeyOfCastHoldsThroughTheEntriesOfTheObject_ThreeOrbsAt42_62_82_TheHealAt112_TheReleaseAt342_TheItemFreedAt343_TheMagic3
+    P2_OneTargetAtTheRelease_TheKeyOfTgtDropNearQfixHoldsAtTheSettingsOfProduction_TheDropDrawsAsTheKey
+    P5_TheCircleHeldRightAfterTheRelease_TheKeyOfCircleHold343_350Circfix_TheOrbsAreReleasedOnce_TheNewCastOf343Starts_TheLandingsAre381And382
+#49 C02 the Circle read inverted: KILLED (13 failing of 313); prefixes: K3 P1 P2 P3 P4 P5 P6 P7
+    K3_TheRegisteredHandler_TakesTheHeroOfTheWorldAndTheCircleOfTheState_TheOrbitIsThePortOfTheBinary
+    K3_TheRegisteredHandler_UsesTheSettingsOfProduction_TheNearestFirstAndTheReleaseOnce
+    P1_RondWithTheTome45Alone_TheKeyOfCastHoldsThroughTheEntriesOfTheObject_ThreeOrbsAt42_62_82_TheHealAt112_TheReleaseAt342_TheItemFreedAt343_TheMagic3
+    P2_OneTargetAtTheRelease_TheKeyOfTgtDropNearQfixHoldsAtTheSettingsOfProduction_TheDropDrawsAsTheKey
+#50 C03 the ellipse 3:2 becomes 2:2: KILLED (159 failing of 313); prefixes: E1 K1 K2 K3 P1 P2 P3 P4 P5 P6 P7 W1 W2 W2c W3 W4 W5 W6 W7 W8 json&quot;, tick: 200) json&quot;, tick: 342)
+    K1_C75_InTheBinaryMode_TheTwoThousandThreeHundredAndTwentyThreeComparableVectors_AreReplayed_OrbitReleaseAndFlight_TheAimedAndTheRandomDirection_TheCo
+    K2_ThePush_IsTheEllipse3To2_TheSineOnXTimes3_TheCosineOnYTimes2_WithTheForceOfTheHeroAndTheDifferenceOfTheOrigins
+    K3_TheRegisteredHandler_TakesTheHeroOfTheWorldAndTheCircleOfTheState_TheOrbitIsThePortOfTheBinary
+    E1_AnOrbBornByTheTest_DiesAtItsFirstTouchOfAClassAEntityByTheInLineE0_WithTheBreakEffect8_TheTouchAtSPlus7_TheDeathAtSPlus8_TheEffectAtSPlus9
+#51 C04 the orbit without the hero force X: KILLED (16 failing of 313); prefixes: K1 K2 K3 W3 W5 W6
+    K1_C75_InTheBinaryMode_TheTwoThousandThreeHundredAndTwentyThreeComparableVectors_AreReplayed_OrbitReleaseAndFlight_TheAimedAndTheRandomDirection_TheCo
+    K2_ThePush_IsTheEllipse3To2_TheSineOnXTimes3_TheCosineOnYTimes2_WithTheForceOfTheHeroAndTheDifferenceOfTheOrigins
+    K3_TheRegisteredHandler_TakesTheHeroOfTheWorldAndTheCircleOfTheState_TheOrbitIsThePortOfTheBinary
+    W3_TheHeroWalksEast_TheOrbsFollowHimByThePushOfThePreviousTick_EqualsTheKey
+#52 C05 the orbit lift 8 px -> 7 px: KILLED (156 failing of 313); prefixes: E1 K1 K2 P1 P2 P3 P4 P5 P6 P7 W1 W2 W2c W3 W4 W5 W6 W7 W8 W9 json&quot;, tick: 200) json&quot;, tick: 342)
+    K1_C75_InTheBinaryMode_TheTwoThousandThreeHundredAndTwentyThreeComparableVectors_AreReplayed_OrbitReleaseAndFlight_TheAimedAndTheRandomDirection_TheCo
+    K2_TheZForce_FollowsTheZOfTheHero_PlusEightPixels
+    E1_AnOrbBornByTheTest_MovesByItsPushFromTheTickSPlus1_NotBefore_ThePositionsAreTheKeys
+    P1_RondWithTheTome45Alone_TheKeyOfCastHoldsThroughTheEntriesOfTheObject_ThreeOrbsAt42_62_82_TheHealAt112_TheReleaseAt342_TheItemFreedAt343_TheMagic3
+#56 X01 the cancellation bound excluded (slot < count): KILLED (48 failing of 313); prefixes: C1 C2 D1 P3 P7 W5 json&quot;, tick: 200) json&quot;, tick: 342)
+    C1_TheCancellation_ThreeHundredAndThirtyEightVectorsOfTheOracle_AreReplayed_TheOrbAtTheStatus2GivesTheEffect26ThenIsDestroyed_TheOthersAreLeftAlone
+    C2_AFullReservoir_CreatesNoEffect_ButTheOrbIsDestroyedAllTheSame
+    C2_AnOrbIsCancelledWhateverTheCountWordHolds_ZeroOrMinusOneCancelsNobody
+    C2_SeveralOrbs_GiveTheirEffectsInTheOrderOfTheSlots_AndTheHeroIsNeverTouched
+#57 X02 the cancellation takes the deactivated orbs too: KILLED (7 failing of 313); prefixes: C1 C2 D1 D3
+    C1_TheCancellation_ThreeHundredAndThirtyEightVectorsOfTheOracle_AreReplayed_TheOrbAtTheStatus2GivesTheEffect26ThenIsDestroyed_TheOthersAreLeftAlone
+    C2_TheStatusesOtherThan2AreLeftAlone_ForTheOrb_NextToTheStatus2ThatActs
+    D1_ThePilot_TheComparableVectorsOfTheOracleOfTheItem0x2D_AreReplayed_AnswerPhaseAnimationItemCounterLifeBirthsWordsEffectsSoundsAndGenerator
+    D3_TheGuard_WithAnOrbAtTheStatusNormal_GivesItsEffect26AtOnce_ThenDestroysIt_NoBreakEffect_TheOtherCasesAreLeftAlone_AccoledToTheGuardThatPasses
+#58 X03 the cancellation effect 26 -> 27: KILLED (44 failing of 313); prefixes: C1 C2 D1 D3 P3 P7 W5 json&quot;, tick: 200) json&quot;, tick: 342)
+    C1_TheCancellation_ThreeHundredAndThirtyEightVectorsOfTheOracle_AreReplayed_TheOrbAtTheStatus2GivesTheEffect26ThenIsDestroyed_TheOthersAreLeftAlone
+    C2_SeveralOrbs_GiveTheirEffectsInTheOrderOfTheSlots_AndTheHeroIsNeverTouched
+    C2_TheOrbAtTheStatus2_GivesTheEffect26AtItsRawPositionInTheBinarysFrameOfZ_AtOnce_BeforeItsDestruction_ThenIsDestroyedWithoutABreakEffect_TheItemIsNot
+    D1_ThePilot_TheComparableVectorsOfTheOracleOfTheItem0x2D_AreReplayed_AnswerPhaseAnimationItemCounterLifeBirthsWordsEffectsSoundsAndGenerator
+#59 X04 the cancellation effect at the raw Z (no +1): KILLED (44 failing of 313); prefixes: C1 C2 D1 D3 P3 P7 W5 json&quot;, tick: 200) json&quot;, tick: 342)
+    C1_TheCancellation_ThreeHundredAndThirtyEightVectorsOfTheOracle_AreReplayed_TheOrbAtTheStatus2GivesTheEffect26ThenIsDestroyed_TheOthersAreLeftAlone
+    C2_SeveralOrbs_GiveTheirEffectsInTheOrderOfTheSlots_AndTheHeroIsNeverTouched
+    C2_TheOrbAtTheStatus2_GivesTheEffect26AtItsRawPositionInTheBinarysFrameOfZ_AtOnce_BeforeItsDestruction_ThenIsDestroyedWithoutABreakEffect_TheItemIsNot
+    D1_ThePilot_TheComparableVectorsOfTheOracleOfTheItem0x2D_AreReplayed_AnswerPhaseAnimationItemCounterLifeBirthsWordsEffectsSoundsAndGenerator
+#60 X05 the cancellation does not destroy: KILLED (48 failing of 313); prefixes: C1 C2 D1 D3 P3 P7 W5 json&quot;, tick: 200) json&quot;, tick: 342)
+    C1_TheCancellation_ThreeHundredAndThirtyEightVectorsOfTheOracle_AreReplayed_TheOrbAtTheStatus2GivesTheEffect26ThenIsDestroyed_TheOthersAreLeftAlone
+    C2_AFullReservoir_CreatesNoEffect_ButTheOrbIsDestroyedAllTheSame
+    C2_SeveralOrbs_GiveTheirEffectsInTheOrderOfTheSlots_AndTheHeroIsNeverTouched
+    C2_TheOrbAtTheStatus2_GivesTheEffect26AtItsRawPositionInTheBinarysFrameOfZ_AtOnce_BeforeItsDestruction_ThenIsDestroyedWithoutABreakEffect_TheItemIsNot
+#61 E02 the constant of the water 2 is 0x2F: KILLED (9 failing of 591); prefixes: A4 P1 P2 P3 P4 P5 P6 P7
+    P1_RondWithTheTome46Alone_TheKeyOfCastHoldsThroughTheEntriesOfTheObject_SixOrbsAt42To142_TheFullHealAt172_TheItemFreedAt393_TheMagic3
+    P2_OneTargetAtTheRelease_TheKeyOfTgtDropNearQfixHoldsAtTheSettingsOfProduction_TheDropDrawsAsTheKey
+    P3_AnInterruptionAtTheTick143_TheKeyOfHurt143Holds_TheItemFreedAt143_SixEffects26_EveryLivingOrbIsDestroyed
+    P4_TheCircleHeldRightAfterTheFirstRelease_TheKeyOfCircleHold353_360Circfix_TheOrbsAreReleasedOnce_TheItemIsFreedAt401
+#62 E03 the driver entry of 0x2E takes the water 1 pilot: KILLED (7 failing of 591); prefixes: P1 P2 P3 P4 P5 P6 P7
+    P1_RondWithTheTome46Alone_TheKeyOfCastHoldsThroughTheEntriesOfTheObject_SixOrbsAt42To142_TheFullHealAt172_TheItemFreedAt393_TheMagic3
+    P2_OneTargetAtTheRelease_TheKeyOfTgtDropNearQfixHoldsAtTheSettingsOfProduction_TheDropDrawsAsTheKey
+    P3_AnInterruptionAtTheTick143_TheKeyOfHurt143Holds_TheItemFreedAt143_SixEffects26_EveryLivingOrbIsDestroyed
+    P4_TheCircleHeldRightAfterTheFirstRelease_TheKeyOfCircleHold353_360Circfix_TheOrbsAreReleasedOnce_TheItemIsFreedAt401
+#63 E04 the cancellation entry of 0x2E removed: KILLED (2 failing of 591); prefixes: P3 P7
+    P3_AnInterruptionAtTheTick143_TheKeyOfHurt143Holds_TheItemFreedAt143_SixEffects26_EveryLivingOrbIsDestroyed
+    P7_TheNewTomeInterruptedAt400_DestroysTheThreeOrbsInFlightOfTheFirstCast_ThroughTheCancellationOfTheObject_ThreeEffects26
+#64 E05 the start entry of 0x2E removed: KILLED (9 failing of 591); prefixes: A4 P1 P2 P3 P4 P5 P6 P7
+    P1_RondWithTheTome46Alone_TheKeyOfCastHoldsThroughTheEntriesOfTheObject_SixOrbsAt42To142_TheFullHealAt172_TheItemFreedAt393_TheMagic3
+    P2_OneTargetAtTheRelease_TheKeyOfTgtDropNearQfixHoldsAtTheSettingsOfProduction_TheDropDrawsAsTheKey
+    P3_AnInterruptionAtTheTick143_TheKeyOfHurt143Holds_TheItemFreedAt143_SixEffects26_EveryLivingOrbIsDestroyed
+    P4_TheCircleHeldRightAfterTheFirstRelease_TheKeyOfCircleHold353_360Circfix_TheOrbsAreReleasedOnce_TheItemIsFreedAt401
