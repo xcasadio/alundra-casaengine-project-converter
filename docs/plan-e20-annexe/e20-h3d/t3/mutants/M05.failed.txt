@@ -1,0 +1,6 @@
+Alundra.Tests.Ai.Props.MagicPotAiTests.TheAnimation4_WithTheHeroGone_GivesTheGreatJumpOnlyToAHeroThatIsRising(heroForce: -1, expectedHeroForce: -1, expectedAnimation: 2)
+Alundra.Tests.Ai.Props.MagicPotAiTests.TheAnimation4_WithTheHeroGone_GivesTheGreatJumpOnlyToAHeroThatIsRising(heroForce: -65536, expectedHeroForce: -65536, expectedAnimation: 2)
+Alundra.Tests.Ai.Props.MagicPotAiTests.TheAnimation4_WithTheHeroGone_GivesTheGreatJumpOnlyToAHeroThatIsRising(heroForce: 0, expectedHeroForce: 0, expectedAnimation: 2)
+Alundra.Tests.Ai.Props.MagicPotAiVectorTests.V1_C74_TheFourNewVectors_FollowTheOracle(index: 2, label: "v3a_anim4_hero_gone_forcez_0")
+Alundra.Tests.Ai.Props.MagicPotAiVectorTests.V1_C74_TheFourNewVectors_FollowTheOracle(index: 3, label: "v3b_anim4_hero_gone_forcez_negative")
+Alundra.Tests.Ai.Props.MagicPotAiVectorTests.V1_C74_TheTwentyFiveVectors_FollowTheOracleWordForWord_EveryAnimationTheSupportAndTheSpark

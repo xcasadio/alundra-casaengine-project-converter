@@ -1,0 +1,5 @@
+Alundra.Tests.Ai.Props.MagicPotAiTests.V2_TheSpark_IsTheEffect14AtThePotAndOneRawUnitAboveItsZ_WithItsThreeForces(seed: 305419896)
+Alundra.Tests.Ai.Props.MagicPotAiTests.V2_TheSpark_IsTheEffect14AtThePotAndOneRawUnitAboveItsZ_WithItsThreeForces(seed: 4294967295)
+Alundra.Tests.Ai.Props.MagicPotAiTests.V2_TheSpark_IsTheEffect14AtThePotAndOneRawUnitAboveItsZ_WithItsThreeForces(seed: 777)
+Alundra.Tests.Ai.Props.MagicPotAiVectorTests.V1_C74_TheFourNewVectors_FollowTheOracle(index: 0, label: "v1_anim1_plus1c_4")
+Alundra.Tests.Ai.Props.MagicPotAiVectorTests.V1_C74_TheTwentyFiveVectors_FollowTheOracleWordForWord_EveryAnimationTheSupportAndTheSpark
