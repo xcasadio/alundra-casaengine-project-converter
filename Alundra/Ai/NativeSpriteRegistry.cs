@@ -28,7 +28,7 @@ internal delegate void NativeSpriteHandler(EntityScriptProxy entity, IEntityWorl
 /// ported yet, so a handler runs only for the types listed (the save book's <see cref="SaveBook.TryMatch"/> is
 /// the one precedent). <see cref="EventProgramRunner.RunSpriteEvent"/> consults it after the save book and
 /// E0/E1 (both stay outside the registry); an absent key or a type not listed is a counted no-op with one debug trace
-/// per key. In production it holds the handlers of the Beannoid (E14.a1b) with E14.a1c, of the Muruta, with E20.f3c, the C61 of the sword wave, with E20.e0c, the A255 and C255 of the pickup objects, with E20.e0d, the F255 of the chest, with E20.f4, the C94 of the charged arrow, with E20.f5, the E17 of the normal arrows with E20.g5a, the C76 of the pushable pillar with E20.g1a, the C23 of the seven liftable object types and, with E20.g2b, the E2 of the ten breakable object types and, with E20.f6b, the C60 and E9 of the six ball types and, with E20.h3a, the D30 and E12 of the bomb and the E19 of its lid, with E20.g2c2, the C70 and E20 of the torch and the D34 of the brambles and, with E20.g2c3, the A19 and C71 of the drop of water and, with E20.h4c1, the E3 of the rocks of the earth tome 1 and, with E20.h4c2, the E13 of the rocks of the earth tome 2 and, with E20.h4d1, the E28 of the column of the fire tome 2 and, with E20.h4d2, the C63 of the ball of the fire tome 1 and, with E20.h4f1, the C75 of the orbs of the water tome 1 (<see cref="CreateForProduction"/>).
+/// per key. In production it holds the handlers of the Beannoid (E14.a1b) with E14.a1c, of the Muruta, with E20.f3c, the C61 of the sword wave, with E20.e0c, the A255 and C255 of the pickup objects, with E20.e0d, the F255 of the chest, with E20.f4, the C94 of the charged arrow, with E20.f5, the E17 of the normal arrows with E20.g5a, the C76 of the pushable pillar with E20.g1a, the C23 of the seven liftable object types and, with E20.g2b, the E2 of the ten breakable object types and, with E20.f6b, the C60 and E9 of the six ball types and, with E20.h3a, the D30 and E12 of the bomb and the E19 of its lid, with E20.g2c2, the C70 and E20 of the torch and the D34 of the brambles and, with E20.g2c3, the A19 and C71 of the drop of water and, with E20.h4c1, the E3 of the rocks of the earth tome 1 and, with E20.h4c2, the E13 of the rocks of the earth tome 2 and, with E20.h4d1, the E28 of the column of the fire tome 2 and, with E20.h4d2, the C63 of the ball of the fire tome 1 and, with E20.h4f1, the C75 of the orbs of the water tome 1 and, with E20.h3d, the A20 and C74 of the magic pot (<see cref="CreateForProduction"/>).
 /// </summary>
 internal sealed class NativeSpriteRegistry
 {
@@ -62,6 +62,7 @@ internal sealed class NativeSpriteRegistry
         BeansAi.Register(registry);
         WindTome2Ai.Register(registry);
         WaterTome1Ai.Register(registry);
+        MagicPotAi.Register(registry);
         return registry;
     }
 

@@ -247,6 +247,7 @@ public sealed class ChargedArrowAiTests : IDisposable
         BeansAi.Register(sum); // E20.h3c: (C, 73) and (E, 21) for the type 1
         WindTome2Ai.Register(sum); // E20.h4e2: (C, 65) for the type 24
         WaterTome1Ai.Register(sum); // E20.h4f1: (C, 75) for the type 19
+        MagicPotAi.Register(sum); // E20.h3d: (A, 20) and (C, 74) for the type 0x199
 
         Assert.True(production.TryGet(ScriptHelper.ProgramCTick, 94, 7, out _));
         Assert.False(production.TryGet(ScriptHelper.ProgramCTick, 94, 3, out _));
