@@ -1,0 +1,17 @@
+key rows: 240, DLL rows: 240
+hero_ta   differs at   0 ticks
+hero_x    differs at   0 ticks
+hero_y    differs at   0 ticks
+hero_z    differs at   0 ticks
+hero_fz   differs at   0 ticks
+hero_gnd  differs at   0 ticks
+hero_sup  differs at   0 ticks
+pot_ta    differs at   0 ticks
+pot_z     differs at   3 ticks (first t179, last t185)
+pot_fz    differs at   0 ticks
+t179 key 44 276.000 243.672 87.5000 360448 0 0 5 15.9063 6144
+     dll 44 276.000 243.672 87.5000 360448 0 0 5 15.9062 6144
+t183 key 44 276.000 237.547 104.5000 229376 0 0 5 15.9942 384
+     dll 44 276.000 237.547 104.5000 229376 0 0 5 15.9941 384
+t185 key 44 276.000 234.484 110.0000 163840 0 0 5 15.9986 96
+     dll 44 276.000 234.484 110.0000 163840 0 0 5 15.9985 96

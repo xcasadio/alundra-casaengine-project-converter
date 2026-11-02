@@ -1,0 +1,44 @@
+#nullable enable
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.IO;
+using System.Linq;
+using Alundra.Entities;
+using Alundra.Session;
+using Alundra.Tests.Audio;
+using Alundra.Tests.Support;
+using Alundra.Transitions;
+using Xunit;
+
+namespace Alundra.Tests.Ai.Props;
+
+/// <summary>E20.h3d T0 bis (c), P6: THROWAWAY probe, never committed as code (filed as .cs.txt). The pot of the record 3 of the map 356, read before the first frame of an arrival on the tile (6, 56), level 11.</summary>
+[Collection(MusicPlayerSingletonCollection.Name)]
+public sealed class H3dT0bisP6ProbeTests : IDisposable
+{
+    public H3dT0bisP6ProbeTests() => GameState.Instance.ResetForTests();
+
+    public void Dispose() => GameState.Instance.ResetForTests();
+
+    private static string F(int raw) => (raw / 65536.0).ToString("F4", CultureInfo.InvariantCulture);
+
+    [Fact]
+    public void P6_ThePotOfTheRecord3OfTheMap356_IsBornOnTheTerrain()
+    {
+        var spec = new ArcSpec("h3d-t0bis-p6", "Lake Shrine", "Lake Shrine (roof)-356", Array.Empty<int>(), 0, 0, 0, 3000, RealController: true, Prefabs: true,
+            Arrival: new ArcArrival((6 * 24 + 12) << 16, (56 * 16 + 8) << 16, 11 << 20, GameState.ResetAnimationId, 0));
+        using var a = new ArcRun(spec);
+        var lines = new List<string> { $"frames run: {a.Frame}" };
+        foreach (var pot in a.Entities.Where(e => e.SpriteType == 0x199))
+        {
+            lines.Add($"pot record={pot.EntityRefId} x={F(pot.PosX)} y={F(pot.PosY)} z={F(pot.PosZ)} ModZ={pot.ModZ} tile=({pot.PosX >> 16 >> 0} / 24 = {(pot.PosX >> 16) / 24}, {(pot.PosY >> 16) / 16}) marked={pot.HasLogicalZ} joins={pot.JoinsBirthTick} flags={pot.Flags:X8}");
+        }
+
+        var dir = Environment.GetEnvironmentVariable("H3D_OUT") ?? Path.GetTempPath();
+        Directory.CreateDirectory(dir);
+        File.WriteAllLines(Path.Combine(dir, "p6.txt"), lines);
+        var rec3 = a.EntityByRecord(3);
+        Assert.NotNull(rec3);
+    }
+}

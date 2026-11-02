@@ -1,0 +1,4 @@
+e20-h3d/t0bis/probes/out/p5_up0_control.txt L(bean gnd=1) 71 support POTLOGIC 72 wake 73 potz asleep {'16.0000'}
+e20-h3d/t0bis/probes/out/p5_up0_marked.txt L(bean gnd=1) 71 support POTLOGIC 72 wake 73 potz asleep {'16.0000'}
+e20-h3d/t0bis/probes/out/p5_up1_control.txt L(bean gnd=1) 73 support POTLOGIC 74 wake 75 potz asleep {'16.0000'}
+e20-h3d/t0bis/probes/out/p5_up1_marked.txt L(bean gnd=1) 73 support POTLOGIC 74 wake 75 potz asleep {'16.0000'}

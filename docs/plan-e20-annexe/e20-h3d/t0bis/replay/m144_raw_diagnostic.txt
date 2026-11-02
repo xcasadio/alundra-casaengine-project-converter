@@ -1,0 +1,241 @@
+=== h3d_m144 wake up0=100 jump=106 cross2=170 hold2=25: real cells of the map 144, hero at the tile (11, 17) pixel (276, 280) z 16, pot at (276, 248) z 16
+ t  1 hold=0x0000 H ta=0x0 x=276.000 y=280.000 z=1048577 fz=0 gnd=1 sup=0x0 | P ta=0 z=1048577 fz=0 
+ t  2 hold=0x0000 H ta=0x0 x=276.000 y=280.000 z=1048577 fz=0 gnd=1 sup=0x0 | P ta=0 z=1048577 fz=0 
+ t  3 hold=0x0000 H ta=0x0 x=276.000 y=280.000 z=1048577 fz=0 gnd=1 sup=0x0 | P ta=0 z=1048577 fz=0 
+ t  4 hold=0x0020 H ta=0x5 x=276.000 y=280.000 z=1048577 fz=0 gnd=1 sup=0x0 | P ta=0 z=1048577 fz=0 [('sound', 44)]
+ t  5 hold=0x0000 H ta=0x5 x=276.000 y=280.000 z=1048577 fz=0 gnd=1 sup=0x0 | P ta=0 z=1048577 fz=0 
+ t  6 hold=0x0000 H ta=0x5 x=276.000 y=280.000 z=1048577 fz=0 gnd=1 sup=0x0 | P ta=0 z=1048577 fz=0 
+ t  7 hold=0x0000 H ta=0x5 x=276.000 y=280.000 z=1048577 fz=0 gnd=1 sup=0x0 | P ta=0 z=1048577 fz=0 
+ t  8 hold=0x0000 H ta=0x5 x=276.000 y=280.000 z=1048577 fz=0 gnd=1 sup=0x0 | P ta=0 z=1048577 fz=0 
+ t  9 hold=0x0000 H ta=0x5 x=276.000 y=280.000 z=1048577 fz=0 gnd=1 sup=0x0 | P ta=0 z=1048577 fz=0 
+ t 10 hold=0x0000 H ta=0x5 x=276.000 y=280.000 z=1048577 fz=0 gnd=1 sup=0x0 | P ta=0 z=1048577 fz=0 
+ t 11 hold=0x0000 H ta=0x5 x=276.000 y=280.000 z=1048577 fz=0 gnd=1 sup=0x0 | P ta=0 z=1048577 fz=0 
+ t 12 hold=0x0000 H ta=0x5 x=276.000 y=280.000 z=1048577 fz=0 gnd=1 sup=0x0 | P ta=0 z=1048577 fz=0 
+ t 13 hold=0x0000 H ta=0x5 x=276.000 y=280.000 z=1048577 fz=0 gnd=1 sup=0x0 | P ta=0 z=1048577 fz=0 
+ t 14 hold=0x0000 H ta=0x5 x=276.000 y=280.000 z=1048577 fz=0 gnd=1 sup=0x0 | P ta=0 z=1048577 fz=0 
+ t 15 hold=0x0000 H ta=0x5 x=276.000 y=280.000 z=1048577 fz=0 gnd=1 sup=0x0 | P ta=0 z=1048577 fz=0 
+ t 16 hold=0x0000 H ta=0x5 x=276.000 y=280.000 z=1048577 fz=0 gnd=1 sup=0x0 | P ta=0 z=1048577 fz=0 
+ t 17 hold=0x0000 H ta=0x5 x=276.000 y=280.000 z=1048577 fz=0 gnd=1 sup=0x0 | P ta=0 z=1048577 fz=0 
+ t 18 hold=0x0000 H ta=0x5 x=276.000 y=280.000 z=1048577 fz=0 gnd=1 sup=0x0 | P ta=0 z=1048577 fz=0 
+ t 19 hold=0x0000 H ta=0x5 x=276.000 y=280.000 z=1048577 fz=0 gnd=1 sup=0x0 | P ta=0 z=1048577 fz=0 
+ t 20 hold=0x0000 H ta=0x5 x=276.000 y=280.000 z=1048577 fz=0 gnd=1 sup=0x0 | P ta=0 z=1048577 fz=0 
+ t 21 hold=0x0000 H ta=0x5 x=276.000 y=280.000 z=1048577 fz=0 gnd=1 sup=0x0 | P ta=0 z=1048577 fz=0 
+ t 22 hold=0x0000 H ta=0x5 x=276.000 y=280.000 z=1048577 fz=0 gnd=1 sup=0x0 | P ta=0 z=1048577 fz=0 
+ t 23 hold=0x0000 H ta=0x5 x=276.000 y=280.000 z=1048577 fz=0 gnd=1 sup=0x0 | P ta=0 z=1048577 fz=0 
+ t 24 hold=0x0000 H ta=0x5 x=276.000 y=280.000 z=1048577 fz=0 gnd=1 sup=0x0 | P ta=0 z=1048577 fz=0 
+ t 25 hold=0x0000 H ta=0x5 x=276.000 y=280.000 z=1048577 fz=0 gnd=1 sup=0x0 | P ta=0 z=1048577 fz=0 
+ t 26 hold=0x0000 H ta=0x5 x=276.000 y=280.000 z=1048577 fz=0 gnd=1 sup=0x0 | P ta=0 z=1048577 fz=0 
+ t 27 hold=0x0000 H ta=0x5 x=276.000 y=280.000 z=1048577 fz=0 gnd=1 sup=0x0 | P ta=0 z=1048577 fz=0 
+ t 28 hold=0x0000 H ta=0x5 x=276.000 y=280.000 z=1048577 fz=0 gnd=1 sup=0x0 | P ta=0 z=1048577 fz=0 
+ t 29 hold=0x0000 H ta=0x5 x=276.000 y=280.000 z=1048577 fz=0 gnd=1 sup=0x0 | P ta=0 z=1048577 fz=0 
+ t 30 hold=0x0000 H ta=0x5 x=276.000 y=280.000 z=1048577 fz=0 gnd=1 sup=0x0 | P ta=0 z=1048577 fz=0 
+ t 31 hold=0x0000 H ta=0x5 x=276.000 y=280.000 z=1048577 fz=0 gnd=1 sup=0x0 | P ta=0 z=1048577 fz=0 
+ t 32 hold=0x0000 H ta=0x5 x=276.000 y=280.000 z=1048577 fz=0 gnd=1 sup=0x0 | P ta=0 z=1048577 fz=0 
+ t 33 hold=0x0000 H ta=0x5 x=276.000 y=280.000 z=1048577 fz=0 gnd=1 sup=0x0 | P ta=0 z=1048577 fz=0 
+ t 34 hold=0x0000 H ta=0x5 x=276.000 y=280.000 z=1048577 fz=0 gnd=1 sup=0x0 | P ta=0 z=1048577 fz=0 
+ t 35 hold=0x0000 H ta=0x5 x=276.000 y=280.000 z=1048577 fz=0 gnd=1 sup=0x0 | P ta=0 z=1048577 fz=0 
+ t 36 hold=0x0000 H ta=0x5 x=276.000 y=280.000 z=1048577 fz=0 gnd=1 sup=0x0 | P ta=0 z=1048577 fz=0 
+ t 37 hold=0x0000 H ta=0x5 x=276.000 y=280.000 z=1048577 fz=0 gnd=1 sup=0x0 | P ta=0 z=1048577 fz=0 
+ t 38 hold=0x0000 H ta=0x5 x=276.000 y=280.000 z=1048577 fz=0 gnd=1 sup=0x0 | P ta=0 z=1048577 fz=0 
+ t 39 hold=0x0000 H ta=0x5 x=276.000 y=280.000 z=1048577 fz=0 gnd=1 sup=0x0 | P ta=0 z=1048577 fz=0 
+ t 40 hold=0x0000 H ta=0xc x=276.000 y=280.000 z=1048577 fz=0 gnd=1 sup=0x0 | P ta=0 z=1048577 fz=0 
+ t 41 hold=0x0000 H ta=0xc x=276.000 y=280.000 z=1048577 fz=0 gnd=1 sup=0x0 | P ta=0 z=1048577 fz=0 
+ t 42 hold=0x0000 H ta=0xc x=276.000 y=280.000 z=1048577 fz=0 gnd=1 sup=0x0 | P ta=0 z=1048577 fz=0 
+ t 43 hold=0x0000 H ta=0xc x=276.000 y=280.000 z=1048577 fz=0 gnd=1 sup=0x0 | P ta=0 z=1048577 fz=0 
+ t 44 hold=0x0000 H ta=0xc x=276.000 y=280.000 z=1048577 fz=0 gnd=1 sup=0x0 | P ta=0 z=1048577 fz=0 
+ t 45 hold=0x0000 H ta=0xc x=276.000 y=280.000 z=1048577 fz=0 gnd=1 sup=0x0 | P ta=0 z=1048577 fz=0 
+ t 46 hold=0x0000 H ta=0xc x=276.000 y=280.000 z=1048577 fz=0 gnd=1 sup=0x0 | P ta=0 z=1048577 fz=0 
+ t 47 hold=0x0000 H ta=0xc x=276.000 y=280.000 z=1048577 fz=0 gnd=1 sup=0x0 | P ta=0 z=1048577 fz=0 
+ t 48 hold=0x0000 H ta=0xc x=276.000 y=280.000 z=1048577 fz=0 gnd=1 sup=0x0 | P ta=0 z=1048577 fz=0 
+ t 49 hold=0x0000 H ta=0xc x=276.000 y=280.000 z=1048577 fz=0 gnd=1 sup=0x0 | P ta=0 z=1048577 fz=0 
+ t 50 hold=0x0080 H ta=0x9 x=276.000 y=280.000 z=1048577 fz=0 gnd=1 sup=0x0 | P ta=0 z=1048577 fz=0 [('sound', 26)]
+ t 51 hold=0x0000 H ta=0x9 x=276.000 y=280.000 z=1048577 fz=0 gnd=1 sup=0x0 | P ta=0 z=1048577 fz=0 
+ t 52 hold=0x0000 H ta=0x9 x=276.000 y=280.000 z=1048577 fz=0 gnd=1 sup=0x0 | P ta=0 z=1048577 fz=0 
+ t 53 hold=0x0000 H ta=0x9 x=276.000 y=280.000 z=1048577 fz=0 gnd=1 sup=0x0 | P ta=0 z=1048577 fz=0 
+ t 54 hold=0x0000 H ta=0x9 x=276.000 y=280.000 z=1048577 fz=0 gnd=1 sup=0x0 | P ta=0 z=1048577 fz=0 
+ t 55 hold=0x0000 H ta=0x9 x=276.000 y=280.000 z=1048577 fz=0 gnd=1 sup=0x0 | P ta=0 z=1048577 fz=0 
+ t 56 hold=0x0000 H ta=0x9 x=276.000 y=280.000 z=1048577 fz=0 gnd=1 sup=0x0 | P ta=0 z=1048577 fz=0 
+ t 57 hold=0x0000 H ta=0x9 x=276.000 y=280.000 z=1048577 fz=0 gnd=1 sup=0x0 | P ta=0 z=1048577 fz=0 
+ t 58 hold=0x0000 H ta=0x9 x=276.000 y=280.000 z=1048577 fz=0 gnd=1 sup=0x0 | P ta=0 z=1048577 fz=0 
+ t 59 hold=0x0000 H ta=0x9 x=276.000 y=280.000 z=1048577 fz=0 gnd=1 sup=0x0 | P ta=0 z=1048577 fz=0 
+ t 60 hold=0x0000 H ta=0x9 x=276.000 y=280.000 z=1048577 fz=0 gnd=1 sup=0x0 | P ta=0 z=1048577 fz=0 
+ t 61 hold=0x0000 H ta=0x9 x=276.000 y=280.000 z=1048577 fz=0 gnd=1 sup=0x0 | P ta=0 z=1048577 fz=0 
+ t 62 hold=0x0000 H ta=0x9 x=276.000 y=280.000 z=1048577 fz=0 gnd=1 sup=0x0 | P ta=0 z=1048577 fz=0 
+ t 63 hold=0x0000 H ta=0x9 x=276.000 y=280.000 z=1048577 fz=0 gnd=1 sup=0x0 | P ta=0 z=1048577 fz=0 
+ t 64 hold=0x0000 H ta=0x9 x=276.000 y=280.000 z=1048577 fz=0 gnd=1 sup=0x0 | P ta=0 z=1048577 fz=0 
+ t 65 hold=0x0000 H ta=0x9 x=276.000 y=280.000 z=1048577 fz=0 gnd=1 sup=0x0 | P ta=0 z=1048577 fz=0 
+ t 66 hold=0x0000 H ta=0x9 x=276.000 y=280.000 z=1048577 fz=0 gnd=1 sup=0x0 | P ta=0 z=1048577 fz=0 
+ t 67 hold=0x0000 H ta=0x9 x=276.000 y=280.000 z=1048577 fz=0 gnd=1 sup=0x0 | P ta=0 z=1048577 fz=0 
+ t 68 hold=0x0000 H ta=0x9 x=276.000 y=280.000 z=1048577 fz=0 gnd=1 sup=0x0 | P ta=0 z=1048577 fz=0 
+ t 69 hold=0x0000 H ta=0x0 x=276.000 y=280.000 z=1048577 fz=0 gnd=1 sup=0x0 | P ta=0 z=1048577 fz=0 
+ t 70 hold=0x0000 H ta=0x0 x=276.000 y=280.000 z=1048577 fz=0 gnd=1 sup=0x0 | P ta=0 z=1048577 fz=0 
+ t 71 hold=0x0000 H ta=0x0 x=276.000 y=280.000 z=1048577 fz=0 gnd=1 sup=0x0 | P ta=0 z=1048577 fz=0 
+ t 72 hold=0x0000 H ta=0x0 x=276.000 y=280.000 z=1048577 fz=0 gnd=1 sup=0x0 | P ta=1 z=1048577 fz=0 [('sound', 31)]
+ t 73 hold=0x0000 H ta=0x0 x=276.000 y=280.000 z=1048577 fz=0 gnd=1 sup=0x0 | P ta=1 z=1048577 fz=0 
+ t 74 hold=0x0000 H ta=0x0 x=276.000 y=280.000 z=1048577 fz=0 gnd=1 sup=0x0 | P ta=1 z=1048577 fz=0 
+ t 75 hold=0x0000 H ta=0x0 x=276.000 y=280.000 z=1048577 fz=0 gnd=1 sup=0x0 | P ta=1 z=1048577 fz=0 
+ t 76 hold=0x0000 H ta=0x0 x=276.000 y=280.000 z=1048577 fz=0 gnd=1 sup=0x0 | P ta=1 z=1048577 fz=0 
+ t 77 hold=0x0000 H ta=0x0 x=276.000 y=280.000 z=1048577 fz=0 gnd=1 sup=0x0 | P ta=1 z=1048577 fz=0 
+ t 78 hold=0x0000 H ta=0x0 x=276.000 y=280.000 z=1048577 fz=0 gnd=1 sup=0x0 | P ta=1 z=1048577 fz=0 
+ t 79 hold=0x0000 H ta=0x0 x=276.000 y=280.000 z=1048577 fz=0 gnd=1 sup=0x0 | P ta=1 z=1048577 fz=0 
+ t 80 hold=0x0000 H ta=0x0 x=276.000 y=280.000 z=1048577 fz=0 gnd=1 sup=0x0 | P ta=1 z=1048577 fz=0 
+ t 81 hold=0x0000 H ta=0x0 x=276.000 y=280.000 z=1048577 fz=0 gnd=1 sup=0x0 | P ta=1 z=1048577 fz=0 
+ t 82 hold=0x0000 H ta=0x0 x=276.000 y=280.000 z=1048577 fz=0 gnd=1 sup=0x0 | P ta=1 z=1048577 fz=0 
+ t 83 hold=0x0000 H ta=0x0 x=276.000 y=280.000 z=1048577 fz=0 gnd=1 sup=0x0 | P ta=1 z=1048577 fz=0 
+ t 84 hold=0x0000 H ta=0x0 x=276.000 y=280.000 z=1048577 fz=0 gnd=1 sup=0x0 | P ta=1 z=1048577 fz=0 
+ t 85 hold=0x0000 H ta=0x0 x=276.000 y=280.000 z=1048577 fz=0 gnd=1 sup=0x0 | P ta=1 z=1048577 fz=0 
+ t 86 hold=0x0000 H ta=0x0 x=276.000 y=280.000 z=1048577 fz=0 gnd=1 sup=0x0 | P ta=1 z=1048577 fz=0 
+ t 87 hold=0x0000 H ta=0x0 x=276.000 y=280.000 z=1048577 fz=0 gnd=1 sup=0x0 | P ta=1 z=1048577 fz=0 
+ t 88 hold=0x0000 H ta=0x0 x=276.000 y=280.000 z=1048577 fz=0 gnd=1 sup=0x0 | P ta=1 z=1048577 fz=0 
+ t 89 hold=0x0000 H ta=0x0 x=276.000 y=280.000 z=1048577 fz=0 gnd=1 sup=0x0 | P ta=1 z=1048577 fz=0 
+ t 90 hold=0x0000 H ta=0x0 x=276.000 y=280.000 z=1048577 fz=0 gnd=1 sup=0x0 | P ta=1 z=1048577 fz=0 
+ t 91 hold=0x0000 H ta=0x0 x=276.000 y=280.000 z=1048577 fz=0 gnd=1 sup=0x0 | P ta=1 z=1048577 fz=0 
+ t 92 hold=0x0000 H ta=0x0 x=276.000 y=280.000 z=1048577 fz=0 gnd=1 sup=0x0 | P ta=1 z=1048577 fz=0 
+ t 93 hold=0x0000 H ta=0x0 x=276.000 y=280.000 z=1048577 fz=0 gnd=1 sup=0x0 | P ta=1 z=1048577 fz=0 
+ t 94 hold=0x0000 H ta=0x0 x=276.000 y=280.000 z=1048577 fz=0 gnd=1 sup=0x0 | P ta=2 z=1048577 fz=0 
+ t 95 hold=0x0000 H ta=0x0 x=276.000 y=280.000 z=1048577 fz=0 gnd=1 sup=0x0 | P ta=2 z=1048577 fz=0 
+ t 96 hold=0x0000 H ta=0x0 x=276.000 y=280.000 z=1048577 fz=0 gnd=1 sup=0x0 | P ta=2 z=1048577 fz=0 
+ t 97 hold=0x0000 H ta=0x0 x=276.000 y=280.000 z=1048577 fz=0 gnd=1 sup=0x0 | P ta=2 z=1048577 fz=0 
+ t 98 hold=0x0000 H ta=0x0 x=276.000 y=280.000 z=1048577 fz=0 gnd=1 sup=0x0 | P ta=2 z=1048577 fz=0 
+ t 99 hold=0x0000 H ta=0x0 x=276.000 y=280.000 z=1048577 fz=0 gnd=1 sup=0x0 | P ta=2 z=1048577 fz=0 
+ t100 hold=0x1000 H ta=0x1 x=276.000 y=279.188 z=1048577 fz=0 gnd=1 sup=0x0 | P ta=2 z=1048577 fz=0 
+ t101 hold=0x1000 H ta=0x1 x=276.000 y=277.562 z=1048577 fz=0 gnd=1 sup=0x0 | P ta=2 z=1048577 fz=0 
+ t102 hold=0x1000 H ta=0x1 x=276.000 y=275.938 z=1048577 fz=0 gnd=1 sup=0x0 | P ta=2 z=1048577 fz=0 
+ t103 hold=0x1000 H ta=0x1 x=276.000 y=274.312 z=1048577 fz=0 gnd=1 sup=0x0 | P ta=2 z=1048577 fz=0 
+ t104 hold=0x1000 H ta=0x1 x=276.000 y=272.688 z=1048577 fz=0 gnd=1 sup=0x0 | P ta=2 z=1048577 fz=0 
+ t105 hold=0x1000 H ta=0x1 x=276.000 y=271.062 z=1048577 fz=0 gnd=1 sup=0x0 | P ta=2 z=1048577 fz=0 
+ t106 hold=0x1040 H ta=0x2 x=276.000 y=269.438 z=1376257 fz=327680 gnd=0 sup=0x0 | P ta=2 z=1048577 fz=0 [('sound', 10)]
+ t107 hold=0x1000 H ta=0x2c x=276.000 y=267.859 z=1671169 fz=294912 gnd=0 sup=0x0 | P ta=2 z=1048577 fz=0 
+ t108 hold=0x1000 H ta=0x2c x=276.000 y=266.328 z=1933313 fz=262144 gnd=0 sup=0x0 | P ta=2 z=1048577 fz=0 
+ t109 hold=0x1000 H ta=0x2c x=276.000 y=264.797 z=2162689 fz=229376 gnd=0 sup=0x0 | P ta=2 z=1048577 fz=0 
+ t110 hold=0x1000 H ta=0x2c x=276.000 y=263.266 z=2359297 fz=196608 gnd=0 sup=0x0 | P ta=2 z=1048577 fz=0 
+ t111 hold=0x1000 H ta=0x2c x=276.000 y=261.734 z=2523137 fz=163840 gnd=0 sup=0x0 | P ta=2 z=1048577 fz=0 
+ t112 hold=0x1000 H ta=0x2c x=276.000 y=260.203 z=2654209 fz=131072 gnd=0 sup=0x0 | P ta=2 z=1048577 fz=0 
+ t113 hold=0x1000 H ta=0x2c x=276.000 y=258.672 z=2752513 fz=98304 gnd=0 sup=0x0 | P ta=2 z=1048577 fz=0 
+ t114 hold=0x0000 H ta=0x2d x=276.000 y=257.906 z=2818049 fz=65536 gnd=0 sup=0x0 | P ta=2 z=1048577 fz=0 
+ t115 hold=0x0000 H ta=0x2d x=276.000 y=257.906 z=2850817 fz=32768 gnd=0 sup=0x0 | P ta=2 z=1048577 fz=0 
+ t116 hold=0x0000 H ta=0x2d x=276.000 y=257.906 z=2850817 fz=0 gnd=0 sup=0x0 | P ta=2 z=1048577 fz=0 
+ t117 hold=0x0000 H ta=0x2d x=276.000 y=257.906 z=2818049 fz=-32768 gnd=0 sup=0x0 | P ta=2 z=1048577 fz=0 
+ t118 hold=0x0000 H ta=0x2d x=276.000 y=257.906 z=2752513 fz=-65536 gnd=0 sup=0x0 | P ta=2 z=1048577 fz=0 
+ t119 hold=0x0000 H ta=0x2d x=276.000 y=257.906 z=2654209 fz=-98304 gnd=0 sup=0x0 | P ta=2 z=1048577 fz=0 
+ t120 hold=0x0000 H ta=0x2d x=276.000 y=257.906 z=2523137 fz=-131072 gnd=0 sup=0x0 | P ta=2 z=1048577 fz=0 
+ t121 hold=0x0000 H ta=0x2d x=276.000 y=257.906 z=2359297 fz=-163840 gnd=0 sup=0x0 | P ta=2 z=1048577 fz=0 
+ t122 hold=0x0000 H ta=0x2d x=276.000 y=257.906 z=2162689 fz=-196608 gnd=0 sup=0x0 | P ta=2 z=1048577 fz=0 
+ t123 hold=0x0000 H ta=0x2d x=276.000 y=257.906 z=2097153 fz=0 gnd=1 sup=0x0 | P ta=2 z=1048577 fz=0 
+ t124 hold=0x0000 H ta=0x0 x=276.000 y=257.906 z=2097153 fz=0 gnd=1 sup=0x80127fc4 | P ta=2 z=1048577 fz=0 [('sound', 11)]
+ t125 hold=0x0000 H ta=0x0 x=276.000 y=257.906 z=2064385 fz=-32768 gnd=1 sup=0x80127fc4 | P ta=3 z=1015809 fz=-32768 [('sound', 31)]
+ t126 hold=0x0000 H ta=0x0 x=276.000 y=257.906 z=2031617 fz=-32768 gnd=1 sup=0x80127fc4 | P ta=3 z=983041 fz=-32768 
+ t127 hold=0x0000 H ta=0x0 x=276.000 y=257.906 z=1998849 fz=-32768 gnd=1 sup=0x80127fc4 | P ta=3 z=950273 fz=-32768 
+ t128 hold=0x0000 H ta=0x0 x=276.000 y=257.906 z=1966081 fz=-32768 gnd=1 sup=0x80127fc4 | P ta=3 z=917505 fz=-32768 
+ t129 hold=0x0000 H ta=0x0 x=276.000 y=257.906 z=1933313 fz=-32768 gnd=1 sup=0x80127fc4 | P ta=3 z=884737 fz=-32768 
+ t130 hold=0x0000 H ta=0x0 x=276.000 y=257.906 z=1900545 fz=-32768 gnd=1 sup=0x80127fc4 | P ta=3 z=851969 fz=-32768 
+ t131 hold=0x0000 H ta=0x0 x=276.000 y=257.906 z=1867777 fz=-32768 gnd=1 sup=0x80127fc4 | P ta=3 z=819201 fz=-32768 
+ t132 hold=0x0000 H ta=0x0 x=276.000 y=257.906 z=1835009 fz=-32768 gnd=1 sup=0x80127fc4 | P ta=3 z=786433 fz=-32768 
+ t133 hold=0x0000 H ta=0x0 x=276.000 y=257.906 z=1802241 fz=-32768 gnd=1 sup=0x80127fc4 | P ta=3 z=753665 fz=-32768 
+ t134 hold=0x0000 H ta=0x0 x=276.000 y=257.906 z=1769473 fz=-32768 gnd=1 sup=0x80127fc4 | P ta=3 z=720897 fz=-32768 
+ t135 hold=0x0000 H ta=0x0 x=276.000 y=257.906 z=1736705 fz=-32768 gnd=1 sup=0x80127fc4 | P ta=3 z=688129 fz=-32768 
+ t136 hold=0x0000 H ta=0x0 x=276.000 y=257.906 z=1703937 fz=-32768 gnd=1 sup=0x80127fc4 | P ta=3 z=655361 fz=-32768 
+ t137 hold=0x0000 H ta=0x0 x=276.000 y=257.906 z=1671169 fz=-32768 gnd=1 sup=0x80127fc4 | P ta=3 z=622593 fz=-32768 
+ t138 hold=0x0000 H ta=0x0 x=276.000 y=257.906 z=1638401 fz=-32768 gnd=1 sup=0x80127fc4 | P ta=3 z=589825 fz=-32768 
+ t139 hold=0x0000 H ta=0x0 x=276.000 y=257.906 z=1605633 fz=-32768 gnd=1 sup=0x80127fc4 | P ta=3 z=557057 fz=-32768 
+ t140 hold=0x0000 H ta=0x0 x=276.000 y=257.906 z=1572865 fz=-32768 gnd=1 sup=0x80127fc4 | P ta=3 z=524289 fz=-32768 
+ t141 hold=0x0000 H ta=0x0 x=276.000 y=257.906 z=1540097 fz=-32768 gnd=1 sup=0x80127fc4 | P ta=3 z=491521 fz=-32768 
+ t142 hold=0x0000 H ta=0x0 x=276.000 y=257.906 z=1507329 fz=-32768 gnd=1 sup=0x80127fc4 | P ta=3 z=458753 fz=-32768 
+ t143 hold=0x0000 H ta=0x0 x=276.000 y=257.906 z=1474561 fz=-32768 gnd=1 sup=0x80127fc4 | P ta=3 z=425985 fz=-32768 
+ t144 hold=0x0000 H ta=0x0 x=276.000 y=257.906 z=1441793 fz=-32768 gnd=1 sup=0x80127fc4 | P ta=3 z=393217 fz=-32768 
+ t145 hold=0x0000 H ta=0x0 x=276.000 y=257.906 z=1409025 fz=-32768 gnd=1 sup=0x80127fc4 | P ta=3 z=360449 fz=-32768 
+ t146 hold=0x0000 H ta=0x0 x=276.000 y=257.906 z=1376257 fz=-32768 gnd=1 sup=0x80127fc4 | P ta=3 z=327681 fz=-32768 
+ t147 hold=0x0000 H ta=0x0 x=276.000 y=257.906 z=1343489 fz=-32768 gnd=1 sup=0x80127fc4 | P ta=3 z=294913 fz=-32768 
+ t148 hold=0x0000 H ta=0x0 x=276.000 y=257.906 z=1310721 fz=-32768 gnd=1 sup=0x80127fc4 | P ta=3 z=262145 fz=-32768 
+ t149 hold=0x0000 H ta=0x0 x=276.000 y=257.906 z=1310721 fz=0 gnd=1 sup=0x80127fc4 | P ta=3 z=262145 fz=-32768 
+ t150 hold=0x0000 H ta=0x0 x=276.000 y=257.906 z=1310721 fz=0 gnd=1 sup=0x80127fc4 | P ta=3 z=262145 fz=-32768 
+ t151 hold=0x0000 H ta=0x0 x=276.000 y=257.906 z=1310721 fz=0 gnd=1 sup=0x80127fc4 | P ta=3 z=262145 fz=-32768 
+ t152 hold=0x0000 H ta=0x0 x=276.000 y=257.906 z=1310721 fz=0 gnd=1 sup=0x80127fc4 | P ta=3 z=262145 fz=-32768 
+ t153 hold=0x0000 H ta=0x0 x=276.000 y=257.906 z=1310721 fz=0 gnd=1 sup=0x80127fc4 | P ta=4 z=262145 fz=-32768 
+ t154 hold=0x0000 H ta=0x0 x=276.000 y=257.906 z=1310721 fz=0 gnd=1 sup=0x80127fc4 | P ta=4 z=262145 fz=-32768 
+ t155 hold=0x0000 H ta=0x0 x=276.000 y=257.906 z=1310721 fz=0 gnd=1 sup=0x80127fc4 | P ta=4 z=262145 fz=-32768 
+ t156 hold=0x0000 H ta=0x0 x=276.000 y=257.906 z=1310721 fz=0 gnd=1 sup=0x80127fc4 | P ta=4 z=262145 fz=-32768 
+ t157 hold=0x0000 H ta=0x0 x=276.000 y=257.906 z=1310721 fz=0 gnd=1 sup=0x80127fc4 | P ta=4 z=262145 fz=-32768 
+ t158 hold=0x0000 H ta=0x0 x=276.000 y=257.906 z=1310721 fz=0 gnd=1 sup=0x80127fc4 | P ta=4 z=262145 fz=-32768 
+ t159 hold=0x0000 H ta=0x0 x=276.000 y=257.906 z=1310721 fz=0 gnd=1 sup=0x80127fc4 | P ta=4 z=262145 fz=-32768 
+ t160 hold=0x0000 H ta=0x0 x=276.000 y=257.906 z=1310721 fz=0 gnd=1 sup=0x80127fc4 | P ta=4 z=262145 fz=-32768 
+ t161 hold=0x0000 H ta=0x0 x=276.000 y=257.906 z=1310721 fz=0 gnd=1 sup=0x80127fc4 | P ta=4 z=262145 fz=-32768 
+ t162 hold=0x0000 H ta=0x0 x=276.000 y=257.906 z=1310721 fz=0 gnd=1 sup=0x80127fc4 | P ta=4 z=262145 fz=-32768 
+ t163 hold=0x0000 H ta=0x0 x=276.000 y=257.906 z=1310721 fz=0 gnd=1 sup=0x80127fc4 | P ta=4 z=262145 fz=-32768 
+ t164 hold=0x0000 H ta=0x0 x=276.000 y=257.906 z=1310721 fz=0 gnd=1 sup=0x80127fc4 | P ta=4 z=262145 fz=-32768 
+ t165 hold=0x0000 H ta=0x0 x=276.000 y=257.906 z=1310721 fz=0 gnd=1 sup=0x80127fc4 | P ta=4 z=262145 fz=-32768 
+ t166 hold=0x0000 H ta=0x0 x=276.000 y=257.906 z=1310721 fz=0 gnd=1 sup=0x80127fc4 | P ta=4 z=262145 fz=-32768 
+ t167 hold=0x0000 H ta=0x0 x=276.000 y=257.906 z=1310721 fz=0 gnd=1 sup=0x80127fc4 | P ta=4 z=262145 fz=-32768 
+ t168 hold=0x0000 H ta=0x0 x=276.000 y=257.906 z=1310721 fz=0 gnd=1 sup=0x80127fc4 | P ta=4 z=262145 fz=-32768 
+ t169 hold=0x0000 H ta=0x0 x=276.000 y=257.906 z=1310721 fz=0 gnd=1 sup=0x80127fc4 | P ta=4 z=262145 fz=-32768 
+ t170 hold=0x1040 H ta=0x2 x=276.000 y=257.094 z=1638401 fz=327680 gnd=0 sup=0x80127fc4 | P ta=4 z=262145 fz=-32768 [('sound', 10)]
+ t171 hold=0x1000 H ta=0x2c x=276.000 y=255.922 z=1933313 fz=294912 gnd=0 sup=0x0 | P ta=4 z=262145 fz=-32768 
+ t172 hold=0x1000 H ta=0x2c x=276.000 y=254.391 z=2523137 fz=589824 gnd=0 sup=0x0 | P ta=5 z=262145 fz=-32768 [('sound', 86)]
+ t173 hold=0x1000 H ta=0x2c x=276.000 y=252.859 z=3080193 fz=557056 gnd=0 sup=0x0 | P ta=5 z=655361 fz=393216 
+ t174 hold=0x1000 H ta=0x2c x=276.000 y=251.328 z=3604481 fz=524288 gnd=0 sup=0x0 | P ta=5 z=851969 fz=196608 
+ t175 hold=0x1000 H ta=0x2c x=276.000 y=249.797 z=4096001 fz=491520 gnd=0 sup=0x0 | P ta=5 z=950273 fz=98304 
+ t176 hold=0x1000 H ta=0x2c x=276.000 y=248.266 z=4554753 fz=458752 gnd=0 sup=0x0 | P ta=5 z=999425 fz=49152 
+ t177 hold=0x1000 H ta=0x2c x=276.000 y=246.734 z=4980737 fz=425984 gnd=0 sup=0x0 | P ta=5 z=1024001 fz=24576 
+ t178 hold=0x1000 H ta=0x2c x=276.000 y=245.203 z=5373953 fz=393216 gnd=0 sup=0x0 | P ta=5 z=1036289 fz=12288 
+ t179 hold=0x1000 H ta=0x2c x=276.000 y=243.672 z=5734401 fz=360448 gnd=0 sup=0x0 | P ta=5 z=1042433 fz=6144 
+ t180 hold=0x1000 H ta=0x2c x=276.000 y=242.141 z=6062081 fz=327680 gnd=0 sup=0x0 | P ta=5 z=1045505 fz=3072 
+ t181 hold=0x1000 H ta=0x2c x=276.000 y=240.609 z=6356993 fz=294912 gnd=0 sup=0x0 | P ta=5 z=1047041 fz=1536 
+ t182 hold=0x1000 H ta=0x2c x=276.000 y=239.078 z=6619137 fz=262144 gnd=0 sup=0x0 | P ta=5 z=1047809 fz=768 
+ t183 hold=0x1000 H ta=0x2c x=276.000 y=237.547 z=6848513 fz=229376 gnd=0 sup=0x0 | P ta=5 z=1048193 fz=384 
+ t184 hold=0x1000 H ta=0x2c x=276.000 y=236.016 z=7045121 fz=196608 gnd=0 sup=0x0 | P ta=5 z=1048385 fz=192 
+ t185 hold=0x1000 H ta=0x2c x=276.000 y=234.484 z=7208961 fz=163840 gnd=0 sup=0x0 | P ta=5 z=1048481 fz=96 
+ t186 hold=0x1000 H ta=0x2c x=276.000 y=232.953 z=7340033 fz=131072 gnd=0 sup=0x0 | P ta=5 z=1048529 fz=48 
+ t187 hold=0x1000 H ta=0x2c x=276.000 y=231.422 z=7438337 fz=98304 gnd=0 sup=0x0 | P ta=5 z=1048553 fz=24 
+ t188 hold=0x1000 H ta=0x2c x=276.000 y=229.891 z=7503873 fz=65536 gnd=0 sup=0x0 | P ta=5 z=1048565 fz=12 
+ t189 hold=0x1000 H ta=0x2c x=276.000 y=228.359 z=7536641 fz=32768 gnd=0 sup=0x0 | P ta=5 z=1048571 fz=6 
+ t190 hold=0x1000 H ta=0x2c x=276.000 y=226.828 z=7536641 fz=0 gnd=0 sup=0x0 | P ta=2 z=1048574 fz=3 
+ t191 hold=0x1000 H ta=0x2c x=276.000 y=225.297 z=7503873 fz=-32768 gnd=0 sup=0x0 | P ta=2 z=1048575 fz=1 
+ t192 hold=0x1000 H ta=0x2c x=276.000 y=223.766 z=7438337 fz=-65536 gnd=0 sup=0x0 | P ta=2 z=1048576 fz=1 
+ t193 hold=0x1000 H ta=0x2c x=276.000 y=222.234 z=7340033 fz=-98304 gnd=0 sup=0x0 | P ta=2 z=1048576 fz=0 
+ t194 hold=0x1000 H ta=0x2c x=276.000 y=220.703 z=7208961 fz=-131072 gnd=0 sup=0x0 | P ta=2 z=1048576 fz=0 
+ t195 hold=0x1000 H ta=0x2c x=276.000 y=219.172 z=7045121 fz=-163840 gnd=0 sup=0x0 | P ta=2 z=1048576 fz=0 
+ t196 hold=0x0000 H ta=0x2d x=276.000 y=218.406 z=6848513 fz=-196608 gnd=0 sup=0x0 | P ta=2 z=1048576 fz=0 
+ t197 hold=0x0000 H ta=0x2d x=276.000 y=218.406 z=6619137 fz=-229376 gnd=0 sup=0x0 | P ta=2 z=1048576 fz=0 
+ t198 hold=0x0000 H ta=0x2d x=276.000 y=218.406 z=6356993 fz=-262144 gnd=0 sup=0x0 | P ta=2 z=1048576 fz=0 
+ t199 hold=0x0000 H ta=0x2d x=276.000 y=218.406 z=6062081 fz=-294912 gnd=0 sup=0x0 | P ta=2 z=1048576 fz=0 
+ t200 hold=0x0000 H ta=0x2d x=276.000 y=218.406 z=5734401 fz=-327680 gnd=0 sup=0x0 | P ta=2 z=1048576 fz=0 
+ t201 hold=0x0000 H ta=0x2d x=276.000 y=218.406 z=5373953 fz=-360448 gnd=0 sup=0x0 | P ta=2 z=1048576 fz=0 
+ t202 hold=0x0000 H ta=0x2d x=276.000 y=218.406 z=4980737 fz=-393216 gnd=0 sup=0x0 | P ta=2 z=1048576 fz=0 
+ t203 hold=0x0000 H ta=0x2d x=276.000 y=218.406 z=4554753 fz=-425984 gnd=0 sup=0x0 | P ta=2 z=1048576 fz=0 
+ t204 hold=0x0000 H ta=0x2d x=276.000 y=218.406 z=4194305 fz=0 gnd=1 sup=0x0 | P ta=2 z=1048576 fz=0 
+ t205 hold=0x0000 H ta=0x0 x=276.000 y=218.406 z=4194305 fz=0 gnd=1 sup=0x0 | P ta=2 z=1048576 fz=0 [('sound', 11)]
+ t206 hold=0x0000 H ta=0x0 x=276.000 y=218.406 z=4194305 fz=0 gnd=1 sup=0x0 | P ta=2 z=1048576 fz=0 
+ t207 hold=0x0000 H ta=0x0 x=276.000 y=218.406 z=4194305 fz=0 gnd=1 sup=0x0 | P ta=2 z=1048576 fz=0 
+ t208 hold=0x0000 H ta=0x0 x=276.000 y=218.406 z=4194305 fz=0 gnd=1 sup=0x0 | P ta=2 z=1048576 fz=0 
+ t209 hold=0x0000 H ta=0x0 x=276.000 y=218.406 z=4194305 fz=0 gnd=1 sup=0x0 | P ta=2 z=1048576 fz=0 
+ t210 hold=0x0000 H ta=0x0 x=276.000 y=218.406 z=4194305 fz=0 gnd=1 sup=0x0 | P ta=2 z=1048576 fz=0 
+ t211 hold=0x0000 H ta=0x0 x=276.000 y=218.406 z=4194305 fz=0 gnd=1 sup=0x0 | P ta=2 z=1048576 fz=0 
+ t212 hold=0x0000 H ta=0x0 x=276.000 y=218.406 z=4194305 fz=0 gnd=1 sup=0x0 | P ta=2 z=1048576 fz=0 
+ t213 hold=0x0000 H ta=0x0 x=276.000 y=218.406 z=4194305 fz=0 gnd=1 sup=0x0 | P ta=2 z=1048576 fz=0 
+ t214 hold=0x0000 H ta=0x0 x=276.000 y=218.406 z=4194305 fz=0 gnd=1 sup=0x0 | P ta=2 z=1048576 fz=0 
+ t215 hold=0x0000 H ta=0x0 x=276.000 y=218.406 z=4194305 fz=0 gnd=1 sup=0x0 | P ta=2 z=1048576 fz=0 
+ t216 hold=0x0000 H ta=0x0 x=276.000 y=218.406 z=4194305 fz=0 gnd=1 sup=0x0 | P ta=2 z=1048576 fz=0 
+ t217 hold=0x0000 H ta=0x0 x=276.000 y=218.406 z=4194305 fz=0 gnd=1 sup=0x0 | P ta=2 z=1048576 fz=0 
+ t218 hold=0x0000 H ta=0x0 x=276.000 y=218.406 z=4194305 fz=0 gnd=1 sup=0x0 | P ta=2 z=1048576 fz=0 
+ t219 hold=0x0000 H ta=0x0 x=276.000 y=218.406 z=4194305 fz=0 gnd=1 sup=0x0 | P ta=2 z=1048576 fz=0 
+ t220 hold=0x0000 H ta=0x0 x=276.000 y=218.406 z=4194305 fz=0 gnd=1 sup=0x0 | P ta=2 z=1048576 fz=0 
+ t221 hold=0x0000 H ta=0x0 x=276.000 y=218.406 z=4194305 fz=0 gnd=1 sup=0x0 | P ta=2 z=1048576 fz=0 
+ t222 hold=0x0000 H ta=0x0 x=276.000 y=218.406 z=4194305 fz=0 gnd=1 sup=0x0 | P ta=2 z=1048576 fz=0 
+ t223 hold=0x0000 H ta=0x0 x=276.000 y=218.406 z=4194305 fz=0 gnd=1 sup=0x0 | P ta=2 z=1048576 fz=0 
+ t224 hold=0x0000 H ta=0x0 x=276.000 y=218.406 z=4194305 fz=0 gnd=1 sup=0x0 | P ta=2 z=1048576 fz=0 
+ t225 hold=0x0000 H ta=0x0 x=276.000 y=218.406 z=4194305 fz=0 gnd=1 sup=0x0 | P ta=2 z=1048576 fz=0 
+ t226 hold=0x0000 H ta=0x0 x=276.000 y=218.406 z=4194305 fz=0 gnd=1 sup=0x0 | P ta=2 z=1048576 fz=0 
+ t227 hold=0x0000 H ta=0x0 x=276.000 y=218.406 z=4194305 fz=0 gnd=1 sup=0x0 | P ta=2 z=1048576 fz=0 
+ t228 hold=0x0000 H ta=0x0 x=276.000 y=218.406 z=4194305 fz=0 gnd=1 sup=0x0 | P ta=2 z=1048576 fz=0 
+ t229 hold=0x0000 H ta=0x0 x=276.000 y=218.406 z=4194305 fz=0 gnd=1 sup=0x0 | P ta=2 z=1048576 fz=0 
+ t230 hold=0x0000 H ta=0x0 x=276.000 y=218.406 z=4194305 fz=0 gnd=1 sup=0x0 | P ta=2 z=1048576 fz=0 
+ t231 hold=0x0000 H ta=0x0 x=276.000 y=218.406 z=4194305 fz=0 gnd=1 sup=0x0 | P ta=2 z=1048576 fz=0 
+ t232 hold=0x0000 H ta=0x0 x=276.000 y=218.406 z=4194305 fz=0 gnd=1 sup=0x0 | P ta=2 z=1048576 fz=0 
+ t233 hold=0x0000 H ta=0x0 x=276.000 y=218.406 z=4194305 fz=0 gnd=1 sup=0x0 | P ta=2 z=1048576 fz=0 
+ t234 hold=0x0000 H ta=0x0 x=276.000 y=218.406 z=4194305 fz=0 gnd=1 sup=0x0 | P ta=2 z=1048576 fz=0 
+ t235 hold=0x0000 H ta=0x0 x=276.000 y=218.406 z=4194305 fz=0 gnd=1 sup=0x0 | P ta=2 z=1048576 fz=0 
+ t236 hold=0x0000 H ta=0x0 x=276.000 y=218.406 z=4194305 fz=0 gnd=1 sup=0x0 | P ta=2 z=1048576 fz=0 
+ t237 hold=0x0000 H ta=0x0 x=276.000 y=218.406 z=4194305 fz=0 gnd=1 sup=0x0 | P ta=2 z=1048576 fz=0 
+ t238 hold=0x0000 H ta=0x0 x=276.000 y=218.406 z=4194305 fz=0 gnd=1 sup=0x0 | P ta=2 z=1048576 fz=0 
+ t239 hold=0x0000 H ta=0x0 x=276.000 y=218.406 z=4194305 fz=0 gnd=1 sup=0x0 | P ta=2 z=1048576 fz=0 
+ t240 hold=0x0000 H ta=0x0 x=276.000 y=218.406 z=4194305 fz=0 gnd=1 sup=0x0 | P ta=2 z=1048576 fz=0 

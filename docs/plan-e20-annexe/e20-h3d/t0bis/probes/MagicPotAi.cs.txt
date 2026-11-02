@@ -1,0 +1,101 @@
+#nullable enable
+using System;
+using System.Collections.Generic;
+using Alundra.Entities;
+using Alundra.Events;
+using Alundra.Maps;
+using Alundra.Rng;
+
+namespace Alundra.Ai.Props;
+
+/// <summary>E20.h3d T0 bis: THROWAWAY wiring of A20 and C74 of the magic pot (never committed; filed as .cs.txt). The plan's table: A20 writes the rest word and poses the marker (D-H3D-5); C74 acts on the animation asked.</summary>
+internal static class MagicPotAi
+{
+    internal const int SpriteType = 0x199;
+
+    internal const int LoadCode = 20;
+
+    internal const int TickCode = 74;
+
+    private const int SparkEffect = 14;
+
+    internal static readonly IReadOnlyList<(int Slot, int Code)> Keys = new[] { (ScriptHelper.ProgramALoad, LoadCode), (ScriptHelper.ProgramCTick, TickCode) };
+
+    private static readonly int[] SpriteTypes = { SpriteType };
+
+    internal static void Register(NativeSpriteRegistry registry)
+    {
+        registry.Register(ScriptHelper.ProgramALoad, LoadCode, SpriteTypes, (entity, context, state) => Load(entity));
+        registry.Register(ScriptHelper.ProgramCTick, TickCode, SpriteTypes, (entity, context, state) => Tick(entity, context));
+    }
+
+    private static int Rest(EntityScriptProxy pot) => pot.Bytes[0] | (pot.Bytes[1] << 8) | (pot.Bytes[2] << 16) | (pot.Bytes[3] << 24);
+
+    internal static void Load(EntityScriptProxy pot)
+    {
+        var z = pot.PosZ;
+        pot.Bytes[0] = (byte)z;
+        pot.Bytes[1] = (byte)(z >> 8);
+        pot.Bytes[2] = (byte)(z >> 16);
+        pot.Bytes[3] = (byte)(z >> 24);
+        pot.HasLogicalZ = true;
+    }
+
+    internal static void Tick(EntityScriptProxy pot, IEntityWorldContext context)
+    {
+        var hero = context.PlayerEntity;
+        var heroOnPot = hero != null && ReferenceEquals(hero.RidingEntity, pot.LogicContextEntity);
+        switch (pot.TargetAnimationId)
+        {
+            case 1:
+                if ((pot.FrameCounter & 3) == 0)
+                {
+                    var spark = context.EffectStage?.CreateNow(false, SparkEffect, 0, pot.PosX, pot.PosY, unchecked(pot.PosZ + 1));
+                    if (spark != null)
+                    {
+                        var r1 = (uint)GameRandom.Next();
+                        var r2 = (uint)GameRandom.Next();
+                        spark.ForceX = unchecked((int)(((ulong)r1 * 0x30001) >> 32) - 0x18000);
+                        spark.ForceY = unchecked((int)(((ulong)r2 * 0x20001) >> 32) - 0x10000);
+                        spark.ForceZ = 0x20000;
+                    }
+                }
+
+                break;
+            case 2:
+                pot.ForceZ = unchecked(Rest(pot) - pot.PosZ) >> 1;
+                if (heroOnPot)
+                {
+                    pot.ForceZ = -0x8000;
+                    pot.TargetAnimationId = 3;
+                }
+
+                break;
+            case 3:
+                if (!heroOnPot)
+                {
+                    pot.TargetAnimationId = 2;
+                }
+
+                break;
+            case 4:
+                if (!heroOnPot)
+                {
+                    if (hero != null && hero.ForceZ > 0)
+                    {
+                        hero.ForceZ = 0x98000;
+                        pot.TargetAnimationId = 5;
+                    }
+                    else
+                    {
+                        pot.TargetAnimationId = 2;
+                    }
+                }
+
+                break;
+            case 5:
+                pot.ForceZ = unchecked(Rest(pot) - pot.PosZ) >> 1;
+                break;
+        }
+    }
+}

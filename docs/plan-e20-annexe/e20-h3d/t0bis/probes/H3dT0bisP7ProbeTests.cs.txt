@@ -1,0 +1,78 @@
+#nullable enable
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.IO;
+using System.Linq;
+using Alundra.Entities;
+using Alundra.Events;
+using Alundra.Hero;
+using Alundra.SaveGames;
+using Alundra.Session;
+using Alundra.Tests.Audio;
+using Alundra.Tests.Support;
+using Alundra.Transitions;
+using Alundra.UI.Inventory;
+using Xunit;
+
+namespace Alundra.Tests.Ai.Props;
+
+/// <summary>
+/// E20.h3d T0 bis (d), P7: THROWAWAY probe, never committed as code (filed as .cs.txt). The whole sequence of the preset on the real cells of the map 144 (Arrival on the cell of the preset, no frame before the t1, the production registry WITH the throwaway MagicPotAi: its A20 runs at the load of the map
+/// and poses the marker), the inputs of the key m144_full_hold25.txt, one row per tick in the key's columns. Rows go to H3D_OUT/p7.txt.
+/// </summary>
+[Collection(MusicPlayerSingletonCollection.Name)]
+public sealed class H3dT0bisP7ProbeTests : IDisposable
+{
+    public H3dT0bisP7ProbeTests() => Reset();
+
+    public void Dispose() => Reset();
+
+    private static void Reset()
+    {
+        PlayerManager.ItemStartForTests = null;
+        PlayerManager.ItemDriverForTests = null;
+        PlayerManager.ItemCancelForTests = null;
+        EventProgramRunner.NativeSpriteTypeFilterForTests = null;
+        GameState.Instance.ResetForTests();
+        WarpDirector.Instance.ResetForTests();
+        InventoryDirector.Instance.ResetForTests();
+    }
+
+    private static string F(int raw, string fmt) => (raw / 65536.0).ToString(fmt, CultureInfo.InvariantCulture);
+
+    [Fact]
+    public void P7_TheWholeSequenceOnTheRealCells()
+    {
+        Assert.True(TestSaves.TryFind("haricots-m144", out var preset));
+        var p = preset!;
+        var spec = new ArcSpec("h3d-t0bis-p7", "Magyscar Entrance", "Magyscar Entrance-144", Array.Empty<int>(), 0, 0, 0, 3000, RealController: true, Prefabs: true,
+            Arrival: new ArcArrival((p.TileX * 24 + 12) << 16, (p.TileY * 16 + 8) << 16, p.TileZ << 20, GameState.ResetAnimationId, 0));
+        using var a = new ArcRun(spec);
+        a.Runner.NativeHandlersEnabled = true;
+        var pot = a.Entities.First(e => e.SpriteType == 0x199);
+        var raw = new List<string>();
+        var lines = new List<string> { $"header: frames run {a.Frame}; pot marked after the load={pot.HasLogicalZ} joins={pot.JoinsBirthTick} z={F(pot.PosZ, "F4")} rest={(pot.Bytes[0] | (pot.Bytes[1] << 8) | (pot.Bytes[2] << 16) | (pot.Bytes[3] << 24)) / 65536.0}" };
+        a.Give(0x1F);
+        a.SetItem(0x1F);
+        a.Hero.TargetDirection = 16;
+        for (var t = 1; t <= 240; t++)
+        {
+            var up = (t >= 100 && t <= 113) || (t >= 170 && t <= 195);
+            a.HoldDirections(up ? PadState.Up : 0);
+            uint button = t == 4 ? PadState.Circle : t == 50 ? PadState.Square : (t == 106 || t == 170) ? PadState.Cross : 0u;
+            if (button != 0) a.Press(button); else a.OneFrame();
+            var h = a.Hero;
+            var sup = h.RidingEntity == null ? "0" : ReferenceEquals(h.RidingEntity, pot.LogicContextEntity) ? "POT" : "OTHER";
+            lines.Add(string.Create(CultureInfo.InvariantCulture,
+                $"t{t:D3} H ta={h.TargetAnimationId} x={F(h.PosX, "F3")} y={F(h.PosY, "F3")} z={F(h.PosZ, "F4")} fz={h.ForceZ} gnd={h.IsOnGround} sup={sup} | P ta={pot.TargetAnimationId} z={F(pot.PosZ, "F4")} fz={pot.ForceZ}"));
+            raw.Add($"t{t:D3} heroZraw={h.PosZ} potZraw={pot.PosZ}");
+            if (t == 1) lines.Add($"after t1: pot marked={pot.HasLogicalZ} rest={(pot.Bytes[0] | (pot.Bytes[1] << 8) | (pot.Bytes[2] << 16) | (pot.Bytes[3] << 24)) / 65536.0}");
+        }
+
+        var dir = Environment.GetEnvironmentVariable("H3D_OUT") ?? Path.GetTempPath();
+        Directory.CreateDirectory(dir);
+        File.WriteAllLines(Path.Combine(dir, "p7.txt"), lines);
+        File.WriteAllLines(Path.Combine(dir, "p7_raw.txt"), raw);
+    }
+}

@@ -1,0 +1,100 @@
+#nullable enable
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.IO;
+using System.Linq;
+using System.Text;
+using Alundra.Entities;
+using Alundra.Events;
+using Alundra.Hero;
+using Alundra.SaveGames;
+using Alundra.Session;
+using Alundra.Tests.Audio;
+using Alundra.Tests.Support;
+using Alundra.Transitions;
+using Alundra.UI.Inventory;
+using Xunit;
+
+namespace Alundra.Tests.Ai.Props;
+
+/// <summary>
+/// E20.h3d T0 bis (b), P5: THROWAWAY probe, never committed as code (filed as .cs.txt). The test BeansProductionTests.P4 (the production registry, the real map 144, the cell of the preset) with the tick-by-tick chronology of D-H3C-6 (the bean lands at L, the support at L+1, the pot is woken at L+2),
+/// with the pot marked HasLogicalZ by the bench before the first frame (marked = true) and without (the control). Rows go to H3D_OUT.
+/// </summary>
+[Collection(MusicPlayerSingletonCollection.Name)]
+public sealed class H3dT0bisBeansProbeTests : IDisposable
+{
+    public H3dT0bisBeansProbeTests() => Reset();
+
+    public void Dispose() => Reset();
+
+    private static void Reset()
+    {
+        PlayerManager.ItemStartForTests = null;
+        PlayerManager.ItemDriverForTests = null;
+        PlayerManager.ItemCancelForTests = null;
+        EventProgramRunner.NativeSpriteTypeFilterForTests = null;
+        GameState.Instance.ResetForTests();
+        WarpDirector.Instance.ResetForTests();
+        InventoryDirector.Instance.ResetForTests();
+    }
+
+    private static string F(int raw) => (raw / 65536.0).ToString("F4", CultureInfo.InvariantCulture);
+
+    [Theory]
+    [InlineData(0, false)]
+    [InlineData(1, false)]
+    [InlineData(0, true)]
+    [InlineData(1, true)]
+    public void P5_TheBeanOnTheRealPot_Chronology(int upFrames, bool marked)
+    {
+        Assert.True(TestSaves.TryFind("haricots-m144", out var preset));
+        var p = preset!;
+        var spec = new ArcSpec("h3d-t0bis-p5", "Magyscar Entrance", "Magyscar Entrance-144", Array.Empty<int>(), 0, 0, 0, 3000, RealController: true, Prefabs: true,
+            Arrival: new ArcArrival((p.TileX * 24 + 12) << 16, (p.TileY * 16 + 8) << 16, p.TileZ << 20, GameState.ResetAnimationId, 0));
+        using var a = new ArcRun(spec);
+        a.Runner.NativeHandlersEnabled = true;
+        var pot = a.Entities.FirstOrDefault(e => e.SpriteType == 0x199);
+        Assert.NotNull(pot);
+        if (marked)
+        {
+            pot!.HasLogicalZ = true; // THROWAWAY: the marker of D-H3D-5, set by the bench before the first frame
+        }
+
+        var lines = new List<string>();
+        var frame = 0;
+        void Frame(Action step)
+        {
+            step();
+            frame++;
+            var bean = a.Entities.FirstOrDefault(e => e.SpriteType == 1 && !ReferenceEquals(e, pot));
+            var sb = new StringBuilder();
+            sb.Append(CultureInfo.InvariantCulture, $"f{frame:D3} pot(ta={pot!.TargetAnimationId} z={F(pot.PosZ)} gnd={pot.IsOnGround} marked={pot.HasLogicalZ})");
+            if (bean != null)
+            {
+                var riding = bean.RidingEntity;
+                var kind = riding == null ? "null" : ReferenceEquals(riding, pot.LogicContextEntity) ? "POTLOGIC" : "other";
+                sb.Append(CultureInfo.InvariantCulture, $" bean(status={(int)bean.Status} z={F(bean.PosZ)} gnd={bean.IsOnGround} riding={kind} ta={bean.TargetAnimationId})");
+            }
+
+            lines.Add(sb.ToString());
+        }
+
+        for (var i = 0; i < 4; i++) Frame(() => a.OneFrame());
+        a.Give(0x1F);
+        a.SetItem(0x1F);
+        if (upFrames == 0) a.Hero.TargetDirection = 16;
+        else { a.HoldDirections(PadState.Up); for (var i = 0; i < upFrames; i++) Frame(() => a.OneFrame()); a.ReleaseDirections(); Frame(() => a.OneFrame()); }
+        Frame(() => a.Press(PadState.Circle));
+        for (var i = 0; i < 45; i++) Frame(() => a.OneFrame());
+        Assert.Equal(0u, pot!.TargetAnimationId);
+        Frame(() => a.Press(PadState.Square));
+        for (var i = 0; i < 40; i++) Frame(() => a.OneFrame());
+        Assert.Equal(1u, pot.TargetAnimationId);
+
+        var dir = Environment.GetEnvironmentVariable("H3D_OUT") ?? Path.GetTempPath();
+        Directory.CreateDirectory(dir);
+        File.WriteAllLines(Path.Combine(dir, $"p5_up{upFrames}_{(marked ? "marked" : "control")}.txt"), lines);
+    }
+}

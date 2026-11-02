@@ -1,0 +1,1 @@
+ticks 240 240 | hero z raw (key - DLL): {1: 240} | pot z raw (key - DLL): {1: 240}

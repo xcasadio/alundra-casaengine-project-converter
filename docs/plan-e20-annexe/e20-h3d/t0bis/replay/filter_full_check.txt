@@ -1,0 +1,2 @@
+full key: 240 tick lines (t1 to t240); filtered: 89 lines; seeded key: 89 lines
+EQUAL
