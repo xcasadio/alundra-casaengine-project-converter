@@ -1,0 +1,183 @@
+#nullable enable
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using Xunit;
+using Alundra.Entities;
+using Alundra.Hero;
+using Alundra.Rendering.Effects;
+using Alundra.Rng;
+using Alundra.Session;
+using Alundra.Tests.Ai.Items;
+using Alundra.Tests.Rendering.Effects;
+using Alundra.Tests.Rng;
+using Alundra.Tests.Support;
+
+namespace Alundra.Tests.Probes.H4f2T0;
+
+/// <summary>E20.h4f2 T0 THROWAWAY probe P13 and P20: HeroHeals.LargePotion (the REAL C#) against the 1 785 vectors of 0x80033274 (1 190 not binary_only, 910 playable by a real reservoir).</summary>
+[Collection(RandomStaticStateCollection.Name)]
+public sealed class H4f2T0HealProbe : IDisposable
+{
+    private static readonly string Out = Environment.GetEnvironmentVariable("H4F2_OUT") ?? Path.GetTempPath();
+    private static readonly EffectBank Bank = EffectGolden.BankOf(SaveGameDirectorTestSupport.FindProjectRoot(), 476);
+    private static readonly int[] Tx = { 0, -543, -768, -543, 0, 543, 768, 543 };
+    private static readonly int[] Ty = { 512, 362, 0, -362, -512, -362, 0, 362 };
+
+    public H4f2T0HealProbe()
+    {
+        GameRandom.Reset();
+        GameState.Instance.ResetForTests();
+    }
+
+    public void Dispose()
+    {
+        GameRandom.Reset();
+        GameState.Instance.ResetForTests();
+    }
+
+    private static int? FreeCells(W2Vectors.Vector v)
+    {
+        var tries = v.Journal.Count;
+        if (v.EffectMask is not { } mask)
+        {
+            return tries;
+        }
+
+        var low = mask & ((1L << tries) - 1);
+        var created = 0;
+        while (created < tries && ((low >> created) & 1) == 1)
+        {
+            created++;
+        }
+
+        return low == (1L << created) - 1 ? created : null;
+    }
+
+    private static void PoseReservoir(EffectReservoir reservoir, int free)
+    {
+        foreach (var slot in reservoir.ActiveSlots.ToList())
+        {
+            reservoir.Free(slot);
+        }
+
+        while (reservoir.ActiveCount < EffectReservoir.SlotCount - free)
+        {
+            Assert.NotNull(reservoir.Create(false, 14, 0, 0, 0, 0));
+        }
+    }
+
+    private sealed class Sounds : Alundra.Audio.ISoundPlayer
+    {
+        internal readonly List<int> Played = new();
+
+        public void PlaySfx(int sfxId) => Played.Add(sfxId);
+
+        public void RemixVoice(int sfxId, int left, int right)
+        {
+        }
+
+        public void FlushFrameSounds()
+        {
+        }
+
+        public void StopAllSfx()
+        {
+        }
+    }
+
+    [Fact]
+    public void P13_P20_LargePotion_TheRealCSharp_Replays910Vectors()
+    {
+        var all = W2Vectors.HealFull();
+        var vectors = all.Where(v => !v.BinaryOnly).ToList();
+        var lines = new List<string> { $"vectors {all.Count}, not binary_only {vectors.Count}" };
+        var failures = new List<string>();
+        var perFree = new SortedDictionary<int, int>();
+        var skipped = 0;
+        var sounds = 0;
+        foreach (var v in vectors)
+        {
+            if (FreeCells(v) is not { } free)
+            {
+                skipped++;
+                continue;
+            }
+
+            perFree[free] = perFree.GetValueOrDefault(free) + 1;
+            var host = new PickupHost { Stage = new EffectStage() };
+            host.Stage.Load(Bank);
+            var player = new Sounds();
+            host.Sound = player;
+            var state = new GameState();
+            var hp = v.ReadInt(FireTome1Vectors.EntityBase + 0x14);
+            var hero = new EntityScriptProxy
+            {
+                Hp = hp,
+                HpMax = v.ReadInt(FireTome1Vectors.EntityBase + 0x18),
+                PosX = v.ReadInt(FireTome1Vectors.EntityBase + 0x114),
+                PosY = v.ReadInt(FireTome1Vectors.EntityBase + 0x118),
+                PosZ = v.ReadInt(FireTome1Vectors.EntityBase + 0x11C) - 1,
+                LifePulledFromStats = true,
+            };
+            host.Hero = hero;
+            PoseReservoir(host.Stage!.Reservoir, free);
+            var before = host.Stage.Reservoir.ActiveSlots.Select(s => s.Index).ToHashSet();
+            var seed = v.Read(FireTome1Vectors.GeneratorWord) ? (ulong)(uint)v.ReadWord(FireTome1Vectors.GeneratorWord) : 0x5EED5EEDu;
+            GameRandom.RandomSeed = seed;
+
+            HeroHeals.LargePotion(host, state, hero);
+            host.Stage.RunFrame(0, Array.Empty<bool>());
+
+            var made = host.Stage.Reservoir.ActiveSlots.Where(s => !before.Contains(s.Index)).OrderBy(s => s.Index).ToList();
+            var problems = new List<string>();
+            var hpWord = FireTome1Vectors.EntityBase + 0x14;
+            var wantHp = v.Wrote(hpWord) ? v.WroteInt(hpWord) : hp;
+            if (hero.Hp != wantHp)
+            {
+                problems.Add($"hp {hero.Hp} want {wantHp}");
+            }
+
+            var wantSeed = v.Wrote(FireTome1Vectors.GeneratorWord) ? (uint)v.WroteWord(FireTome1Vectors.GeneratorWord) : (uint)seed;
+            if (unchecked((uint)GameRandom.RandomSeed) != wantSeed)
+            {
+                problems.Add($"seed {unchecked((uint)GameRandom.RandomSeed):X} want {wantSeed:X}");
+            }
+
+            if (made.Count != free)
+            {
+                problems.Add($"created {made.Count} want {free}");
+            }
+            else
+            {
+                // The rings are compared as SETS (the order of the slots of the reservoir is not the order of the creations): position (created, no update yet: the stage has only played its file) and forces.
+                var want = new List<string>();
+                for (var i = 0; i < free; i++)
+                {
+                    var a = v.Journal[i].Arguments;
+                    var ring = (2 + i) & 7;
+                    want.Add($"{a[0] != 0}|{a[1]}|{a[2]}|{unchecked((int)a[3]) + (Tx[i] << 11)}|{unchecked((int)a[4]) + (Ty[i] << 11)}|{unchecked((int)a[5])}|{Tx[ring] * 448}|{Ty[ring] * 448}|{0x30000}");
+                }
+
+                var got = made.Select(m => $"{m.TargetMapTable}|{m.TargetEffect}|{m.TargetAnimation}|{m.X}|{m.Y}|{m.Z}|{m.ForceX}|{m.ForceY}|{m.ForceZ}").Select(x => x.Replace("True", "True")).ToList();
+                var wantS = want.Select(x => x.Replace("True|", "True|").Replace("False|", "False|")).Order(StringComparer.Ordinal).ToList();
+                if (!wantS.SequenceEqual(got.Order(StringComparer.Ordinal)))
+                {
+                    problems.Add($"rings got [{string.Join(" ; ", got.Order(StringComparer.Ordinal).Take(3))}...] want [{string.Join(" ; ", wantS.Take(3))}...]");
+                }
+            }
+
+            sounds += player.Played.Count;
+            if (problems.Count > 0)
+            {
+                failures.Add($"vector {v.Id}: {string.Join("; ", problems)}");
+            }
+        }
+
+        lines.Add($"playable (by the mask rule) {perFree.Values.Sum()}, skipped {skipped}, per free cells {string.Join(", ", perFree.Select(p => p.Key + ":" + p.Value))}");
+        lines.Add($"failures {failures.Count}; sounds played by LargePotion over the playable vectors: {sounds}");
+        lines.AddRange(failures.Take(10));
+        File.WriteAllLines(Path.Combine(Out, "p13.txt"), lines);
+    }
+}

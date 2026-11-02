@@ -1,0 +1,98 @@
+P1    PASS  births at 42, 62, 82, 102, 122, 142  [42,62,82,102,122,142]
+P1    PASS  cases 1 to 6  [1,2,3,4,5,6]
+P1    PASS  status Normal, X = Y = 6553600, PosZ 524289, Flags 0x32034 at the end of the birth tick  [Normal/6553600/6553600/524289/32034;Normal/6553600/6553600/524289/32034;Normal/6553600/6553600/524289/32034;Normal/6553600/6553600/524289/32034;Normal/6553600/6553600/524289/32034;Normal/6553600/6553600/524289/32034]
+P1    PASS  the words (274, 27C, 280, 284, 288, 28C, 290) of the six births  [(3584, 0, 8, 1, 0, 64, 310);(3584, 0, 8, 1, 0, 53, 290);(3584, 0, 8, 1, 0, 42, 270);(2048, 32, -6, 1, 0, -216, 290);(2048, 32, -6, 1, 0, -251, 270);(2048, 32, -6, 1, 0, -30, 250)]
+P1    PASS  no draw and no sound before the tick 172
+P1    PASS  the phase 1 and the item counter 141 at the end of 142  [1/141]
+P1    PASS  the orbs' first row has the radius 0 (no C75 pass at S)
+P2    PASS  orb 1 at 43: radius 64, angle 72, duration 309, (6601792, 6547328), PosZ 524288  [64,72,309,6601792,6547328,524288]
+P2    PASS  orb 1 at 43: AdjustedForce (48192, -6272), push consumed to 0, FinalForce (48192, -6272)  [(48192, -6272),0,0,48192,-6272]
+P2    PASS  orb 4 at 103: radius 96, angle 34, duration 289, (6608032, 6586432), AdjustedForce (54432, 32832)  [96,34,289,6608032,6586432,(54432, 32832)]
+P2    PASS  orb 6 at 143: angle 220, (6496864, 6584704), FinalForce (-56736, 31104)  [220,6496864,6584704,-56736,31104]
+P12   PASS  the angle words at the first C75 of the small orbs: 34, 255, 220  [34,255,220]
+P5    PASS  0x34 at the target at 202 (52), animation 0 at 228, freed at 393  [51,52,52,0,freed 393]
+P6    PASS  release at 352 and 392: flags 0x32134, ForceZ 622592, three draws each  [draws 3,3]
+P6    FAIL  the first group lands at 392 (ground row), the second at 432  [391]
+P6    PASS  the count equals the key's at 352 and 392 (6)  [6/6,6/6]
+P4    PASS  cast: the life 4 -> 12 at 172, the sound 48 once and no other at the tick, no draw at 172  [hp 4->12, sounds 48, draws 0]
+P4    PASS  cast: the sound 49 is never played
+P4    PASS  cast: eight effects 14 as new slots at 173 whose (X - ForceX, Y - ForceY, Z - ForceZ) are the set of D-H4F2-9 (the key has 8 at 172 at the hero's place)  [fx(14,0,4980736,6553600,524289) fx(14,0,5441536,5812224,524289) fx(14,0,5441536,7294976,524289) fx(14,0,6553600,5505024,524289) fx(14,0,6553600,7602176,524289) fx(14,0,7665664,5812224,524289) fx(14,0,7665664,7294976,524289) fx(14,0,8126464,6553600,524289)]
+P4    PASS  cast_hpfull: the life 12 -> 12 at 172, the sound 48 once and no other at the tick, no draw at 172  [hp 12->12, sounds 48, draws 0]
+P4    PASS  cast_hpfull: the sound 49 is never played
+P4    PASS  cast_hpfull: eight effects 14 as new slots at 173 whose (X - ForceX, Y - ForceY, Z - ForceZ) are the set of D-H4F2-9 (the key has 8 at 172 at the hero's place)  [fx(14,0,4980736,6553600,524289) fx(14,0,5441536,5812224,524289) fx(14,0,5441536,7294976,524289) fx(14,0,6553600,5505024,524289) fx(14,0,6553600,7602176,524289) fx(14,0,7665664,5812224,524289) fx(14,0,7665664,7294976,524289) fx(14,0,8126464,6553600,524289)]
+P4    PASS  cast_hpover: the life 13 -> 12 at 172, the sound 48 once and no other at the tick, no draw at 172  [hp 13->12, sounds 48, draws 0]
+P4    PASS  cast_hpover: the sound 49 is never played
+P4    PASS  cast_hpover: eight effects 14 as new slots at 173 whose (X - ForceX, Y - ForceY, Z - ForceZ) are the set of D-H4F2-9 (the key has 8 at 172 at the hero's place)  [fx(14,0,4980736,6553600,524289) fx(14,0,5441536,5812224,524289) fx(14,0,5441536,7294976,524289) fx(14,0,6553600,5505024,524289) fx(14,0,6553600,7602176,524289) fx(14,0,7665664,5812224,524289) fx(14,0,7665664,7294976,524289) fx(14,0,8126464,6553600,524289)]
+P4    PASS  cast_hpcap: the life 11 -> 12 at 172, the sound 48 once and no other at the tick, no draw at 172  [hp 11->12, sounds 48, draws 0]
+P4    PASS  cast_hpcap: the sound 49 is never played
+P4    PASS  cast_hpcap: eight effects 14 as new slots at 173 whose (X - ForceX, Y - ForceY, Z - ForceZ) are the set of D-H4F2-9 (the key has 8 at 172 at the hero's place)  [fx(14,0,4980736,6553600,524289) fx(14,0,5441536,5812224,524289) fx(14,0,5441536,7294976,524289) fx(14,0,6553600,5505024,524289) fx(14,0,6553600,7602176,524289) fx(14,0,7665664,5812224,524289) fx(14,0,7665664,7294976,524289) fx(14,0,8126464,6553600,524289)]
+P4    PASS  crit2_cast_hp1of1: the life 1 -> 1 at 172, the sound 48 once and no other at the tick, no draw at 172  [hp 1->1, sounds 48, draws 0]
+P4    PASS  crit2_cast_hp1of1: the sound 49 is never played
+P4    PASS  crit2_cast_hp1of1: eight effects 14 as new slots at 173 whose (X - ForceX, Y - ForceY, Z - ForceZ) are the set of D-H4F2-9 (the key has 8 at 172 at the hero's place)  [fx(14,0,4980736,6553600,524289) fx(14,0,5441536,5812224,524289) fx(14,0,5441536,7294976,524289) fx(14,0,6553600,5505024,524289) fx(14,0,6553600,7602176,524289) fx(14,0,7665664,5812224,524289) fx(14,0,7665664,7294976,524289) fx(14,0,8126464,6553600,524289)]
+P4    PASS  cast_hpbig: the life 1 -> 40 at 172, the sound 48 once and no other at the tick, no draw at 172  [hp 1->40, sounds 48, draws 0]
+P4    PASS  cast_hpbig: the sound 49 is never played
+P4    PASS  cast_hpbig: eight effects 14 as new slots at 173 whose (X - ForceX, Y - ForceY, Z - ForceZ) are the set of D-H4F2-9 (the key has 8 at 172 at the hero's place)  [fx(14,0,4980736,6553600,524289) fx(14,0,5441536,5812224,524289) fx(14,0,5441536,7294976,524289) fx(14,0,6553600,5505024,524289) fx(14,0,6553600,7602176,524289) fx(14,0,7665664,5812224,524289) fx(14,0,7665664,7294976,524289) fx(14,0,8126464,6553600,524289)]
+P14   PASS  cast_hpbig: the sound 400 at the ticks 1, 47, 93, 139 and no other  [1,47,93,139]
+P5    PASS  table_full: freed at 229 (key 229)  [DLL 229; births ]
+P5    PASS  table_1_free: freed at 353 (key 353)  [DLL 353; births 42:63]
+P5    PASS  table_2_free: freed at 353 (key 353)  [DLL 353; births 42:62,62:63]
+P5    PASS  table_3_free: freed at 353 (key 353)  [DLL 353; births 42:61,62:62,82:63]
+P5    PASS  table_4_free: freed at 393 (key 393)  [DLL 393; births 42:60,62:61,82:62,102:63]
+P5    PASS  table_5_free: freed at 393 (key 393)  [DLL 393; births 42:59,62:60,82:61,102:62,122:63]
+P5    PASS  table_6_free: freed at 393 (key 393)  [DLL 393; births 42:58,62:59,82:60,102:61,122:62,142:63]
+P7    PASS  hurt142: effects 26 5 (key 5), heal sound False (key False), freed 142 (key 142), heal counter at T 0
+P7    PASS  hurt143: effects 26 6 (key 6), heal sound False (key False), freed 143 (key 143), heal counter at T 0
+P7    PASS  hurt172: effects 26 6 (key 6), heal sound False (key False), freed 172 (key 172), heal counter at T 29
+P7    PASS  hurt173: effects 26 6 (key 6), heal sound True (key True), freed 173 (key 173), heal counter at T 30
+P7    PASS  hurt202: effects 26 6 (key 6), heal sound True (key True), freed 202 (key 202), heal counter at T 59
+P7    PASS  hurt203: effects 26 0 (key 0), heal sound True (key True), freed 0 (key 0), heal counter at T 60
+P7    PASS  hurt300: effects 26 0 (key 0), heal sound True (key True), freed 0 (key 0), heal counter at T 60
+P7    PASS  hurt352: effects 26 0 (key 0), heal sound True (key True), freed 393 (key 393), heal counter at T 60
+P7    PASS  hurt353: effects 26 0 (key 0), heal sound True (key True), freed 393 (key 393), heal counter at T 60
+P7    PASS  hurt392: effects 26 0 (key 0), heal sound True (key True), freed 393 (key 393), heal counter at T 60
+P7    PASS  hurt393: effects 26 0 (key 0), heal sound True (key True), freed 393 (key 393), heal counter at T 60
+P8    FAIL  lock200: at T=200 the effects 26 in the order of the cases equal the key's (6), freed 200  [fx(26,0,8833024,7571456,524289) fx(26,0,6747136,4725760,524289) fx(26,0,4069888,7334912,524289) fx(26,0,5289568,7484992,524289) fx(26,0,8250784,6808064,524289) fx(26,0,5907136,5132544,524289)]
+P8    FAIL  lock250: at T=250 the effects 26 in the order of the cases equal the key's (6), freed 250  [fx(26,0,3854848,6202368,524289) fx(26,0,7413760,8295424,524289) fx(26,0,8392192,5198848,524289) fx(26,0,5006080,6295680,524289) fx(26,0,7108480,7891840,524289) fx(26,0,8065312,5545792,524289)]
+P8    FAIL  lock352: at T=352 the effects 26 in the order of the cases equal the key's (6), freed 352  [fx(26,0,5026816,8073216,524289) fx(26,0,9295360,6682624,524289) fx(26,0,5381632,4897792,524289) fx(26,0,8571616,5918784,524289) fx(26,0,4928416,5791552,524289) fx(26,0,6392800,7642752,524289)]
+P8    FAIL  lock360: at T=360 the effects 26 in the order of the cases equal the key's (6), freed 360  [fx(26,0,6568960,7868416,4587521) fx(26,0,8988160,5654528,4587521) fx(26,0,6493696,5639168,4587521) fx(26,0,8059552,7461952,524289) fx(26,0,7032064,5135296,524289) fx(26,0,4937344,6880384,524289)]
+P8    PASS  lock100_one_free: at T=100 the effects 26 in the order of the cases equal the key's (1), freed 100  [fx(26,0,7080448,8352768,524289)]
+P8    PASS  lock100_one_free: the count 63 -> 62  [63->62]
+P8    FAIL  crit2_lock380: at T=380 the effects 26 in the order of the cases equal the key's (6), freed 380  [fx(26,0,10424320,7356416,5570561) fx(26,0,8220160,3084288,5570561) fx(26,0,9273856,7492608,5570561) fx(26,0,5187040,6008640,524289) fx(26,0,6505792,7908160,524289) fx(26,0,8476000,5870080,524289)]
+P8    FAIL  crit2_lock392: at T=392 the effects 26 in the order of the cases equal the key's (6), freed 392  [fx(26,0,12737536,7049216,1) fx(26,0,7759360,1542144,1) fx(26,0,10941952,8604672,1) fx(26,0,7817632,5622208,524289) fx(26,0,4856416,6299136,524289) fx(26,0,7200064,7974656,524289)]
+P8    FAIL  crit2_recast394_lock400: at T=400 the effects 26 in the order of the cases equal the key's (3), freed 393  [fx(26,0,8124832,6650304,4587521) fx(26,0,4254304,7267840,4587521) fx(26,0,8772928,7974656,4587521)]
+P9    PASS  circle_tap_200: freed 398 (key 398), first ground row 396 (key 396), mp at the end 3 (key 3), new tome at 
+P9    PASS  circle_hold_330_360: freed 424 (key 424), first ground row 422 (key 422), mp at the end 3 (key 3), new tome at 
+P9    PASS  circle_hold_352_356: freed 398 (key 398), first ground row 396 (key 396), mp at the end 3 (key 3), new tome at 
+P9    PASS  circle_hold_353_360: freed 401 (key 401), first ground row 406 (key 406), mp at the end 3 (key 3), new tome at 
+P9    PASS  circle_hold_353_360_circfix: freed 401 (key 401), first ground row 391 (key 391), mp at the end 3 (key 3), new tome at 
+P9    PASS  circle_hold_392_396: freed 398 (key 398), first ground row 391 (key 391), mp at the end 3 (key 3), new tome at 
+P9    PASS  circle_hold_393_400: freed 0 (key 0), first ground row 391 (key 391), mp at the end 2 (key 2), new tome at 393
+P9    PASS  circle_hold_393_400_circfix: freed 0 (key 0), first ground row 391 (key 391), mp at the end 2 (key 2), new tome at 393
+P9    PASS  crit2_hold_375_400: freed 419 (key 419), first ground row 391 (key 391), mp at the end 3 (key 3), new tome at 
+P9    PASS  crit2_hold_375_400_circfix: freed 419 (key 419), first ground row 391 (key 391), mp at the end 3 (key 3), new tome at 
+P9    PASS  crit2_hold_1_300: freed 0 (key 0), first ground row 0 (key 0), mp at the end 3 (key 3), new tome at 
+P9    PASS  crit2_hold_1_300_circfix: freed 0 (key 0), first ground row 0 (key 0), mp at the end 3 (key 3), new tome at 
+P9    PASS  crit2_recast394: freed 393 (key 393), first ground row 391 (key 391), mp at the end 2 (key 2), new tome at 394
+P9    PASS  crit2_recast_late: freed 393 (key 393), first ground row 391 (key 391), mp at the end 2 (key 2), new tome at 440
+P10   PASS  tgt_orbit_touch: the touches at 68, 93, 118, 143, 168, 193  [68,93,118,143,168,193 key 68,93,118,143,168,193]
+P10   PASS  tgt_orbit_touch: the deaths at 69, 94, 119, 144, 169, 194; nine draws at a touch; freed 229  [69,94,119,144,169,194 draws 9,9,9,9,9,9 freed 229]
+P11   PASS  edge_west_x20: first death at 58 (key 58), clamped to 589824 (want 589824), ForceAdjusted 1, freed 229 (key 229)
+P11   PASS  edge_north_y10: first death at 52 (key 52), clamped to 393216 (want 393216), ForceAdjusted 1, freed 229 (key 229)
+P11   PASS  edge_east_x1235: first death at 68 (key 68), clamped to 81133568 (want 81133568), ForceAdjusted 1, freed 229 (key 229)
+P11   PASS  edge_south_y950: first death at 61 (key 61), clamped to 62455808 (want 62455808), ForceAdjusted 1, freed 229 (key 229)
+P11   PASS  edge_west_x50: freed 393 (key 393), slope-4 orb rows 0 (key 0), hero anim at 3 32, mp 3
+P11   PASS  edge_west_x60: freed 393 (key 393), slope-4 orb rows 0 (key 0), hero anim at 3 32, mp 3
+P11   PASS  edge_north_y40: freed 393 (key 393), slope-4 orb rows 0 (key 0), hero anim at 3 32, mp 3
+P11   FAIL  walk_west_to_edge: freed 264 (key 267), slope-4 orb rows 0 (key 0), hero anim at 3 32, mp 3
+P11   PASS  water_cols5_12: freed 393 (key 393), slope-4 orb rows 8 (key 8), hero anim at 3 32, mp 3
+P11   PASS  hero_in_water_cols3_5: freed 2 (key 2), slope-4 orb rows 0 (key 0), hero anim at 3 1D, mp 3
+P22   PASS  edge_west_x20: FinalForceX of the orb of the case 1 is -86528 at 57 and 58 (the latter at the status 4), AdjustedForce raw push, ForceAdjusted 1  [final -86528/-86528, status58 FlagToDestroy, adjusted 1, raw (-88512, 79744), key dc -86528]
+P22   PASS  edge_west_x20: FinalForceX/Y equals dc/e0 at every tick of the key
+P22   PASS  wall_col5: FinalForceX/Y equals dc/e0 at every line to 68
+P22   MEASURE wall_col5 at tcD 69: slot 1: final (251904,-52736) raw (251904, -52736) realised (171136,-52736)
+P16   FAIL  recast394_hurt400: three effects 26 at 400 at the DLL Z 4587520; the new tome at 394 (mp 3 -> 2); heal counter 60 at 400; freed at 400  [fx(26,0,8124832,6650304,4587521) fx(26,0,4254304,7267840,4587521) fx(26,0,8772928,7974656,4587521); hero at 394: 2E/0/0/2; at 399 heal 60, at 400 item 0, anims 31,31,31,31,1C,1C,1C,1C,1C,1C,1C,1C,1C,1C,1C,0]
+P16   MEASURE recast394_hurt400: key anims 400..415 31,31,31,31,1C,1C,1C,1C,1C,1C,1C,1C,1C,1C,1C,0; key heal counter at 400 60, DLL 60
+P17   FAIL  lock392: six effects 26, three at DLL Z 0 and three at 524288  [1,1,1,524289,524289,524289]
+P18   FAIL  hold_375_400: group 1 on the ground at 392, group 2 released at 418, freed at 419  [391,418,419]
+P21   PASS  (C, 75) is registered for the type 19 and for it alone  [19]
+P21   PASS  a second registration of the key throws

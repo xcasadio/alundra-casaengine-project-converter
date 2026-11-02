@@ -1,0 +1,437 @@
+#nullable enable
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.IO;
+using System.Linq;
+using Alundra.Ai;
+using Alundra.Ai.Items;
+using Alundra.Entities;
+using Alundra.Events;
+using Alundra.Hero;
+using Alundra.Rendering.Effects;
+using Alundra.Session;
+using Alundra.Tests.Audio;
+using Alundra.Transitions;
+using Xunit;
+
+namespace Alundra.Tests.Probes.H4f2T0;
+
+/// <summary>E20.h4f2 T0 THROWAWAY probes (never committed as code; kept as .cs.txt in the annex). See t0/predictions.md.</summary>
+[Collection(MusicPlayerSingletonCollection.Name)]
+public sealed class H4f2T0ProbeTests : IDisposable
+{
+    private static readonly string Out = Environment.GetEnvironmentVariable("H4F2_OUT") ?? Path.GetTempPath();
+    private static readonly int[] Tx4 = { 0, -543, -768, -543, 0, 543, 768, 543 };
+    private static readonly int[] Ty4 = { 512, 362, 0, -362, -512, -362, 0, 362 };
+
+    public H4f2T0ProbeTests() => Reset();
+
+    public void Dispose() => Reset();
+
+    private static void Reset()
+    {
+        PlayerManager.ItemStartForTests = null;
+        PlayerManager.ItemDriverForTests = null;
+        PlayerManager.ItemCancelForTests = null;
+        NativeEffects.CreatedForTests = null;
+        GameState.Instance.ResetForTests();
+        GameState.Instance.PlayerControlFlags = 0;
+        GameState.Instance.LowHpAlarmCounter = 0;
+        WarpDirector.Instance.ResetForTests();
+    }
+
+    private static List<W2Run.EntityRow> OrbsAt(W2Run run, int tick) => run.Entities[tick].Values.Where(r => r.SpriteType == W2Run.Orb).OrderBy(r => r.Slot).ToList();
+
+    private static int Freed(W2Run run) => Enumerable.Range(1, run.LastTick).FirstOrDefault(t => run.Hero[t].ItemInUse == 0);
+
+    private static int Freed(W2Key key) => Enumerable.Range(1, key.LastTick).FirstOrDefault(t => key.At(t).Item.InUse == 0);
+
+    private static int DrawsAt(W2Run run, int tick) => run.FrameSteps[tick] - 1;
+
+    private static List<string> Names()
+    {
+        var any = AnnexFilesDir("e20-h4f2/disc/keys");
+        var names = Directory.GetFiles(any, "water2_*_pf.json").Select(f => Path.GetFileName(f)[7..^8]).Order(StringComparer.Ordinal).ToList();
+        names.AddRange(Directory.GetFiles(AnnexFilesDir("e20-h4f2/critic/xA"), "crit2_*_pf.json").Select(f => Path.GetFileName(f)[..^8]).Order(StringComparer.Ordinal));
+        return names;
+    }
+
+    private static string AnnexFilesDir(string relative)
+    {
+        var directory = new DirectoryInfo(AppContext.BaseDirectory);
+        while (directory is not null)
+        {
+            var candidate = Path.Combine(directory.FullName, "docs/plan-e20-annexe", relative);
+            if (Directory.Exists(candidate))
+            {
+                return candidate;
+            }
+
+            directory = directory.Parent;
+        }
+
+        throw new DirectoryNotFoundException(relative);
+    }
+
+    /// <summary>The first line from which the hero's animation (target and current) equals the key's to the end of the key, after the line T.</summary>
+    private static int KOf(W2Key key, W2Run run, int t0)
+    {
+        var last = key.LastTick;
+        var k = last + 1;
+        for (var t = last; t > t0; t--)
+        {
+            var h = run.Hero[t];
+            var kh = key.At(t).Hero;
+            if (h.TargetAnimation != kh.AnimT || h.AnimationAtEnd != kh.AnimC)
+            {
+                break;
+            }
+
+            k = t;
+        }
+
+        return k - t0;
+    }
+
+    public static IEnumerable<object[]> KeyNames() => Names().Select(n => new object[] { n });
+
+    [Theory]
+    [MemberData(nameof(KeyNames))]
+    public void Survey(string name)
+    {
+        var lines = new List<string>();
+        {
+            Reset();
+            var key = W2Key.Load(name);
+            using var run = W2Run.ForKey(name, key);
+            run.Go();
+            var options = new W2Compare.Options();
+            var note = string.Empty;
+            if (key.Info.Hurt is { } hurt)
+            {
+                options = new W2Compare.Options(Hurt: hurt);
+                note = $"hurt {hurt}";
+            }
+
+            if (W2Run.LockOf(name) is { } lockAt)
+            {
+                var k = KOf(key, run, lockAt);
+                var nowStatus = OrbsAt(run, lockAt).Select(o => (int)o.Status).Distinct().ToList();
+                var before = OrbsAt(run, lockAt - 1).Count(o => o.Status == EntityStatus.Normal);
+                var after = OrbsAt(run, lockAt).Count(o => o.Status == EntityStatus.FlagToDestroy);
+                options = new W2Compare.Options(OrbsSkippedAt: lockAt, HeroSkippedAt: lockAt, AnimSkipUntil: lockAt + k);
+                note = $"lock {lockAt} k={k} orbs Normal at T-1: {before}, FlagToDestroy at T: {after} (statuses at T: {string.Join(",", nowStatus)}), orbs at T+1: {OrbsAt(run, lockAt + 1).Count}";
+            }
+
+            if (name is "wall_col5" or "step_hb1_col5_9" or "wall_col3" or "walk_north_into_wall")
+            {
+                var tc = key.ContactTick();
+                var tcd = run.ContactTick();
+                var tm = Enumerable.Range(1, key.LastTick).Last(t => key.At(t).Ents.Values.Any(e => e.Type == W2Run.Orb && e.Status == 2));
+                var alive = Enumerable.Range(tm + 2, 1).Any(t => t <= run.LastTick && OrbsAt(run, t).Any(o => o.Status == EntityStatus.Normal));
+                var lastOrb = Enumerable.Range(1, run.LastTick).Where(t => OrbsAt(run, t).Any(o => o.Status == EntityStatus.Normal)).DefaultIfEmpty(0).Max();
+                options = new W2Compare.Options(Last: Math.Min(tc ?? 9999, tcd ?? 9999) - 1);
+                note = $"R-EL-9: tc {tc}, tcD {tcd}, tm {tm} (a: orb Normal at tm+2 in the DLL: {alive}; last line of a Normal orb in the DLL {lastOrb}); freed key {Freed(key)}, DLL {Freed(run)}; hp/mp last key ({key.At(key.LastTick).Hero.Hp},{key.At(key.LastTick).Item.Mp}) DLL ({run.Hero[key.LastTick].Hp},{run.Hero[key.LastTick].Mp})";
+            }
+
+            var wrong = W2Compare.Everything(key, run, options);
+            lines.Add($"{name,-34} diffs {wrong.Count,4} | freed key {Freed(key)} DLL {Freed(run)} | {note}");
+            foreach (var w in wrong.Take(8))
+            {
+                lines.Add("      " + w);
+            }
+        }
+
+        File.WriteAllLines(Path.Combine(Out, "survey_" + name + ".txt"), lines);
+    }
+
+    [Fact]
+    public void Diag_WalkWestToEdge_Hero()
+    {
+        Reset();
+        var key = W2Key.Load("walk_west_to_edge");
+        using var run = W2Run.ForKey("walk_west_to_edge", key);
+        run.Go();
+        var lines = new List<string> { "HEROLZ=" + Environment.GetEnvironmentVariable("H4F2_HEROLZ") };
+        for (var t = 252; t <= 262; t++)
+        {
+            lines.Add($"t{t}: hero x DLL {run.Hero[t].PosX} key {key.At(t).Hero.X}, fx DLL {run.Hero[t].ForceX} key {key.At(t).Hero.Fx}");
+        }
+
+        var wrong = W2Compare.Everything(key, run, new W2Compare.Options());
+        lines.Add($"diffs {wrong.Count}; freed DLL {Freed(run)} key {Freed(key)}");
+        lines.AddRange(wrong.Take(6));
+        File.WriteAllLines(Path.Combine(Out, "diag_walk_west_" + (Environment.GetEnvironmentVariable("H4F2_HEROLZ") ?? "0") + ".txt"), lines);
+    }
+
+    [Fact]
+    public void Diag_Jump240_Effect7()
+    {
+        Reset();
+        var key = W2Key.Load("jump240");
+        using var run = W2Run.ForKey("jump240", key);
+        run.Go();
+        var lines = new List<string>();
+        for (var t = 258; t <= 264; t++)
+        {
+            lines.Add($"t{t}: key events [{string.Join("; ", key.At(t).Events.Where(e => e.Contains("id=7", StringComparison.Ordinal)))}]; DLL new slots at {t + 1} [{string.Join("; ", run.NewSlots[t + 1].Where(f => f.Effect == 7).Select(f => f.Text))}]");
+        }
+
+        File.WriteAllLines(Path.Combine(Out, "diag_jump240.txt"), lines);
+    }
+
+    private static readonly List<string> Clauses = new();
+
+    private static void Cl(string id, string text, bool ok, string detail = "") => Clauses.Add($"{id,-5} {(ok ? "PASS" : "FAIL")}  {text}{(detail.Length > 0 ? "  [" + detail + "]" : string.Empty)}");
+
+    private static void Measure(string id, string text) => Clauses.Add($"{id,-5} MEASURE {text}");
+
+    private static W2Run Play(string name, out W2Key key)
+    {
+        Reset();
+        key = W2Key.Load(name);
+        var run = W2Run.ForKey(name, key);
+        run.Go();
+        return run;
+    }
+
+    [Fact]
+    public void Clauses_P1_to_P22()
+    {
+        // ---------------- P1, P2, P12 on cast
+        using (var run = Play("cast", out var key))
+        {
+            var lives = run.Lives(W2Run.Orb);
+            Cl("P1", "births at 42, 62, 82, 102, 122, 142", lives.Select(l => l[0].Tick).SequenceEqual(new[] { 42, 62, 82, 102, 122, 142 }), string.Join(",", lives.Select(l => l[0].Tick)));
+            Cl("P1", "cases 1 to 6", lives.Select(l => l[0].Slot).SequenceEqual(new[] { 1, 2, 3, 4, 5, 6 }), string.Join(",", lives.Select(l => l[0].Slot)));
+            Cl("P1", "status Normal, X = Y = 6553600, PosZ 524289, Flags 0x32034 at the end of the birth tick", lives.All(l => l[0].Status == EntityStatus.Normal && l[0].PosX == 6553600 && l[0].PosY == 6553600 && l[0].PosZ == 524289 && l[0].Flags == 0x32034u),
+                string.Join(";", lives.Select(l => $"{l[0].Status}/{l[0].PosX}/{l[0].PosY}/{l[0].PosZ}/{l[0].Flags:X}")));
+            var words = lives.Select(l => (l[0].Plus274, l[0].Plus27C, l[0].Word280, l[0].Word284, l[0].Word288, l[0].Word28C, l[0].Word290)).ToArray();
+            var want = new[] { (3584, 0, 8, 1, 0, 64, 310), (3584, 0, 8, 1, 0, 53, 290), (3584, 0, 8, 1, 0, 42, 270), (2048, 32, -6, 1, 0, -216, 290), (2048, 32, -6, 1, 0, -251, 270), (2048, 32, -6, 1, 0, -30, 250) };
+            Cl("P1", "the words (274, 27C, 280, 284, 288, 28C, 290) of the six births", words.SequenceEqual(want), string.Join(";", words));
+            Cl("P1", "no draw and no sound before the tick 172", Enumerable.Range(1, 171).All(t => DrawsAt(run, t) == 0) && run.Heard.Played.All(p => p.Tick >= 172 || p.Sfx == 0), string.Empty);
+            Cl("P1", "the phase 1 and the item counter 141 at the end of 142", run.Hero[142].Phase == 1 && run.Hero[142].Counter == 141, $"{run.Hero[142].Phase}/{run.Hero[142].Counter}");
+            Cl("P1", "the orbs' first row has the radius 0 (no C75 pass at S)", lives.All(l => l[0].Word288 == 0), string.Empty);
+
+            var o43 = run.Entities[43][1];
+            var raw43 = run.Raw[(43, 1)];
+            Cl("P2", "orb 1 at 43: radius 64, angle 72, duration 309, (6601792, 6547328), PosZ 524288", (o43.Word288, o43.Word28C, o43.Word290, o43.PosX, o43.PosY, o43.PosZ) == (64, 72, 309, 6601792, 6547328, 524288), $"{o43.Word288},{o43.Word28C},{o43.Word290},{o43.PosX},{o43.PosY},{o43.PosZ}");
+            Cl("P2", "orb 1 at 43: AdjustedForce (48192, -6272), push consumed to 0, FinalForce (48192, -6272)", raw43 == (48192, -6272) && (o43.Push0, o43.Push1) == (0, 0) && (o43.FinalX, o43.FinalY) == (48192, -6272), $"{raw43},{o43.Push0},{o43.Push1},{o43.FinalX},{o43.FinalY}");
+            var o103 = run.Entities[103][4];
+            Cl("P2", "orb 4 at 103: radius 96, angle 34, duration 289, (6608032, 6586432), AdjustedForce (54432, 32832)", (o103.Word288, o103.Word28C, o103.Word290, o103.PosX, o103.PosY) == (96, 34, 289, 6608032, 6586432) && run.Raw[(103, 4)] == (54432, 32832), $"{o103.Word288},{o103.Word28C},{o103.Word290},{o103.PosX},{o103.PosY},{run.Raw[(103, 4)]}");
+            var o143 = run.Entities[143][6];
+            Cl("P2", "orb 6 at 143: angle 220, (6496864, 6584704), FinalForce (-56736, 31104)", (o143.Word28C, o143.PosX, o143.PosY, o143.FinalX, o143.FinalY) == (220, 6496864, 6584704, -56736, 31104), $"{o143.Word28C},{o143.PosX},{o143.PosY},{o143.FinalX},{o143.FinalY}");
+            Cl("P12", "the angle words at the first C75 of the small orbs: 34, 255, 220", new[] { run.Entities[103][4].Word28C, run.Entities[123][5].Word28C, run.Entities[143][6].Word28C }.SequenceEqual(new[] { 34, 255, 220 }), string.Join(",", new[] { run.Entities[103][4].Word28C, run.Entities[123][5].Word28C, run.Entities[143][6].Word28C }));
+
+            // P5, P6
+            Cl("P5", "0x34 at the target at 202 (52), animation 0 at 228, freed at 393", run.Hero[201].TargetAnimation == 51 && run.Hero[202].TargetAnimation == 52 && run.Hero[227].TargetAnimation == 52 && run.Hero[228].TargetAnimation == 0 && Freed(run) == 393,
+                $"{run.Hero[201].TargetAnimation},{run.Hero[202].TargetAnimation},{run.Hero[227].TargetAnimation},{run.Hero[228].TargetAnimation},freed {Freed(run)}");
+            Cl("P6", "release at 352 and 392: flags 0x32134, ForceZ 622592, three draws each", OrbsAt(run, 352).Where(o => o.Slot <= 3).All(o => o.Flags == 0x32134u && o.ForceZ == 622592) && OrbsAt(run, 392).Where(o => o.Slot >= 4).All(o => o.Flags == 0x32134u && o.ForceZ == 622592) && DrawsAt(run, 352) == 3 && DrawsAt(run, 392) == 3,
+                $"draws {DrawsAt(run, 352)},{DrawsAt(run, 392)}");
+            int Death(int slot, int from) => Enumerable.Range(from, 70).First(t => run.Entities[t].Values.Any(o => o.SpriteType == W2Run.Orb && o.Slot == slot && o.Status == EntityStatus.FlagToDestroy));
+            int Ground(int slot, int from) => Enumerable.Range(from, 70).First(t => run.Entities[t].Values.Any(o => o.SpriteType == W2Run.Orb && o.Slot == slot && o.Ground == 1));
+            int KeyGround(int slot, int from) => Enumerable.Range(from, 70).First(t => key.At(t).Ents.TryGetValue(slot, out var e) && e.Type == W2Run.Orb && e.Ground == 1);
+            Cl("P6", "the first group dies on landing at the row 392, the second at 432 (the death row, as the plan and the key)", Death(1, 353) == 392 && Death(4, 393) == 432, $"{Death(1, 353)},{Death(4, 393)}");
+            Cl("P6", "the ground bit rises at the rows of the key (one before the death row)", Ground(1, 353) == KeyGround(1, 353) && Ground(4, 393) == KeyGround(4, 393), $"DLL {Ground(1, 353)},{Ground(4, 393)} key {KeyGround(1, 353)},{KeyGround(4, 393)}");
+            Cl("P6", "the count equals the key's at 352 and 392 (6)", run.Counts[352] == key.At(352).Count && run.Counts[392] == key.At(392).Count, $"{run.Counts[352]}/{key.At(352).Count},{run.Counts[392]}/{key.At(392).Count}");
+        }
+
+        // ---------------- P4 and P20 on the heal keys
+        foreach (var (name, before, after) in new[] { ("cast", 4, 12), ("cast_hpfull", 12, 12), ("cast_hpover", 13, 12), ("cast_hpcap", 11, 12), ("crit2_cast_hp1of1", 1, 1), ("cast_hpbig", 1, 40) })
+        {
+            using var run = Play(name, out var key);
+            Cl("P4", $"{name}: the life {before} -> {after} at 172, the sound 48 once and no other at the tick, no draw at 172", run.Hero[171].Hp == before && run.Hero[172].Hp == after && run.Heard.Played.Where(p => p.Tick == 172 && p.Sfx != 0).Select(p => p.Sfx).SequenceEqual(new[] { 48 }) && DrawsAt(run, 172) == 0,
+                $"hp {run.Hero[171].Hp}->{run.Hero[172].Hp}, sounds {string.Join(",", run.Heard.Played.Where(p => p.Tick == 172).Select(p => p.Sfx))}, draws {DrawsAt(run, 172)}");
+            Cl("P4", $"{name}: the sound 49 is never played", run.Heard.Played.All(p => p.Sfx != 49), string.Empty);
+            var fresh = run.NewSlots[173].Where(f => f.Effect == 14).Select(f => f.Text).Order(StringComparer.Ordinal).ToList();
+            var expected = Enumerable.Range(0, 8).Select(i => $"fx(14,0,{6553600 + (Tx4[i] << 11)},{6553600 + (Ty4[i] << 11)},524289)").Order(StringComparer.Ordinal).ToList();
+            var keyFx = key.At(172).Events.Count(e => e.StartsWith("fx(id=14", StringComparison.Ordinal));
+            Cl("P4", $"{name}: eight effects 14 as new slots at 173 whose (X - ForceX, Y - ForceY, Z - ForceZ) are the set of D-H4F2-9 (the key has {keyFx} at 172 at the hero's place)", fresh.SequenceEqual(expected) && keyFx == 8, string.Join(" ", fresh));
+        }
+
+        // P14: the alarm
+        using (var run = Play("cast_hpbig", out _))
+        {
+            Cl("P14", "cast_hpbig: the sound 400 at the ticks 1, 47, 93, 139 and no other", run.Heard.Played.Where(p => p.Sfx == 400).Select(p => p.Tick).SequenceEqual(new[] { 1, 47, 93, 139 }), string.Join(",", run.Heard.Played.Where(p => p.Sfx == 400).Select(p => p.Tick)));
+        }
+
+        // P5 tables
+        foreach (var (name, want5) in new[] { ("table_full", 229), ("table_1_free", 353), ("table_2_free", 353), ("table_3_free", 353), ("table_4_free", 393), ("table_5_free", 393), ("table_6_free", 393) })
+        {
+            using var run = Play(name, out var key);
+            Cl("P5", $"{name}: freed at {want5} (key {Freed(key)})", Freed(run) == want5 && Freed(key) == want5, $"DLL {Freed(run)}; births {string.Join(",", run.Lives(W2Run.Orb).Select(l => l[0].Tick + ":" + l[0].Slot))}");
+        }
+
+        // P7 interruptions
+        foreach (var t in new[] { 142, 143, 172, 173, 202, 203, 300, 352, 353, 392, 393 })
+        {
+            using var run = Play("hurt" + t, out var key);
+            var fx26 = run.Created.Values.SelectMany(l => l).Count(e => e.StartsWith("fx(26,", StringComparison.Ordinal));
+            var keyFx26 = key.Rows.SelectMany(r => r.Events).Count(e => e.StartsWith("fx(id=26", StringComparison.Ordinal));
+            var heal = run.Heard.Played.Any(p => p.Sfx == 48);
+            var keyHeal = key.Rows.Any(r => r.Events.Contains("snd(48)"));
+            Cl("P7", $"hurt{t}: effects 26 {fx26} (key {keyFx26}), heal sound {heal} (key {keyHeal}), freed {Freed(run)} (key {Freed(key)}), heal counter at T {run.Hero[t].HealCounter}", fx26 == keyFx26 && heal == keyHeal && Freed(run) == Freed(key),
+                string.Empty);
+        }
+
+        // P8 locks (counts of the effects, statuses) are in the survey; the effect 26 places and Z
+        foreach (var name in new[] { "lock200", "lock250", "lock352", "lock360", "lock100_one_free", "crit2_lock380", "crit2_lock392", "crit2_recast394_lock400" })
+        {
+            using var run = Play(name, out var key);
+            var t = W2Run.LockOf(name)!.Value;
+            var dllFx = run.Created[t].Where(e => e.StartsWith("fx(26,", StringComparison.Ordinal)).ToList();
+            var keyFxRaw = key.At(t).Events.Select(e => System.Text.RegularExpressions.Regex.Match(e, @"^fx\(id=26,a2=(-?\d+),x=(-?\d+),y=(-?\d+),z=(-?\d+)\)$")).Where(m => m.Success).Select(m => $"fx(26,{m.Groups[1].Value},{m.Groups[2].Value},{m.Groups[3].Value},{m.Groups[4].Value})").ToList();
+            Cl("P8", $"{name}: at T={t} the effects 26 in the order of the cases equal the key's ({dllFx.Count}), freed {Freed(run)}", dllFx.SequenceEqual(keyFxRaw) && Freed(run) == (name == "crit2_recast394_lock400" ? 393 : t), string.Join(" ", dllFx.Take(6)));
+            if (name == "lock100_one_free")
+            {
+                Cl("P8", "lock100_one_free: the count 63 -> 62", run.Counts[99] == 63 && run.Counts[100] == 62, $"{run.Counts[99]}->{run.Counts[100]}");
+            }
+        }
+
+        // P9 the Circle
+        foreach (var name in new[] { "circle_tap_200", "circle_hold_330_360", "circle_hold_352_356", "circle_hold_353_360", "circle_hold_353_360_circfix", "circle_hold_392_396", "circle_hold_393_400", "circle_hold_393_400_circfix", "crit2_hold_375_400", "crit2_hold_375_400_circfix", "crit2_hold_1_300", "crit2_hold_1_300_circfix", "crit2_recast394", "crit2_recast_late" })
+        {
+            using var run = Play(name, out var key);
+            var land1 = Enumerable.Range(1, run.LastTick).FirstOrDefault(t => run.Entities[t].Values.Any(o => o.SpriteType == W2Run.Orb && o.Ground == 1));
+            var keyLand1 = Enumerable.Range(1, key.LastTick).FirstOrDefault(t => key.At(t).Ents.Values.Any(e => e.Type == W2Run.Orb && e.Ground == 1));
+            var newCast = Enumerable.Range(380, 100).Where(t => t <= run.LastTick && run.Hero[t].Phase == 0 && run.Hero[t].ItemInUse == 0x2E && run.Hero[t].Counter == 0).Take(1).ToList();
+            Cl("P9", $"{name}: freed {Freed(run)} (key {Freed(key)}), first ground row {land1} (key {keyLand1}), mp at the end {run.Hero[run.LastTick].Mp} (key {key.At(key.LastTick).Item.Mp}), new tome at {string.Join(",", newCast)}", Freed(run) == Freed(key) && land1 == keyLand1 && run.Hero[run.LastTick].Mp == key.At(key.LastTick).Item.Mp, string.Empty);
+        }
+
+        // P10 the touches
+        using (var run = Play("tgt_orbit_touch", out var key))
+        {
+            var hits = Enumerable.Range(1, run.LastTick).Where(t => run.Hits[t].Count > 0).ToList();
+            var keyHits = Enumerable.Range(1, key.LastTick).Where(t => key.At(t).Hits.Count > 0).ToList();
+            Cl("P10", "tgt_orbit_touch: the touches at 68, 93, 118, 143, 168, 193", hits.SequenceEqual(new[] { 68, 93, 118, 143, 168, 193 }) && keyHits.SequenceEqual(hits), string.Join(",", hits) + " key " + string.Join(",", keyHits));
+            var deaths = new List<int>();
+            for (var t = 1; t <= run.LastTick; t++)
+            {
+                foreach (var o in OrbsAt(run, t).Where(o => o.Status == EntityStatus.FlagToDestroy))
+                {
+                    if (t == 1 || !run.Entities[t - 1].TryGetValue(o.Slot, out var b) || !ReferenceEquals(b.Entity, o.Entity) || b.Status != EntityStatus.FlagToDestroy)
+                    {
+                        deaths.Add(t);
+                    }
+                }
+            }
+
+            Cl("P10", "tgt_orbit_touch: the deaths at 69, 94, 119, 144, 169, 194; nine draws at a touch; freed 229", deaths.SequenceEqual(new[] { 69, 94, 119, 144, 169, 194 }) && hits.All(t => DrawsAt(run, t) == 9) && Freed(run) == 229, string.Join(",", deaths) + " draws " + string.Join(",", hits.Select(t => DrawsAt(run, t))) + " freed " + Freed(run));
+        }
+
+        // P11 the edges
+        foreach (var (name, axisX, clamped) in new[] { ("edge_west_x20", true, 589824), ("edge_north_y10", false, 393216), ("edge_east_x1235", true, 81133568), ("edge_south_y950", false, 62455808) })
+        {
+            using var run = Play(name, out var key);
+            var first = Enumerable.Range(1, run.LastTick).First(t => OrbsAt(run, t).Any(o => o.Status == EntityStatus.FlagToDestroy));
+            var dead = OrbsAt(run, first).First(o => o.Status == EntityStatus.FlagToDestroy);
+            var keyFirst = Enumerable.Range(1, key.LastTick).First(t => key.At(t).Ents.Values.Any(e => e.Type == W2Run.Orb && e.Status == 4));
+            Cl("P11", $"{name}: first death at {first} (key {keyFirst}), clamped to {(axisX ? dead.PosX : dead.PosY)} (want {clamped}), ForceAdjusted {dead.Adjusted}, freed {Freed(run)} (key {Freed(key)})", first == keyFirst && (axisX ? dead.PosX : dead.PosY) == clamped && dead.Adjusted == 1 && Freed(run) == Freed(key), string.Empty);
+        }
+
+        foreach (var name in new[] { "edge_west_x50", "edge_west_x60", "edge_north_y40", "walk_west_to_edge", "water_cols5_12", "hero_in_water_cols3_5" })
+        {
+            using var run = Play(name, out var key);
+            var inWater = Enumerable.Range(1, run.LastTick).Sum(t => OrbsAt(run, t).Count(o => o.Slope == 4));
+            var keyWater = key.Rows.SelectMany(r => r.Ents.Values.Where(e => e.Type == W2Run.Orb && e.Slope == 4)).Count();
+            Cl("P11", $"{name}: freed {Freed(run)} (key {Freed(key)}), slope-4 orb rows {inWater} (key {keyWater}), hero anim at 3 {run.Hero[Math.Min(3, run.LastTick)].TargetAnimation:X}, mp {run.Hero[run.LastTick].Mp}", Freed(run) == Freed(key) && inWater == keyWater, string.Empty);
+        }
+
+        // P22
+        using (var run = Play("edge_west_x20", out var key))
+        {
+            var k57 = key.At(57).Ents[1];
+            var o57 = run.Entities[57][1];
+            var o58 = run.Entities[58][1];
+            Cl("P22", "edge_west_x20: FinalForceX of the orb of the case 1 is -86528 at 57 and 58 (the latter at the status 4), AdjustedForce raw push, ForceAdjusted 1", (o57.FinalX, o58.FinalX) == (-86528, -86528) && o58.Status == EntityStatus.FlagToDestroy && o57.Adjusted == 1 && run.Raw[(57, 1)].X != -86528 && k57.Dc == -86528,
+                $"final {o57.FinalX}/{o58.FinalX}, status58 {o58.Status}, adjusted {o57.Adjusted}, raw {run.Raw[(57, 1)]}, key dc {k57.Dc}");
+            var ok = true;
+            var firstBad = 0;
+            for (var t = 1; t <= key.LastTick && ok; t++)
+            {
+                foreach (var (slot, e) in key.At(t).Ents.Where(p => p.Value.Type == W2Run.Orb))
+                {
+                    if (run.Entities[t].TryGetValue(slot, out var d) && (d.FinalX, d.FinalY) != (e.Dc, e.E0))
+                    {
+                        ok = false;
+                        firstBad = t;
+                        break;
+                    }
+                }
+            }
+
+            Cl("P22", "edge_west_x20: FinalForceX/Y equals dc/e0 at every tick of the key", ok, ok ? string.Empty : "first difference at t" + firstBad);
+        }
+
+        using (var run = Play("wall_col5", out var key))
+        {
+            var ok = true;
+            var firstBad = 0;
+            for (var t = 1; t <= 68 && ok; t++)
+            {
+                foreach (var (slot, e) in key.At(t).Ents.Where(p => p.Value.Type == W2Run.Orb))
+                {
+                    if (run.Entities[t].TryGetValue(slot, out var d) && (d.FinalX, d.FinalY) != (e.Dc, e.E0))
+                    {
+                        ok = false;
+                        firstBad = t;
+                        break;
+                    }
+                }
+            }
+
+            Cl("P22", "wall_col5: FinalForceX/Y equals dc/e0 at every line to 68", ok, ok ? string.Empty : "first difference at t" + firstBad);
+            var tcd = run.ContactTick();
+            if (tcd is { } c)
+            {
+                var rows = run.Entities[c].Values.Where(o => o.SpriteType == W2Run.Orb && (o.FinalX, o.FinalY) != (o.DeltaX, o.DeltaY)).Select(o => $"slot {o.Slot}: final ({o.FinalX},{o.FinalY}) raw {run.Raw[(c, o.Slot)]} realised ({o.DeltaX},{o.DeltaY})");
+                Measure("P22", $"wall_col5 at tcD {c}: {string.Join("; ", rows)}");
+            }
+        }
+
+        // P16, P17, P18
+        using (var run = Play("crit2_recast394_hurt400", out var key))
+        {
+            var fx = run.Created[400].Where(e => e.StartsWith("fx(26,", StringComparison.Ordinal)).ToList();
+            Cl("P16", "recast394_hurt400: three effects 26 at 400 at the Z 4587521 of the effects (the binary frame, errata); the new tome at 394 (mp 3 -> 2); heal counter 60 at 400; freed at 400", fx.Count == 3 && fx.All(e => e.EndsWith(",4587521)", StringComparison.Ordinal)) && run.Hero[394].ItemInUse == 0x2E && run.Hero[394].Mp == 2 && run.Hero[394].Phase == 0 && run.Heard.Played.Any(p => p.Tick == 400 && p.Sfx == 23),
+                $"{string.Join(" ", fx)}; hero at 394: {run.Hero[394].ItemInUse:X}/{run.Hero[394].Phase}/{run.Hero[394].Counter}/{run.Hero[394].Mp}; at 399 heal {run.Hero[399].HealCounter}, at 400 item {run.Hero[400].ItemInUse}, anims {string.Join(",", Enumerable.Range(400, 16).Select(t => run.Hero[t].TargetAnimation.ToString("X")))}");
+            Measure("P16", $"recast394_hurt400: key anims 400..415 {string.Join(",", Enumerable.Range(400, 16).Select(t => key.At(t).Hero.AnimT.ToString("X")))}; key heal counter at 400 {key.At(400).Item.Heal}, DLL {run.Hero[400].HealCounter}");
+        }
+
+        using (var run = Play("crit2_lock392", out var key))
+        {
+            var fx = run.Created[392].Where(e => e.StartsWith("fx(26,", StringComparison.Ordinal)).ToList();
+            var zs = fx.Select(e => int.Parse(e.TrimEnd(')').Split(',')[^1], CultureInfo.InvariantCulture)).ToList();
+            Cl("P17", "lock392: six effects 26, three at the effect Z 1 and three at 524289 (the binary frame, errata)", zs.Count == 6 && zs.Count(z => z == 1) == 3 && zs.Count(z => z == 524289) == 3, string.Join(",", zs));
+        }
+
+        using (var run = Play("crit2_hold_375_400", out var key))
+        {
+            var land1 = Enumerable.Range(353, 100).First(t => run.Entities[t].Values.Any(o => o.SpriteType == W2Run.Orb && o.Slot <= 3 && o.Status == EntityStatus.FlagToDestroy));
+            var rel2 = Enumerable.Range(395, 60).First(t => OrbsAt(run, t).Any(o => o.Slot >= 4 && o.Flags == 0x32134u));
+            Cl("P18", "hold_375_400: group 1 dead on landing at the row 392, group 2 released at 418, freed at 419", land1 == 392 && rel2 == 418 && Freed(run) == 419, $"{land1},{rel2},{Freed(run)}");
+        }
+
+        // P21 the registry
+        {
+            var registry = NativeSpriteRegistry.CreateForProduction();
+            var types = new[] { 19, 25, 430, 0 };
+            var got = types.Where(t => registry.TryGet(ScriptHelper.ProgramCTick, WaterTome1Ai.OrbCode, t, out _)).ToList();
+            Cl("P21", "(C, 75) is registered for the type 19 and for it alone", got.SequenceEqual(new[] { 19 }), string.Join(",", got));
+            var threw = false;
+            try
+            {
+                WaterTome1Ai.Register(registry);
+            }
+            catch (Exception)
+            {
+                threw = true;
+            }
+
+            Cl("P21", "a second registration of the key throws", threw, string.Empty);
+        }
+
+        File.WriteAllLines(Path.Combine(Out, "clauses.txt"), Clauses);
+    }
+}

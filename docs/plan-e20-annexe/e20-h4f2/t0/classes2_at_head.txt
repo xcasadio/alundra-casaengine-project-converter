@@ -1,0 +1,21 @@
+== vec_water2_driver_80035790.json : 8603 vectors, 486 binary_only, 8117 comparable
+   effect-mask class of the comparable vectors: all created                                423
+   effect-mask class of the comparable vectors: k created then refused                     327
+   effect-mask class of the comparable vectors: no creation attempted                     7253
+   effect-mask class of the comparable vectors: other (a refusal then a creation)          114
+   (the binary_only ones, by class: {'k created then refused': 130, 'all created': 306, 'other (a refusal then a creation)': 50})
+   comparable by phase: {0: 2934, 1: 3255, 2: 1291, 'other': 637} | binary_only by phase: {0: 228, 1: 258}
+   comparable vectors of the phases 0 and 1 whose guard fails, by object in use: {'inuse=0x2e': 1048, 'inuse=0x2d': 891, 'inuse=0x0': 1125, 'inuse=0x2b': 1088}
+   comparable vectors of the phase 1 at the heal (counter 29) with the guard passed, by effect-mask class: {'all created': 147, 'k created then refused': 259, 'other (a refusal then a creation)': 112}
+   phase 2 (animation != 0x34, count > 0), status of the first orb the sweep finds (0 free, 1, 2 normal, 3 deactivated, 4 to destroy): {'no orb found (answer 1)': 303, 3: 131, 2: 169, 0: 53, 4: 70, 1: 62}
+== vec_water2_cancel_80034C54.json : 700 vectors, 183 binary_only, 517 comparable
+   effect-mask class of the comparable vectors: all created                                115
+   effect-mask class of the comparable vectors: k created then refused                      31
+   effect-mask class of the comparable vectors: no creation attempted                      370
+   effect-mask class of the comparable vectors: other (a refusal then a creation)            1
+   (the binary_only ones, by class: {'k created then refused': 61, 'other (a refusal then a creation)': 7, 'all created': 115})
+== vec_water2_heal_full_80033274.json : 1785 vectors, 595 binary_only, 1190 comparable
+   effect-mask class of the comparable vectors: all created                                350
+   effect-mask class of the comparable vectors: k created then refused                     560
+   effect-mask class of the comparable vectors: other (a refusal then a creation)          280
+   (the binary_only ones, by class: {'all created': 175, 'k created then refused': 280, 'other (a refusal then a creation)': 140})

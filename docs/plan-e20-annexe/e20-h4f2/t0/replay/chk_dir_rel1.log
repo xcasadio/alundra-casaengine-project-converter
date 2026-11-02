@@ -1,0 +1,2 @@
+DLL OffsetXList == exe 0x80023654: True 32
+DLL OffsetYList == exe 0x80023694: True 32

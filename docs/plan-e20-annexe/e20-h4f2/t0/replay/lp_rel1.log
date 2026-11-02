@@ -1,0 +1,6 @@
+BurstTableX == exe 0x80023654: True | BurstTableY == exe 0x80023694: True
+the source lines of LargePotion / Rings / CreateHealRing / Emit are the ones this port is written from: asserted
+no sound in LargePotion: True
+vec_water2_heal_full         vectors  1785 | a0 not the hero / binary only   595 | non-prefix pools   280 | prefix pools   910 | the port of the C# agrees on   910 | disagrees 0 []
+vec_heal_full (h4f1)         vectors   504 | a0 not the hero / binary only   168 | non-prefix pools   168 | prefix pools   168 | the port of the C# agrees on   168 | disagrees 0 []
+TOTAL prefix-pool hero vectors replayed on the port of the C#: 1078 agree: 1078

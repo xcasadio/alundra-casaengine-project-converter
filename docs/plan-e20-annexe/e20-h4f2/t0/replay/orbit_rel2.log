@@ -1,0 +1,17 @@
+water2_cast_pf                           orbs modelled 6, orbit ticks  1674 : radius off 0, angle off 0, X off 0, Y off 0, Z off 0
+water2_cast_seedB_pf                     orbs modelled 6, orbit ticks  1674 : radius off 0, angle off 0, X off 0, Y off 0, Z off 0
+water2_cast_hpfull_pf                    orbs modelled 6, orbit ticks  1674 : radius off 0, angle off 0, X off 0, Y off 0, Z off 0
+water2_cast_pm1_pf                       orbs modelled 6, orbit ticks  1674 : radius off 0, angle off 0, X off 0, Y off 0, Z off 0
+water2_walk_east_pf                      orbs modelled 6, orbit ticks  1674 : radius off 0, angle off 0, X off 0, Y off 0, Z off 0
+water2_walk_south_west_pf                orbs modelled 6, orbit ticks  1137 : radius off 0, angle off 0, X off 6, Y off 0, Z off 0
+water2_jump240_pf                        orbs modelled 6, orbit ticks  1674 : radius off 0, angle off 0, X off 0, Y off 0, Z off 0
+water2_circle_tap_200_pf                 orbs modelled 6, orbit ticks  1674 : radius off 0, angle off 0, X off 0, Y off 0, Z off 0
+water2_circle_hold_330_360_pf            orbs modelled 6, orbit ticks  1674 : radius off 0, angle off 0, X off 0, Y off 0, Z off 0
+water2_water_cols5_12_pf                 orbs modelled 6, orbit ticks  1674 : radius off 0, angle off 0, X off 0, Y off 0, Z off 0
+TOTAL orbit ticks 16203 : radius off 0, angle off 0, X off 6, Y off 0, Z off 0
+  mismatch ('water2_walk_south_west_pf', 2, 277, 'x', 589824, 339640)
+  mismatch ('water2_walk_south_west_pf', 3, 269, 'x', 589824, 205576)
+  mismatch ('water2_walk_south_west_pf', 4, 288, 'x', 589824, 288592)
+  mismatch ('water2_walk_south_west_pf', 5, 284, 'x', 589824, 461008)
+  mismatch ('water2_walk_south_west_pf', 6, 298, 'x', 589824, 536272)
+  mismatch ('water2_walk_south_west_pf', 7, 273, 'x', 589824, 370120)

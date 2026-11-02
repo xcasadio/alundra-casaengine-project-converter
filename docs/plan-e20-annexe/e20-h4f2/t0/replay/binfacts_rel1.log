@@ -1,0 +1,64 @@
+== cancel dispatcher table 0x800233EC (item 0x1F + index -> target)
+  item 0x1F idx  0 -> 0x80035100
+  item 0x20 idx  1 -> 0x800351A0
+  item 0x21 idx  2 -> 0x800351A0
+  item 0x22 idx  3 -> 0x800351A0
+  item 0x23 idx  4 -> 0x80035118
+  item 0x24 idx  5 -> 0x800351A0
+  item 0x25 idx  6 -> 0x800351A0
+  item 0x26 idx  7 -> 0x800351A0
+  item 0x27 idx  8 -> 0x800351A0
+  item 0x28 idx  9 -> 0x800351A0
+  item 0x29 idx 10 -> 0x800351A0
+  item 0x2A idx 11 -> 0x800351A0
+  item 0x2B idx 12 -> 0x800351A0
+  item 0x2C idx 13 -> 0x80035130
+  item 0x2D idx 14 -> 0x80035148
+  item 0x2E idx 15 -> 0x80035148
+  item 0x2F idx 16 -> 0x80035160
+  item 0x30 idx 17 -> 0x80035178
+  item 0x31 idx 18 -> 0x800351A0
+  item 0x32 idx 19 -> 0x80035190
+  items sent to 0x80035148 (jal 0x80034C54): ['0x2d', '0x2e']
+== track byte 0x80023365 + item (0x2B..0x32): [0, 1, 6, 6, 2, 3, 4, 5]
+== pilot-table selection in the driver (0x800357F8..0x80035810): cmp item,0x2D -> 0x80023544 else 0x8002357C
+  800357F8 2402002D
+  800357FC 16020004
+  80035800 3C028002
+  80035804 3C028002
+  80035808 0800D605
+  8003580C 24513544
+  80035810 2451357C
+== table eau1 0x80023544
+   (40, 1024, 3072, 16, 7, 0, 340)
+   (60, 1024, 3072, 16, 7, 85, 340)
+   (80, 1024, 3072, 16, 7, 170, 340)
+   ('sentinel', 65535)
+   birth words (counter c = tick of the table; world tick S = c + 2):
+   S= 42 c= 40 p0=1024 p1=3072 p2=16 +0x280=p3=7 +0x28C=24 +0x290=300  (releases at the tick c+life+2 = 342)
+   S= 62 c= 60 p0=1024 p1=3072 p2=16 +0x280=p3=7 +0x28C=249 +0x290=280  (releases at the tick c+life+2 = 342)
+   S= 82 c= 80 p0=1024 p1=3072 p2=16 +0x280=p3=7 +0x28C=218 +0x290=260  (releases at the tick c+life+2 = 342)
+== table eau2 0x8002357c
+   (40, 3584, 3584, 0, 8, 0, 350)
+   (60, 3584, 3584, 0, 8, 85, 350)
+   (80, 3584, 3584, 0, 8, 170, 350)
+   (100, 2048, 3072, 32, -6, 128, 390)
+   (120, 2048, 3072, 32, -6, 213, 390)
+   (140, 2048, 3072, 32, -6, 42, 390)
+   ('sentinel', 65535)
+   birth words (counter c = tick of the table; world tick S = c + 2):
+   S= 42 c= 40 p0=3584 p1=3584 p2=0 +0x280=p3=8 +0x28C=64 +0x290=310  (releases at the tick c+life+2 = 352)
+   S= 62 c= 60 p0=3584 p1=3584 p2=0 +0x280=p3=8 +0x28C=53 +0x290=290  (releases at the tick c+life+2 = 352)
+   S= 82 c= 80 p0=3584 p1=3584 p2=0 +0x280=p3=8 +0x28C=42 +0x290=270  (releases at the tick c+life+2 = 352)
+   S=102 c=100 p0=2048 p1=3072 p2=32 +0x280=p3=-6 +0x28C=-216 +0x290=290  (releases at the tick c+life+2 = 392)
+   S=122 c=120 p0=2048 p1=3072 p2=32 +0x280=p3=-6 +0x28C=-251 +0x290=270  (releases at the tick c+life+2 = 392)
+   S=142 c=140 p0=2048 p1=3072 p2=32 +0x280=p3=-6 +0x28C=-30 +0x290=250  (releases at the tick c+life+2 = 392)
+== closed form of the radius / angle of each orb of the water 2 (C75 0x8007BD8C, Circle never held)
+  c= 40 (S= 42): orbit ticks 309 (first r=64 ang=72); r reaches p1=3584 at orbit tick 56 (world tick 98); max r=3584 (X semi-axis 42.0 px, Y 28.0 px); back at p0 at orbit tick 57
+  c= 60 (S= 62): orbit ticks 289 (first r=64 ang=61); r reaches p1=3584 at orbit tick 56 (world tick 118); max r=3584 (X semi-axis 42.0 px, Y 28.0 px); back at p0 at orbit tick 57
+  c= 80 (S= 82): orbit ticks 269 (first r=64 ang=50); r reaches p1=3584 at orbit tick 56 (world tick 138); max r=3584 (X semi-axis 42.0 px, Y 28.0 px); back at p0 at orbit tick 57
+  c=100 (S=102): orbit ticks 289 (first r=96 ang=34); r reaches p1=3072 at orbit tick 52 (world tick 154); max r=3072 (X semi-axis 36.0 px, Y 24.0 px); back at p0 at orbit tick 84
+  c=120 (S=122): orbit ticks 269 (first r=96 ang=255); r reaches p1=3072 at orbit tick 52 (world tick 174); max r=3072 (X semi-axis 36.0 px, Y 24.0 px); back at p0 at orbit tick 84
+  c=140 (S=142): orbit ticks 249 (first r=96 ang=220); r reaches p1=3072 at orbit tick 52 (world tick 194); max r=3072 (X semi-axis 36.0 px, Y 24.0 px); back at p0 at orbit tick 84
+== sentinel of the eau 2 table at 0x800235d0 word 0xffff
+== the byte after the sentinel record (the next table starts 0x800235E0 = wind 1): 0x28001e

@@ -1,0 +1,118 @@
+== the h4f2 files (replayed at the starting HEAD)
+driver 0x80035790, argument 0x2E                            8603 vectors,  486 binary_only,  8117 comparable; mask classes {'all created': 423, 'k created then refused': 327, 'none attempted': 7253, 'other': 114}; playable after the mask rule: 8003
+    guard failed (phases 0 and 1), comparable, by object in use: {'0x0': 1125, '0x2b': 1088, '0x2d': 891, '0x2e': 1048}; with 0x2B or 0: 2213
+    phase 1 at the heal tick (counter 29), guard passed, by mask class: {'all created': 147, 'k created then refused': 259, 'other': 112}
+    phase 2 (animation != 0x34, count > 0), first orb the sweep finds: {'no orb found': 303, 'status 0': 53, 'status 1': 62, 'status 2': 169, 'status 3': 131, 'status 4': 70}; status 0 or 4: 123
+cancel 0x80034C54                                            700 vectors,  183 binary_only,   517 comparable; mask classes {'all created': 115, 'k created then refused': 31, 'none attempted': 370, 'other': 1}; playable after the mask rule: 516
+heal_full 0x80033274                                        1785 vectors,  595 binary_only,  1190 comparable; mask classes {'all created': 350, 'k created then refused': 560, 'other': 280}; playable after the mask rule: 910
+
+== the h4f1 files, the vectors of the argument 0x2E (the driver) and the whole cancel and full-heal files
+driver 0x80035790, argument 0x2E (h4f1 file)                1668 vectors,   95 binary_only,  1573 comparable; mask classes {'all created': 74, 'k created then refused': 24, 'none attempted': 1438, 'other': 37}; playable after the mask rule: 1536
+cancel 0x80034C54 (h4f1 file)                                500 vectors,  162 binary_only,   338 comparable; mask classes {'all created': 73, 'none attempted': 265}; playable after the mask rule: 338
+heal_full 0x80033274 (h4f1 file)                             504 vectors,  168 binary_only,   336 comparable; mask classes {'all created': 56, 'k created then refused': 112, 'other': 168}; playable after the mask rule: 168
+
+(the h4f1 driver vectors carry no slot_status: the classes of their guard and phase 2 are in e20-h4f1/t0/counts.txt, argument 0x2E: guard failed with 0x2B or 0: 194 + 206 = 400; phase 2 first orb status 0 or 4: 9 + 8 = 17)
+totals of the opening instruction: guard failed with 0x2B or 0 in the h4f2 file: 2213 (plan 2 213); phase 2 status 0 or 4: 123 (plan 123)
+
+== world keys: per key the rows where an orb (type 19) lives, the births, the heal of the phase 1, the C75 runs
+(a row holds the keys: ['count', 'draws', 'ents', 'events', 'hero', 'hits', 'item', 'resolved', 'rng0', 'rng1', 'rng2', 't'])
+  cast_hpbig                                   orb rows 42-432 | births 42:1,62:2,82:3,102:4,122:5,142:6 | C75 runs at 389 ticks
+  cast_hpcap                                   orb rows 42-432 | births 42:1,62:2,82:3,102:4,122:5,142:6 | C75 runs at 389 ticks
+  cast_hpfull                                  orb rows 42-432 | births 42:1,62:2,82:3,102:4,122:5,142:6 | C75 runs at 389 ticks
+  cast_hpover                                  orb rows 42-432 | births 42:1,62:2,82:3,102:4,122:5,142:6 | C75 runs at 389 ticks
+  cast                                         orb rows 42-432 | births 42:1,62:2,82:3,102:4,122:5,142:6 | C75 runs at 389 ticks
+  cast_pm1                                     orb rows 42-432 | births 42:1,62:2,82:3,102:4,122:5,142:6 | C75 runs at 389 ticks
+  cast_seedB                                   orb rows 42-432 | births 42:1,62:2,82:3,102:4,122:5,142:6 | C75 runs at 389 ticks
+  circle_hold_330_360                          orb rows 42-463 | births 42:1,62:2,82:3,102:4,122:5,142:6 | C75 runs at 420 ticks
+  circle_hold_352_356                          orb rows 42-437 | births 42:1,62:2,82:3,102:4,122:5,142:6 | C75 runs at 394 ticks
+  circle_hold_353_360_circfix                  orb rows 42-440 | births 42:1,62:2,82:3,102:4,122:5,142:6 | C75 runs at 397 ticks
+  circle_hold_353_360                          orb rows 42-440 | births 42:1,62:2,82:3,102:4,122:5,142:6 | C75 runs at 397 ticks
+  circle_hold_392_396                          orb rows 42-437 | births 42:1,62:2,82:3,102:4,122:5,142:6 | C75 runs at 394 ticks
+  circle_hold_393_400_circfix                  orb rows 42-432,434-460 | births 42:1,62:2,82:3,102:4,122:5,142:6,434:1,454:2 | C75 runs at 415 ticks
+  circle_hold_393_400                          orb rows 42-460 | births 42:1,62:2,82:3,102:4,122:5,142:6,434:1,454:2 | C75 runs at 418 ticks
+  circle_tap_200                               orb rows 42-437 | births 42:1,62:2,82:3,102:4,122:5,142:6 | C75 runs at 394 ticks
+  edge_east_x1235                              orb rows 42-90,102-161 | births 42:1,62:2,82:1,102:1,122:2,142:1 | C75 runs at 105 ticks
+  edge_north_y10                               orb rows 42-52,62-72,82-92,102-138,142-153 | births 42:1,62:1,82:1,102:1,122:2,142:1 | C75 runs at 72 ticks
+  edge_north_y40                               orb rows 42-432 | births 42:1,62:2,82:3,102:4,122:5,142:6 | C75 runs at 389 ticks
+  edge_south_y950                              orb rows 42-108,122-128,142-172 | births 42:1,82:2,102:1,122:1,142:1 | C75 runs at 97 ticks
+  edge_west_x20                                orb rows 42-58,62-79,82-100,102-116,122-134,142-184 | births 42:1,62:1,82:1,102:1,122:1,142:1 | C75 runs at 113 ticks
+  edge_west_x50                                orb rows 42-432 | births 42:1,62:2,82:3,102:4,122:5,142:1 | C75 runs at 389 ticks
+  edge_west_x60                                orb rows 42-432 | births 42:1,62:2,82:3,102:4,122:5,142:6 | C75 runs at 389 ticks
+  hero_in_water_cols3_5                        orb rows - | births - | C75 runs at 0 ticks
+  hurt101                                      orb rows 42-101 | births 42:1,62:2,82:3 | C75 runs at 58 ticks
+  hurt102                                      orb rows 42-102 | births 42:1,62:2,82:3 | C75 runs at 59 ticks
+  hurt103                                      orb rows 42-103 | births 42:1,62:2,82:3,102:4 | C75 runs at 60 ticks
+  hurt10                                       orb rows - | births - | C75 runs at 0 ticks
+  hurt122                                      orb rows 42-122 | births 42:1,62:2,82:3,102:4 | C75 runs at 79 ticks
+  hurt142                                      orb rows 42-142 | births 42:1,62:2,82:3,102:4,122:5 | C75 runs at 99 ticks
+  hurt143                                      orb rows 42-143 | births 42:1,62:2,82:3,102:4,122:5,142:6 | C75 runs at 100 ticks
+  hurt172                                      orb rows 42-172 | births 42:1,62:2,82:3,102:4,122:5,142:6 | C75 runs at 129 ticks
+  hurt173                                      orb rows 42-173 | births 42:1,62:2,82:3,102:4,122:5,142:6 | C75 runs at 130 ticks
+  hurt202                                      orb rows 42-202 | births 42:1,62:2,82:3,102:4,122:5,142:6 | C75 runs at 159 ticks
+  hurt203                                      orb rows 42-278 | births 42:1,62:2,82:3,102:4,122:5,142:6 | C75 runs at 236 ticks
+  hurt300                                      orb rows 42-375 | births 42:1,62:2,82:3,102:4,122:5,142:6 | C75 runs at 333 ticks
+  hurt33                                       orb rows - | births - | C75 runs at 0 ticks
+  hurt34                                       orb rows - | births - | C75 runs at 0 ticks
+  hurt352                                      orb rows 42-427 | births 42:1,62:2,82:3,102:4,122:5,142:6 | C75 runs at 385 ticks
+  hurt353                                      orb rows 42-428 | births 42:1,62:2,82:3,102:4,122:5,142:6 | C75 runs at 386 ticks
+  hurt392                                      orb rows 42-432 | births 42:1,62:2,82:3,102:4,122:5,142:6 | C75 runs at 389 ticks
+  hurt393                                      orb rows 42-432 | births 42:1,62:2,82:3,102:4,122:5,142:6 | C75 runs at 389 ticks
+  hurt41                                       orb rows - | births - | C75 runs at 0 ticks
+  hurt42                                       orb rows - | births - | C75 runs at 0 ticks
+  hurt43                                       orb rows 42-43 | births 42:1 | C75 runs at 0 ticks
+  hurt62                                       orb rows 42-62 | births 42:1 | C75 runs at 19 ticks
+  hurt82                                       orb rows 42-82 | births 42:1,62:2 | C75 runs at 39 ticks
+  hurt83                                       orb rows 42-83 | births 42:1,62:2,82:3 | C75 runs at 40 ticks
+  jump240                                      orb rows 42-432 | births 42:1,62:2,82:3,102:4,122:5,142:6 | C75 runs at 389 ticks
+  lock100_one_free                             orb rows 42-99 | births 42:63 | C75 runs at 57 ticks
+  lock200                                      orb rows 42-199 | births 42:1,62:2,82:3,102:4,122:5,142:6 | C75 runs at 157 ticks
+  lock250                                      orb rows 42-249 | births 42:1,62:2,82:3,102:4,122:5,142:6 | C75 runs at 207 ticks
+  lock352                                      orb rows 42-351 | births 42:1,62:2,82:3,102:4,122:5,142:6 | C75 runs at 309 ticks
+  lock360                                      orb rows 42-359 | births 42:1,62:2,82:3,102:4,122:5,142:6 | C75 runs at 317 ticks
+  step_hb1_col5_9                              orb rows 42-164 | births 42:1,62:2,82:1,102:2,122:1,142:2 | C75 runs at 121 ticks
+  table_1_free                                 orb rows 42-392 | births 42:63 | C75 runs at 349 ticks
+  table_2_free                                 orb rows 42-392 | births 42:62,62:63 | C75 runs at 349 ticks
+  table_3_free                                 orb rows 42-392 | births 42:61,62:62,82:63 | C75 runs at 349 ticks
+  table_4_free                                 orb rows 42-432 | births 42:60,62:61,82:62,102:63 | C75 runs at 389 ticks
+  table_5_free                                 orb rows 42-432 | births 42:59,62:60,82:61,102:62,122:63 | C75 runs at 389 ticks
+  table_6_free                                 orb rows 42-432 | births 42:58,62:59,82:60,102:61,122:62,142:63 | C75 runs at 389 ticks
+  table_full                                   orb rows - | births - | C75 runs at 0 ticks
+  tgt_drop_edge119                             orb rows 42-432 | births 42:2,62:3,82:4,102:5,122:6,142:7 | C75 runs at 389 ticks
+  tgt_drop_edge121                             orb rows 42-432 | births 42:2,62:3,82:4,102:5,122:6,142:7 | C75 runs at 389 ticks
+  tgt_drop_far                                 orb rows 42-432 | births 42:2,62:3,82:4,102:5,122:6,142:7 | C75 runs at 389 ticks
+  tgt_drop_near_hp50                           orb rows 42-432 | births 42:2,62:3,82:4,102:5,122:6,142:7 | C75 runs at 389 ticks
+  tgt_drop_near                                orb rows 42-432 | births 42:2,62:3,82:4,102:5,122:6,142:7 | C75 runs at 389 ticks
+  tgt_drop_near_qfix                           orb rows 42-432 | births 42:2,62:3,82:4,102:5,122:6,142:7 | C75 runs at 389 ticks
+  tgt_orbit_touch_far                          orb rows 42-267 | births 42:2,62:3,82:4,102:5,122:2,142:3 | C75 runs at 224 ticks
+  tgt_orbit_touch                              orb rows 42-194 | births 42:2,62:3,82:2,102:3,122:2,142:4 | C75 runs at 151 ticks
+  tgt_orbit_touch_south                        orb rows 42-202 | births 42:2,62:3,82:2,102:3,122:2,142:4 | C75 runs at 159 ticks
+  tgt_three                                    orb rows 42-430 | births 42:4,62:5,82:6,102:4,122:7,142:6 | C75 runs at 387 ticks
+  tgt_three_qfix                               orb rows 42-430 | births 42:4,62:5,82:6,102:4,122:7,142:6 | C75 runs at 387 ticks
+  tgt_topslot                                  orb rows 42-432 | births 42:1,62:2,82:3,102:4,122:5,142:6 | C75 runs at 389 ticks
+  tgt_topslot_qfix                             orb rows 42-432 | births 42:1,62:2,82:3,102:4,122:5,142:6 | C75 runs at 389 ticks
+  tgt_two_wrong_order                          orb rows 42-432 | births 42:3,62:4,82:5,102:6,122:7,142:8 | C75 runs at 389 ticks
+  tgt_two_wrong_order_qfix                     orb rows 42-432 | births 42:3,62:4,82:5,102:6,122:7,142:8 | C75 runs at 389 ticks
+  tgt_vanish_before_release1                   orb rows 42-432 | births 42:2,62:3,82:4,102:5,122:6,142:7 | C75 runs at 389 ticks
+  tgt_vanish_before_release2                   orb rows 42-432 | births 42:2,62:3,82:4,102:5,122:6,142:7 | C75 runs at 389 ticks
+  walk_east                                    orb rows 42-432 | births 42:1,62:2,82:3,102:4,122:5,142:6 | C75 runs at 389 ticks
+  walk_north_into_wall                         orb rows 42-258 | births 42:1,62:2,82:3,102:4,122:1,142:4 | C75 runs at 215 ticks
+  walk_south_west                              orb rows 42-299 | births 42:1,62:2,82:3,102:4,122:5,142:6 | C75 runs at 256 ticks
+  walk_west_to_edge                            orb rows 42-266 | births 42:1,62:2,82:3,102:4,122:5,142:6 | C75 runs at 223 ticks
+  wall_col3                                    orb rows 42-44,62-64,82-84,102-104,122-124,142-144 | births 42:1,62:1,82:1,102:1,122:1,142:1 | C75 runs at 6 ticks
+  wall_col5                                    orb rows 42-164 | births 42:1,62:2,82:1,102:2,122:1,142:2 | C75 runs at 121 ticks
+  water_cols5_12                               orb rows 42-432 | births 42:1,62:2,82:3,102:4,122:5,142:6 | C75 runs at 389 ticks
+  crit2_cast_hp0of12_pf                        orb rows - | births - | C75 runs at 0 ticks
+  crit2_cast_hp1of1_pf                         orb rows 42-432 | births 42:1,62:2,82:3,102:4,122:5,142:6 | C75 runs at 389 ticks
+  crit2_hold_1_300_circfix_pf                  orb rows 42-520 | births 42:1,62:2,82:3,102:4,122:5,142:6 | C75 runs at 478 ticks
+  crit2_hold_1_300_pf                          orb rows 42-520 | births 42:1,62:2,82:3,102:4,122:5,142:6 | C75 runs at 478 ticks
+  crit2_hold_375_400_circfix_pf                orb rows 42-458 | births 42:1,62:2,82:3,102:4,122:5,142:6 | C75 runs at 415 ticks
+  crit2_hold_375_400_pf                        orb rows 42-458 | births 42:1,62:2,82:3,102:4,122:5,142:6 | C75 runs at 415 ticks
+  crit2_lock380_pf                             orb rows 42-379 | births 42:1,62:2,82:3,102:4,122:5,142:6 | C75 runs at 337 ticks
+  crit2_lock392_pf                             orb rows 42-391 | births 42:1,62:2,82:3,102:4,122:5,142:6 | C75 runs at 349 ticks
+  crit2_recast394_hurt400_pf                   orb rows 42-400 | births 42:1,62:2,82:3,102:4,122:5,142:6 | C75 runs at 357 ticks
+  crit2_recast394_lock400_pf                   orb rows 42-399 | births 42:1,62:2,82:3,102:4,122:5,142:6 | C75 runs at 357 ticks
+  crit2_recast394_pf                           orb rows 42-432,435-470 | births 42:1,62:2,82:3,102:4,122:5,142:6,435:1,455:2 | C75 runs at 424 ticks
+  crit2_recast_late_pf                         orb rows 42-432,481-520 | births 42:1,62:2,82:3,102:4,122:5,142:6,481:1,501:2 | C75 runs at 428 ticks
+
+keys 97; where an orb is born: 89; with no birth: ['hero_in_water_cols3_5', 'hurt10', 'hurt33', 'hurt34', 'hurt41', 'hurt42', 'table_full', 'crit2_cast_hp0of12_pf']
+keys where a C75 runs: 88; with no C75 run: ['hero_in_water_cols3_5', 'hurt10', 'hurt33', 'hurt34', 'hurt41', 'hurt42', 'hurt43', 'table_full', 'crit2_cast_hp0of12_pf']

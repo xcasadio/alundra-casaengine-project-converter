@@ -1,0 +1,148 @@
+#nullable enable
+using System;
+using System.Collections.Generic;
+using Alundra.Ai;
+using Alundra.Ai.Items;
+using Alundra.Combat;
+using Alundra.Events;
+using Alundra.Maps;
+using Alundra.Entities;
+using Alundra.Hero;
+using Alundra.Rendering.Effects;
+
+namespace Alundra.Tests.Probes.H4f2T0;
+
+/// <summary>
+/// E20.h4f2 T0 THROWAWAY port of the pilot 0x80035790 for the item 0x2E, written from the plan's facts only (section 1.31.10): the same pilot as WaterTome1Ai.Drive, but the table 0x8002357C (six records and the sentinel) and, at the heal call 30,
+/// HeroHeals.LargePotion then the sound 0x30. The item is the item in use (the binary passes [0x80127164]). C75 and the cancellation are the production code of h4f1.
+/// </summary>
+internal static class W2Pilot
+{
+    internal readonly record struct Entry(int Tick, int P0, int P1, int P2, int P3, int Base, int Duration);
+
+    internal static readonly Entry[] Table =
+    {
+        new(40, 3584, 3584, 0, 8, 0, 350),
+        new(60, 3584, 3584, 0, 8, 85, 350),
+        new(80, 3584, 3584, 0, 8, 170, 350),
+        new(100, 2048, 3072, 32, -6, 128, 390),
+        new(120, 2048, 3072, 32, -6, 213, 390),
+        new(140, 2048, 3072, 32, -6, 42, 390),
+    };
+
+    internal const int Sound = 0x30;
+
+    internal static int Drive(EntityScriptProxy hero)
+    {
+        var world = hero.ScriptHost as IEntityWorldContext;
+        var entities = world?.SpawnedEntities ?? Array.Empty<EntityScriptProxy>();
+        var count = world is null ? -1 : TargetQuery.StoredCount(entities);
+        switch (hero.ItemUsePhase)
+        {
+            case 0:
+                return Birth(hero);
+            case 1:
+                return Heal(hero);
+            case 2:
+                return Wait(hero, entities, count);
+            default:
+                return 0;
+        }
+    }
+
+    private static int Birth(EntityScriptProxy hero)
+    {
+        var guard = PlayerManager.TomeSlopeGuard(hero);
+        if (guard != 0)
+        {
+            return guard;
+        }
+
+        var counter = hero.ItemUseCounter;
+        foreach (var entry in Table)
+        {
+            if (counter < entry.Tick)
+            {
+                return 0;
+            }
+
+            if (counter == entry.Tick)
+            {
+                var orb = (hero.ScriptHost as IEntityWorldContext)?.SpawnEntityBySpriteIndex(hero, false, 19, hero.PosX, hero.PosY, unchecked(hero.PosZ + 0x80000), 0);
+                if (orb is null)
+                {
+                    continue;
+                }
+
+                unchecked
+                {
+                    TomeWords.Write274(orb, entry.P0);
+                    orb.DelayOrAngleOrEntityId = entry.P1;
+                    orb.ItemState = entry.P2;
+                    TomeWords.WriteAiWord(orb, 0, entry.P3);
+                    TomeWords.WriteAiWord(orb, 1, 1);
+                    TomeWords.WriteAiWord(orb, 2, 0);
+                    TomeWords.WriteAiWord(orb, 3, (entry.Base + entry.P3 * counter) % 256);
+                    TomeWords.WriteAiWord(orb, 4, entry.Duration - counter);
+                }
+            }
+        }
+
+        hero.ItemHealCounter = 0;
+        hero.ItemUsePhase = 1;
+        return 0;
+    }
+
+    private static int Heal(EntityScriptProxy hero)
+    {
+        var guard = PlayerManager.TomeSlopeGuard(hero);
+        if (guard != 0)
+        {
+            return guard;
+        }
+
+        var call = unchecked(hero.ItemHealCounter + 1);
+        hero.ItemHealCounter = call;
+        if (call == 30)
+        {
+            var host = hero.ScriptHost;
+            if (host is IEntityWorldContext world)
+            {
+                HeroHeals.LargePotion(world, host.GameState, hero);
+            }
+
+            host?.SoundPlayer?.PlaySfx(Sound);
+        }
+
+        if (call >= 60)
+        {
+            hero.TargetAnimationId = PlayerManager.TomeEndAnimationId;
+            hero.ItemUsePhase = 2;
+        }
+
+        return 0;
+    }
+
+    private static int Wait(EntityScriptProxy hero, IReadOnlyList<EntityScriptProxy> entities, int count)
+    {
+        if (hero.TargetAnimationId == PlayerManager.TomeEndAnimationId)
+        {
+            return 0;
+        }
+
+        if (count <= 0)
+        {
+            return 1;
+        }
+
+        foreach (var entity in entities)
+        {
+            if (entity.Slot >= 1 && entity.Slot <= count && entity.SpriteType == 19 && TomeWords.ReadAiWord(entity, 4) > 0)
+            {
+                return 0;
+            }
+        }
+
+        return 1;
+    }
+}
