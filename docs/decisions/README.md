@@ -137,3 +137,5 @@ This folder records the architecture decisions of this repository: architecture,
 | ADR-0121 | The bomb and the bean take part in the tick of their birth; the keys of h3 were made on a bench without the slot index | Accepted | 2026-11-01 |
 | ADR-0122 | The water tome 1 is driven by the pilot `0x80035790`, its orbs by C75 registered for the sprite type 19 alone, and an orb is released once | Accepted | 2026-11-01 |
 | ADR-0123 | The water tome 2 shares the pilot and C75 of the water tome 1, with its own table, a full heal and the sound `0x30` | Accepted | 2026-11-02 |
+
+| ADR-0124 | The magic pot is driven by A20 and C74 for the sprite type `0x199` alone, and A20 marks it with the logical Z marker | Accepted | 2026-11-02 |
