@@ -12,7 +12,7 @@ using Alundra.Session;
 namespace Alundra.Ai.Items;
 
 /// <summary>
-/// E20.h4f1 (docs/plan-e20-heros.md section 1.31.9, D-H4F1-1 to D-H4F1-12): the water tome 1, the item <c>0x2D</c>: the table of the births of the pilot <c>0x80035790</c> (<see cref="Table"/>), the native handler C75 (<c>0x8007BD8C</c>, slot C) for the sprite type 19, the orb (<see cref="OrbTick(EntityScriptProxy, IEntityWorldContext, GameState)"/>),
+/// E20.h4f1 (docs/plan-e20-heros.md section 1.31.9, D-H4F1-1 to D-H4F1-12) and E20.h4f2 (section 1.31.10, D-H4F2-1 to D-H4F2-11): the water tomes 1 and 2, the items <c>0x2D</c> and <c>0x2E</c>, which share the pilot <c>0x80035790</c>, the orb C75 and the cancellation: the table of the births of the pilot for the water 1 (<see cref="Table"/>, and <see cref="Table2"/> for the water 2), the native handler C75 (<c>0x8007BD8C</c>, slot C) for the sprite type 19, the orb (<see cref="OrbTick(EntityScriptProxy, IEntityWorldContext, GameState)"/>),
 /// and the cancellation <c>0x80034C54</c> (<see cref="Cancel(EntityScriptProxy)"/>). The pilot <c>0x80035790</c> (<see cref="Drive(EntityScriptProxy)"/>, the phase A2 of the slice) is wired in production by the phase B (T2): the three entries <c>0x2D</c> of the item in use in <see cref="PlayerManager"/> (the start of the tomes of h4a, <see cref="Drive(EntityScriptProxy)"/>, <see cref="Cancel(EntityScriptProxy)"/>) and the key of C75 in <see cref="NativeSpriteRegistry.CreateForProduction"/> (the cancellation of <c>0x2E</c> is h4f2's). The heal <c>0x80032F84</c> is
 /// <see cref="HeroHeals.LargeHeart"/> (E20.e0c). The program A254 of the sprite 19 is empty and its E0 is in line in <see cref="EventProgramRunner"/>: neither is registered.
 /// <list type="bullet">
@@ -52,14 +52,22 @@ internal static class WaterTome1Ai
         new TableEntry(80, 1024, 3072, 16, 7, 170, 340),
     };
 
-    /// <summary>SKELETON (E20.h4f2 phase A, tests first): the table of the water tome 2 (<c>0x8002357C</c>).</summary>
-    internal static IReadOnlyList<TableEntry> Table2 { get; } = Array.Empty<TableEntry>();
+    /// <summary>
+    /// E20.h4f2 (D-H4F2-1): the table of the water tome 2 (<c>0x8002357C</c>, MEASURED by <c>e20-h4f2/t1/dump_table2.py</c>: six records of 14 bytes and the sentinel <c>0xFFFF</c> at <c>0x800235D0</c>, 43 half-words): three big orbs at the counters 40, 60 and 80 (the world ticks 42, 62 and 82), 85 steps of the angle apart, on a fixed ellipse (p0 = p1 = 3 584, no step p2), then three small ones at the counters 100, 120 and 140
+    /// that turn the other way (p3 = -6) and breathe between 2 048 and 3 072 (the steps p2 = 32).
+    /// </summary>
+    internal static IReadOnlyList<TableEntry> Table2 { get; } = new[]
+    {
+        new TableEntry(40, 3584, 3584, 0, 8, 0, 350),
+        new TableEntry(60, 3584, 3584, 0, 8, 85, 350),
+        new TableEntry(80, 3584, 3584, 0, 8, 170, 350),
+        new TableEntry(100, 2048, 3072, 32, -6, 128, 390),
+        new TableEntry(120, 2048, 3072, 32, -6, 213, 390),
+        new TableEntry(140, 2048, 3072, 32, -6, 42, 390),
+    };
 
-    /// <summary>SKELETON (E20.h4f2 phase A, tests first): the pilot for the item given.</summary>
-    internal static int Drive(EntityScriptProxy hero, uint item) => 0;
-
-    /// <summary>SKELETON (E20.h4f2 phase A, tests first): the pilot for the item given, with the entities and the count given.</summary>
-    internal static int Drive(EntityScriptProxy hero, uint item, IReadOnlyList<EntityScriptProxy> entities, int count) => 0;
+    /// <summary>The item the pilot takes the table, the heal and the sound of the water tome 1 for (<c>0x2D</c>, the two comparisons of <c>a0</c> in the pilot, D-H4F2-1); every other item the pilot is called with is the water tome 2 (<c>0x2E</c>).</summary>
+    private const uint WaterTome1Item = 0x2D;
 
     /// <summary>The corrected release of production (Q-H4F1-1, answer A): the orb is released once.</summary>
     internal const bool ReleaseOnce = true;
@@ -229,20 +237,29 @@ internal static class WaterTome1Ai
     /// <b>Phase 1</b>: the guard, then the heal counter up by one (signed); at 30 the heal (<see cref="HeroHeals.LargeHeart"/>, E20.e0c) and the sound <c>0x31</c> (<see cref="NativeEffects.LifeVesselSfx"/>) once; at 60 or more the end pose <c>0x34</c> and the phase 2; the answer is 0. <b>Phase 2</b>, with no guard: 0 while the animation is <c>0x34</c>; otherwise 1 when the count is 0 or less; otherwise the slots 1 to the count INCLUDED
     /// are swept, an entity of the type 19 with a duration (<c>+0x290</c>) above zero (signed) answers 0 whatever its STATUS (an orb dead or deactivated still holds the item until it is recycled), and 1 when none does. Any other phase, negative ones included: 0, nothing written. The hero is not moved.
     /// </summary>
-    internal static int Drive(EntityScriptProxy hero)
-        => hero.ScriptHost is IEntityWorldContext world
-            ? Drive(hero, world.SpawnedEntities, TargetQuery.StoredCount(world.SpawnedEntities))
-            : Drive(hero, Array.Empty<EntityScriptProxy>(), -1);
+    internal static int Drive(EntityScriptProxy hero) => Drive(hero, WaterTome1Item);
 
-    /// <summary>The pilot with the entities and the count given (the word <c>[0x80134360]</c> of the vectors, -1 included: no slot): see <see cref="Drive(EntityScriptProxy)"/>.</summary>
-    internal static int Drive(EntityScriptProxy hero, IReadOnlyList<EntityScriptProxy> entities, int count)
+    /// <summary>The pilot with the entities and the count given (the word <c>[0x80134360]</c> of the vectors, -1 included: no slot): see <see cref="Drive(EntityScriptProxy)"/>. The item is the water tome 1 (<c>0x2D</c>), as the entries of E20.h4f1 always were.</summary>
+    internal static int Drive(EntityScriptProxy hero, IReadOnlyList<EntityScriptProxy> entities, int count) => Drive(hero, WaterTome1Item, entities, count);
+
+    /// <summary>
+    /// E20.h4f2 (D-H4F2-2): the pilot for the item given, the entities and the count of the world: the production entry of the water tome 2 (the binary passes <c>[0x80127164]</c>, the item in use, as <c>a0</c>). The ONLY difference between the two tomes is two comparisons of <c>a0</c> with <c>0x2D</c> (<c>0x800357F8-0x80035810</c> and <c>0x80035984-0x800359B4</c>): the item <c>0x2D</c> takes the <see cref="Table"/>,
+    /// <see cref="HeroHeals.LargeHeart"/> and the sound <see cref="NativeEffects.LifeVesselSfx"/> (<c>0x31</c>), every other item the <see cref="Table2"/>, <see cref="HeroHeals.LargePotion"/> (the life to the maximum, eight rings, even at full life) and the sound <see cref="NativeEffects.FullHealSfx"/> (<c>0x30</c>); the guard, the births, the phases, the sweep and the end are the same.
+    /// </summary>
+    internal static int Drive(EntityScriptProxy hero, uint item)
+        => hero.ScriptHost is IEntityWorldContext world
+            ? Drive(hero, item, world.SpawnedEntities, TargetQuery.StoredCount(world.SpawnedEntities))
+            : Drive(hero, item, Array.Empty<EntityScriptProxy>(), -1);
+
+    /// <summary>The pilot for the item given with the entities and the count given (the word <c>[0x80134360]</c> of the vectors, -1 included: no slot): see <see cref="Drive(EntityScriptProxy, uint)"/>.</summary>
+    internal static int Drive(EntityScriptProxy hero, uint item, IReadOnlyList<EntityScriptProxy> entities, int count)
     {
         switch (hero.ItemUsePhase)
         {
             case 0:
-                return Birth(hero);
+                return Birth(hero, item);
             case 1:
-                return Heal(hero);
+                return Heal(hero, item);
             case 2:
                 return Wait(hero, entities, count);
             default:
@@ -250,7 +267,7 @@ internal static class WaterTome1Ai
         }
     }
 
-    private static int Birth(EntityScriptProxy hero)
+    private static int Birth(EntityScriptProxy hero, uint item)
     {
         var guard = PlayerManager.TomeSlopeGuard(hero);
         if (guard != 0)
@@ -259,7 +276,7 @@ internal static class WaterTome1Ai
         }
 
         var counter = hero.ItemUseCounter;
-        foreach (var entry in Table)
+        foreach (var entry in item == WaterTome1Item ? Table : Table2)
         {
             if (counter < entry.Tick)
             {
@@ -299,7 +316,7 @@ internal static class WaterTome1Ai
         }
     }
 
-    private static int Heal(EntityScriptProxy hero)
+    private static int Heal(EntityScriptProxy hero, uint item)
     {
         var guard = PlayerManager.TomeSlopeGuard(hero);
         if (guard != 0)
@@ -314,10 +331,17 @@ internal static class WaterTome1Ai
             var host = hero.ScriptHost;
             if (host is IEntityWorldContext world)
             {
-                HeroHeals.LargeHeart(world, host.GameState, hero);
+                if (item == WaterTome1Item)
+                {
+                    HeroHeals.LargeHeart(world, host.GameState, hero);
+                }
+                else
+                {
+                    HeroHeals.LargePotion(world, host.GameState, hero); // no guard: at full life too (D-H4F2-5).
+                }
             }
 
-            host?.SoundPlayer?.PlaySfx(NativeEffects.LifeVesselSfx);
+            host?.SoundPlayer?.PlaySfx(item == WaterTome1Item ? NativeEffects.LifeVesselSfx : NativeEffects.FullHealSfx);
         }
 
         if (call >= EndCall)
