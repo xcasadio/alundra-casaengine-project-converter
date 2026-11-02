@@ -31,8 +31,8 @@ internal static class BeansAi
     /// <summary>The program code of E21 in slot E.</summary>
     internal const int DeactivateCode = 21;
 
-    /// <summary>The sprite type of the magic pot (<c>0x199</c>, the only place of the image where the constant appears is <c>0x8007F7E8</c>, in E21).</summary>
-    internal const int PotSpriteType = 0x199;
+    /// <summary>The sprite type of the magic pot (<c>0x199</c>, the only place of the image where the constant appears is <c>0x8007F7E8</c>, in E21): read from <see cref="Props.MagicPotAi.SpriteType"/> (E20.h3d, D-H3D-1).</summary>
+    internal const int PotSpriteType = Props.MagicPotAi.SpriteType;
 
     /// <summary>The sound of every refusal of the start (<c>0x8003453C</c>'s, the same as the frame's).</summary>
     private const int RefusalSound = 3;

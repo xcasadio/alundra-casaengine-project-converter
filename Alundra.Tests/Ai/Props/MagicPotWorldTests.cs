@@ -149,7 +149,8 @@ public sealed class MagicPotWorldTests : IDisposable
         Assert.Equal((3u, 4u, 4u, 5u), (s[146].PotAnimation, s[147].PotAnimation, s[176].PotAnimation, s[177].PotAnimation));
         Assert.Equal(("99.0000", 194), (MagicPotKeyRow.PrintZ(s.Values.Max(x => x.HeroZ)), s.Values.First(x => x.HeroZ == s.Values.Max(y => y.HeroZ)).Tick));
         Assert.Equal((1, 213), (s[213].HeroGround, s.Values.Where(x => x.Tick > 195 && x.HeroGround == 1).Min(x => x.Tick)));
-        Assert.Equal(new[] { 31, 86, 31 }, s.Values.SelectMany(x => x.Sounds).Where(MagicPotSample.PotSounds.Contains).ToArray());
+        // the sounds of the pot's sheet: 31 at the awakening (64) and at each sinking (119, 215), 86 at the return (177).
+        Assert.Equal(new[] { (64, 31), (119, 31), (177, 86), (215, 31) }, s.Values.SelectMany(x => x.Sounds.Where(MagicPotSample.PotSounds.Contains).Select(sound => (x.Tick, sound))).ToArray());
     }
 
     // -----------------------------------------------------------------------------------------

@@ -1,4 +1,4 @@
-16d8fbdf05a636cfc6948d333ca4e566eeb9cc4f *./README.md
+c7496811fbb781f22490d7c39ce249e4da5d3e02 *./README.md
 0e5809bcbe740aa1976dfbb20ee0585c6f4af05d *./keys/goldens_pot.json
 590a830d27ad54158615f53e53c24706dce341cd *./keys/goldens_pot_extra.json
 819e1793ee05840e666595124fa532f68ec2611e *./keys/m144_full_hold25.txt
@@ -149,3 +149,16 @@ d6ed663614b2cfd4b66a3b253834e3e09215b6d8 *./t0bis/suite_wired/part6.Release.txt
 b268a0c4af8ee8416dafaa0c2b7754947f92a5f5 *./t0bis/suite_wired/part7.Release.txt
 194650f72973d707b83209697d02e79867cf13c8 *./t0bis/suite_wired/pot_loads_by_test.txt
 fdbd37b14c20bceceef33dc59ce23b7200d068c5 *./t0bis/suite_wired/tests_with_a_pot.txt
+bf4323452c1e449cf8806fb039252a1327f6dded *./t1/red-before.tsv
+20dd302007fd0f416f800ce1ca32daaa20ca8568 *./t1/results.md
+144661988a074ff2a42442ca812d2ae9bd29d455 *./t1/suite/Release.summary
+e33e178f889b95dbb49dad965446dc17274d590b *./t1/suite/part.sh
+28ca4b3a92da2bcec9a8c1e466500856669dd242 *./t1/suite/part1.Release.txt
+378cf14769498ce3ee51c057a10fe9b200a79cde *./t1/suite/part2.Release.txt
+16ff4f3601b5926230aa7868a3a31c2528a3351c *./t1/suite/part3a.Release.txt
+74cd964ac7bbe84dad304e3ddf5fe12c3ffca104 *./t1/suite/part3b.Release.txt
+3bddd41766f05f1bb83903c1b62d139f29386bbc *./t1/suite/part4.Release.txt
+35dd736b3857fdc2bda8c7550bb1b39a76f11753 *./t1/suite/part5.Release.txt
+6bab62172dacfa2bca1354c4e4011a1512b1acdb *./t1/suite/part6.Release.txt
+b268a0c4af8ee8416dafaa0c2b7754947f92a5f5 *./t1/suite/part7.Release.txt
+489dc1eeeb7d5067d8a402656daf884d5d93525b *./t1/tests.txt
