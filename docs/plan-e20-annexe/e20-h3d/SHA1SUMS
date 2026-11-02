@@ -193,3 +193,13 @@ b8a74dbdf383af100d61fdf641b02c62421054d8 *./t2/suite/part4.Debug.txt
 322840919ea296db5bcdfeee675b9a0e7b22f456 *./t2/suite/part6.Release.txt
 7d3057bd70cda08bcb23dd932d63c641f7743543 *./t2/suite/part7.Debug.txt
 e851ac7cfd27e7757804e0ef801ca671a15554ce *./t2/suite/part7.Release.txt
+fafd7d4b84dbcb0703fdc4d6c6b9f4cc4fa83f69 *t4/results.md
+809e51386edcb222e0352ede9059a991a8bc8f3d *t4/suite/part.sh
+a58395f5d7a3d8e31505b6c0185ee0366cf359cd *t4/suite/part1.Release.txt
+e26a9fe236725fe5657773dfe1146d0ce72c4767 *t4/suite/part2.Release.txt
+2d6ae238f66d13724e99007096bdbee6fcf28e2f *t4/suite/part3a.Release.txt
+191bacaafb9ca6135f48401e669d3e4c839072d2 *t4/suite/part3b.Release.txt
+c4de3d16222ea89438f4dd7faf5dab7dbb319a78 *t4/suite/part4.Release.txt
+1770b75209103f3b8dd05f55697cf0fe582bd71a *t4/suite/part5.Release.txt
+761b6a7f33e6dd64a8e006bf5a25f0e18f55588a *t4/suite/part6.Release.txt
+b268a0c4af8ee8416dafaa0c2b7754947f92a5f5 *t4/suite/part7.Release.txt
