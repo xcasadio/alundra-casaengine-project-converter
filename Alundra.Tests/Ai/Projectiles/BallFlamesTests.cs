@@ -250,7 +250,7 @@ public sealed class BallFlamesTests : IDisposable
         Assert.Equal(2, BallAi.Keys.Count);
         Assert.Equal(Sum().Count, production.Count);
         Assert.Equal(Sum().Count, runner.Count);
-        Assert.Equal(6 + 1 + PickupAi.Keys.Count + ChestAi.Keys.Count + ChargedArrowAi.Keys.Count + ArrowAi.Keys.Count + PillarAi.Keys.Count + LiftableAi.Keys.Count + LiftableAi.BreakKeys.Count + LiftableAi.C4Keys.Count + BallAi.Keys.Count + BombAi.Keys.Count + BombLidAi.Keys.Count + TorchAi.Keys.Count + BrambleAi.Keys.Count + WaterDropAi.Keys.Count + EarthTome1Ai.Keys.Count + EarthTome2Ai.Keys.Count + FireTome2Ai.Keys.Count + FireTome1Ai.Keys.Count + BeansAi.Keys.Count + WindTome2Ai.Keys.Count + WaterTome1Ai.Keys.Count, production.Count);
+        Assert.Equal(6 + 1 + PickupAi.Keys.Count + ChestAi.Keys.Count + ChargedArrowAi.Keys.Count + ArrowAi.Keys.Count + PillarAi.Keys.Count + LiftableAi.Keys.Count + LiftableAi.BreakKeys.Count + LiftableAi.C4Keys.Count + BallAi.Keys.Count + BombAi.Keys.Count + BombLidAi.Keys.Count + TorchAi.Keys.Count + BrambleAi.Keys.Count + WaterDropAi.Keys.Count + EarthTome1Ai.Keys.Count + EarthTome2Ai.Keys.Count + FireTome2Ai.Keys.Count + FireTome1Ai.Keys.Count + BeansAi.Keys.Count + WindTome2Ai.Keys.Count + WaterTome1Ai.Keys.Count + MagicPotAi.Keys.Count, production.Count);
         foreach (var registry in new[] { production, runner })
         {
             foreach (var (slot, code) in BallAi.Keys)

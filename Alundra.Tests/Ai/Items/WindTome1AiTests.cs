@@ -6,6 +6,7 @@ using System.Linq;
 using Xunit;
 using Alundra.Ai;
 using Alundra.Ai.Items;
+using Alundra.Ai.Props;
 using Alundra.Entities;
 using Alundra.Hero;
 using Alundra.Maps;
@@ -57,7 +58,7 @@ public sealed class WindTome1AiTests : IDisposable
     public void E1_NoKeyIsAddedToTheRegistryOfProduction_TheCountIsTheOneOfTheStartingHead()
     {
         // The registry of production holds 31 keys at the head of h4e1 (t0/list_d.txt); the wind tome 1 adds none (E1 in line, the sprite 22 has no handler).
-        Assert.Equal(31 + BeansAi.Keys.Count + WindTome2Ai.Keys.Count + WaterTome1Ai.Keys.Count, NativeSpriteRegistry.CreateForProduction().Count); // E20.h3c: the 31 keys of the head of h4e1 the two of the beans (C73, E21) the one of the wind tome 2 (C65, E20.h4e2) and the one of the water tome 1 (C75, E20.h4f1).
+        Assert.Equal(31 + BeansAi.Keys.Count + WindTome2Ai.Keys.Count + WaterTome1Ai.Keys.Count + MagicPotAi.Keys.Count, NativeSpriteRegistry.CreateForProduction().Count); // E20.h3c: the 31 keys of the head of h4e1 the two of the beans (C73, E21) the one of the wind tome 2 (C65, E20.h4e2) and the one of the water tome 1 (C75, E20.h4f1) and the two of the magic pot (A20, C74, E20.h3d).
     }
 
     [Fact]
