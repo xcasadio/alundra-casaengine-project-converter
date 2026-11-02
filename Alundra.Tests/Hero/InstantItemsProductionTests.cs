@@ -101,18 +101,18 @@ public sealed class InstantItemsProductionTests : IDisposable
         Assert.Equal(0u, rig.Hero.ItemInUse);
     }
 
-    /// <summary>The entries that h1 does not carry stay what they were: the silent stub of h0a that remains (<c>0x2E</c>, E20.h4f2) journals its start (the paired positive of the test above); the beans (E20.h3c, <c>0x1F</c>), the cape (E20.h2), the bomb and the tomes are wired and journal no stub.</summary>
+    /// <summary>The entries that h1 does not carry stay what they were: the beans (E20.h3c, <c>0x1F</c>), the cape (E20.h2), the bomb and the tomes (the water tome 2, <c>0x2E</c>, since E20.h4f2, the last of the stubs of h0a) are wired and journal no stub.</summary>
     [Theory]
-    [InlineData(0x1Fu, false)]
-    [InlineData(0x2Eu, true)]
-    [InlineData(0x20u, false)]
-    [InlineData(0x23u, false)]
-    [InlineData(0x2Bu, false)]
-    [InlineData(0x2Cu, false)]
-    [InlineData(0x2Fu, false)]
-    [InlineData(0x30u, false)]
-    [InlineData(0x31u, false)]
-    public void P7_TheEntriesOfTheOtherSlices_StayTheirs_TheStubsAreStillSilent(uint item, bool isStub)
+    [InlineData(0x1Fu)]
+    [InlineData(0x2Eu)]
+    [InlineData(0x20u)]
+    [InlineData(0x23u)]
+    [InlineData(0x2Bu)]
+    [InlineData(0x2Cu)]
+    [InlineData(0x2Fu)]
+    [InlineData(0x30u)]
+    [InlineData(0x31u)]
+    public void P7_TheEntriesOfTheOtherSlices_StayTheirs_NoneIsAStubAnyMore(uint item)
     {
         var rig = NewRig(item);
         var journal = new List<string>();
@@ -120,16 +120,7 @@ public sealed class InstantItemsProductionTests : IDisposable
 
         Front(rig);
 
-        if (isStub)
-        {
-            Assert.Equal(new[] { $"start 0x{item:X2}" }, journal);
-            Assert.Empty(rig.Sounds.Requests); // a stub plays no sound
-            Assert.Equal(0u, rig.Hero.ItemInUse);
-        }
-        else
-        {
-            Assert.DoesNotContain(journal, entry => entry.StartsWith("start", StringComparison.Ordinal));
-        }
+        Assert.DoesNotContain(journal, entry => entry.StartsWith("start", StringComparison.Ordinal));
     }
 
     /// <summary>The four holes of the table refuse with the sound 3 and start nothing, with no seam; <c>0x2A</c> is owned WITHOUT <c>0x26</c> (else the promotion would swap it before the refusal).</summary>

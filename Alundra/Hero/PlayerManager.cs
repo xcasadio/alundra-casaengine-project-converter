@@ -902,7 +902,7 @@ public static class PlayerManager
         {
             WindTome2Ai.Cancel(player);
         }
-        else if (item == WaterTome1Item)
+        else if (item == WaterTome1Item || item == WaterTome2Item)
         {
             WaterTome1Ai.Cancel(player);
         }
@@ -1177,8 +1177,11 @@ public static class PlayerManager
     /// <summary>E20.h4e2 (phase B): the wind tome 2, the item <c>0x32</c>; its start is the start of the tomes of h4a (<see cref="TomeStart"/>), its driver and its cancellation are <see cref="WindTome2Ai"/>'s (the last of the tome stubs of h0a).</summary>
     private const uint WindTome2Item = 0x32;
 
-    /// <summary>E20.h4f1 (phase B): the water tome 1, the item <c>0x2D</c>; its start is the start of the tomes of h4a (<see cref="TomeStart"/>), its driver and its cancellation are <see cref="WaterTome1Ai"/>'s (the item <c>0x2E</c> stays the last named stub, E20.h4f2).</summary>
+    /// <summary>E20.h4f1 (phase B): the water tome 1, the item <c>0x2D</c>; its start is the start of the tomes of h4a (<see cref="TomeStart"/>), its driver and its cancellation are <see cref="WaterTome1Ai"/>'s (the item <c>0x2E</c> is the water tome 2, <see cref="WaterTome2Item"/>).</summary>
     private const uint WaterTome1Item = 0x2D;
+
+    /// <summary>E20.h4f2 (phase B): the water tome 2, the item <c>0x2E</c>; its start is the start of the tomes of h4a (<see cref="TomeStart"/>), its driver is the shared pilot of the water tomes with the item as its argument (<see cref="WaterTome1Ai.Drive(EntityScriptProxy, uint)"/>, the table <c>0x8002357C</c> and the full heal), its cancellation is <see cref="WaterTome1Ai"/>'s (the last of the stubs of h0a).</summary>
+    private const uint WaterTome2Item = 0x2E;
 
     /// <summary>E20.h2 (phase B): the sand cape, the item <c>0x20</c>; its start, driver and cancellation are <see cref="SandCape"/>'s (the cancellation is the default one of the binary, <c>0x800351A0</c>: the item freed and nothing else).</summary>
     private const uint SandCapeItem = 0x20;
@@ -1200,7 +1203,7 @@ public static class PlayerManager
             return 1;
         }
 
-        var answer = ItemStartForTests is { } start ? start(player, item) : item == BombItem ? BombAi.Start(player) : item == BeansItem ? BeansAi.Start(player) : item == HerbItem ? InstantItems.StartHerb(player, item) : item == LargePotionItem ? InstantItems.StartLargePotion(player, item) : item == ExtractItem ? InstantItems.StartLargeCrystal(player, item) : item == BrewItem ? InstantItems.StartBrew(player, item) : item == SmallPotionItem ? InstantItems.StartSmallPotion(player, item) : item == EarthTome1Item || item == EarthTome2Item || item == FireTome1Item || item == FireTome2Item || item == WindTome1Item || item == WindTome2Item || item == WaterTome1Item ? TomeStart(player, item) : item == SandCapeItem ? SandCape.Start(player) : ItemStartStub(item);
+        var answer = ItemStartForTests is { } start ? start(player, item) : item == BombItem ? BombAi.Start(player) : item == BeansItem ? BeansAi.Start(player) : item == HerbItem ? InstantItems.StartHerb(player, item) : item == LargePotionItem ? InstantItems.StartLargePotion(player, item) : item == ExtractItem ? InstantItems.StartLargeCrystal(player, item) : item == BrewItem ? InstantItems.StartBrew(player, item) : item == SmallPotionItem ? InstantItems.StartSmallPotion(player, item) : item == EarthTome1Item || item == EarthTome2Item || item == FireTome1Item || item == FireTome2Item || item == WindTome1Item || item == WindTome2Item || item == WaterTome1Item || item == WaterTome2Item ? TomeStart(player, item) : item == SandCapeItem ? SandCape.Start(player) : ItemStartStub(item);
         if (answer == 0)
         {
             player.ItemInUse = item;
@@ -1215,7 +1218,7 @@ public static class PlayerManager
     private static bool IsHoleOfTheItemTable(uint item) => item is 0x21 or 0x22 or 0x28 or 0x2A;
 
     /// <summary>
-    /// E20.h0a (D-H-3): the start of an item that another slice carries (h1 the healings <c>0x24</c> to <c>0x27</c> and <c>0x29</c>, h3 the bomb <c>0x23</c> and the beans <c>0x1F</c>, h2 the cape <c>0x20</c>, h4 the tomes <c>0x2B</c> to <c>0x32</c>; once each slice is done the stub left is <c>0x2E</c>, E20.h4f2):
+    /// E20.h0a (D-H-3): the start of an item that another slice carries (h1 the healings <c>0x24</c> to <c>0x27</c> and <c>0x29</c>, h3 the bomb <c>0x23</c> and the beans <c>0x1F</c>, h2 the cape <c>0x20</c>, h4 the tomes <c>0x2B</c> to <c>0x32</c>; once each slice is done no item is left to a stub):
     /// a named stub that answers 1 with no sound, like a start whose birth fails (<c>0x80034290</c>). Each slice replaces its entry.
     /// </summary>
     private static int ItemStartStub(uint item)
@@ -2146,7 +2149,7 @@ public static class PlayerManager
             return;
         }
 
-        var answer = ItemDriverForTests is { } driver ? driver(player, item) : item == BombItem ? BombAi.Drive(player) : item == BeansItem ? BeansAi.Drive(player) : item == EarthTome1Item ? EarthTome1Ai.Driver(player) : item == EarthTome2Item ? EarthTome2Ai.Driver(player) : item == FireTome1Item ? FireTome1Ai.Drive(player) : item == FireTome2Item ? FireTome2Ai.Driver(player) : item == WindTome1Item ? WindTome1Ai.Drive(player) : item == WindTome2Item ? WindTome2Ai.Drive(player) : item == WaterTome1Item ? WaterTome1Ai.Drive(player) : item == SandCapeItem ? SandCape.Drive(player) : ItemDriverStub(item);
+        var answer = ItemDriverForTests is { } driver ? driver(player, item) : item == BombItem ? BombAi.Drive(player) : item == BeansItem ? BeansAi.Drive(player) : item == EarthTome1Item ? EarthTome1Ai.Driver(player) : item == EarthTome2Item ? EarthTome2Ai.Driver(player) : item == FireTome1Item ? FireTome1Ai.Drive(player) : item == FireTome2Item ? FireTome2Ai.Driver(player) : item == WindTome1Item ? WindTome1Ai.Drive(player) : item == WindTome2Item ? WindTome2Ai.Drive(player) : item == WaterTome1Item ? WaterTome1Ai.Drive(player) : item == WaterTome2Item ? WaterTome1Ai.Drive(player, item) : item == SandCapeItem ? SandCape.Drive(player) : ItemDriverStub(item);
         if (player.ItemUseCounter < int.MaxValue)
         {
             player.ItemUseCounter++;

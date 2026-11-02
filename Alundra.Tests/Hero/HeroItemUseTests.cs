@@ -309,25 +309,30 @@ public sealed class HeroItemUseTests : IDisposable
     }
 
     [Fact]
-    public void A4_TheStubOfAnItemAnotherSliceCarries_StartsNothing_PlaysNoSound_AndJournalsTheCall_TheSeamedStartDoesPutTheItemInUse()
+    public void A4_TheSeamedStartOfTheWaterTome2_PutsTheItemInUse_AndNoStubIsJournaled()
     {
-        // E20.h3b: the bomb 0x23 is no stub any more (its entries are BombAi's); E20.h2: nor is the cape 0x20 (SandCape's); E20.h3c: nor are the beans 0x1F (BeansAi's); E20.h4f1: nor is the water tome 1 0x2D (WaterTome1Ai's); the item 0x2E (h4f2) is still one.
-        const uint Stub = 0x2E;
-        var rig = NewRig(item: (int)Stub);
+        // E20.h3b: the bomb 0x23 is no stub any more (its entries are BombAi's); E20.h2: nor is the cape 0x20 (SandCape's); E20.h3c: nor are the beans 0x1F (BeansAi's); E20.h4f1: nor is the water tome 1 0x2D (WaterTome1Ai's); E20.h4f2: nor is the water tome 2 0x2E, the last one, so the
+        // half of this test that read the journal of the stub is gone (no item of the table reaches a stub any more): what stays is the half by the seam, which puts the item 0x2E in use.
+        const uint Item = 0x2E;
+        var rig = NewRig(item: (int)Item);
         var journal = new List<string>();
         PlayerManager.ItemStubCallsForTests = journal;
 
-        Front(rig, Right);
-        Assert.Equal(new[] { "start 0x2E" }, journal);
-        Assert.Equal(0u, rig.Hero.ItemInUse);
-        Assert.Empty(rig.Sounds.Requests);
-        Assert.Equal(Moving, rig.Hero.TargetAnimationId);
-
         Seams(rig);
-        rig.Hero.TargetAnimationId = Idle;
         Front(rig, Right);
-        Assert.Equal(Stub, rig.Hero.ItemInUse);
-        Assert.Equal(new[] { "start 0x2E" }, journal); // the seam replaced the stub.
+
+        Assert.Equal(Item, rig.Hero.ItemInUse);
+        Assert.Equal(new[] { Item }, rig.Starts);
+        Assert.Empty(journal);
+        Assert.Empty(rig.Sounds.Requests);
+
+        // With no seam the entry of the object is the start of the tomes, not the stub: the journal of the stubs stays empty (the rig has no world, the start answers 1 and puts nothing in use).
+        PlayerManager.ItemStartForTests = null;
+        PlayerManager.ItemDriverForTests = null;
+        PlayerManager.ItemCancelForTests = null;
+        var bare = NewRig(item: (int)Item);
+        Front(bare, Right);
+        Assert.Empty(journal);
     }
 
     [Fact]
