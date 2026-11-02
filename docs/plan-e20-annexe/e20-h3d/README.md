@@ -8,4 +8,6 @@ Annex of `docs/plan-e20-heros.md` section 1.30.4b. `../e20-h3cd-disc/` is the re
 - `t2/`: the T2 (2026-11-02, phase B): `results.md` (red before, green after, the removal proof, the suite of 9 800 tests in Release and Debug, the deviations), `red-before.tsv`, `suite/` (the eight partitions in Release and in Debug, `part.sh`, `Summary.txt`), `removal/` (the real mutation `mutate.sh`, the eight partitions with the enrolment removed, `failed.txt`: 11 red).
 - `keys/`: the keys and vectors of the slice: `goldens_pot.json` (50 vectors), `goldens_pot_extra.json` (the new vectors), `potjump_*.txt`, `walk_a.txt`, `walk_early135.txt`, `walk_nowake.txt`, and `m144_*.txt` (for the recipe only, the oracle of no test), `m144_full_hold25.txt` (T0 bis (a0): one line per tick from the t1, the key of (w6); made on the oracle seeded by D-H3E0B-2).
 
+- `t0bis/`, `t1/`, `t2/`, `t3/`, `t4/`: the rest of the slice (2026-11-02), each with its `results.md`; `t4/` is the fix of the finding of the first verifier, the pots of the map 60.
+
 `SHA1SUMS` lists every file here except itself.

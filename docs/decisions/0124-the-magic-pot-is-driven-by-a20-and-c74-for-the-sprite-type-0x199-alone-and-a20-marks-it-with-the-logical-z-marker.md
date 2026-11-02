@@ -14,12 +14,12 @@
 
 - D-H3D-1 to D-H3D-3: `MagicPotAi` (`Alundra/Ai/Props/MagicPotAi.cs`) implements A20 and C74 as the binary does; the hero's `ForceZ` is written in the pass of the programs, before the physics of the tick. The spark is made at once by the effect stage, with two draws of the generator only if the effect was obtained.
 - D-H3D-4: `MagicPotAi.Register` is enrolled in `NativeSpriteRegistry.CreateForProduction`, keys (A, 20) and (C, 74), for the sprite type `0x199` and no other.
-- D-H3D-5: A20 writes the rest word, then raises `pot.HasLogicalZ = true`, and writes nothing else. This is an exception to D-E0K-1 (the marker raised by `SpawnEntityBySpriteIndex` only): it is not a creation by record, it is the load program of the one type `0x199`. It has the precedent of E20.g1 (D-E20-100). Nothing changes in the controller or in the shared vertical step. The pots of the map 60, under map programs, are not marked (out of the slice).
+- D-H3D-5: A20 writes the rest word and, when the slot C of the pot is native (`ProgramIndexes[C] & 0x7f == 0`, so C74 drives it), raises `pot.HasLogicalZ = true`; it writes nothing else. This is an exception to D-E0K-1 (the marker raised by `SpawnEntityBySpriteIndex` only): it is not a creation by record, it is the load program of the one type `0x199`. It has the precedent of E20.g1 (D-E20-100). Nothing changes in the controller or in the shared vertical step. The six pots of the map 60 hold a native A20 and a map program in the slot C: A20 runs for them, C74 never does, and they are not marked (out of the slice; their behaviour under their scripts is not measured, the opcodes `0x6A` to `0x6C` not being ported).
 
 ## Consequences
 
 - The pot of the map 144 sinks smoothly and the hero stays on it until the end; the great jump reaches the ledge (key of the t204 landing, z 64.0).
 - The pot of the interface path and the pot of the load path are marked the same way; only (w6) of the tests proves that the marker comes from the load.
 - The one-frame delay of D-E19-13 is untouched for the entities of the map; no NPC or intro behaviour moves.
-- The seven pins of the registry add `MagicPotAi.Keys.Count` by derivation; removing the enrolment turns exactly those seven and the four cases of P1 to P3 red.
+- The seven pins of the registry add `MagicPotAi.Keys.Count` by derivation; removing the enrolment turns exactly those seven and the five cases of P1 to P4 red.
 - E19.h2 (theme 3) may generalise the marker to every entity placed by a map; this ADR then stays the record of the pot's case.
