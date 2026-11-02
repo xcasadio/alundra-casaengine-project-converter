@@ -1,0 +1,25 @@
+Série de tests pour D:\development\repo\alundra-casaengine-project-converter\Alundra.Tests\bin\Release\net9.0-windows\Alundra.Tests.dll (.NETCoreApp,Version=v9.0)
+Au total, 1 fichiers de test ont correspondu au modèle spécifié.
+[xUnit.net 00:01:39.92]     Alundra.Tests.Ai.Items.WindTome1ProductionTests.P5_TheInvariants_TheRegistryOfProductionHoldsTheSame31Keys_TheWiredWeaponTypesAreTheSame_NothingIsRegisteredForTheSprite22 [FAIL]
+  Échoué Alundra.Tests.Ai.Items.WindTome1ProductionTests.P5_TheInvariants_TheRegistryOfProductionHoldsTheSame31Keys_TheWiredWeaponTypesAreTheSame_NothingIsRegisteredForTheSprite22 [1 ms]
+  Message d'erreur :
+   Assert.Equal() Failure: Values differ
+Expected: 37
+Actual:   35
+  Arborescence des appels de procédure :
+     at Alundra.Tests.Ai.Items.WindTome1ProductionTests.P5_TheInvariants_TheRegistryOfProductionHoldsTheSame31Keys_TheWiredWeaponTypesAreTheSame_NothingIsRegisteredForTheSprite22() in D:\development\repo\alundra-casaengine-project-converter\Alundra.Tests\Ai\Items\WindTome1ProductionTests.cs:line 122
+   at System.RuntimeMethodHandle.InvokeMethod(Object target, Void** arguments, Signature sig, Boolean isConstructor)
+   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+[xUnit.net 00:01:41.66]     Alundra.Tests.Ai.Items.WindTome1AiTests.E1_NoKeyIsAddedToTheRegistryOfProduction_TheCountIsTheOneOfTheStartingHead [FAIL]
+  Échoué Alundra.Tests.Ai.Items.WindTome1AiTests.E1_NoKeyIsAddedToTheRegistryOfProduction_TheCountIsTheOneOfTheStartingHead [< 1 ms]
+  Message d'erreur :
+   Assert.Equal() Failure: Values differ
+Expected: 37
+Actual:   35
+  Arborescence des appels de procédure :
+     at Alundra.Tests.Ai.Items.WindTome1AiTests.E1_NoKeyIsAddedToTheRegistryOfProduction_TheCountIsTheOneOfTheStartingHead() in D:\development\repo\alundra-casaengine-project-converter\Alundra.Tests\Ai\Items\WindTome1AiTests.cs:line 61
+   at System.RuntimeMethodHandle.InvokeMethod(Object target, Void** arguments, Signature sig, Boolean isConstructor)
+   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+Message du collecteur de données 'Blame' : Tous les tests ont fini de s'exécuter. Le fichier de séquence ne sera pas généré.
+
+Échoué!  - échec :     2, réussite :  1062, ignorée(s) :     0, total :  1064, durée : 7 m 37 s - Alundra.Tests.dll (net9.0)
