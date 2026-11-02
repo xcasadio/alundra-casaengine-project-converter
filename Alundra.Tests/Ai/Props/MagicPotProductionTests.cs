@@ -127,4 +127,22 @@ public sealed class MagicPotProductionTests : IDisposable
         Assert.Equal(16u * 65536, MagicPotVector.RestOf(pot));
         Assert.False(chest.HasLogicalZ);
     }
+
+    [Fact]
+    public void P4_AfterTheLoadOfTheMap60_ThePotsUnderMapPrograms_AreNotMarked_ButTheirRestIsWritten()
+    {
+        var spec = new ArcSpec("E20h3d-p4", "Torla Buggy_ with bar music and random texts", "Torla Buggy_ with bar music and random texts (early version of Torla)-60", Array.Empty<int>(), 0, 0, 0, 2000, RealController: true, Prefabs: true,
+            Arrival: new ArcArrival(660 << 16, 200 << 16, 3 << 20, GameState.ResetAnimationId, 0));
+        using var a = new ArcRun(spec);
+        a.Runner.NativeHandlersEnabled = true;
+        var pots = a.Entities.Where(e => e.SpriteType == MagicPotAi.SpriteType).ToList();
+        Assert.Equal(6, pots.Count);
+        Assert.All(pots, p => Assert.NotEqual(0, p.ProgramIndexes[ScriptHelper.ProgramCTick] & 0x7f)); // D-H3D-5: the C program is the map's.
+
+        a.OneFrame();
+        a.OneFrame();
+
+        Assert.All(pots, p => Assert.False(p.HasLogicalZ));
+        Assert.All(pots, p => Assert.Equal((uint)p.PosZ, MagicPotVector.RestOf(p))); // A20 still ran: the rest word is written.
+    }
 }

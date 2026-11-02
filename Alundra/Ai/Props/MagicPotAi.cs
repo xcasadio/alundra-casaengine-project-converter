@@ -62,7 +62,7 @@ internal static class MagicPotAi
     /// <summary>The rest word <c>+0x274</c>: the Z the pot comes back to.</summary>
     private static int RestZ(EntityScriptProxy pot) => pot.Bytes[0] | (pot.Bytes[1] << 8) | (pot.Bytes[2] << 16) | (pot.Bytes[3] << 24);
 
-    /// <summary>A20 (<c>0x800619DC</c>): the rest word takes the Z of the pot, and the pot is marked (D-H3D-5). Nothing else is written.</summary>
+    /// <summary>A20 (<c>0x800619DC</c>): the rest word takes the Z of the pot, and the pot is marked (D-H3D-5) unless its C program is a map program (the pots of the map 60). Nothing else is written.</summary>
     internal static void Load(EntityScriptProxy pot)
     {
         var z = pot.PosZ;
@@ -70,7 +70,11 @@ internal static class MagicPotAi
         pot.Bytes[1] = (byte)(z >> 8);
         pot.Bytes[2] = (byte)(z >> 16);
         pot.Bytes[3] = (byte)(z >> 24);
-        pot.HasLogicalZ = true;
+        // D-H3D-5: the marker serves the pot that C74 drives. A pot under a map program (the map 60, C index 1, 4, 10) is out of the slice and stays unmarked.
+        if ((pot.ProgramIndexes[ScriptHelper.ProgramCTick] & 0x7f) == 0)
+        {
+            pot.HasLogicalZ = true;
+        }
     }
 
     /// <summary>One tick of C74 (<c>0x8007BB9C</c>) for <paramref name="pot"/>: see the class. The hero's <c>ForceZ</c> is written in the pass of the programs, before the physics of the tick (D-H3D-3).</summary>
