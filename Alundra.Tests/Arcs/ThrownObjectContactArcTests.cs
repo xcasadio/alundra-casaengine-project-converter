@@ -171,7 +171,7 @@ public sealed class ThrownObjectContactArcTests
 
     /// <summary>
     /// (c2) the child stops where it lands. <c>vu</c> is the tick of the first 0x8E of the rock's program; the child is on the ground at <c>vu</c> + 52 (the row of the key, in the position written), and the program's <c>0x59 [137, 0]</c> runs at
-    /// <c>vu</c> + 53: the child is at the same point then, and at the last tick of the key (396). Lines: (r2a) dep_wa_east_156.tsv:324, :325, :397 (Alundra at (156, 440) facing right, walks away to the left from the tick 60 for 40 ticks);
+    /// <c>vu</c> + 53: the child is at the same point then, and at the last tick of the key (395). Lines: (r2a) dep_wa_east_156.tsv:324, :325, :397 (Alundra at (156, 440) facing right, walks away to the left from the tick 60 for 40 ticks);
     /// (r2c) dep_wa_north_492.tsv:317, :318, :397 (Alundra at (252, 492) facing up, walks away downwards from the tick 60 for 40 ticks).
     /// </summary>
     [Theory]

@@ -243,7 +243,7 @@ public sealed class BombHandsWorldTests : IDisposable
             d.Eq($"t{tick} item in use", (uint)item, run.Hero[tick].ItemInUse);
         }
 
-        // The table is empty by 323 (the key's last bomb leaves at 316); the start of 351 is accepted with all the slots free: one bomb, the fuse at 240, the sound 44, the hero in the state 5 with the item in use.
+        // The table is empty by 323 (the key's last bomb leaves at 317: status 4 at 316, gone at 317, keys/h3b/bomb_limit3.txt); the start of 351 is accepted with all the slots free: one bomb, the fuse at 240, the sound 44, the hero in the state 5 with the item in use.
         // (The key prints that bomb in the status 2 at once, like every bomb of the key; the test compares what the plan lists: the bomb, the fuse, the sound and the hero.)
         d.Eq("t351 bombs", 1, run.PresentAt(351).Count);
         d.Eq("t351 fuse", 240, run.PresentAt(351).Select(b => b.Fuse).FirstOrDefault());

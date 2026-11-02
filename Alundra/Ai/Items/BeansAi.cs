@@ -75,7 +75,7 @@ internal static class BeansAi
         => hero.CarriedEntity?.GameplayProxy is EntityScriptProxy held && held.SpriteType == SpriteTypes[0] ? held : null;
 
     /// <summary>
-    /// The start of the beans, <c>0x80034224</c>, for the Circle with the item <c>0x1F</c> equipped: see the class. The bean takes no part in the tick of its birth (the key: status 1 at the tick of the Circle, 2 at the next), as the bomb.
+    /// The start of the beans, <c>0x80034224</c>, for the Circle with the item <c>0x1F</c> equipped: see the class. The bean takes part in the tick of its birth since ADR-0121 (the apparition by the interface raises <c>JoinsBirthTick</c>; the seeded key <c>h3e0b/keys/h3c/beans_basic.txt</c> has the status 2 at the tick of the Circle). The old key, made on a bench without the slot index, showed the status 1 at that tick and 2 at the next: an artefact (O-H-4).
     /// </summary>
     internal static int Start(EntityScriptProxy hero)
     {

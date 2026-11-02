@@ -269,7 +269,7 @@ public sealed class BeansTests : IDisposable
     }
 
     [Fact]
-    public void B1_Start_BirthsTheBeanByTheInterfaceAtTheHero_IndexOneOfTheGlobalPage_LinksBothWays_AndTheBeanDoesNotPlayItsBirthTick()
+    public void B1_Start_BirthsTheBeanByTheInterfaceAtTheHero_IndexOneOfTheGlobalPage_LinksBothWays_AndTheStartItselfRaisesNoBirthTickMarker()
     {
         var bench = BombHandsBench.Create();
         bench.BornAtAnOffset();
@@ -284,7 +284,8 @@ public sealed class BeansTests : IDisposable
         Assert.Same(heroLogic, bean.PlatformEntity);
         Assert.Equal((3 * Px, -5 * Px, 7 * Px), (bench.Hero.RelativeWarpOffsetX, bench.Hero.RelativeWarpOffsetY, bench.Hero.RelativeWarpOffsetZ));
         Assert.Equal(0, bean.Flags2); // not thrown.
-        Assert.False(bean.JoinsBirthTick); // the key: status 1 at the tick of the Circle, 2 at the next.
+        // O-H3E0B-1: the start itself writes no JoinsBirthTick. This pins nothing of production: the bean takes part in the tick of its birth (status 2 at the tick of the Circle, ADR-0121) because the apparition by the interface of the world raises the marker, and this hand bench's interface does not.
+        Assert.False(bean.JoinsBirthTick);
         Assert.Equal(0u, bench.Hero.ItemInUse); // the item is put in use by the caller of the start (the answer 0), not by the start.
     }
 
