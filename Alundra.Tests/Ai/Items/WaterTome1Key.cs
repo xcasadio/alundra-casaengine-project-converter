@@ -36,7 +36,7 @@ internal sealed class WaterTome1Key
 
     internal int LastTick => Rows.Count;
 
-    internal sealed record Meta(int Ticks, uint Seed, int? Hurt, int HeroX, int HeroY, int Hp, int HpMax, string Cells, IReadOnlyList<(int X, int Y)> Targets, IReadOnlyDictionary<int, int[]> Remove);
+    internal sealed record Meta(int Ticks, uint Seed, int? Hurt, int HeroX, int HeroY, int Hp, int HpMax, string Cells, IReadOnlyList<(int X, int Y)> Targets, IReadOnlyDictionary<int, int[]> Remove, int Mp = 4);
 
     internal sealed record KeyHero(uint AnimT, uint AnimC, int X, int Y, int Z, int Fx, int Fy, int Hp);
 
@@ -55,7 +55,18 @@ internal sealed class WaterTome1Key
     internal static WaterTome1Key Load(string name)
     {
         var file = name == "cast_seedB" ? "water1_cast_pf_seedB.json" : "water1_" + name + "_pf.json";
-        using var document = JsonDocument.Parse(File.ReadAllText(AnnexFiles.WaterTome1Annex("disc/keys/" + file)));
+        return Parse(name, AnnexFiles.WaterTome1Annex("disc/keys/" + file));
+    }
+
+    /// <summary>
+    /// E20.h4f2 T1: the key <paramref name="name"/> of the water tome 2 (the item <c>0x2E</c>): the 85 keys of the discovery (<c>disc/keys/water2_&lt;name&gt;_pf.json</c>) and the 12 of the critic (<c>crit2_&lt;name&gt;</c>, <c>critic/xA/crit2_&lt;name&gt;_pf.json</c>), the same rows as the keys of the water tome 1 plus the magic of the scenario (<c>meta.mp</c>).
+    /// </summary>
+    internal static WaterTome1Key LoadWater2(string name)
+        => Parse(name, name.StartsWith("crit2_", StringComparison.Ordinal) ? AnnexFiles.WaterTome2Annex("critic/xA/" + name + "_pf.json") : AnnexFiles.WaterTome2Annex("disc/keys/water2_" + name + "_pf.json"));
+
+    private static WaterTome1Key Parse(string name, string path)
+    {
+        using var document = JsonDocument.Parse(File.ReadAllText(path));
         var root = document.RootElement;
         var rows = new List<Row>();
         foreach (var row in root.GetProperty("rows").EnumerateArray())
@@ -91,7 +102,7 @@ internal sealed class WaterTome1Key
         var hero = meta.GetProperty("hero");
         var hp = meta.GetProperty("herohp");
         return new Meta(meta.GetProperty("ticks").GetInt32(), U(meta.GetProperty("seed")), meta.GetProperty("hurt").ValueKind == JsonValueKind.Number ? meta.GetProperty("hurt").GetInt32() : null, hero[0].GetInt32(), hero[1].GetInt32(), hp[0].GetInt32(), hp[1].GetInt32(),
-            meta.GetProperty("cells").GetString()!, targets, remove);
+            meta.GetProperty("cells").GetString()!, targets, remove, meta.TryGetProperty("mp", out var mp) && mp.ValueKind == JsonValueKind.Number ? mp.GetInt32() : 4);
     }
 
     private static KeyEntity Entity(int slot, JsonElement e)

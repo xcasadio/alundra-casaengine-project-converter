@@ -19,6 +19,9 @@ public static class NativeEffects
     /// <summary>The sound effect of the magic seed (<c>PlaySoundEffect(0x36)</c>, <c>0x8003382C</c>).</summary>
     public const int MagicSeedSfx = 0x36;
 
+    /// <summary>The sound effect of the full heal of the water tome 2 (<c>PlaySoundEffect(0x30)</c>, <c>0x800359B4</c>, E20.h4f2); <c>InstantItems</c> holds a private duplicate of the same value (the extract and the brew), accepted (D-H4F2-3).</summary>
+    public const int FullHealSfx = 0x30;
+
     /// <summary>The global effect of the vessel (bank 0, sprite 14, animation 0): 18 frames, 27 ticks, ends with <c>Destroy</c>.</summary>
     private const int LifeVesselEffect = 14;
 

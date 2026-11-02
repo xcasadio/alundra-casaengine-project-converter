@@ -46,7 +46,7 @@ internal sealed class WaterTome1Run : IDisposable
         => name.Contains("qfix", StringComparison.Ordinal) ? new Settings(true, 2, false) : name.Contains("circfix", StringComparison.Ordinal) ? new Settings(false, 3, true) : new Settings(false, 3, false);
 
     /// <summary>A scenario: the key's own <c>meta</c> (the hero's pixel and life, the blocks, the removals, the seed, the interruption), the relief and the pad of the key's name, or a critic's.</summary>
-    internal sealed record Scenario(string Name, int Ticks, uint Seed, int HeroX, int HeroY, int Hp, int HpMax, int? Hurt, IReadOnlyList<(int X, int Y)> Targets, IReadOnlyDictionary<int, int[]> Remove, Func<int, int, CutBench.Cell>? Field, Func<int, uint> Pad, int? Lock);
+    internal sealed record Scenario(string Name, int Ticks, uint Seed, int HeroX, int HeroY, int Hp, int HpMax, int? Hurt, IReadOnlyList<(int X, int Y)> Targets, IReadOnlyDictionary<int, int[]> Remove, Func<int, int, CutBench.Cell>? Field, Func<int, uint> Pad, int? Lock, int Mp = 4, uint ItemId = Item, bool HeroLogicalZ = false);
 
     private readonly Scenario _scenario;
     private readonly Settings _settings;
@@ -143,6 +143,33 @@ internal sealed class WaterTome1Run : IDisposable
         _ => Spans(),
     };
 
+    /// <summary>
+    /// E20.h4f2 T1: the pad of a key of the water tome 2 (the make-keys scripts of h4f2 and of the critic): the Circle at the tick 1 for all; the walks, the jump and the Circle windows of the key's name (the walks and the jump start at the tick 235 and 240, after the last birth and the heal: the keys of the water tome 1 start at 175).
+    /// </summary>
+    internal static Func<int, uint> Pad2Of(string name) => name switch
+    {
+        "walk_east" => Spans((235, 310, Right)),
+        "walk_south_west" => Spans((235, 275, Down | Left)),
+        "walk_north_into_wall" => Spans((235, 320, Up)),
+        "walk_west_to_edge" => Spans((235, 330, Left)),
+        "jump240" => Spans((240, 242, 0x40u)),
+        "circle_tap_200" => Spans((200, 204, PadState.Circle)),
+        "circle_hold_330_360" => Spans((330, 360, PadState.Circle)),
+        "circle_hold_352_356" => Spans((352, 356, PadState.Circle)),
+        "circle_hold_353_360" or "circle_hold_353_360_circfix" => Spans((353, 360, PadState.Circle)),
+        "circle_hold_392_396" => Spans((392, 396, PadState.Circle)),
+        "circle_hold_393_400" or "circle_hold_393_400_circfix" => Spans((393, 400, PadState.Circle)),
+        "crit2_recast394" or "crit2_recast394_hurt400" or "crit2_recast394_lock400" => Spans((394, 395, PadState.Circle)),
+        "crit2_recast_late" => Spans((440, 441, PadState.Circle)),
+        "crit2_hold_375_400" or "crit2_hold_375_400_circfix" => Spans((375, 400, PadState.Circle)),
+        "crit2_hold_1_300" or "crit2_hold_1_300_circfix" => Spans((1, 300, PadState.Circle)),
+        _ => Spans(),
+    };
+
+    /// <summary>E20.h4f2 T1: the tick of the lock of the controls of a lock key of the water tome 2 (the digits of its name; <c>lock100_one_free</c>: 100), null for the others.</summary>
+    internal static int? LockOf(string name)
+        => name == "lock100_one_free" ? 100 : name.Contains("lock", StringComparison.Ordinal) && System.Text.RegularExpressions.Regex.Match(name, @"(\d+)$") is { Success: true } m ? int.Parse(m.Value, System.Globalization.CultureInfo.InvariantCulture) : null;
+
     /// <summary>The relief of the keys with a field of their own: the wall of the column 5 (<c>0x40</c>), the step of 16 px of the columns 5 to 9 (height byte 1), the deep water of the columns 5 to 12 (the cell bit <c>0x08</c>) or 3 to 5, and the wall of the row 4.</summary>
     internal static Func<int, int, CutBench.Cell>? FieldOf(string name)
     {
@@ -150,6 +177,7 @@ internal sealed class WaterTome1Run : IDisposable
         return name switch
         {
             "wall_col5" => Cols(5, 5, new CutBench.Cell(0x40, 0)),
+            "wall_col3" => Cols(3, 3, new CutBench.Cell(0x40, 0)),
             "step_hb1_col5_9" => Cols(5, 9, new CutBench.Cell(0, 1)),
             "water_cols5_12" => Cols(5, 12, new CutBench.Cell(0, 0, null, 0x08)),
             "hero_in_water_cols3_5" => Cols(3, 5, new CutBench.Cell(0, 0, null, 0x08)),
@@ -163,6 +191,17 @@ internal sealed class WaterTome1Run : IDisposable
     {
         var m = key.Info;
         return new WaterTome1Run(new Scenario(name, m.Ticks, m.Seed, m.HeroX, m.HeroY, m.Hp, m.HpMax, m.Hurt, m.Targets, m.Remove, FieldOf(name), PadOf(name), null), settings ?? SettingsOf(name), production: false);
+    }
+
+    /// <summary>
+    /// E20.h4f2 T1: the bench of a key of the water tome 2 (the item <c>0x2E</c>, the tome 46 given and equipped): the scenario is the key's own <c>meta</c> (the magic included), the relief, the pad (<see cref="Pad2Of"/>), the lock (<see cref="LockOf"/>) and the settings the key's name. The three seams of h0a are those of the phase A: the driver is
+    /// <see cref="WaterTome1Ai.Drive(EntityScriptProxy, uint)"/> with the item in use. <paramref name="heroLogicalZ"/> (D-H4F2-10) marks the hero <c>HasLogicalZ</c> as an entity born by the interface, so that the step of the hero is clamped to the edge of the map as the binary's is: the real hero of the game is NOT marked (O-E19-17, D-E19-25),
+    /// the option is taken by the second pass of <c>walk_west_to_edge</c> alone.
+    /// </summary>
+    internal static WaterTome1Run ForWater2Key(string name, WaterTome1Key key, Settings? settings = null, bool heroLogicalZ = false)
+    {
+        var m = key.Info;
+        return new WaterTome1Run(new Scenario(name, m.Ticks, m.Seed, m.HeroX, m.HeroY, m.Hp, m.HpMax, m.Hurt, m.Targets, m.Remove, FieldOf(name), Pad2Of(name), LockOf(name), m.Mp, 0x2E, heroLogicalZ), settings ?? SettingsOf(name), production: false);
     }
 
     /// <summary>
@@ -216,9 +255,14 @@ internal sealed class WaterTome1Run : IDisposable
 
             Arena.Arc.Proxy.RecycleDestroyedEntities();
             typeof(WorldProxy).GetField("<SoundPlayer>k__BackingField", BindingFlags.Instance | BindingFlags.NonPublic)!.SetValue(Arena.Arc.Proxy, Heard);
-            Arena.Arc.Give((int)Item);
-            Arena.Arc.SetMp(4, 4);
-            PlayerManager.SetCurrentItemId(GameState.Instance, Item);
+            Arena.Arc.Give((int)scenario.ItemId);
+            Arena.Arc.SetMp(scenario.Mp, 4);
+            PlayerManager.SetCurrentItemId(GameState.Instance, scenario.ItemId);
+            if (scenario.HeroLogicalZ)
+            {
+                Arena.Hero.HasLogicalZ = true;
+            }
+
             Arena.Hero.Hp = scenario.Hp;
             Arena.Hero.HpMax = scenario.HpMax;
             Arena.Hero.FrameCollisionTickCounter = 0;
@@ -233,7 +277,7 @@ internal sealed class WaterTome1Run : IDisposable
             if (!production)
             {
                 PlayerManager.ItemStartForTests = PlayerManager.TomeStart;
-                PlayerManager.ItemDriverForTests = (hero, _) => WaterTome1Ai.Drive(hero);
+                PlayerManager.ItemDriverForTests = scenario.ItemId == Item ? (hero, _) => WaterTome1Ai.Drive(hero) : (hero, item) => WaterTome1Ai.Drive(hero, item);
                 PlayerManager.ItemCancelForTests = (hero, item) =>
                 {
                     if (item is Item or 0x2E)

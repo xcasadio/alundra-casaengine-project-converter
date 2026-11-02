@@ -23,8 +23,33 @@ internal static class WaterTome1Compare
     /// <summary>
     /// What of a key is compared: the last line, the interruption (the hero is poorer from that line, R-EL-6, and never has a life), the line where the DLL's orbs are the destroyed ones of the line before (the lock keys, D-H4F1-12 (4)), and the release made once
     /// (<paramref name="ReleasedOnce"/>, D-H4F1-9): the DLL of production writes one more -1 to the word <c>+0x290</c> of an orb at its release, so from the first line where the key's word of that orb is 0 (the line of the release) the word is the key's less one; no other column changes. Not set for a key that already has the corrected release (<c>_circfix</c>).
+    /// E20.h4f2 (D-H4F2-8 to D-H4F2-11): <paramref name="HeroSkippedAt"/> is the line T of a lock key, where the hero's columns are not compared (the item still is) and <paramref name="AnimSkipUntil"/> the first line from which his animation is (T + k, k measured, 1 on the eight keys: the default 0 compares it from T + 1);
+    /// <paramref name="Rings"/> reads the effects 14 of a line that plays the sound 48 as the eight rings of the full heal (<see cref="RingPlaces"/>).
     /// </summary>
-    internal sealed record Options(int? Last = null, int? Hurt = null, int? OrbsSkippedAt = null, bool ReleasedOnce = false);
+    internal sealed record Options(int? Last = null, int? Hurt = null, int? OrbsSkippedAt = null, bool ReleasedOnce = false, int? HeroSkippedAt = null, int AnimSkipUntil = 0, bool Rings = false);
+
+    /// <summary>
+    /// D-H4F2-9, the places of the eight rings of the full heal: <c>CreateHealRing</c> adds <c>BurstTableX[4i] &lt;&lt; 11</c> and <c>BurstTableY[4i] &lt;&lt; 11</c> to the place of the creation, which the key's journal does not (it lists the eight effects 14 at the hero's place). <c>Tx</c> and <c>Ty</c> are the entries 0, 4, ..., 28 of the two 32-direction tables of the executable
+    /// (<c>0x80023654</c> and <c>0x80023694</c>, written by T0 from the binary, <c>BurstTableX/Y</c> being private).
+    /// </summary>
+    private static readonly int[] Tx = { 0, -543, -768, -543, 0, 543, 768, 543 };
+
+    private static readonly int[] Ty = { 512, 362, 0, -362, -512, -362, 0, 362 };
+
+    /// <summary>The effects 14 of a key line in the form the reservoir shows them, the i-th shifted by the ring i (D-H4F2-9); the animation and the Z are the key's.</summary>
+    internal static List<string> RingPlaces(IEnumerable<string> keyEffects14)
+    {
+        var rings = new List<string>();
+        var i = 0;
+        foreach (var e in keyEffects14)
+        {
+            var f = e[3..^1].Split(',');
+            rings.Add($"fx({f[0]},{f[1]},{int.Parse(f[2], System.Globalization.CultureInfo.InvariantCulture) + (Tx[i] << 11)},{int.Parse(f[3], System.Globalization.CultureInfo.InvariantCulture) + (Ty[i] << 11)},{f[4]})");
+            i++;
+        }
+
+        return rings;
+    }
 
     /// <summary>The word <c>+0x290</c> the DLL is expected to hold: the key's, less one from the line of the release of the orb (the first line of this entity where the key's word is 0) when the release is made once.</summary>
     private static int Expected290(WaterTome1Key key, int tick, int slot, WaterTome1Key.KeyEntity k, Options options)
@@ -60,7 +85,7 @@ internal static class WaterTome1Compare
             HeroAndItem(wrong, key, run, tick, options);
             Generator(wrong, key, run, tick);
             Entities(wrong, key, run, tick, options);
-            Events(wrong, key, run, tick);
+            Events(wrong, key, run, tick, options);
         }
 
         return wrong;
@@ -75,7 +100,13 @@ internal static class WaterTome1Compare
             wrong.Add($"t{tick}: item {h.ItemInUse:X} phase {h.Phase} counter {h.Counter} heal {h.HealCounter} magic {h.Mp} (key {k.Item.InUse:X} phase {k.Item.Phase} counter {k.Item.Counter} heal {k.Item.Heal} magic {k.Item.Mp})");
         }
 
-        if ((h.TargetAnimation, h.AnimationAtEnd, h.PosX, h.PosY, h.PosZ + 1) != (k.Hero.AnimT, k.Hero.AnimC, k.Hero.X, k.Hero.Y, k.Hero.Z))
+        if (options.HeroSkippedAt == tick)
+        {
+            return; // D-H4F2-8: at the line T of a lock key the item is compared and no column of the hero.
+        }
+
+        var animationSkipped = options.HeroSkippedAt is { } lockAt && tick > lockAt && tick < options.AnimSkipUntil;
+        if (animationSkipped ? (h.PosX, h.PosY, h.PosZ + 1) != (k.Hero.X, k.Hero.Y, k.Hero.Z) : (h.TargetAnimation, h.AnimationAtEnd, h.PosX, h.PosY, h.PosZ + 1) != (k.Hero.AnimT, k.Hero.AnimC, k.Hero.X, k.Hero.Y, k.Hero.Z))
         {
             wrong.Add($"t{tick}: hero animation {h.TargetAnimation}/{h.AnimationAtEnd} at ({h.PosX}, {h.PosY}, {h.PosZ + 1}) (key {k.Hero.AnimT}/{k.Hero.AnimC} at ({k.Hero.X}, {k.Hero.Y}, {k.Hero.Z}))");
         }
@@ -216,7 +247,7 @@ internal static class WaterTome1Compare
     /// The events of the line t: the effects 26 and the sounds of the line (the hook of the cancellation and the sound player), then the effects 5, 8, 9 and 14 as the new slots of the reservoir at the line t + 1 (D-H4F1-12 (3)): the number of each identifier, and the animation and place of the 9 and the 14 (the 5 and the 8 are attached to an entity in the key: only their number);
     /// and the blocks hit. An event of the key of another family is a difference.
     /// </summary>
-    private static void Events(List<string> wrong, WaterTome1Key key, WaterTome1Run run, int tick)
+    private static void Events(List<string> wrong, WaterTome1Key key, WaterTome1Run run, int tick, Options options)
     {
         var k = key.At(tick);
         var events = WaterTome1Key.NormalEvents(k);
@@ -229,7 +260,7 @@ internal static class WaterTome1Compare
         }
 
         var wantLater = events.Where(e => !Now(e)).ToList();
-        foreach (var unknown in wantLater.Where(e => !e.StartsWith("attach(", StringComparison.Ordinal) && !e.StartsWith("fx(9,", StringComparison.Ordinal) && !e.StartsWith("fx(14,", StringComparison.Ordinal)))
+        foreach (var unknown in wantLater.Where(e => !e.StartsWith("attach(", StringComparison.Ordinal) && !e.StartsWith("fx(7,", StringComparison.Ordinal) && !e.StartsWith("fx(9,", StringComparison.Ordinal) && !e.StartsWith("fx(14,", StringComparison.Ordinal)))
         {
             wrong.Add($"t{tick}: the key's event {unknown} is of no family the bench reads");
         }
@@ -244,11 +275,18 @@ internal static class WaterTome1Compare
                 wrong.Add($"t{tick}: effects of the reservoir at t + 1 by identifier [{string.Join(", ", gotIds.OrderBy(p => p.Key).Select(p => $"{p.Key}x{p.Value}"))}] (key [{string.Join(", ", wantIds.OrderBy(p => p.Key).Select(p => $"{p.Key}x{p.Value}"))}])");
             }
 
-            var wantPlaces = wantLater.Where(e => e.StartsWith("fx(", StringComparison.Ordinal)).Order(StringComparer.Ordinal).ToList();
-            var gotPlaces = fresh.Where(f => f.Effect is 9 or 14).Select(f => f.Text).Order(StringComparer.Ordinal).ToList();
+            var places = wantLater.Where(e => e.StartsWith("fx(", StringComparison.Ordinal)).ToList();
+            if (options.Rings && events.Contains("snd(48)"))
+            {
+                // D-H4F2-9: the rings of the full heal, a set (the order of the cells of the reservoir is not affirmed).
+                places = places.Where(e => !e.StartsWith("fx(14,", StringComparison.Ordinal)).Concat(RingPlaces(places.Where(e => e.StartsWith("fx(14,", StringComparison.Ordinal)))).ToList();
+            }
+
+            var wantPlaces = places.Order(StringComparer.Ordinal).ToList();
+            var gotPlaces = fresh.Where(f => f.Effect is 7 or 9 or 14).Select(f => f.Text).Order(StringComparer.Ordinal).ToList();
             if (!wantPlaces.SequenceEqual(gotPlaces))
             {
-                wrong.Add($"t{tick}: places of the effects 9 and 14 [{string.Join("; ", gotPlaces)}] (key [{string.Join("; ", wantPlaces)}])");
+                wrong.Add($"t{tick}: places of the effects 7, 9 and 14 [{string.Join("; ", gotPlaces)}] (key [{string.Join("; ", wantPlaces)}])");
             }
         }
 

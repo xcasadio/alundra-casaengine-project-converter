@@ -52,6 +52,15 @@ internal static class WaterTome1Ai
         new TableEntry(80, 1024, 3072, 16, 7, 170, 340),
     };
 
+    /// <summary>SKELETON (E20.h4f2 phase A, tests first): the table of the water tome 2 (<c>0x8002357C</c>).</summary>
+    internal static IReadOnlyList<TableEntry> Table2 { get; } = Array.Empty<TableEntry>();
+
+    /// <summary>SKELETON (E20.h4f2 phase A, tests first): the pilot for the item given.</summary>
+    internal static int Drive(EntityScriptProxy hero, uint item) => 0;
+
+    /// <summary>SKELETON (E20.h4f2 phase A, tests first): the pilot for the item given, with the entities and the count given.</summary>
+    internal static int Drive(EntityScriptProxy hero, uint item, IReadOnlyList<EntityScriptProxy> entities, int count) => 0;
+
     /// <summary>The corrected release of production (Q-H4F1-1, answer A): the orb is released once.</summary>
     internal const bool ReleaseOnce = true;
 

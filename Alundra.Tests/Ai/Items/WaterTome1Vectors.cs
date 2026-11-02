@@ -65,9 +65,30 @@ internal static class WaterTome1Vectors
         return document.RootElement.EnumerateObject().ToDictionary(p => int.Parse(p.Name, System.Globalization.CultureInfo.InvariantCulture), p => p.Value.EnumerateArray().Select(c => c.EnumerateArray().Select(x => x.GetInt32()).ToArray()).ToArray());
     }
 
-    private static IReadOnlyList<Vector> Load(string relative)
+    /// <summary>E20.h4f2 T1: the 8 603 vectors of the pilot for the argument <c>0x2E</c> (<c>e20-h4f2/disc/vec/vec_water2_driver_80035790.json</c>), the same format.</summary>
+    internal static IReadOnlyList<Vector> Water2Driver() => LoadPath(AnnexFiles.WaterTome2Annex("disc/vec/vec_water2_driver_80035790.json"));
+
+    /// <summary>E20.h4f2 T1: the 700 vectors of the cancellation <c>0x80034C54</c> replayed by T0 of h4f2.</summary>
+    internal static IReadOnlyList<Vector> Water2Cancel() => LoadPath(AnnexFiles.WaterTome2Annex("disc/vec/vec_water2_cancel_80034C54.json"));
+
+    /// <summary>E20.h4f2 T1: the 1 785 vectors of the full heal <c>0x80033274</c> (1 190 not flagged <c>binary_only</c>, 910 of them with a mask a real reservoir reproduces).</summary>
+    internal static IReadOnlyList<Vector> HealFull() => LoadPath(AnnexFiles.WaterTome2Annex("disc/vec/vec_water2_heal_full_80033274.json"));
+
+    /// <summary>
+    /// E20.h4f2 T1: the cells of the 8 603 vectors of the water-2 pilot, <c>[slot, status, type, +0x290]</c> for the slots 1 to the count plus two (<c>t1/driver_cells.json</c> by <c>t1/make_cells.py</c>: the status is the vector's own <c>slot_status</c>, the type and the duration the words the vector read, 0 for a word the code never read).
+    /// The vectors of the argument <c>0x2E</c> of the file of h4f1 take <see cref="DriverCells"/>.
+    /// </summary>
+    internal static IReadOnlyDictionary<int, int[][]> Water2DriverCells()
     {
-        using var document = JsonDocument.Parse(File.ReadAllText(AnnexFiles.WaterTome1Annex(relative)));
+        using var document = JsonDocument.Parse(File.ReadAllText(AnnexFiles.WaterTome2Annex("t1/driver_cells.json")));
+        return document.RootElement.EnumerateObject().ToDictionary(p => int.Parse(p.Name, System.Globalization.CultureInfo.InvariantCulture), p => p.Value.EnumerateArray().Select(c => c.EnumerateArray().Select(x => x.GetInt32()).ToArray()).ToArray());
+    }
+
+    private static IReadOnlyList<Vector> Load(string relative) => LoadPath(AnnexFiles.WaterTome1Annex(relative));
+
+    private static IReadOnlyList<Vector> LoadPath(string path)
+    {
+        using var document = JsonDocument.Parse(File.ReadAllText(path));
         return document.RootElement.GetProperty("vectors").EnumerateArray().Select(v => new Vector(
             v.GetProperty("id").GetInt32(),
             v.TryGetProperty("kind", out var kind) ? kind.GetString() : null,
