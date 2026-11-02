@@ -1,0 +1,7 @@
+ab01cc1765d8af0756289225cebf8210fa75781b *results.md
+2e68c58554d499e7cb263efb9dcfa13130b97298 *red_before_phase_b.txt
+b54fc547a4abb9f06eaeeeef19dceda984a18990 *suite/Debug.summary
+8ac49d4bb1e91a162c5ecc9b8daf792ae52a0416 *suite/Release.summary
+2ba95134d1718fee0e564bd9154866e9b372e80b *suite/part.sh
+52b0ee4a8a7824ea367cba6574a2e705540c9b57 *mutants/mutate2.py
+af576ae9c30d962a67d56eb9e08365cd7633a613 *mutants/proof.txt
