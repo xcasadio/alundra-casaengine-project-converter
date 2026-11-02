@@ -214,6 +214,16 @@ internal sealed class WaterTome1Run : IDisposable
         return new WaterTome1Run(new Scenario(name, m.Ticks, m.Seed, m.HeroX, m.HeroY, m.Hp, m.HpMax, m.Hurt, m.Targets, m.Remove, FieldOf(name), PadOf(name), null), SettingsOf(name), production: true);
     }
 
+    /// <summary>
+    /// E20.h4f2 T2: the bench of a key of the water tome 2 through the PRODUCTION path: the scenario, the relief, the pad and the lock are those of <see cref="ForWater2Key"/> (the item <c>0x2E</c>, the tome 46 given and equipped, the magic of the key), the three seams of h0a are NOT installed, so the three entries <c>0x2E</c> of <see cref="PlayerManager"/> alone start, drive and cancel the tome,
+    /// and C75 is the handler that <see cref="NativeSpriteRegistry.CreateForProduction"/> registered (the one of the water tome 1, shared by the two tomes). The settings of the query and the release are those of production, whatever the key's name says.
+    /// </summary>
+    internal static WaterTome1Run ForWater2KeyInProduction(string name, WaterTome1Key key)
+    {
+        var m = key.Info;
+        return new WaterTome1Run(new Scenario(name, m.Ticks, m.Seed, m.HeroX, m.HeroY, m.Hp, m.HpMax, m.Hurt, m.Targets, m.Remove, FieldOf(name), Pad2Of(name), LockOf(name), m.Mp, 0x2E), SettingsOf(name), production: true);
+    }
+
     /// <summary>The scenarios of the five keys of the critic: the hero at (40, 100) (the edge), the lock of the player's controls in the head of the tick T (the locked branch of <see cref="PlayerManager"/>, which calls the cancellation), 62 blocks (the one-free table), the Cross at the ticks 200 to 202 (the hero jumps).</summary>
     internal static WaterTome1Run ForCritic(string name) => new(CriticScenario(name), new Settings(false, 3, false), production: false);
 
