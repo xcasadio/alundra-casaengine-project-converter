@@ -80,6 +80,8 @@ Base : `main` `86326f55` (moteur `92d8e847`, analyseur `ec80ab1`, `git ls-tree m
 | D5 | Champ additif : `TickRate` (Hz) dans `bgm.json`, `tick_rate` dans `Musics/bgm-manifest.json`. `LoopStartFrame` et `Frames` comptent des tics de cette fréquence (2026-11-06). |
 | D6 | f = **49,761 Hz** (49761/1000), valeur psx-spx du PAL non entrelacé sur console PAL, recoupée par la note de nocash. Pas de mesure PCSX-Redux : il cadence le PAL à 50 Hz pile par construction (auteur, 2026-11-06, question de T0.1). |
 
+Decisions: see ADR-0133.
+
 ## Points à valider (propositions de l'agent)
 
 | Réf | Proposition |
@@ -244,13 +246,14 @@ Base : `main` `86326f55` (moteur `92d8e847`, analyseur `ec80ab1`, `git ls-tree m
 - Commit : `test(audio): the real-data music tests expect the PAL tick oracle`
 - **Note de validation (2026-11-06)** : nouvelle classe `alundra-casaengine-project-converter.Tests/BgmPalOracle.cs`. Elle porte les tables prédites (38 boucles, 7 bornes de pistes jouées une fois, 43 premières notes), générées depuis `oracle-pal.tsv` par `docs/plan-bgm-tick-pal-annexe/t2.2/gen_test_tables.py`. Elle porte aussi la grille `start(n)` tirée du `TickRate` de l'entrée (calcul en `decimal`, 735 n sans la clé) et la lecture de la capture `oracle_sha256_pal.tsv` : une ligne par WAV plus une ligne `File = bgm.json`. Les deux gardes X2 sont retirées (46 cas), avec leur raison dans le commentaire de classe. Les quatre tests sans trace écrivent maintenant « executed ». D4 de la DLL attend 5366160 (deux assertions). Build des deux projets de tests : 0 erreur. **Contre la copie de départ (60 Hz)** : 157 cas rouges, exactement les cas « avant » qui dépendent de la cadence : `LoopingTrack_RecordsItsLoopStartAndEndsAtTheSecondJump` 38/38, `LoopingTrack_LastFrameEqualsTheFrameBeforeTheLoopStart` 38/38, `Samples_BeforeTheDriversFirstNote_AreAllZero` 43/43 et `Frames_PerTrack_MatchTheAnnex` sur les 38 boucles. Plus D4 rouge (attendu 5366160, lu 5344920). Restent verts : `WavLength` 45 (la formule suit la grille de l'entrée), `FirstAudibleFrame` 43 (60 Hz plus tardif que le tic PAL), `Track25` et `SilentTrack44`. **Sortent tôt jusqu'à T3.1** (capture absente, sans « executed ») : `OneShotTrack` 7, `BgmJson` 1, `Track_IsByteIdentical` 45, `Frames_PerTrack` sur les 7 pistes jouées une fois ; T3.1 exige leur exécution. Recherche de `735`, `7272` et `5344920` dans les deux projets de tests : il ne reste que les fixtures synthétiques (`AudioWriterTests`, `SoundManifestReaderTests`, `MusicPlayerTests.cs:554`, `:577`, `:659`), des commentaires, la grille de repli de `BgmPalOracle` et des `735` sans rapport (adresses de script, ligne de décompilation).
 
-### ⏳ T2.3 — ADR et doc des formats
+### ✅ T2.3 — ADR et doc des formats
 
 - Objectif : la décision et le format documentés.
 - Fichiers : un nouvel ADR dans `docs/decisions/`, au numéro libre vérifié sur `main` et sur les branches actives au moment de la tâche (la branche du thème 3 a déjà ADR-0131) ; `docs/formats/audio-manifests.md`.
 - Étapes : 1. ADR « The music is rendered on the PAL VBlank tick of the binary » (skill `adr`), qui cite ce plan et `docs/plan-e19-loop-annexe/disc/notes.md` §1.4 et §7 ; 2. formule et champ `tick_rate` dans `audio-manifests.md`.
 - Validation : liens valides, index des ADR à jour.
 - Commit : `docs(adr): ADR-NNNN, the music is rendered on the PAL VBlank tick of the binary`
+- **Note de validation (2026-11-06)** : `docs/decisions/0133-the-music-is-rendered-on-the-pal-vblank-tick-of-the-binary.md` (skill `adr`, Accepted), ligne d'index ajoutée. Numéro : `main` et le thème 2 s'arrêtent à 0124 ; le thème 3 (`chantier/theme3-moteur-script`) a 0131 et réserve 0132 pour G0c (`docs/plan-e19-opcodes.md`, D-G0C-7) ; 0133 est donc libre aujourd'hui, à revérifier à la fusion (O3). La ligne d'état d'ADR-0051 dit que la grille de `loop_start_sample` est amendée par ADR-0133 (précédent : ADR-0030, ADR-0053, ADR-0054) ; sa décision ne change pas. `docs/formats/audio-manifests.md` (en français comme le reste du document) : `frames`, `first_audible_frame` et `loop_start_frame` en tics, `loop_start_sample = start(loop_start_frame)`, nouveau champ `tick_rate`, grille `start(n)` et exemple de la piste 1 au tic PAL (valeurs du rendu P1). Ligne « Decisions: see ADR-0133 » ajoutée au plan. Chemins cités vérifiés.
 
 ## Phase 3 — Extraction, export et preuves (worktree)
 
@@ -291,7 +294,7 @@ Base : `main` `86326f55` (moteur `92d8e847`, analyseur `ec80ab1`, `git ls-tree m
 |---|---|---|
 | O1 | ~~La valeur de f~~ : **résolu** le 2026-11-06, 49,761 Hz (D6), PAL non entrelacé. | T0.1 |
 | O2 | Pistes 1 et 41 (titre et sélection) : le loader (`LOADER.EXE`) a sa propre copie du pilote ; son mode de tic n'est pas lu. Ces pistes sont rendues avec le modèle d'`ALUN_CD.EXE` et aucune carte ne les joue. | hors plan |
-| O3 | Numéro de l'ADR au moment de T2.3 (collision possible avec la branche du thème 3). | T2.3 |
+| O3 | Numéro de l'ADR : 0133 pris en T2.3 (le thème 3 a 0131 et réserve 0132). À revérifier à la fusion, car le thème 3 recompte ses numéros juste avant d'écrire. | fusion |
 | O4 | Piste 14 : la transcription s'écarte d'un ou deux tics du vrai code (Alundra PC) et du binaire. C'est un défaut probable du calcul du tempo, laissé à une suite dédiée. | hors plan |
 | O6 | `--verify-bgm` (un seul moteur pour toutes les pistes) lève une `IndexOutOfRangeException` dans `SoundManager.FUN_8009410c` (`SoundManager.cs:2380`, `VagAttributes[programNumber][voiceSlot.ToneIndex]`) quand la piste 44 démarre environ 6 s après la 43 : une voix de la piste précédente garde un `ToneIndex` d'une autre VAB. Préexistant (extracteur `ec80ab1`, `--frames 360`) ; hors plan. Le jeu de l'analyseur, qui change de séquence sur le même moteur, pourrait y être exposé : à traiter dans une suite dédiée. | hors plan |
 | O5 | Après fusion par l'auteur : le `data-extracted/` et l'`alundra-project/` du checkout principal sont à rafraîchir. Les tests BGM des autres branches (ancien oracle à 735) passeront au rouge tant qu'elles ne seront pas rebasées. | après fusion |
