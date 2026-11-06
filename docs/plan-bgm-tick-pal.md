@@ -257,7 +257,7 @@ Decisions: see ADR-0133.
 
 ## Phase 3 — Extraction, export et preuves (worktree)
 
-### ⏳ T3.1 — Réextraction des musiques
+### ✅ T3.1 — Réextraction des musiques
 
 - Étapes :
   1. Build Release de l'extracteur au dernier commit de l'analyseur, puis lancement avec `--no-build`.
@@ -267,6 +267,7 @@ Decisions: see ADR-0133.
   5. Remplacer dans la copie `data-extracted/` du worktree les seuls `sound/bgm/*.wav` et `sound/bgm.json` ; `diff -rq` contre le `data-extracted/` principal ne montre que ces fichiers.
 - Validation : 38/38 boucles et 7/7 fins égales à l'oracle ; tous les tests de T2.2 côté convertisseur au vert, et le nombre de cas « executed » égal au nombre de cas de chaque théorie, de sorte qu'aucun ne sort tôt.
 - Commit : `docs(plan): BGM PAL tick T3.1, the music re-extracted on the PAL tick, oracle met`
+- **Note de validation (2026-11-06)** : build Release de l'extracteur à `be518f7` (0 erreur), puis `--no-build --no-launch-profile --extract-bgm --tick pal` deux fois (R1, R2). R1 = R2 (45 WAV et `bgm.json`), et R1 = P3, le rendu de T1.2 après correction. `check_pal_render.py` : 38 boucles et 7 pistes jouées une fois conformes à `oracle-pal.tsv`. **Capture P9** : `docs/plan-bgm-tick-pal-annexe/oracle_sha256_pal.tsv`, écrite par `capture_sha256.py` depuis R1 (45 lignes SoundIndex, File, Frames, SHA256, puis une ligne `bgm.json`, SHA-256 `a1b7d515…`). Copie `data-extracted/` du worktree : seuls `sound/bgm/*.wav` et `sound/bgm.json` remplacés (identiques à R1) ; `diff -rq` contre le `data-extracted/` principal : exactement 46 fichiers (45 WAV et `bgm.json`), rien d'autre, 4536 fichiers. Tests BGM du convertisseur : 307/307 verts, et pour chaque théorie le nombre de cas « executed » égale le nombre de cas : aucun ne sort tôt.
 
 ### ⏳ T3.2 — Export en place et suites
 
