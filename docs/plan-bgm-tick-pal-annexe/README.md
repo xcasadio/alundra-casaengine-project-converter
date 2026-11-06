@@ -16,7 +16,20 @@ Evidence and scripts for the plan that renders the music on the PAL tick of the 
   shifts, J1 and J2 in ticks and in samples). The samples and milliseconds in `compare.jsonl` assume exactly 50 Hz
   (882 samples per tick); the plan replaces 50 Hz by the measured PAL rate (T0.1).
 
-Provenance: written on 2026-11-06 by a fresh verifier, in a read-only verification pass of the PAL tick finding (the
+## T0.1 and T0.2
+
+- `t0.1-pal-rate.md` and `t0.1/`: the display mode of the binary (PAL, non-interlaced) and the retained tick rate,
+  49.761 Hz (decision D6).
+- `oracle_pal.py`: checks the model at `R = 60` against `loops.tsv` (46 tracks) and against the 60 Hz first-note
+  table `DriverFirstNoteFrames` (43 tracks), then writes `oracle-pal.tsv`: ticks at `R = 50` (LS, J1, J2, end,
+  first note) and samples on the grid `start(n) = floor(n * 44100 / 49.761)`. `seqmodel.py` records the tick of the
+  first note-on with a non-zero velocity in the attribute `first_note`; its printed output is unchanged.
+- `oracle-pal.tsv`: one row per track 1 to 46. For a looping track: `LoopStartFrame = J1_50`,
+  `LoopStartSample = start(J1_50)`, `Frames = J2_50`, `WavBytes = 44 + 4 * start(J2_50)`,
+  `LastTickSamples = start(J2_50) - start(J2_50 - 1)`. For a one-shot track only the end tick is predicted;
+  `MinFramesOneShot = End_50 + 1` bounds its `Frames`, captured after the re-extraction (plan P9).
+
+Provenance of `model/`: written on 2026-11-06 by a fresh verifier, in a read-only verification pass of the PAL tick finding (the
 analysis of the third-party Alundra recompilation). `loopmodel.py` could not be used, because its dependency
 `recipe-1005/ding-verify/v_seq.py` is not in the repository.
 

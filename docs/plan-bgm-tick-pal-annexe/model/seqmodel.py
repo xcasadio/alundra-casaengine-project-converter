@@ -54,6 +54,7 @@ class Seq:
         self.frame = 0
         self.tempo_changes = []
         self.events = []  # (frame, pos)
+        self.first_note = None  # tick of the first note-on with a non-zero velocity (T0.2)
 
     def set_tempo(self, P):
         R = self.R
@@ -108,6 +109,8 @@ class Seq:
                 raise RuntimeError("running status %x at %x" % (st, start))
             self.pos -= 1
         if st == 0x90 or st == 0xE0:
+            if st == 0x90 and self.first_note is None and d[self.pos + 1] > 0:
+                self.first_note = self.frame
             self.pos += 2
             self.Delay = self.delta()
             return

@@ -142,7 +142,7 @@ Base : `main` `86326f55` (moteur `92d8e847`, analyseur `ec80ab1`, `git ls-tree m
 - Commit : `docs(plan): BGM PAL tick T0.1, the measured PAL VBlank rate of the music sequencer`
 - **Note de validation (2026-11-06)** : étape 1, `PutDispEnv` est en `0x80085518` ; la capture PAL de la recomp exécute le bit PAL (`0x800858C4`) mais jamais l'entrelacement (`0x800858EC`) ni les 480 lignes (`0x80085970`) : PAL non entrelacé, 314 lignes. Étape 2, psx-spx donne 49,761 Hz ; nocash donne environ 49,76 Hz (49,7646) ; écart 0,0072 %. Étape 3 remplacée : PCSX-Redux fixe la VBlank PAL à 50 Hz (`FrameRate[] = {60, 50}`), soit environ 50,006 Hz, hors tolérance par construction. L'auteur a retenu 49,761 Hz (D6). Détail et scripts : `docs/plan-bgm-tick-pal-annexe/t0.1-pal-rate.md` et `t0.1/`.
 
-### ⏳ T0.2 — Oracle prédictif à R = 50
+### ✅ T0.2 — Oracle prédictif à R = 50
 
 - Objectif : les valeurs attendues de `bgm.json`, écrites avant toute réextraction (P7).
 - Sources : `docs/plan-bgm-tick-pal-annexe/model/seqmodel.py`, `docs/plan-e19-loop-annexe/disc/loops.tsv`, f de T0.1.
@@ -154,6 +154,7 @@ Base : `main` `86326f55` (moteur `92d8e847`, analyseur `ec80ab1`, `git ls-tree m
   5. Écrire `docs/plan-bgm-tick-pal-annexe/oracle-pal.tsv` et le script qui le produit.
 - Validation : étapes 1 et 2 à 46/46 et 43/43 ; table complète ; script relancé deux fois avec une sortie identique.
 - Commit : `docs(plan): BGM PAL tick T0.2, the predicted loop ticks and samples at rate 50`
+- **Note de validation (2026-11-06)** : `python -I oracle_pal.py` (annexe). À R = 60 : 38 boucles et 8 pistes jouées une fois égales à `loops.tsv` (46/46) ; première note égale à `DriverFirstNoteFrames` (43/43) et à la colonne `first_note_frame` de `loops.tsv` (46/46). À R = 50 : `oracle-pal.tsv` (38 boucles, 8 pistes jouées une fois dont la 44 muette), grille `start(n) = floor(n × 44100000 / 49761)`. Deux exécutions, sortie identique. Valeur D4 prédite : `start(J1)` de la piste 25 = `start(6055)` = 5 366 160. Le modèle garde sa sortie à l'octet près (`model60.jsonl` inchangé) ; la première note n'est qu'un attribut ajouté.
 
 ### ⏳ T0.3 — Préparer le worktree et l'état de départ
 
