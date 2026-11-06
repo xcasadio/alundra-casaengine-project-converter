@@ -1,0 +1,296 @@
+# Plan — Musiques : rendre les BGM au tic PAL du binaire (transcription corrigée)
+
+**État** : proposé le 2026-11-06, **en attente d'approbation**. Aucune ligne de code n'est écrite. Une première relecture fraîche a rendu REVISE avec quatre blocages : tests sur données réelles sans sort, test D4 de la DLL, inertie de `bgm.json`, base de T1.1. Tous sont corrigés. La relecture de clôture les a confirmés et a relevé un blocage d'unité sur la première note (tics contre échantillons, règle de `FirstAudibleFrame`) ; il est corrigé (T1.2 étape 4, deux lignes séparées en T2.2). La relecture finale rend **READY**.
+**Naissance** : l'analyse de deux portages tiers d'Alundra (2026-11-06). La recomp `alundra-recomp-main` n'extrait rien. En revanche, ses captures d'exécution et le binaire France tranchent le point resté ouvert dans `docs/plan-e19-loop-annexe/disc/notes.md` §1.4 et §7 : le séquenceur PAL tourne à 50, pas à 60. L'extracteur tiers « Alundra PC », basé sur le disque US, rend la musique avec le vrai code du jeu ; il sert ici de témoin.
+**Demande de l'auteur** : « Oui, écrire le plan » (rendre les musiques comme le binaire PAL), puis « fait Corriger la transcription » (2026-11-06) : on corrige la transcription C# de l'analyseur, on ne rend pas par le code machine du jeu.
+**Modèle** : sections du modèle du skill `plan`. Le dépôt parent n'a ni `AGENTS.md` ni `ai-agent/` ; ses plans vivent dans `docs/plan-*.md`, celui-ci aussi.
+**Annexe** : `docs/plan-bgm-tick-pal-annexe/` (modèle indépendant du séquenceur, notes et preuves des tâches).
+**Mode d'exécution** : AUTO ou ASK, à choisir par l'auteur à l'approbation.
+
+Ce fichier doit être mis à jour pendant le travail : l'icône au début de chaque tâche indique son statut courant.
+
+## Objectif
+
+Les WAV de musique exportés suivent la cadence du séquenceur du binaire PAL français : taux 50 dans le calcul du tempo, un tic par VBlank PAL, et le nombre réel d'échantillons de sortie par tic. Les points de boucle (`LoopStartSample`), les longueurs de fichier et le manifeste en découlent. Le jeu de l'analyseur (AlundraGame) garde sa cadence de 60 Hz. Le code de la DLL ne change pas : elle ne lit que `loop_start_sample`. Seul un test de la DLL sur l'export réel (D4) change de valeur attendue.
+
+Ce que le chantier ne livre pas est dans « Hors périmètre ».
+
+## État vérifié du dépôt (2026-11-06)
+
+Base : `main` `86326f55` (moteur `92d8e847`, analyseur `ec80ab1`, `git ls-tree main`). Branche `chantier/bgm-tick-pal` créée depuis `main`, dans le worktree `.claude/worktrees/bgm-tick-pal`. Le checkout principal est sur `chantier/theme3-moteur-script`, où une autre session committe (`6a1e9e55`, arrivé pendant cette rédaction) : ce chantier n'y touche pas.
+
+**Binaire France** (`ALUN_CD.EXE`, texte en `0x80020000`, décalage de fichier `0x800`), mots relus en session principale :
+- `0x8004859C` `0C023B23` `jal 0x8008EC8C`, délai `0x800485A0` `24040004` (`a0 = 4`) : `SsSetTickMode(4)`, seul appel.
+- Table de saut `0x8002AAC0` = `0x8008ED1C` (cas 4) ; `0x8008ED1C` `34030032` puis `0x8008ED24` `AC236CE0` : le taux `0x801F6CE0` reçoit 50.
+- `0x8008ED2C` `1082000B` (mode vidéo PAL) puis `0x8008ED30` `34020005` et `0x8008ED60` `AC229774` : le mode de tic `0x800C9774` reçoit 5 (tic sur la VBlank).
+- `0x8008E008` `3402003C` et `0x8008E010` `AC226CE0` : la valeur par défaut 60, écrite par `SsInit` avant.
+- Contre-vérifiés par deux relecteurs indépendants : `SetVideoMode(1)` en `0x80081694` avant le main du jeu ; `SsInit` (`0x8002C02C`) avant la mise en route du son (`0x8002C240`) ; aucun autre écrivain du taux ; le second `SsStart` (`0x800486DC`) installe le rappel VBlank `0x8008E084` qui appelle le tic `0x8008E3D8`. La libsnd de psyz (`D:/development/repo/psyz/decomp/src/libsnd/sstick.c`) fait de même : cas 4, `VBLANK_MINUS = 50`, puis `SS_TICKVSYNC` en PAL.
+- Exécution réelle : les captures de la recomp (`alundra-recomp-main/bin/.../overlay_captures.json.d/07681F50E45EDA4A.json`, partie PAL sur le disque espagnol) montrent `0x8008ED1C`-`0x8008ED30` et `0x8008ED5C`-`0x8008ED68` exécutés, mais pas `0x8008ED34`-`0x8008ED58`. Le `ALUN_CD.EXE` espagnol est identique octet pour octet au français.
+
+**Analyseur** (`alundra-datas-analyser/AlundraTools`) :
+- `AlundraEngine/Sound/SoundManager.cs:782-800` : `FUN_8008ec8c` force `0x3C` pour le mode 4 (commentaire `PARTIAL`, « The desktop runtime currently ticks at 60Hz »).
+- `SoundManager.cs:365-366` : `InitializeSoundSystem` appelle `FUN_8008ec8c(4)` puis `FUN_8008df4c()`. Ce second appel réécrit `0x3C` (`:809`), alors que le binaire fait l'inverse. Corriger `FUN_8008ec8c` seul ne suffit donc pas.
+- Le taux entre dans le tempo : `SoundManager.cs:1597`, `:2825`, `:3429`. `AdvanceSoundFrame` (`:2953`) appelle `FUN_8008a718`, puis le tic `FUN_8008e3d8`.
+- `AlundraDataExtractor/Program.cs` : la cadence est en dur à 60. `:188-189` (`maxSeconds` 480, `× 60`), `:246-247` (`Frames / 60.0`, `LoopStartFrame × 44100 / 60`), `:287-292` (`samplesPerFrame = 44100 / 60`, grâce `5 × 60`, traîne `60`), `:391` et `:420-436` (fondu d'un tic). Les sous-commandes `--trace-bgm` (`:680`), `--verify-bgm` (`:726-742`) et `--render-bgm` (`:806-834`) font de même. `:145` connaît déjà l'image par seconde PAL/US pour les cartes (`psxFramesPerSecond`).
+- `AlundraEngine/Sound/SoundBin.cs` : enveloppe approchée calée sur 60 (`:1448`, `:1626`, `:1666`, `:1732`, `:1912`).
+- `AlundraEngine/Sound/SpuMixerSoundPlaybackBackend.cs:209-260` : `RenderSamples(buffer, n)` accepte un nombre d'échantillons quelconque. La phase de la réverbération (`_reverbTickToggle`) est un champ conservé d'un appel à l'autre, donc un tic de longueur impaire ne la casse pas.
+- Jeu de l'analyseur : `AlundraGame/MonoGameSoundPlaybackBackend.cs:20` (`BufferFrames = 735`), `AlundraGame.cs:155-157`, `AlundraEngine/GameEngine.cs:156-162` : le tic à 60 Hz est fourni par le thread audio.
+- Aucun projet de test pour l'extracteur (seulement `MGUI.Tests`).
+
+**Convertisseur et DLL** :
+- Tests du convertisseur sur données réelles. Ils lisent `data-extracted/` et les annexes, sortent tôt s'il en manque une, et écrivent « executed » pour chaque cas exécuté.
+  - `BgmLoopAtMarkerTests.cs` (`735` en `:21`) :
+    - `LoopingTrack_RecordsItsLoopStartAndEndsAtTheSecondJump` : table J1/J2 `:34-47`, `LoopStartSample = J1 × 735` en `:100`.
+    - `OneShotTrack_HasNoLoopStartAndKeepsItsReleaseTail` : `Frames` des 7 pistes jouées une fois, `:51`.
+    - `WavLength_IsTheHeaderPlusFramesTimesTheFrameSize` : `44 + Frames × 2940`.
+    - `LoopingTrack_LastFrameEqualsTheFrameBeforeTheLoopStart` : `LoopStartSample` lu dans `docs/plan-e19-loop-annexe/data/oracle_sha256.tsv`, `:148-162`.
+    - `Track_StartsWithTheX2RenderByteForByte` : préfixe X2, `TodayFrames`/`TodayDataSHA256` du même fichier, `:164-180`.
+    - `BgmJson_IsTheOracleByteForByte` : SHA-256 de `bgm.json` en dur, `:182-195`.
+  - `BgmFreshSoundSystemTests.cs` (`735` en `:29`) :
+    - table `DriverFirstNoteFrames` en tics à 60 (`:34-41`), utilisée par `FirstAudibleFrame_IsNotBeforeTheDriversFirstNote` et `Samples_BeforeTheDriversFirstNote_AreAllZero` ;
+    - `Track25_IsSilentBeforeItsFirstNote` : `36 × 735` échantillons, `:60-73` ;
+    - `SilentTrack44_IsNeitherWrittenNorListed` ;
+    - `Frames_PerTrack_MatchTheAnnex` : colonne `Frames` d'`oracle_sha256.tsv`, `:123-139` ;
+    - `Track1_StartsWithTheX2RenderByteForByte` : `:141-155` ;
+    - `Track_IsByteIdenticalToTheFreshSoundSystemRender` : SHA de chaque WAV, `:157-172`.
+- `AudioWriterTests.cs:228-271` et `SoundManifestReaderTests.cs:87-165` : leurs valeurs `7272` et `5344920` sont des fixtures synthétiques, sans lien avec les données réelles ; elles restent. `Readers/SoundManifestReader.cs`, `Writers/AudioWriter.cs`.
+- `Alundra/Audio/BgmPlayer.cs:420-421` et `:454` : la DLL ne lit que `loop_start_sample`.
+- Tests de la DLL sur l'export réel :
+  - `Alundra.Tests/Audio/MusicPlayerTests.cs:620-649` (`D4_TheRealExport_GivesTrack25ItsLoopPoint`) lit `<alundra-project>/Musics/bgm-manifest.json`, en remontant depuis le dossier des binaires, donc dans la copie du worktree. Il vérifie deux fois `5344920` (`7272 × 735`).
+  - `Alundra.Tests/Transitions/WarpDepartureTests.cs:900-904` ne lit que l'`asset_id` de la piste 25, tiré du nom de fichier ; il est inchangé.
+- `docs/formats/audio-manifests.md` : `loop_start_sample` = `loop_start_frame` × 735. ADR-0051 : flux avec point de boucle.
+- `data-extracted/` (4,0 Go, dont `sound/bgm` 1,3 Go) et `alundra-project/` (1,9 Go) sont ignorés par git. Disque D : 48 Go libres.
+
+**Oracles disponibles** :
+- `docs/plan-bgm-tick-pal-annexe/model/seqmodel.py` reproduit `docs/plan-e19-loop-annexe/disc/loops.tsv` à R = 60 sur les 46 pistes. Rejoué en session principale : sortie identique à `model60.jsonl`.
+- `docs/plan-e19-loop-annexe/disc/loopmodel.py` ne tourne plus : il importe `recipe-1005/ding-verify/v_seq.py`, absent du dépôt.
+- Alundra PC (`C:/Users/casad/Downloads/Alundra.PC/Alundra PC/assets/audio/music_game/index.json`, vrai code US, R = 60) : les tics J1/J2 ou de fin égalent `loops.tsv` sur 45 pistes sur 46. La piste 14 donne 14551/27202 contre 14552/27204 dans l'analyseur ; la valeur 14551/27202 est celle que le binaire donnait déjà (`docs/plan-e19-loop-annexe/data/notes.md` §6).
+- Le `SOUND.BIN` US a l'empreinte SHA-256 `dad81faa…`, la même que le français.
+
+**Fichiers préexistants non suivis du checkout principal**, à ne jamais indexer : `alundra-recomp-main/`, `docs/plan-e19-sm-annexe/sm4b/t3/`, `tools/Convert-All-AlundraSaves.ps1`, `tools/Convert-AlundraSave.ps1`, `tools/Saves/renommages-2026-10-22.tsv`, `tools/dll-structure/__pycache__/`.
+
+## Décisions verrouillées
+
+| Réf | Décision |
+|---|---|
+| D1 | Les BGM exportées suivent la cadence du séquenceur du binaire PAL : taux 50 (`SsSetTickMode(4)`), un tic par VBlank PAL. On corrige la transcription C# de l'analyseur, sans rendu par le code machine (auteur, 2026-11-06). |
+| D2 | La fréquence du tic est la fréquence PAL réelle, mesurée, et non 50 Hz pile. L'auteur peut confirmer la mesure dans PCSX-Redux ou Ghidra (2026-11-06). |
+| D3 | Périmètre : l'extracteur seul. Le jeu de l'analyseur garde son tic à 60 Hz et sa musique actuelle (2026-11-06). |
+| D4 | Les constantes d'enveloppe de l'extracteur suivent la fréquence du tic ; les durées d'enveloppe en secondes restent celles d'aujourd'hui (2026-11-06). |
+| D5 | Champ additif : `TickRate` (Hz) dans `bgm.json`, `tick_rate` dans `Musics/bgm-manifest.json`. `LoopStartFrame` et `Frames` comptent des tics de cette fréquence (2026-11-06). |
+
+## Points à valider (propositions de l'agent)
+
+| Réf | Proposition |
+|---|---|
+| P1 | Grille d'échantillons : le tic n commence à `start(n) = floor(n × 44100 / f)`, et chaque tic rend `start(n+1) − start(n)` échantillons. On a alors `LoopStartSample = start(J1)`, un fichier `[0, start(J2))` et `DurationSeconds = start(J2) / 44100` (pour une piste jouée une fois : `start` de la fin de traîne). C'est la méthode d'Alundra PC (accumulateur, partie entière), qui reste comparable. |
+| P2 | Deux profils de cadence fournis par l'hôte du moteur son. **Bureau 60** (défaut, jeu de l'analyseur) : `FUN_8008ec8c` garde le 60 forcé, comme adaptation documentée. **PAL binaire** (extracteur) : `FUN_8008ec8c` suit le binaire (taux `0x32`, mode 5) et l'hôte tique à f. Les noms se choisissent à l'exécution. |
+| P3 | L'ordre d'initialisation suit le binaire dans les deux profils (`FUN_8008df4c` avant `FUN_8008ec8c`), à condition que le rendu au profil Bureau 60 reste identique au bit près. Sinon, ⚠️ et question à l'auteur. |
+| P4 | Une option `--tick pal\|desktop60` pour l'export, `--extract-bgm` et les sous-commandes BGM, avec PAL par défaut à partir de T1.2. Le profil 60 reste disponible pour prouver que le changement est inerte. Au profil Bureau 60, `TickRate` n'est **pas écrit** : `bgm.json` y reste identique au bit près à l'état de départ, et l'absence du champ garde son sens actuel (tic à 60, 735 échantillons). |
+| P5 | Nouvelle sous-commande `--extract-bgm <gamePath> <extractionPath>` (comme `--extract-sfx`), ajoutée dès T1.1. Elle ne rend que `sound/bgm/` et `sound/bgm.json`, par la même fonction que l'export complet. On évite ainsi une réextraction de 4 Go et on ne touche à rien d'autre. |
+| P9 | Une seule capture faite après les données : en T3.1, après deux rendus identiques, les empreintes (SHA-256 des 45 WAV et de `bgm.json`) et les `Frames` des pistes jouées une fois, que rien ne permet de prédire, vont dans `docs/plan-bgm-tick-pal-annexe/oracle_sha256_pal.tsv`. Tout le reste des valeurs attendues est prédit en T0.2, avant la réextraction. Les gardes de préfixe X2 sont retirées avec leur raison : le rendu X2 est un rendu à 60 Hz, il n'a pas d'équivalent PAL, et les octets de chaque piste restent gardés par la nouvelle table d'empreintes. |
+| P6 | Exécution dans le worktree, avec des copies locales de `data-extracted/` et d'`alundra-project/`. Le checkout principal n'est pas touché ; le rafraîchir après fusion reste la décision de l'auteur. |
+| P7 | Oracle écrit avant la réextraction : J1, J2, fin et première note en tics à R = 50 (modèle de l'annexe), plus les échantillons par P1 avec f de T0.1. Ce qu'on ne peut pas prédire suit P9. |
+| P8 | Recette à l'oreille : pistes 25 (carte 389), 16 (137 cartes), 35 (plus grand décalage d'après le modèle) et 42 (jouée une fois). |
+
+## Règles d'exécution pour l'agent
+
+- **Branche dédiée `chantier/bgm-tick-pal`**, dans le parent (worktree `.claude/worktrees/bgm-tick-pal`) et dans l'analyseur (depuis son `master` `ec80ab1`). Ne jamais committer sur `main`.
+- **Une seule tâche à la fois.** Avant de commencer une tâche, remplacer son icône `⏳` par `🚧`. À la fin, lancer la validation indiquée, remplacer l'icône par `✅`, `🧪` ou `⚠️`, ajouter une courte note de validation sous la tâche, puis **créer un commit dédié** qui inclut la mise à jour de ce fichier.
+- **Un commit par tâche**, atomique et compilable, message en anglais au format `type(area): summary`, avec un chemin Windows pour `git -C`, jamais `cd /d/...`. Les commits de l'analyseur se font dans son dépôt ; le pointeur du sous-module avance dans le parent en T3.4.
+- **Ne jamais pousser** ni fusionner : c'est la décision de l'auteur.
+- **Ne rien inventer** : toute API, tout fichier, toute règle utilisée existe dans le dépôt, vient d'une réponse de l'auteur ou d'une doc officielle citée (URL). Sinon, passer la tâche en ⚠️ Blocked, écrire la question dans « Points ouverts », et **s'arrêter**.
+- **Le binaire France tranche** sur la décompilation ; tout fait d'Alundra PC est US et ne sert que de témoin. Ne copier aucun code d'Alundra PC ni de PSXRecomp (licence inconnue pour l'un, PolyForm Noncommercial pour l'autre) et n'exécuter aucun de leurs binaires.
+- **Build obligatoire** avant ✅ dès que du code est touché. **Tests** avec `--blame-hang-timeout 60s`. Ne jamais lancer un export pendant qu'une suite de tests tourne.
+- **Ne jamais indexer** les fichiers préexistants listés plus haut : `git add` fichier par fichier, jamais `git add -A` ni `git add .`.
+- `robocopy` se lance depuis PowerShell (Git Bash casse les chemins avec espaces), en `/E`, jamais `/MIR`.
+- **Langue** : ce plan en français ; code, messages de commit, docs de `docs/` et ADR en anglais.
+
+## Légende des statuts
+
+- ⏳ Todo : pas encore commencé.
+- 🚧 In progress : en cours de modification locale.
+- 🧪 Needs testing : code écrit, validation incomplète ou en attente.
+- ✅ Done : code validé, build/tests OK, commit effectué.
+- ⚠️ Blocked : bloqué par une erreur non résolue ou une décision manquante.
+
+## Validation globale
+
+- Builds : `dotnet build alundra-datas-analyser/AlundraTools/AlundraEngine/AlundraEngine.csproj` et `dotnet build alundra-datas-analyser/AlundraTools/AlundraDataExtractor/AlundraDataExtractor.csproj` (Debug et Release) ; `Alundra.sln` doit garder les mêmes erreurs préexistantes que celles relevées en T0.3. Côté parent : `dotnet build alundra-casaengine-project-converter.slnx`, 0 erreur.
+- Tests : `dotnet test alundra-casaengine-project-converter.Tests/alundra-casaengine-project-converter.Tests.csproj --blame-hang-timeout 60s` et `dotnet test Alundra.Tests/Alundra.Tests.csproj --blame-hang-timeout 60s`, tous verts, D4 compris. Les nombres de cas « executed » des tests BGM sur données réelles sont relevés : aucun ne sort tôt.
+- Inertie (une seule comparaison, la même en T1.1, en T1.2 et ici) : `AlundraDataExtractor --extract-bgm <gamePath> <dossier>`, au profil Bureau 60 (par défaut en T1.1, `--tick desktop60` à partir de T1.2), donne des `sound/bgm/*.wav` et un `sound/bgm.json` identiques au bit près à la base B0 relevée en T0.3. `TickRate` n'est pas écrit à ce profil (P4).
+- Oracle : au profil PAL, J1/J2 et `LoopStartSample = start(J1)` sur 38 pistes, et le tic de fin des 7 pistes jouées une fois, égalent `oracle-pal.tsv` (T0.2) ; deux rendus identiques.
+- Export : `report.json` à 0 erreur ; le diff du manifeste se limite à `Musics/*.wav`, `Musics/bgm-manifest.json` et `report.json` ; un double export est inclus dans `{report.json}`.
+- Recette : l'oreille de l'auteur (P8).
+- Revue : un `verifier` frais avant la clôture (changement de données exportées).
+
+---
+
+## Phase 0 — Mesures, oracle et état de départ (sans code de production)
+
+### ⏳ T0.1 — Mesurer la fréquence réelle du tic PAL
+
+- Objectif : f, la fréquence de la VBlank PAL dans le mode d'affichage d'Alundra, avec deux sources concordantes (D2).
+- Sources : `ALUN_CD.EXE` France ; la documentation psx-spx (https://psx-spx.consoledev.net/, section des temps du GPU, citée avec l'URL exacte de la section) ; PCSX-Redux lancé par l'auteur.
+- Étapes :
+  1. Lire dans le binaire le mode d'affichage qu'Alundra envoie au GPU (commande GP1(08h), ou l'appel libgpu qui la construit) : PAL, entrelacé ou non, nombre de lignes. Relever adresses et mots.
+  2. Calculer f à partir de la doc pour ce mode : horloge vidéo / (cycles par ligne × lignes par image), la même formule qu'Alundra PC utilise en NTSC (`sndvm.c`). Écrire la valeur exacte (fraction) et sa décimale.
+  3. Demander à l'auteur une mesure dans PCSX-Redux, par exemple un point d'arrêt d'exécution sur le tic `0x8008E3D8` sur une carte, avec le compteur de cycles CPU relevé sur au moins 100 passages ; alors f = horloge CPU / cycles moyens par tic, l'horloge CPU étant citée depuis psx-spx.
+  4. Écrire `docs/plan-bgm-tick-pal-annexe/t0.1-pal-rate.md` : les trois relevés, la valeur retenue et l'écart.
+- Validation : la doc (étape 2) et la mesure (étape 3) concordent à 0,05 % près, et le mode lu à l'étape 1 est celui utilisé à l'étape 2. Sinon, ⚠️ Blocked avec la question « quelle valeur retenir » (O1).
+- Commit : `docs(plan): BGM PAL tick T0.1, the measured PAL VBlank rate of the music sequencer`
+
+### ⏳ T0.2 — Oracle prédictif à R = 50
+
+- Objectif : les valeurs attendues de `bgm.json`, écrites avant toute réextraction (P7).
+- Sources : `docs/plan-bgm-tick-pal-annexe/model/seqmodel.py`, `docs/plan-e19-loop-annexe/disc/loops.tsv`, f de T0.1.
+- Étapes :
+  1. Rejouer `python -I seqmodel.py 60` : 46 pistes identiques à `loops.tsv` (38 boucles sur LS, J1 et J2 ; 8 pistes jouées une fois sur la fin).
+  2. Ajouter au modèle le tic de la première note. À R = 60, il doit égaler la table `DriverFirstNoteFrames` de `BgmFreshSoundSystemTests.cs:34-41` (43 pistes) ; sinon, ⚠️ (la valeur PAL de ces tests n'aurait plus de source prédite).
+  3. Lancer le modèle à R = 50 : LS, J1, J2, fin et première note, en tics, pour les 46 pistes.
+  4. Avec P1 et f, calculer `LoopStartFrame`, `LoopStartSample = start(J1)`, `Frames = J2`, `TickRate`, la taille WAV attendue (`44 + 4 × start(J2)`) et la longueur du dernier tic (`start(J2) − start(J2 − 1)`) des 38 pistes qui bouclent. Calculer aussi `start(première note)` des 43 pistes et la valeur attendue du test D4 de la DLL (`start(J1)` de la piste 25). Pour les 7 pistes jouées une fois, seul le tic de fin est prédit ; leur `Frames` dépend de la traîne rendue (P9).
+  5. Écrire `docs/plan-bgm-tick-pal-annexe/oracle-pal.tsv` et le script qui le produit.
+- Validation : étapes 1 et 2 à 46/46 et 43/43 ; table complète ; script relancé deux fois avec une sortie identique.
+- Commit : `docs(plan): BGM PAL tick T0.2, the predicted loop ticks and samples at rate 50`
+
+### ⏳ T0.3 — Préparer le worktree et l'état de départ
+
+- Objectif : un worktree complet et les preuves avant modification.
+- Fichiers : `docs/plan-bgm-tick-pal-annexe/t0.3-baseline.md`, plus un script de manifeste SHA-1 dans l'annexe.
+- Étapes :
+  1. Sous-modules du worktree : clones locaux (méthode de la mémoire « worktree du sous-module moteur ») aux commits enregistrés sur `main` (analyseur `ec80ab1`, moteur `92d8e847`, MGUI tel qu'enregistré). Vérifier `git -C <clone> rev-parse --show-toplevel`. Créer `chantier/bgm-tick-pal` dans le clone de l'analyseur.
+  2. Copier `data-extracted/` du checkout principal dans le worktree (`robocopy /E` depuis PowerShell), puis `diff -rq` à 0 différence.
+  3. Copier `alundra-project/` du checkout principal dans le worktree (`robocopy /E`, sans `Alundra.dll`, `.pdb` ni `UI\Screens`). Lancer un export en place depuis la copie de `data-extracted/` avec le convertisseur de `main`, puis relever le manifeste de départ.
+  4. **Base B0** : build Release de l'extracteur non modifié (`ec80ab1`), puis export complet `AlundraDataExtractor "<Alundra (France)_extracted>" <scratchpad>/B0` avec `--no-build`. Relever le SHA-256 de `B0/sound/bgm/*.wav` et `B0/sound/bgm.json`, et les comparer à la copie de `data-extracted/` (égalité attendue ; tout écart est noté). B0 est la base de toutes les comparaisons d'inertie.
+  5. Builds de départ (analyseur, `Alundra.sln` et ses erreurs préexistantes, `slnx`) et suites de tests, avec leurs nombres de cas, dont les cas « executed » des tests BGM et le test D4 de la DLL.
+- Validation : espace disque suffisant (au moins 15 Go libres après les copies et B0), copies identiques, B0 relevé, suites vertes ou échecs préexistants relevés à l'identique.
+- Commit : `docs(plan): BGM PAL tick T0.3, the worktree baseline (data copies, manifest, suites)`
+
+## Phase 1 — Analyseur (sous-module, branche `chantier/bgm-tick-pal`)
+
+### ⏳ T1.1 — `--extract-bgm`, profils de cadence, ordre d'initialisation et enveloppes (inerte au profil 60)
+
+- Objectif : `--extract-bgm` existe (P5). Le moteur son reçoit de son hôte un profil de cadence (P2). L'ordre d'initialisation suit le binaire (P3). Les constantes d'enveloppe dérivent de f (D4). Dans cette tâche, l'extracteur reste au profil Bureau 60, et sa sortie reste au bit près celle de B0.
+- Fichiers : `AlundraDataExtractor/Program.cs` (aiguillage des sous-commandes `:81-115`, `ExtractDataFromBgm`), `AlundraEngine/Sound/SoundManager.cs` (`InitializeSoundSystem` `:312-`, `FUN_8008ec8c` `:782-800`, `FUN_8008df4c` `:805-`), `AlundraEngine/Sound/SoundBin.cs` (`:1448`, `:1626`, `:1666`, `:1732`, `:1912`), et l'endroit où l'hôte choisit le profil (à déterminer à la lecture du code).
+- Étapes :
+  1. Ajouter `--extract-bgm <gamePath> <extractionPath>` : le moteur est créé comme pour l'export complet, puis seul `ExtractDataFromBgm` est appelé.
+  2. Introduire le profil (fréquence de tic f et mode du taux) avec Bureau 60 par défaut.
+  3. Au profil PAL binaire, `FUN_8008ec8c(4)` écrit `0x32` dans le taux et 5 dans le mode, comme le binaire (`0x8008ED1C`-`0x8008ED60`). Le commentaire `PARTIAL` est réécrit pour dire où et pourquoi le profil Bureau 60 s'écarte du binaire.
+  4. Déplacer `FUN_8008df4c()` avant `FUN_8008ec8c(4)` (ordre du binaire : `SsInit` en `0x8002C02C`, mise en route du son en `0x8002C240`).
+  5. Remplacer les `60` et `44100 / 60` de l'enveloppe par des valeurs tirées de f.
+- Validation : builds Debug et Release. La comparaison d'inertie de la validation globale (`--extract-bgm` vers `<scratchpad>/B1`, contre B0, WAV et `bgm.json` au bit près) passe. Sinon, ⚠️ (P3).
+- Commit : `feat(sound): --extract-bgm and a host-provided sequencer tick profile; the PAL profile follows SsSetTickMode(4) of the binary`
+
+### ⏳ T1.2 — Grille PAL de l'extracteur, `TickRate` et `--tick`
+
+- Objectif : l'extracteur rend au profil PAL avec la grille de P1, écrit `TickRate` à ce profil seulement, et offre `--tick pal|desktop60` (P4), PAL par défaut.
+- Fichiers : `AlundraDataExtractor/Program.cs` (`:145-153`, `:165-167`, `:188-189`, `:246-247`, `:287-436`, `:680-875`), la doc de l'analyseur `alundra-datas-analyser/docs/alundra-audio-music-sfx-analysis.md` (note sur le tic).
+- Étapes :
+  1. Une seule grille partagée par l'export, `--extract-bgm` et les trois sous-commandes : `start(n)`, et des constantes en secondes (480 s maximum, 5 s de grâce, 1 s de traîne silencieuse) converties en tics.
+  2. Fondu de fin : la longueur du dernier tic, contre les mêmes nombres d'échantillons avant `start(J1)`.
+  3. `BgmExportRecord` gagne `TickRate` (double), écrit en dernier au profil PAL et pas écrit du tout au profil Bureau 60.
+  4. `FirstAudibleFrame` reste un numéro de tic : c'est le tic n tel que `start(n) ≤ i < start(n + 1)`, où i est le premier échantillon audible. Au profil Bureau 60, cela redonne `i / 735` (`Program.cs:407`), donc l'inertie contre B0 tient.
+- Validation : build Release.
+  - Inertie de la validation globale avec `--tick desktop60` (vers `<scratchpad>/B2`, contre B0, au bit près).
+  - `--extract-bgm --tick pal` deux fois, vers `<scratchpad>/P1` et `<scratchpad>/P2` : sorties identiques. J1/J2, `LoopStartSample` et taille WAV égaux à `oracle-pal.tsv` pour les 38 pistes qui bouclent, tic de fin égal pour les 7 pistes jouées une fois.
+  - `--trace-bgm`, `--render-bgm` et `--verify-bgm` tournent aux deux profils sans erreur (code de sortie 0).
+- Commit : `feat(extractor): music rendered on the PAL tick grid of the binary, with its TickRate`
+
+## Phase 2 — Convertisseur, tests et doc (parent)
+
+### ⏳ T2.1 — `tick_rate` dans le manifeste (tests d'abord)
+
+- Objectif : le convertisseur lit `TickRate` et l'écrit en `tick_rate` (D5). Le champ est nul quand il est absent (extraction ancienne), comme ADR-0003 et ADR-0051 le font déjà.
+- Fichiers : `Readers/SoundManifestReader.cs`, `Writers/AudioWriter.cs`, `alundra-casaengine-project-converter.Tests/SoundManifestReaderTests.cs`, `AudioWriterTests.cs`.
+- Étapes : 1. tests rouges (présent, absent, valeur décimale) ; 2. code ; 3. tests verts.
+- Validation : suite du convertisseur verte, nouveaux cas comptés.
+- Commit : `feat(audio): carry the music TickRate into bgm-manifest.json as tick_rate`
+
+### ⏳ T2.2 — Valeurs attendues des tests sur données réelles
+
+- Objectif : chaque test sur données réelles qui dépend de la cadence ou d'une empreinte a une source de valeur attendue et un moment d'écriture, avant (T0.2) ou après (T3.1, P9) la réextraction.
+- Fichiers : `alundra-casaengine-project-converter.Tests/BgmLoopAtMarkerTests.cs`, `BgmFreshSoundSystemTests.cs`, `Alundra.Tests/Audio/MusicPlayerTests.cs`. La grille `start(n)` se calcule depuis le `TickRate` de `bgm.json`, et un `bgm.json` sans ce champ garde 735.
+- Sort de chaque test :
+
+  | Test | Valeur attendue | Source | Écrite |
+  |---|---|---|---|
+  | `LoopingTrack_RecordsItsLoopStartAndEndsAtTheSecondJump` | J1, J2, `LoopStartSample = start(J1)` | `oracle-pal.tsv` | avant |
+  | `OneShotTrack_HasNoLoopStartAndKeepsItsReleaseTail` | `Frames` des 7 pistes jouées une fois, au moins le tic de fin + 1 | `oracle_sha256_pal.tsv` (borne : `oracle-pal.tsv`) | après |
+  | `WavLength_IsTheHeaderPlusFramesTimesTheFrameSize` | `44 + 4 × start(Frames)` | formule et `TickRate` | avant |
+  | `LoopingTrack_LastFrameEqualsTheFrameBeforeTheLoopStart` | `LoopStartSample`, longueur du dernier tic | `oracle-pal.tsv` | avant |
+  | `Track_StartsWithTheX2RenderByteForByte`, `Track1_StartsWithTheX2RenderByteForByte` | retirés, avec leur raison en commentaire et dans l'ADR (P9) | — | — |
+  | `BgmJson_IsTheOracleByteForByte` | SHA-256 de `bgm.json` | `oracle_sha256_pal.tsv` | après |
+  | `FirstAudibleFrame_IsNotBeforeTheDriversFirstNote` | tic de la première note à R = 50, **en tics** (`FirstAudibleFrame` compte des tics) | `oracle-pal.tsv` | avant |
+  | `Samples_BeforeTheDriversFirstNote_AreAllZero` | `start(tic de la première note)`, **en échantillons** | `oracle-pal.tsv` | avant |
+  | `Track25_IsSilentBeforeItsFirstNote` | `start(première note de la 25)` à R = 50 | `oracle-pal.tsv` | avant |
+  | `SilentTrack44_IsNeitherWrittenNorListed` | inchangé | — | — |
+  | `Frames_PerTrack_MatchTheAnnex` | J2 pour les boucles ; `Frames` capturé pour les pistes jouées une fois | `oracle-pal.tsv` ; `oracle_sha256_pal.tsv` | avant ; après |
+  | `Track_IsByteIdenticalToTheFreshSoundSystemRender` | SHA-256 de chaque WAV | `oracle_sha256_pal.tsv` | après |
+  | DLL `D4_TheRealExport_GivesTrack25ItsLoopPoint` | `start(J1)` de la piste 25 (deux assertions) | `oracle-pal.tsv` | avant |
+
+- Étapes :
+  1. Écrire les attentes « avant » depuis `oracle-pal.tsv`.
+  2. Faire lire aux tests « après » la table `oracle_sha256_pal.tsv`. Elle n'existe pas avant T3.1, donc ces cas sortent tôt d'ici là : c'est noté sous la tâche, et T3.1 exige leur exécution.
+  3. Retirer les deux gardes X2.
+  4. Laisser l'ancienne annexe `docs/plan-e19-loop-annexe/data/` intacte (historique).
+- Validation : build vert. Contre la copie de départ (60 Hz), relever la liste exacte des cas rouges : tous les cas « avant » qui dépendent de la cadence, plus D4. Une recherche de `735`, `7272` et `5344920` dans les deux projets de tests ne trouve plus aucune valeur sur données réelles en dehors de ce tableau ; les fixtures synthétiques citées dans « État vérifié » restent.
+- Commit : `test(audio): the real-data music tests expect the PAL tick oracle`
+
+### ⏳ T2.3 — ADR et doc des formats
+
+- Objectif : la décision et le format documentés.
+- Fichiers : un nouvel ADR dans `docs/decisions/`, au numéro libre vérifié sur `main` et sur les branches actives au moment de la tâche (la branche du thème 3 a déjà ADR-0131) ; `docs/formats/audio-manifests.md`.
+- Étapes : 1. ADR « The music is rendered on the PAL VBlank tick of the binary » (skill `adr`), qui cite ce plan et `docs/plan-e19-loop-annexe/disc/notes.md` §1.4 et §7 ; 2. formule et champ `tick_rate` dans `audio-manifests.md`.
+- Validation : liens valides, index des ADR à jour.
+- Commit : `docs(adr): ADR-NNNN, the music is rendered on the PAL VBlank tick of the binary`
+
+## Phase 3 — Extraction, export et preuves (worktree)
+
+### ⏳ T3.1 — Réextraction des musiques
+
+- Étapes :
+  1. Build Release de l'extracteur au dernier commit de l'analyseur, puis lancement avec `--no-build`.
+  2. `--extract-bgm --tick pal` deux fois, dans deux dossiers du scratchpad : empreintes identiques.
+  3. Comparer à `oracle-pal.tsv`.
+  4. **Seule capture après les données (P9)** : écrire `docs/plan-bgm-tick-pal-annexe/oracle_sha256_pal.tsv` (SoundIndex, File, Frames, SHA256 des 45 WAV, plus le SHA-256 de `bgm.json`) depuis ce rendu.
+  5. Remplacer dans la copie `data-extracted/` du worktree les seuls `sound/bgm/*.wav` et `sound/bgm.json` ; `diff -rq` contre le `data-extracted/` principal ne montre que ces fichiers.
+- Validation : 38/38 boucles et 7/7 fins égales à l'oracle ; tous les tests de T2.2 côté convertisseur au vert, et le nombre de cas « executed » égal au nombre de cas de chaque théorie, de sorte qu'aucun ne sort tôt.
+- Commit : `docs(plan): BGM PAL tick T3.1, the music re-extracted on the PAL tick, oracle met`
+
+### ⏳ T3.2 — Export en place et suites
+
+- Étapes : 1. export en place dans `alundra-project/` du worktree depuis sa copie de `data-extracted/` ; 2. diff du manifeste contre T0.3 ; 3. double export ; 4. suites complètes du convertisseur et de la DLL.
+- Validation : `report.json` à 0 erreur ; diff limité à `Musics/*.wav`, `Musics/bgm-manifest.json` et `report.json` ; double export ⊆ `{report.json}` ; suites vertes, nombres comparés à T0.3. Le test D4 de la DLL passe contre l'export PAL du worktree, et `WarpDepartureTests` (asset id de la piste 25) reste vert.
+- Commit : `docs(plan): BGM PAL tick T3.2, the in-place export and the suites`
+
+### ⏳ T3.3 — Recette à l'oreille (auteur)
+
+- Étapes : préparer le projet exporté du worktree pour le lanceur, en vérifiant le SHA-1 de `alundra-project/Alundra.dll` contre le build du worktree. L'auteur écoute en jeu les pistes de P8 (jointure de boucle sans coupure, tempo, fin de la 42) et peut comparer à PCSX-Redux.
+- Validation : accord de l'auteur ; la tâche reste en 🧪 tant qu'il manque.
+- Commit : `docs(plan): BGM PAL tick T3.3, the author's listening recipe`
+
+### ⏳ T3.4 — Vérification indépendante et clôture
+
+- Étapes : 1. un `verifier` frais sur l'affirmation exacte (cadence PAL du binaire, oracle, inertie au profil 60, diff limité de l'export) ; 2. avancer le pointeur de l'analyseur dans le parent ; 3. statut du plan et rapport de fin.
+- Validation : verdict CONFIRMED, ou corrections faites puis une seule relecture finale.
+- Commit : `chore(submodule): analyser pointer on the PAL music tick`
+
+---
+
+## Points ouverts
+
+| Réf | Sujet | Tâche concernée |
+|---|---|---|
+| O1 | La valeur de f : documentation et mesure PCSX-Redux de l'auteur ; mode entrelacé ou non. | T0.1 |
+| O2 | Pistes 1 et 41 (titre et sélection) : le loader (`LOADER.EXE`) a sa propre copie du pilote ; son mode de tic n'est pas lu. Ces pistes sont rendues avec le modèle d'`ALUN_CD.EXE` et aucune carte ne les joue. | hors plan |
+| O3 | Numéro de l'ADR au moment de T2.3 (collision possible avec la branche du thème 3). | T2.3 |
+| O4 | Piste 14 : la transcription s'écarte d'un ou deux tics du vrai code (Alundra PC) et du binaire. C'est un défaut probable du calcul du tempo, laissé à une suite dédiée. | hors plan |
+| O5 | Après fusion par l'auteur : le `data-extracted/` et l'`alundra-project/` du checkout principal sont à rafraîchir. Les tests BGM des autres branches (ancien oracle à 735) passeront au rouge tant qu'elles ne seront pas rebasées. | après fusion |
+
+## Hors périmètre
+
+- Le jeu de l'analyseur (AlundraGame) reste à 60 Hz (D3).
+- Le rendu par le code machine du jeu (méthode d'Alundra PC), l'enveloppe matérielle par échantillon, l'interpolation gaussienne, la réverbération comparée à un enregistrement, la couche sautée de la piste 19 et le fondu de jointure de boucle restent tels quels.
+- Les effets sonores, y compris les 9 déclenchés par une séquence, et les pistes XA.
+- Le rafraîchissement du checkout principal (O5) et toute fusion ou tout push.
+- Aucun fichier d'Alundra PC ni de la recomp n'entre dans le dépôt ; seuls des faits mesurés, avec leur source, sont cités.
