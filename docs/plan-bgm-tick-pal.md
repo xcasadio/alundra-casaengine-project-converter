@@ -1,11 +1,11 @@
 # Plan — Musiques : rendre les BGM au tic PAL du binaire (transcription corrigée)
 
-**État** : proposé le 2026-11-06, **en attente d'approbation**. Aucune ligne de code n'est écrite. Une première relecture fraîche a rendu REVISE avec quatre blocages : tests sur données réelles sans sort, test D4 de la DLL, inertie de `bgm.json`, base de T1.1. Tous sont corrigés. La relecture de clôture les a confirmés et a relevé un blocage d'unité sur la première note (tics contre échantillons, règle de `FirstAudibleFrame`) ; il est corrigé (T1.2 étape 4, deux lignes séparées en T2.2). La relecture finale rend **READY**.
+**État** : **approuvé par l'auteur le 2026-11-06, mode AUTO** (« Oui, en AUTO »). Proposé le même jour. Une première relecture fraîche a rendu REVISE avec quatre blocages : tests sur données réelles sans sort, test D4 de la DLL, inertie de `bgm.json`, base de T1.1. Tous sont corrigés. La relecture de clôture les a confirmés et a relevé un blocage d'unité sur la première note (tics contre échantillons, règle de `FirstAudibleFrame`) ; il est corrigé (T1.2 étape 4, deux lignes séparées en T2.2). La relecture finale rend **READY**.
 **Naissance** : l'analyse de deux portages tiers d'Alundra (2026-11-06). La recomp `alundra-recomp-main` n'extrait rien. En revanche, ses captures d'exécution et le binaire France tranchent le point resté ouvert dans `docs/plan-e19-loop-annexe/disc/notes.md` §1.4 et §7 : le séquenceur PAL tourne à 50, pas à 60. L'extracteur tiers « Alundra PC », basé sur le disque US, rend la musique avec le vrai code du jeu ; il sert ici de témoin.
 **Demande de l'auteur** : « Oui, écrire le plan » (rendre les musiques comme le binaire PAL), puis « fait Corriger la transcription » (2026-11-06) : on corrige la transcription C# de l'analyseur, on ne rend pas par le code machine du jeu.
 **Modèle** : sections du modèle du skill `plan`. Le dépôt parent n'a ni `AGENTS.md` ni `ai-agent/` ; ses plans vivent dans `docs/plan-*.md`, celui-ci aussi.
 **Annexe** : `docs/plan-bgm-tick-pal-annexe/` (modèle indépendant du séquenceur, notes et preuves des tâches).
-**Mode d'exécution** : AUTO ou ASK, à choisir par l'auteur à l'approbation.
+**Mode d'exécution** : AUTO (auteur, 2026-11-06) : ni push ni fusion, arrêt sur toute décision qui revient à l'auteur.
 
 Ce fichier doit être mis à jour pendant le travail : l'icône au début de chaque tâche indique son statut courant.
 
@@ -78,6 +78,7 @@ Base : `main` `86326f55` (moteur `92d8e847`, analyseur `ec80ab1`, `git ls-tree m
 | D3 | Périmètre : l'extracteur seul. Le jeu de l'analyseur garde son tic à 60 Hz et sa musique actuelle (2026-11-06). |
 | D4 | Les constantes d'enveloppe de l'extracteur suivent la fréquence du tic ; les durées d'enveloppe en secondes restent celles d'aujourd'hui (2026-11-06). |
 | D5 | Champ additif : `TickRate` (Hz) dans `bgm.json`, `tick_rate` dans `Musics/bgm-manifest.json`. `LoopStartFrame` et `Frames` comptent des tics de cette fréquence (2026-11-06). |
+| D6 | f = **49,761 Hz** (49761/1000), valeur psx-spx du PAL non entrelacé sur console PAL, recoupée par la note de nocash. Pas de mesure PCSX-Redux : il cadence le PAL à 50 Hz pile par construction (auteur, 2026-11-06, question de T0.1). |
 
 ## Points à valider (propositions de l'agent)
 
@@ -128,7 +129,7 @@ Base : `main` `86326f55` (moteur `92d8e847`, analyseur `ec80ab1`, `git ls-tree m
 
 ## Phase 0 — Mesures, oracle et état de départ (sans code de production)
 
-### ⏳ T0.1 — Mesurer la fréquence réelle du tic PAL
+### ✅ T0.1 — Mesurer la fréquence réelle du tic PAL
 
 - Objectif : f, la fréquence de la VBlank PAL dans le mode d'affichage d'Alundra, avec deux sources concordantes (D2).
 - Sources : `ALUN_CD.EXE` France ; la documentation psx-spx (https://psx-spx.consoledev.net/, section des temps du GPU, citée avec l'URL exacte de la section) ; PCSX-Redux lancé par l'auteur.
@@ -139,6 +140,7 @@ Base : `main` `86326f55` (moteur `92d8e847`, analyseur `ec80ab1`, `git ls-tree m
   4. Écrire `docs/plan-bgm-tick-pal-annexe/t0.1-pal-rate.md` : les trois relevés, la valeur retenue et l'écart.
 - Validation : la doc (étape 2) et la mesure (étape 3) concordent à 0,05 % près, et le mode lu à l'étape 1 est celui utilisé à l'étape 2. Sinon, ⚠️ Blocked avec la question « quelle valeur retenir » (O1).
 - Commit : `docs(plan): BGM PAL tick T0.1, the measured PAL VBlank rate of the music sequencer`
+- **Note de validation (2026-11-06)** : étape 1, `PutDispEnv` est en `0x80085518` ; la capture PAL de la recomp exécute le bit PAL (`0x800858C4`) mais jamais l'entrelacement (`0x800858EC`) ni les 480 lignes (`0x80085970`) : PAL non entrelacé, 314 lignes. Étape 2, psx-spx donne 49,761 Hz ; nocash donne environ 49,76 Hz (49,7646) ; écart 0,0072 %. Étape 3 remplacée : PCSX-Redux fixe la VBlank PAL à 50 Hz (`FrameRate[] = {60, 50}`), soit environ 50,006 Hz, hors tolérance par construction. L'auteur a retenu 49,761 Hz (D6). Détail et scripts : `docs/plan-bgm-tick-pal-annexe/t0.1-pal-rate.md` et `t0.1/`.
 
 ### ⏳ T0.2 — Oracle prédictif à R = 50
 
@@ -281,7 +283,7 @@ Base : `main` `86326f55` (moteur `92d8e847`, analyseur `ec80ab1`, `git ls-tree m
 
 | Réf | Sujet | Tâche concernée |
 |---|---|---|
-| O1 | La valeur de f : documentation et mesure PCSX-Redux de l'auteur ; mode entrelacé ou non. | T0.1 |
+| O1 | ~~La valeur de f~~ : **résolu** le 2026-11-06, 49,761 Hz (D6), PAL non entrelacé. | T0.1 |
 | O2 | Pistes 1 et 41 (titre et sélection) : le loader (`LOADER.EXE`) a sa propre copie du pilote ; son mode de tic n'est pas lu. Ces pistes sont rendues avec le modèle d'`ALUN_CD.EXE` et aucune carte ne les joue. | hors plan |
 | O3 | Numéro de l'ADR au moment de T2.3 (collision possible avec la branche du thème 3). | T2.3 |
 | O4 | Piste 14 : la transcription s'écarte d'un ou deux tics du vrai code (Alundra PC) et du binaire. C'est un défaut probable du calcul du tempo, laissé à une suite dédiée. | hors plan |
