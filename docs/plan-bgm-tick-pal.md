@@ -156,7 +156,7 @@ Base : `main` `86326f55` (moteur `92d8e847`, analyseur `ec80ab1`, `git ls-tree m
 - Commit : `docs(plan): BGM PAL tick T0.2, the predicted loop ticks and samples at rate 50`
 - **Note de validation (2026-11-06)** : `python -I oracle_pal.py` (annexe). À R = 60 : 38 boucles et 8 pistes jouées une fois égales à `loops.tsv` (46/46) ; première note égale à `DriverFirstNoteFrames` (43/43) et à la colonne `first_note_frame` de `loops.tsv` (46/46). À R = 50 : `oracle-pal.tsv` (38 boucles, 8 pistes jouées une fois dont la 44 muette), grille `start(n) = floor(n × 44100000 / 49761)`. Deux exécutions, sortie identique. Valeur D4 prédite : `start(J1)` de la piste 25 = `start(6055)` = 5 366 160. Le modèle garde sa sortie à l'octet près (`model60.jsonl` inchangé) ; la première note n'est qu'un attribut ajouté.
 
-### ⏳ T0.3 — Préparer le worktree et l'état de départ
+### ✅ T0.3 — Préparer le worktree et l'état de départ
 
 - Objectif : un worktree complet et les preuves avant modification.
 - Fichiers : `docs/plan-bgm-tick-pal-annexe/t0.3-baseline.md`, plus un script de manifeste SHA-1 dans l'annexe.
@@ -168,6 +168,7 @@ Base : `main` `86326f55` (moteur `92d8e847`, analyseur `ec80ab1`, `git ls-tree m
   5. Builds de départ (analyseur, `Alundra.sln` et ses erreurs préexistantes, `slnx`) et suites de tests, avec leurs nombres de cas, dont les cas « executed » des tests BGM et le test D4 de la DLL.
 - Validation : espace disque suffisant (au moins 15 Go libres après les copies et B0), copies identiques, B0 relevé, suites vertes ou échecs préexistants relevés à l'identique.
 - Commit : `docs(plan): BGM PAL tick T0.3, the worktree baseline (data copies, manifest, suites)`
+- **Note de validation (2026-11-06)** : détail dans `docs/plan-bgm-tick-pal-annexe/t0.3-baseline.md`. Sous-modules clonés aux commits enregistrés, branche `chantier/bgm-tick-pal` dans l'analyseur. Copies : `data-extracted/` identique (4536 fichiers, `diff -rq` 0) ; export en place 0 erreur ; manifeste M0 24104 fichiers (`t0.3/M0-manifest.txt`), seul `report.json` change contre la copie. **B0** (extracteur `ec80ab1`, extraction complète) est identique à la copie de `data-extracted/` sur tout l'arbre ; empreintes musique dans `t0.3/B0-bgm.sha256`. Deux pièges de l'hôte : `EntityNames.csv` (suivi dans `AlundraTools/AlundraTools/`) doit être déposé à côté de l'exe Release, et les profils de lancement de l'extracteur et du convertisseur visent le remaster et le checkout principal : toujours `--no-launch-profile`. Builds : `slnx` 0 erreur ; extracteur et moteur Debug et Release 0 erreur ; `Alundra.sln` 4 erreurs NU1605 préexistantes (MonoGame 3.8.5.1 contre 3.8.4.1). Suites : convertisseur 854/854, DLL 9801/9801 (D4 compris). Quatre tests BGM n'écrivent pas « executed » ; T2.2 leur ajoute la trace. Disque : D 47 Go, C 249 Go libres.
 
 ## Phase 1 — Analyseur (sous-module, branche `chantier/bgm-tick-pal`)
 
