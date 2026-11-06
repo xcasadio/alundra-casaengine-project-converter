@@ -172,7 +172,7 @@ Base : `main` `86326f55` (moteur `92d8e847`, analyseur `ec80ab1`, `git ls-tree m
 
 ## Phase 1 — Analyseur (sous-module, branche `chantier/bgm-tick-pal`)
 
-### ⏳ T1.1 — `--extract-bgm`, profils de cadence, ordre d'initialisation et enveloppes (inerte au profil 60)
+### ✅ T1.1 — `--extract-bgm`, profils de cadence, ordre d'initialisation et enveloppes (inerte au profil 60)
 
 - Objectif : `--extract-bgm` existe (P5). Le moteur son reçoit de son hôte un profil de cadence (P2). L'ordre d'initialisation suit le binaire (P3). Les constantes d'enveloppe dérivent de f (D4). Dans cette tâche, l'extracteur reste au profil Bureau 60, et sa sortie reste au bit près celle de B0.
 - Fichiers : `AlundraDataExtractor/Program.cs` (aiguillage des sous-commandes `:81-115`, `ExtractDataFromBgm`), `AlundraEngine/Sound/SoundManager.cs` (`InitializeSoundSystem` `:312-`, `FUN_8008ec8c` `:782-800`, `FUN_8008df4c` `:805-`), `AlundraEngine/Sound/SoundBin.cs` (`:1448`, `:1626`, `:1666`, `:1732`, `:1912`), et l'endroit où l'hôte choisit le profil (à déterminer à la lecture du code).
@@ -184,6 +184,7 @@ Base : `main` `86326f55` (moteur `92d8e847`, analyseur `ec80ab1`, `git ls-tree m
   5. Remplacer les `60` et `44100 / 60` de l'enveloppe par des valeurs tirées de f.
 - Validation : builds Debug et Release. La comparaison d'inertie de la validation globale (`--extract-bgm` vers `<scratchpad>/B1`, contre B0, WAV et `bgm.json` au bit près) passe. Sinon, ⚠️ (P3).
 - Commit : `feat(sound): --extract-bgm and a host-provided sequencer tick profile; the PAL profile follows SsSetTickMode(4) of the binary`
+- **Note de validation (2026-11-06)** : analyseur `7f58c3e` sur `chantier/bgm-tick-pal`. Nouveau `AlundraEngine/Sound/SequencerTickProfile.cs` (Desktop60 : taux `0x3C`, mode 4, 60/1 ; PalBinary : taux `0x32`, mode 5, 49761/1000 ; `StartSample`, `SamplesInTick`, `TickOfSample`, `TicksForSeconds`). Le profil est porté par `SoundBin.TickProfile`, Desktop60 par défaut. `FUN_8008ec8c(4)` écrit le taux et le mode du profil ; `FUN_8008df4c` passe avant `FUN_8008eeac` et `FUN_8008ec8c` (ordre du binaire : SsInit `0x8008E034` appelé en `0x8002C02C`, qui appelle `0x8008DF4C`). Enveloppes : la longueur réelle du tic pour le sustain, la fréquence du tic pour attaque, decay, release et durée de vie d'un tone, plafond de 10 s (600 tics à 60 Hz). Builds Debug et Release de l'extracteur : 0 erreur ; `Alundra.sln` : mêmes 4 erreurs NU1605. `AlundraGame`, compilé à part sans NU1605, n'a que 2 erreurs préexistantes, hors du son (`FrmGameDebugPanelController.cs`, API des brosses MGUI). **Inertie** : `--extract-bgm` au profil par défaut (B1) donne les 45 WAV et `bgm.json` identiques au bit près à B0. **Relecture adversariale** (workflow, 4 angles : binaire, identité à 60, calculs PAL, intégration) : 0 constat ; `TickOfSample` vérifié sur 3 millions d'échantillons aux deux profils.
 
 ### ⏳ T1.2 — Grille PAL de l'extracteur, `TickRate` et `--tick`
 
