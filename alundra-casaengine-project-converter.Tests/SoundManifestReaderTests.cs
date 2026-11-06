@@ -165,6 +165,44 @@ public class SoundManifestReaderTests
         Assert.Null(entry.LoopStartSample);
     }
 
+    // docs/plan-bgm-tick-pal.md D5: TickRate (ticks per second) is the cadence Frames and LoopStartFrame count in.
+    // A PAL extraction writes it (49.761); a desktop60 or older bgm.json has no key, which means 60 Hz.
+    [Fact]
+    public void ReadBgm_ReadsTheTickRateOfAPalExtraction()
+    {
+        var entry = ReadSingleBgm(
+            """
+            { "SoundIndex": 25, "File": "bgm_025.wav", "Frames": 10978, "LoopDetected": true,
+              "Looping": true, "LoopStartFrame": 6055, "LoopStartSample": 5366160, "TickRate": 49.761 }
+            """);
+
+        Assert.Equal(49.761, entry.TickRate);
+        Assert.Equal(5366160, entry.LoopStartSample);
+    }
+
+    [Fact]
+    public void ReadBgm_KeepsTheTickRateNullWhenTheKeyIsAbsent()
+    {
+        var entry = ReadSingleBgm(
+            """
+            { "SoundIndex": 25, "File": "bgm_025.wav", "Frames": 13186, "LoopDetected": true,
+              "Looping": true, "LoopStartFrame": 7272, "LoopStartSample": 5344920 }
+            """);
+
+        Assert.Null(entry.TickRate);
+    }
+
+    [Fact]
+    public void ReadBgm_ReadsAnIntegerTickRateAsADouble()
+    {
+        var entry = ReadSingleBgm(
+            """
+            { "SoundIndex": 7, "File": "bgm_007.wav", "Frames": 100, "LoopDetected": true, "TickRate": 50 }
+            """);
+
+        Assert.Equal(50.0, entry.TickRate);
+    }
+
     private static BgmEntry ReadSingleBgm(string elementJson)
     {
         var path = WriteFixture("[" + elementJson + "]");

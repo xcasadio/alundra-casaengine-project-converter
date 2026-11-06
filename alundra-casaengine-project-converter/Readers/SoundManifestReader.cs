@@ -11,6 +11,9 @@ namespace AlundraCasaEngineProjectConverter.Readers;
 /// Looping / LoopStartFrame / LoopStartSample are the loop marker the extractor found (E19.L-b): null when
 /// the key is absent (an older bgm.json), and for a one-shot (Looping false) the two positions are null too.
 /// Frames counts up to the end of the rendered WAV (the loop end, or the end plus the release tail for a one-shot).
+/// TickRate is the cadence, in ticks per second, that Frames, LoopStartFrame and FirstAudibleFrame count in
+/// (docs/plan-bgm-tick-pal.md D5): 49.761 for the PAL tick of the binary; null when the key is absent (a desktop60 or
+/// older extraction), which means 60 Hz and 735 samples per tick. Tick n starts at sample floor(n * 44100 / TickRate).
 /// </summary>
 public sealed class BgmEntry
 {
@@ -28,6 +31,7 @@ public sealed class BgmEntry
     public bool? Looping { get; set; }
     public int? LoopStartFrame { get; set; }
     public int? LoopStartSample { get; set; }
+    public double? TickRate { get; set; }
 }
 
 /// <summary>
@@ -111,6 +115,7 @@ public static class SoundManifestReader
                 Looping = GetNullableBoolean(element, "Looping"),
                 LoopStartFrame = GetNullableInt32(element, "LoopStartFrame"),
                 LoopStartSample = GetNullableInt32(element, "LoopStartSample"),
+                TickRate = GetNullableDouble(element, "TickRate"),
             });
         }
 
@@ -185,6 +190,11 @@ public static class SoundManifestReader
         => element.TryGetProperty(propertyName, out var value) && value.ValueKind == JsonValueKind.Number
             ? value.GetDouble()
             : 0d;
+
+    private static double? GetNullableDouble(JsonElement element, string propertyName)
+        => element.TryGetProperty(propertyName, out var value) && value.ValueKind == JsonValueKind.Number
+            ? value.GetDouble()
+            : null;
 
     private static bool GetBoolean(JsonElement element, string propertyName)
         => element.TryGetProperty(propertyName, out var value) && value.ValueKind == JsonValueKind.True;

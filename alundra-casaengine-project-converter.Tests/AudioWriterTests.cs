@@ -267,9 +267,66 @@ public class AudioWriterTests
 
             var names = looped.EnumerateObject().Select(property => property.Name).ToArray();
             var assetIdIndex = Array.IndexOf(names, "asset_id");
+            // docs/plan-bgm-tick-pal.md D5: tick_rate follows the loop fields (null here: the fixture has no TickRate).
             Assert.Equal(
-                new[] { "looping", "loop_start_frame", "loop_start_sample" },
+                new[] { "looping", "loop_start_frame", "loop_start_sample", "tick_rate" },
                 names.Skip(assetIdIndex + 1).ToArray());
+        }
+        finally
+        {
+            EditorAssetCatalogService.Clear();
+            EngineEnvironment.ProjectPath = previousProjectPath;
+            Directory.Delete(inputDirectory, recursive: true);
+            Directory.Delete(outputDirectory, recursive: true);
+        }
+    }
+
+    // docs/plan-bgm-tick-pal.md D5: the music cadence of bgm.json (TickRate) becomes tick_rate, the last field of an entry;
+    // it is null when the source bgm.json has no TickRate (a desktop60 or older extraction: 60 Hz).
+    [Fact]
+    public void ConvertAudio_CarriesTheTickRateLastAndKeepsItNullWhenAbsent()
+    {
+        var inputDirectory = CreateTempDirectory();
+        var outputDirectory = CreateTempDirectory();
+        var previousProjectPath = EngineEnvironment.ProjectPath;
+
+        try
+        {
+            WriteSoundFixture(inputDirectory);
+            File.WriteAllText(
+                Path.Combine(inputDirectory, "sound", "bgm.json"),
+                """
+                [
+                    {
+                        "SoundIndex": 25, "File": "bgm_001.wav", "Frames": 10978, "DurationSeconds": 220.61,
+                        "LoopDetected": true, "PeakLeft": 1, "PeakRight": 1, "RmsLeft": 1.0, "RmsRight": 1.0,
+                        "FirstAudibleFrame": 29, "Looping": true, "LoopStartFrame": 6055, "LoopStartSample": 5366160,
+                        "TickRate": 49.761
+                    },
+                    {
+                        "SoundIndex": 42, "File": "bgm_002.wav", "Frames": 100, "DurationSeconds": 1.0,
+                        "LoopDetected": true, "PeakLeft": 1, "PeakRight": 1, "RmsLeft": 1.0, "RmsRight": 1.0,
+                        "FirstAudibleFrame": 0, "Looping": false, "LoopStartFrame": null, "LoopStartSample": null
+                    }
+                ]
+                """);
+
+            EngineEnvironment.ProjectPath = outputDirectory;
+            EditorAssetCatalogService.Clear();
+
+            var report = new ConversionReport();
+            ProjectWriter.CreateEmptyProject(outputDirectory, report);
+            AudioWriter.ConvertAudio(inputDirectory, outputDirectory, report);
+
+            using var bgmManifest = JsonDocument.Parse(
+                File.ReadAllText(Path.Combine(outputDirectory, "Musics", "bgm-manifest.json")));
+            var entries = bgmManifest.RootElement.EnumerateArray().ToArray();
+
+            Assert.Equal(49.761, entries[0].GetProperty("tick_rate").GetDouble());
+            Assert.Equal(5366160, entries[0].GetProperty("loop_start_sample").GetInt32());
+            Assert.Equal("tick_rate", entries[0].EnumerateObject().Last().Name);
+            AssertNull(entries[1], "tick_rate");
+            Assert.Equal("tick_rate", entries[1].EnumerateObject().Last().Name);
         }
         finally
         {

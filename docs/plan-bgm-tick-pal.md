@@ -204,13 +204,14 @@ Base : `main` `86326f55` (moteur `92d8e847`, analyseur `ec80ab1`, `git ls-tree m
 
 ## Phase 2 — Convertisseur, tests et doc (parent)
 
-### ⏳ T2.1 — `tick_rate` dans le manifeste (tests d'abord)
+### ✅ T2.1 — `tick_rate` dans le manifeste (tests d'abord)
 
 - Objectif : le convertisseur lit `TickRate` et l'écrit en `tick_rate` (D5). Le champ est nul quand il est absent (extraction ancienne), comme ADR-0003 et ADR-0051 le font déjà.
 - Fichiers : `Readers/SoundManifestReader.cs`, `Writers/AudioWriter.cs`, `alundra-casaengine-project-converter.Tests/SoundManifestReaderTests.cs`, `AudioWriterTests.cs`.
 - Étapes : 1. tests rouges (présent, absent, valeur décimale) ; 2. code ; 3. tests verts.
 - Validation : suite du convertisseur verte, nouveaux cas comptés.
 - Commit : `feat(audio): carry the music TickRate into bgm-manifest.json as tick_rate`
+- **Note de validation (2026-11-06)** : tests d'abord. Rouge à la compilation (`BgmEntry.TickRate` absent), puis rouge à l'exécution avec la propriété non lue (3 cas en échec : valeur PAL, valeur entière, manifeste). `BgmEntry.TickRate` (`double?`, dernier champ, donc `tick_rate` en dernier dans `bgm-manifest.json`) lu par `GetNullableDouble` ; absent → `null`. Nouveaux cas : `ReadBgm_ReadsTheTickRateOfAPalExtraction`, `ReadBgm_KeepsTheTickRateNullWhenTheKeyIsAbsent`, `ReadBgm_ReadsAnIntegerTickRateAsADouble`, `ConvertAudio_CarriesTheTickRateLastAndKeepsItNullWhenAbsent` ; le test d'ordre des champs de boucle inclut maintenant `tick_rate`. Suite du convertisseur : 858/858 (854 + 4). La DLL lit le manifeste avec les options par défaut de `System.Text.Json` (`BgmPlayer.cs:423`) : la clé inconnue `tick_rate` y est ignorée.
 
 ### ⏳ T2.2 — Valeurs attendues des tests sur données réelles
 
