@@ -269,17 +269,19 @@ Decisions: see ADR-0133.
 - Commit : `docs(plan): BGM PAL tick T3.1, the music re-extracted on the PAL tick, oracle met`
 - **Note de validation (2026-11-06)** : build Release de l'extracteur à `be518f7` (0 erreur), puis `--no-build --no-launch-profile --extract-bgm --tick pal` deux fois (R1, R2). R1 = R2 (45 WAV et `bgm.json`), et R1 = P3, le rendu de T1.2 après correction. `check_pal_render.py` : 38 boucles et 7 pistes jouées une fois conformes à `oracle-pal.tsv`. **Capture P9** : `docs/plan-bgm-tick-pal-annexe/oracle_sha256_pal.tsv`, écrite par `capture_sha256.py` depuis R1 (45 lignes SoundIndex, File, Frames, SHA256, puis une ligne `bgm.json`, SHA-256 `a1b7d515…`). Copie `data-extracted/` du worktree : seuls `sound/bgm/*.wav` et `sound/bgm.json` remplacés (identiques à R1) ; `diff -rq` contre le `data-extracted/` principal : exactement 46 fichiers (45 WAV et `bgm.json`), rien d'autre, 4536 fichiers. Tests BGM du convertisseur : 307/307 verts, et pour chaque théorie le nombre de cas « executed » égale le nombre de cas : aucun ne sort tôt.
 
-### ⏳ T3.2 — Export en place et suites
+### ✅ T3.2 — Export en place et suites
 
 - Étapes : 1. export en place dans `alundra-project/` du worktree depuis sa copie de `data-extracted/` ; 2. diff du manifeste contre T0.3 ; 3. double export ; 4. suites complètes du convertisseur et de la DLL.
 - Validation : `report.json` à 0 erreur ; diff limité à `Musics/*.wav`, `Musics/bgm-manifest.json` et `report.json` ; double export ⊆ `{report.json}` ; suites vertes, nombres comparés à T0.3. Le test D4 de la DLL passe contre l'export PAL du worktree, et `WarpDepartureTests` (asset id de la piste 25) reste vert.
 - Commit : `docs(plan): BGM PAL tick T3.2, the in-place export and the suites`
+- **Note de validation (2026-11-06)** : build `slnx` 0 erreur ; export en place depuis la copie `data-extracted/` du worktree (`--no-launch-profile`) : `report.json` 0 erreur, vérification PASSED (20139 chargés, 2477 vérifiés). **Manifeste contre M0** (`tools/diff_manifests.py`, motifs `Musics/*.wav`, `Musics/bgm-manifest.json`, `report.json`) : 0 ajout, 0 retrait, 47 changements, tous dans l'ensemble permis (45 WAV, `bgm-manifest.json`, `report.json`) ; manifeste après export 24104 fichiers, SHA-1 `d1dcf0ba…`. `bgm-manifest.json` : `tick_rate` 49.761 en dernier sur les 45 pistes, piste 25 `loop_start_sample` 5366160 ; les WAV sont copiés à l'identique. **Double export** : seul `report.json` change. **Suites** : convertisseur 812/812 (858 de T2.1 moins les 46 cas X2 retirés), DLL 9801/9801 en 32 min 36 s, dont `D4_TheRealExport_GivesTrack25ItsLoopPoint` contre l'export PAL du worktree et les 15 cas de `WarpDepartureTests`. Les traces de héros réécrites par la suite DLL (fins de ligne seulement) sont restaurées.
 
-### ⏳ T3.3 — Recette à l'oreille (auteur)
+### 🧪 T3.3 — Recette à l'oreille (auteur)
 
 - Étapes : préparer le projet exporté du worktree pour le lanceur, en vérifiant le SHA-1 de `alundra-project/Alundra.dll` contre le build du worktree. L'auteur écoute en jeu les pistes de P8 (jointure de boucle sans coupure, tempo, fin de la 42) et peut comparer à PCSX-Redux.
 - Validation : accord de l'auteur ; la tâche reste en 🧪 tant qu'il manque.
 - Commit : `docs(plan): BGM PAL tick T3.3, the author's listening recipe`
+- **Préparé (2026-11-06), en attente de l'auteur** : `alundra-project/Alundra.dll` du worktree a le SHA-1 `c4dd13e8…`, le même que `Alundra/bin/Debug/net9.0-windows/Alundra.dll` du worktree. Lanceur : `CasaEngineMonogame/CasaEngine.Launcher/bin/Debug/net9.0-windows/CasaEngine.Launcher.exe`, avec en argument `alundra-project/AlundraGame.json` du worktree. Pistes à écouter (cartes tirées de `loops.tsv`) : **25** sur les cartes 389 et 390 (début du jeu) ; **16** sur les cartes 134 à 213 ; **35** sur les cartes 158, 161, 440, 441, 442 et 468 ; **42**, jouée une fois par l'opcode `0xA7` (cartes 25, 30, 34, 109, …). À écouter : la jointure de boucle sans coupure, le tempo (environ 0,48 % plus lent qu'au rendu à 60 Hz, comme la console PAL) et la fin de la 42. Comparaison hors jeu possible : `data-extracted/sound/bgm/bgm_NNN.wav` du worktree (PAL) contre celui du checkout principal (60 Hz). La tâche reste 🧪 jusqu'à l'accord de l'auteur.
 
 ### ⏳ T3.4 — Vérification indépendante et clôture
 
