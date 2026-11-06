@@ -1,6 +1,6 @@
 # Plan — Musiques : rendre les BGM au tic PAL du binaire (transcription corrigée)
 
-**État** : **approuvé par l'auteur le 2026-11-06, mode AUTO** (« Oui, en AUTO »). Proposé le même jour. Une première relecture fraîche a rendu REVISE avec quatre blocages : tests sur données réelles sans sort, test D4 de la DLL, inertie de `bgm.json`, base de T1.1. Tous sont corrigés. La relecture de clôture les a confirmés et a relevé un blocage d'unité sur la première note (tics contre échantillons, règle de `FirstAudibleFrame`) ; il est corrigé (T1.2 étape 4, deux lignes séparées en T2.2). La relecture finale rend **READY**.
+**État** : **exécuté le 2026-11-06 en mode AUTO** (approuvé par l'auteur le même jour, « Oui, en AUTO ») ; T0.1 à T3.2 et T3.4 ✅, **T3.3 (écoute de l'auteur) en 🧪** ; verifier frais : CONFIRMED. Rien n'est poussé ni fusionné. Proposé le même jour. Une première relecture fraîche a rendu REVISE avec quatre blocages : tests sur données réelles sans sort, test D4 de la DLL, inertie de `bgm.json`, base de T1.1. Tous sont corrigés. La relecture de clôture les a confirmés et a relevé un blocage d'unité sur la première note (tics contre échantillons, règle de `FirstAudibleFrame`) ; il est corrigé (T1.2 étape 4, deux lignes séparées en T2.2). La relecture finale rend **READY**.
 **Naissance** : l'analyse de deux portages tiers d'Alundra (2026-11-06). La recomp `alundra-recomp-main` n'extrait rien. En revanche, ses captures d'exécution et le binaire France tranchent le point resté ouvert dans `docs/plan-e19-loop-annexe/disc/notes.md` §1.4 et §7 : le séquenceur PAL tourne à 50, pas à 60. L'extracteur tiers « Alundra PC », basé sur le disque US, rend la musique avec le vrai code du jeu ; il sert ici de témoin.
 **Demande de l'auteur** : « Oui, écrire le plan » (rendre les musiques comme le binaire PAL), puis « fait Corriger la transcription » (2026-11-06) : on corrige la transcription C# de l'analyseur, on ne rend pas par le code machine du jeu.
 **Modèle** : sections du modèle du skill `plan`. Le dépôt parent n'a ni `AGENTS.md` ni `ai-agent/` ; ses plans vivent dans `docs/plan-*.md`, celui-ci aussi.
@@ -283,11 +283,18 @@ Decisions: see ADR-0133.
 - Commit : `docs(plan): BGM PAL tick T3.3, the author's listening recipe`
 - **Préparé (2026-11-06), en attente de l'auteur** : `alundra-project/Alundra.dll` du worktree a le SHA-1 `c4dd13e8…`, le même que `Alundra/bin/Debug/net9.0-windows/Alundra.dll` du worktree. Lanceur : `CasaEngineMonogame/CasaEngine.Launcher/bin/Debug/net9.0-windows/CasaEngine.Launcher.exe`, avec en argument `alundra-project/AlundraGame.json` du worktree. Pistes à écouter (cartes tirées de `loops.tsv`) : **25** sur les cartes 389 et 390 (début du jeu) ; **16** sur les cartes 134 à 213 ; **35** sur les cartes 158, 161, 440, 441, 442 et 468 ; **42**, jouée une fois par l'opcode `0xA7` (cartes 25, 30, 34, 109, …). À écouter : la jointure de boucle sans coupure, le tempo (environ 0,48 % plus lent qu'au rendu à 60 Hz, comme la console PAL) et la fin de la 42. Comparaison hors jeu possible : `data-extracted/sound/bgm/bgm_NNN.wav` du worktree (PAL) contre celui du checkout principal (60 Hz). La tâche reste 🧪 jusqu'à l'accord de l'auteur.
 
-### ⏳ T3.4 — Vérification indépendante et clôture
+### ✅ T3.4 — Vérification indépendante et clôture
 
 - Étapes : 1. un `verifier` frais sur l'affirmation exacte (cadence PAL du binaire, oracle, inertie au profil 60, diff limité de l'export) ; 2. avancer le pointeur de l'analyseur dans le parent ; 3. statut du plan et rapport de fin.
 - Validation : verdict CONFIRMED, ou corrections faites puis une seule relecture finale.
 - Commit : `chore(submodule): analyser pointer on the PAL music tick`
+- **Note de validation (2026-11-06)** : un `verifier` frais, sur l'affirmation exacte en quatre points, rend **CONFIRMED**. Toutes ses preuves sont reproduites dans le scratchpad, sans écriture dans le worktree ni dans le checkout principal :
+  - **C1** : désassemblage de `SsSetTickMode` cas 4 (`0x32` dans `0x801F6CE0`, 5 dans `0x800C9774` sur console PAL) et de `SsInit`, qui appelle `0x8008DF4C`, contre `PalBinary` et l'ordre d'initialisation de `be518f7`.
+  - **C2** : un rendu `--tick desktop60` a ses 46 empreintes égales à B0.
+  - **C3** : deux rendus PAL identiques et conformes à l'oracle, empreintes et `Frames` égales à la capture.
+  - **C4** : `tick_rate` en dernier dans le manifeste exporté ; 320 tests ciblés du convertisseur verts, tous « executed » ; D4 vert ; manifeste contre M0 dans l'ensemble permis.
+
+  Avis non bloquant (P4, préexistant) : `alundra-project/Musics/bgm_044.wav` subsiste (3 octobre, présent dans M0 et dans le checkout principal), hors du manifeste ; consigné en O7. Pointeur de l'analyseur avancé à `be518f7` dans ce commit.
 
 ---
 
@@ -300,6 +307,7 @@ Decisions: see ADR-0133.
 | O3 | Numéro de l'ADR : 0133 pris en T2.3 (le thème 3 a 0131 et réserve 0132). À revérifier à la fusion, car le thème 3 recompte ses numéros juste avant d'écrire. | fusion |
 | O4 | Piste 14 : la transcription s'écarte d'un ou deux tics du vrai code (Alundra PC) et du binaire. C'est un défaut probable du calcul du tempo, laissé à une suite dédiée. | hors plan |
 | O6 | `--verify-bgm` (un seul moteur pour toutes les pistes) lève une `IndexOutOfRangeException` dans `SoundManager.FUN_8009410c` (`SoundManager.cs:2380`, `VagAttributes[programNumber][voiceSlot.ToneIndex]`) quand la piste 44 démarre environ 6 s après la 43 : une voix de la piste précédente garde un `ToneIndex` d'une autre VAB. Préexistant (extracteur `ec80ab1`, `--frames 360`) ; hors plan. Le jeu de l'analyseur, qui change de séquence sur le même moteur, pourrait y être exposé : à traiter dans une suite dédiée. | hors plan |
+| O7 | `alundra-project/Musics/bgm_044.wav` (3 octobre) reste dans les projets exportés, alors que la piste 44 muette n'est plus écrite ni listée depuis X2 : l'export en place ne retire pas un WAV orphelin. Préexistant (présent dans M0 et dans le checkout principal), sans effet sur le jeu (hors du manifeste). Signalé par le verifier de T3.4. | hors plan |
 | O5 | Après fusion par l'auteur : le `data-extracted/` et l'`alundra-project/` du checkout principal sont à rafraîchir. Les tests BGM des autres branches (ancien oracle à 735) passeront au rouge tant qu'elles ne seront pas rebasées. | après fusion |
 
 ## Hors périmètre
