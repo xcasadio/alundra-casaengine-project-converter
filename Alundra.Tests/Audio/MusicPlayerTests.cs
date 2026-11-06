@@ -617,6 +617,9 @@ public class MusicPlayerTests : IDisposable
         Assert.Equal(2, afterSecond);
     }
 
+    // The real export carries the music on the PAL tick of the binary (docs/plan-bgm-tick-pal.md): track 25 loops back
+    // to J1 = tick 6055 at 49.761 Hz, i.e. sample start(6055) = floor(6055 * 44100 / 49.761) = 5366160
+    // (docs/plan-bgm-tick-pal-annexe/oracle-pal.tsv). It was 7272 x 735 = 5344920 on the former 60 Hz grid.
     [Fact]
     public void D4_TheRealExport_GivesTrack25ItsLoopPoint()
     {
@@ -628,7 +631,7 @@ public class MusicPlayerTests : IDisposable
         var entry25 = manifestDoc.RootElement.EnumerateArray().First(e => e.GetProperty("sound_index").GetInt32() == 25);
         var assetId = Guid.Parse(entry25.GetProperty("asset_id").GetString()!);
         Assert.True(entry25.GetProperty("looping").GetBoolean());
-        Assert.Equal(5344920L, entry25.GetProperty("loop_start_sample").GetInt64());
+        Assert.Equal(5366160L, entry25.GetProperty("loop_start_sample").GetInt64());
 
         var backend = new FakeAudioBackend();
         var provider = new FakeAudioClipProvider();
@@ -645,7 +648,7 @@ public class MusicPlayerTests : IDisposable
         Assert.Equal(assetId, asset!.AudioFileAssetId);
         Assert.True(asset.IsStreaming);
         Assert.True(asset.IsLooped);
-        Assert.Equal(5344920L, asset.LoopStartSample);
+        Assert.Equal(5366160L, asset.LoopStartSample);
     }
 
     [Fact]

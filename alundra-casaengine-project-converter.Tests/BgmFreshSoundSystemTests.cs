@@ -10,12 +10,14 @@ namespace AlundraCasaEngineProjectConverter.Tests;
 /// Guards the BGM batch extraction rendered from one fresh sound system per track
 /// (docs/plan-e19-opcodes.md section 1.2v, X2, D-E19-69). Before X2 every track started with what the
 /// previous one left sounding (the "ding" at the start of track 25, the map 389 music), and track 44 was
-/// the tail of track 43. The expected values are the value annex of the plan, written before the
-/// re-extraction: docs/plan-e19-x2-annexe/ for X2, and since E19.L-b1 (D-E19-73, D-E19-76) the oracle of
-/// docs/plan-e19-loop-annexe/data/ (the music rendered to the second loop jump), of which the X2 render is
-/// a byte prefix.
-/// Runs on real data-extracted content; returns early (rather than failing) when data-extracted/ or the
-/// annex is not present next to the built test binaries - same convention as SpriteBankReaderAnimSetsTests.
+/// the tail of track 43. Since docs/plan-bgm-tick-pal.md the music is rendered on the PAL tick of the binary
+/// (49.761 Hz, rate 50, start(n) = floor(n * 44100 / 49.761)); the expected values are BgmPalOracle: the predicted
+/// oracle docs/plan-bgm-tick-pal-annexe/oracle-pal.tsv, and the capture oracle_sha256_pal.tsv for the SHA-256 of each
+/// file and the Frames of the one-shot tracks. The former guard against the X2 render of track 1
+/// (Track1_StartsWithTheX2RenderByteForByte) is gone: that render is a 60 Hz render with no PAL counterpart.
+/// Runs on real data-extracted content; returns early (rather than failing) when data-extracted/ or the needed annex
+/// is not present next to the built test binaries - same convention as SpriteBankReaderAnimSetsTests. Each executed
+/// case writes "executed" to the test output.
 /// </summary>
 public class BgmFreshSoundSystemTests
 {
@@ -26,19 +28,23 @@ public class BgmFreshSoundSystemTests
         _output = output;
     }
 
-    private const int SamplesPerVideoFrame = 735;
     private const int BytesPerStereoFrame = 4;
     private const int WavHeaderBytes = 44;
 
-    // First frame at which the sequence driver plays a note, per track (plan section 1.2v, X2-1 T-B).
-    public static TheoryData<int, int> DriverFirstNoteFrames => new()
+    // (soundIndex, first tick at which the sequence driver plays a note, start of that tick in samples), tracks 1-43.
+    public static TheoryData<int, int, int> DriverFirstNoteFrames
     {
-        { 1, 34 }, { 2, 57 }, { 3, 19 }, { 4, 30 }, { 5, 36 }, { 6, 36 }, { 7, 28 }, { 8, 30 }, { 9, 36 }, { 10, 36 },
-        { 11, 53 }, { 12, 63 }, { 13, 63 }, { 14, 43 }, { 15, 36 }, { 16, 31 }, { 17, 42 }, { 18, 36 }, { 19, 20 },
-        { 20, 32 }, { 21, 36 }, { 22, 36 }, { 23, 45 }, { 24, 33 }, { 25, 36 }, { 26, 39 }, { 27, 36 }, { 28, 36 },
-        { 29, 34 }, { 30, 36 }, { 31, 36 }, { 32, 84 }, { 33, 32 }, { 34, 36 }, { 35, 36 }, { 36, 26 }, { 37, 18 },
-        { 38, 20 }, { 39, 36 }, { 40, 18 }, { 41, 36 }, { 42, 31 }, { 43, 44 },
-    };
+        get
+        {
+            var data = new TheoryData<int, int, int>();
+            foreach (var note in BgmPalOracle.FirstNotes)
+            {
+                data.Add(note.SoundIndex, note.FirstNoteTick, note.FirstNoteSample);
+            }
+
+            return data;
+        }
+    }
 
     public static TheoryData<int> WrittenTracks
     {
@@ -57,7 +63,7 @@ public class BgmFreshSoundSystemTests
         }
     }
 
-    // T-A: the "ding" of track 25 is gone, the first 36 video frames are silent.
+    // T-A: the "ding" of track 25 is gone, the samples before its first note are silent (start(29) = 25700).
     [Fact]
     public void Track25_IsSilentBeforeItsFirstNote()
     {
@@ -67,15 +73,17 @@ public class BgmFreshSoundSystemTests
             return;
         }
 
-        var samples = ReadLeadingSamples(Path.Combine(bgmDirectory, "bgm_025.wav"), 36 * SamplesPerVideoFrame);
-        Assert.Equal(36 * SamplesPerVideoFrame * 2, samples.Length);
+        _output.WriteLine("executed");
+        var firstNoteSample = BgmPalOracle.FirstNotes.Single(note => note.SoundIndex == 25).FirstNoteSample;
+        var samples = ReadLeadingSamples(Path.Combine(bgmDirectory, "bgm_025.wav"), firstNoteSample);
+        Assert.Equal(firstNoteSample * 2, samples.Length);
         Assert.Equal(0, samples.Max(sample => Math.Abs((int)sample)));
     }
 
-    // T-B (a): FirstAudibleFrame in bgm.json is not before the driver's first note.
+    // T-B (a): FirstAudibleFrame in bgm.json, a tick, is not before the driver's first note tick.
     [Theory]
     [MemberData(nameof(DriverFirstNoteFrames))]
-    public void FirstAudibleFrame_IsNotBeforeTheDriversFirstNote(int soundIndex, int driverFirstNoteFrame)
+    public void FirstAudibleFrame_IsNotBeforeTheDriversFirstNote(int soundIndex, int driverFirstNoteTick, int driverFirstNoteSample)
     {
         var bgmJson = FindFile("sound", "bgm.json");
         if (bgmJson is null)
@@ -83,24 +91,30 @@ public class BgmFreshSoundSystemTests
             return;
         }
 
+        _output.WriteLine("executed");
         var entry = ReadEntries(bgmJson).Single(e => e.GetProperty("SoundIndex").GetInt32() == soundIndex);
-        Assert.True(entry.GetProperty("FirstAudibleFrame").GetInt32() >= driverFirstNoteFrame);
+        Assert.True(entry.GetProperty("FirstAudibleFrame").GetInt32() >= driverFirstNoteTick,
+            $"FirstAudibleFrame {entry.GetProperty("FirstAudibleFrame").GetInt32()} is before the first note tick {driverFirstNoteTick} (sample {driverFirstNoteSample}).");
     }
 
-    // T-B (b): every sample before the driver's first note is 0.
+    // T-B (b): every sample before the driver's first note is 0; the first note starts at start(tick) on the grid of
+    // the track's own bgm.json entry.
     [Theory]
     [MemberData(nameof(DriverFirstNoteFrames))]
-    public void Samples_BeforeTheDriversFirstNote_AreAllZero(int soundIndex, int driverFirstNoteFrame)
+    public void Samples_BeforeTheDriversFirstNote_AreAllZero(int soundIndex, int driverFirstNoteTick, int driverFirstNoteSample)
     {
+        var bgmJson = FindFile("sound", "bgm.json");
         var bgmDirectory = FindBgmDirectory();
-        if (bgmDirectory is null)
+        if (bgmJson is null || bgmDirectory is null)
         {
             return;
         }
 
-        var wanted = driverFirstNoteFrame * SamplesPerVideoFrame;
-        var samples = ReadLeadingSamples(Path.Combine(bgmDirectory, $"bgm_{soundIndex:D3}.wav"), wanted);
-        Assert.Equal(wanted * 2, samples.Length);
+        _output.WriteLine("executed");
+        var entry = ReadEntries(bgmJson).Single(e => e.GetProperty("SoundIndex").GetInt32() == soundIndex);
+        Assert.Equal(driverFirstNoteSample, BgmPalOracle.StartSample(driverFirstNoteTick, BgmPalOracle.ReadTickRate(entry)));
+        var samples = ReadLeadingSamples(Path.Combine(bgmDirectory, $"bgm_{soundIndex:D3}.wav"), driverFirstNoteSample);
+        Assert.Equal(driverFirstNoteSample * 2, samples.Length);
         Assert.Equal(0, samples.Max(sample => Math.Abs((int)sample)));
     }
 
@@ -114,60 +128,60 @@ public class BgmFreshSoundSystemTests
             return;
         }
 
+        _output.WriteLine("executed");
         var entries = ReadEntries(bgmJson);
         Assert.Equal(45, entries.Count);
         Assert.DoesNotContain(entries, e => e.GetProperty("SoundIndex").GetInt32() == 44);
         Assert.False(File.Exists(Path.Combine(Path.GetDirectoryName(bgmJson)!, "bgm", "bgm_044.wav")));
     }
 
-    // T-D: the number of frames per track is the oracle's (column Frames; E19.L-b1 moved it from the X2 annex).
+    // T-D: the number of ticks per track: J2 for a looping track (predicted), the captured Frames for a one-shot track.
     [Theory]
     [MemberData(nameof(WrittenTracks))]
     public void Frames_PerTrack_MatchTheAnnex(int soundIndex)
     {
         var bgmJson = FindFile("sound", "bgm.json");
-        var oracle = FindAnnexFile("oracle_sha256.tsv");
-        if (bgmJson is null || oracle is null)
+        if (bgmJson is null)
         {
             return;
         }
 
+        int expectedFrames;
+        var looping = BgmPalOracle.LoopingTracks.Where(track => track.SoundIndex == soundIndex).ToList();
+        if (looping.Count == 1)
+        {
+            expectedFrames = looping[0].Frames;
+        }
+        else
+        {
+            var capture = BgmPalOracle.ReadCapture();
+            if (capture is null)
+            {
+                return;
+            }
+
+            expectedFrames = int.Parse(BgmPalOracle.CaptureRow(capture, soundIndex)["Frames"], CultureInfo.InvariantCulture);
+        }
+
         _output.WriteLine("executed");
-        var row = ReadTsv(oracle).Single(r => r["SoundIndex"] == soundIndex.ToString(CultureInfo.InvariantCulture));
         var entry = ReadEntries(bgmJson).Single(e => e.GetProperty("SoundIndex").GetInt32() == soundIndex);
-        Assert.Equal(int.Parse(row["Frames"], CultureInfo.InvariantCulture), entry.GetProperty("Frames").GetInt32());
+        Assert.Equal(expectedFrames, entry.GetProperty("Frames").GetInt32());
     }
 
-    // T-E (guard): the X2 render of track 1 (7966 frames) is a byte prefix of the file, before and after L-b1.
-    [Fact]
-    public void Track1_StartsWithTheX2RenderByteForByte()
-    {
-        var bgmDirectory = FindBgmDirectory();
-        var oracle = FindAnnexFile("oracle_sha256.tsv");
-        if (bgmDirectory is null || oracle is null)
-        {
-            return;
-        }
-
-        _output.WriteLine("executed");
-        var row = ReadTsv(oracle).Single(r => r["SoundIndex"] == "1");
-        Assert.Equal(row["TodayDataSHA256"], Sha256OfDataPrefix(Path.Combine(bgmDirectory, "bgm_001.wav"), int.Parse(row["TodayFrames"], CultureInfo.InvariantCulture)));
-    }
-
-    // Golden theory: each of the 45 written tracks equals the fixed batch's own output (annex).
+    // Golden theory: each of the 45 written tracks equals the captured render (oracle_sha256_pal.tsv).
     [Theory]
     [MemberData(nameof(WrittenTracks))]
     public void Track_IsByteIdenticalToTheFreshSoundSystemRender(int soundIndex)
     {
         var bgmDirectory = FindBgmDirectory();
-        var oracle = FindAnnexFile("oracle_sha256.tsv");
-        if (bgmDirectory is null || oracle is null)
+        var capture = BgmPalOracle.ReadCapture();
+        if (bgmDirectory is null || capture is null)
         {
             return;
         }
 
         _output.WriteLine("executed");
-        var row = ReadTsv(oracle).Single(r => r["SoundIndex"] == soundIndex.ToString(CultureInfo.InvariantCulture));
+        var row = BgmPalOracle.CaptureRow(capture, soundIndex);
         Assert.Equal(row["SHA256"], Sha256Of(Path.Combine(bgmDirectory, row["File"])));
     }
 
@@ -177,30 +191,7 @@ public class BgmFreshSoundSystemTests
         return Convert.ToHexString(SHA256.HashData(stream)).ToLowerInvariant();
     }
 
-    // SHA-256 of the data bytes [44, 44 + frames * 2940) of a WAV (the first 'frames' video frames).
-    private static string Sha256OfDataPrefix(string path, int frames)
-    {
-        using var stream = File.OpenRead(path);
-        stream.Seek(WavHeaderBytes, SeekOrigin.Begin);
-        var remaining = (long)frames * SamplesPerVideoFrame * BytesPerStereoFrame;
-        var buffer = new byte[1 << 20];
-        using var hash = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
-        while (remaining > 0)
-        {
-            var read = stream.Read(buffer, 0, (int)Math.Min(buffer.Length, remaining));
-            if (read <= 0)
-            {
-                break;
-            }
-
-            hash.AppendData(buffer, 0, read);
-            remaining -= read;
-        }
-
-        return Convert.ToHexString(hash.GetHashAndReset()).ToLowerInvariant();
-    }
-
-    // Reads up to 'stereoFrames' stereo frames after the 44-byte header, as interleaved 16-bit samples.
+    // Reads up to 'stereoFrames' stereo samples after the 44-byte header, as interleaved 16-bit samples.
     private static short[] ReadLeadingSamples(string path, int stereoFrames)
     {
         using var stream = File.OpenRead(path);
@@ -218,20 +209,6 @@ public class BgmFreshSoundSystemTests
         return document.RootElement.EnumerateArray().Select(e => e.Clone()).ToList();
     }
 
-    private static List<Dictionary<string, string>> ReadTsv(string path)
-    {
-        var lines = File.ReadAllLines(path).Where(line => line.Length > 0).ToList();
-        var header = lines[0].Split('\t');
-        return lines.Skip(1)
-            .Select(line =>
-            {
-                var cells = line.Split('\t');
-                return header.Select((name, i) => (name, value: i < cells.Length ? cells[i] : string.Empty))
-                    .ToDictionary(pair => pair.name, pair => pair.value);
-            })
-            .ToList();
-    }
-
     private static string? FindBgmDirectory()
     {
         var json = FindFile("sound", "bgm.json");
@@ -241,11 +218,6 @@ public class BgmFreshSoundSystemTests
     private static string? FindFile(params string[] relativeUnderDataExtracted)
     {
         return FindUpwards(Path.Combine(new[] { "data-extracted" }.Concat(relativeUnderDataExtracted).ToArray()));
-    }
-
-    private static string? FindAnnexFile(string fileName)
-    {
-        return FindUpwards(Path.Combine("docs", "plan-e19-loop-annexe", "data", fileName));
     }
 
     private static string? FindUpwards(string relativePath)
