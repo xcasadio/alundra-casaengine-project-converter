@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- T3.2 measurement of ai-agent/tasks/project-generator-tasks.md: what distinguishes the French disc among the
+       local images. Not in any solution. Run: dotnet run -c Release the path of this csproj as the project, then the paths.json file as the program argument
+       (paths.json: PsxDiscImage.Tests/TestData/real-disc-paths.example.json). Output kept in measure.txt. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net9.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\..\PsxDiscImage\PsxDiscImage.csproj" />
+  </ItemGroup>
+</Project>

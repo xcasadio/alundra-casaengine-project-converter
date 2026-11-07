@@ -534,12 +534,55 @@ Proposition de l'agent, validée avec le plan.
     comme dans le convertisseur ; les codes de sortie de `Program.cs` ne sont vérifiés qu'à la main (les tests de T3.2 et T3.3 les
     couvriront).
 
-### ⏳ T3.2 — Identification de la version France
+### ✅ T3.2 — Identification de la version France
 
 - Objectif : mesurer sur les 9 images locales, par `PsxDiscImage`, ce qui distingue la version France (par exemple la
   ligne `BOOT` de `SYSTEM.CNF`) ; règle choisie sur la mesure ; refus explicite des autres images.
 - Validation : tests sur les 9 images (opt-in) : France acceptée, les 8 autres refusées avec le message attendu.
 - Commit : `feat(generator): accept the French disc only`
+- Validation faite (2026-11-07) :
+  - Mesure (annexe `t3.2-measure/`, `measure.txt`, `PsxDiscImage`, SHA-1 des données utilisateur ; recoupée par `sha1sum` du
+    dossier extrait France) :
+
+    | Image | BOOT trouvé | Décision |
+    |---|---|---|
+    | alundra-fr | `cdrom:\SLES_011.98;1` | acceptée |
+    | alundra-es | `cdrom:\SLES_012.58;1` | refusée (mêmes exécutables que la France, `DATAS.BIN` et `ETC_RES.R` diffèrent) |
+    | alundra-us-v11, alundra-v11 | `cdrom:\SLUS_005.53;1` | refusées (fichiers mesurés identiques entre les deux) |
+    | alundra-jp | `cdrom:\SCPS_100.35;1` | refusée |
+    | ff7-us-d1 | `cdrom:\SCUS_941.63;1` | refusée |
+    | pe-us-d1 | `cdrom:\SLUS_006.62;1` (`BOOT=` sans espaces) | refusée |
+    | psx-runtime-44, psx-tools-35 | pas de `SYSTEM.CNF` | refusées |
+
+  - Règle : image acceptée seulement si (1) `SYSTEM.CNF` existe et sa valeur `BOOT` est exactement `cdrom:\SLES_011.98;1`, et
+    (2) les neuf fichiers d'entrée existent avec exactement les SHA-1 de la France. Raison : la ligne `BOOT` sépare les neuf
+    images (une règle sur l'exécutable seul accepterait l'Espagne, qui a les mêmes exécutables) ; les SHA-1 garantissent que les
+    données sont le dump France d'origine sur lequel les constantes de l'analyseur et le projet A ont été validés (une image
+    France modifiée serait sinon acceptée).
+  - API (`alundra-project-generator/FrenchDisc.cs`, espace de noms `AlundraProjectGenerator`) : `DiscFileRole`,
+    `DiscFileReference(Role, Path, Sha1)`, `DiscReference(boot, files)` (`DiscReference.French` par défaut, injectable),
+    `FrenchDiscFiles` (`Boot`, `DatasBin`, `BalanceBin`, `SoundBin`, `EtcResR`, `AlunCdExe`, `ClosingExe`, `Font3Tim`, `WindCl`,
+    `WindTx` : les octets, pour T3.3), `DiscIdentification` (`IsAccepted`, `Files`, `Message`),
+    `FrenchDisc.Identify(Func<string, byte[]?> readFile, DiscReference)`, `FrenchDisc.Read(imagePath[, reference])` (exceptions
+    `DiscImageFormatException`, `Iso9660Exception`, `CueParseException`, `DiscLayoutException`, `IOException` -> refus
+    « Cannot read the disc image: … »), `FrenchDisc.ParseBoot(byte[])`. `Program.cs` : refus sur stderr, code 1 ; acceptée ->
+    ligne « pas câblée (T3.3) », code 2.
+  - Tests : unitaires (`FrenchDiscTests`) et disque réel (`FrenchDiscRealDiscTests`, trait `Category=RealDisc`,
+    `PSXDISCIMAGE_REALDISC_PATHS`, échec explicite si variable, fichier, id ou chemin manquent). Sans `RealDisc` : 60/60
+    (94 ms). `RealDisc` avec le fichier d'exemple : 9/9 (363 ms) ; sans la variable : échecs nommant la variable. Suite
+    entière : 69/69. Le `.csproj` de l'annexe avait un commentaire XML invalide (`--`), corrigé ; il se construit (0 erreur).
+  - Exe (dossier de l'exe comme répertoire courant) : France -> « pas câblée », code 2 ; Espagne -> `Unsupported disc: BOOT is
+    'cdrom:\SLES_012.58;1' but 'cdrom:\SLES_011.98;1' is expected; only the French Alundra disc is supported.`, code 1 ; FF7 ->
+    même message avec `SCUS_941.63`, code 1 ; dossier de sortie non créé.
+  - Mutation : un SHA-1 de `ALUN_CD.EXE` modifié d'un chiffre -> le test France échoue (8/9 verts, les autres sont refusés
+    avant le calcul des empreintes) ; source restaurée (md5 identique), 69/69 de nouveau.
+  - Vérificateur neuf : CONFIRMED. Les neuf couples (chemin, SHA-1) du code sont comparés mécaniquement à `measure.txt` :
+    identiques. 9/9 et 60/60 relancés par lui. Aucun contournement trouvé : empreinte sur exactement `Size` octets, ceux qui sont
+    rendus ; recherche de chemin insensible à la casse et au `;1`, mais toujours suivie de l'empreinte ; valeur `BOOT` comparée
+    exactement ; les neuf fichiers toujours vérifiés. Fichiers non-image et `.cue` cassés -> refus « Cannot read the disc image »,
+    code 1. Trois images fabriquées à la main font encore échouer le programme par une exception non gérée : O3, P3, DEFER.
+    Remarque P4 : la boucle d'empreintes du test France ne prouve les constantes qu'avec la comparaison à `measure.txt` et
+    l'acceptation ; c'est le cas.
 
 ### ⏳ T3.3 — Chaîne complète par échafaudage
 
@@ -621,6 +664,7 @@ normalisé compris (compteurs, erreurs et avertissements de la famille inchangé
 |---|---|---|
 | O1 | Défaut existant du convertisseur recopié tel quel : `UiWriter.cs:286` cherche `BalanceRecords`, le champ de l'analyseur est `EntriesBySpriteIndex` ; le compteur du rapport vaut toujours 0. À corriger plus tard dans les deux chaînes si l'auteur le souhaite (P9). | T4.1 |
 | O2 | Licence d'EPPlus héritée par le générateur (P12). | T0.1 |
+| O3 | Images ISO fabriquées à la main : un enregistrement de racine ou de fichier de LBA `0xFFFFFFFF` lève une `OverflowException` dans `PsxDiscImage` (`Iso9660/Iso9660FileSystem.cs:203`, `:281`, conversions vérifiées) au lieu d'une `Iso9660Exception`, et un `SYSTEM.CNF` de taille `0xFFFFFFF0` en lève une dans `alundra-project-generator/FrenchDisc.cs:228` (`new byte[entry.Size]`) ; le générateur s'arrête alors sur une exception non gérée au lieu du refus « Cannot read the disc image », contrairement au commentaire de `FrenchDisc.Read`. Aucune image n'est acceptée à tort. Trouvé par le vérificateur de T3.2 (images dans le dossier temporaire de la session) ; P3, DEFER : à corriger dans `PsxDiscImage` (l'exception de format attendue) si l'auteur le souhaite. | T3.2 |
 
 ## Hors périmètre
 

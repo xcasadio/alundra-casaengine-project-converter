@@ -1,0 +1,172 @@
+=== alundra-es: C:/Users/casad/Downloads/Alundra (Spain)/Alundra (Spain).cue
+  format Cue, tracks 1, sectors 257704
+  PVD system 'PLAYSTATION' volume 'PLAYSTATION' space 257704 xa True
+  root: ALUN_CD.EXE ARAN_XA.XA CLOSING.EXE DATA/ END.EXE ENDING.XA LOADER.EXE MOVIE/ SLES_012.58 SYSTEM.CNF TAKI/
+  DATA/*.R: /DATA/ETC_RES.R
+  SYSTEM.CNF: size 68 sha1 a11d80333ce7384e918824a3c6547290e14533df
+    BOOT = cdrom:\SLES_012.58;1\r\n
+    TCB = 4\r\n
+    EVENT = 16\r\n
+    STACK = 801FFFF0\r\n
+    
+  DATA/DATAS.BIN: size 109027328 sha1 f96b3837629dd04d8f4ce371d365b8b597ae4c4c
+  DATA/BALANCE.BIN: size 11169 sha1 fa6c3d2a941f7d39b751328a2e61ad487906bca4
+  DATA/SOUND.BIN: size 12185600 sha1 15e27949fb99c2032c5f807f54eaa0c30486d127
+  DATA/ETC_RES.R: size 10331 sha1 b72d2ec8332cc51ac09f5565cc59a3d79c151c89
+  ALUN_CD.EXE: size 700416 sha1 a705f8dab665645af5dfaf8fb348c7926b5caa58
+  CLOSING.EXE: size 1669120 sha1 e16eeecb41ed1a9b88535663246cbd0e2d487f69
+  TAKI/SCREEN/FONT3.TIM: size 32832 sha1 36d5ad8d03459efbc62d39a87390a7b168f42c6b
+  TAKI/SCREEN/WIND.CL: size 512 sha1 bbe2baddbb98ddad4bbacdf2f01aa61f190b209f
+  TAKI/SCREEN/WIND.TX: size 32768 sha1 03443b2ab5b7ffe9ca6ac35eb025725ba8d8619b
+=== alundra-fr: D:/development/repo/Alundra Remake/Alundra (France)/Alundra (France).cue
+  format Cue, tracks 1, sectors 257741
+  PVD system 'PLAYSTATION' volume 'PLAYSTATION' space 257741 xa True
+  root: ALUN_CD.EXE ARAN_XA.XA CLOSING.EXE DATA/ END.EXE ENDING.XA LOADER.EXE MOVIE/ SLES_011.98 SYSTEM.CNF TAKI/
+  DATA/*.R: /DATA/ETC_RES.R
+  SYSTEM.CNF: size 68 sha1 c8fd07464dcd1844c8a8660d6a44e215115fff3f
+    BOOT = cdrom:\SLES_011.98;1\r\n
+    TCB = 4\r\n
+    EVENT = 16\r\n
+    STACK = 801FFFF0\r\n
+    
+  DATA/DATAS.BIN: size 109103104 sha1 a42078fc4f65d377d838d3d75c57ff4eae521286
+  DATA/BALANCE.BIN: size 11169 sha1 fa6c3d2a941f7d39b751328a2e61ad487906bca4
+  DATA/SOUND.BIN: size 12185600 sha1 15e27949fb99c2032c5f807f54eaa0c30486d127
+  DATA/ETC_RES.R: size 10757 sha1 6bae0c09c4b47c97d7a7d2f7b6384e23e802ad13
+  ALUN_CD.EXE: size 700416 sha1 a705f8dab665645af5dfaf8fb348c7926b5caa58
+  CLOSING.EXE: size 1669120 sha1 e16eeecb41ed1a9b88535663246cbd0e2d487f69
+  TAKI/SCREEN/FONT3.TIM: size 32832 sha1 36d5ad8d03459efbc62d39a87390a7b168f42c6b
+  TAKI/SCREEN/WIND.CL: size 512 sha1 bbe2baddbb98ddad4bbacdf2f01aa61f190b209f
+  TAKI/SCREEN/WIND.TX: size 32768 sha1 03443b2ab5b7ffe9ca6ac35eb025725ba8d8619b
+=== alundra-fr-extracted: D:/development/repo/Alundra Remake/Alundra (France)/Alundra (France)_extracted
+  (folder, not an image: skipped)
+=== alundra-jp: D:/development/repo/Alundra Remake/Alundra (J) [SCPS-10035]/Alundra (Japan).cue
+  format Cue, tracks 1, sectors 209630
+  PVD system 'PLAYSTATION' volume '' space 209630 xa True
+  root: ALUN_CD.EXE ARAN_XA.XA DATA/ END.EXE ENDING/ MOVIE/ SCPS_100.35 SYSTEM.CNF TAKI/
+  DATA/*.R: 
+  SYSTEM.CNF: size 69 sha1 b01f353f75a42b3f111d17a76d2de0f71dc4f4db
+    BOOT = cdrom:\SCPS_100.35;1\r\n
+    TCB = 4\r\n
+    EVENT = 16\r\n
+    STACK = 801FFFF0\r\n
+    
+  DATA/DATAS.BIN: size 108840960 sha1 0ab364719ccd7acfa36594b4908a216f3726c159
+  DATA/BALANCE.BIN: size 11171 sha1 ae0da504a5985729572eb01dcf3ea359e000666c
+  DATA/SOUND.BIN: size 12185600 sha1 15e27949fb99c2032c5f807f54eaa0c30486d127
+  DATA/ETC_RES.R: ABSENT
+  ALUN_CD.EXE: size 710656 sha1 02e115950acf98b938b1b9b69fa16ea372dfc1e3
+  CLOSING.EXE: ABSENT
+  TAKI/SCREEN/FONT3.TIM: ABSENT
+  TAKI/SCREEN/WIND.CL: size 512 sha1 58632143dcaf311c91f56f66fcc743673e065851
+  TAKI/SCREEN/WIND.TX: size 32768 sha1 b4bc84a325f851de498a2c1b9eeec73730f4381d
+=== alundra-us-v11: D:/development/repo/Alundra Remake/Alundra (USA) 1.1 extracted/Alundra (USA) (v1.1).cue
+  format Cue, tracks 1, sectors 255255
+  PVD system 'PLAYSTATION' volume 'PLAYSTATION' space 255255 xa True
+  root: ALUN_CD.EXE ARAN_XA.XA CLOSING.EXE DATA/ END.EXE ENDING.XA MOVIE/ SLUS_005.53 SYSTEM.CNF TAKI/
+  DATA/*.R: /DATA/ETC_USA.R
+  SYSTEM.CNF: size 68 sha1 db27bdd8e6a7d32b4472e84879c01e1b7d98047c
+    BOOT = cdrom:\SLUS_005.53;1\r\n
+    TCB = 4\r\n
+    EVENT = 16\r\n
+    STACK = 801FFFF0\r\n
+    
+  DATA/DATAS.BIN: size 108949504 sha1 8be3c7f636ec4d8fe09144124ff037882e9c3762
+  DATA/BALANCE.BIN: size 11169 sha1 fa6c3d2a941f7d39b751328a2e61ad487906bca4
+  DATA/SOUND.BIN: size 12185600 sha1 15e27949fb99c2032c5f807f54eaa0c30486d127
+  DATA/ETC_RES.R: ABSENT
+  ALUN_CD.EXE: size 706560 sha1 d3faaa399d2c4fbe7d0c40eaf6aa50c67a1f7dd6
+  CLOSING.EXE: size 1626112 sha1 79eae931442059994ebeca8e014db7f9676d07fe
+  TAKI/SCREEN/FONT3.TIM: size 32832 sha1 4afad54eb7cf40234d880f48ffac8e96612b811e
+  TAKI/SCREEN/WIND.CL: size 512 sha1 bbe2baddbb98ddad4bbacdf2f01aa61f190b209f
+  TAKI/SCREEN/WIND.TX: size 32768 sha1 03443b2ab5b7ffe9ca6ac35eb025725ba8d8619b
+=== alundra-v11: D:/development/repo/Alundra Remake/Alundra (v1.1)/Alundra (v1.1).cue
+  format Cue, tracks 1, sectors 255255
+  PVD system 'PLAYSTATION' volume 'PLAYSTATION' space 255255 xa True
+  root: ALUN_CD.EXE ARAN_XA.XA CLOSING.EXE DATA/ END.EXE ENDING.XA MOVIE/ SLUS_005.53 SYSTEM.CNF TAKI/
+  DATA/*.R: /DATA/ETC_USA.R
+  SYSTEM.CNF: size 68 sha1 db27bdd8e6a7d32b4472e84879c01e1b7d98047c
+    BOOT = cdrom:\SLUS_005.53;1\r\n
+    TCB = 4\r\n
+    EVENT = 16\r\n
+    STACK = 801FFFF0\r\n
+    
+  DATA/DATAS.BIN: size 108949504 sha1 8be3c7f636ec4d8fe09144124ff037882e9c3762
+  DATA/BALANCE.BIN: size 11169 sha1 fa6c3d2a941f7d39b751328a2e61ad487906bca4
+  DATA/SOUND.BIN: size 12185600 sha1 15e27949fb99c2032c5f807f54eaa0c30486d127
+  DATA/ETC_RES.R: ABSENT
+  ALUN_CD.EXE: size 706560 sha1 d3faaa399d2c4fbe7d0c40eaf6aa50c67a1f7dd6
+  CLOSING.EXE: size 1626112 sha1 79eae931442059994ebeca8e014db7f9676d07fe
+  TAKI/SCREEN/FONT3.TIM: size 32832 sha1 4afad54eb7cf40234d880f48ffac8e96612b811e
+  TAKI/SCREEN/WIND.CL: size 512 sha1 bbe2baddbb98ddad4bbacdf2f01aa61f190b209f
+  TAKI/SCREEN/WIND.TX: size 32768 sha1 03443b2ab5b7ffe9ca6ac35eb025725ba8d8619b
+=== ff7-us-d1: D:/development/repo/decomp/ff7-analyzer/data/Final Fantasy VII (USA) (Disc 1).cue
+  format Cue, tracks 1, sectors 317787
+  PVD system 'PLAYSTATION' volume 'FINALFANTASY7' space 317787 xa True
+  root: BATTLE/ ENEMY1/ ENEMY2/ ENEMY3/ ENEMY4/ ENEMY5/ ENEMY6/ FIELD/ INIT/ MAGIC/ MENU/ MINI/ MINT/ MOVIE/ SCUS_941.63 SOUND/ STAGE1/ STAGE2/ STARTUP/ SYSTEM.CNF WORLD/
+  DATA/*.R: 
+  SYSTEM.CNF: size 68 sha1 3f650b35dd47a607ff97c803b4de8a6960ec29a3
+    BOOT = cdrom:\SCUS_941.63;1\r\n
+    TCB = 4\r\n
+    EVENT = 16\r\n
+    STACK = 801fff00\r\n
+    
+  DATA/DATAS.BIN: ABSENT
+  DATA/BALANCE.BIN: ABSENT
+  DATA/SOUND.BIN: ABSENT
+  DATA/ETC_RES.R: ABSENT
+  ALUN_CD.EXE: ABSENT
+  CLOSING.EXE: ABSENT
+  TAKI/SCREEN/FONT3.TIM: ABSENT
+  TAKI/SCREEN/WIND.CL: ABSENT
+  TAKI/SCREEN/WIND.TX: ABSENT
+=== pe-us-d1: D:/development/repo/decomp/parasite-eve-1/iso/disk-1/Parasite Eve (USA) (Disc 1).cue
+  format Cue, tracks 1, sectors 210685
+  PVD system 'PLAYSTATION' volume '' space 210685 xa True
+  root: FMV1/ PE.IMG SLUS_006.62 SYSTEM.CNF
+  DATA/*.R: 
+  SYSTEM.CNF: size 60 sha1 75d642193d4c134d057296ae52f06a101c08c765
+    BOOT=cdrom:\SLUS_006.62;1\r\n
+    TCB=4\r\n
+    EVENT=16\r\n
+    STACK=801fff00\r\n
+    
+  DATA/DATAS.BIN: ABSENT
+  DATA/BALANCE.BIN: ABSENT
+  DATA/SOUND.BIN: ABSENT
+  DATA/ETC_RES.R: ABSENT
+  ALUN_CD.EXE: ABSENT
+  CLOSING.EXE: ABSENT
+  TAKI/SCREEN/FONT3.TIM: ABSENT
+  TAKI/SCREEN/WIND.CL: ABSENT
+  TAKI/SCREEN/WIND.TX: ABSENT
+=== psx-runtime-44: D:/development/repo/Alundra Remake/Programmer Tool - Runtime Library Version 4.4 (Japan)_DTL-S2350_redump/PlayStation Programmer Tool - Runtime Library Version 4.4 (Japan).cue
+  format Cue, tracks 8, sectors 251258
+  PVD system 'PLAYSTATION' volume '' space 251258 xa True
+  root: 1ST_READ/ COFF/ DECI/ PA/ PSSN/ PSSN44.LZH PSX/ PSX44.LZH PSXART/ XDATA/
+  DATA/*.R: 
+  SYSTEM.CNF: ABSENT
+  DATA/DATAS.BIN: ABSENT
+  DATA/BALANCE.BIN: ABSENT
+  DATA/SOUND.BIN: ABSENT
+  DATA/ETC_RES.R: ABSENT
+  ALUN_CD.EXE: ABSENT
+  CLOSING.EXE: ABSENT
+  TAKI/SCREEN/FONT3.TIM: ABSENT
+  TAKI/SCREEN/WIND.CL: ABSENT
+  TAKI/SCREEN/WIND.TX: ABSENT
+=== psx-tools-35: D:/development/repo/Alundra Remake/Programmer Tools CD [Library 3.5]/Image.cue
+  format Cue, tracks 8, sectors 271983
+  PVD system 'PLAYSTATION' volume 'PROGRAMMER TOOLS DTL_S2002' space 271983 xa True
+  root: AUTORUN.INF BETA/ CATALOG.PDF CDCATALG/ CDGEN/ DA/ DATA/ DOCS/ DSUPPORT/ EXECMENU/ INDEX.PDX INDEX/ OLD_LIBS/ OVERMENU/ PSX/ PSXGRAPH/ PSXICON.ICO PSYQ/ README.PDF README.TXT XA/
+  DATA/*.R: 
+  SYSTEM.CNF: ABSENT
+  DATA/DATAS.BIN: ABSENT
+  DATA/BALANCE.BIN: ABSENT
+  DATA/SOUND.BIN: ABSENT
+  DATA/ETC_RES.R: ABSENT
+  ALUN_CD.EXE: ABSENT
+  CLOSING.EXE: ABSENT
+  TAKI/SCREEN/FONT3.TIM: ABSENT
+  TAKI/SCREEN/WIND.CL: ABSENT
+  TAKI/SCREEN/WIND.TX: ABSENT
