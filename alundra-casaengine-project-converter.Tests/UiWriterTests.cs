@@ -296,7 +296,7 @@ public class UiWriterTests
             Assert.True(root.TryGetProperty("Offsets", out var offsets));
             Assert.Equal(2, offsets.GetArrayLength());
 
-            var firstRecord = root.GetProperty("BalanceRecords")[0];
+            var firstRecord = root.GetProperty("EntriesBySpriteIndex")[0];
             Assert.Equal(255, firstRecord.GetProperty("Level").GetInt32());
             Assert.Equal(169, firstRecord.GetProperty("OffsetToNextLevel").GetInt32());
             Assert.Equal(3, firstRecord.GetProperty("Values").GetArrayLength());
@@ -410,7 +410,7 @@ public class UiWriterTests
             """
             {
                 "FileName": "D:\\development\\repo\\Alundra Remake\\DATA\\BALANCE.BIN",
-                "BalanceRecords": [
+                "EntriesBySpriteIndex": [
                     {
                         "Level": 255,
                         "OffsetToNextLevel": 169,

@@ -283,7 +283,8 @@ public static class UiWriter
             writer.WriteEndObject();
         }
 
-        var recordCount = root.TryGetProperty("BalanceRecords", out var recordsElement)
+        // BalanceBin's record list is serialized as EntriesBySpriteIndex (AlundraEngine/Balance/BalanceBin.cs).
+        var recordCount = root.TryGetProperty("EntriesBySpriteIndex", out var recordsElement)
                           && recordsElement.ValueKind == JsonValueKind.Array
             ? recordsElement.GetArrayLength()
             : 0;

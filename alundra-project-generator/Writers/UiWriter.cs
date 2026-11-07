@@ -262,6 +262,12 @@ public static class UiWriter
     public static byte[] SerializeBalance(BalanceBin balance) =>
         new UTF8Encoding(false).GetBytes(JsonSerializer.Serialize(balance, BalanceSerializerOptions));
 
+    /// <summary>
+    /// The value of the report counter Data.BalanceRecords: the number of balance records, i.e. of BalanceBin.EntriesBySpriteIndex
+    /// (the converter counts the same array in the extracted JSON).
+    /// </summary>
+    public static int CountBalanceRecords(BalanceBin balance) => balance.EntriesBySpriteIndex.Count;
+
     private static void ConvertBalance(string outputDirectory, BalanceBin balance, ConversionReport report)
     {
         var targetDirectory = Path.Combine(outputDirectory, DataRelativeDirectory);
@@ -269,11 +275,7 @@ public static class UiWriter
 
         File.WriteAllBytes(Path.Combine(targetDirectory, "balance.json"), SerializeBalance(balance));
 
-        // O1 (plan "Points ouverts", P9): the former code counted the elements of a "BalanceRecords" property, which the
-        // extracted JSON never had (BalanceBin's list is EntriesBySpriteIndex), so the counter was always 0. The defect is
-        // kept as it is, for the equality of report.json: the counter stays 0.
-        const int balanceRecordsCounter = 0;
-        report.Increment("Data.BalanceRecords", balanceRecordsCounter);
+        report.Increment("Data.BalanceRecords", CountBalanceRecords(balance));
         report.Messages.Add(
             "Data/balance.json is a structured recopy of BALANCE.BIN.json with unknown field names kept; "
             + "only the top-level 'FileName' was dropped (an absolute path from the extractor's machine, "

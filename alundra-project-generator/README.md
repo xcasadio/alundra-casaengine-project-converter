@@ -187,8 +187,11 @@ files, so its figures do not include reading the image.
 - Only the extractor's default mode is in the generator (P10). The analysis modes of the extractor (`--trace-bgm`,
   `--render-bgm`, `--verify-bgm`, `--probe-portraits`, `--extract-movies`, and the others) stay in the old extractor; the XA
   tracks and the movies are not added.
-- Defects of the converter are copied as they are, to keep the equality (P9). Open point O1: the converter looks up
-  `BalanceRecords` while the analyser's field is `EntriesBySpriteIndex`, so the report counter `Data.BalanceRecords` is always 0.
+- Defects of the converter are copied as they are, to keep the equality (P9). O1 is fixed in both chains since
+  2026-11-07 at the author's request: the report counter `Data.BalanceRecords` counts `EntriesBySpriteIndex` (512 on the
+  French disc) instead of a `BalanceRecords` property that the extracted JSON never had (it was always 0). Project A's
+  `report.json` of T0.2 therefore differs from a new run by that counter only; the reports of both chains with the fix are
+  kept in the work folder (`o1-fix/report-a.json`, `o1-fix/report-b.json`).
 - Open point O2: the generator inherits the EPPlus dependency of `AlundraEngine`; EPPlus 8.0.6 declares a license file that
   begins with "Polyform Noncommercial License 1.0.0". Nothing is decided.
 - Open point O3: hand-made ISO images with an out-of-range record can stop the program on an unhandled exception.

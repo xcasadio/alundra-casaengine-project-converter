@@ -1,5 +1,6 @@
 using System.Drawing;
 using System.Text;
+using System.Text.Json;
 using AlundraCasaEngineProjectConverter.Readers;
 using AlundraCasaEngineProjectConverter.Writers;
 using AlundraDataExtractor;
@@ -78,6 +79,19 @@ public class TextAndUiFamilyTests
         Assert.Contains("\"EntriesBySpriteIndex\"", Encoding.UTF8.GetString(actual));
         Assert.NotEqual(0xEF, actual[0]); // no byte order mark
         Assert.NotEqual((byte)'\n', actual[^1]); // no trailing newline
+    }
+
+    [Fact]
+    public void CountBalanceRecords_counts_the_EntriesBySpriteIndex_array_the_converter_counts()
+    {
+        var balance = SyntheticBalance();
+
+        // The converter counts the "EntriesBySpriteIndex" array of the extracted BALANCE.BIN.json (its UiWriter.ConvertBalance).
+        using var document = JsonDocument.Parse(ExtractionJson.Serialize(balance));
+        var converterCount = document.RootElement.GetProperty("EntriesBySpriteIndex").GetArrayLength();
+
+        Assert.True(converterCount > 0);
+        Assert.Equal(converterCount, UiWriter.CountBalanceRecords(balance));
     }
 
     [Fact]
