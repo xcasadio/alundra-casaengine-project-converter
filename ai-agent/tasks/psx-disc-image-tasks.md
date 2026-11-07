@@ -552,7 +552,7 @@ Proposition de l'agent, validée avec le plan.
   20 SHA-1 égaux au dossier extrait. Sept fichiers `.DA` des deux disques Programmer Tools ont leur étendue dans les pistes audio
   (attributs `0x4555`, bit CDDA) : pas d'empreinte, raison notée dans le JSON.
 
-### ⏳ T5.2 — Tests d'acceptation `RealDisc`
+### ✅ T5.2 — Tests d'acceptation `RealDisc`
 
 - Objectif : les tests `Category=RealDisc` (P5) comparent la bibliothèque à `real-discs.json` pour les 10 images,
   tous les comptes du classement de T5.1 compris (sans synchro, autre mode, non déterminé, Form 1, Form 2, MSF
@@ -568,6 +568,25 @@ Proposition de l'agent, validée avec le plan.
 - Validation : `--filter "Category=RealDisc"` vert avec `PSXDISCIMAGE_REALDISC_PATHS` renseignée ; sans la variable, ou
   avec un identifiant absent du fichier de chemins, ces tests échouent avec un message qui nomme ce qui manque.
 - Commit : `test(psx-disc-image): acceptance on the local disc images`
+- Validation faite (2026-11-07) : `dotnet build PsxDiscImage.Tests/PsxDiscImage.Tests.csproj` : 0 avertissement, 0 erreur ;
+  `dotnet test … --filter "Category!=RealDisc" --blame-hang-timeout 5m` : 322 réussis, 0 échec (aucun test RealDisc dans ce lancement) ;
+  avec `PSXDISCIMAGE_REALDISC_PATHS` = chemin absolu de `real-disc-paths.example.json`, `--filter "Category=RealDisc" --blame-hang-timeout 10m` :
+  39 réussis, 0 échec, 1 min 5 s (9 images, O4). Aucun écart bibliothèque/oracle : aucune correction de la bibliothèque, O2 reste vide.
+  Tests : `PsxDiscImage.Tests/RealDisc/` (`RealDiscSupport.cs` : oracle, résolution des chemins, accumulateur d'écarts, scan de la piste de données
+  partagé ; `RealDiscImageTests.cs` : `RealDiscLayoutTests` (nombre total de secteurs, table des pistes : numéro, mode, index 00/01, longueur, taille stockée,
+  prégap stocké, nom du fichier), `RealDiscSectorCountTests` (classement, MSF faux, EDC/ECC par forme et totaux, égalité avec l'oracle),
+  `RealDiscFileSystemTests` (volume, dossiers, fichiers : chemin, version, LBA, taille, attributs XA, numéro de fichier) ; `RealDiscFileTests.cs` :
+  `RealDiscFileTests` (par fichier : comptes via `EnumerateSectors`, SHA-1 du flux de données et du flux brut), `RealDiscFranceTests` (les 20 fichiers
+  contre `alundra-fr-extracted` par SHA-1 et longueur, les 6 fichiers Form 2 lus en secteurs bruts complets avec les comptes de l'oracle, aucun Form 1
+  en échec EDC/ECC)). Théories par identifiant lu dans `real-discs.json` (copié dans la sortie par le `.csproj`), trait `Category=RealDisc` sur chaque classe ;
+  chaque écart est écrit `image: champ : oracle X, bibliothèque Y` (fichier nommé pour les fichiers).
+  Pour les sept fichiers `.DA` (étendue dans les pistes audio, oracle sans empreinte) : le flux de données doit lever `IOException` (vérifié) ; ni comptes ni flux brut
+  comparés, l'oracle ne classe ni ne hache rien hors de la piste de données. Le dossier extrait de la France contient 74 fichiers (sous-produits : PNG, JSON, `.idx`,
+  `.STR`) : seuls les 20 fichiers de l'image sont comparés, tous présents.
+  Preuves : (1) sans la variable, les 39 tests échouent avec « The environment variable PSXDISCIMAGE_REALDISC_PATHS is not set (needed for image "…") » ;
+  avec un fichier de chemins sans plusieurs identifiants et avec un chemin inexistant : « The id "…" is missing from the paths file » / « The path of "alundra-jp" … does not exist »
+  (7 + 1 échecs sur 9 pour la classe de disposition, l'image France passe) ; (2) attendu de l'oracle `form2.edc.absent` augmenté de 1 en mémoire (modification
+  temporaire retirée) : échec par image, ex. « alundra-jp: data_track.check.form2.edc.absent: oracle 20107, library 20106 » ; restauré, 39 verts (second lancement complet : 1 min 5 s).
 
 ---
 
