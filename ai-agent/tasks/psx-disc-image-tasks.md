@@ -610,13 +610,35 @@ Proposition de l'agent, validée avec le plan.
   n'est adapté et que le code GPL n'a été que lu. `ai-agent/README.md` : colonne « Reste à faire » mise à jour (T6.2, O3, O4).
   Fait à connaître : `Msf.cs`, `RawSector.cs`, `SectorSizes.cs`, `XaSubHeader.cs` citent `iec-60908b.h` de pcsx-redux (MIT) comme source des constantes, sans code recopié : pas de notice ajoutée.
 
-### ⏳ T6.2 — Vérification indépendante et rapport
+### ✅ T6.2 — Vérification indépendante et rapport
 
 - Objectif : un `verifier` frais reçoit le critère d'acceptation et le diff du chantier, relance build, tests unitaires
   et tests `RealDisc`, et rend CONFIRMED, REFUTED ou INCONCLUSIVE ; chaque constat est classé (corrigé, différé avec
   raison, rejeté avec preuve) ; rapport de fin ; le plan passe dans `ai-agent/tasks/archive/` et l'index est mis à jour.
 - Validation : verdict CONFIRMED.
 - Commit : `docs(plan): psx-disc-image closed`
+- Validation faite (2026-11-07, session principale) : trois `verifier` frais en parallèle sur `3733362e..7ab84b21`, chacun
+  sous un angle (reproduction de l'acceptation, recherche adverse de défauts, conformité au plan) : **CONFIRMED** trois fois.
+  Chacun a relancé build (0 avertissement, 0 erreur), tests unitaires (323 verts) et tests `RealDisc` (39 verts, 48 s à 1 min 7 s).
+  Recalculs hors du C# : SHA-1 de `/DATA/SOUND.BIN` et d'`ENDING.XA` égaux au dossier extrait et à l'oracle, comptes Form 1/Form 2
+  et SHA-1 brut des six fichiers Form 2 égaux à l'oracle ; 52 sondes adverses sur images synthétiques (cue multi-FILE avec
+  PREGAP et INDEX 00, coupe de début de FILE, MODE1/2048, image cuite de 128 × 2352 octets, dernier secteur partiel, `Seek`,
+  enregistrement de dossier finissant à l'octet 2048, EDC/ECC Form 1 et Form 2) sans défaut ; corpus et licences conformes,
+  aucun contenu du disque dans le dépôt, rien hors périmètre.
+  Constats classés (aucun ne réfute) :
+  - P3, différé : le texte écrit avant O4 parle encore de « 10 images » (critère d'acceptation, P5, T5.1, T5.2,
+    `oracle-run.md`) ; l'acceptation a porté sur **9 images** (O4). Non réécrit après le verdict pour ne pas changer le
+    candidat vérifié.
+  - P4, différé : un nom ISO à extension vide garde son point (`README.;1` → `README.`), donc `Find("README")` rend null ;
+    aucun disque du jeu d'essai n'est touché (`Iso9660FileSystem.cs:284-296`).
+  - P4, différé : un EDC Form 2 stocké à 0 est « absent » même si le calcul valait 0 (probabilité 2^-32 par secteur), même
+    convention que l'oracle (`EdcEcc.cs:79-81`).
+  - P4, différé : dans le test, les comptes ECC bon/faux de `TrackScan` portent sur tous les secteurs, pas seulement les Form 1 ;
+    sans effet tant qu'aucun disque n'a de secteur Mode 1 (`RealDiscSupport.cs:207-213`).
+  - P4, rejeté : échecs de `--no-build` et de verrou de `bin/` vus par deux vérificateurs, dus à l'ordre de leurs commandes et à
+    un autre processus dotnet ; les commandes du plan passent.
+  Écart à l'objectif : le plan reste dans `ai-agent/tasks/` au lieu d'`archive/`, car O3 et O4 attendent la réponse de
+  l'auteur et les ADR-0136/0137 citent ce chemin ; l'archivage se fera après leurs réponses.
 
 ---
 
