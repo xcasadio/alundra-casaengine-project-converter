@@ -441,7 +441,7 @@ Proposition de l'agent, validée avec le plan.
 
 ## Phase 2 — Import Tiled du moteur par contenu (G2, D5)
 
-### ⏳ T2.1 — Entrée par contenu
+### ✅ T2.1 — Entrée par contenu
 
 - Objectif : une surcharge d'import qui reçoit le texte du `.tmj` (un fichier du projet : le convertisseur le recopie
   tel quel, `TileMapWriter.cs:61`), un résolveur des jeux de tuiles externes qui rend **un objet jeu de tuiles du modèle
@@ -451,8 +451,54 @@ Proposition de l'agent, validée avec le plan.
 - Validation : tests `CasaEngine.Tests` : pour plusieurs cartes synthétiques, l'import par contenu et l'import par
   chemin écrivent des fichiers identiques ; l'ancien convertisseur, inchangé, produit encore le projet A hors E.
 - Commits : moteur `feat(editor-services): Tiled map import from content` + ADR ; parent : pointeur.
+- Validation faite (2026-11-07) : API `TiledMapImporter.ImportJson(mapJsonText, mapFilePath, resolveExternalTileset)`,
+  `TiledMapImporter.ReadTilesetJson(tilesetJsonText, tilesetFilePath, firstGid, mapTileWidth, mapTileHeight)`,
+  `TiledExternalTilesetRequest` (`Source`, `FilePath`, `FirstGid`, `MapTileWidth`, `MapTileHeight`) et
+  `EditorAssetImportService.ImportTiledMapContent(mapJsonText, mapFilePath, resolveExternalTileset, readImage, destinationFilePath)` ;
+  un seul chemin : l'entrée par chemin d'un `.tmj` passe par `ImportJson` avec un résolveur qui lit le `.tsj`. ADR du moteur
+  `docs/decisions/0078-the-tiled-json-map-import-has-a-content-entry.md` (+ index). Tests
+  `CasaEngine.Tests/EditorServices/TiledMapContentImportTests.cs` : 12 tests (6 cartes en équivalence octet à octet chemin contre
+  contenu, 2 avec sources dans le projet, résolveur construit à la main, taille de tuile fausse, `readImage` nul, `.tsj` absent).
+  Suite complète : 4380 réussis, 0 échec, 0 ignoré. Mutations réelles, toutes détectées puis source restaurée (empreintes
+  identiques) : octets d'image altérés (9 échecs), `firstGid` forcé à 0 (10 échecs), contrôle de taille après résolveur supprimé
+  (1 échec), `readImage` nul traité comme vide (1 échec). Builds : deux solutions du moteur, tests et convertisseur à 0 erreur.
+- Correctifs de relecture (F1, F2, F3, F5), 2026-11-07 :
+  - F1 : en mode contenu, `ImportTexture` écrit toujours les octets rendus (`File.WriteAllBytes`, écrase) même quand le chemin
+    logique de l'image est le chemin de destination ; le mode chemin est inchangé. Doc XML et ADR-0078 précisées.
+  - F2 : les tests d'équivalence font tourner le côté contenu (projet B) sans aucun fichier source : dossier source jamais écrit
+    (vérifié avant et après), `.tsj` servi par un dictionnaire mémoire puis `ReadTilesetJson`, images servies par un dictionnaire
+    mémoire clé par chemin logique ; le projet A (import par chemin) lit des sources écrites sur disque. Variantes « sources dans
+    le projet » adaptées : les fichiers sources de A sont exclus de la comparaison (ce ne sont pas des sorties).
+  - F3 : contrat du résolveur documenté (doc XML de `ImportJson` et `ImportTiledMapContent`, ADR) ; tests : résolveur nul ->
+    `InvalidOperationException` « The resolver returned no tileset for 'sets/ground.tsj'. » ; `FileNotFoundException` du résolveur
+    propagée telle quelle (même instance).
+  - F5 : après le résolveur, `FirstGid` différent de la demande -> `InvalidOperationException` nommant la source et les deux valeurs
+    (commentaire : jamais déclenchée par l'entrée par chemin) ; test avec une référence construite à la main de `FirstGid` 7.
+  - Nouveaux tests (5) : `ContentImport_WhenTheLogicalImagePathIsTheDestinationTexture_WritesTheReturnedBytesWithNoFileThere`,
+    `..._OverwritesAStaleFile`, `ContentImport_ThrowsInvalidOperationWhenTheResolverReturnsNull`,
+    `ContentImport_LetsAnExceptionOfTheResolverReachTheCaller`, `ContentImport_ThrowsInvalidOperationWhenTheResolvedTilesetHasAWrongFirstGid`.
+  - Mutations réelles (source restaurée, md5 identiques) : m1 (copie `File.Copy` depuis `sourceTexturePath` en mode contenu) : 11
+    échecs (les 6 + 2 + 1 d'équivalence et les 2 tests F1) ; m2 (`.tsj` relu depuis `request.FilePath` sur disque) : 12 échecs
+    (équivalences dont `external`, `animations`, `flips`, `collisionsAndProperties`, `mixed`, résolveur à la main, sources dans le projet,
+    plus FirstGid, F1 et `readImage` nul, tous par fichier absent).
+  - Tests : ciblés 24/24 ; suite complète 4385 réussis, 0 échec, 0 ignoré. Builds : solution éditeur, tests, convertisseur à 0 erreur.
+- Vérification et clôture (2026-11-07, moteur `84f9a2cc`) :
+  - Ancien convertisseur, inchangé, reconstruit sur le moteur modifié (DLL plus récentes que les sources, `cmp` égal à la DLL du
+    moteur), lancé sur `t0.2/data-extracted-1` dans un dossier neuf : avant correctifs (`t2.1/project`) code 0, 73,6 s, 24 083
+    fichiers, manifeste `714de8d2…` ; après correctifs (`t2.1-fix/project`) code 0, 72,9 s, 24 083 fichiers, manifeste
+    `7097a93c…`. Les deux fois : `diff_manifests.py` contre `manifest-1.sha1` : seul `report.json` change (code 0) ;
+    `compare_reports.py` : « equal after normalization » (code 0) ; aucune « Tiled import failed » ; lignes « Output: 24082
+    files, 1868,96 MB » et « Verification: PASSED (20132 loaded, 2477 existence-checked) » identiques à A. Projets supprimés
+    après consignation, manifestes et journaux gardés.
+  - Relecture adverse avant correctifs : CONFIRMED pour l'entrée par chemin ; F1 (P2, introduit : image non écrite quand son
+    chemin logique est la destination) et F2 (P2 : tests d'équivalence avec sources sur disque) confirmés par contre-vérification
+    puis corrigés ; F3 (contrat du résolveur, regradé P3) et F5 (P3, `FirstGid` non contrôlé) corrigés dans la même passe, l'API
+    étant nouvelle ; F4 (P3 : le catalogue de B est pré-amorcé avec les entrées de A, ce qui masque les noms d'assets calculés par
+    l'entrée par contenu) : DEFER, le cœur qui nomme est partagé par les deux entrées et l'usage réel (convertisseur, générateur)
+    pré-amorce aussi le catalogue.
+  - Vérificateur neuf après correctifs : CONFIRMED (F1, F2, F3, F5 corrigés ; entrée par chemin conforme à `HEAD` ; ADR et doc XML
+    conformes ; tests ciblés 24/24 relancés par lui).
 
-## Phase 3 — Générateur avec échafaudage (G3, D2, D9)
 
 ### ⏳ T3.1 — Projet copié
 
