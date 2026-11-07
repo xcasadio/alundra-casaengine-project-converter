@@ -404,7 +404,7 @@ Proposition de l'agent, validée avec le plan.
 
 ## Phase 4 — ISO 9660 et attributs XA
 
-### ⏳ T4.1 — Générateur de disques de test, contre-vérifié
+### ✅ T4.1 — Générateur de disques de test, contre-vérifié
 
 - Objectif : un générateur (projet de tests seulement) qui écrit un petit disque PS1 : descripteurs de volume, PVD avec
   `CD-XA001`, racine et sous-dossiers (dont un dossier sur plusieurs secteurs), enregistrements XA, un fichier Form 1,
@@ -424,6 +424,22 @@ Proposition de l'agent, validée avec le plan.
 - Validation : build et tests ; la sortie de `probe_disc.py` liste les fichiers, attributs et comptes Form 1/Form 2
   attendus ; `crosscheck_cooked.py` conclut à l'égalité.
 - Commit : `test(psx-disc-image): synthetic PS1 disc builder, cross-checked by the Python probe`
+- Validation faite (2026-11-07) : `dotnet build PsxDiscImage.Tests/PsxDiscImage.Tests.csproj` : 0 avertissement, 0 erreur ;
+  `dotnet test … --filter "Category!=RealDisc" --blame-hang-timeout 5m` : 264 réussis (250 existants + 14 nouveaux), 0 échec.
+  Code : `PsxDiscImage.Tests/Fixtures/SyntheticDiscBuilder.cs` (`SyntheticDiscBuilder.Build()` → `SyntheticDisc` avec `RawImage()`,
+  `CookedImage()`, `Entries`, `Sectors` ; modèle commun, sans aucun code de lecteur), tests dans `SyntheticDiscBuilderTests.cs`, qui écrivent
+  à chaque exécution `<bin>/synthetic/synthetic-raw.bin` et `synthetic-cooked.iso` (147 secteurs, 345 744 et 301 056 octets).
+  Contenu : système 0-15, PVD 16, terminateur 17, tables de chemin L 18 / M 19, racine 20, `/DATA` 21-23 (3 secteurs, 80 fichiers `N000..N079.DAT;1`
+  et un sous-dossier `SUB`), `/MOVIE`, `ODD.BIN` (5000 octets), `SOUND.XA` (16 secteurs : 4 F1 / 12 F2, attributs 0x1555), `MOVIE/MOVIE.MOV`
+  (20 secteurs : 4 F1 / 16 F2, 0x3D55), fichiers F1 0x0D55, dossiers 0x8D55, tailles ISO des fichiers entrelacés = secteurs × 2048.
+  Contre-vérification (`builder-crosscheck.md`) : `python -I probe_disc.py` sur l'image brute liste exactement les fichiers, LBA, tailles, attributs XA,
+  numéros de fichier et comptes F1/F2 prévus (126 secteurs couverts, 0 non couvert, `extra_su` vide = 14 octets XA) ; `python -I crosscheck_cooked.py`
+  (nouveau) : « OK: all 147 cooked sectors equal bytes 24..2071 ». Aucun `__pycache__` créé (`-I`, vérifié par `find`).
+  Preuve « échoue sans » : MSF d'en-tête décalé (`Msf.FromLba(lba + 1)`) → `Every_Raw_Sector_Is_Mode2_With_Sync_Msf_Equal_Subheaders_And_Valid_Edc_Ecc` rouge
+  (1 échec sur 264) ; coupure de page des dossiers désactivée → 14 rouges (le générateur lève, aucun test ne survit) ; restauré → 264 verts.
+  Écarts / choix : champs d'après ECMA-119 et l'ordre de `iso9660-lowlevel.h`, sans code adapté (donc pas de nouvelle notice) ; le numéro de fichier XA
+  d'un fichier entrelacé est posé égal au numéro de fichier de ses sous-en-têtes (1 et 2), 0 pour les autres : choix du générateur, non mesuré sur le disque
+  France (le probe ne contrôle que sa présence) ; zone système 0-15 en Form 1 vide. Le disque cuit fait 301 056 octets = 128 × 2352 (taille ambiguë du cas `CdImageReader`).
 
 ### ⏳ T4.2 — Lecture du système de fichiers
 
