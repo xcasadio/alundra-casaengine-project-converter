@@ -1,6 +1,8 @@
 using System.Linq;
 using System.Text.Json;
 using AlundraCasaEngineProjectConverter.Readers;
+using AlundraEngine.DatasBin;
+using AlundraExtraction;
 using CasaEngine.EditorServices;
 using CasaEngine.Engine.Geometry;
 using CasaEngine.Engine.Physics;
@@ -160,10 +162,10 @@ public static class SpriteWriter
     /// re-deriving anything this phase already knows.
     /// </summary>
     public static IReadOnlyDictionary<string, Guid> ConvertSprites(
-        string inputDirectory, string outputDirectory, ConversionReport report)
+        SpriteFamilyData data, string outputDirectory, ConversionReport report)
     {
         var validSpriteIndicesByMap = new SortedDictionary<int, IReadOnlyList<int>>();
-        var banks = SpriteBankReader.ReadAllBanks(inputDirectory, report, validSpriteIndicesByMap);
+        var banks = SpriteBankReader.ReadAllBanks(data, report, validSpriteIndicesByMap);
         var prefabAssetIdsByBankKey = new Dictionary<string, Guid>(StringComparer.Ordinal);
 
         var entityNamesPath = Path.Combine(AppContext.BaseDirectory, "EntityNames.csv");
@@ -194,15 +196,15 @@ public static class SpriteWriter
         foreach (var bank in banks)
         {
             ConvertBank(
-                bank, folderNamesByBankKey[bank.BankKey], inputDirectory, outputDirectory,
+                bank, folderNamesByBankKey[bank.BankKey], data, outputDirectory,
                 textureAssetIdsBySpritesheet, spriteAssetIdsByKey, prefabAssetIdsByBankKey,
                 headerFieldsByPrefabId, idsvAnimDirsByPrefabId, animSetHeadersByPrefabId, report);
         }
 
-        ConvertInventoryPortrait(inputDirectory, outputDirectory, textureAssetIdsBySpritesheet, spriteAssetIdsByKey, report);
+        ConvertInventoryPortrait(data, outputDirectory, textureAssetIdsBySpritesheet, spriteAssetIdsByKey, report);
 
         ConvertDialoguePortraits(
-            banks, inputDirectory, outputDirectory, textureAssetIdsBySpritesheet, spriteAssetIdsByKey,
+            banks, data, outputDirectory, textureAssetIdsBySpritesheet, spriteAssetIdsByKey,
             prefabAssetIdsByBankKey, dialoguePortraitsByPrefabId, report);
 
         EditorAssetCatalogService.Save();
@@ -210,7 +212,7 @@ public static class SpriteWriter
         report.Increment("Assets.Sprite", spriteAssetIdsByKey.Count);
         report.Increment("Sprites.Textures", textureAssetIdsBySpritesheet.Count);
 
-        PreserveHeroEffects(inputDirectory, outputDirectory, report);
+        PreserveHeroEffects(data, outputDirectory, report);
         WriteSpriteRecords(
             outputDirectory, headerFieldsByPrefabId, idsvAnimDirsByPrefabId, animSetHeadersByPrefabId,
             dialoguePortraitsByPrefabId, prefabAssetIdsByBankKey, report);
@@ -222,7 +224,7 @@ public static class SpriteWriter
     private static void ConvertBank(
         SpriteBank bank,
         string entityFolderName,
-        string inputDirectory,
+        SpriteFamilyData data,
         string outputDirectory,
         Dictionary<string, Guid> textureAssetIdsBySpritesheet,
         Dictionary<(string Spritesheet, long Signature), Guid> spriteAssetIdsByKey,
@@ -236,7 +238,7 @@ public static class SpriteWriter
         try
         {
             textureAssetId = EnsureSpritesheetTexture(
-                inputDirectory, outputDirectory, bank.SourceSpritesheetFileName, textureAssetIdsBySpritesheet);
+                data, outputDirectory, bank.SourceSpritesheetFileName, textureAssetIdsBySpritesheet);
         }
         catch (Exception exception)
         {
@@ -948,17 +950,17 @@ public static class SpriteWriter
     /// not an error: the inventory then opens without its portrait.
     /// </summary>
     private static void ConvertInventoryPortrait(
-        string inputDirectory,
+        SpriteFamilyData data,
         string outputDirectory,
         Dictionary<string, Guid> textureAssetIdsBySpritesheet,
         Dictionary<(string Spritesheet, long Signature), Guid> spriteAssetIdsByKey,
         ConversionReport report)
     {
-        var portrait = SpriteBankReader.ReadInventoryPortrait(inputDirectory);
+        var portrait = SpriteBankReader.ReadInventoryPortrait(data.AlundraMap);
         if (portrait == null)
         {
             report.Warnings.Add(
-                $"map_alundra.json carries no {SpriteBankReader.InventoryPortraitPropertyName}: "
+                $"The Alundra map carries no {SpriteBankReader.InventoryPortraitPropertyName}: "
                 + $"{InventoryPortraitIndexRelativePath} is not written and the inventory opens without its portrait.");
             return;
         }
@@ -967,7 +969,7 @@ public static class SpriteWriter
         try
         {
             textureAssetId = EnsureSpritesheetTexture(
-                inputDirectory, outputDirectory, SpriteBankReader.AlundraSpritesheetFileName, textureAssetIdsBySpritesheet);
+                data, outputDirectory, SpriteBankReader.AlundraSpritesheetFileName, textureAssetIdsBySpritesheet);
         }
         catch (Exception exception)
         {
@@ -1005,7 +1007,7 @@ public static class SpriteWriter
     /// </summary>
     private static void ConvertDialoguePortraits(
         IReadOnlyList<SpriteBank> banks,
-        string inputDirectory,
+        SpriteFamilyData data,
         string outputDirectory,
         Dictionary<string, Guid> textureAssetIdsBySpritesheet,
         Dictionary<(string Spritesheet, long Signature), Guid> spriteAssetIdsByKey,
@@ -1029,7 +1031,7 @@ public static class SpriteWriter
             else
             {
                 var textureAssetId = EnsureSpritesheetTexture(
-                    inputDirectory, outputDirectory, bank.SourceSpritesheetFileName, textureAssetIdsBySpritesheet);
+                    data, outputDirectory, bank.SourceSpritesheetFileName, textureAssetIdsBySpritesheet);
                 Directory.CreateDirectory(Path.Combine(outputDirectory, InventoryPortraitRelativeDirectory));
                 spriteAssetId = EnsureSpriteData(
                     portrait, bank.SourceSpritesheetFileName, textureAssetId, InventoryPortraitRelativeDirectory,
@@ -1108,38 +1110,43 @@ public static class SpriteWriter
     // banks share one map spritesheet. The actual copy/catalog work is TextureAssetWriter's, which
     // Phase 7 reuses for the UI textures.
     private static Guid EnsureSpritesheetTexture(
-        string inputDirectory, string outputDirectory, string spritesheetFileName,
+        SpriteFamilyData data, string outputDirectory, string spritesheetFileName,
         Dictionary<string, Guid> textureAssetIdsBySpritesheet)
     {
-        var sourcePngPath = Path.Combine(inputDirectory, "data", spritesheetFileName);
+        // T6.1b: the PNG bytes the extractor encoded, written to the project as they are (the sheet's file name is its cache key).
         return TextureAssetWriter.EnsureTexture(
-            sourcePngPath, Path.Combine("Sprites", "Textures"), outputDirectory, textureAssetIdsBySpritesheet);
+            spritesheetFileName, spritesheetFileName, data.GetSpriteSheet(spritesheetFileName),
+            Path.Combine("Sprites", "Textures"), outputDirectory, textureAssetIdsBySpritesheet);
     }
 
-    private static void PreserveHeroEffects(string inputDirectory, string outputDirectory, ConversionReport report)
+    private static void PreserveHeroEffects(SpriteFamilyData data, string outputDirectory, ConversionReport report)
     {
-        var heroPath = Path.Combine(inputDirectory, "data", "map_alundra.json");
-        if (!InputFiles.Exists(heroPath))
+        var records = data.AlundraMap.SpriteInfo?.SpriteEffectRecords;
+        if (records is null)
         {
-            return;
-        }
-
-        using var stream = InputFiles.OpenRead(heroPath);
-        using var document = JsonDocument.Parse(stream);
-
-        if (!document.RootElement.TryGetProperty("SpriteInfo", out var spriteInfoElement)
-            || !spriteInfoElement.TryGetProperty("SpriteEffectRecords", out var effectsElement)
-            || effectsElement.ValueKind != JsonValueKind.Array)
-        {
-            report.Warnings.Add("Hero SpriteEffectRecords not found in map_alundra.json.");
+            report.Warnings.Add("Hero SpriteEffectRecords not found in the Alundra map.");
             return;
         }
 
         var heroDirectory = Path.Combine(outputDirectory, "Sprites", "hero");
         Directory.CreateDirectory(heroDirectory);
-        File.WriteAllText(Path.Combine(heroDirectory, "hero_effects.json"), effectsElement.GetRawText());
+        File.WriteAllText(Path.Combine(heroDirectory, "hero_effects.json"), SerializeHeroEffects(records));
 
-        report.Increment("Sprites.HeroEffectsPreserved", effectsElement.GetArrayLength());
+        report.Increment("Sprites.HeroEffectsPreserved", records.Length);
+    }
+
+    /// <summary>
+    /// T6.1b, the text of <c>Sprites/hero/hero_effects.json</c>: the raw text of the <c>SpriteInfo.SpriteEffectRecords</c> array of
+    /// <c>map_alundra.json</c>, which the old chain copied out of that file. The records are serialized with the extractor's options
+    /// (<see cref="ExtractionJson.Options"/>: indented, fields included, byte arrays as numbers), and every line after the first gets
+    /// the indentation the array had inside the file (two levels: root object, SpriteInfo, array), as mapping.md section 3 measured.
+    /// The line ends are the serializer's (CR LF on Windows, as the file the old chain copied from). T8.1 exception: this is the
+    /// direct serialization of an analyser object into the final form of a project file, not an intermediate.
+    /// </summary>
+    public static string SerializeHeroEffects(AlundraEngine.DatasBin.SpriteEffectRecord[] records)
+    {
+        var json = JsonSerializer.Serialize(records, ExtractionJson.Options);
+        return json.Replace("\n", "\n    ", StringComparison.Ordinal);
     }
 
     // No naming policy: the field names and order match the DLL-side data contract exactly.

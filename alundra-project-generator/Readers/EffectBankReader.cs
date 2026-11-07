@@ -1,4 +1,4 @@
-using System.Text.Json;
+using AlundraEngine.DatasBin;
 
 namespace AlundraCasaEngineProjectConverter.Readers;
 
@@ -22,7 +22,7 @@ public sealed record EffectAnimation(IReadOnlyList<int[]> Frames, string End);
 /// <summary>One effect table: animations by case index, image sets by order of first use.</summary>
 public sealed record EffectTable(IReadOnlyList<EffectAnimation> Animations, IReadOnlyList<EffectImageSet> ImageSets);
 
-/// <summary>What one map JSON holds about effects (<c>SpriteInfo.MapEffectRecords</c> and <c>SpriteInfo.SpriteEffectRecords</c>).</summary>
+/// <summary>What one game map holds about effects (<c>SpriteInfo.MapEffectRecords</c> and <c>SpriteInfo.SpriteEffectRecords</c>).</summary>
 public sealed class EffectBank
 {
     public List<EffectRecord> Records { get; } = new();
@@ -43,7 +43,8 @@ public sealed class EffectBank
 }
 
 /// <summary>
-/// Reads the effect records and the effect tables of one map JSON (docs/formats/effects.md, rules G1-R1 to G1-R4).
+/// Reads the effect records and the effect tables of one analyser game map (docs/formats/effects.md, rules G1-R1 to G1-R4; plan
+/// task T6.1b: the members read are the ones the old code read from the JSON properties of the same name, mapping.md section 2.1).
 /// It does not reuse <see cref="SpriteBankReader"/>: its de-duplication and its fields are entity-oriented.
 /// </summary>
 public static class EffectBankReader
@@ -51,37 +52,30 @@ public static class EffectBankReader
     private const int DisplayedFrameFlag = 0x80;
     private const int TicksMask = 0x7F;
 
-    public static EffectBank Read(string nativeMapPath)
+    public static EffectBank Read(GameMap map)
     {
-        using var stream = InputFiles.OpenRead(nativeMapPath);
-        using var document = JsonDocument.Parse(stream);
-        return Read(document.RootElement);
-    }
-
-    public static EffectBank Read(JsonElement mapRoot)
-    {
+        ArgumentNullException.ThrowIfNull(map);
         var bank = new EffectBank();
 
-        if (!mapRoot.TryGetProperty("SpriteInfo", out var spriteInfo) || spriteInfo.ValueKind != JsonValueKind.Object)
+        if (map.SpriteInfo is not { } spriteInfo)
         {
             return bank;
         }
 
-        if (TryGetArray(spriteInfo, "MapEffectRecords", out var records))
+        if (spriteInfo.MapEffectRecords is { } records)
         {
-            foreach (var record in records.EnumerateArray())
+            foreach (var record in records)
             {
                 bank.Records.Add(new EffectRecord(
-                    Int(record, "X1"), Int(record, "X2"), Int(record, "Y1"), Int(record, "Y2"),
-                    Int(record, "Flags"), Int(record, "EffectId"),
-                    Int(record, "X"), Int(record, "Y"), Int(record, "Z"), Int(record, "AnimId")));
+                    record.X1, record.X2, record.Y1, record.Y2, record.Flags, record.EffectId,
+                    record.X, record.Y, record.Z, record.AnimId));
             }
         }
 
-        if (TryGetArray(spriteInfo, "SpriteEffectRecords", out var tables))
+        if (spriteInfo.SpriteEffectRecords is { } tables)
         {
             var tableIndex = 0;
-            foreach (var table in tables.EnumerateArray())
+            foreach (var table in tables)
             {
                 bank.Tables.Add(ReadTable(table, tableIndex, bank));
                 tableIndex++;
@@ -91,23 +85,21 @@ public static class EffectBankReader
         return bank;
     }
 
-    private static EffectTable ReadTable(JsonElement table, int tableIndex, EffectBank bank)
+    private static EffectTable ReadTable(SpriteEffectRecord? table, int tableIndex, EffectBank bank)
     {
         var animations = new List<EffectAnimation>();
         var imageSets = new List<EffectImageSet>();
 
-        if (table.ValueKind != JsonValueKind.Object
-            || !TryGetArray(table, "AnimationOffsets", out var offsets)
-            || !TryGetArray(table, "PreloadedAnims", out var preloaded))
+        // A null table (a -1 entry of the effect table) is an empty table, as the old code treated a JSON null.
+        if (table?.AnimationOffsets is not { } offsets || table.PreloadedAnims is not { } preloaded)
         {
             return new EffectTable(animations, imageSets);
         }
 
         // The cases of a table are AnimationOffsets[0 .. AnimationCount): the array is longer and the
         // entries beyond the count are not cases. Case i is PreloadedAnims[i].
-        var count = Math.Min(Int(table, "AnimationCount"), offsets.GetArrayLength());
-        var offsetValues = offsets.EnumerateArray().Take(count).Select(offset => offset.GetInt32()).ToArray();
-        var preloadedAnims = preloaded.EnumerateArray().ToArray();
+        var count = Math.Min(table.AnimationCount, offsets.Length);
+        var offsetValues = offsets.Take(count).ToArray();
 
         var realCount = 0;
         var seenPadding = false;
@@ -141,20 +133,18 @@ public static class EffectBankReader
 
         for (var slot = 0; slot < realCount; slot++)
         {
-            if (slot >= preloadedAnims.Length
-                || !TryGetArray(preloadedAnims[slot], "Frames", out var frames)
-                || frames.GetArrayLength() == 0)
+            if (slot >= preloaded.Length
+                || preloaded[slot]?.Frames is not { Length: > 0 } frameElements)
             {
                 bank.Errors.Add($"table {tableIndex}: animation {slot} has no frames.");
                 animations.Add(new EffectAnimation(Array.Empty<int[]>(), "Destroy"));
                 continue;
             }
 
-            var frameElements = frames.EnumerateArray().ToArray();
             var outputFrames = new List<int[]>(frameElements.Length - 1);
 
             // The last entry is the end pseudo-frame: raw delay 0 destroys the effect, raw delay 1 loops it.
-            var endDelay = Int(frameElements[^1], "Delay");
+            int endDelay = frameElements[^1].Delay;
             string end;
             switch (endDelay)
             {
@@ -173,7 +163,7 @@ public static class EffectBankReader
             for (var index = 0; index < frameElements.Length - 1; index++)
             {
                 var frame = frameElements[index];
-                var delay = Int(frame, "Delay");
+                int delay = frame.Delay;
                 var ticks = delay & TicksMask;
                 if ((delay & DisplayedFrameFlag) == 0 || ticks == 0)
                 {
@@ -181,7 +171,7 @@ public static class EffectBankReader
                     continue;
                 }
 
-                var pointer = Int(frame, "ImageSetPointer");
+                var pointer = frame.ImageSetPointer;
                 if (!setIndexByPointer.TryGetValue(pointer, out var setIndex))
                 {
                     setIndex = imageSets.Count;
@@ -199,25 +189,25 @@ public static class EffectBankReader
         return new EffectTable(animations, imageSets);
     }
 
-    private static EffectImageSet ReadImageSet(JsonElement frame, EffectBank bank)
+    private static EffectImageSet ReadImageSet(SiEffectFrame frame, EffectBank bank)
     {
         var images = new List<EffectImage>();
         var idsv = 0;
 
-        if (frame.TryGetProperty("Images", out var set) && set.ValueKind == JsonValueKind.Object)
+        if (frame.Images is { } set)
         {
-            idsv = Int(set, "DepthSortValue");
+            idsv = set.DepthSortValue;
 
-            if (TryGetArray(set, "Images", out var quads))
+            if (set.Images is { } quads)
             {
-                foreach (var quad in quads.EnumerateArray())
+                foreach (var quad in quads)
                 {
-                    var width = Int(quad, "Swidth");
-                    var height = Int(quad, "Sheight");
+                    int width = quad.Swidth;
+                    int height = quad.Sheight;
                     var corners = new[]
                     {
-                        Int(quad, "X1"), Int(quad, "Y1"), Int(quad, "X2"), Int(quad, "Y2"),
-                        Int(quad, "X3"), Int(quad, "Y3"), Int(quad, "X4"), Int(quad, "Y4"),
+                        (int)quad.X1, quad.Y1, quad.X2, quad.Y2,
+                        quad.X3, quad.Y3, quad.X4, quad.Y4,
                     };
 
                     if (width == 0 && height == 0 && corners.All(corner => corner == 0))
@@ -226,9 +216,9 @@ public static class EffectBankReader
                         continue;
                     }
 
-                    var spritesheet = Int(quad, "Spritesheet");
+                    int spritesheet = quad.Spritesheet;
                     images.Add(new EffectImage(
-                        Int(quad, "AtlasX"), Int(quad, "AtlasY"), width, height, corners,
+                        quad.AtlasX, quad.AtlasY, width, height, corners,
                         (spritesheet & 0x08) != 0, (spritesheet >> 4) & 0x03));
                     bank.Images++;
                 }
@@ -237,24 +227,4 @@ public static class EffectBankReader
 
         return new EffectImageSet(idsv, images);
     }
-
-    private static bool TryGetArray(JsonElement parent, string name, out JsonElement array)
-    {
-        if (parent.ValueKind == JsonValueKind.Object
-            && parent.TryGetProperty(name, out array)
-            && array.ValueKind == JsonValueKind.Array)
-        {
-            return true;
-        }
-
-        array = default;
-        return false;
-    }
-
-    private static int Int(JsonElement parent, string name)
-        => parent.ValueKind == JsonValueKind.Object
-           && parent.TryGetProperty(name, out var value)
-           && value.ValueKind == JsonValueKind.Number
-            ? value.GetInt32()
-            : 0;
 }

@@ -40,12 +40,14 @@ var totalStopwatch = System.Diagnostics.Stopwatch.StartNew();
 // layouts, PAL tick profile). The durations are printed on the console only: report.json stays equal to the converter's.
 // The nine files are loaded once (DefaultExtraction.Load), then, in the order of the extractor's default mode:
 //  - T4.1b: the text and interface family is read from the analyser objects of that context (TextAndUiData);
-//  - the maps family is written into the in-memory store, the only family still read through it (until T7.1);
+//  - T6.1b: the maps family runs once (SpriteFamilyData.Create): the sprites, effects and portraits objects (the shared Alundra map,
+//    the 483 game maps and their sprite and effect sheet PNGs) are held for the converted readers; the rest of the family (tile
+//    sheets, data/map_{id}.json, Tiled files) is written into the in-memory store, the only data still read through it (until T7.1);
 //  - T5.1b: the sound effects (computed from the context) and the music (computed from the SOUND.BIN bytes) are held as
 //    records and samples for the converted writer (AudioData).
-// The generator no longer calls the text, interface or audio writes of the extraction at all, so nothing of those families is
-// computed twice; the store keeps their paths in its drop list (MemorySink.ConvertedFamilies) as a guard: a write is skipped
-// and a read is refused.
+// The generator no longer calls the text, interface, audio or sprite and effect writes of the extraction at all, so nothing of
+// those families is computed twice; the store keeps their paths in its drop list (MemorySink.ConvertedFamilies) as a guard: a
+// write is skipped and a read is refused.
 var files = disc.Files!;
 var inputs = new DefaultExtractionInputs(
     files.DatasBin, files.BalanceBin, "BALANCE.BIN", files.SoundBin, files.EtcResR, "ETC_RES.R",
@@ -54,12 +56,13 @@ var store = new MemorySink(MemorySink.ConvertedFamilies);
 var extractionStopwatch = System.Diagnostics.Stopwatch.StartNew();
 var context = DefaultExtraction.Load(inputs);
 using var textAndUi = TextAndUiData.Create(context);
-DefaultExtraction.WriteMaps(context, TiledTilesetLayoutMode.Compact, SpriteSheetLayoutMode.Compact, store, Console.WriteLine);
+var spriteData = SpriteFamilyData.Create(
+    context, TiledTilesetLayoutMode.Compact, SpriteSheetLayoutMode.Compact, store, Console.WriteLine);
 extractionStopwatch.Stop();
 Console.WriteLine(
     $"Extraction: {store.Count} files in memory (maps family; {store.DroppedCount} writes of the " +
     $"{MemorySink.ConvertedFamilies.Slice} families skipped), {store.TotalBytes / (1024.0 * 1024.0):F2} MB, " +
-    $"{extractionStopwatch.Elapsed.TotalSeconds:F1} s.");
+    $"{extractionStopwatch.Elapsed.TotalSeconds:F1} s. Sprite data: shared map and {spriteData.Maps.Count} maps held as objects.");
 
 var audioStopwatch = System.Diagnostics.Stopwatch.StartNew();
 var audio = AudioData.Create(context, SequencerTickProfile.PalBinary, Console.WriteLine);
@@ -124,7 +127,7 @@ var prefabAssetIdsByBankKey = (IReadOnlyDictionary<string, Guid>)new Dictionary<
 if (options.Phase >= 3)
 {
     report.RunPhase("Phase3.Sprites", () =>
-        prefabAssetIdsByBankKey = SpriteWriter.ConvertSprites(inputRoot, options.OutputDirectory, report));
+        prefabAssetIdsByBankKey = SpriteWriter.ConvertSprites(spriteData, options.OutputDirectory, report));
     report.RunPhase("Phase3.PrefabLinks", () =>
         EntityPrefabLinkWriter.LinkMaps(
             inputRoot, options.OutputDirectory, options.MapFilter, mapLocations,
@@ -144,7 +147,8 @@ if (options.Phase >= 5)
 {
     report.RunPhase("Phase5.Yarn", () =>
         YarnDialogueWriter.ConvertDialogues(
-            inputRoot, options.OutputDirectory, options.MapFilter, mapLocations, textAndUi.EtcStrings, report));
+            inputRoot, options.OutputDirectory, options.MapFilter, mapLocations, textAndUi.EtcStrings,
+            spriteData.AlundraMap.Strings, report));
     report.RunPhase("Phase5.Font", () =>
         FontWriter.ConvertFont(options.OutputDirectory, textAndUi, report));
 }
@@ -196,7 +200,7 @@ if (options.Phase >= 9)
     // E19.g G1: the effects of each map and of the global table (raw companions + effect sheets). After the
     // backdrops, before the verification, which loads the sheets' texture wrappers.
     report.RunPhase("Phase9.Effects", () =>
-        EffectWriter.ConvertEffects(inputRoot, options.OutputDirectory, options.MapFilter, mapLocations, report));
+        EffectWriter.ConvertEffects(inputRoot, spriteData, options.OutputDirectory, options.MapFilter, mapLocations, report));
 }
 
 // Phase 8: load every generated asset back through its engine class. On by default - assets that

@@ -75,6 +75,13 @@ public static class StringTableReader
     }
 
     /// <summary>
+    /// T6.1b: the <c>Strings</c> member of a game map (the shared Alundra map), in source order; null (a map without a string
+    /// table) gives an empty list, as the old code gave for a JSON value that was not an array.
+    /// </summary>
+    public static IReadOnlyList<string?> ReadMapStrings(string?[]? strings) =>
+        strings is null ? Array.Empty<string?>() : strings.ToList();
+
+    /// <summary>
     /// True when the text contains at least one character outside ASCII, i.e. the accented French
     /// survived the extraction and this converter's own reading as real Unicode.
     /// </summary>

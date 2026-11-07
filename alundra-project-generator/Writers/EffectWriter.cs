@@ -51,6 +51,7 @@ public static class EffectWriter
 
     public static void ConvertEffects(
         string inputDirectory,
+        SpriteFamilyData spriteData,
         string outputDirectory,
         IReadOnlyList<int>? mapFilter,
         IReadOnlyDictionary<int, MapLocation> mapLocations,
@@ -68,9 +69,8 @@ public static class EffectWriter
         }
 
         var textureCache = new Dictionary<string, Guid>();
-        var dataDirectory = Path.Combine(inputDirectory, "data");
 
-        var globalBank = ReadGlobalBank(dataDirectory, report);
+        var globalBank = ReadGlobalBank(spriteData, report);
         var globalTables = globalBank?.Tables ?? new List<EffectTable>();
         if (globalBank is not null)
         {
@@ -79,12 +79,12 @@ public static class EffectWriter
 
         foreach (var mapIndex in mapIndices.OrderBy(index => index))
         {
-            ConvertMap(dataDirectory, outputDirectory, mapIndex, mapLocations, globalTables, textureCache, report);
+            ConvertMap(spriteData, outputDirectory, mapIndex, mapLocations, globalTables, textureCache, report);
         }
 
         if (globalBank is not null)
         {
-            WriteGlobal(dataDirectory, outputDirectory, globalBank, textureCache, report);
+            WriteGlobal(spriteData, outputDirectory, globalBank, textureCache, report);
         }
 
         // The sheets were registered through EditorAssetCatalogService.Add (TextureAssetWriter.EnsureTexture), but only
@@ -98,17 +98,11 @@ public static class EffectWriter
         }
     }
 
-    private static EffectBank? ReadGlobalBank(string dataDirectory, ConversionReport report)
+    private static EffectBank? ReadGlobalBank(SpriteFamilyData spriteData, ConversionReport report)
     {
-        var globalMapPath = Path.Combine(dataDirectory, "map_alundra.json");
-        if (!InputFiles.Exists(globalMapPath))
-        {
-            return null;
-        }
-
         try
         {
-            var bank = EffectBankReader.Read(globalMapPath);
+            var bank = EffectBankReader.Read(spriteData.AlundraMap);
             foreach (var error in bank.Errors)
             {
                 report.Errors.Add($"map_alundra: effects - {error}");
@@ -124,7 +118,7 @@ public static class EffectWriter
     }
 
     private static void ConvertMap(
-        string dataDirectory,
+        SpriteFamilyData spriteData,
         string outputDirectory,
         int mapIndex,
         IReadOnlyDictionary<int, MapLocation> mapLocations,
@@ -132,17 +126,16 @@ public static class EffectWriter
         Dictionary<string, Guid> textureCache,
         ConversionReport report)
     {
-        var nativeMapPath = Path.Combine(dataDirectory, $"map_{mapIndex}.json");
-        if (!InputFiles.Exists(nativeMapPath))
+        if (!spriteData.Maps.TryGetValue(mapIndex, out var mapData))
         {
-            report.Warnings.Add($"map_{mapIndex}: native map file not found at '{nativeMapPath}'.");
+            report.Warnings.Add($"map_{mapIndex}: the map was not extracted.");
             return;
         }
 
         EffectBank bank;
         try
         {
-            bank = EffectBankReader.Read(nativeMapPath);
+            bank = EffectBankReader.Read(mapData.Map);
         }
         catch (Exception exception)
         {
@@ -168,16 +161,17 @@ public static class EffectWriter
         string? sheetTextureAssetId = null;
         if (bank.Tables.Any(table => table.Animations.Count > 0))
         {
-            var sheetPath = Path.Combine(dataDirectory, $"map_{mapIndex}_effectsheet.png");
-            if (InputFiles.Exists(sheetPath))
+            // T6.1b: the PNG bytes the extractor encoded (null when the map has no effect quad), written as they are.
+            var sheetFileName = SpriteFamilyData.EffectSheetFileName(mapIndex);
+            if (mapData.EffectSheetPng is { } sheetPng)
             {
                 sheetTextureAssetId = TextureAssetWriter.EnsureTexture(
-                    sheetPath, location.EffectsDirectory, outputDirectory, textureCache).ToString();
+                    sheetFileName, sheetFileName, sheetPng, location.EffectsDirectory, outputDirectory, textureCache).ToString();
                 report.Increment("Effects.Sheets");
             }
             else
             {
-                report.Errors.Add($"map_{mapIndex}: effect sheet not found at '{sheetPath}'.");
+                report.Errors.Add($"map_{mapIndex}: effect sheet '{sheetFileName}' was not extracted.");
             }
         }
 
@@ -189,7 +183,7 @@ public static class EffectWriter
     }
 
     private static void WriteGlobal(
-        string dataDirectory,
+        SpriteFamilyData spriteData,
         string outputDirectory,
         EffectBank globalBank,
         Dictionary<string, Guid> textureCache,
@@ -201,16 +195,16 @@ public static class EffectWriter
         }
 
         string? sheetTextureAssetId = null;
-        var sheetPath = Path.Combine(dataDirectory, "map_alundra_effectsheet.png");
-        if (InputFiles.Exists(sheetPath))
+        const string sheetFileName = "map_alundra_effectsheet.png";
+        if (spriteData.AlundraEffectSheetPng is { } sheetPng)
         {
             sheetTextureAssetId = TextureAssetWriter.EnsureTexture(
-                sheetPath, GlobalDirectory, outputDirectory, textureCache).ToString();
+                sheetFileName, sheetFileName, sheetPng, GlobalDirectory, outputDirectory, textureCache).ToString();
             report.Increment("Effects.Sheets");
         }
         else if (globalBank.Tables.Any(table => table.Animations.Count > 0))
         {
-            report.Errors.Add($"map_alundra: effect sheet not found at '{sheetPath}'.");
+            report.Errors.Add($"map_alundra: effect sheet '{sheetFileName}' was not extracted.");
         }
 
         var companionPath = Path.Combine(outputDirectory, GlobalCompanionRelativePath);

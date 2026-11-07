@@ -1,3 +1,4 @@
+using System.Text.RegularExpressions;
 using AlundraExtraction;
 
 namespace AlundraProjectGenerator;
@@ -35,8 +36,22 @@ public sealed class MemorySink : IExtractionSink
     /// </summary>
     public static readonly DroppedPaths AudioFamily = new(AudioSlice, [], ["sound"]);
 
-    /// <summary>The families that have left the store so far: text and interface (T4.1) and audio (T5.1), as one guard.</summary>
-    public static readonly DroppedPaths ConvertedFamilies = TextAndUiFamily.Plus(AudioFamily);
+    /// <summary>The slice name of the sprites, effects and portraits family, used in the message of a refused read.</summary>
+    public const string SpritesAndEffectsSlice = "T6.1 sprites and effects";
+
+    /// <summary>
+    /// T6.1b, the paths of the sprites, effects and portraits family, which no longer travel through the store: the shared
+    /// data/map_alundra.json and its two sheets, and the sprite sheet and effect sheet of each map (data/map_{id}_spritesheet.png,
+    /// data/map_{id}_effectsheet.png). data/map_{id}.json, the tile sheets and data/tiled/ stay (T7.1).
+    /// </summary>
+    public static readonly DroppedPaths SpritesAndEffectsFamily = new(
+        SpritesAndEffectsSlice,
+        ["data/map_alundra.json", "data/map_alundra_spritesheet.png", "data/map_alundra_effectsheet.png"],
+        [],
+        [new Regex(@"^data/map_[0-9]+_(spritesheet|effectsheet)\.png$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]);
+
+    /// <summary>The families that have left the store so far: text and interface (T4.1), audio (T5.1), sprites and effects (T6.1), as one guard.</summary>
+    public static readonly DroppedPaths ConvertedFamilies = TextAndUiFamily.Plus(AudioFamily).Plus(SpritesAndEffectsFamily);
 
     private readonly object _lock = new();
     private readonly Dictionary<string, byte[]> _files = new(StringComparer.OrdinalIgnoreCase);

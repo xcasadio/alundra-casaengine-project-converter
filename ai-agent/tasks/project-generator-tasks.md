@@ -858,11 +858,95 @@ normalisé compris (compteurs, erreurs et avertissements de la famille inchangé
   lecture ; A4 le test `AudioRealDiscTests` calcule l'audio sans passer par `WriteMaps` ni par `AudioWriter` (couverts par la
   génération complète et le manifeste).
 
-### ⏳ T6.1 — Sprites, effets, portraits, objets
+### ✅ T6.1 — Sprites, effets, portraits, objets
 - `Sprites/hero/hero_effects.json` est produit par la méthode de `mapping.md` (section « Octets de sortie ») ; un test
   ciblé le compare octet pour octet à la copie du projet A, et cette sérialisation figure dans la liste d'exceptions de
   T8.1 (elle écrit un fichier du projet, pas une donnée intermédiaire).
 - Commit : `feat(generator): sprites and effects read from the analyser objects`
+- T6.1a, consommateur par carte de MapExtraction (2026-11-07) :
+  - API (`AlundraExtraction`, nouveau fichier `IMapFamilyConsumer.cs`) : interface `IMapFamilyConsumer` et `SinkMapFamilyConsumer`
+    (écrit dans un `IExtractionSink` exactement les mêmes chemins, octets et ordre qu'avant). `MapExtraction.ProcessAllMaps(DatasBin,
+    TileAnimDescriptor[], int psxFramesPerSecond, TiledTilesetLayoutMode, SpriteSheetLayoutMode, IMapFamilyConsumer, Action<string> log)`.
+    Ordre des rappels : `AlundraMapSpriteSheet(byte[])`, `AlundraMapEffectSheet(byte[]?)` (toujours appelé, null sans quad d'effet),
+    `AlundraMap(GameMap)` (après le marquage AtlasX/AtlasY) ; puis pour chacune des 483 cartes `MapTileSheet(id, byte[])`,
+    `MapSpriteSheet(id, byte[])`, `MapEffectSheet(id, byte[]?)`, `Map(id, GameMap)` (après marquage), `TiledMap(id, GameMap, TiledMapResult)`
+    (le résultat est libéré par l'appelant au retour : ne pas garder son bitmap). Chaque élément est calculé là où il l'était, une
+    seule fois. Aides publiques ajoutées : `MapExtraction.ProcessMap`, `ProcessTiledMap`, `SpriteExtraction.ProcessAlundraMap`,
+    `ProcessMapSheets`. `WriteAllMaps`, `WriteMap`, `WriteTiledMap`, `WriteAlundraMap`, `WriteMapSheets` gardent leur signature
+    et délèguent au consommateur d'écriture.
+  - Résultats : `AlundraExtraction` et `AlundraDataExtractor` Release 0 erreur ; `Alundra.sln` « 4 Erreur(s) » (NU1605). Extraction
+    fraîche (`t6.1a/data-extracted`, `extract.log`, exe Release lancé depuis son dossier) : code 0, 73 s, 4 536 fichiers, `diff -rq`
+    avec `t0.2/data-extracted-1` vide, journal identique à `extract-1.log` hors ligne « To ». Rien supprimé.
+
+- T6.1b, lecture directe des sprites et effets (2026-11-07) :
+  - Orchestration (`Program.cs`) : `DefaultExtraction.WriteMaps` est remplacé par `SpriteFamilyData.Create` (nouveau, `Readers/SpriteFamilyData.cs` ;
+    le nom `SpriteData` est écarté : il entre en conflit avec `CasaEngine.Framework.Assets.Sprites.SpriteData`). Il refait le corps de `WriteMaps`
+    (cadence 50 si l'ETC n'est pas USA, `GameInitializer.CreateTileAnimDescriptors(0)`, `EntityNames.Load(French)`, dispositions Compact/Compact),
+    puis appelle `MapExtraction.ProcessAllMaps` avec `SpriteFamilyConsumer`, qui garde dans `SpriteFamilyData` le `GameMap` de `map_alundra`, les 483
+    `GameMap` (marqués AtlasX/AtlasY) et les PNG des feuilles de sprites et d'effets (`map_alundra` et chaque carte ; feuille d'effets nulle sans quad
+    d'effet), et confie le reste de la famille au magasin par `SinkMapFamilyConsumer`, mêmes chemins, octets et ordre que l'extracteur (feuille de
+    tuiles, `map_{id}.json` sérialisé au rappel, fichiers Tiled). L'ordre texte/interface, cartes, audio et les réglages sont inchangés.
+  - État des `GameMap` (vérifié, non supposé) : par lecture du code, les seules écritures sur ces objets après le chargement sont AtlasX/AtlasY
+    (`GameMapHelper.cs:169-170` et `:355-356`, avant le rappel `Map`) ; `TiledMapExporter` ne fait que lire (aucune affectation sur le `GameMap`) et
+    `EventCodesFSize` est écrit au chargement. Preuve par mesure : `SpriteFamilyRealDiscTests` sérialise les 484 cartes au moment du rappel (SHA-1,
+    `map_alundra` comprise), puis une seconde fois à la fin de la boucle des cartes : 0 dérive sur 484 ; pour les 483 cartes le SHA-1 du rappel est aussi
+    celui du `data/map_{id}.json` du magasin. Limite : le contrôle s'arrête à la fin de la boucle ; les phases suivantes ne font que lire ces objets
+    (les lecteurs convertis n'affectent aucun membre).
+  - Sites convertis (la chaîne de membres est l'ancien chemin de propriété JSON, `mapping.md` 2.1) :
+    - `SpriteBankReader` : `ReadAllBanks(SpriteFamilyData, report, validSpriteIndicesByMap)` et `ReadInventoryPortrait(GameMap)` lisent `SpriteInfo.SpriteRecords`
+      (`Header`, `AnimSets`, `PreloadedAnims`, `Frames`, `Images`, `CollisionData`, `DialoguePortrait`), `SpriteInfo.SpriteTable`, `InventoryPortrait` ; entiers
+      et octets élargis en `int` (sbyte signés gardés), éléments nuls ignorés comme avant, ordre des cartes croissant, première occurrence canonique ;
+      plus de `DiscoverNativeMapIndices` (les 483 cartes du holder) ;
+    - `EffectBankReader.Read(GameMap)` : `SpriteInfo.MapEffectRecords` (`EffectId`, `AnimId`…) et `SpriteInfo.SpriteEffectRecords` (`AnimationCount`,
+      `AnimationOffsets`, `PreloadedAnims`, `Frames`, `Delay`, `ImageSetPointer`, `Images`) ; une table nulle reste une table vide ;
+    - `SpriteWriter` : `ConvertSprites(SpriteFamilyData, …)`, les feuilles de sprites passent par `TextureAssetWriter.EnsureTexture` (surcharge octets, clé et
+      nom = nom de fichier de l'extracteur), portrait de l'inventaire, portraits de dialogue, `PreserveHeroEffects` ;
+    - `EffectWriter` : `ConvertEffects(inputDirectory, SpriteFamilyData, …)` (le répertoire d'entrée ne sert plus qu'à `MapDiscovery`, T7.1) : banque globale,
+      banques par carte, feuilles d'effets par la surcharge octets ;
+    - `YarnDialogueWriter.ConvertDialogues(…, sharedStrings, …)` : table partagée = `GameMap.Strings` de `map_alundra` via `StringTableReader.ReadMapStrings(string?[]?)` ;
+      la table de chaque carte reste lue par `map_{id}.json` (T7.1).
+    Le `map_{id}.json` et ses lecteurs (événements, fonds, cellules, navigation, mondes, chaînes par carte) ne sont pas touchés (T7.1).
+  - `hero_effects.json` (exception de la liste de T8.1) : `SpriteWriter.SerializeHeroEffects(SpriteEffectRecord[])` = `JsonSerializer.Serialize(records, ExtractionJson.Options)`
+    puis quatre espaces après chaque saut de ligne (la profondeur du tableau dans `map_alundra.json`, méthode de `mapping.md` section 3). C'est la
+    sérialisation directe d'un objet de l'analyseur vers la forme finale d'un fichier du projet, pas une donnée intermédiaire. Constat : le fichier de A
+    est en CR LF (2 109 309 octets) ; la mesure par Python de `mapping.md` (LF) ne portait que sur le texte ; le C# donne les sauts de ligne du sérialiseur
+    sous Windows (`Environment.NewLine`), identiques à A. Autres sérialisations/octets rendus par l'analyseur qui aboutissent à un fichier du projet (liste
+    de T8.1, point 5) : les PNG des feuilles de sprites et d'effets (`ProcessAllMaps`), écrits tels quels.
+  - Magasin : 3 470 entrées avant, 2 898 après (−572 = `map_alundra.json` + 2 feuilles + 483 feuilles de sprites + 86 feuilles d'effets de carte) ;
+    `DroppedCount` 0 (plus aucune écriture de ces familles). Liste de retrait, tranche « T6.1 sprites and effects » (`MemorySink.SpritesAndEffectsFamily`) :
+    `data/map_alundra.json`, `data/map_alundra_spritesheet.png`, `data/map_alundra_effectsheet.png` et le motif `^data/map_[0-9]+_(spritesheet|effectsheet)\.png$`
+    (`DroppedPaths` gagne un paramètre optionnel `Patterns`) ; la garde combinée dit « T4.1 text and interface, T5.1 audio, T6.1 sprites and effects ».
+    Toute lecture d'un de ces chemins échoue avec le nom de la tranche. Restent dans le magasin (T7.1) : `data/map_{id}.json`, `data/map_{id}_tilesheet.png`, `data/tiled/`.
+  - Écarts de messages (jamais déclenchés sur le disque français, comptes inchangés) : plus d'avertissement « fichier de carte introuvable » pour `map_alundra`,
+    les messages « feuille d'effets introuvable » et « table partagée introuvable » ne citent plus un chemin de fichier ; un `SpriteInfo` nul (l'ancien code lançait
+    sur le JSON nul) est lu comme une carte sans enregistrement (aucune carte du disque français).
+  - Tests (`alundra-project-generator.Tests`) : `SpriteFamilyTests` (9 tests, sans disque ; objets de l'analyseur construits par leurs constructeurs à partir
+    d'octets : `SpriteRecord`, `SpriteEffectRecord`, `MapEffectRecord`, `SiImage`) : tous les membres d'une banque, largeurs numériques et nuls, accord
+    avec la propriété JSON sérialisée du même chemin, banque canonique et conflit de boîte, désaccord avec `SpriteTable`, banque d'effets, `SerializeHeroEffects` égal
+    au texte brut du tableau dans la carte sérialisée (ancienne méthode), `ReadMapStrings(tableau)`, noms des feuilles, consommateur, garde du magasin (écritures
+    ignorées, accès refusés, `map_{id}.json`, feuilles de tuiles et Tiled conservés). `SpriteFamilyRealDiscTests` (`Category=Generator`, 1 test, mêmes variables
+    d'environnement que `AudioRealDiscTests`, échec explicite si absentes, 43 s : boucle des cartes 21,8 s, contrôle d'état des 484 cartes 8,3 s, écrivain de
+    sprites 9,3 s) : 484 cartes sans dérive, 191 feuilles (sprites et effets) égales au manifeste de A, `hero_effects.json` égal à A et au texte de l'ancienne
+    méthode, et 17 160 fichiers de `SpriteWriter.ConvertSprites` (entités, animations, sprites, textures, `Data/sprite-records.json`…) égaux à A, `report.Errors` vide.
+  - Résultats : builds Release du générateur et des tests 0 erreur ; hors `RealDisc` et `Generator` 94/94 (85 + 9) ; `RealDisc` 9/9 avec
+    `PSXDISCIMAGE_REALDISC_PATHS` ; `SpriteFamilyRealDiscTests` 1/1. Génération (Release, exe lancé depuis son dossier, `t6.1/project`, `t6.1/generate.log`) :
+    code 0 ; extraction 16,5 s (13,2 s en T5.1), audio 88,3 s (51,6 s en T5.1, même code audio, écart non analysé), total 181,9 s (128,3 s en T5.1) ;
+    `Phase3.Sprites` 4,3 s, `Phase9.Effects` 0,16 s. « Output: 24082 files, 1868,96 MB », « Verification: PASSED (20132 loaded, 2477 existence-checked) ».
+    `manifest.py` : 24 083 fichiers ; `diff_manifests.py` contre `t0.2/manifest-1.sha1` : AJOUTÉS 0, RETIRÉS 0, CHANGÉS 1 (`report.json`), code 0 ;
+    `compare_reports.py` : « equal after normalization », code 0 (compteurs de sprites et d'effets, erreurs et avertissements inchangés). Ancien convertisseur,
+    analyseur et moteur non touchés par cette partie.
+- Vérification et clôture (2026-11-07) : écart au plan consigné, T6.1 a un commit de l'analyseur (consommateur par carte) en plus du
+  commit du générateur. Génération Release neuve par un vérificateur (`t6.1-verify`) : code 0, 131 s (extraction 18,6 s, audio
+  54,3 s) ; seul `report.json` change contre A, rapports égaux après normalisation ; tests hors bout en bout 106/106 avec les
+  variables (dont `SpriteFamilyRealDiscTests`). Relecture adverse : CONFIRMED. Constats bas : A1 (P3) des littéraux du générateur
+  contiennent encore `_spritesheet.png`, `_effectsheet.png` et `map_alundra_effectsheet.png` (noms de fichiers de texture du projet,
+  liste de retrait du magasin) : la recherche 2 de T8.1 les trouvera ; T8.1 les renomme ou les inscrit comme exceptions avec leur
+  raison ; A2 (P4) des messages qui ne se déclenchent jamais sur le disque français sont reformulés et un `SpriteInfo` nul est lu
+  comme vide au lieu de lever : DEFER (sans effet sur le rapport du disque accepté) ; A3 (P4) le test sans disque de
+  `hero_effects.json` ne prouve que la règle d'indentation, la preuve contre A est le test `Category=Generator` : DEFER.
+- Correction d'une mesure de T0.3 : `hero_effects.json` de A est en **CRLF** (2 109 309 octets), pas en LF ; l'erreur venait de la
+  lecture en mode texte de `tools/measure_reference.py`, corrigée (`newline=""`, relancé : « CRLF », méthode toujours égale) ;
+  `mapping.md` section 3 corrigée.
 
 ### ⏳ T7.1 — Cartes, tuiles, cellules, navigation, fonds, événements, mondes
 - Dépend de T2.1 (import Tiled par contenu). L'objet jeu de tuiles du moteur est construit directement depuis le modèle

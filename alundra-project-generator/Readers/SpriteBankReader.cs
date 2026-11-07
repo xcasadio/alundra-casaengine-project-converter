@@ -1,4 +1,4 @@
-using System.Text.Json;
+using AlundraEngine.DatasBin;
 
 namespace AlundraCasaEngineProjectConverter.Readers;
 
@@ -221,30 +221,31 @@ public sealed class SpriteBank
 }
 
 /// <summary>
-/// Reads every unique sprite bank across data-extracted. The same Sector5Id bank is duplicated
+/// Reads every unique sprite bank from the analyser's game maps (plan task T6.1b: the members read are the ones the old code read
+/// from the JSON properties of the same name, mapping.md section 2.1). The same Sector5Id bank is duplicated
 /// verbatim in every regular map that uses it (verified against real data before relying on it),
 /// so the first map a bank is found in becomes its canonical source for both animation data and
-/// the spritesheet texture it references. The bank(s) from map_alundra.json are read separately
+/// the spritesheet texture it references. The bank(s) from the shared Alundra map are read separately
 /// since they are not part of the same id space (see SpriteBank.BankKey).
 /// </summary>
 public static class SpriteBankReader
 {
     /// <summary>
-    /// The spritesheet every bank read out of <c>map_alundra.json</c> shares. It is half of the key
+    /// The spritesheet every bank read out of the shared Alundra map shares. It is half of the key
     /// a sprite asset id is built from (<see cref="Writers.SpriteWriter.SpriteAssetId"/>), so a
     /// consumer that only knows a signature from the hero table can still name the exact asset.
     /// </summary>
     public const string AlundraSpritesheetFileName = "map_alundra_spritesheet.png";
 
     /// <summary>
-    /// The top-level field of <c>map_alundra.json</c> that carries the inventory's opening portrait,
-    /// sprite record 0's portrait image (the extractor's <c>GameMap.InventoryPortrait</c>). No
+    /// The member of the shared Alundra map that carries the inventory's opening portrait,
+    /// sprite record 0's portrait image (<c>GameMap.InventoryPortrait</c>). No
     /// animation uses that image, so no bank's quads reach it (docs/plan-portrait-inventaire.md, P2).
     /// </summary>
     public const string InventoryPortraitPropertyName = "InventoryPortrait";
 
     /// <summary>
-    /// The field of a sprite record that carries its dialogue portrait (E19.f4a): a quad of the map's own spritesheet, present
+    /// The member of a sprite record that carries its dialogue portrait (E19.f4a): a quad of the map's own spritesheet, present
     /// exactly where the header's <c>FlagsPortraitShadowType</c> has <see cref="DialoguePortraitFlag"/> set (25 banks).
     /// </summary>
     public const string DialoguePortraitPropertyName = "DialoguePortrait";
@@ -253,60 +254,35 @@ public static class SpriteBankReader
     public const int DialoguePortraitFlag = 0x80;
 
     /// <summary>
-    /// Reads <c>map_alundra.json</c>'s <see cref="InventoryPortraitPropertyName"/> as a quad of the
-    /// <see cref="AlundraSpritesheetFileName"/> atlas, or null when the file or the field is absent
-    /// (an extraction made before the extractor exported the portrait).
+    /// Reads the shared Alundra map's <see cref="InventoryPortraitPropertyName"/> as a quad of the
+    /// <see cref="AlundraSpritesheetFileName"/> atlas, or null when the map carries none.
     /// </summary>
-    public static SpriteQuad? ReadInventoryPortrait(string inputDirectory)
+    public static SpriteQuad? ReadInventoryPortrait(GameMap alundraMap)
     {
-        var alundraPath = Path.Combine(inputDirectory, "data", "map_alundra.json");
-        if (!InputFiles.Exists(alundraPath))
-        {
-            return null;
-        }
-
-        using var stream = InputFiles.OpenRead(alundraPath);
-        using var document = JsonDocument.Parse(stream);
-        return document.RootElement.TryGetProperty(InventoryPortraitPropertyName, out var portraitElement)
-               && portraitElement.ValueKind == JsonValueKind.Object
-            ? ReadQuad(portraitElement)
-            : null;
+        ArgumentNullException.ThrowIfNull(alundraMap);
+        return alundraMap.InventoryPortrait is { } portrait ? ReadQuad(portrait) : null;
     }
 
     /// <summary>
-    /// Reads every bank. When <paramref name="validSpriteIndicesByMap"/> is given, it also receives, for every native map file
+    /// Reads every bank. When <paramref name="validSpriteIndicesByMap"/> is given, it also receives, for every map
     /// (key = the map number), the ascending indices 0..255 of that map's <c>SpriteInfo.SpriteRecords</c> whose record is not null:
     /// the sprite-table indices a map can spawn (E20.e0x, D-E20-33). It is a side output; the bank deduplication is unchanged.
     /// </summary>
     public static IReadOnlyList<SpriteBank> ReadAllBanks(
-        string inputDirectory, ConversionReport report,
+        SpriteFamilyData data, ConversionReport report,
         IDictionary<int, IReadOnlyList<int>>? validSpriteIndicesByMap = null)
     {
+        ArgumentNullException.ThrowIfNull(data);
         var banksByKey = new Dictionary<string, SpriteBank>();
 
-        var alundraPath = Path.Combine(inputDirectory, "data", "map_alundra.json");
-        if (InputFiles.Exists(alundraPath))
-        {
-            ReadMapSpriteRecords(
-                alundraPath, mapIndex: -1, AlundraSpritesheetFileName, isAlundraBank: true, banksByKey, report, validIndices: null);
-        }
-        else
-        {
-            report.Warnings.Add($"map_alundra.json bank source not found at '{alundraPath}'.");
-        }
+        ReadMapSpriteRecords(
+            data.AlundraMap, mapIndex: -1, AlundraSpritesheetFileName, isAlundraBank: true, banksByKey, report, validIndices: null);
 
-        foreach (var mapIndex in DiscoverNativeMapIndices(inputDirectory))
+        foreach (var (mapIndex, mapData) in data.Maps)
         {
-            var mapPath = Path.Combine(inputDirectory, "data", $"map_{mapIndex}.json");
-            if (!InputFiles.Exists(mapPath))
-            {
-                report.Warnings.Add($"map_{mapIndex}: native map file not found at '{mapPath}'.");
-                continue;
-            }
-
             var validIndices = validSpriteIndicesByMap == null ? null : new List<int>();
             ReadMapSpriteRecords(
-                mapPath, mapIndex, $"map_{mapIndex}_spritesheet.png", isAlundraBank: false, banksByKey, report, validIndices);
+                mapData.Map, mapIndex, SpriteFamilyData.SpriteSheetFileName(mapIndex), isAlundraBank: false, banksByKey, report, validIndices);
             if (validSpriteIndicesByMap != null)
             {
                 validSpriteIndicesByMap[mapIndex] = validIndices!;
@@ -317,39 +293,33 @@ public static class SpriteBankReader
     }
 
     private static void ReadMapSpriteRecords(
-        string mapPath, int mapIndex, string spritesheetFileName, bool isAlundraBank,
+        GameMap map, int mapIndex, string spritesheetFileName, bool isAlundraBank,
         Dictionary<string, SpriteBank> banksByKey,
         ConversionReport report,
         List<int>? validIndices)
     {
-        using var stream = InputFiles.OpenRead(mapPath);
-        using var document = JsonDocument.Parse(stream);
-
-        var hasSpriteInfo = document.RootElement.TryGetProperty("SpriteInfo", out var spriteInfoElement);
-        var recordsElement = default(JsonElement);
-        var hasRecords = hasSpriteInfo
-                         && spriteInfoElement.TryGetProperty("SpriteRecords", out recordsElement)
-                         && recordsElement.ValueKind == JsonValueKind.Array;
+        // A map without SpriteInfo (the old code threw on the JSON null) has no record: no such map exists on the French disc.
+        var spriteInfo = map.SpriteInfo;
+        var records = spriteInfo?.SpriteRecords;
         if (validIndices != null)
         {
-            CollectValidSpriteIndices(
-                hasSpriteInfo ? spriteInfoElement : default, hasRecords ? recordsElement : default, mapIndex, validIndices, report);
+            CollectValidSpriteIndices(spriteInfo, records, mapIndex, validIndices, report);
         }
 
-        if (!hasRecords)
+        if (records == null)
         {
             return;
         }
 
-        foreach (var recordElement in recordsElement.EnumerateArray())
+        foreach (var record in records)
         {
-            if (recordElement.ValueKind != JsonValueKind.Object)
+            if (record == null)
             {
                 continue;
             }
 
-            var headerElement = recordElement.GetProperty("Header");
-            var sector5Id = headerElement.GetProperty("Sector5Id").GetInt32();
+            var headerElement = record.Header;
+            var sector5Id = headerElement.Sector5Id;
             var bankKey = isAlundraBank ? $"alundra_{sector5Id}" : $"{sector5Id}";
             if (banksByKey.TryGetValue(bankKey, out var existingBank))
             {
@@ -365,15 +335,14 @@ public static class SpriteBankReader
                 continue;
             }
 
-            if (!recordElement.TryGetProperty("AnimSets", out var animSetsElement)
-                || animSetsElement.ValueKind != JsonValueKind.Array)
+            if (record.AnimSets == null)
             {
                 continue;
             }
 
             var animSets = new List<SpriteAnimation?[]>();
             var animSetHeaders = new List<AnimSetHeader>();
-            foreach (var animSetElement in animSetsElement.EnumerateArray())
+            foreach (var animSetElement in record.AnimSets)
             {
                 animSets.Add(ReadAnimSet(animSetElement));
                 animSetHeaders.Add(ReadAnimSetHeader(animSetElement));
@@ -381,7 +350,7 @@ public static class SpriteBankReader
 
             var bodyBox = ReadBodyBox(headerElement);
             var header = ReadHeader(headerElement, bodyBox);
-            var dialoguePortrait = ReadDialoguePortrait(recordElement);
+            var dialoguePortrait = record.DialoguePortrait is { } portrait ? ReadQuad(portrait) : null;
             if (dialoguePortrait == null && (header.FlagsPortraitShadowType & DialoguePortraitFlag) != 0)
             {
                 report.Warnings.Add(
@@ -410,24 +379,24 @@ public static class SpriteBankReader
     private const int MaxSpriteTableIndex = 255;
 
     /// <summary>
-    /// Fills <paramref name="validIndices"/> with the indices 0..255 of <paramref name="recordsElement"/> (default when the map has no
-    /// SpriteRecords) whose record is an object, i.e. not a null record. The sprite table says the same thing (an entry other than -1
+    /// Fills <paramref name="validIndices"/> with the indices 0..255 of <paramref name="records"/> (null when the map has no
+    /// SpriteRecords) whose record is not null. The sprite table says the same thing (an entry other than -1
     /// is a record): when the map has a <c>SpriteTable</c> and it disagrees, that is a hard error of the report, not a silent choice.
     /// </summary>
     private static void CollectValidSpriteIndices(
-        JsonElement spriteInfoElement, JsonElement recordsElement, int mapIndex, List<int> validIndices, ConversionReport report)
+        SpriteInfo? spriteInfo, SpriteRecord?[]? records, int mapIndex, List<int> validIndices, ConversionReport report)
     {
-        if (recordsElement.ValueKind == JsonValueKind.Array)
+        if (records != null)
         {
             var index = 0;
-            foreach (var recordElement in recordsElement.EnumerateArray())
+            foreach (var record in records)
             {
                 if (index > MaxSpriteTableIndex)
                 {
                     break;
                 }
 
-                if (recordElement.ValueKind == JsonValueKind.Object)
+                if (record != null)
                 {
                     validIndices.Add(index);
                 }
@@ -436,24 +405,21 @@ public static class SpriteBankReader
             }
         }
 
-        if (spriteInfoElement.ValueKind != JsonValueKind.Object
-            || !spriteInfoElement.TryGetProperty("SpriteTable", out var tableElement)
-            || tableElement.ValueKind != JsonValueKind.Array)
+        if (spriteInfo?.SpriteTable is not { } table)
         {
             return;
         }
 
         var tableIndices = new List<int>();
         var tableIndex = 0;
-        foreach (var entry in tableElement.EnumerateArray())
+        foreach (var entry in table)
         {
             if (tableIndex > MaxSpriteTableIndex)
             {
                 break;
             }
 
-            var isMinusOne = entry.ValueKind == JsonValueKind.Number && entry.TryGetInt32(out var value) && value == -1;
-            if (!isMinusOne)
+            if (entry != -1)
             {
                 tableIndices.Add(tableIndex);
             }
@@ -469,74 +435,48 @@ public static class SpriteBankReader
         }
     }
 
-    /// <summary>The record's <see cref="DialoguePortraitPropertyName"/> as a quad, or null when the record has none (the common case).</summary>
-    private static SpriteQuad? ReadDialoguePortrait(JsonElement recordElement)
-    {
-        return recordElement.TryGetProperty(DialoguePortraitPropertyName, out var portraitElement)
-               && portraitElement.ValueKind == JsonValueKind.Object
-            ? ReadQuad(portraitElement)
-            : null;
-    }
-
     /// <summary>
-    /// Reads SpriteRecord.Header's body volume. The six fields always exist in the export, so a
-    /// missing one means the record is not the shape this converter expects and the bank simply
-    /// gets no body.
+    /// Reads SpriteRecord.Header's body volume. The six fields always exist, so the bank always gets a body box
+    /// (a degenerate one, any size 0, means "no body").
     /// </summary>
-    private static SpriteBodyBox? ReadBodyBox(JsonElement headerElement)
+    private static SpriteBodyBox? ReadBodyBox(SpriteTableHeader headerElement)
     {
-        if (!headerElement.TryGetProperty("OffsetX", out var offsetX)
-            || !headerElement.TryGetProperty("OffsetY", out var offsetY)
-            || !headerElement.TryGetProperty("OffsetZ", out var offsetZ)
-            || !headerElement.TryGetProperty("SizeX", out var sizeX)
-            || !headerElement.TryGetProperty("SizeY", out var sizeY)
-            || !headerElement.TryGetProperty("SizeZ", out var sizeZ))
-        {
-            return null;
-        }
-
         return new SpriteBodyBox
         {
-            OffsetX = offsetX.GetInt32(),
-            OffsetY = offsetY.GetInt32(),
-            OffsetZ = offsetZ.GetInt32(),
-            SizeX = sizeX.GetInt32(),
-            SizeY = sizeY.GetInt32(),
-            SizeZ = sizeZ.GetInt32(),
+            OffsetX = headerElement.OffsetX,
+            OffsetY = headerElement.OffsetY,
+            OffsetZ = headerElement.OffsetZ,
+            SizeX = headerElement.SizeX,
+            SizeY = headerElement.SizeY,
+            SizeZ = headerElement.SizeZ,
         };
     }
 
     /// <summary>
     /// Reads the rest of SpriteRecord.Header (see <see cref="SpriteRecordHeader"/>), reusing the
-    /// body box already read for OffsetX/Y/Z and SizeX/Y/Z. Every field is optional, defaulting to
-    /// 0 when absent, since only synthetic test fixtures ever omit them.
+    /// body box already read for OffsetX/Y/Z and SizeX/Y/Z.
     /// </summary>
-    private static SpriteRecordHeader ReadHeader(JsonElement headerElement, SpriteBodyBox? bodyBox)
+    private static SpriteRecordHeader ReadHeader(SpriteTableHeader headerElement, SpriteBodyBox? bodyBox)
     {
         return new SpriteRecordHeader
         {
-            MoreFlags = GetOptionalInt32(headerElement, "MoreFlags"),
-            CanPickup = GetOptionalInt32(headerElement, "CanPickup"),
-            FlagsPortraitShadowType = GetOptionalInt32(headerElement, "FlagsPortraitShadowType"),
-            ProgramLoad = GetOptionalInt32(headerElement, "ProgramLoad"),
-            ProgramTick = GetOptionalInt32(headerElement, "ProgramTick"),
-            ProgramTouch = GetOptionalInt32(headerElement, "ProgramTouch"),
-            ProgramDeactivate = GetOptionalInt32(headerElement, "ProgramDeactivate"),
-            ProgramInteract = GetOptionalInt32(headerElement, "ProgramInteract"),
+            MoreFlags = headerElement.MoreFlags,
+            CanPickup = headerElement.CanPickup,
+            FlagsPortraitShadowType = headerElement.FlagsPortraitShadowType,
+            ProgramLoad = headerElement.ProgramLoad,
+            ProgramTick = headerElement.ProgramTick,
+            ProgramTouch = headerElement.ProgramTouch,
+            ProgramDeactivate = headerElement.ProgramDeactivate,
+            ProgramInteract = headerElement.ProgramInteract,
             OffsetX = bodyBox?.OffsetX ?? 0,
             OffsetY = bodyBox?.OffsetY ?? 0,
             OffsetZ = bodyBox?.OffsetZ ?? 0,
             SizeX = bodyBox?.SizeX ?? 0,
             SizeY = bodyBox?.SizeY ?? 0,
             SizeZ = bodyBox?.SizeZ ?? 0,
-            BreakEffect = GetOptionalInt32(headerElement, "BreakEffect"),
-            Contents = GetOptionalInt32(headerElement, "Contents"),
+            BreakEffect = headerElement.BreakEffect,
+            Contents = headerElement.Contents,
         };
-    }
-
-    private static int GetOptionalInt32(JsonElement headerElement, string propertyName)
-    {
-        return headerElement.TryGetProperty(propertyName, out var value) ? value.GetInt32() : 0;
     }
 
     private static bool SameBodyBox(SpriteBodyBox? left, SpriteBodyBox? right)
@@ -550,50 +490,38 @@ public static class SpriteBankReader
     }
 
     /// <summary>
-    /// Reads one AnimSet entry's header fields (see <see cref="AnimSetHeader"/>). Every field is
-    /// optional, defaulting to 0 when absent, same convention as <see cref="ReadHeader"/>.
-    /// IsZForceApplied is read straight from the JSON when the extractor exports it (it always has,
-    /// on every corpus this converter has seen); when absent, it is recomputed the way
-    /// EntityManager packs it - (short)((Flags &lt;&lt; 8) | Unknown) - so a test on real data can
-    /// assert the two never disagree without this reader silently trusting one path over the other.
+    /// Reads one AnimSet entry's header fields (see <see cref="AnimSetHeader"/>). IsZForceApplied is the analyser's computed
+    /// member, (short)((Flags &lt;&lt; 8) | Unknown), the one the JSON carried; PlayerManager tests it as a signed 16-bit value.
     /// </summary>
-    private static AnimSetHeader ReadAnimSetHeader(JsonElement animSetElement)
+    private static AnimSetHeader ReadAnimSetHeader(AnimationSet? animSetElement)
     {
-        if (animSetElement.ValueKind != JsonValueKind.Object)
+        if (animSetElement == null)
         {
             return new AnimSetHeader();
         }
 
-        var flags = GetOptionalInt32(animSetElement, "Flags");
-        var unknown = GetOptionalInt32(animSetElement, "Unknown");
-        var isZForceApplied = animSetElement.TryGetProperty("IsZForceApplied", out var isZForceAppliedElement)
-            ? isZForceAppliedElement.GetInt32()
-            : (short)((flags << 8) | unknown);
-
         return new AnimSetHeader
         {
-            Speed = GetOptionalInt32(animSetElement, "Speed"),
-            Acceleration = GetOptionalInt32(animSetElement, "Acceleration"),
-            Flags = flags,
-            Unknown = unknown,
-            Sfx = GetOptionalInt32(animSetElement, "Sfx"),
-            IsZForceApplied = isZForceApplied,
+            Speed = animSetElement.Speed,
+            Acceleration = animSetElement.Acceleration,
+            Flags = animSetElement.Flags,
+            Unknown = animSetElement.Unknown,
+            Sfx = animSetElement.Sfx,
+            IsZForceApplied = animSetElement.IsZForceApplied,
         };
     }
 
-    private static SpriteAnimation?[] ReadAnimSet(JsonElement animSetElement)
+    private static SpriteAnimation?[] ReadAnimSet(AnimationSet? animSetElement)
     {
         var directions = new SpriteAnimation?[4];
 
-        if (animSetElement.ValueKind != JsonValueKind.Object
-            || !animSetElement.TryGetProperty("PreloadedAnims", out var preloadedAnimsElement)
-            || preloadedAnimsElement.ValueKind != JsonValueKind.Array)
+        if (animSetElement?.PreloadedAnims is not { } preloadedAnims)
         {
             return directions;
         }
 
         var directionIndex = 0;
-        foreach (var animElement in preloadedAnimsElement.EnumerateArray())
+        foreach (var animElement in preloadedAnims)
         {
             if (directionIndex >= directions.Length)
             {
@@ -607,42 +535,33 @@ public static class SpriteBankReader
         return directions;
     }
 
-    private static SpriteAnimation? ReadAnimation(JsonElement animElement)
+    private static SpriteAnimation? ReadAnimation(SiAnimation? animElement)
     {
-        if (animElement.ValueKind != JsonValueKind.Object
-            || !animElement.TryGetProperty("Frames", out var framesElement)
-            || framesElement.ValueKind != JsonValueKind.Array)
+        if (animElement?.Frames is not { } framesElement)
         {
             return null;
         }
 
         var frames = new List<SpriteFrame>();
-        foreach (var frameElement in framesElement.EnumerateArray())
+        foreach (var frameElement in framesElement)
         {
-            if (frameElement.ValueKind != JsonValueKind.Object)
+            if (frameElement == null)
             {
                 continue;
             }
 
-            var rawDelay = frameElement.GetProperty("Delay").GetInt32();
-            var transformIndexLow = frameElement.TryGetProperty("TransformIndexLow", out var transformIndexLowElement)
-                ? transformIndexLowElement.GetInt32()
-                : 0;
+            var rawDelay = (int)frameElement.Delay;
+            var transformIndexLow = (int)frameElement.TransformIndexLow;
             var quads = new List<SpriteQuad>();
             var idsv = 0;
 
-            if (frameElement.TryGetProperty("Images", out var imagesElement)
-                && imagesElement.ValueKind == JsonValueKind.Object)
+            if (frameElement.Images is { } imagesElement)
             {
-                if (imagesElement.TryGetProperty("DepthSortValue", out var depthSortValueElement))
-                {
-                    idsv = depthSortValueElement.GetInt32();
-                }
+                idsv = imagesElement.DepthSortValue;
 
-                if (imagesElement.TryGetProperty("Images", out var quadsElement)
-                    && quadsElement.ValueKind == JsonValueKind.Array)
+                if (imagesElement.Images is { } quadsElement)
                 {
-                    foreach (var quadElement in quadsElement.EnumerateArray())
+                    foreach (var quadElement in quadsElement)
                     {
                         quads.Add(ReadQuad(quadElement));
                     }
@@ -663,67 +582,43 @@ public static class SpriteBankReader
         return frames.Count == 0 ? null : new SpriteAnimation { Frames = frames };
     }
 
-    private static SpriteFrameCollision? ReadCollision(JsonElement frameElement)
+    private static SpriteFrameCollision? ReadCollision(SiFrame frameElement)
     {
-        if (!frameElement.TryGetProperty("CollisionData", out var collisionElement)
-            || collisionElement.ValueKind != JsonValueKind.Object)
+        if (frameElement.CollisionData is not { } collisionElement)
         {
-            return null; // absent or explicitly null on most frames
+            return null; // null on most frames
         }
 
         return new SpriteFrameCollision
         {
-            OffsetX = collisionElement.GetProperty("OffsetX").GetInt32(),
-            OffsetY = collisionElement.GetProperty("OffsetY").GetInt32(),
-            OffsetZ = collisionElement.GetProperty("OffsetZ").GetInt32(),
-            Width = collisionElement.GetProperty("Width").GetInt32(),
-            Depth = collisionElement.GetProperty("Depth").GetInt32(),
-            Height = collisionElement.GetProperty("Height").GetInt32(),
+            OffsetX = collisionElement.OffsetX,
+            OffsetY = collisionElement.OffsetY,
+            OffsetZ = collisionElement.OffsetZ,
+            Width = collisionElement.Width,
+            Depth = collisionElement.Depth,
+            Height = collisionElement.Height,
         };
     }
 
-    private static SpriteQuad ReadQuad(JsonElement quadElement)
+    private static SpriteQuad ReadQuad(SiImage quadElement)
     {
         return new SpriteQuad
         {
-            Spritesheet = quadElement.GetProperty("Spritesheet").GetInt32(),
-            Palette = quadElement.GetProperty("Palette").GetInt32(),
-            AtlasX = quadElement.GetProperty("AtlasX").GetInt32(),
-            AtlasY = quadElement.GetProperty("AtlasY").GetInt32(),
-            Width = quadElement.GetProperty("Swidth").GetInt32(),
-            Height = quadElement.GetProperty("Sheight").GetInt32(),
-            X1 = quadElement.GetProperty("X1").GetInt32(),
-            Y1 = quadElement.GetProperty("Y1").GetInt32(),
-            X2 = quadElement.GetProperty("X2").GetInt32(),
-            Y2 = quadElement.GetProperty("Y2").GetInt32(),
-            X3 = quadElement.GetProperty("X3").GetInt32(),
-            Y3 = quadElement.GetProperty("Y3").GetInt32(),
-            X4 = quadElement.GetProperty("X4").GetInt32(),
-            Y4 = quadElement.GetProperty("Y4").GetInt32(),
-            Signature = quadElement.GetProperty("Signature").GetInt64(),
+            Spritesheet = quadElement.Spritesheet,
+            Palette = quadElement.Palette,
+            AtlasX = quadElement.AtlasX,
+            AtlasY = quadElement.AtlasY,
+            Width = quadElement.Swidth,
+            Height = quadElement.Sheight,
+            X1 = quadElement.X1,
+            Y1 = quadElement.Y1,
+            X2 = quadElement.X2,
+            Y2 = quadElement.Y2,
+            X3 = quadElement.X3,
+            Y3 = quadElement.Y3,
+            X4 = quadElement.X4,
+            Y4 = quadElement.Y4,
+            Signature = quadElement.Signature,
         };
-    }
-
-    private static IReadOnlyList<int> DiscoverNativeMapIndices(string inputDirectory)
-    {
-        var dataDirectory = Path.Combine(inputDirectory, "data");
-        if (!InputFiles.DirectoryExists(dataDirectory))
-        {
-            return Array.Empty<int>();
-        }
-
-        var indices = new List<int>();
-        foreach (var filePath in InputFiles.EnumerateFiles(dataDirectory, "map_*.json"))
-        {
-            var fileName = Path.GetFileNameWithoutExtension(filePath);
-            if (fileName.StartsWith("map_", StringComparison.Ordinal)
-                && int.TryParse(fileName.AsSpan(4), out var mapIndex))
-            {
-                indices.Add(mapIndex);
-            }
-        }
-
-        indices.Sort();
-        return indices;
     }
 }

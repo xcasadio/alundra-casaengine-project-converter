@@ -131,9 +131,13 @@ copies them), and the encoder that produces their bytes:
 
 `hero_effects.json` method (for T6.1): the element is an array at depth 2 (root object › `SpriteInfo` object ›
 `SpriteEffectRecords`), so its inner lines carry the indentation of that depth. Measured: the 29 records serialized with a
-2-space indent, every line after the first then prefixed with 4 spaces, give exactly the bytes of project A's
-`hero_effects.json` (2 045 180 characters, LF line ends) — checked with Python's `json.dumps(indent=2)` as a proxy;
+2-space indent, every line after the first then prefixed with 4 spaces, give exactly the text of project A's
+`hero_effects.json` — checked with Python's `json.dumps(indent=2)` as a proxy;
 T6.1 proves the C# implementation (the extractor's options) byte for byte against project A.
+Correction (2026-11-07, T6.1): the file has **CRLF** line ends, 2 109 309 bytes (2 045 180 characters of text plus 64 129
+CR, counted on the raw bytes of `t0.2/project-1`). The first measurement said LF because `measure_reference.py` read the
+file in Python text mode, which turns CRLF into LF before the comparison; the script now reads it with `newline=""`. The
+C# serializer writes `Environment.NewLine` on Windows, so the T6.1 output matches A's bytes.
 
 ## 4. Measurements (`tools/measure_reference.py`, T0.2 reference)
 

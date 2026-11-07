@@ -95,7 +95,8 @@ print(f"keys {len(keys)}, null values {sum(1 for v in etc.values() if v is None)
       f"order is ordinal string order: {keys == sorted(keys)}, numeric order: {keys == sorted(keys, key=int)}")
 
 print("\n## hero_effects.json: raw nested-subtree text")
-hero = open(os.path.join(project, "Sprites", "hero", "hero_effects.json"), encoding="utf-8").read()
+# newline="" keeps CRLF as it is on disk (text mode would turn it into LF and hide the real line ends).
+hero = open(os.path.join(project, "Sprites", "hero", "hero_effects.json"), encoding="utf-8", newline="").read()
 records = load(os.path.join(extracted, "data", "map_alundra.json"))["SpriteInfo"]["SpriteEffectRecords"]
 plain = json.dumps(records, indent=2)
 lines = plain.split("\n")

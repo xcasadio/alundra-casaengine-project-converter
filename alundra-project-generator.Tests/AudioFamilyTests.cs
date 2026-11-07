@@ -168,7 +168,7 @@ public class AudioFamilyTests
         Assert.True(dropped.Covers("ui/wind.json")); // the text and interface guard is kept
         Assert.False(dropped.Covers("sounds"));
         Assert.False(dropped.Covers("data/map_0.json"));
-        Assert.Equal("T4.1 text and interface, T5.1 audio", dropped.Slice);
+        Assert.Equal("T4.1 text and interface, T5.1 audio, T6.1 sprites and effects", dropped.Slice);
 
         var sink = new MemorySink(dropped);
         sink.WriteBytes("sound/bgm/bgm_001.wav", [1]);

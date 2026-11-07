@@ -57,13 +57,14 @@ public static class YarnDialogueWriter
         IReadOnlyList<int>? mapFilter,
         IReadOnlyDictionary<int, MapLocation> mapLocations,
         IReadOnlyDictionary<int, string?> etcStrings,
+        string?[]? sharedStrings,
         ConversionReport report)
     {
         RawTextCleanup.RemoveDialoguesFolderFiles(outputDirectory, report);
 
         var encodingCheck = new SourceEncodingCheck();
         ConvertMapTables(inputDirectory, outputDirectory, mapFilter, mapLocations, encodingCheck, report);
-        ConvertSharedTable(inputDirectory, outputDirectory, report);
+        ConvertSharedTable(outputDirectory, sharedStrings, report);
         ConvertEtcTable(outputDirectory, etcStrings, encodingCheck, report);
         encodingCheck.Report(report);
 
@@ -160,27 +161,12 @@ public static class YarnDialogueWriter
             report);
     }
 
-    // ---- Shared table (map_alundra.json) ---------------------------------------------------------
+    // ---- Shared table (the Strings of the shared Alundra game map) ---------------------------------------------------------
 
-    private static void ConvertSharedTable(string inputDirectory, string outputDirectory, ConversionReport report)
+    private static void ConvertSharedTable(string outputDirectory, string?[]? sharedStrings, ConversionReport report)
     {
-        var mapAlundraPath = Path.Combine(inputDirectory, "data", "map_alundra.json");
-        if (!InputFiles.Exists(mapAlundraPath))
-        {
-            report.Errors.Add($"Yarn: shared table not found at '{mapAlundraPath}'; Dialogues/Shared not written.");
-            return;
-        }
-
-        IReadOnlyList<string?> strings;
-        try
-        {
-            strings = StringTableReader.ReadMapStrings(mapAlundraPath);
-        }
-        catch (Exception exception)
-        {
-            report.Errors.Add($"Yarn: shared table: failed to read strings - {exception.Message}");
-            return;
-        }
+        // T6.1b: the Strings member of the analyser's shared Alundra game map.
+        var strings = StringTableReader.ReadMapStrings(sharedStrings);
 
         var entries = BuildEntries(strings, index => $"Shared_S{index:000}");
         report.Increment("Yarn.EmptySlots", strings.Count - entries.Count);
