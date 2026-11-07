@@ -215,7 +215,7 @@ Proposition de l'agent, validée avec le plan.
   Espace disque au départ : 39 Go libres sur `D:` (96 % utilisés) ; en dessous de 10 Go libres, la tâche en cours passe
   en ⚠️ avec la question à l'auteur.
 
-### ⏳ T0.2 — Référence de l'ancienne chaîne et ensemble E
+### ✅ T0.2 — Référence de l'ancienne chaîne et ensemble E
 
 - Objectif : dans le dossier de travail (P1), deux lancements complets et indépendants de l'ancienne chaîne, chacun dans
   des dossiers neufs et vides : extraction de `Alundra (France)_extracted` par l'extracteur de `3cde0f8` vers
@@ -237,6 +237,16 @@ Proposition de l'agent, validée avec le plan.
   `mapping.md` (T0.3) ou passe en ⚠️ ; le script échoue sur deux modifications faites à la main, testées séparément : un
   compteur changé, et un message ou avertissement changé ou supprimé (preuves notées).
 - Commit : `test(generator): old-chain reference project and its exclusion set`
+- Validation faite (2026-11-07) : détail dans `ai-agent/tasks/project-generator/reference.md`. Deux lancements complets
+  (`run_old_chain.sh`, dossiers neufs, exécutables lancés directement, chemins absolus) : extraction 72,3 s et 85,4 s,
+  conversion 65,9 s et 82,2 s ; extractions identiques (`diff -rq` : 0) ; projets de 24 083 fichiers au manifeste,
+  **E = { `report.json` }** ; rapports égaux après normalisation (`compare_reports.py`), qui échoue sur un compteur, un
+  avertissement et un message modifiés à la main ; inventaire : 16 chaînes à chemin ou nom de fichier sur 21, une seule
+  racine absolue (`Messages[0]`), aucune chaîne sous la racine d'entrée. Informatif : l'extraction fraîche égale la copie
+  `data-extracted/` du dépôt (0 différence). Écart à P1, consigné : le second lancement (`data-extracted-2`,
+  `project-2`) est supprimé après la consignation de ses comparaisons, son manifeste gardé, et les sorties de
+  vérification des tâches suivantes le seront de même, pour garder plus de 10 Go libres (27 Go après les deux
+  lancements, 33 Go après suppression).
 
 ### ⏳ T0.3 — Contrat de correspondance à `3cde0f8`
 
