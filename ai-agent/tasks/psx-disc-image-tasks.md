@@ -243,7 +243,7 @@ Proposition de l'agent, validée avec le plan.
   Écart au plan : un type `UnknownMode` s'ajoute aux types de secteur (synchro présente, octet de mode ni 1 ni 2), requis par le
   classement de T5.1 (« mode autre que 2 ») ; accepté à la relecture de la session principale.
 
-### ⏳ T1.2 — EDC et ECC
+### ✅ T1.2 — EDC et ECC
 
 - Objectif (P9) : calculer et contrôler l'EDC des secteurs MODE2 Form 1 et Form 2 et l'ECC P/Q des secteurs MODE2 Form 1 ;
   un secteur MODE1, et un secteur MODE2 de forme non déterminée (T1.1), sont rendus « non contrôlé » ; pas de correction. Un EDC nul sur un secteur Form 2 est signalé comme
@@ -263,6 +263,20 @@ Proposition de l'agent, validée avec le plan.
   2. Code, tables calculées une fois.
 - Validation : build et tests.
 - Commit : `feat(psx-disc-image): EDC and ECC computation and checks`
+- Validation faite (2026-11-07) : `dotnet build PsxDiscImage.Tests/PsxDiscImage.Tests.csproj` : 0 avertissement, 0 erreur ;
+  `dotnet test … --filter "Category!=RealDisc" --blame-hang-timeout 5m` : 93 réussis (42 de T1.1 + 51 nouveaux), 0 échec.
+  Code : `PsxDiscImage/Sectors/EdcEcc.cs` (`EdcEcc.Check`, `EdcEcc.Compute`, `EdcResult`, `EccResult`, `SectorCheck`), adapté d'iec-60908b
+  `edcecc.c` (MIT) : notice dans `PsxDiscImage/THIRD-PARTY-NOTICES.md`. Les tables sont générées au démarrage (CRC `0x8001801b`
+  réfléchi ; GF(2^8) polynôme `0x11d` pour ×2 et ÷3, ÷3 = inverse de x ↦ 3x), non copiées. Vérifié dans `edcecc.c:77-84` : l'ECC
+  Form 1 met à zéro les 4 octets d'en-tête (MSF et mode), puis les restaure. Pas d'allocation sur le tas (`stackalloc` seulement).
+  Vecteurs EDC indépendants (Python 3.14, `python -I`, `edc(data)` de `edc_count.py` chargé par `importlib.util.spec_from_file_location`,
+  contenu : octet utilisateur i = (i*7+3)&0xFF, sous-en-tête répété deux fois) : Form 1 (`01 02 08 00`) = `0x6bffa8c9`, Form 2
+  (`01 03 64 01`) = `0x0a27919a`, codés en dur dans deux tests. Aucun vecteur extérieur pour l'ECC (la preuve extérieure reste T5.2).
+  Contrôle informel hors dépôt (test temporaire supprimé, rien committé) : sur les 20 000 premiers secteurs de l'image France,
+  20 000 « EDC bon et ECC bon ou non applicable », 0 faux, 0 non contrôlé : première indication que le port de l'ECC est juste.
+  Preuve « échoue sans le code » : mise à zéro de l'en-tête retirée de `ComputeParity` → `Ecc_Ignores_The_Header_Address_But_Edc_Covers_The_Subheader`
+  rouge (1 échec sur 93), restauré → 93 verts. Écart : `Check` classe via `RawSector.Classify(sector, 0)` (le LBA n'influe pas sur le
+  type) ; `Compute` lève `ArgumentException` hors Form 1/Form 2 à copies de sous-en-tête égales.
 
 ---
 
