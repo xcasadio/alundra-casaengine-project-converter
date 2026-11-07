@@ -304,7 +304,7 @@ Proposition de l'agent, validée avec le plan.
   (`AlundraGame`, `AlundraTools`), comme la base de T0.1. Extraction fraîche (`t1.1/data-extracted`) : 67 s, code 0,
   `diff -rq` avec `t0.2/data-extracted-1` vide.
 
-### 🚧 T1.2 — Séparer calcul et écriture
+### ✅ T1.2 — Séparer calcul et écriture
 
 - Objectif : pour chaque fonction d'extraction du mode par défaut, mettre dans `AlundraExtraction` la partie calcul
   **et** le sérialiseur ou l'encodeur de chaque fichier produit (options JSON, PNG, WAV, Tiled), en API publique qui rend
@@ -352,6 +352,34 @@ Proposition de l'agent, validée avec le plan.
   0 erreur, 6 ; `Alundra.sln` : seules les erreurs NU1605 (`AlundraGame`, `AlundraTools`). Extraction fraîche
   (`t1.2-f3/data-extracted`, `extract.log`) : 67 s, code 0, `diff -rq` avec `t0.2/data-extracted-1` vide, journal identique
   hors ligne « To ».
+- Famille 4/4 (cartes et Tiled), faite le 2026-11-07 (analyseur `0733dac`) : `GameMapHelper.SaveTileSheet` devient
+  `ComputeTileSheet(gameMap, tileAnimDescriptors)` -> `Bitmap` (rien d'autre ne l'appelait, pas de enveloppe).
+  `TiledMapExporter.ExportMap` est scindée : `ComputeTiledMap(gameMap, mapId, tileAnimDescriptors, psxFramesPerSecond, mode)` ->
+  `TiledMapResult` (`IDisposable`, détient l'image : `TilesetImageFileName`, `TilesetFileName`, `CompanionFileName`,
+  `MapFileName`, `TilesetImage` (`Bitmap`), `Tileset` (`TiledTilesetJson`), `Companion` (`AlundraTiledCompanionJson`), `Map`
+  (`TiledMapJson`) ; modèles publics, forme inchangée) et `TiledMapExporter.Serialize<T>(model)` (options `TiledJsonOptions`, UTF-8
+  sans BOM). `AlundraExtraction/MapExtraction.cs` : `ComputeTileSheetPng`, `WriteTiledMap(gameMap, id, descriptors, fps, mode,
+  sink)` (`data/tiled/map_{id}_tileset.png`, `.tsj`, `.alundra.json`, `.tmj`), `WriteMap(...)` (`data/map_{id}_tilesheet.png`,
+  feuilles de sprites, `data/map_{id}.json`, puis Tiled) et `WriteAllMaps(datasBin, descriptors, fps, tiledMode, spriteMode, sink,
+  log)` (map_alundra, portraits, boucle des 483 cartes, lignes « Extract map ... » via `log`). `Program.cs` garde
+  `WriteLoadingScreen`, `EntityNames.Load`, `CreateTileAnimDescriptors` et la boucle finale `entitySpriteSheetIds` ; `SaveAlundraMap`
+  et `SaveMap` supprimées. Builds Release : `AlundraExtraction` 0 erreur, 3 avertissements propres ; `AlundraDataExtractor` 0 erreur,
+  6 ; `Alundra.sln` : seules les erreurs NU1605 (`AlundraGame`, `AlundraTools`). Extraction fraîche (`t1.2-f4/data-extracted`,
+  `extract.log`) : 67 s, code 0, `diff -rq` avec `t0.2/data-extracted-1` vide ; journal identique hors ligne « To ». Aucun
+  `log.txt` parasite dans le dossier source. `Alundra.sln` recompté par la session principale : « 4 Erreur(s) », toutes NU1605.
+- Vérification de T1.2 entière (2026-11-07, au-delà de la validation demandée, qui ne couvre que le mode par défaut) :
+  l'extracteur de référence (analyseur `3cde0f8`, clone neuf construit en Release) et le nouveau (arbre de la famille 4) ont
+  tourné chacun dans un dossier neuf. Résultats identiques (sorties `diff -rq` ou `cmp`, journaux hors chemins) pour : extraction
+  complète avec `--tiled-tileset-layout original --spritesheet-layout original --tick desktop60` (4 536 fichiers ; 74 s
+  contre 99 s, durées relevées sans seuil) ; `--extract-sfx` (997 fichiers) ; `--extract-bgm` (46) ; `--probe-portraits` ;
+  `--render-bgm`, `--trace-bgm`, `--verify-bgm` (`--bgm-index 1 --frames 600`) ; sans argument ; options invalides (même
+  exception, même code 127, mêmes sorties partielles ; seules les lignes de pile diffèrent). Non lancé : `--extract-movies`
+  (code non touché par le diff). Relecture adverse du diff `3cde0f8..` : aucun constat haut ou moyen ; trois constats bas,
+  tous sur des exécutions qui échouent déjà (l'exception et le code de sortie restent les mêmes) : F1, l'export Tiled d'une
+  carte calcule ses quatre sorties avant d'en écrire une ; F2, les WAV d'effets sonores sont écrits après le décodage de tous ;
+  F3, les dossiers `ui/`, `closing/` et `memorycard/` naissent à la première écriture. Disposition : DEFER (P3, aucune
+  différence sur une exécution qui réussit ; le calcul séparé de l'écriture est l'objet même de T1.2). Journaux et diff gardés
+  dans le dossier temporaire de la session (`scratchpad/t1.2-verify/logs`), sorties supprimées.
 
 ### ⏳ T1.3 — Entrées par octets des lecteurs
 
