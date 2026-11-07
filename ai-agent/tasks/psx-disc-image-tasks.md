@@ -366,7 +366,7 @@ Proposition de l'agent, validée avec le plan.
 
 ## Phase 3 — Ouverture d'une image
 
-### ⏳ T3.1 — `DiscImage` : `.cue`, `.bin` seul, `.iso`
+### ✅ T3.1 — `DiscImage` : `.cue`, `.bin` seul, `.iso`
 
 - Objectif : ouvrir une image, exposer ses pistes, lire un secteur brut (pistes stockées en 2352) et les données
   utilisateur d'un secteur de données quelle que soit la piste ou le fichier ; détection par le contenu (P4) ;
@@ -384,6 +384,21 @@ Proposition de l'agent, validée avec le plan.
 - Validation : build et tests ; chacun des trois tests MODE1 échoue si le décalage des données est forcé à 24 ou si la
   taille stockée d'une piste MODE1/2048 est forcée à 2352.
 - Commit : `feat(psx-disc-image): open cue, bin and iso images`
+- Validation faite (2026-11-07) : `dotnet build PsxDiscImage.Tests/PsxDiscImage.Tests.csproj` : 0 avertissement, 0 erreur ;
+  `dotnet test … --filter "Category!=RealDisc" --blame-hang-timeout 5m` : 250 réussis (223 existants + 27 nouveaux), 0 échec.
+  Code : `PsxDiscImage/Images/DiscImage.cs` (`DiscImage.Open`, `Format`, `Tracks`, `TotalSectors`, `TrackAt`, `IsStored`,
+  `ReadRawSector`, `ReadUserData`), `DiscImageTypes.cs` (`DiscTrack`, `UserDataRead`, `DataSectorStatus`, `DiscImageFormat`,
+  `DiscImageFormatException`). Tests : `PsxDiscImage.Tests/Images/DiscImageTests.cs`, générateurs `Fixtures/SectorBuilder.cs` et `Fixtures/TempFolder.cs`.
+  Choix : `.cue` reconnu par l'extension, tout autre fichier par le contenu (P4) ; secteurs 0 et 16 bruts avec synchro et même octet de mode 1 ou 2,
+  sinon `CD001` à 16 × 2048 + 1 ; un brut qui n'est pas un multiple de 2352 (ou un cuit de 2048) échoue. Secteur stocké nulle part (prégap d'une
+  commande PREGAP) : `IsStored` faux, `ReadRawSector` rend faux, `ReadUserData` rend `NotStored`, rien n'est copié (le modèle de cueparser n'ajoute
+  au prégap que des numéros de secteur, `cueparser.c:492-599` ; le postgap n'a pas de numéro, donc pas de LBA). Secteur de piste de données sans synchro,
+  de forme non déterminée ou de mode inconnu : statut dédié, rien n'est copié ni deviné.
+  Preuves « échoue sans » : (1) décalage des données Mode 1 forcé à 24 → 2 rouges (`Lone_Mode1_Raw_Bin_Is_Recognised_By_The_Header_Mode_Byte`,
+  `Mode1_2352_Track_In_A_Cue_Has_Its_User_Data_At_Offset_16`), restauré → 250 verts ; (2) `DiscLayout.StoredSectorSize` forcé à 2352 → 5 rouges dont
+  `Mode1_2048_Track_In_A_Cue_Is_Stored_In_2048_Byte_Sectors` (+ 3 tests de disposition et le corpus), restauré → 250 verts. Chaque test MODE1 est donc cassé
+  par la mutation qui le concerne (le test MODE1/2048 ne dépend pas du décalage, les deux tests bruts ne dépendent pas de la taille stockée).
+  Limite documentée : le `.cue` est lu par `File.ReadAllText` (BOM honoré ; sans BOM, UTF-8), un nom de fichier dans une autre page de code peut ne pas correspondre.
 
 ---
 
