@@ -1,5 +1,5 @@
-using System.Text.Json;
 using System.Text.Json.Serialization;
+using GameMap = AlundraEngine.DatasBin.GameMap;
 
 namespace AlundraCasaEngineProjectConverter.Readers;
 
@@ -209,7 +209,7 @@ public sealed class BackdropReadResult
 }
 
 /// <summary>
-/// Reads Map.ScrollParameters out of the native map dump (data/map_N.json). Unlike most readers
+/// Reads GameMap.ScrollParameters from the analyser object (T7.1b; it used to be the native map dump data/map_N.json). Unlike most readers
 /// here, most of the source struct is already decoded by the analyser (LayerInfos, Scrollars,
 /// Cellulars, Cells, PaletteWords, TileSheetImageData) and is copied straight across; only the tile
 /// grid is not exposed as its own field and must still be sliced out of the raw Data blob (see
@@ -227,47 +227,40 @@ public static class BackdropReader
     public const int CanvasWidth = GridWidthTiles * TileSize;
     public const int CanvasHeight = GridHeightTiles * TileSize;
 
-    public static BackdropReadResult Read(string nativeMapFilePath, int mapIndex)
+    public static BackdropReadResult Read(GameMap gameMap, int mapIndex)
     {
-        using var stream = InputFiles.OpenRead(nativeMapFilePath);
-        using var jsonDocument = JsonDocument.Parse(stream);
-        return Read(jsonDocument.RootElement, mapIndex);
-    }
-
-    public static BackdropReadResult Read(JsonElement mapRootElement, int mapIndex)
-    {
+        ArgumentNullException.ThrowIfNull(gameMap);
         var document = new BackdropDocument { MapIndex = mapIndex };
 
-        if (!mapRootElement.TryGetProperty("ScrollParameters", out var scrollElement)
-            || scrollElement.ValueKind != JsonValueKind.Object)
+        var scroll = gameMap.ScrollParameters;
+        if (scroll is null)
         {
             return new BackdropReadResult { Document = document };
         }
 
-        var enabled = GetInt(scrollElement, "Infos", "Enabled") != 0;
+        var enabled = scroll.Infos.Enabled != 0;
         document.Enabled = enabled;
         if (!enabled)
         {
             return new BackdropReadResult { Document = document };
         }
 
-        document.AnimNum = GetInt(scrollElement, "Infos", "AnimNum");
+        document.AnimNum = scroll.Infos.AnimNum;
 
-        var hasGraphics = scrollElement.TryGetProperty("HasGraphics", out var hasGraphicsElement)
-            && hasGraphicsElement.ValueKind == JsonValueKind.True;
-        var graphics = GetLong(scrollElement, "Graphics");
-        var data = ReadByteArray(scrollElement, "Data");
+        var hasGraphics = scroll.HasGraphics;
+        long graphics = scroll.Graphics;
+        var data = (byte[])scroll.Data.Clone();
 
         // Overlay tint gate (RenderTileOverlayLayer @ 0x8005BA40 - see the class doc on
         // BackdropDocument): Infos.BGColorA != 0 (Enabled is already true here). The color lives at
         // Data[Overlay..Overlay+2] (R,G,B) - Infos.BGColorR/G/B are decoys, never read by the
         // renderer. A pointer that falls outside Data (should not happen on real data, but Data is
         // itself read defensively above) disables the tint rather than throwing.
-        var bgColorA = GetInt(scrollElement, "Infos", "BGColorA");
+        var bgColorA = (int)scroll.Infos.BGColorA;
         document.OverlayEnabled = bgColorA != 0;
         if (document.OverlayEnabled)
         {
-            var overlayPointer = GetInt(scrollElement, "Overlay");
+            var overlayPointer = checked((int)scroll.Overlay); // the JSON reader's GetInt32 threw above int.MaxValue
             if (overlayPointer >= 0 && overlayPointer + 3 <= data.Length)
             {
                 document.OverlayColorR = data[overlayPointer];
@@ -280,18 +273,19 @@ public static class BackdropReader
                 document.OverlayEnabled = false;
             }
         }
-        var tileSheetImageData = ReadByteArray(scrollElement, "TileSheetImageData");
-        var paletteWords = ReadPaletteWords(scrollElement);
-        var waveLut = ReadIntArray(scrollElement, "WaveLut");
+
+        var tileSheetImageData = (byte[])scroll.TileSheetImageData.Clone();
+        var paletteWords = scroll.PaletteWords.Select(palette => (ushort[])palette.Clone()).ToArray();
+        var waveLut = (int[])scroll.WaveLut.Clone();
         document.WaveLut = waveLut.Length > 0 ? waveLut : null;
 
-        var modeLayer = ReadModeLayer(scrollElement);
-        var layerIsTiles = new bool[2];
+        var modeLayer = new int[2];
+        for (var index = 0; index < modeLayer.Length && index < scroll.Infos.ModeLayer.Length; index++)
+        {
+            modeLayer[index] = scroll.Infos.ModeLayer[index];
+        }
 
-        scrollElement.TryGetProperty("LayerInfos", out var layerInfosElement);
-        scrollElement.TryGetProperty("Scrollars", out var scrollarsElement);
-        scrollElement.TryGetProperty("Cellulars", out var cellularsElement);
-        scrollElement.TryGetProperty("Cells", out var cellsElement);
+        var layerIsTiles = new bool[2];
 
         for (var layerId = 0; layerId < 2; layerId++)
         {
@@ -303,11 +297,11 @@ public static class BackdropReader
                 Mode = mode switch { 1 => "Tiles", 2 => "Cellular", _ => "Disabled" },
             };
 
-            if (TryGetIndex(layerInfosElement, layerId, out var layerInfoElement))
+            if (TryGetIndex(scroll.LayerInfos, layerId, out var layerInfo))
             {
-                layer.AnimTimer = GetInt(layerInfoElement, "AnimTimer");
-                layer.BlendMode = GetInt(layerInfoElement, "BlendMode");
-                layer.Ground = GetInt(layerInfoElement, "Ground") != 0;
+                layer.AnimTimer = layerInfo.AnimTimer;
+                layer.BlendMode = layerInfo.BlendMode;
+                layer.Ground = layerInfo.Ground != 0;
             }
 
             if (mode == 1 && hasGraphics)
@@ -316,60 +310,59 @@ public static class BackdropReader
                 layer.Width = CanvasWidth;
                 layer.Height = CanvasHeight;
 
-                if (TryGetIndex(scrollarsElement, layerId, out var scrollarElement))
+                if (TryGetIndex(scroll.Scrollars, layerId, out var scrollar))
                 {
                     layer.Scrollar = new BackdropScrollarDocument
                     {
-                        FactorXNum = GetInt(scrollarElement, "FactorXNum"),
-                        FactorXDenom = GetInt(scrollarElement, "FactorXDenom"),
-                        FactorYNum = GetInt(scrollarElement, "FactorYNum"),
-                        FactorYDenom = GetInt(scrollarElement, "FactorYDenom"),
-                        ScrollXSpeed = GetInt(scrollarElement, "ScrollXSpeed"),
-                        ScrollXPeriod = GetInt(scrollarElement, "ScrollXPeriod"),
-                        ScrollYSpeed = GetInt(scrollarElement, "ScrollYSpeed"),
-                        ScrollYPeriod = GetInt(scrollarElement, "ScrollYPeriod"),
+                        FactorXNum = scrollar.FactorXNum,
+                        FactorXDenom = scrollar.FactorXDenom,
+                        FactorYNum = scrollar.FactorYNum,
+                        FactorYDenom = scrollar.FactorYDenom,
+                        ScrollXSpeed = scrollar.ScrollXSpeed,
+                        ScrollXPeriod = scrollar.ScrollXPeriod,
+                        ScrollYSpeed = scrollar.ScrollYSpeed,
+                        ScrollYPeriod = scrollar.ScrollYPeriod,
                     };
                 }
             }
             else if (mode == 2)
             {
-                if (TryGetIndex(cellularsElement, layerId, out var cellularElement))
+                if (TryGetIndex(scroll.Cellulars, layerId, out var cellularSource))
                 {
                     var cellular = new BackdropCellularDocument
                     {
-                        CountBase = GetInt(cellularElement, "CountBase"),
-                        AWaveY = GetInt(cellularElement, "AWaveY"),
-                        AWavePhase = GetInt(cellularElement, "AWavePhase"),
-                        AWaveAmp = GetInt(cellularElement, "AWaveAmp"),
-                        BWaveY = GetInt(cellularElement, "BWaveY"),
-                        BWavePhase = GetInt(cellularElement, "BWavePhase"),
-                        BWaveWeight = GetInt(cellularElement, "BWaveWeight"),
-                        Divisions = GetInt(cellularElement, "Divisions"),
+                        CountBase = cellularSource.CountBase,
+                        AWaveY = cellularSource.AWaveY,
+                        AWavePhase = cellularSource.AWavePhase,
+                        AWaveAmp = cellularSource.AWaveAmp,
+                        BWaveY = cellularSource.BWaveY,
+                        BWavePhase = cellularSource.BWavePhase,
+                        BWaveWeight = cellularSource.BWaveWeight,
+                        Divisions = cellularSource.Divisions,
                     };
 
-                    if (TryGetIndex(cellsElement, layerId, out var cellsForLayerElement)
-                        && cellsForLayerElement.ValueKind == JsonValueKind.Array)
+                    if (TryGetIndex(scroll.Cells, layerId, out var cellsForLayer))
                     {
-                        foreach (var cellElement in cellsForLayerElement.EnumerateArray())
+                        foreach (var cell in cellsForLayer)
                         {
                             cellular.Cells.Add(new BackdropCellDocument
                             {
-                                PalDex = GetInt(cellElement, "PalDex"),
-                                U0 = GetInt(cellElement, "U0"),
-                                V0 = GetInt(cellElement, "V0"),
-                                U1 = GetInt(cellElement, "U1"),
-                                V1 = GetInt(cellElement, "V1"),
-                                Type = GetInt(cellElement, "Type"),
-                                X0 = GetInt(cellElement, "X0"),
-                                Y0 = GetInt(cellElement, "Y0"),
-                                CamXNum = GetInt(cellElement, "CamXNum"),
-                                CamXDen = GetInt(cellElement, "CamXDen"),
-                                CamYNum = GetInt(cellElement, "CamYNum"),
-                                CamYDen = GetInt(cellElement, "CamYDen"),
-                                DX = GetInt(cellElement, "DX"),
-                                PeriodX = GetInt(cellElement, "PeriodX"),
-                                DY = GetInt(cellElement, "DY"),
-                                PeriodY = GetInt(cellElement, "PeriodY"),
+                                PalDex = cell.PalDex,
+                                U0 = cell.U0,
+                                V0 = cell.V0,
+                                U1 = cell.U1,
+                                V1 = cell.V1,
+                                Type = cell.Type,
+                                X0 = cell.X0,
+                                Y0 = cell.Y0,
+                                CamXNum = cell.CamXNum,
+                                CamXDen = cell.CamXDen,
+                                CamYNum = cell.CamYNum,
+                                CamYDen = cell.CamYDen,
+                                DX = cell.DX,
+                                PeriodX = cell.PeriodX,
+                                DY = cell.DY,
+                                PeriodY = cell.PeriodY,
                             });
                         }
                     }
@@ -417,128 +410,17 @@ public static class BackdropReader
         return grid;
     }
 
-    private static int[] ReadModeLayer(JsonElement scrollElement)
+    /// <summary>The element at <paramref name="index"/> of the array, false when the array is missing, too short or holds a null there (the JSON reader's rule).</summary>
+    private static bool TryGetIndex<T>(T[]? array, int index, out T item)
+        where T : class
     {
-        var modeLayer = new int[2];
-        if (scrollElement.TryGetProperty("Infos", out var infosElement)
-            && infosElement.TryGetProperty("ModeLayer", out var modeLayerElement)
-            && modeLayerElement.ValueKind == JsonValueKind.Array)
+        if (array is not null && index >= 0 && index < array.Length && array[index] is { } found)
         {
-            var index = 0;
-            foreach (var element in modeLayerElement.EnumerateArray())
-            {
-                if (index >= 2)
-                {
-                    break;
-                }
-
-                modeLayer[index++] = element.GetInt32();
-            }
+            item = found;
+            return true;
         }
 
-        return modeLayer;
-    }
-
-    private static ushort[][] ReadPaletteWords(JsonElement scrollElement)
-    {
-        if (!scrollElement.TryGetProperty("PaletteWords", out var paletteWordsElement)
-            || paletteWordsElement.ValueKind != JsonValueKind.Array)
-        {
-            return Array.Empty<ushort[]>();
-        }
-
-        var palettes = new List<ushort[]>();
-        foreach (var paletteElement in paletteWordsElement.EnumerateArray())
-        {
-            var colors = new List<ushort>();
-            foreach (var colorElement in paletteElement.EnumerateArray())
-            {
-                colors.Add((ushort)colorElement.GetInt32());
-            }
-
-            palettes.Add(colors.ToArray());
-        }
-
-        return palettes.ToArray();
-    }
-
-    private static byte[] ReadByteArray(JsonElement scrollElement, string propertyName)
-    {
-        if (!scrollElement.TryGetProperty(propertyName, out var arrayElement)
-            || arrayElement.ValueKind != JsonValueKind.Array)
-        {
-            return Array.Empty<byte>();
-        }
-
-        var bytes = new byte[arrayElement.GetArrayLength()];
-        var index = 0;
-        foreach (var element in arrayElement.EnumerateArray())
-        {
-            bytes[index++] = (byte)element.GetInt32();
-        }
-
-        return bytes;
-    }
-
-    private static int[] ReadIntArray(JsonElement scrollElement, string propertyName)
-    {
-        if (!scrollElement.TryGetProperty(propertyName, out var arrayElement)
-            || arrayElement.ValueKind != JsonValueKind.Array)
-        {
-            return Array.Empty<int>();
-        }
-
-        var values = new int[arrayElement.GetArrayLength()];
-        var index = 0;
-        foreach (var element in arrayElement.EnumerateArray())
-        {
-            values[index++] = element.GetInt32();
-        }
-
-        return values;
-    }
-
-    private static bool TryGetIndex(JsonElement arrayElement, int index, out JsonElement result)
-    {
-        result = default;
-        if (arrayElement.ValueKind != JsonValueKind.Array || index >= arrayElement.GetArrayLength())
-        {
-            return false;
-        }
-
-        var current = 0;
-        foreach (var element in arrayElement.EnumerateArray())
-        {
-            if (current == index)
-            {
-                result = element;
-                return true;
-            }
-
-            current++;
-        }
-
+        item = null!;
         return false;
-    }
-
-    private static int GetInt(JsonElement element, string propertyName)
-    {
-        return element.TryGetProperty(propertyName, out var value) && value.ValueKind == JsonValueKind.Number
-            ? value.GetInt32()
-            : 0;
-    }
-
-    private static int GetInt(JsonElement element, string objectName, string propertyName)
-    {
-        return element.TryGetProperty(objectName, out var objectElement)
-            ? GetInt(objectElement, propertyName)
-            : 0;
-    }
-
-    private static long GetLong(JsonElement element, string propertyName)
-    {
-        return element.TryGetProperty(propertyName, out var value) && value.ValueKind == JsonValueKind.Number
-            ? value.GetInt64()
-            : 0;
     }
 }

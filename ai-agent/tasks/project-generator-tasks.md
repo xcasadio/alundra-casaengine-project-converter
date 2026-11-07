@@ -948,10 +948,95 @@ normalisé compris (compteurs, erreurs et avertissements de la famille inchangé
   lecture en mode texte de `tools/measure_reference.py`, corrigée (`newline=""`, relancé : « CRLF », méthode toujours égale) ;
   `mapping.md` section 3 corrigée.
 
-### ⏳ T7.1 — Cartes, tuiles, cellules, navigation, fonds, événements, mondes
+### ✅ T7.1 — Cartes, tuiles, cellules, navigation, fonds, événements, mondes
 - Dépend de T2.1 (import Tiled par contenu). L'objet jeu de tuiles du moteur est construit directement depuis le modèle
   de jeu de tuiles d'`AlundraExtraction`, sans `.tsj` ; seul le texte du `.tmj`, fichier du projet, est produit.
 - Commit : `feat(generator): maps read from the analyser objects`
+- T7.1a, lecture directe des fichiers Tiled (2026-11-07) :
+  - Sites convertis : `SpriteFamilyConsumer.TiledMap` garde les trois modèles et les noms de fichiers et encode le PNG du jeu de
+    tuiles dans le rappel (`ExtractionImages.EncodePng`, le résultat étant libéré après l'appel), sans rien écrire dans le magasin
+    (`Readers/SpriteFamilyData.cs`, `Readers/TiledFamilyData.cs` : `TiledMapData`, `TiledFamilyData`, porteur ambiant transitoire
+    `TiledFamily.Current` posé par `Program.cs`, retiré avec l'échafaudage) ; `TileMapWriter` (existence depuis le porteur, `.tmj`
+    du projet = `TiledMapExporter.Serialize(modèle de carte)`, `PreSeedAssetCatalog` lit le nom d'image du modèle, import par
+    contenu avec un résolveur qui construit la référence et `readImage` = les octets PNG tenus) ; `CellMetadataReader` (companion),
+    `TileSetGidMapReader` (modèles du jeu de tuiles et de la carte), `CellMetadataWriter`, `NavigationWriter`, `MapDiscovery` (indices
+    dans l'ordre d'énumération du magasin : noms `map_{id}.tmj`, ordinal insensible à la casse, « map_1 » avant « map_10 »).
+  - Constructeur : `Readers/TiledTilesetReferenceBuilder.cs` reproduit `TiledMapImporter.ReadTilesetJsonObject` sur le modèle
+    sérialisé : contrôle de la taille de tuile, image non vide, chemin d'image résolu contre le chemin du tileset, repli de
+    `columns` et `tilecount` sur la taille de l'image, nom par défaut = nom d'image sans extension, propriétés par tuile (nom vide
+    ignoré, doublon écrase, valeur en texte invariant), animations (image de durée nulle ou négative : avertissement, mêmes mots et
+    même ordre ; tuile sans image restante : aucune entrée), `FirstGid` demandé. Aucune forme de collision : le modèle n'a pas de
+    groupe d'objets par tuile, donc la table est vide comme pour le `.tsj` sérialisé. Aucun `.tsj` n'existe plus en mémoire.
+  - Tests : `TiledFamilyTests` sans disque, 18 tests (constructeur contre `ReadTilesetJson` sur des modèles synthétiques : propriétés,
+    animations et avertissements, collisions, noms, repli columns/tilecount, exceptions, ordre du porteur, table de gid, cellules) ;
+    `TiledFamilyRealDiscTests` (`Category=Generator`) sur les 483 cartes : champ par champ, avertissements compris, contre
+    `ReadTilesetJson`, plus table de gid et cellules contre l'ancienne navigation JSON : vert (24 s dont 14,6 s de boucle des cartes ;
+    283 cartes à tuiles animées, 0 avertissement). Magasin : `data/tiled/` retiré (tranche « T7.1 Tiled », garde de lecture et
+    d'écriture) ; il ne tient plus que `data/map_{id}.json` et `data/map_{id}_tilesheet.png`, 966 entrées (avant : 966 + 483 × 4 = 2 898).
+    Tests existants mis à jour : la liste des tranches de la garde (`AudioFamilyTests`, `SpriteFamilyTests`).
+  - Résultats : build 0 erreur ; hors `RealDisc` et `Generator` 112/112 ; `RealDisc` 39/39 (1 min 7 s) ; `SpriteFamilyRealDiscTests` 1/1 ;
+    génération Release France dans `alundra-generator-work/t7.1a/project` : sortie 0, extraction 15,4 s, audio 85,4 s, total 175,5 s ;
+    manifeste : 24 083 fichiers, seul `report.json` change contre A ; `compare_reports.py` : égal après normalisation ;
+    « Tiled import failed » : 0.
+- T7.1b, lecture directe des cartes natives (2026-11-07) :
+  - Sites convertis (la chaîne de membres est l'ancien chemin de propriété JSON, `mapping.md` 2.1) : `SpriteFamilyConsumer` ne sérialise plus
+    `map_{id}.json` ni n'écrit la feuille de tuiles (`MapTileSheet` ne fait rien ; aucun code du convertisseur ne lisait
+    `map_{id}_tilesheet.png`, vérifié par `rg tilesheet` : seulement des commentaires et les tests du magasin) ; le `GameMap` de chaque carte
+    est celui de `SpriteFamilyData.Maps` (rappel `Map`). Les écrivains reçoivent `SpriteFamilyData` (paramètre ajouté après `inputDirectory`,
+    qui ne sert plus qu'à `MapDiscovery` et au chemin virtuel) et testent l'existence par `Maps.TryGetValue` :
+    - `BackdropReader.Read(GameMap, int)` : `ScrollParameters` (`Infos.Enabled/AnimNum/ModeLayer/BGColorA`, `HasGraphics`, `Graphics` uint vers long,
+      `Data`, `TileSheetImageData`, `PaletteWords`, `WaveLut` copiés, `Overlay` uint en `checked((int))` comme le `GetInt32` du JSON, `LayerInfos`,
+      `Scrollars` (sbyte), `Cellulars`, `Cells` (short, sbyte)) ; un `ScrollParameters` nul donne un document vide ;
+    - `EventCodeReader.Read(GameMap, int)` : `SpriteInfo.Header` (les 14 champs, dont `EventCodesFSize` tel qu'écrasé à la construction des
+      codes, `mapping.md` 2.3) et `SpriteInfo.EventCodes` (six tables `short[]` et `Codes` `byte[]` élargis en `int[]`) ;
+    - `CellMetadataReader.Read(companion, GameMap, int)` : `Map.MapTiles[i].WallTiles` (`Offset` sbyte, `Tiles` ushort élargis en `int`) ; les
+      `WallTilesOffset` doublés viennent toujours du modèle companion (T7.1a), ceux de la carte ne sont pas relus ; un `Map` ou des `MapTiles` nuls
+      lèvent `InvalidOperationException` comme le `GetProperty` du JSON ;
+    - `WorldWriter.MapObjectCounts.Read(GameMap)` (devenu public pour les tests) : `SpriteInfo.Entities.Entities`, `SpriteInfo.MapEvents.Records`,
+      `Info.Portals` (`DestMapId`) ; `YarnDialogueWriter` : `GameMap.Strings` par `StringTableReader.ReadMapStrings(string?[]?)` (la lecture par
+      chemin est retirée) ; `CellMetadataWriter`, `NavigationWriter`, `BackdropWriter`, `EventCodeWriter` : existence et lecture par le `GameMap`.
+  - État des `GameMap` (vérifié, non supposé) : les écritures sur ces objets après le chargement sont AtlasX/AtlasY (avant le rappel `Map`) ;
+    `TiledMapExporter` (`ComputeTiledMap`, après le rappel `Map`) ne fait que lire ; aucun des lecteurs convertis n'affecte un membre (les tableaux
+    sont copiés). Mesure : `NativeMapRealDiscTests` prend le SHA-1 de la sérialisation de chaque carte au rappel `Map`, la refait en lisant (après la
+    boucle, avant les écrivains) puis une seconde fois après l'exécution des écrivains d'événements et de fonds : 0 dérive sur 483 cartes aux deux
+    contrôles ; `SpriteFamilyRealDiscTests` fait toujours le contrôle des 484 cartes. Limite : les phases qui lisent ensuite (cellules, navigation,
+    mondes, dialogues) ne sont pas rejouées dans ce test ; leur lecture est celle comparée ci-dessous et la génération complète les couvre par le manifeste.
+  - Tests : `NativeMapFamilyTests` (13 tests, sans disque ; objets de l'analyseur construits par leurs constructeurs ou sans constructeur avec leurs
+    champs posés) : chaque lecteur converti comparé au lecteur JSON qu'il remplace, appliqué à la sérialisation de l'extracteur du même objet
+    (couche en mode Tiles avec scrollar, couche Cellular et cellule, teinte, table d'ondes, carte désactivée, sans graphiques, sans `ScrollParameters`,
+    pointeur de teinte hors des données ; en-tête et tables absents ; piles de murs ; compteurs ; chaînes ; recherche par le détenteur). Les lecteurs JSON
+    de référence sont dans `JsonReferenceReaders.cs`, **générés** par `git show HEAD:` à partir des lecteurs d'avant T7.1b (seule la partie `JsonElement`).
+    `NativeMapRealDiscTests` (`Category=Generator`, 1 test, 29 à 36 s : boucle des cartes 14,6 s, comparaison des 483 cartes 7,7 s, écrivains
+    d'événements 0,4 s et de fonds 1,5 s, contrôle d'état final 4,1 s) : magasin vide (0 entrée, 0 écriture ignorée), les cinq lecteurs égaux aux
+    lecteurs JSON sur les 483 cartes (330 fonds activés, 163 881 piles de murs, compteurs 9 741 / 9 631 / 3 316 / 1 714 = les totaux de
+    `WorldWriter.CheckInvariants`), et les 1 303 fichiers des écrivains d'événements et de fonds égaux au manifeste de A. Tests existants mis à jour :
+    garde du magasin (`SpriteFamilyTests`, `AudioFamilyTests` : tranche « T7.1 native maps »), consommateur, `TiledFamilyTests` et
+    `TiledFamilyRealDiscTests` (lecture des piles de murs par un `GameMap`), `SpriteFamilyRealDiscTests` (plus de `map_{id}.json` dans le magasin).
+  - Magasin : 966 entrées avant, **0** après ; `DroppedCount` 0 (plus aucune écriture). Liste de retrait, tranche « T7.1 native maps »
+    (`MemorySink.NativeMapsFamily`) : les motifs `^data/map_[0-9]+\.json$` et `^data/map_[0-9]+_tilesheet\.png$` ; la garde combinée dit
+    « T4.1 text and interface, T5.1 audio, T6.1 sprites and effects, T7.1 Tiled, T7.1 native maps ». Toute lecture de ces chemins échoue avec le nom de
+    la tranche. Le magasin, l'interface d'entrée et `InputFiles` restent (T8.1).
+  - Résultats : builds Release du générateur et des tests 0 erreur ; hors `RealDisc` et `Generator` 125/125 (112 + 13) ; `RealDisc` 9/9 (générateur) et
+    39/39 (`PsxDiscImage.Tests`, 18 s) avec `PSXDISCIMAGE_REALDISC_PATHS` ; `Category=Generator` hors bout en bout 5/5 (2 min 48 s : sprites 31 s, audio
+    1 min 19 s, Tiled 19 s, cartes natives 36 s, texte et interface 0,3 s) ; bout en bout `GeneratorEndToEndTests` 1/1 (2 min 46 s). Génération
+    (Release, exe lancé depuis son dossier, `t7.1b/project`, `t7.1b/generate.log`) : code 0 ; extraction 9,6 s (15,4 s en T7.1a), audio 54,8 s, total
+    98,6 s (175,5 s en T7.1a ; écarts de charge de la machine, non analysés) ; « Extraction: 0 files in memory » ; `Phase2.CellMetadata` 2,3 s,
+    `Phase6.Events` 0,12 s, `Phase9.Backdrops` 1,2 s. « Output: 24082 files, 1868,96 MB », « Verification: PASSED (20132 loaded, 2477
+    existence-checked) ». `manifest.py` : 24 083 fichiers ; `diff_manifests.py` contre `t0.2/manifest-1.sha1` : AJOUTÉS 0, RETIRÉS 0, CHANGÉS 1
+    (`report.json`), code 0 ; `compare_reports.py` : « equal after normalization », code 0 ; « Tiled import failed » : 0.
+  - Écarts de messages (jamais déclenchés sur le disque français, comptes inchangés) : « fichier de carte natif introuvable » devient « the game map
+    was not extracted » (sans chemin de fichier), l'avertissement « no 'Strings' array » ne cite plus de chemin ; un `SpriteInfo` ou un `Info` nul
+    est lu comme vide (l'ancien code lançait sur le JSON nul dans le compteur d'objets) ; aucune carte du disque français n'est dans ces cas
+    (0 carte sans table de chaînes, mesuré).
+- Vérification et clôture (2026-11-07) : génération Release neuve par un vérificateur (`t7.1-verify`) : code 0, 99,9 s (extraction
+  10,3 s, audio 54,5 s ; ancienne chaîne 72,3 s + 65,9 s) ; journal « Extraction: 0 files in memory » ; seul `report.json` change contre
+  A, rapports égaux après normalisation, aucune « Tiled import failed » ; tests avec les variables, bout en bout excepté : 139/139
+  (2 min 59 s). Relecture adverse : CONFIRMED (jeu de tuiles du moteur construit depuis le modèle sans texte `.tsj` ; aucun JSON ni PNG
+  intermédiaire ; correspondance exacte des membres ; magasin vide, toute lecture refusée ; tests non vides). Constats bas, DEFER (P4,
+  inatteignables sur le disque français) : A1 le constructeur ne tolère pas `Tiles` ou `Properties` nuls (l'exportateur rend toujours
+  des listes) ; A2 une propriété texte au format date serait lue comme date par le moteur et pas par le constructeur (l'exportateur
+  n'écrit que des entiers) ; A3 l'état des modèles Tiled après le rappel n'est prouvé que par lecture et par l'égalité du manifeste ;
+  A4 un `SpriteInfo`, `Info` ou `ScrollParameters.Infos` nul ne lève plus comme le lecteur JSON (0 carte concernée, déjà consigné).
 
 ## Phase 8 — Retrait de l'échafaudage et clôture (G8)
 

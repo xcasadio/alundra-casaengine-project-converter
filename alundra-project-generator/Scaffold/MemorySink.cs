@@ -8,7 +8,7 @@ namespace AlundraProjectGenerator;
 /// as bytes, keyed by its "/"-separated relative path (the same names the extractor's data-extracted folder has). Keys are
 /// case-insensitive, like the Windows folder this store replaces. Nothing is ever written to disk.
 ///
-/// A family converted to a direct read of the analyser objects leaves the store (plan tasks T4.1 to T7.1): its paths are listed
+/// A family converted to a direct read of the analyser objects leaves the store (plan tasks T4.1 to T7.1; since T7.1b the store is empty): its paths are listed
 /// in a <see cref="DroppedPaths"/> given to the constructor, and a write to one of them is skipped (counted in
 /// <see cref="DroppedCount"/>) instead of stored. <see cref="MemoryInputStore"/> refuses any read of such a path.
 /// </summary>
@@ -42,7 +42,7 @@ public sealed class MemorySink : IExtractionSink
     /// <summary>
     /// T6.1b, the paths of the sprites, effects and portraits family, which no longer travel through the store: the shared
     /// data/map_alundra.json and its two sheets, and the sprite sheet and effect sheet of each map (data/map_{id}_spritesheet.png,
-    /// data/map_{id}_effectsheet.png). data/map_{id}.json, the tile sheets and data/tiled/ stay (T7.1).
+    /// data/map_{id}_effectsheet.png). data/map_{id}.json and the tile sheets left in T7.1b (NativeMapsFamily).
     /// </summary>
     public static readonly DroppedPaths SpritesAndEffectsFamily = new(
         SpritesAndEffectsSlice,
@@ -50,8 +50,35 @@ public sealed class MemorySink : IExtractionSink
         [],
         [new Regex(@"^data/map_[0-9]+_(spritesheet|effectsheet)\.png$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]);
 
-    /// <summary>The families that have left the store so far: text and interface (T4.1), audio (T5.1), sprites and effects (T6.1), as one guard.</summary>
-    public static readonly DroppedPaths ConvertedFamilies = TextAndUiFamily.Plus(AudioFamily).Plus(SpritesAndEffectsFamily);
+    /// <summary>The slice name of the Tiled family, used in the message of a refused read.</summary>
+    public const string TiledSlice = "T7.1 Tiled";
+
+    /// <summary>
+    /// T7.1a, the paths of the Tiled family, which no longer travel through the store (data/tiled/map_{id}.tmj, _tileset.tsj,
+    /// _tileset.png, .alundra.json): the folder data/tiled/ holds nothing else.
+    /// </summary>
+    public static readonly DroppedPaths TiledFamily = new(TiledSlice, [], ["data/tiled"]);
+
+    /// <summary>The slice name of the native maps family, used in the message of a refused read.</summary>
+    public const string NativeMapsSlice = "T7.1 native maps";
+
+    /// <summary>
+    /// T7.1b, the paths of the native maps family, which no longer travel through the store: data/map_{id}.json of the 483 maps
+    /// (the readers read the GameMap objects) and the tile sheets data/map_{id}_tilesheet.png (no converter code read them).
+    /// The store then holds nothing at all.
+    /// </summary>
+    public static readonly DroppedPaths NativeMapsFamily = new(
+        NativeMapsSlice,
+        [],
+        [],
+        [
+            new Regex(@"^data/map_[0-9]+\.json$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant),
+            new Regex(@"^data/map_[0-9]+_tilesheet\.png$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant),
+        ]);
+
+    /// <summary>The families that have left the store: text and interface (T4.1), audio (T5.1), sprites and effects (T6.1), Tiled (T7.1a), native maps (T7.1b), as one guard.</summary>
+    public static readonly DroppedPaths ConvertedFamilies =
+        TextAndUiFamily.Plus(AudioFamily).Plus(SpritesAndEffectsFamily).Plus(TiledFamily).Plus(NativeMapsFamily);
 
     private readonly object _lock = new();
     private readonly Dictionary<string, byte[]> _files = new(StringComparer.OrdinalIgnoreCase);

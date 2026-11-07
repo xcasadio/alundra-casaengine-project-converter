@@ -53,6 +53,7 @@ public static class YarnDialogueWriter
 
     public static void ConvertDialogues(
         string inputDirectory,
+        SpriteFamilyData spriteData,
         string outputDirectory,
         IReadOnlyList<int>? mapFilter,
         IReadOnlyDictionary<int, MapLocation> mapLocations,
@@ -63,7 +64,7 @@ public static class YarnDialogueWriter
         RawTextCleanup.RemoveDialoguesFolderFiles(outputDirectory, report);
 
         var encodingCheck = new SourceEncodingCheck();
-        ConvertMapTables(inputDirectory, outputDirectory, mapFilter, mapLocations, encodingCheck, report);
+        ConvertMapTables(inputDirectory, spriteData, outputDirectory, mapFilter, mapLocations, encodingCheck, report);
         ConvertSharedTable(outputDirectory, sharedStrings, report);
         ConvertEtcTable(outputDirectory, etcStrings, encodingCheck, report);
         encodingCheck.Report(report);
@@ -83,6 +84,7 @@ public static class YarnDialogueWriter
 
     private static void ConvertMapTables(
         string inputDirectory,
+        SpriteFamilyData spriteData,
         string outputDirectory,
         IReadOnlyList<int>? mapFilter,
         IReadOnlyDictionary<int, MapLocation> mapLocations,
@@ -93,12 +95,12 @@ public static class YarnDialogueWriter
 
         foreach (var mapIndex in mapIndices.OrderBy(index => index))
         {
-            ConvertMapTable(inputDirectory, outputDirectory, mapIndex, mapLocations, encodingCheck, report);
+            ConvertMapTable(spriteData, outputDirectory, mapIndex, mapLocations, encodingCheck, report);
         }
     }
 
     private static void ConvertMapTable(
-        string inputDirectory,
+        SpriteFamilyData spriteData,
         string outputDirectory,
         int mapIndex,
         IReadOnlyDictionary<int, MapLocation> mapLocations,
@@ -111,17 +113,16 @@ public static class YarnDialogueWriter
         var location = TileMapWriter.ResolveLocation(mapIndex, mapLocations, report);
         RawTextCleanup.RemoveMapStringsFile(outputDirectory, location, report);
 
-        var mapJsonPath = Path.Combine(inputDirectory, "data", $"map_{mapIndex}.json");
-        if (!InputFiles.Exists(mapJsonPath))
+        if (!spriteData.Maps.TryGetValue(mapIndex, out var nativeMap))
         {
-            report.Warnings.Add($"Yarn: map_{mapIndex}: native map file not found at '{mapJsonPath}'.");
+            report.Warnings.Add($"Yarn: map_{mapIndex}: the game map was not extracted.");
             return;
         }
 
         IReadOnlyList<string?> strings;
         try
         {
-            strings = StringTableReader.ReadMapStrings(mapJsonPath);
+            strings = StringTableReader.ReadMapStrings(nativeMap.Map.Strings);
         }
         catch (Exception exception)
         {
@@ -131,7 +132,7 @@ public static class YarnDialogueWriter
 
         if (strings.Count == 0)
         {
-            report.Warnings.Add($"Yarn: map_{mapIndex}: no 'Strings' array in '{mapJsonPath}'.");
+            report.Warnings.Add($"Yarn: map_{mapIndex}: no 'Strings' array in the game map.");
             return;
         }
 

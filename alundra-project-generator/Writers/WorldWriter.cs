@@ -158,6 +158,7 @@ public static class WorldWriter
 
     public static void ConvertWorlds(
         string inputDirectory,
+        SpriteFamilyData spriteData,
         string outputDirectory,
         IReadOnlyList<int>? mapFilter,
         IReadOnlyDictionary<int, MapLocation> mapLocations,
@@ -181,7 +182,7 @@ public static class WorldWriter
         foreach (var mapIndex in mapIndices.OrderBy(index => index))
         {
             ConvertMap(
-                inputDirectory, outputDirectory, mapIndex, mapLocations, sharedCameraAssetId,
+                spriteData, outputDirectory, mapIndex, mapLocations, sharedCameraAssetId,
                 playerStartupSettingsAssetId, worldPathsByMapId, report);
         }
 
@@ -265,7 +266,7 @@ public static class WorldWriter
     }
 
     private static void ConvertMap(
-        string inputDirectory,
+        SpriteFamilyData spriteData,
         string outputDirectory,
         int mapIndex,
         IReadOnlyDictionary<int, MapLocation> mapLocations,
@@ -316,7 +317,7 @@ public static class WorldWriter
         worldPathsByMapId[mapIndex] = worldRelativePath;
         report.Increment("Worlds");
 
-        CountSourceObjects(inputDirectory, mapIndex, report);
+        CountSourceObjects(spriteData, mapIndex, report);
     }
 
     /// <summary>
@@ -638,19 +639,18 @@ public static class WorldWriter
     ///    nowhere is an empty slot.
     ///  - Worlds.MapEvents: non-null SpriteInfo.MapEvents.Records (64 slots per map).
     /// </summary>
-    private static void CountSourceObjects(string inputDirectory, int mapIndex, ConversionReport report)
+    private static void CountSourceObjects(SpriteFamilyData spriteData, int mapIndex, ConversionReport report)
     {
-        var nativeMapPath = Path.Combine(inputDirectory, "data", $"map_{mapIndex}.json");
-        if (!InputFiles.Exists(nativeMapPath))
+        if (!spriteData.Maps.TryGetValue(mapIndex, out var nativeMap))
         {
-            report.Warnings.Add($"map_{mapIndex}: native map file not found at '{nativeMapPath}'; world object counters skipped.");
+            report.Warnings.Add($"map_{mapIndex}: the game map was not extracted; world object counters skipped.");
             return;
         }
 
         MapObjectCounts counts;
         try
         {
-            counts = MapObjectCounts.Read(nativeMapPath);
+            counts = MapObjectCounts.Read(nativeMap.Map);
         }
         catch (Exception exception)
         {
@@ -688,30 +688,26 @@ public static class WorldWriter
         }
     }
 
-    private readonly record struct MapObjectCounts(int Entities, int EntitiesEnabled, int Portals, int MapEvents)
+    public readonly record struct MapObjectCounts(int Entities, int EntitiesEnabled, int Portals, int MapEvents)
     {
-        public static MapObjectCounts Read(string nativeMapFilePath)
+        /// <summary>T7.1b: counted on the analyser's game map (the members the JSON reader walked: SpriteInfo.Entities.Entities, SpriteInfo.MapEvents.Records, Info.Portals).</summary>
+        public static MapObjectCounts Read(AlundraEngine.DatasBin.GameMap gameMap)
         {
-            using var stream = InputFiles.OpenRead(nativeMapFilePath);
-            using var jsonDocument = System.Text.Json.JsonDocument.Parse(stream);
-            var root = jsonDocument.RootElement;
+            ArgumentNullException.ThrowIfNull(gameMap);
 
             var entities = 0;
             var entitiesEnabled = 0;
-            if (root.TryGetProperty("SpriteInfo", out var spriteInfo)
-                && spriteInfo.TryGetProperty("Entities", out var entitiesHolder)
-                && entitiesHolder.TryGetProperty("Entities", out var entityArray)
-                && entityArray.ValueKind == System.Text.Json.JsonValueKind.Array)
+            if (gameMap.SpriteInfo?.Entities?.Entities is { } entityArray)
             {
-                foreach (var entityElement in entityArray.EnumerateArray())
+                foreach (var entity in entityArray)
                 {
-                    if (entityElement.ValueKind != System.Text.Json.JsonValueKind.Object)
+                    if (entity is null)
                     {
                         continue;
                     }
 
                     entities++;
-                    if (entityElement.TryGetProperty("IsEnabled", out var isEnabled) && isEnabled.GetInt32() != 0)
+                    if (entity.IsEnabled != 0)
                     {
                         entitiesEnabled++;
                     }
@@ -719,14 +715,11 @@ public static class WorldWriter
             }
 
             var mapEvents = 0;
-            if (root.TryGetProperty("SpriteInfo", out var spriteInfoForEvents)
-                && spriteInfoForEvents.TryGetProperty("MapEvents", out var mapEventsHolder)
-                && mapEventsHolder.TryGetProperty("Records", out var recordArray)
-                && recordArray.ValueKind == System.Text.Json.JsonValueKind.Array)
+            if (gameMap.SpriteInfo?.MapEvents?.Records is { } recordArray)
             {
-                foreach (var recordElement in recordArray.EnumerateArray())
+                foreach (var record in recordArray)
                 {
-                    if (recordElement.ValueKind == System.Text.Json.JsonValueKind.Object)
+                    if (record is not null)
                     {
                         mapEvents++;
                     }
@@ -734,15 +727,11 @@ public static class WorldWriter
             }
 
             var portals = 0;
-            if (root.TryGetProperty("Info", out var info)
-                && info.TryGetProperty("Portals", out var portalArray)
-                && portalArray.ValueKind == System.Text.Json.JsonValueKind.Array)
+            if (gameMap.Info?.Portals is { } portalArray)
             {
-                foreach (var portalElement in portalArray.EnumerateArray())
+                foreach (var portal in portalArray)
                 {
-                    if (portalElement.ValueKind == System.Text.Json.JsonValueKind.Object
-                        && portalElement.TryGetProperty("DestMapId", out var destMapId)
-                        && destMapId.GetInt32() != 0)
+                    if (portal is not null && portal.DestMapId != 0)
                     {
                         portals++;
                     }

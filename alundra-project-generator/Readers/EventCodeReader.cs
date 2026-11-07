@@ -1,4 +1,5 @@
-using System.Text.Json;
+using GameMap = AlundraEngine.DatasBin.GameMap;
+using SpriteInfoHeader = AlundraEngine.DatasBin.SpriteInfoHeader;
 
 namespace AlundraCasaEngineProjectConverter.Readers;
 
@@ -47,8 +48,8 @@ public sealed class EventCodeDocument
 }
 
 /// <summary>
-/// Reads SpriteInfo.EventCodes (and the EventCodes part of SpriteInfo.Header) out of the native
-/// map dump data/map_N.json.
+/// Reads SpriteInfo.EventCodes (and the EventCodes part of SpriteInfo.Header) from the analyser's
+/// game map (T7.1b; it used to be the native map dump data/map_N.json).
 ///
 /// Deliberately a straight copy, not a decoder: the bytecode's opcodes are unknown, so any
 /// structure imposed here would be a guess baked into the converted project. The tables and the
@@ -57,90 +58,60 @@ public sealed class EventCodeDocument
 /// </summary>
 public static class EventCodeReader
 {
-    public static EventCodeDocument Read(string nativeMapFilePath, int mapIndex)
+    public static EventCodeDocument Read(GameMap gameMap, int mapIndex)
     {
-        using var stream = InputFiles.OpenRead(nativeMapFilePath);
-        using var jsonDocument = JsonDocument.Parse(stream);
-        return Read(jsonDocument.RootElement, mapIndex);
-    }
-
-    public static EventCodeDocument Read(JsonElement mapRootElement, int mapIndex)
-    {
+        ArgumentNullException.ThrowIfNull(gameMap);
         var document = new EventCodeDocument { MapIndex = mapIndex };
 
-        if (!mapRootElement.TryGetProperty("SpriteInfo", out var spriteInfoElement)
-            || spriteInfoElement.ValueKind != JsonValueKind.Object)
+        var spriteInfo = gameMap.SpriteInfo;
+        if (spriteInfo is null)
         {
             return document;
         }
 
-        if (spriteInfoElement.TryGetProperty("Header", out var headerElement)
-            && headerElement.ValueKind == JsonValueKind.Object)
+        if (spriteInfo.Header is { } header)
         {
-            document.Header = ReadHeader(headerElement);
+            document.Header = ReadHeader(header);
         }
 
-        if (!spriteInfoElement.TryGetProperty("EventCodes", out var eventCodesElement)
-            || eventCodesElement.ValueKind != JsonValueKind.Object)
+        if (spriteInfo.EventCodes is not { } eventCodes)
         {
             return document;
         }
 
-        document.EventCodesATable = ReadIntArray(eventCodesElement, "EventCodesATable");
-        document.EventCodesBTable = ReadIntArray(eventCodesElement, "EventCodesBTable");
-        document.EventCodesCTable = ReadIntArray(eventCodesElement, "EventCodesCTable");
-        document.EventCodesDTable = ReadIntArray(eventCodesElement, "EventCodesDTable");
-        document.EventCodesETable = ReadIntArray(eventCodesElement, "EventCodesETable");
-        document.EventCodesFTable = ReadIntArray(eventCodesElement, "EventCodesFTable");
-        document.Codes = ReadIntArray(eventCodesElement, "Codes");
+        document.EventCodesATable = ToInts(eventCodes.EventCodesATable);
+        document.EventCodesBTable = ToInts(eventCodes.EventCodesBTable);
+        document.EventCodesCTable = ToInts(eventCodes.EventCodesCTable);
+        document.EventCodesDTable = ToInts(eventCodes.EventCodesDTable);
+        document.EventCodesETable = ToInts(eventCodes.EventCodesETable);
+        document.EventCodesFTable = ToInts(eventCodes.EventCodesFTable);
+        document.Codes = ToInts(eventCodes.Codes);
 
         return document;
     }
 
-    private static EventCodeHeader ReadHeader(JsonElement headerElement)
+    private static EventCodeHeader ReadHeader(SpriteInfoHeader header)
     {
         return new EventCodeHeader
         {
-            EventCodeAddress = ReadInt32(headerElement, "EventCodeAddress"),
-            EventCodesAPointer = ReadInt32(headerElement, "EventCodesAPointer"),
-            EventCodesASize = ReadInt32(headerElement, "EventCodesASize"),
-            EventCodesBPointer = ReadInt32(headerElement, "EventCodesBPointer"),
-            EventCodesBSize = ReadInt32(headerElement, "EventCodesBSize"),
-            EventCodesCPointer = ReadInt32(headerElement, "EventCodesCPointer"),
-            EventCodesCSize = ReadInt32(headerElement, "EventCodesCSize"),
-            EventCodesDPointer = ReadInt32(headerElement, "EventCodesDPointer"),
-            EventCodesDSize = ReadInt32(headerElement, "EventCodesDSize"),
-            EventCodesEPointer = ReadInt32(headerElement, "EventCodesEPointer"),
-            EventCodesESize = ReadInt32(headerElement, "EventCodesESize"),
-            EventCodesFPointer = ReadInt32(headerElement, "EventCodesFPointer"),
-            EventCodesFSize = ReadInt32(headerElement, "EventCodesFSize"),
-            EventCodesFAndRemainingSize = ReadInt32(headerElement, "EventCodesFAndRemainingSize"),
+            EventCodeAddress = header.EventCodeAddress,
+            EventCodesAPointer = header.EventCodesAPointer,
+            EventCodesASize = header.EventCodesASize,
+            EventCodesBPointer = header.EventCodesBPointer,
+            EventCodesBSize = header.EventCodesBSize,
+            EventCodesCPointer = header.EventCodesCPointer,
+            EventCodesCSize = header.EventCodesCSize,
+            EventCodesDPointer = header.EventCodesDPointer,
+            EventCodesDSize = header.EventCodesDSize,
+            EventCodesEPointer = header.EventCodesEPointer,
+            EventCodesESize = header.EventCodesESize,
+            EventCodesFPointer = header.EventCodesFPointer,
+            EventCodesFSize = header.EventCodesFSize,
+            EventCodesFAndRemainingSize = header.EventCodesFAndRemainingSize,
         };
     }
 
-    private static int ReadInt32(JsonElement parentElement, string propertyName)
-    {
-        return parentElement.TryGetProperty(propertyName, out var element)
-               && element.ValueKind == JsonValueKind.Number
-            ? element.GetInt32()
-            : 0;
-    }
+    private static int[] ToInts(short[]? values) => values is null ? Array.Empty<int>() : Array.ConvertAll(values, value => (int)value);
 
-    private static int[] ReadIntArray(JsonElement parentElement, string propertyName)
-    {
-        if (!parentElement.TryGetProperty(propertyName, out var element)
-            || element.ValueKind != JsonValueKind.Array)
-        {
-            return Array.Empty<int>();
-        }
-
-        var values = new int[element.GetArrayLength()];
-        var index = 0;
-        foreach (var valueElement in element.EnumerateArray())
-        {
-            values[index++] = valueElement.GetInt32();
-        }
-
-        return values;
-    }
+    private static int[] ToInts(byte[]? values) => values is null ? Array.Empty<int>() : Array.ConvertAll(values, value => (int)value);
 }

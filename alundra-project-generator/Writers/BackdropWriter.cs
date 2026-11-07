@@ -43,6 +43,7 @@ public static class BackdropWriter
 
     public static void ConvertBackdrops(
         string inputDirectory,
+        SpriteFamilyData spriteData,
         string outputDirectory,
         IReadOnlyList<int>? mapFilter,
         IReadOnlyDictionary<int, MapLocation> mapLocations,
@@ -57,7 +58,7 @@ public static class BackdropWriter
 
         foreach (var mapIndex in mapIndices.OrderBy(index => index))
         {
-            ConvertMap(inputDirectory, outputDirectory, mapIndex, mapLocations, textureCache, report);
+            ConvertMap(spriteData, outputDirectory, mapIndex, mapLocations, textureCache, report);
         }
 
         // The layer textures were registered through EditorAssetCatalogService.Add (via
@@ -89,24 +90,23 @@ public static class BackdropWriter
     }
 
     private static void ConvertMap(
-        string inputDirectory,
+        SpriteFamilyData spriteData,
         string outputDirectory,
         int mapIndex,
         IReadOnlyDictionary<int, MapLocation> mapLocations,
         Dictionary<string, Guid> textureCache,
         ConversionReport report)
     {
-        var nativeMapPath = Path.Combine(inputDirectory, "data", $"map_{mapIndex}.json");
-        if (!InputFiles.Exists(nativeMapPath))
+        if (!spriteData.Maps.TryGetValue(mapIndex, out var nativeMap))
         {
-            report.Warnings.Add($"map_{mapIndex}: native map file not found at '{nativeMapPath}'.");
+            report.Warnings.Add($"map_{mapIndex}: the game map was not extracted.");
             return;
         }
 
         BackdropReadResult result;
         try
         {
-            result = BackdropReader.Read(nativeMapPath, mapIndex);
+            result = BackdropReader.Read(nativeMap.Map, mapIndex);
         }
         catch (Exception exception)
         {

@@ -329,7 +329,7 @@ public class SpriteFamilyTests
     }
 
     [Fact]
-    public void The_consumer_keeps_the_sprite_objects_and_writes_the_rest_of_the_family_to_the_sink()
+    public void The_consumer_keeps_the_sprite_objects_and_the_game_maps_and_writes_nothing_to_the_sink()
     {
         var sink = new MemorySink();
         var consumer = new SpriteFamilyConsumer(sink);
@@ -351,12 +351,12 @@ public class SpriteFamilyTests
         var entry = data.Maps[4];
         Assert.Same(map, entry.Map);
         Assert.Equal(new byte[] { 9 }, entry.EffectSheetPng);
-        Assert.Equal(["data/map_4.json", "data/map_4_tilesheet.png"], sink.Keys());
-        Assert.Equal(ExtractionJson.Serialize(map), sink.TryGet("data/map_4.json"));
+        Assert.Equal(0, sink.Count); // T7.1b: no data/map_4.json, no tile sheet
+        Assert.Empty(sink.Keys());
     }
 
     [Fact]
-    public void The_store_guard_skips_the_sprite_and_effect_paths_and_refuses_every_read_of_them_while_keeping_map_json_and_tiled()
+    public void The_store_guard_skips_the_sprite_effect_tiled_and_native_map_paths_and_refuses_every_read_of_them()
     {
         var dropped = MemorySink.ConvertedFamilies;
         Assert.True(dropped.Covers("data/map_alundra.json"));
@@ -366,12 +366,17 @@ public class SpriteFamilyTests
         Assert.True(dropped.Covers("data/map_482_effectsheet.png"));
         Assert.True(dropped.Covers("sound/bgm.json")); // the earlier guards are kept
         Assert.True(dropped.Covers("ui/wind.json"));
-        Assert.False(dropped.Covers("data/map_12.json"));
-        Assert.False(dropped.Covers("data/map_12_tilesheet.png"));
-        Assert.False(dropped.Covers("data/tiled/map_12_tileset.png"));
+        Assert.True(dropped.Covers("data/map_12.json")); // T7.1b: the native maps left the store
+        Assert.True(dropped.Covers("Data/Map_12_TileSheet.png"));
+        Assert.False(dropped.Covers("data/map_x.json"));
+        Assert.False(dropped.Covers("data/map_12.json.bak"));
+        Assert.False(dropped.Covers("data/map_12_tilesheet.png.bak"));
+        Assert.True(dropped.Covers("data/tiled/map_12_tileset.png")); // T7.1a: the Tiled family left the store
+        Assert.True(dropped.Covers("data/tiled"));
+        Assert.False(dropped.Covers("data/tiled_other/x.png"));
         Assert.False(dropped.Covers("data/map_x_spritesheet.png"));
         Assert.False(dropped.Covers("data/map_12_spritesheet.png.bak"));
-        Assert.Equal("T4.1 text and interface, T5.1 audio, T6.1 sprites and effects", dropped.Slice);
+        Assert.Equal("T4.1 text and interface, T5.1 audio, T6.1 sprites and effects, T7.1 Tiled, T7.1 native maps", dropped.Slice);
 
         var sink = new MemorySink(dropped);
         sink.WriteBytes("data/map_alundra.json", [1]);
@@ -380,8 +385,8 @@ public class SpriteFamilyTests
         sink.WriteBytes("data/map_7.json", [4]);
         sink.WriteBytes("data/map_7_tilesheet.png", [5]);
         sink.WriteBytes("data/tiled/map_7.tmj", [6]);
-        Assert.Equal(3, sink.Count);
-        Assert.Equal(3, sink.DroppedCount);
+        Assert.Equal(0, sink.Count); // nothing is stored any more (T7.1b)
+        Assert.Equal(6, sink.DroppedCount);
 
         var store = new MemoryInputStore(sink, Root);
         foreach (var relative in new[] { "data/map_alundra.json", "data/map_alundra_spritesheet.png", "data/map_alundra_effectsheet.png", "data/map_7_spritesheet.png", "data/map_7_effectsheet.png" })
@@ -395,8 +400,16 @@ public class SpriteFamilyTests
             Assert.Throws<InvalidOperationException>(() => store.OpenBitmap(path));
         }
 
-        Assert.True(store.FileExists(Under("data/map_7.json")));
-        Assert.True(store.FileExists(Under("data/map_7_tilesheet.png")));
-        Assert.True(store.FileExists(Under("data/tiled/map_7.tmj")));
+        foreach (var relative in new[] { "data/map_7.json", "data/map_7_tilesheet.png" })
+        {
+            var nativeException = Assert.Throws<InvalidOperationException>(() => store.FileExists(Under(relative)));
+            Assert.Contains("T7.1 native maps", nativeException.Message);
+            Assert.Throws<InvalidOperationException>(() => store.ReadAllBytes(Under(relative)));
+        }
+
+        var tiledException = Assert.Throws<InvalidOperationException>(() => store.FileExists(Under("data/tiled/map_7.tmj")));
+        Assert.Contains("T7.1 Tiled", tiledException.Message);
+        Assert.Throws<InvalidOperationException>(() => store.DirectoryExists(Under("data/tiled")));
+        Assert.Throws<InvalidOperationException>(() => store.EnumerateFiles(Under("data/tiled"), "map_*.tmj"));
     }
 }

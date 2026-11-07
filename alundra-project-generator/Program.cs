@@ -41,8 +41,8 @@ var totalStopwatch = System.Diagnostics.Stopwatch.StartNew();
 // The nine files are loaded once (DefaultExtraction.Load), then, in the order of the extractor's default mode:
 //  - T4.1b: the text and interface family is read from the analyser objects of that context (TextAndUiData);
 //  - T6.1b: the maps family runs once (SpriteFamilyData.Create): the sprites, effects and portraits objects (the shared Alundra map,
-//    the 483 game maps and their sprite and effect sheet PNGs) are held for the converted readers; the rest of the family (tile
-//    sheets, data/map_{id}.json, Tiled files) is written into the in-memory store, the only data still read through it (until T7.1);
+//    the 483 game maps and their sprite and effect sheet PNGs) are held for the converted readers; the Tiled models and tileset
+//    PNGs are held too (T7.1a, TiledFamily) and read directly; since T7.1b nothing at all goes to the in-memory store;
 //  - T5.1b: the sound effects (computed from the context) and the music (computed from the SOUND.BIN bytes) are held as
 //    records and samples for the converted writer (AudioData).
 // The generator no longer calls the text, interface, audio or sprite and effect writes of the extraction at all, so nothing of
@@ -58,6 +58,7 @@ var context = DefaultExtraction.Load(inputs);
 using var textAndUi = TextAndUiData.Create(context);
 var spriteData = SpriteFamilyData.Create(
     context, TiledTilesetLayoutMode.Compact, SpriteSheetLayoutMode.Compact, store, Console.WriteLine);
+TiledFamily.Current = spriteData.Tiled;
 extractionStopwatch.Stop();
 Console.WriteLine(
     $"Extraction: {store.Count} files in memory (maps family; {store.DroppedCount} writes of the " +
@@ -110,13 +111,13 @@ if (options.Phase >= 1)
 if (options.Phase >= 2)
 {
     report.RunPhase("Phase2.CellMetadata", () =>
-        CellMetadataWriter.ConvertMaps(inputRoot, options.OutputDirectory, options.MapFilter, mapLocations, report));
+        CellMetadataWriter.ConvertMaps(inputRoot, spriteData, options.OutputDirectory, options.MapFilter, mapLocations, report));
 
     // E4.a (docs/plan-e4-deplacement-scripte.md, D5): a "Navigation" layer + its shared tileset, for
     // the same maps Phase 2 just wrote AlundraCells onto. Runs from the same phase gate - it
     // read-modify-writes the .tileMap files exactly like Phase 2 does and depends on nothing later.
     report.RunPhase("Phase2.Navigation", () =>
-        NavigationWriter.ConvertMaps(inputRoot, options.OutputDirectory, options.MapFilter, mapLocations, report));
+        NavigationWriter.ConvertMaps(inputRoot, spriteData, options.OutputDirectory, options.MapFilter, mapLocations, report));
 }
 
 // Phase 3: sprite banks, their animations, and the per-bank entity prefab. Phase 3.5 then links
@@ -147,7 +148,7 @@ if (options.Phase >= 5)
 {
     report.RunPhase("Phase5.Yarn", () =>
         YarnDialogueWriter.ConvertDialogues(
-            inputRoot, options.OutputDirectory, options.MapFilter, mapLocations, textAndUi.EtcStrings,
+            inputRoot, spriteData, options.OutputDirectory, options.MapFilter, mapLocations, textAndUi.EtcStrings,
             spriteData.AlundraMap.Strings, report));
     report.RunPhase("Phase5.Font", () =>
         FontWriter.ConvertFont(options.OutputDirectory, textAndUi, report));
@@ -172,10 +173,10 @@ if (options.Phase >= 6)
     });
     report.RunPhase("Phase6.Worlds", () =>
         WorldWriter.ConvertWorlds(
-            inputRoot, options.OutputDirectory, options.MapFilter, mapLocations,
+            inputRoot, spriteData, options.OutputDirectory, options.MapFilter, mapLocations,
             playerStartupSettingsAssetId, report));
     report.RunPhase("Phase6.Events", () =>
-        EventCodeWriter.ConvertEvents(inputRoot, options.OutputDirectory, options.MapFilter, mapLocations, report));
+        EventCodeWriter.ConvertEvents(inputRoot, spriteData, options.OutputDirectory, options.MapFilter, mapLocations, report));
     report.RunPhase("Phase6.Items", () =>
         ItemsWriter.ConvertItems(options.OutputDirectory, report));
 }
@@ -195,7 +196,7 @@ if (options.Phase >= 7)
 if (options.Phase >= 9)
 {
     report.RunPhase("Phase9.Backdrops", () =>
-        BackdropWriter.ConvertBackdrops(inputRoot, options.OutputDirectory, options.MapFilter, mapLocations, report));
+        BackdropWriter.ConvertBackdrops(inputRoot, spriteData, options.OutputDirectory, options.MapFilter, mapLocations, report));
 
     // E19.g G1: the effects of each map and of the global table (raw companions + effect sheets). After the
     // backdrops, before the verification, which loads the sheets' texture wrappers.

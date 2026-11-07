@@ -1,10 +1,10 @@
-using System.Text.Json;
+using AlundraDataExtractor;
 
 namespace AlundraCasaEngineProjectConverter.Readers;
 
 /// <summary>
 /// Builds the raw PSX tile id -&gt; Tiled gid mapping the analyser's TiledMapExporter baked into a
-/// map's exported tileset, by reading it back from the tileset it actually produced rather than
+/// map's exported tileset, by reading it back from the tileset model it actually produced rather than
 /// re-deriving it. TiledMapExporter.CreateTilesetJson (analyser sources,
 /// AlundraTools/AlundraDataExtractor/TiledMapExporter.cs:119-166) writes each local tile's original
 /// raw id as a "TileId" custom property (int) on that tile, and every tileset entry's gid is always
@@ -14,40 +14,32 @@ namespace AlundraCasaEngineProjectConverter.Readers;
 /// TilesetLayoutMode) and avoids re-implementing gid assignment, which also depends on synthetic
 /// animation-frame tile ids that never appear as raw MapTiles ids and are irrelevant to placement
 /// replay.
+/// T7.1a: reads the <see cref="TiledTilesetJson"/> and <see cref="TiledMapJson"/> models (members of the JSON properties
+/// "tiles", "id", "properties", "name", "value", "tilesets", "firstgid"), not a .tsj and a .tmj file.
 /// </summary>
 public static class TileSetGidMapReader
 {
-    public static (IReadOnlyDictionary<int, int> GidByRawTileId, int FirstGid) Read(string tilesetFilePath, string mapFilePath)
+    public static (IReadOnlyDictionary<int, int> GidByRawTileId, int FirstGid) Read(TiledTilesetJson tileset, TiledMapJson map)
     {
-        var firstGid = ReadFirstGid(mapFilePath);
+        ArgumentNullException.ThrowIfNull(tileset);
+        ArgumentNullException.ThrowIfNull(map);
+
+        var firstGid = ReadFirstGid(map);
         var gidByRawTileId = new Dictionary<int, int>();
 
-        using var stream = InputFiles.OpenRead(tilesetFilePath);
-        using var jsonDocument = JsonDocument.Parse(stream);
-
-        if (!jsonDocument.RootElement.TryGetProperty("tiles", out var tilesElement))
+        foreach (var tile in tileset.Tiles)
         {
-            return (gidByRawTileId, firstGid);
-        }
-
-        foreach (var tileElement in tilesElement.EnumerateArray())
-        {
-            var localTileId = tileElement.GetProperty("id").GetInt32();
-
-            if (!tileElement.TryGetProperty("properties", out var propertiesElement))
+            foreach (var property in tile.Properties)
             {
-                continue;
-            }
-
-            foreach (var propertyElement in propertiesElement.EnumerateArray())
-            {
-                if (propertyElement.GetProperty("name").GetString() != "TileId")
+                if (property.Name != "TileId")
                 {
                     continue;
                 }
 
-                var rawTileId = propertyElement.GetProperty("value").GetInt32();
-                gidByRawTileId[rawTileId] = firstGid + localTileId;
+                var rawTileId = property.Value is int value
+                    ? value
+                    : throw new InvalidDataException($"The TileId property of tile {tile.Id} is not an integer.");
+                gidByRawTileId[rawTileId] = firstGid + tile.Id;
                 break;
             }
         }
@@ -55,14 +47,11 @@ public static class TileSetGidMapReader
         return (gidByRawTileId, firstGid);
     }
 
-    private static int ReadFirstGid(string mapFilePath)
+    private static int ReadFirstGid(TiledMapJson map)
     {
-        using var stream = InputFiles.OpenRead(mapFilePath);
-        using var jsonDocument = JsonDocument.Parse(stream);
-
-        foreach (var tilesetElement in jsonDocument.RootElement.GetProperty("tilesets").EnumerateArray())
+        foreach (var tileset in map.Tilesets)
         {
-            return tilesetElement.GetProperty("firstgid").GetInt32();
+            return tileset.FirstGid;
         }
 
         return 1;

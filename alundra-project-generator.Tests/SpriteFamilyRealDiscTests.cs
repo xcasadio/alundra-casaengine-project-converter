@@ -18,7 +18,7 @@ namespace AlundraProjectGenerator.Tests;
 /// Plan task T6.1b (P8), opt-in like the end-to-end test: the French disc is loaded (DefaultExtraction.Load), the map loop runs
 /// once (SpriteFamilyData.Create: map_alundra and the 483 maps), and then
 ///  - every game map is serialized again at the end and compared with its serialization at the moment of the consumer callback
-///    (and, for the 483 maps, with the data/map_{id}.json the store holds): the readers read the objects later than the JSON was
+///    (T7.1b: the store holds no data/map_{id}.json any more): the readers read the objects later than the JSON was
 ///    made, so they must not have changed;
 ///  - the sprite and effect sheets of the project (Sprites/Textures/map_*_spritesheet.png, Data/effects/map_alundra_effectsheet.png,
 ///    the per-map effect sheets) are hashed and compared with the reference manifest (project A, made by the old chain);
@@ -73,8 +73,8 @@ public class SpriteFamilyRealDiscTests
         Assert.Equal(483, data.Maps.Count);
         Assert.Equal(484, snapshots.Count);
         Assert.NotNull(data.AlundraEffectSheetPng);
-        Assert.False(store.ContainsFile("data/map_alundra.json"));
-        Assert.False(store.ContainsFile("data/map_0_spritesheet.png"));
+        Assert.Equal(0, store.Count); // T7.1b: nothing of the maps family goes to the store any more
+        Assert.Equal(0, store.DroppedCount);
 
         // 1. The state of every game map when the readers get it equals its state when its JSON was serialized.
         stopwatch.Restart();
@@ -92,7 +92,6 @@ public class SpriteFamilyRealDiscTests
         foreach (var (id, mapData) in data.Maps)
         {
             CheckState(id.ToString(), mapData.Map);
-            Assert.Equal(snapshots[id.ToString()], Sha1(store.TryGet($"data/map_{id}.json")!));
         }
 
         _output.WriteLine($"State check (484 serializations): {stopwatch.Elapsed.TotalSeconds:F1} s.");

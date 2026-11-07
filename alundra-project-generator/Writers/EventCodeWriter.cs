@@ -36,6 +36,7 @@ public static class EventCodeWriter
 
     public static void ConvertEvents(
         string inputDirectory,
+        SpriteFamilyData spriteData,
         string outputDirectory,
         IReadOnlyList<int>? mapFilter,
         IReadOnlyDictionary<int, MapLocation> mapLocations,
@@ -45,28 +46,27 @@ public static class EventCodeWriter
 
         foreach (var mapIndex in mapIndices.OrderBy(index => index))
         {
-            ConvertMap(inputDirectory, outputDirectory, mapIndex, mapLocations, report);
+            ConvertMap(spriteData, outputDirectory, mapIndex, mapLocations, report);
         }
     }
 
     private static void ConvertMap(
-        string inputDirectory,
+        SpriteFamilyData spriteData,
         string outputDirectory,
         int mapIndex,
         IReadOnlyDictionary<int, MapLocation> mapLocations,
         ConversionReport report)
     {
-        var nativeMapPath = Path.Combine(inputDirectory, "data", $"map_{mapIndex}.json");
-        if (!InputFiles.Exists(nativeMapPath))
+        if (!spriteData.Maps.TryGetValue(mapIndex, out var nativeMap))
         {
-            report.Warnings.Add($"map_{mapIndex}: native map file not found at '{nativeMapPath}'.");
+            report.Warnings.Add($"map_{mapIndex}: the game map was not extracted.");
             return;
         }
 
         EventCodeDocument eventCodes;
         try
         {
-            eventCodes = EventCodeReader.Read(nativeMapPath, mapIndex);
+            eventCodes = EventCodeReader.Read(nativeMap.Map, mapIndex);
         }
         catch (Exception exception)
         {

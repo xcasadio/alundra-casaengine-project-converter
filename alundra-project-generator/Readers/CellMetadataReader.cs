@@ -1,5 +1,6 @@
 using System.Globalization;
-using System.Text.Json;
+using AlundraDataExtractor;
+using AlundraEngine.DatasBin;
 
 namespace AlundraCasaEngineProjectConverter.Readers;
 
@@ -35,17 +36,18 @@ public sealed class WallTileStack
 
 /// <summary>
 /// Reads Alundra's per-cell gameplay data: Walkability/GroundProperty/Slope/Height/Flags/TileId/
-/// Palette/Tile come from the Tiled companion (data/tiled/map_N.alundra.json); the actual wall
+/// Palette/Tile come from the Tiled companion model (AlundraTiledCompanionJson, T7.1a; map_N.alundra.json); the actual wall
 /// tile stack contents (only their offset pointer is in the companion) come from the native map
-/// dump (data/map_N.json, Map.MapTiles[i].WallTiles). Cell order is index-aligned between the two
+/// game map (T7.1b: GameMap.Map.MapTiles[i].WallTiles, read from the analyser object; it used to be data/map_N.json). Cell order is index-aligned between the two
 /// files (verified against real extracted data before writing this).
 /// </summary>
 public static class CellMetadataReader
 {
-    public static CellMetadataDocument Read(string companionFilePath, string nativeMapFilePath, int mapIndex)
+    public static CellMetadataDocument Read(AlundraTiledCompanionJson companion, GameMap gameMap, int mapIndex)
     {
-        var document = ReadCompanion(companionFilePath, mapIndex);
-        MergeWallTiles(document, nativeMapFilePath);
+        ArgumentNullException.ThrowIfNull(gameMap);
+        var document = ReadCompanion(companion, mapIndex);
+        MergeWallTiles(document, gameMap);
         return document;
     }
 
@@ -55,21 +57,17 @@ public static class CellMetadataReader
     /// (index = y * width + x). Used by the wall placement replay, which needs to iterate the grid
     /// the same way the exporter did.
     /// </summary>
-    public static (int Width, int Height) ReadMapSize(string companionFilePath)
+    public static (int Width, int Height) ReadMapSize(AlundraTiledCompanionJson companion)
     {
-        using var stream = InputFiles.OpenRead(companionFilePath);
-        using var jsonDocument = JsonDocument.Parse(stream);
-        var width = jsonDocument.RootElement.GetProperty("Width").GetInt32();
-        var height = jsonDocument.RootElement.GetProperty("Height").GetInt32();
-        return (width, height);
+        ArgumentNullException.ThrowIfNull(companion);
+        return (companion.Width, companion.Height);
     }
 
-    private static CellMetadataDocument ReadCompanion(string companionFilePath, int mapIndex)
+    private static CellMetadataDocument ReadCompanion(AlundraTiledCompanionJson companion, int mapIndex)
     {
-        using var stream = InputFiles.OpenRead(companionFilePath);
-        using var jsonDocument = JsonDocument.Parse(stream);
-        var cellsElement = jsonDocument.RootElement.GetProperty("Cells");
-        var cellCount = cellsElement.GetArrayLength();
+        ArgumentNullException.ThrowIfNull(companion);
+        var cells = companion.Cells;
+        var cellCount = cells.Count;
 
         var document = new CellMetadataDocument
         {
@@ -87,51 +85,50 @@ public static class CellMetadataReader
         };
 
         var index = 0;
-        foreach (var cellElement in cellsElement.EnumerateArray())
+        foreach (var cell in cells)
         {
-            document.Walkability[index] = cellElement.GetProperty("Walkability").GetInt32();
-            document.GroundProperty[index] = cellElement.GetProperty("GroundProperty").GetInt32();
-            document.Slope[index] = cellElement.GetProperty("Slope").GetInt32();
-            document.Height[index] = cellElement.GetProperty("Height").GetInt32();
-            document.TileId[index] = cellElement.GetProperty("TileId").GetInt32();
-            document.Palette[index] = cellElement.GetProperty("Palette").GetInt32();
-            document.Tile[index] = cellElement.GetProperty("Tile").GetInt32();
-            document.Flags[index] = cellElement.GetProperty("Flags").GetInt32();
-            document.WallTilesOffset[index] = cellElement.GetProperty("WallTilesOffset").GetInt32();
+            document.Walkability[index] = cell.Walkability;
+            document.GroundProperty[index] = cell.GroundProperty;
+            document.Slope[index] = cell.Slope;
+            document.Height[index] = cell.Height;
+            document.TileId[index] = cell.TileId;
+            document.Palette[index] = cell.Palette;
+            document.Tile[index] = cell.Tile;
+            document.Flags[index] = checked((int)cell.Flags); // the JSON reader's GetInt32 threw above int.MaxValue
+            document.WallTilesOffset[index] = cell.WallTilesOffset;
             index++;
         }
 
         return document;
     }
 
-    private static void MergeWallTiles(CellMetadataDocument document, string nativeMapFilePath)
+    private static void MergeWallTiles(CellMetadataDocument document, GameMap gameMap)
     {
-        using var stream = InputFiles.OpenRead(nativeMapFilePath);
-        using var jsonDocument = JsonDocument.Parse(stream);
-        var mapTilesElement = jsonDocument.RootElement.GetProperty("Map").GetProperty("MapTiles");
+        // The JSON reader's GetProperty("Map").GetProperty("MapTiles") threw on a missing or null member; so does this.
+        var mapTiles = (gameMap.Map ?? throw new InvalidOperationException("The game map has no Map."))
+            .MapTiles ?? throw new InvalidOperationException("The game map's Map has no MapTiles.");
 
         var index = 0;
-        foreach (var tileElement in mapTilesElement.EnumerateArray())
+        foreach (var tile in mapTiles)
         {
             if (index >= document.CellCount)
             {
                 break;
             }
 
-            if (tileElement.TryGetProperty("WallTiles", out var wallTilesElement)
-                && wallTilesElement.ValueKind == JsonValueKind.Object)
+            var wallTiles = tile.WallTiles;
+            if (wallTiles is not null)
             {
-                var tilesElement = wallTilesElement.GetProperty("Tiles");
-                var tiles = new int[tilesElement.GetArrayLength()];
-                var tileIndex = 0;
-                foreach (var tileIdElement in tilesElement.EnumerateArray())
+                var source = wallTiles.Tiles ?? throw new InvalidOperationException($"Cell {index}: the wall tile stack has no Tiles.");
+                var tiles = new int[source.Length];
+                for (var tileIndex = 0; tileIndex < source.Length; tileIndex++)
                 {
-                    tiles[tileIndex++] = tileIdElement.GetInt32();
+                    tiles[tileIndex] = source[tileIndex];
                 }
 
                 document.WallTiles[index.ToString(CultureInfo.InvariantCulture)] = new WallTileStack
                 {
-                    Offset = wallTilesElement.GetProperty("Offset").GetInt32(),
+                    Offset = wallTiles.Offset,
                     Tiles = tiles,
                 };
             }

@@ -158,7 +158,7 @@ public class AudioFamilyTests
     }
 
     [Fact]
-    public void The_store_guard_skips_the_audio_paths_and_refuses_every_read_of_them_while_keeping_the_maps()
+    public void The_store_guard_skips_the_audio_paths_and_refuses_every_read_of_them()
     {
         var dropped = MemorySink.ConvertedFamilies;
         Assert.True(dropped.Covers("sound"));
@@ -167,15 +167,15 @@ public class AudioFamilyTests
         Assert.True(dropped.Covers("sound/sfx/sfx_0001.wav"));
         Assert.True(dropped.Covers("ui/wind.json")); // the text and interface guard is kept
         Assert.False(dropped.Covers("sounds"));
-        Assert.False(dropped.Covers("data/map_0.json"));
-        Assert.Equal("T4.1 text and interface, T5.1 audio, T6.1 sprites and effects", dropped.Slice);
+        Assert.True(dropped.Covers("data/map_0.json")); // T7.1b: the native maps left the store too
+        Assert.Equal("T4.1 text and interface, T5.1 audio, T6.1 sprites and effects, T7.1 Tiled, T7.1 native maps", dropped.Slice);
 
         var sink = new MemorySink(dropped);
         sink.WriteBytes("sound/bgm/bgm_001.wav", [1]);
         sink.WriteBytes("sound/sfx.json", [2]);
         sink.WriteBytes("data/map_0.json", [3]);
-        Assert.Equal(1, sink.Count);
-        Assert.Equal(2, sink.DroppedCount);
+        Assert.Equal(0, sink.Count);
+        Assert.Equal(3, sink.DroppedCount);
         Assert.False(sink.ContainsDirectory("sound"));
 
         var store = new MemoryInputStore(sink, Root);
@@ -185,6 +185,7 @@ public class AudioFamilyTests
         Assert.Throws<InvalidOperationException>(() => store.EnumerateFiles(Under("sound/sfx"), "*.wav"));
         Assert.Throws<InvalidOperationException>(() => store.ReadAllBytes(Under("sound/sfx/sfx_0001.wav")));
         Assert.Throws<InvalidOperationException>(() => store.OpenRead(Under("sound/bgm/bgm_001.wav")));
-        Assert.True(store.FileExists(Under("data/map_0.json")));
+        var mapException = Assert.Throws<InvalidOperationException>(() => store.FileExists(Under("data/map_0.json")));
+        Assert.Contains("T7.1 native maps", mapException.Message);
     }
 }

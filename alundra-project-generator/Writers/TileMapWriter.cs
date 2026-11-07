@@ -4,7 +4,9 @@ using CasaEngine.EditorServices.Tiled;
 using CasaEngine.Framework.Assets;
 using CasaEngine.Framework.Assets.TileMap;
 using CasaEngine.Framework.Configuration;
+using AlundraDataExtractor;
 using Newtonsoft.Json.Linq;
+using System.Text;
 
 namespace AlundraCasaEngineProjectConverter.Writers;
 
@@ -39,8 +41,9 @@ public static class TileMapWriter
         IReadOnlyDictionary<int, MapLocation> mapLocations,
         ConversionReport report)
     {
+        // The virtual path the .tmj had in the extractor's folder: the logical path the engine resolves the tileset and image against.
         var sourceTmjPath = Path.Combine(inputDirectory, "data", "tiled", $"map_{mapIndex}.tmj");
-        if (!InputFiles.Exists(sourceTmjPath))
+        if (!TiledFamily.Current.TryGet(mapIndex, out var tiled))
         {
             report.Warnings.Add($"map_{mapIndex}: source Tiled map not found at '{sourceTmjPath}'.");
             return;
@@ -58,25 +61,36 @@ public static class TileMapWriter
 
         PurgeStaleTilemapFiles(destinationDirectory, report);
 
-        InputFiles.CopyToFile(sourceTmjPath, destinationTmjPath);
+        // The project .tmj is a project file: the extractor's own serialization of the map model (UTF-8 without BOM).
+        var tmjBytes = TiledMapExporter.Serialize(tiled.Map);
+        File.WriteAllBytes(destinationTmjPath, tmjBytes);
 
-        PreSeedAssetCatalog(sourceTmjPath, location, mapIndex, report);
+        PreSeedAssetCatalog(tiled, location, mapIndex, report);
 
+        var sourceTilesetPath = Path.GetFullPath(Path.Combine(Path.GetDirectoryName(sourceTmjPath)!, tiled.TilesetFileName));
         TiledMapImportResult result;
         try
         {
-            // Content entry (engine ADR 0078): the .tmj text, the .tsj texts and the tileset PNG bytes come from the
-            // in-memory store, never from a file. The resolver throws the FileNotFoundException the path entry throws.
+            // Content entry (engine ADR 0078): the .tmj text and the tileset PNG bytes come from the held Tiled family, never
+            // from a file, and the tileset reference is built straight from the tileset model (T7.1a, D1: no .tsj text exists).
+            // The resolver throws the FileNotFoundException the path entry throws for a tileset that is not the map's.
             result = EditorAssetImportService.ImportTiledMapContent(
-                InputFiles.ReadAllText(sourceTmjPath),
+                new UTF8Encoding(false).GetString(tmjBytes),
                 sourceTmjPath,
-                request => TiledMapImporter.ReadTilesetJson(
-                    InputFiles.ReadAllText(request.FilePath),
-                    request.FilePath,
-                    request.FirstGid,
-                    request.MapTileWidth,
-                    request.MapTileHeight),
-                InputFiles.TryReadAllBytes,
+                request =>
+                {
+                    if (!string.Equals(request.FilePath, sourceTilesetPath, StringComparison.OrdinalIgnoreCase))
+                    {
+                        throw new FileNotFoundException("Could not find file.", request.FilePath);
+                    }
+
+                    return TiledTilesetReferenceBuilder.Build(
+                        tiled.Tileset, request.FilePath, request.FirstGid, request.MapTileWidth, request.MapTileHeight);
+                },
+                imagePath => string.Equals(
+                    imagePath, TiledTilesetReferenceBuilder.ResolveImagePath(tiled.Tileset, sourceTilesetPath), StringComparison.OrdinalIgnoreCase)
+                    ? tiled.TilesetPng
+                    : null,
                 destinationTmjPath);
         }
         catch (Exception exception)
@@ -149,12 +163,12 @@ public static class TileMapWriter
     /// double-export oracle catches it) rather than silently.
     /// </summary>
     private static void PreSeedAssetCatalog(
-        string sourceTmjPath,
+        TiledMapData tiled,
         MapLocation location,
         int mapIndex,
         ConversionReport report)
     {
-        if (!TryResolveSingleTilesetImageFileName(sourceTmjPath, out var pngFileName, out var skipReason))
+        if (!TryResolveSingleTilesetImageFileName(tiled, out var pngFileName, out var skipReason))
         {
             report.Increment("Phase1.IdSeedingSkipped");
             report.Warnings.Add($"map_{mapIndex}: Phase 1 asset id pre-seeding skipped - {skipReason}.");
@@ -184,65 +198,36 @@ public static class TileMapWriter
     }
 
     /// <summary>
-    /// Reads the SOURCE .tmj's single tileset entry and, following an external "source" to its
-    /// .tsj (Alundra's only shape - see the caller's doc), returns the file name of that tileset's
-    /// image. Mirrors the JSON navigation of
-    /// CasaEngine.EditorServices.Tiled.TiledMapImporter.ReadTilesetReferenceJson (:317-343): read
-    /// "tilesets[0]", follow its "source" relative to the owning file, then read "image" off
-    /// whichever object ends up holding it (the .tsj, or the tileset object itself when embedded).
+    /// Reads the map model's single tileset entry and, following its "source" to the tileset model the map holds (Alundra's only
+    /// shape - see the caller's doc), returns the file name of that tileset's image. Same rules as the former navigation of the
+    /// .tmj and .tsj JSON: exactly one tileset entry, a non-blank source naming the held tileset, a non-blank image. The model has
+    /// no embedded tileset shape, so a blank source is reported as a tileset with no image, as the former read of the entry gave.
     /// </summary>
-    private static bool TryResolveSingleTilesetImageFileName(string sourceTmjPath, out string pngFileName, out string skipReason)
+    private static bool TryResolveSingleTilesetImageFileName(TiledMapData tiled, out string pngFileName, out string skipReason)
     {
         pngFileName = string.Empty;
 
-        JObject mapObject;
-        try
+        var tilesets = tiled.Map.Tilesets;
+        if (tilesets.Count != 1)
         {
-            mapObject = JObject.Parse(InputFiles.ReadAllText(sourceTmjPath));
-        }
-        catch (Exception exception)
-        {
-            skipReason = $"failed to parse '{sourceTmjPath}' ({exception.Message})";
+            skipReason = $"expected exactly one tileset, found {tilesets.Count}";
             return false;
         }
 
-        if (mapObject["tilesets"] is not JArray tilesetArray || tilesetArray.Count != 1)
+        var source = tilesets[0].Source;
+        if (string.IsNullOrWhiteSpace(source))
         {
-            skipReason = $"expected exactly one tileset, found {(mapObject["tilesets"] as JArray)?.Count ?? 0}";
+            skipReason = "tileset has no 'image'";
             return false;
         }
 
-        if (tilesetArray[0] is not JObject tilesetObject)
+        if (!string.Equals(source.Replace('/', Path.DirectorySeparatorChar), tiled.TilesetFileName, StringComparison.OrdinalIgnoreCase))
         {
-            skipReason = "tileset entry is not an object";
+            skipReason = $"external tileset '{source}' not found";
             return false;
         }
 
-        var tilesetRoot = tilesetObject;
-        var source = (string?)tilesetObject["source"];
-        if (!string.IsNullOrWhiteSpace(source))
-        {
-            var tsjPath = Path.Combine(
-                Path.GetDirectoryName(sourceTmjPath) ?? string.Empty,
-                source.Replace('/', Path.DirectorySeparatorChar));
-            if (!InputFiles.Exists(tsjPath))
-            {
-                skipReason = $"external tileset '{tsjPath}' not found";
-                return false;
-            }
-
-            try
-            {
-                tilesetRoot = JObject.Parse(InputFiles.ReadAllText(tsjPath));
-            }
-            catch (Exception exception)
-            {
-                skipReason = $"failed to parse external tileset '{tsjPath}' ({exception.Message})";
-                return false;
-            }
-        }
-
-        var image = (string?)tilesetRoot["image"];
+        var image = tiled.Tileset.Image;
         if (string.IsNullOrWhiteSpace(image))
         {
             skipReason = "tileset has no 'image'";

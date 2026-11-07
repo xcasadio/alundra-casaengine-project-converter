@@ -57,6 +57,7 @@ public static class NavigationWriter
 
     public static void ConvertMaps(
         string inputDirectory,
+        SpriteFamilyData spriteData,
         string outputDirectory,
         IReadOnlyList<int>? mapFilter,
         IReadOnlyDictionary<int, MapLocation> mapLocations,
@@ -72,7 +73,7 @@ public static class NavigationWriter
 
         foreach (var mapIndex in mapIndices.OrderBy(index => index))
         {
-            ConvertMap(inputDirectory, outputDirectory, mapIndex, mapLocations, tileSetAssetId, report);
+            ConvertMap(spriteData, outputDirectory, mapIndex, mapLocations, tileSetAssetId, report);
         }
 
         EditorAssetCatalogService.Save();
@@ -172,17 +173,14 @@ public static class NavigationWriter
     }
 
     private static void ConvertMap(
-        string inputDirectory,
+        SpriteFamilyData spriteData,
         string outputDirectory,
         int mapIndex,
         IReadOnlyDictionary<int, MapLocation> mapLocations,
         Guid tileSetAssetId,
         ConversionReport report)
     {
-        var companionPath = Path.Combine(inputDirectory, "data", "tiled", $"map_{mapIndex}.alundra.json");
-        var nativeMapPath = Path.Combine(inputDirectory, "data", $"map_{mapIndex}.json");
-
-        if (!InputFiles.Exists(companionPath) || !InputFiles.Exists(nativeMapPath))
+        if (!TiledFamily.Current.TryGet(mapIndex, out var tiled) || !spriteData.Maps.TryGetValue(mapIndex, out var nativeMap))
         {
             report.Increment("Navigation.MapsWithoutCells");
             return;
@@ -201,7 +199,7 @@ public static class NavigationWriter
         CellMetadataDocument cellMetadata;
         try
         {
-            cellMetadata = CellMetadataReader.Read(companionPath, nativeMapPath, mapIndex);
+            cellMetadata = CellMetadataReader.Read(tiled.Companion, nativeMap.Map, mapIndex);
         }
         catch (Exception exception)
         {

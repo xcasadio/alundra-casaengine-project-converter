@@ -8,7 +8,7 @@ namespace AlundraCasaEngineProjectConverter.Readers;
 
 /// <summary>One map of the sprite and effect family: its game map (AtlasX/AtlasY stamped) and its two sheet PNGs.</summary>
 /// <param name="Id">The map number, 0 to 482.</param>
-/// <param name="Map">The analyser's game map, as handed to the consumer (the state data/map_{id}.json was serialized from).</param>
+/// <param name="Map">The analyser's game map, as handed to the consumer in the Map callback (the state data/map_{id}.json used to be serialized from; the T7.1b readers read its members directly).</param>
 /// <param name="SpriteSheetPng">The sprite sheet PNG, as the extractor encoded it (data/map_{id}_spritesheet.png).</param>
 /// <param name="EffectSheetPng">The effect sheet PNG, or null when the map has no effect quad (data/map_{id}_effectsheet.png).</param>
 public sealed record MapSpriteData(int Id, GameMap Map, byte[] SpriteSheetPng, byte[]? EffectSheetPng);
@@ -24,8 +24,9 @@ public sealed record MapSpriteData(int Id, GameMap Map, byte[] SpriteSheetPng, b
 ///    SpriteEffectRecords, DialoguePortrait of each record) and the sheet PNGs, as bytes written to the project unchanged.
 ///
 /// It is filled by <see cref="Create"/> through <see cref="SpriteFamilyConsumer"/>, during the one run of
-/// <see cref="MapExtraction.ProcessAllMaps"/>: the rest of the maps family (tile sheets, data/map_{id}.json, Tiled files) is
-/// written into the transitional store exactly as the extractor wrote it, until T7.1 converts it too.
+/// <see cref="MapExtraction.ProcessAllMaps"/>: the Tiled files are held as <see cref="Tiled"/> (T7.1a) and the native maps are the
+/// <see cref="MapSpriteData.Map"/> objects (T7.1b: data/map_{id}.json and the tile sheets data/map_{id}_tilesheet.png no longer exist,
+/// nothing of the maps family goes to the transitional store any more; no converter code read the tile sheets).
 /// </summary>
 public sealed class SpriteFamilyData
 {
@@ -33,8 +34,9 @@ public sealed class SpriteFamilyData
 
     public SpriteFamilyData(
         GameMap alundraMap, byte[] alundraSpriteSheetPng, byte[]? alundraEffectSheetPng,
-        IReadOnlyDictionary<int, MapSpriteData> maps)
+        IReadOnlyDictionary<int, MapSpriteData> maps, TiledFamilyData? tiled = null)
     {
+        Tiled = tiled ?? new TiledFamilyData([]);
         AlundraMap = alundraMap;
         AlundraSpriteSheetPng = alundraSpriteSheetPng;
         AlundraEffectSheetPng = alundraEffectSheetPng;
@@ -48,6 +50,9 @@ public sealed class SpriteFamilyData
             _spriteSheetsByFileName[SpriteSheetFileName(id)] = map.SpriteSheetPng;
         }
     }
+
+    /// <summary>The Tiled family (T7.1a): the models and the tileset PNG of each map.</summary>
+    public TiledFamilyData Tiled { get; }
 
     /// <summary>The shared Alundra game map.</summary>
     public GameMap AlundraMap { get; }
@@ -74,8 +79,8 @@ public sealed class SpriteFamilyData
 
     /// <summary>
     /// Runs the maps family of the default extraction (EntityNames in French, the tile animation descriptors, the frame rate of the
-    /// disc's ETC file, map_alundra, then the 483 maps) and returns the sprite and effect objects. Everything else of the family goes
-    /// to <paramref name="sink"/> as the extractor wrote it. <paramref name="decorate"/> is a test seam: it wraps the consumer the
+    /// disc's ETC file, map_alundra, then the 483 maps) and returns the sprite and effect objects. Nothing is written to
+    /// <paramref name="sink"/> any more (T7.1b; the parameter stays until T8.1 removes the store). <paramref name="decorate"/> is a test seam: it wraps the consumer the
     /// extraction calls (the real-disc test uses it to snapshot each game map at the moment its JSON is serialized).
     /// </summary>
     public static SpriteFamilyData Create(
@@ -104,15 +109,15 @@ public sealed class SpriteFamilyData
 
 /// <summary>
 /// The consumer of <see cref="MapExtraction.ProcessAllMaps"/> for the generator: it keeps the sprite and effect objects of
-/// <see cref="SpriteFamilyData"/> and gives the rest of the family to the sink through <see cref="SinkMapFamilyConsumer"/> (tile sheet,
-/// data/map_{id}.json serialized in the callback, Tiled files), in the order and with the bytes the extractor wrote.
+/// <see cref="SpriteFamilyData"/>, the game maps and the Tiled models (T7.1a) and gives
+/// nothing to the sink any more (T7.1b: the native maps are kept as objects, the tile sheets are dropped).
 /// </summary>
 public sealed class SpriteFamilyConsumer : IMapFamilyConsumer
 {
-    private readonly SinkMapFamilyConsumer _sinkWriter;
     private readonly Dictionary<int, byte[]> _spriteSheets = new();
     private readonly Dictionary<int, byte[]?> _effectSheets = new();
     private readonly SortedDictionary<int, GameMap> _maps = new();
+    private readonly List<TiledMapData> _tiledMaps = new();
     private byte[]? _alundraSpriteSheet;
     private byte[]? _alundraEffectSheet;
     private bool _alundraEffectSheetReceived;
@@ -120,8 +125,7 @@ public sealed class SpriteFamilyConsumer : IMapFamilyConsumer
 
     public SpriteFamilyConsumer(IExtractionSink sink)
     {
-        ArgumentNullException.ThrowIfNull(sink);
-        _sinkWriter = new SinkMapFamilyConsumer(sink);
+        ArgumentNullException.ThrowIfNull(sink); // kept until T8.1 removes the store: nothing is written to it
     }
 
     public void AlundraMapSpriteSheet(byte[] png) => _alundraSpriteSheet = png;
@@ -134,20 +138,28 @@ public sealed class SpriteFamilyConsumer : IMapFamilyConsumer
 
     public void AlundraMap(GameMap gameMap) => _alundraMap = gameMap;
 
-    public void MapTileSheet(int id, byte[] png) => _sinkWriter.MapTileSheet(id, png);
+    /// <summary>T7.1b: data/map_{id}_tilesheet.png is dropped (no converter code read it).</summary>
+    public void MapTileSheet(int id, byte[] png)
+    {
+    }
 
     public void MapSpriteSheet(int id, byte[] png) => _spriteSheets[id] = png;
 
     public void MapEffectSheet(int id, byte[]? png) => _effectSheets[id] = png;
 
-    /// <summary>data/map_{id}.json stays in the store (T7.1): it is serialized here, in the callback, like the extractor did.</summary>
-    public void Map(int id, GameMap gameMap)
-    {
-        _maps[id] = gameMap;
-        _sinkWriter.Map(id, gameMap);
-    }
+    /// <summary>T7.1b: the game map is kept; data/map_{id}.json is no longer serialized (the readers read the object).</summary>
+    public void Map(int id, GameMap gameMap) => _maps[id] = gameMap;
 
-    public void TiledMap(int id, GameMap gameMap, TiledMapResult tiled) => _sinkWriter.TiledMap(id, gameMap, tiled);
+    /// <summary>
+    /// The three models and the file names are kept; the tileset PNG is encoded here, with the extractor's encoder, because the
+    /// result's bitmap is disposed when this returns. Nothing goes to the sink (data/tiled/ left the store, T7.1a).
+    /// </summary>
+    public void TiledMap(int id, GameMap gameMap, TiledMapResult tiled)
+    {
+        _tiledMaps.Add(new TiledMapData(
+            id, tiled.TilesetImageFileName, tiled.TilesetFileName, tiled.CompanionFileName, tiled.MapFileName,
+            tiled.Tileset, tiled.Companion, tiled.Map, ExtractionImages.EncodePng(tiled.TilesetImage)));
+    }
 
     /// <summary>The collected objects; throws when the run did not deliver the items every map must have.</summary>
     public SpriteFamilyData ToSpriteData()
@@ -168,6 +180,6 @@ public sealed class SpriteFamilyConsumer : IMapFamilyConsumer
             maps[id] = new MapSpriteData(id, map, spriteSheet, effectSheet);
         }
 
-        return new SpriteFamilyData(_alundraMap, _alundraSpriteSheet, _alundraEffectSheet, maps);
+        return new SpriteFamilyData(_alundraMap, _alundraSpriteSheet, _alundraEffectSheet, maps, new TiledFamilyData(_tiledMaps));
     }
 }

@@ -1,6 +1,5 @@
 using System.Globalization;
 using System.Text;
-using System.Text.Json;
 
 namespace AlundraCasaEngineProjectConverter.Readers;
 
@@ -18,7 +17,7 @@ public sealed record GlobalStringEntry(string Key, int? Offset, string? Value);
 /// Reads Alundra's two string sources, without touching the strings themselves:
 ///  - the ETC_RES.R strings (916 (offset -> string|null) rows: menu/item/chapter texts), taken from the analyser's
 ///    EtcRes object through TextAndUiExtraction.ComputeSortedEtcStrings (T4.1b; they used to be read from data/ETC_RES.R.json);
-///  - data/map_N.json "Strings", an array of exactly 128 strings per map: the map's dialogue lines.
+///  - the "Strings" member of each game map (T6.1b, T7.1b; it used to be data/map_N.json), an array of exactly 128 strings per map: the map's dialogue lines.
 ///
 /// Values are returned exactly as they are in the source, including the trailing space padding
 /// (ETC_RES rows are fixed-width records: "Un Nouveau Depart              ") and the raw control
@@ -51,31 +50,7 @@ public static class StringTableReader
     }
 
     /// <summary>
-    /// The "Strings" array of one native map dump, in source order: the index is the identity the
-    /// map's scripts use, so nothing is sorted or compacted here.
-    /// </summary>
-    public static IReadOnlyList<string?> ReadMapStrings(string mapJsonPath)
-    {
-        using var stream = InputFiles.OpenRead(mapJsonPath);
-        using var document = JsonDocument.Parse(stream);
-
-        if (!document.RootElement.TryGetProperty("Strings", out var stringsElement)
-            || stringsElement.ValueKind != JsonValueKind.Array)
-        {
-            return Array.Empty<string?>();
-        }
-
-        var strings = new List<string?>(stringsElement.GetArrayLength());
-        foreach (var element in stringsElement.EnumerateArray())
-        {
-            strings.Add(element.ValueKind == JsonValueKind.Null ? null : element.GetString());
-        }
-
-        return strings;
-    }
-
-    /// <summary>
-    /// T6.1b: the <c>Strings</c> member of a game map (the shared Alundra map), in source order; null (a map without a string
+    /// T6.1b, T7.1b: the <c>Strings</c> member of a game map (the shared Alundra map or a map's own table), in source order; null (a map without a string
     /// table) gives an empty list, as the old code gave for a JSON value that was not an array.
     /// </summary>
     public static IReadOnlyList<string?> ReadMapStrings(string?[]? strings) =>
