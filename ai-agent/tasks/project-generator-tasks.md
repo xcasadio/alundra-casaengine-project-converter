@@ -1277,6 +1277,14 @@ normalisé compris (compteurs, erreurs et avertissements de la famille inchangé
      le masque de `compare_reports.py`.
   - Rien poussé ; rien fusionné. Les branches `chantier/project-generator` des clones de l'analyseur et du moteur du worktree sont à
     rapatrier par l'auteur (P11).
+- Fusion (2026-11-07, demande de l'auteur : « corriges le compteur BalanceRecords et fusionne ») : O1 corrigé d'abord (`6a216b11`).
+  Sous-modules d'abord, en `--no-ff` sur des branches d'intégration `chantier/merge-project-generator` créées dans les clones du
+  worktree depuis `master` `3cde0f8` (analyseur, fusion `59ed1ac`) et `main` `92d8e847` (moteur, fusion `7484d431`), arbres identiques
+  aux branches vérifiées ; les deux branches rapatriées par `fetch` dans les dépôts de sous-modules du checkout principal, puis
+  `master` de l'analyseur avancé sur `59ed1ac` (non extrait) et `main` du moteur avancé en `--ff-only` sur `7484d431` (extrait chez
+  l'auteur, sa modification locale de `CasaEngine.Launcher/Program.cs` intacte). Ensuite le parent : pointeurs des sous-modules sur
+  les deux commits de fusion, puis fusion `--no-ff` de `chantier/project-generator` dans `main` par une branche d'intégration et une
+  avance rapide de `main`. Rien poussé.
 
 ---
 
