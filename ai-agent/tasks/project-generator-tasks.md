@@ -325,6 +325,21 @@ Proposition de l'agent, validée avec le plan.
   Builds Release : `AlundraExtraction` 0 erreur, 2 avertissements propres ; `AlundraDataExtractor` 0 erreur, 7 ;
   `Alundra.sln` : seules erreurs NU1605 (`AlundraGame`, `AlundraTools`), comme la base. Extraction fraîche
   (`t1.2-f1/data-extracted`) : 69 s, code 0, `diff -rq` avec `t0.2/data-extracted-1` vide (PNG par flux mémoire identiques).
+- Famille 2/4 (audio), faite le 2026-11-07, non commitée : `AlundraExtraction/AudioExtraction.cs` (espace de noms
+  `AlundraExtraction`). Calculs : `AudioExtraction.ComputeMaxSoundIndex(soundBinPath)`, `ComputeBgmTrack(soundBinPath,
+  soundIndex, tickProfile)` -> `BgmTrackResult` (Status Rendered/NoSequence/Failed/Silent, Message, Samples, Record
+  `BgmExportRecord` ; moteur, mixeur et banque neufs par piste comme avant ; rendu, fondu de boucle et statistiques
+  déplacés tels quels), `ComputeSfx(SoundBin)` -> `SfxExtraction` (Records, PCM des tons `SfxTonePcm`, compteurs).
+  Encodeurs : `ExtractionAudio.EncodeStereoWav(short[], rate)`, `EncodeMonoWav(byte[] pcm, rate)`. Écritures :
+  `WriteBgmTrack`, `WriteBgmManifest`, `ExtractBgm(soundBinPath, tickProfile, sink, log, notWritten)` -> `BgmSummary`
+  (piste par piste ; `notWritten` reçoit le chemin des pistes muettes ou en échec : l'extracteur y supprime le fichier
+  périmé, la bibliothèque ne supprime jamais), `WriteSfx`. `Program.cs` garde les enveloppes `ExtractDataFromBgm` /
+  `ExtractDataFromSoundBin` (lignes de console, création des dossiers, `DeleteStaleBgm`) ; `--render-bgm` utilise
+  `EncodeStereoWav`. Builds Release : `AlundraExtraction` 0 erreur, 3 avertissements propres (CS8625 de `new GameEngine(null!…)`
+  déplacé, + les 2 de la famille 1) ; `AlundraDataExtractor` 0 erreur, 6 (un déplacé) ; `Alundra.sln` : seules erreurs NU1605
+  (`AlundraGame`, `AlundraTools`). Extraction fraîche (`t1.2-f2/data-extracted`, `extract.log`) : 67 s, code 0,
+  `diff -rq` avec `t0.2/data-extracted-1` vide ; journal identique à `t0.2/extract-1.log` hors chemin
+  (« rendered=45 silent=1 failed=0 (of 46) », « sequencer=18 sfx=0 exporter=0 »).
 
 ### ⏳ T1.3 — Entrées par octets des lecteurs
 
