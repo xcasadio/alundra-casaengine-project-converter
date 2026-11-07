@@ -192,7 +192,7 @@ Proposition de l'agent, validée avec le plan.
 
 ## Phase 0 — Fondations et référence (G0)
 
-### ⏳ T0.1 — Worktree complet et branches
+### ✅ T0.1 — Worktree complet et branches
 
 - Objectif : initialiser dans le worktree les sous-modules au commit enregistré (analyseur `3cde0f8`, moteur
   `92d8e847`, sous-modules imbriqués compris) selon `docs/plan-audio-mix-exact-muet.md:191-197`, créer
@@ -202,6 +202,18 @@ Proposition de l'agent, validée avec le plan.
   et convertisseur construits à 0 erreur ; `Alundra.sln` construite à `3cde0f8` et sa liste d'erreurs relevée comme base
   (attendu : les 4 NU1605 de `t0.3-baseline.md:51-53`, à confirmer) ; licence EPPlus citée avec sa source.
 - Commit : `chore(generator): worktree submodules, branches and old-chain build` (plan seul).
+- Validation faite (2026-11-07) : cinq clones `--no-checkout` depuis le checkout principal puis `checkout --detach` du
+  commit enregistré — analyseur `3cde0f8`, `alundra-datas-analyser/MGUI` `d3e0cd12`, moteur `92d8e847`,
+  `CasaEngineMonogame/MGUI` `3db3c769`, `CasaEngineMonogame/NvgSharp` `9c0da031` ; `rev-parse --show-toplevel` de chacun
+  dans le worktree ; branche `chantier/project-generator` créée dans les clones de l'analyseur et du moteur (MGUI et
+  NvgSharp détachés, non touchés). Builds : `AlundraDataExtractor` Release 0 erreur ; convertisseur Debug 0 erreur ;
+  `Alundra.sln` (Debug) **base : 4 erreurs, 0 avertissement**, toutes NU1605 à la restauration (MonoGame
+  `Content.Builder.Task` et `Framework.DesktopGL` 3.8.5.1 → 3.8.4.1, exigés par MGUI) sur `AlundraGame` et
+  `AlundraTools`, comme `t0.3-baseline.md:51-53`. Licence d'EPPlus 8.0.6 : le paquet déclare
+  `<license type="file">license.md</license>` (`epplus.nuspec:7`) et `license.md` commence par « Polyform Noncommercial
+  License 1.0.0 » (cache NuGet `~/.nuget/packages/epplus/8.0.6/`) ; signalé à l'auteur (O2), rien décidé.
+  Espace disque au départ : 39 Go libres sur `D:` (96 % utilisés) ; en dessous de 10 Go libres, la tâche en cours passe
+  en ⚠️ avec la question à l'auteur.
 
 ### ⏳ T0.2 — Référence de l'ancienne chaîne et ensemble E
 
