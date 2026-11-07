@@ -140,3 +140,5 @@ This folder records the architecture decisions of this repository: architecture,
 
 | ADR-0124 | The magic pot is driven by A20 and C74 for the sprite type `0x199` alone, and A20 marks it with the logical Z marker | Accepted | 2026-11-02 |
 | ADR-0133 | The music is rendered on the PAL VBlank tick of the binary | Accepted | 2026-11-06 |
+| ADR-0136 | A standalone PS1 disc image library reads .iso and .bin/.cue images | Accepted | 2026-11-07 |
+| ADR-0137 | A new alundra-project-generator replaces the extractor and converter chain | Accepted | 2026-11-07 |
