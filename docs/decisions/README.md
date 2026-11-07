@@ -142,3 +142,4 @@ This folder records the architecture decisions of this repository: architecture,
 | ADR-0133 | The music is rendered on the PAL VBlank tick of the binary | Accepted | 2026-11-06 |
 | ADR-0136 | A standalone PS1 disc image library reads .iso and .bin/.cue images | Accepted | 2026-11-07 |
 | ADR-0137 | A new alundra-project-generator replaces the extractor and converter chain | Accepted | 2026-11-07 |
+| ADR-0139 | The project generator reads the analyser objects through an extraction library and a copied converter | Accepted | 2026-11-07 |

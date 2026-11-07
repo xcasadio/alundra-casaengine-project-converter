@@ -1,0 +1,399 @@
+# Plan agent IA — Générateur de projet `alundra-project-generator` (étape 2)
+
+Plan d'exécution de l'étape 2 du programme « générateur de projet Alundra » (étape 1 : `ai-agent/tasks/psx-disc-image-tasks.md`, close).
+Les décisions D1 → D11 ont été arbitrées avec l'auteur le 2026-11-07 : **ce plan les applique, il ne les rediscute pas**.
+Les points P1 → P12 sont des arbitrages proposés par l'agent : ils deviennent des décisions à l'approbation du plan.
+
+Ce fichier doit être mis à jour pendant le travail : l'icône au début de chaque tâche indique son statut courant.
+
+> **Quand écrire un plan** : dès que le travail demande plus d'un commit.
+> **Avant d'écrire le plan** : poser toutes les questions en une seule fois ; ne rien inventer, ne rien supposer.
+> **Après approbation** : exécution autonome, tâche par tâche ; arrêt uniquement sur ⚠️ Blocked.
+
+Décisions : ADR-0136, ADR-0137 et ADR-0139.
+
+## Objectif
+
+Livrer un nouveau projet `alundra-project-generator` qui lit l'image disque française d'Alundra (`.cue`/`.bin`, par
+`PsxDiscImage`) et écrit le projet CasaEngine **sans aucune donnée intermédiaire** : les calculs d'extraction de
+l'analyseur sont appelés en mémoire et le code du convertisseur, copié dans le nouveau projet, consomme directement les
+objets de l'analyseur.
+
+Critère d'acceptation : sur l'image France, le projet écrit par le générateur est identique, fichier par fichier et
+octet par octet, au projet écrit par l'ancienne chaîne (extracteur puis convertisseur) relancée depuis le même commit de
+l'analyseur, chaque projet écrit dans un dossier neuf et vide, à l'ensemble d'exclusion E près (ce qui diffère déjà
+entre deux lancements complets de l'ancienne chaîne, mesuré en T0.2) ; `report.json` n'est pas exclu en entier : il est
+comparé après la normalisation de P2 (racines de chemin remplacées par des jetons, puis masquage des seuls éléments JSON
+mesurés non déterministes, jamais d'une liste entière), compteurs, erreurs, avertissements et messages compris ; aucune sérialisation intermédiaire ne reste dans le générateur (recherches définies en T8.1) ; l'ancien
+extracteur et l'ancien convertisseur produisent toujours la même sortie qu'avant le chantier, à E près ; les durées des
+deux chaînes sont mesurées et rapportées, sans seuil (D11).
+
+## Programme (enveloppe)
+
+| Étape | Contenu | Plan |
+|---|---|---|
+| 1 | Bibliothèque `PsxDiscImage` | `ai-agent/tasks/psx-disc-image-tasks.md` (close, fusionnée dans `main` `45665e60`) |
+| 2 | Générateur `alundra-project-generator` | ce fichier |
+
+Relectures avant approbation (2026-11-07) : trois tours de `plan-verifier` frais, tous REVISE (deux angles au premier
+et au second tour, une relecture de clôture) ; chaque constat a été corrigé ; les trois derniers (recherches 2 et 3 de
+T8.1, inventaire des chemins de `report.json`) l'ont été après la relecture de clôture et n'ont pas été relus, le
+plafond de tours étant atteint : le plan n'a pas de verdict READY.
+
+Tranches de l'étape 2, chacune approuvable seule et validée par l'égalité de sortie :
+G0 fondations et référence · G1 bibliothèque d'extraction de l'analyseur · G2 import Tiled du moteur par contenu ·
+G3 générateur avec échafaudage · G4 à G7 lecture directe par famille · G8 retrait de l'échafaudage et clôture.
+
+## État vérifié du dépôt (2026-11-07)
+
+- `main` = `45665e60` (étape 1 fusionnée en avance rapide). Branche `chantier/project-generator` créée depuis `main`
+  dans le worktree `.claude/worktrees/project-generator` (`git worktree list`) ; sous-modules non initialisés.
+- Pointeurs de `main` : analyseur `3cde0f8`, moteur `92d8e847` (`git ls-tree main`). La copie de l'analyseur du
+  checkout principal est à `ec80ab1`, quatre commits derrière `3cde0f8`, sans divergence
+  (`git merge-base --is-ancestor ec80ab1 3cde0f8`, `git log ec80ab1..3cde0f8`). Les cartographies de découverte ont lu
+  cette copie : leurs numéros de ligne côté analyseur sont à revérifier à `3cde0f8` (T0.3) ; exemple vérifié :
+  `BgmExportRecord` a un champ `TickRate` à `3cde0f8` (`AlundraDataExtractor/Program.cs:166-167`) et pas à `ec80ab1`.
+- `chantier/theme3-moteur-script` ne diffère de `main` que dans `Alundra/`, `Alundra.Tests/` et `docs/`
+  (`git diff --name-only main chantier/theme3-moteur-script`) : le convertisseur est le même.
+- Extracteur (à `3cde0f8`) : tout le code d'extraction est dans `AlundraTools/AlundraDataExtractor/Program.cs`
+  (1 753 lignes), `internal class Program` (ligne 16), en fonctions `private static` qui calculent puis écrivent leurs
+  fichiers, par exemple `ExtractDataFromBgm` (211), `RenderBgmTrackUntilLoop` (321), `ExtractDataFromSoundBin` (534),
+  `CreateGameEngine` (726), `WriteStereoWav` (948), `ExtractDataFromScreenFolder` (1338), `ExtractDataFromDatasBin`
+  (1572). `GameMapHelper` et `TiledMapExporter` sont des `public static class` du même exécutable ; `FontCharTile` et
+  `GameMapTilesheetLayout` sont `internal`, `SpriteSheetTile` est un `record` sans modificateur.
+- Le mode par défaut de l'extracteur lit 9 fichiers du disque : `DATA/DATAS.BIN`, `DATA/BALANCE.BIN`,
+  `DATA/SOUND.BIN`, `DATA/ETC_RES.R`, `ALUN_CD.EXE`, `CLOSING.EXE`, `TAKI/SCREEN/FONT3.TIM`, `TAKI/SCREEN/WIND.CL`,
+  `TAKI/SCREEN/WIND.TX` (découverte, `Program.cs` et lecteurs de l'analyseur ; à revérifier à `3cde0f8`, T0.3).
+  Huit lecteurs de l'analyseur ouvrent ces fichiers par chemin : `DatasBin`, `SoundBin`, `AlunCdExe`,
+  `ClosingExeInspector`, `BalanceBin`, `EtcResR`, `EtcResUsa`, `Font3` ; `DatasBin` et `SoundBin` rouvrent leur fichier
+  plus tard (découverte, vérifié par le relecteur critique : `DatasBin.cs:57`, `SoundBin.cs:51`, `:83`, `:183`, `:212`).
+- L'analyseur n'a aucun projet de tests à `3cde0f8` (`git ls-tree -r --name-only 3cde0f8 | grep -i tests.csproj` :
+  rien) ; solution `AlundraTools/Alundra.sln`, versions centralisées dans `Directory.Build.props`.
+- Convertisseur : environ 70 lectures de `data-extracted/` (estimation par recherche textuelle) ; il recopie tels quels
+  les WAV (`Writers/AudioWriter.cs:169`), les `.tmj` (`Writers/TileMapWriter.cs:61`, vu) et les PNG
+  (`Writers/TextureAssetWriter.cs:49`) ; il écrit `Sprites/hero/hero_effects.json` avec le texte brut d'un sous-arbre
+  du JSON de carte (`Writers/SpriteWriter.cs:1140`, vu) ; `Writers/UiWriter.cs:286` cherche `BalanceRecords` (vu) alors
+  que le champ de l'analyseur est `EntriesBySpriteIndex` (relecteur critique), ce compteur du rapport vaut donc 0.
+  Il lit aussi, hors `data-extracted/`, 11 CSV liés depuis `alundra-datas-analyser/AlundraTools/AlundraTools/` et
+  `maps.json` (`alundra-casaengine-project-converter.csproj:20-88`, `Program.cs:26`).
+- Moteur : `EditorAssetImportService.ImportTiledMap(string sourceFilePath, string destinationFilePath)`
+  (`CasaEngineMonogame/CasaEngine.EditorServices/EditorAssetImportService.cs:76`) ; le `.tmj` est lu par
+  `File.ReadAllText` (`Tiled/TiledMapImporter.cs:117`, vu) et l'image du jeu de tuiles est recopiée par `File.Copy`
+  (`EditorAssetImportService.cs:703`, vu). ADR du moteur : dernière `0077` (`git ls-tree … docs/decisions`).
+- Déterminisme de l'ancienne chaîne : identifiants d'assets déterministes (`Ids.cs:7`) ; `report.json` contient des
+  durées ; le chantier E9.d a mesuré un second export dont la différence était contenue dans `{report.json}`
+  (`docs/plan-e9d-mode-cellulaire.md:285` et `:318-324`). Outils de manifeste : `docs/plan-bgm-tick-pal-annexe/tools/`
+  (`manifest.py`, `diff_manifests.py`). Dernier rapport réel du checkout principal (`alundra-project/report.json`,
+  export du 2026-11-07 04:44, lu par un script) : 22 chaînes, 0 erreur, 6 avertissements, 7 messages ; une seule chaîne
+  contient la racine du dossier de sortie, `Messages[0]` (« Created project file … in 'alundra-project' », écrit par
+  `Writers/ProjectWriter.cs:93`) ; `Messages[4]` contient un chemin relatif du projet (« FirstWorldLoaded set to
+  'Maps\The Klark\…\Ship Klark (beginning)-389.world' ») et `Messages[6]` cite le fichier intermédiaire
+  `BALANCE.BIN.json` (texte écrit par `Writers/UiWriter.cs:292-293`) ; deux avertissements citent `maps.json` ; les durées sont `Metrics.TotalDurationSeconds` et `Metrics.PhaseDurationsSeconds`
+  (`ConversionReport.cs:23-25`, `:134-136`). La solution de l'analyseur avait, à la base du chantier BGM, 4 erreurs NU1605
+  à la restauration sur `AlundraGame.csproj` et `AlundraTools.csproj`, sans rapport avec l'extracteur
+  (`docs/plan-bgm-tick-pal-annexe/t0.3-baseline.md:51-53`). Durées d'export complet relevées : 38 s (`docs/plan-conversion-agent-ia.md:489`),
+  57 s et 62 s (`docs/plan-e9-backdrops-residus.md:496`) ; aucune durée d'extraction relevée. L'extracteur lit
+  `EntityNames.csv` dans son dossier de sortie et s'arrête sans lui ; son profil de lancement pointe vers
+  `remaster-data-extracted`, d'où `--no-launch-profile` (`docs/plan-bgm-tick-pal-annexe/t0.3-baseline.md:36-41`).
+  `Directory.Build.props:14` de l'analyseur fixe `EPPlusVersion` à `8.0.6`.
+- Procédure de worktree avec sous-modules : `docs/plan-audio-mix-exact-muet.md:191-197` (`git clone --no-checkout`
+  depuis le checkout local, `checkout` du commit enregistré, sous-modules imbriqués, contrôle `rev-parse
+  --show-toplevel`) ; rapatriement des branches de sous-modules par l'auteur (`:943-951`).
+- ADR du dépôt : la plus haute est `0138` (sur `chantier/theme3-moteur-script`) ; ce plan prend `0139`.
+
+## Décisions verrouillées
+
+| Réf | Décision |
+|---|---|
+| D1 | Fusion profonde : le générateur consomme directement les objets de l'analyseur, sans JSON ni PNG intermédiaires, même en mémoire (auteur, 1B). |
+| D2 | Le code du convertisseur est copié dans le nouveau projet ; l'ancien convertisseur reste en l'état et sert à comparer (auteur, 2C ; ADR-0137). |
+| D3 | France seulement : les autres versions sont refusées avec un message clair (auteur, 3). |
+| D4 | L'étape 1 est fusionnée dans `main` (fait, `45665e60`) ; l'étape 2 part de `main` (auteur, 4). |
+| D5 | L'import Tiled du moteur reçoit une entrée par contenu, par des commits dans `CasaEngineMonogame` (auteur, 5). |
+| D6 | Le générateur référence le code de l'analyseur, il ne le copie pas (ADR-0137). |
+| D7 | L'ancienne chaîne est conservée pour comparer les sorties (ADR-0137). |
+| D8 | Une nouvelle bibliothèque de l'analyseur reçoit les calculs d'extraction, séparés de l'écriture des fichiers ; l'ancien extracteur et le générateur la référencent (auteur, 1A). |
+| D9 | Progression par échafaudage provisoire : sortie complète comparable dès G3, une famille convertie par tranche, échafaudage retiré à la fin (auteur, 2A). |
+| D10 | Les tests du convertisseur ne sont pas copiés ; garantie par l'égalité de bout en bout et des tests ciblés par famille (auteur, 3A). |
+| D11 | Les durées des deux chaînes sont mesurées et rapportées, sans seuil d'acceptation (auteur, 4A). |
+
+## Points à valider (proposés par l'agent)
+
+| Réf | Proposition |
+|---|---|
+| P1 | Dossier de travail hors dépôt pour les gros fichiers : `D:/development/repo/alundra-generator-work/` (extraction fraîche, projets A, A′ et B, manifestes ; plusieurs Go). Il n'est jamais indexé ; sa suppression en fin de chantier se fait seulement sur l'accord de l'auteur. |
+| P2 | Référence : l'ancienne chaîne relancée depuis l'analyseur `3cde0f8` sur `D:/development/repo/Alundra Remake/Alundra (France)/Alundra (France)_extracted`, jamais la copie `data-extracted/` du dépôt. Chaque lancement (extraction, conversion, génération) écrit dans un dossier neuf et vide du dossier de travail, avec des chemins absolus et `--no-launch-profile` pour chaque exécutable (les profils de lancement de l'extracteur et du convertisseur pointent ailleurs). Comparaison par manifeste SHA-1 de tout le projet (outils copiés de `docs/plan-bgm-tick-pal-annexe/tools/` dans l'annexe) ; E = ce qui diffère entre deux lancements complets de l'ancienne chaîne (T0.2). `report.json` est comparé après une normalisation en deux temps : (1) dans chaque chaîne de `Messages`, `Warnings`, `WarningsByCategory` et `Errors`, la racine absolue de sortie du lancement est remplacée par `<OUT>` et sa racine d'entrée par `<IN>` (dossier `data-extracted-N` pour l'ancienne chaîne, chemin de l'image pour le générateur) ; (2) seuls les éléments JSON nommés un par un et mesurés non déterministes sont masqués (attendus : `Metrics.TotalDurationSeconds` et chaque valeur de `Metrics.PhaseDurationsSeconds`, `ConversionReport.cs:23-25`, `:134-136`) ; masquer une liste ou un objet entier est interdit. Toute autre différence fait échouer la tâche. Les chaînes tournent dans des processus séparés (état global : `EngineEnvironment.ProjectPath`, catalogue d'assets, options JSON statiques de l'extracteur). |
+| P3 | La bibliothèque s'appelle `AlundraExtraction` (`alundra-datas-analyser/AlundraTools/AlundraExtraction/`, `net9.0-windows`, référence `AlundraEngine`), ajoutée à `Alundra.sln`. Elle reçoit les classes d'aide de l'extracteur, la partie calcul de chaque fonction d'extraction, **et tous les sérialiseurs et encodeurs du mode par défaut** (options JSON avec `ByteArrayAsNumbersConverter`, enregistrement PNG, écriture des WAV, export Tiled), en API publique ; l'extracteur ne garde que l'appel à cette API et l'écriture sur disque. Le générateur ne référence aucun projet exécutable de l'analyseur. Chaque déplacement est prouvé sans effet : extraction fraîche identique à celle de T0.2 (`diff -rq` vide, l'extraction étant mesurée répétable en T0.2). |
+| P4 | Les lecteurs de l'analyseur reçoivent des entrées par octets **en plus** de leurs entrées par chemin, qui restent ; rien ne change pour le jeu (`AlundraGame`). |
+| P5 | L'entrée par contenu du moteur s'ajoute à l'entrée par chemin, qui reste ; ADR du moteur au numéro libre au moment de la tâche ; tests dans `CasaEngine.Tests` (construit explicitement, il n'est pas dans la solution du moteur). |
+| P6 | Ligne de commande du générateur : `alundra-project-generator <image .cue/.bin/.iso> <dossier de sortie> [--phase N] [--maps …] [--no-verify]`, mêmes phases et même `report.json` que le convertisseur ; la règle d'identification de la version France est mesurée sur les 9 images locales de l'étape 1 en T3.2, jamais supposée. |
+| P7 | Échafaudage (D9) : un magasin en mémoire indexé par les mêmes chemins relatifs que `data-extracted/`, rempli avec les sérialiseurs et encodeurs d'`AlundraExtraction` (les mêmes que ceux de l'extracteur) ; dans la copie du convertisseur seulement, **tout** accès au dossier d'entrée passe par une interface sur ce magasin (`File.Exists`, `Directory.Exists`, `Directory.EnumerateFiles`, lectures, copies verbatim vers la sortie, décodage `new Bitmap(path)`). L'import Tiled du moteur passe par l'entrée par contenu de T2.1 : texte du `.tmj` et octets de l'image depuis le magasin, objet jeu de tuiles du moteur construit (pendant l'échafaudage) à partir du `.tsj` du magasin, puis (T7.1) directement depuis le modèle de jeu de tuiles d'`AlundraExtraction` ; aucun fichier intermédiaire n'est écrit sur disque, même temporaire. Chaque tranche G4-G7 retire sa famille du magasin ; T8.1 retire le magasin et l'interface. |
+| P8 | Nouveau projet de tests `alundra-project-generator.Tests` : tests ciblés par famille et un test d'égalité de bout en bout opt-in (trait `Category=Generator`, variables d'environnement pour l'image et le manifeste de référence, échec explicite si elles manquent, jamais de saut silencieux). |
+| P9 | Les défauts existants du convertisseur trouvés en route (par exemple `UiWriter.cs:286`) sont recopiés tels quels, pour garder l'égalité, et listés pour l'auteur dans « Points ouverts » ; ils ne sont pas corrigés dans ce chantier. |
+| P10 | Périmètre : seul le mode par défaut de l'extracteur passe dans le générateur ; les modes d'analyse (`--trace-bgm`, `--render-bgm`, `--verify-bgm`, `--probe-portraits`, `--extract-movies`, etc.) restent dans l'ancien extracteur ; pistes XA et films non ajoutés (ADR-0076 reste un chantier à part). |
+| P11 | Branches : `chantier/project-generator` dans le dépôt et dans les clones des sous-modules du worktree (analyseur depuis `3cde0f8`, moteur depuis `92d8e847`) ; chaque tâche committe dans le ou les dépôts qu'elle touche, puis met à jour le pointeur du parent ; jamais de push ; le rapatriement des branches de sous-modules et la fusion restent à l'auteur. |
+| P12 | Licence : `AlundraEngine` dépend d'EPPlus (`Directory.Build.props:14`, `8.0.6`) ; sa licence n'est écrite nulle part dans le dépôt lu. Le générateur l'hérite par référence ; T0.1 relève la licence déclarée par le paquet et la signale à l'auteur, sans rien décider. |
+
+## Règles d'exécution pour l'agent
+
+- **Branches** : P11. Ne jamais committer sur `main` ni sur `master` d'un sous-module.
+- **Une seule tâche à la fois**, icône `⏳` → `🚧` au début, `✅`, `🧪` ou `⚠️` à la fin avec une note de validation ;
+  **un commit par tâche et par dépôt touché**, qui inclut la mise à jour de ce fichier ; message en anglais
+  `type(area): summary`.
+- **Commandes git** : une commande git par appel Bash, en `git -C "<chemin absolu Windows avec />"` (hook anti-`main`).
+- **Ne jamais pousser** ; la fusion reste une décision de l'auteur.
+- **Ne rien inventer** : toute API, tout fichier, toute règle vient du dépôt, d'une réponse de l'auteur ou d'une
+  documentation citée ; tout chiffre est mesuré avec sa commande ou son script. Sinon ⚠️, question dans « Points
+  ouverts », arrêt.
+- **Build et tests** : chaque tâche construit ce qu'elle touche et lance les tests concernés au premier plan avec
+  `--blame-hang-timeout`. 0 erreur sur les projets touchés (`AlundraEngine`, `AlundraExtraction`, `AlundraDataExtractor`,
+  le générateur et ses tests, les projets du moteur touchés, `CasaEngine.Tests`) ; pour la solution de l'analyseur
+  `Alundra.sln`, aucune erreur nouvelle par rapport à la base relevée en T0.1.
+- **Preuve d'égalité** (état initial et commandes de T0.2, dossiers neufs et vides) : toute tâche qui touche l'analyseur
+  prouve que l'extraction fraîche n'a pas bougé (`diff -rq` avec celle de T0.2, hors l'ensemble de différences
+  d'extraction mesuré en T0.2, attendu vide) ; toute tâche qui touche le générateur à partir de G3 prouve que son projet
+  égale le projet A hors E, `report.json` normalisé compris ; toute tâche qui touche le moteur prouve que l'ancien
+  convertisseur produit encore le projet A hors E.
+- **Ne jamais indexer** les modifications préexistantes de l'auteur ; `git add` fichier par fichier.
+- **Langue** : plan en français ; code, commentaires, commits, README et ADR en anglais.
+- **Disque** : aucune donnée du jeu dans les dépôts ; seulement des faits mesurés et des empreintes.
+
+## Budget et retour arrière
+
+Proposition de l'agent, validée avec le plan.
+
+- **Essais par tâche** : au plus deux passes « corriger puis relancer la validation » après le premier échec ; ensuite
+  ⚠️ et arrêt.
+- **Durées** : jamais un critère d'acceptation (D11) ; elles sont seulement mesurées et rapportées. Garde contre les
+  blocages : tests sous `--blame-hang-timeout` ; un lancement complet (extraction, conversion ou génération) qui ne se
+  termine pas dans trois fois la durée mesurée en T0.2 pour l'étape équivalente est arrêté et la tâche passe en ⚠️ avec la
+  question à l'auteur, sans jugement sur la sortie.
+- **Retour arrière** : le travail vit sur les branches `chantier/project-generator` (parent et clones des sous-modules
+  du worktree) et dans le dossier de travail P1 ; abandonner = ne pas fusionner, supprimer les branches et le worktree ;
+  annuler une tâche = `git revert` de son ou ses commits. `main`, le checkout principal et ses sous-modules ne sont
+  jamais touchés.
+
+## Légende des statuts
+
+- ⏳ Todo · 🚧 In progress · 🧪 Needs testing · ✅ Done · ⚠️ Blocked.
+
+## Validation globale
+
+- Projets construits : projets touchés à 0 erreur (`AlundraEngine`, `AlundraExtraction`, `AlundraDataExtractor`,
+  `CasaEngine.Tests`, `alundra-project-generator` et ses tests) ; `Alundra.sln` sans erreur nouvelle par rapport à T0.1.
+- Tests : `CasaEngine.Tests` (filtre de la tâche moteur), `alundra-project-generator.Tests` (unitaires), puis le test
+  `Category=Generator` avec l'image France et le manifeste de référence : vert.
+- Ancien extracteur : extraction fraîche identique à celle de T0.2. Ancien convertisseur : projet identique au projet A.
+- Générateur : projet égal au projet A hors E, `report.json` normalisé compris ; recherches de T8.1 conformes.
+- Durées des deux chaînes rapportées (D11).
+- `verifier` frais à la clôture (T8.2) : CONFIRMED.
+
+---
+
+## Phase 0 — Fondations et référence (G0)
+
+### ⏳ T0.1 — Worktree complet et branches
+
+- Objectif : initialiser dans le worktree les sous-modules au commit enregistré (analyseur `3cde0f8`, moteur
+  `92d8e847`, sous-modules imbriqués compris) selon `docs/plan-audio-mix-exact-muet.md:191-197`, créer
+  `chantier/project-generator` dans chaque clone, construire l'ancienne chaîne (extracteur, convertisseur) et relever
+  la licence déclarée du paquet EPPlus (P12).
+- Validation : `git -C <sous-module> rev-parse --show-toplevel` pointe dans le worktree ; commits attendus ; extracteur
+  et convertisseur construits à 0 erreur ; `Alundra.sln` construite à `3cde0f8` et sa liste d'erreurs relevée comme base
+  (attendu : les 4 NU1605 de `t0.3-baseline.md:51-53`, à confirmer) ; licence EPPlus citée avec sa source.
+- Commit : `chore(generator): worktree submodules, branches and old-chain build` (plan seul).
+
+### ⏳ T0.2 — Référence de l'ancienne chaîne et ensemble E
+
+- Objectif : dans le dossier de travail (P1), deux lancements complets et indépendants de l'ancienne chaîne, chacun dans
+  des dossiers neufs et vides : extraction de `Alundra (France)_extracted` par l'extracteur de `3cde0f8` vers
+  `data-extracted-1` puis `data-extracted-2` (`--no-launch-profile`, chemins absolus, et `EntityNames.csv` suivi par
+  l'analyseur déposé là où l'extracteur le cherche, `docs/plan-bgm-tick-pal-annexe/t0.3-baseline.md:36-41`) ; conversion
+  de chacun vers les projets A (depuis `data-extracted-1`) et A′ (depuis `data-extracted-2`), aussi avec
+  `--no-launch-profile` et des chemins absolus. Puis : ensemble de différences d'extraction = `diff -rq` des deux
+  extractions (attendu vide) ; manifestes de A et A′ (outils copiés dans `ai-agent/tasks/project-generator/tools/`) ;
+  E = ce qui diffère entre A et A′ ; pour `report.json` : l'inventaire de toutes ses chaînes qui contiennent un chemin
+  absolu (racines), un chemin relatif ou un nom de fichier intermédiaire (au minimum `Messages[0]`, `[4]` et `[6]`),
+  puis le script de comparaison normalisée de P2 (jetons `<OUT>`/`<IN>`, puis masque élément par élément) dans l'annexe,
+  avec la liste exacte des éléments JSON masqués ; durées de chaque extraction et conversion ; comparaison informative
+  de `data-extracted-1` avec la copie du dépôt.
+- Validation : `ai-agent/tasks/project-generator/reference.md` donne l'état initial (dossiers vides), les commandes
+  exactes, les durées, les empreintes des manifestes, l'ensemble de différences d'extraction, E, l'inventaire des
+  chaînes à chemin et le masque élément par élément de `report.json` (aucune liste ni objet entier) ; les rapports
+  normalisés de A et A′ sont égaux ; tout élément de E autre que les durées masquées est expliqué, sinon ⚠️ ; une chaîne
+  qui cite un fichier intermédiaire au-delà de la racine (par exemple `<IN>/data/...`) reçoit une règle écrite dans
+  `mapping.md` (T0.3) ou passe en ⚠️ ; le script échoue sur deux modifications faites à la main, testées séparément : un
+  compteur changé, et un message ou avertissement changé ou supprimé (preuves notées).
+- Commit : `test(generator): old-chain reference project and its exclusion set`
+
+### ⏳ T0.3 — Contrat de correspondance à `3cde0f8`
+
+- Objectif : écrire `ai-agent/tasks/project-generator/mapping.md`, en trois sections :
+  1. **Entrées** : tout ce que lit le mode par défaut de l'extracteur à `3cde0f8` — fichiers du disque (la liste des 9
+     de « État vérifié » confirmée ou corrigée), CSV et tout autre fichier (dont `EntityNames.csv`) — avec fichier:ligne,
+     et pour chacune la façon dont elle parviendra au générateur (octets lus par `PsxDiscImage`, ou fichier lié comme
+     dans le convertisseur) ;
+  2. **Correspondance** : pour chaque lecteur et rédacteur du convertisseur, les fichiers intermédiaires lus, les champs
+     utilisés et leur source dans l'analyseur à `3cde0f8` (type et membre, ou fonction, fichier:ligne), et les valeurs
+     calculées seulement à l'écriture (atlas, numérotation des tuiles Tiled, dédoublonnage des tuiles de fenêtre, rendu
+     BGM, drapeaux de cellule…) ;
+  3. **Octets de sortie** : pour chaque fichier intermédiaire qui finit tel quel ou en partie dans le projet (PNG, WAV,
+     `.tmj`, et `Sprites/hero/hero_effects.json`, texte brut d'un sous-arbre imbriqué du JSON de carte écrit par
+     `GetRawText`, `SpriteWriter.cs:1140`), le sérialiseur ou l'encodeur qui le produit et la méthode qui en reproduira
+     les octets exacts — pour `hero_effects.json` : sa profondeur d'imbrication et ses options à `3cde0f8`, et la méthode
+     retenue (par exemple sérialiser les enregistrements avec les options de l'extracteur puis préfixer chaque ligne
+     intérieure de l'indentation de cette profondeur), à valider par le test ciblé de T6.1.
+  Point de départ : les quatre cartographies de découverte (lues à `ec80ab1`), revérifiées ligne à ligne.
+- Validation : chaque ligne porte une référence vérifiée à `3cde0f8` ; les contradictions de la découverte (sens de
+  `MapMusicIndex`/`MapSoundGroupIndex`, `Frames` au-delà de `NumberOfFrames`, `Height ≥ 128` dans les drapeaux) sont
+  tranchées par lecture ou mesure, ou deviennent des points ouverts.
+- Commit : `docs(generator): field-level mapping from the converter inputs to the analyser objects`
+
+## Phase 1 — Bibliothèque d'extraction de l'analyseur (G1, D8)
+
+### ⏳ T1.1 — `AlundraExtraction` et classes d'aide
+
+- Objectif : créer le projet (P3), y déplacer sans changement de comportement les classes d'aide de l'extracteur
+  (`GameMapHelper`, `TiledMapExporter`, `FontCharTile`, `SpriteSheetTile`, `GameMapTilesheetLayout`,
+  `ByteArrayAsNumbersConverter` et ce dont elles dépendent), l'extracteur la référençant.
+- Validation : `AlundraExtraction` et `AlundraDataExtractor` à 0 erreur, `Alundra.sln` sans erreur nouvelle par rapport à
+  la base T0.1 ; extraction fraîche identique à T0.2 (`diff -rq` vide).
+- Commits : analyseur `refactor(extraction): AlundraExtraction library with the extractor helpers` ; parent : pointeur.
+
+### ⏳ T1.2 — Séparer calcul et écriture
+
+- Objectif : pour chaque fonction d'extraction du mode par défaut, mettre dans `AlundraExtraction` la partie calcul
+  **et** le sérialiseur ou l'encodeur de chaque fichier produit (options JSON, PNG, WAV, Tiled), en API publique qui rend
+  des objets, des images en mémoire, des échantillons ou des octets déjà encodés ; l'extracteur ne garde que l'appel à
+  cette API et l'écriture sur disque ; ordre : texte et UI, audio, sprites et effets, cartes et Tiled. Une sous-tâche et
+  un commit par famille.
+- Validation : à chaque commit, extraction fraîche identique à T0.2.
+- Commits : analyseur `refactor(extraction): <family> computation separated from file writing` ; parent : pointeurs.
+
+### ⏳ T1.3 — Entrées par octets des lecteurs
+
+- Objectif : `DatasBin`, `SoundBin` (sans réouverture du fichier), `AlunCdExe`, `ClosingExeInspector`, `BalanceBin`,
+  `EtcResR`, `EtcResUsa`, `Font3` et la lecture de `FONT3.TIM` reçoivent une entrée par octets en plus de leur entrée par
+  chemin (P4) ; le nom logique d'un fichier, quand il sert à nommer une sortie, est passé explicitement.
+- Validation : extraction fraîche identique à T0.2 en passant par les nouvelles entrées (lecture des fichiers du disque
+  listés en section « Entrées » de `mapping.md`, en octets) ; solution de l'analyseur construite.
+- Commits : analyseur `feat(engine): byte-array entry points for the disc file readers` ; parent : pointeur.
+
+## Phase 2 — Import Tiled du moteur par contenu (G2, D5)
+
+### ⏳ T2.1 — Entrée par contenu
+
+- Objectif : une surcharge d'import qui reçoit le texte du `.tmj` (un fichier du projet : le convertisseur le recopie
+  tel quel, `TileMapWriter.cs:61`), un résolveur des jeux de tuiles externes qui rend **un objet jeu de tuiles du modèle
+  d'import du moteur, jamais du texte** (le `.tsj` n'est pas un fichier du projet : en faire du texte en mémoire serait
+  une donnée intermédiaire, D1), et les octets de l'image ; elle produit les mêmes `.tileset`, `.tileMap` et `.texture`
+  que l'entrée par chemin (P5) ; ADR du moteur.
+- Validation : tests `CasaEngine.Tests` : pour plusieurs cartes synthétiques, l'import par contenu et l'import par
+  chemin écrivent des fichiers identiques ; l'ancien convertisseur, inchangé, produit encore le projet A hors E.
+- Commits : moteur `feat(editor-services): Tiled map import from content` + ADR ; parent : pointeur.
+
+## Phase 3 — Générateur avec échafaudage (G3, D2, D9)
+
+### ⏳ T3.1 — Projet copié
+
+- Objectif : `alundra-project-generator/` = copie des sources du convertisseur de `main` (`45665e60`), de `maps.json` et
+  des liens vers les 11 CSV ; nouveaux `Program` et options (P6) ; références `PsxDiscImage`, `AlundraExtraction`,
+  moteur ; projet de tests `alundra-project-generator.Tests` (P8) ; les deux ajoutés au `.slnx`.
+- Validation : build ; `dotnet sln … list`.
+- Commit : `feat(generator): project copied from the converter, new command line`
+
+### ⏳ T3.2 — Identification de la version France
+
+- Objectif : mesurer sur les 9 images locales, par `PsxDiscImage`, ce qui distingue la version France (par exemple la
+  ligne `BOOT` de `SYSTEM.CNF`) ; règle choisie sur la mesure ; refus explicite des autres images.
+- Validation : tests sur les 9 images (opt-in) : France acceptée, les 8 autres refusées avec le message attendu.
+- Commit : `feat(generator): accept the French disc only`
+
+### ⏳ T3.3 — Chaîne complète par échafaudage
+
+- Dépend de T1.2, T1.3 (API d'`AlundraExtraction`, entrées par octets) et de T2.1 (import Tiled par contenu, P7).
+- Objectif : image → octets des fichiers du disque de la section « Entrées » de `mapping.md` → objets de l'analyseur →
+  calculs et encodeurs d'`AlundraExtraction` → magasin en mémoire (P7) → code copié qui lit le magasin par l'interface,
+  import Tiled par contenu → projet B, dans un dossier neuf et vide ; les entrées hors disque (CSV, `maps.json`)
+  arrivent comme dans le convertisseur, selon la même section.
+- Validation : manifeste de B égal à celui de A hors E ; `report.json` normalisé égal (script de T0.2), dont aucune
+  erreur « Tiled import failed » ; les `.tileMap`, `.tileset`, `.texture` et PNG de jeux de tuiles de toutes les cartes
+  présents et égaux à ceux de A ; durée de la génération relevée.
+- Commit : `feat(generator): end-to-end generation through the transitional in-memory store`
+
+## Phases 4 à 7 — Lecture directe par famille (G4-G7, D1)
+
+Pour chaque tâche : réécrire les lecteurs et rédacteurs copiés de la famille pour consommer les objets de l'analyseur
+selon `mapping.md`, écrire directement les fichiers du projet recopiés autrefois avec les encodeurs d'`AlundraExtraction`
+(mêmes options), retirer la famille du magasin, ajouter des tests ciblés. Validation : B égal à A hors E, `report.json`
+normalisé compris (compteurs, erreurs et avertissements de la famille inchangés) ; tests verts.
+
+### ⏳ T4.1 — Texte, interface, police, balance, carte mémoire, générique, écran de chargement
+- Commit : `feat(generator): text and UI read from the analyser objects`
+
+### ⏳ T5.1 — Audio (musiques et effets sonores)
+- Commit : `feat(generator): audio written from the rendered samples`
+
+### ⏳ T6.1 — Sprites, effets, portraits, objets
+- `Sprites/hero/hero_effects.json` est produit par la méthode de `mapping.md` (section « Octets de sortie ») ; un test
+  ciblé le compare octet pour octet à la copie du projet A, et cette sérialisation figure dans la liste d'exceptions de
+  T8.1 (elle écrit un fichier du projet, pas une donnée intermédiaire).
+- Commit : `feat(generator): sprites and effects read from the analyser objects`
+
+### ⏳ T7.1 — Cartes, tuiles, cellules, navigation, fonds, événements, mondes
+- Dépend de T2.1 (import Tiled par contenu). L'objet jeu de tuiles du moteur est construit directement depuis le modèle
+  de jeu de tuiles d'`AlundraExtraction`, sans `.tsj` ; seul le texte du `.tmj`, fichier du projet, est produit.
+- Commit : `feat(generator): maps read from the analyser objects`
+
+## Phase 8 — Retrait de l'échafaudage et clôture (G8)
+
+### ⏳ T8.1 — Retrait de l'échafaudage
+
+- Objectif : supprimer le magasin en mémoire et l'interface d'entrée ; prouver qu'aucune donnée intermédiaire ne reste.
+- Recherches sur les sources du générateur (`alundra-project-generator/`, hors `bin/` et `obj/`), chacune citée avec sa
+  commande et son résultat dans la note de validation :
+  1. les noms de types du magasin et de l'interface de P7 : 0 occurrence ;
+  2. dans les **littéraux de chaîne** seulement (les commentaires ne comptent pas), en recherche sensible à la casse (le
+     projet écrit `Data/`, `UI/`, `Sounds/`, qui ne doivent pas compter), les chemins et noms de `data-extracted/` ;
+     seule exception admise : un texte de rapport identique, octet pour octet, à une chaîne du `report.json` normalisé du
+     projet A, nommé dans la liste d'exceptions (au moins le message de `Writers/UiWriter.cs:292-293`, `Messages[6]`) ;
+     motifs : (`data/`, `ui/`, `sound/`, `memorycard/`, `closing/`, `tiled/`,
+     `map_alundra.json`, `map_` suivi d'un indice et de `.json`, `_spritesheet.png`, `_effectsheet.png`,
+     `_tilesheet.png`, `_tileset.tsj`, `.alundra.json`, `bgm.json`, `sfx.json`, `BALANCE.BIN.json`, `ETC_RES.R.json`,
+     `font3.json`, `wind.json`) : 0 occurrence ;
+  3. `JsonSerializer.Serialize`, `JsonDocument.Parse`, `JsonNode.Parse`, `new Bitmap(`, `Image.FromStream`,
+     `Image.FromFile` : chaque occurrence restante écrit ou relit un fichier **du projet**, ou lit une entrée hors disque
+     de la section « Entrées » de `mapping.md` (par exemple `maps.json` par `Readers/MapCatalogReader.cs:98`, les CSV),
+     et figure dans une liste d'exceptions nommées avec sa raison (dont la méthode de `hero_effects.json`) ; toute autre
+     occurrence fait échouer la tâche ;
+  4. l'entrée par chemin `ImportTiledMap(string, string)` du moteur : 0 appel ;
+  5. la sérialisation faite pour le générateur hors de ses sources : liste de toutes les API d'`AlundraExtraction`
+     qu'il appelle et qui rendent du texte JSON ou des octets PNG, WAV ou autre ; chacune doit aboutir à un fichier du
+     projet (écrit tel quel ou passé à l'import du moteur comme contenu d'un fichier du projet) et figurer dans la liste
+     d'exceptions nommées ; toute autre fait échouer la tâche.
+- Validation : B égal à A hors E, `report.json` normalisé compris ; durées des deux chaînes rapportées (D11).
+- Commit : `refactor(generator): transitional store removed`
+
+### ⏳ T8.2 — Documentation, ADR, vérification indépendante
+
+- Objectif : README du générateur ; ADR-0139 mise à jour si un choix a changé (nouvelle ADR sinon) ; `verifier` frais
+  sur le critère d'acceptation ; rapport de fin.
+- Validation : CONFIRMED.
+- Commit : `docs(plan): project-generator closed`
+
+---
+
+## Points ouverts
+
+| Réf | Sujet | Tâche concernée |
+|---|---|---|
+| O1 | Défaut existant du convertisseur recopié tel quel : `UiWriter.cs:286` cherche `BalanceRecords`, le champ de l'analyseur est `EntriesBySpriteIndex` ; le compteur du rapport vaut toujours 0. À corriger plus tard dans les deux chaînes si l'auteur le souhaite (P9). | T4.1 |
+| O2 | Licence d'EPPlus héritée par le générateur (P12). | T0.1 |
+
+## Hors périmètre
+
+- Les modes d'analyse de l'extracteur, les pistes XA, les films (P10).
+- Toute autre version du jeu que la France (D3).
+- La suppression de l'ancienne chaîne (une décision ultérieure, ADR-0137).
+- La correction des défauts existants du convertisseur (P9).
+- Le push et la fusion.
