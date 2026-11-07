@@ -286,7 +286,7 @@ Proposition de l'agent, validée avec le plan.
 
 ## Phase 1 — Bibliothèque d'extraction de l'analyseur (G1, D8)
 
-### ⏳ T1.1 — `AlundraExtraction` et classes d'aide
+### ✅ T1.1 — `AlundraExtraction` et classes d'aide
 
 - Objectif : créer le projet (P3), y déplacer sans changement de comportement les classes d'aide de l'extracteur
   (`GameMapHelper`, `TiledMapExporter`, `FontCharTile`, `SpriteSheetTile`, `GameMapTilesheetLayout`,
@@ -294,6 +294,15 @@ Proposition de l'agent, validée avec le plan.
 - Validation : `AlundraExtraction` et `AlundraDataExtractor` à 0 erreur, `Alundra.sln` sans erreur nouvelle par rapport à
   la base T0.1 ; extraction fraîche identique à T0.2 (`diff -rq` vide).
 - Commits : analyseur `refactor(extraction): AlundraExtraction library with the extractor helpers` ; parent : pointeur.
+- Validation faite (2026-11-07) : projet `AlundraExtraction` (net9.0-windows, bibliothèque, référence `AlundraEngine`) ajouté
+  à `Alundra.sln` (`dotnet sln add`) ; six fichiers déplacés par `git mv` (`GameMapHelper`, `TiledMapExporter`, `FontCharTile`,
+  `SpriteSheetTile`, `GameMapTilesheetLayout`, `ByteArrayAsNumbersConverter`), espaces de noms inchangés ; rien d'autre
+  à déplacer (aucune dépendance vers `Program` ni `Properties`). Visibilité : `FontCharTile` et `GameMapTilesheetLayout`
+  `internal` -> `public`, `SpriteSheetTile` (sans modificateur) -> `public`. `AlundraDataExtractor` référence
+  `AlundraExtraction`. Builds Release : `AlundraExtraction` 0 erreur, 2 avertissements (CS8625, CS8603 dans
+  `GameMapHelper`) ; `AlundraDataExtractor` 0 erreur, 7 avertissements ; `Alundra.sln` : 4 erreurs, toutes NU1605
+  (`AlundraGame`, `AlundraTools`), comme la base de T0.1. Extraction fraîche (`t1.1/data-extracted`) : 67 s, code 0,
+  `diff -rq` avec `t0.2/data-extracted-1` vide.
 
 ### ⏳ T1.2 — Séparer calcul et écriture
 
