@@ -8,6 +8,13 @@ namespace AlundraProjectGenerator;
 /// <param name="Slice">The plan slice that dropped them, named in the message of a refused read.</param>
 public sealed record DroppedPaths(string Slice, IReadOnlyList<string> Files, IReadOnlyList<string> Directories)
 {
+    /// <summary>The families of both drop lists together; the slice names are joined, in the order given.</summary>
+    public DroppedPaths Plus(DroppedPaths other)
+    {
+        ArgumentNullException.ThrowIfNull(other);
+        return new DroppedPaths(Slice + ", " + other.Slice, [.. Files, .. other.Files], [.. Directories, .. other.Directories]);
+    }
+
     /// <summary>True when <paramref name="key"/> is a dropped file, a dropped folder, or lies under one.</summary>
     public bool Covers(string key)
     {

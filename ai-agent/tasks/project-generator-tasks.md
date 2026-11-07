@@ -780,8 +780,83 @@ normalisé compris (compteurs, erreurs et avertissements de la famille inchangé
   l'ancien algorithme de recopie de `balance.json` (l'égalité avec A est prouvée par le manifeste et le test `Category=Generator`) et
   A4 (P4) un message d'erreur d'import nomme la clé de cache au lieu du chemin virtuel, seulement si l'écriture échoue : DEFER.
 
-### ⏳ T5.1 — Audio (musiques et effets sonores)
+### ✅ T5.1 — Audio (musiques et effets sonores)
 - Commit : `feat(generator): audio written from the rendered samples`
+- T5.1a, étapes par famille de `DefaultExtraction` et calcul des musiques (2026-11-07) :
+  - API (`AlundraExtraction/DefaultExtraction.cs`), toutes `public static`, dans l'ordre où `Write(context, ...)` les enchaîne :
+    `void WriteTextAndUi(DefaultExtractionContext context, IExtractionSink sink)` (cartes mémoire, fermeture, balance, font3 et wind,
+    chaînes ETC, puis écran de chargement) ; `void WriteMaps(DefaultExtractionContext context, TiledTilesetLayoutMode,
+    SpriteSheetLayoutMode, IExtractionSink sink, Action<string> log)` (`CreateTileAnimDescriptors(0)`, `EntityNames.Load(French)`,
+    `MapExtraction.WriteAllMaps`) ; `void WriteSoundEffects(DefaultExtractionContext context, IExtractionSink sink, Action<string> log)`
+    (`ComputeSfx`, `WriteSfx`, les deux lignes) ; `void WriteMusic(DefaultExtractionContext context, SequencerTickProfile tickProfile,
+    IExtractionSink sink, Action<string> log, Action<string> notWritten)` (ligne « Extract BGM », `ExtractBgm`, résumé, rapport du garde
+    de hauteur). `Write(context, ...)` = ces quatre appels ; `Write(inputs, ...)` inchangé.
+  - Écart d'ordre : l'écran de chargement s'écrit désormais avant `EntityNames.Load` et `CreateTileAnimDescriptors`. Vérifié : il ne
+    journalise rien ; `DatasBin.LoadingScreen` est un champ `readonly` rempli au constructeur ; `CreateTileAnimDescriptors` est statique,
+    pure (tableau local) ; `EntityNames.Load` ne touche que `EntityNames.SpriteNames` ; aucun état partagé. Preuve : arbre et journal
+    identiques (ci-dessous).
+  - `AudioExtraction` : `public sealed record BgmComputation(IReadOnlyList<BgmTrackResult> Tracks, BgmSummary Summary)` ;
+    `public static BgmComputation ComputeBgm(string soundBinPath, SequencerTickProfile, Action<string> log)` et surcharge `byte[]` : tous les
+    résultats de piste dans l'ordre (rendue : enregistrement et échantillons ; silencieuse, sans séquence ou en échec : statut et message ; une
+    exception devient un résultat `Failed` de message « BGM n failed: ... ») et le résumé, sans écrire ; `log` reçoit le message de chaque
+    piste non rendue, dans l'ordre. Garde tous les échantillons (environ 1,3 Go sur le disque français). `ExtractBgm` (deux surcharges)
+    garde sa signature et ses lignes de journal ; écart : il ne passe pas par `ComputeBgm` public mais par la même boucle privée
+    (`ComputeBgmTracks`) qui remet chaque résultat à un consommateur (écriture + `notWritten`), pour ne garder qu'une piste en mémoire.
+  - Résultats : `AlundraExtraction` et `AlundraDataExtractor` Release 0 erreur ; `Alundra.sln` « 4 Erreur(s) » (NU1605). Extraction fraîche
+    (`t5.1a/data-extracted`, `extract.log`, exe Release lancé depuis son dossier) : code 0, 77 s, 4 536 fichiers, `diff -rq` avec
+    `t0.2/data-extracted-1` vide, journal identique à `extract-1.log` hors ligne « To ». `--extract-bgm` vers `t5.1a/bgm-only` : code 0, 63 s,
+    45 WAV + `bgm.json`, `diff -rq` de `sound/bgm` et de `bgm.json` avec la référence vide. Rien supprimé.
+- T5.1b, lecture directe de l'audio (2026-11-07) :
+  - Orchestration (`Program.cs`) : après `DefaultExtraction.Load`, dans l'ordre de l'extracteur : `TextAndUiData.Create(context)` (lu
+    directement), puis `DefaultExtraction.WriteMaps(...)` vers le `MemorySink` (seule famille encore stockée), puis `AudioData.Create`
+    (nouveau, `Readers/AudioData.cs`) : `AudioExtraction.ComputeSfx(context.GameEngine.SoundBin)` puis
+    `AudioExtraction.ComputeBgm(context.Inputs.SoundBin, SequencerTickProfile.PalBinary, log)`, pistes rendues seules gardées avec leurs
+    échantillons (environ 1,3 Go) pour l'écrivain. Le générateur n'appelle plus `DefaultExtraction.Write`, ni `WriteTextAndUi`, ni
+    `WriteSoundEffects`, ni `WriteMusic` : la double computation de la famille texte/interface (A1 de T4.1) a disparu, et l'audio n'est
+    calculé qu'une fois. Ni JSON ni WAV intermédiaire n'est produit puis relu (D1).
+  - Sites convertis :
+    - `SoundManifestReader` : `ReadBgm(chemin)`/`ReadSfx(chemin)` (analyse JSON) remplacés par `FromBgm(IEnumerable<BgmExportRecord>)` et
+      `FromSfx(IEnumerable<SfxExportRecord>)` : même chaîne de membres, `Looping` nullable gardé, `LoopStartFrame`, `LoopStartSample`,
+      `TickRate`, `Volume`, `Pan`, `VabMasterVolume`, `ProgramVolume`, `ProgramPan` nullables gardés, enregistrement ignoré (`SkipReason`)
+      sans tonalité = liste vide, tri par `SoundIndex`/`Id` et par `ToneIndex` ; les classes d'entrée (`BgmEntry`, `SfxRecord`, `SfxTone`)
+      sont inchangées.
+    - `AudioWriter.ConvertAudio(outputDirectory, AudioData, report)` : les WAV sont `AudioData.EncodeBgmWav` (`ExtractionAudio.EncodeStereoWav`,
+      44 100 Hz) et `AudioData.EncodeSfxWav` (`EncodeMonoWav`), mêmes noms que l'extracteur, écrits par `File.WriteAllBytes` puis inscrits au
+      catalogue (ids `Ids.For("sound/bgm|sfx/…")` inchangés) ; manifestes `bgm-manifest.json` et `sfx-manifest.json` = sérialisation du
+      convertisseur (`AudioWriter.SerializeManifest`, options inchangées). L'avertissement « WAV non référencé » part des noms produits
+      (échantillons calculés) ; l'avertissement « WAV référencé mais absent » est gardé (échantillon absent du calcul). Écarts de messages
+      (jamais déclenchés sur le disque français) : plus d'avertissement « dossier sound introuvable » ni « dossier bgm/sfx introuvable »
+      (plus de dossier), et le texte des deux avertissements restants dit « produced » au lieu de « exists on disk ».
+  - Magasin : `MemorySink.AudioFamily` (dossier `sound`, tranche « T5.1 audio »), `DroppedPaths.Plus` et `MemorySink.ConvertedFamilies`
+    (texte/interface + audio, tranche « T4.1 text and interface, T5.1 audio ») : garde de la copie (écriture ignorée, lecture refusée).
+    Contenu du magasin : 3 470 entrées (famille des cartes seule) contre 4 513 avant ; 4 513 - 3 470 = 1 043 = 996 WAV d'effets + 45 WAV de
+    musique + `bgm.json` + `sfx.json`. `DroppedCount` 0 (plus aucune écriture de ces familles).
+  - Tests (`alundra-project-generator.Tests`) : `AudioFamilyTests` (6 tests, sans disque, échantillons synthétiques : membres de `FromBgm` et
+    `FromSfx`, nullables, tris, enregistrement ignoré sans tonalité ; clés snake_case et `null` du manifeste ; octets du WAV stéréo et du WAV
+    mono égaux à ceux d'`AudioExtraction.WriteBgmTrack` et `WriteSfx` vers un sink, en-têtes RIFF ; garde du magasin : écritures ignorées,
+    5 accès refusés, cartes conservées) ; `AudioRealDiscTests` (`Category=Generator`, 1 test, mêmes variables que `TextAndUiRealDiscTests`,
+    échec explicite si absentes) : calcule la famille sur le disque français complet (rendu des 45 pistes compris, 50,4 s) et compare le sha1 des
+    1 041 WAV (45 + 996) à ceux du manifeste de A : 1 041/1041, avec 45 pistes, 961 enregistrements, 91 ignorés, 996 échantillons. Résultats :
+    hors `RealDisc` et `Generator` 85/85 (79 + 6) ; `RealDisc` 9/9 ; `AudioRealDiscTests` et `TextAndUiRealDiscTests` 2/2 ; builds Release
+    du générateur et des tests 0 erreur. Le test de bout en bout (`GeneratorEndToEndTests`) n'a pas été lancé ici.
+  - Génération (Release, exe lancé depuis son dossier, `t5.1/project`, `t5.1/generate.log`) : code 0 ; extraction (`Load` + texte/interface +
+    cartes) 13,2 s (105,3 s en T4.1b, qui calculait aussi l'audio), audio (effets + musiques) 51,6 s, total 128,3 s (194,4 s en T4.1b) ;
+    `Phase4.Audio` 5,8 s. « Output: 24082 files, 1868,96 MB », « Verification: PASSED (20132 loaded, 2477 existence-checked) » comme A.
+    `manifest.py` : 24 083 fichiers ; `diff_manifests.py` contre `t0.2/manifest-1.sha1` : AJOUTÉS 0, RETIRÉS 0, CHANGÉS 1 (`report.json`), code 0 ;
+    `compare_reports.py` : « equal after normalization », code 0 (`Audio.Bgm` 45, `Audio.Sfx` 961, `Audio.SfxTones` 996, `Audio.SfxSkipped` 91,
+    `Audio.WavCopied` 1041 ; erreurs et avertissements inchangés). Ancien convertisseur, analyseur (dernier commit) et moteur non touchés
+    par cette partie ; l'analyseur garde ses modifications non commitées de T5.1a.
+- Vérification et clôture (2026-11-07) : écart au plan consigné, T5.1 a un commit de l'analyseur (étapes par famille, `ComputeBgm`)
+  en plus du commit du générateur. Génération Release neuve par un vérificateur (`t5.1-verify`) : code 0, 139 s (extraction 13,2 s,
+  audio 52,3 s ; l'ancienne chaîne prenait 72,3 s + 65,9 s) ; magasin à 3 470 entrées (famille des cartes seule), 0 écriture de
+  famille convertie ; seul `report.json` change contre A, rapports égaux après normalisation ; tests hors `Generator` 94/94.
+  Relecture adverse : CONFIRMED (ordre et journal de l'extracteur gardés ; audio calculé une fois, après les cartes, des mêmes
+  entrées ; aucun JSON ni WAV intermédiaire ; correspondance exacte des membres ; tests non vides). Constats bas, DEFER (P4) : A1 la
+  seconde ligne console des effets sonores (« sibling of their RefSfxId chain ») n'est plus affichée par le générateur (console
+  seulement) ; A2 un nom de ton en double ferait échouer `ToDictionary` là où l'ancienne chaîne écrasait, impossible sur le disque
+  français (996 noms distincts) ; A3 les branches `NoSequence`, `Failed` et exception de `ComputeBgm` ne sont prouvées que par
+  lecture ; A4 le test `AudioRealDiscTests` calcule l'audio sans passer par `WriteMaps` ni par `AudioWriter` (couverts par la
+  génération complète et le manifeste).
 
 ### ⏳ T6.1 — Sprites, effets, portraits, objets
 - `Sprites/hero/hero_effects.json` est produit par la méthode de `mapping.md` (section « Octets de sortie ») ; un test

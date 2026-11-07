@@ -13,8 +13,8 @@ namespace AlundraCasaEngineProjectConverter.Writers;
 ///  - CasaEngine has NO audio asset type: AssetLoaderRegistry registers no loader for .wav, and
 ///    CasaEngine.Framework.Audio.Sound is a thin runtime SoundEffect wrapper with no serialized
 ///    form. So there is nothing to convert the WAVs *into*. Per the converter's "never throw away
-///    source data" rule they are instead copied verbatim (no re-encoding - the extractor already
-///    produced standard PCM WAVs) and registered in the asset catalog, so a future gameplay DLL can
+///    source data" rule they are instead written as the standard PCM WAVs the extractor's own encoders produce (T5.1b: the samples come from the analyser
+///    objects, nothing is read back from a file) and registered in the asset catalog, so a future gameplay DLL can
 ///    resolve a sound id to a file through the same catalog it uses for every other asset. If the
 ///    engine later grows a real audio asset type, this phase only has to gain a wrapper document;
 ///    the files and ids stay where they are.
@@ -49,34 +49,22 @@ public static class AudioWriter
         WriteIndented = true,
     };
 
-    public static void ConvertAudio(string inputDirectory, string outputDirectory, ConversionReport report)
+    // T5.1b: the records and samples come straight from the analyser (AudioData), so there is no sound directory to look for
+    // and no manifest to parse; the WAVs are the bytes of the extractor's own encoders, written once into the project.
+    public static void ConvertAudio(string outputDirectory, AudioData audio, ConversionReport report)
     {
-        var soundDirectory = Path.Combine(inputDirectory, "sound");
-        if (!InputFiles.DirectoryExists(soundDirectory))
-        {
-            report.Warnings.Add($"Audio: sound directory not found at '{soundDirectory}'; phase 4 skipped.");
-            return;
-        }
-
         var copiedWavCount = 0;
-        copiedWavCount += ConvertBgm(soundDirectory, outputDirectory, report);
-        copiedWavCount += ConvertSfx(soundDirectory, outputDirectory, report);
+        copiedWavCount += ConvertBgm(outputDirectory, audio, report);
+        copiedWavCount += ConvertSfx(outputDirectory, audio, report);
 
         EditorAssetCatalogService.Save();
         report.Increment("Audio.WavCopied", copiedWavCount);
     }
 
-    private static int ConvertBgm(string soundDirectory, string outputDirectory, ConversionReport report)
+    private static int ConvertBgm(string outputDirectory, AudioData audio, ConversionReport report)
     {
-        var manifestSourcePath = Path.Combine(soundDirectory, "bgm.json");
-        if (!InputFiles.Exists(manifestSourcePath))
-        {
-            report.Warnings.Add($"Audio: '{manifestSourcePath}' not found; BGM skipped.");
-            return 0;
-        }
-
-        var entries = SoundManifestReader.ReadBgm(manifestSourcePath);
-        var sourceDirectory = Path.Combine(soundDirectory, "bgm");
+        var entries = SoundManifestReader.FromBgm(audio.BgmTracks.Select(track => track.Record!));
+        var tracksByFileName = audio.BgmTracks.ToDictionary(track => track.FileName, StringComparer.OrdinalIgnoreCase);
         var targetDirectory = Path.Combine(outputDirectory, BgmRelativeDirectory);
         Directory.CreateDirectory(targetDirectory);
 
@@ -88,13 +76,15 @@ public static class AudioWriter
             referencedFileNames.Add(entry.File);
             entry.AssetId = Ids.For($"sound/bgm/{entry.File}");
 
-            if (CopyAndRegister(sourceDirectory, targetDirectory, BgmRelativeDirectory, entry.File, entry.AssetId, report))
+            tracksByFileName.TryGetValue(entry.File, out var track);
+            if (WriteAndRegister(
+                    targetDirectory, BgmRelativeDirectory, entry.File, entry.AssetId, track is null ? null : AudioData.EncodeBgmWav(track), report))
             {
                 copiedCount++;
             }
         }
 
-        WarnAboutUnreferencedWavs(sourceDirectory, referencedFileNames, "bgm", report);
+        WarnAboutUnreferencedWavs(tracksByFileName.Keys, referencedFileNames, "bgm", report);
 
         WriteManifest(Path.Combine(targetDirectory, "bgm-manifest.json"), entries);
 
@@ -102,17 +92,10 @@ public static class AudioWriter
         return copiedCount;
     }
 
-    private static int ConvertSfx(string soundDirectory, string outputDirectory, ConversionReport report)
+    private static int ConvertSfx(string outputDirectory, AudioData audio, ConversionReport report)
     {
-        var manifestSourcePath = Path.Combine(soundDirectory, "sfx.json");
-        if (!InputFiles.Exists(manifestSourcePath))
-        {
-            report.Warnings.Add($"Audio: '{manifestSourcePath}' not found; SFX skipped.");
-            return 0;
-        }
-
-        var records = SoundManifestReader.ReadSfx(manifestSourcePath);
-        var sourceDirectory = Path.Combine(soundDirectory, "sfx");
+        var records = SoundManifestReader.FromSfx(audio.Sfx.Records.Values);
+        var tonesByFileName = audio.Sfx.Tones.ToDictionary(tone => tone.FileName, StringComparer.OrdinalIgnoreCase);
         var targetDirectory = Path.Combine(outputDirectory, SfxRelativeDirectory);
         Directory.CreateDirectory(targetDirectory);
 
@@ -134,14 +117,16 @@ public static class AudioWriter
                 referencedFileNames.Add(tone.File);
                 tone.AssetId = Ids.For($"sound/sfx/{tone.File}");
 
-                if (CopyAndRegister(sourceDirectory, targetDirectory, SfxRelativeDirectory, tone.File, tone.AssetId, report))
+                tonesByFileName.TryGetValue(tone.File, out var pcm);
+                if (WriteAndRegister(
+                        targetDirectory, SfxRelativeDirectory, tone.File, tone.AssetId, pcm is null ? null : AudioData.EncodeSfxWav(pcm), report))
                 {
                     copiedCount++;
                 }
             }
         }
 
-        WarnAboutUnreferencedWavs(sourceDirectory, referencedFileNames, "sfx", report);
+        WarnAboutUnreferencedWavs(tonesByFileName.Keys, referencedFileNames, "sfx", report);
 
         WriteManifest(Path.Combine(targetDirectory, "sfx-manifest.json"), records);
 
@@ -151,22 +136,23 @@ public static class AudioWriter
         return copiedCount;
     }
 
-    private static bool CopyAndRegister(
-        string sourceDirectory,
+    // wavBytes is null when the manifest references a file the analyser did not produce (the warning the file-based phase gave
+    // for a missing WAV).
+    private static bool WriteAndRegister(
         string targetDirectory,
         string relativeDirectory,
         string fileName,
         Guid assetId,
+        byte[]? wavBytes,
         ConversionReport report)
     {
-        var sourcePath = Path.Combine(sourceDirectory, fileName);
-        if (!InputFiles.Exists(sourcePath))
+        if (wavBytes is null)
         {
-            report.Warnings.Add($"Audio: manifest references '{fileName}' but '{sourcePath}' does not exist.");
+            report.Warnings.Add($"Audio: manifest references '{fileName}' but the analyser produced no such sample.");
             return false;
         }
 
-        InputFiles.CopyToFile(sourcePath, Path.Combine(targetDirectory, fileName));
+        File.WriteAllBytes(Path.Combine(targetDirectory, fileName), wavBytes);
 
         EditorAssetCatalogService.Add(new AssetInfo(assetId)
         {
@@ -178,28 +164,25 @@ public static class AudioWriter
     }
 
     // The reverse check of the missing-file warning: a WAV nobody references would be silently lost
-    // (it is never copied), which is exactly the kind of data loss this phase exists to prevent.
+    // (it is never written), which is exactly the kind of data loss this phase exists to prevent. The produced names are those
+    // of the samples the analyser computed.
     private static void WarnAboutUnreferencedWavs(
-        string sourceDirectory, HashSet<string> referencedFileNames, string label, ConversionReport report)
+        IEnumerable<string> producedFileNames, HashSet<string> referencedFileNames, string label, ConversionReport report)
     {
-        if (!InputFiles.DirectoryExists(sourceDirectory))
+        foreach (var fileName in producedFileNames.OrderBy(name => name, StringComparer.Ordinal))
         {
-            report.Warnings.Add($"Audio: '{sourceDirectory}' not found; no {label} WAV was copied.");
-            return;
-        }
-
-        foreach (var path in InputFiles.EnumerateFiles(sourceDirectory, "*.wav").OrderBy(p => p, StringComparer.Ordinal))
-        {
-            var fileName = Path.GetFileName(path);
             if (!referencedFileNames.Contains(fileName))
             {
-                report.Warnings.Add($"Audio: '{label}/{fileName}' exists on disk but no manifest entry references it.");
+                report.Warnings.Add($"Audio: '{label}/{fileName}' was produced but no manifest entry references it.");
             }
         }
     }
 
+    /// <summary>The text of a project manifest: the entries serialized with the converter's own options (snake_case, indented).</summary>
+    public static string SerializeManifest<T>(IReadOnlyList<T> entries) => JsonSerializer.Serialize(entries, SerializerOptions);
+
     private static void WriteManifest<T>(string filePath, List<T> entries)
     {
-        File.WriteAllText(filePath, JsonSerializer.Serialize(entries, SerializerOptions));
+        File.WriteAllText(filePath, SerializeManifest(entries));
     }
 }

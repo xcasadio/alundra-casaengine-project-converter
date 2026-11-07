@@ -1,4 +1,4 @@
-using System.Text.Json;
+using AlundraExtraction;
 
 namespace AlundraCasaEngineProjectConverter.Readers;
 
@@ -86,36 +86,37 @@ public sealed class SfxRecord
 }
 
 /// <summary>
-/// Reads the extractor's two sound index files (sound/bgm.json, sound/sfx.json). Both are plain
-/// arrays; entries are returned sorted by SoundIndex / Id (and tones by ToneIndex) so the manifests
-/// the writer produces are byte-stable between runs regardless of the source file's order.
+/// Maps the analyser's sound export records to the manifest entries (plan task T5.1b, D1: there is no sound/bgm.json or
+/// sound/sfx.json to parse any more). The member chain is the one the JSON reader followed (mapping.md, section 2.1): every
+/// property of the record becomes the same-named property of the entry, a nullable record member stays nullable, a record with
+/// no tone keeps an empty tone list. Entries are returned sorted by SoundIndex / Id (and tones by ToneIndex) so the manifests
+/// the writer produces are byte-stable whatever the order of the source.
 /// </summary>
 public static class SoundManifestReader
 {
-    public static List<BgmEntry> ReadBgm(string filePath)
+    public static List<BgmEntry> FromBgm(IEnumerable<BgmExportRecord> records)
     {
-        using var stream = InputFiles.OpenRead(filePath);
-        using var document = JsonDocument.Parse(stream);
+        ArgumentNullException.ThrowIfNull(records);
 
         var entries = new List<BgmEntry>();
-        foreach (var element in document.RootElement.EnumerateArray())
+        foreach (var record in records)
         {
             entries.Add(new BgmEntry
             {
-                SoundIndex = GetInt32(element, "SoundIndex"),
-                File = GetString(element, "File"),
-                Frames = GetInt32(element, "Frames"),
-                DurationSeconds = GetDouble(element, "DurationSeconds"),
-                LoopDetected = GetBoolean(element, "LoopDetected"),
-                PeakLeft = GetInt32(element, "PeakLeft"),
-                PeakRight = GetInt32(element, "PeakRight"),
-                RmsLeft = GetDouble(element, "RmsLeft"),
-                RmsRight = GetDouble(element, "RmsRight"),
-                FirstAudibleFrame = GetInt32(element, "FirstAudibleFrame"),
-                Looping = GetNullableBoolean(element, "Looping"),
-                LoopStartFrame = GetNullableInt32(element, "LoopStartFrame"),
-                LoopStartSample = GetNullableInt32(element, "LoopStartSample"),
-                TickRate = GetNullableDouble(element, "TickRate"),
+                SoundIndex = record.SoundIndex,
+                File = record.File ?? string.Empty,
+                Frames = record.Frames,
+                DurationSeconds = record.DurationSeconds,
+                LoopDetected = record.LoopDetected,
+                PeakLeft = record.PeakLeft,
+                PeakRight = record.PeakRight,
+                RmsLeft = record.RmsLeft,
+                RmsRight = record.RmsRight,
+                FirstAudibleFrame = record.FirstAudibleFrame,
+                Looping = record.Looping,
+                LoopStartFrame = record.LoopStartFrame,
+                LoopStartSample = record.LoopStartSample,
+                TickRate = record.TickRate,
             });
         }
 
@@ -123,97 +124,50 @@ public static class SoundManifestReader
         return entries;
     }
 
-    public static List<SfxRecord> ReadSfx(string filePath)
+    public static List<SfxRecord> FromSfx(IEnumerable<SfxExportRecord> exportRecords)
     {
-        using var stream = InputFiles.OpenRead(filePath);
-        using var document = JsonDocument.Parse(stream);
+        ArgumentNullException.ThrowIfNull(exportRecords);
 
         var records = new List<SfxRecord>();
-        foreach (var element in document.RootElement.EnumerateArray())
+        foreach (var export in exportRecords)
         {
             var record = new SfxRecord
             {
-                Id = GetInt32(element, "Id"),
-                VabId = GetInt32(element, "VabId"),
-                ProgramNumber = GetInt32(element, "ProgramNumber"),
-                ToneNumber = GetInt32(element, "ToneNumber"),
-                Note = GetInt32(element, "Note"),
-                SeqNum = GetInt32(element, "SeqNum"),
-                RefSfxId = GetInt32(element, "RefSfxId"),
-                MaxVoices = GetInt32(element, "MaxVoices"),
-                NumTones = GetInt32(element, "NumTones"),
-                SkipReason = GetNullableString(element, "SkipReason"),
-                VabMasterVolume = GetNullableInt32(element, "VabMasterVolume"),
-                ProgramVolume = GetNullableInt32(element, "ProgramVolume"),
-                ProgramPan = GetNullableInt32(element, "ProgramPan"),
+                Id = export.Id,
+                VabId = export.VabId,
+                ProgramNumber = export.ProgramNumber,
+                ToneNumber = export.ToneNumber,
+                Note = export.Note,
+                SeqNum = export.SeqNum,
+                RefSfxId = export.RefSfxId,
+                MaxVoices = export.MaxVoices,
+                NumTones = export.NumTones,
+                SkipReason = export.SkipReason,
+                VabMasterVolume = export.VabMasterVolume,
+                ProgramVolume = export.ProgramVolume,
+                ProgramPan = export.ProgramPan,
             };
 
-            if (element.TryGetProperty("Tones", out var tonesElement)
-                && tonesElement.ValueKind == JsonValueKind.Array)
+            foreach (var tone in export.Tones ?? [])
             {
-                foreach (var toneElement in tonesElement.EnumerateArray())
+                record.Tones.Add(new SfxTone
                 {
-                    record.Tones.Add(new SfxTone
-                    {
-                        ToneIndex = GetInt32(toneElement, "ToneIndex"),
-                        File = GetString(toneElement, "File"),
-                        SampleRate = GetInt32(toneElement, "SampleRate"),
-                        LoopStart = GetInt32(toneElement, "LoopStart"),
-                        LoopEnd = GetInt32(toneElement, "LoopEnd"),
-                        Repeat = GetBoolean(toneElement, "Repeat"),
-                        Volume = GetNullableInt32(toneElement, "Volume"),
-                        Pan = GetNullableInt32(toneElement, "Pan"),
-                    });
-                }
-
-                record.Tones.Sort((left, right) => left.ToneIndex.CompareTo(right.ToneIndex));
+                    ToneIndex = tone.ToneIndex,
+                    File = tone.File ?? string.Empty,
+                    SampleRate = tone.SampleRate,
+                    LoopStart = tone.LoopStart,
+                    LoopEnd = tone.LoopEnd,
+                    Repeat = tone.Repeat,
+                    Volume = tone.Volume,
+                    Pan = tone.Pan,
+                });
             }
 
+            record.Tones.Sort((left, right) => left.ToneIndex.CompareTo(right.ToneIndex));
             records.Add(record);
         }
 
         records.Sort((left, right) => left.Id.CompareTo(right.Id));
         return records;
     }
-
-    private static int GetInt32(JsonElement element, string propertyName)
-        => element.TryGetProperty(propertyName, out var value) && value.ValueKind == JsonValueKind.Number
-            ? value.GetInt32()
-            : 0;
-
-    private static int? GetNullableInt32(JsonElement element, string propertyName)
-        => element.TryGetProperty(propertyName, out var value) && value.ValueKind == JsonValueKind.Number
-            ? value.GetInt32()
-            : null;
-
-    private static double GetDouble(JsonElement element, string propertyName)
-        => element.TryGetProperty(propertyName, out var value) && value.ValueKind == JsonValueKind.Number
-            ? value.GetDouble()
-            : 0d;
-
-    private static double? GetNullableDouble(JsonElement element, string propertyName)
-        => element.TryGetProperty(propertyName, out var value) && value.ValueKind == JsonValueKind.Number
-            ? value.GetDouble()
-            : null;
-
-    private static bool GetBoolean(JsonElement element, string propertyName)
-        => element.TryGetProperty(propertyName, out var value) && value.ValueKind == JsonValueKind.True;
-
-    private static bool? GetNullableBoolean(JsonElement element, string propertyName)
-        => element.TryGetProperty(propertyName, out var value)
-            ? value.ValueKind switch
-            {
-                JsonValueKind.True => true,
-                JsonValueKind.False => false,
-                _ => null,
-            }
-            : null;
-
-    private static string GetString(JsonElement element, string propertyName)
-        => GetNullableString(element, propertyName) ?? string.Empty;
-
-    private static string? GetNullableString(JsonElement element, string propertyName)
-        => element.TryGetProperty(propertyName, out var value) && value.ValueKind == JsonValueKind.String
-            ? value.GetString()
-            : null;
 }

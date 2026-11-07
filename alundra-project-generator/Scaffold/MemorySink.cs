@@ -26,6 +26,18 @@ public sealed class MemorySink : IExtractionSink
         ["data/loading_screen.png", "data/BALANCE.BIN.json", "data/ETC_RES.R.json"],
         ["ui", "memorycard", "closing"]);
 
+    /// <summary>The slice name of the audio family, used in the message of a refused read.</summary>
+    public const string AudioSlice = "T5.1 audio";
+
+    /// <summary>
+    /// T5.1b, the paths of the audio family, which no longer travel through the store (sound/bgm.json, sound/bgm/*.wav,
+    /// sound/sfx.json, sound/sfx/*.wav): the folder sound/ holds nothing else.
+    /// </summary>
+    public static readonly DroppedPaths AudioFamily = new(AudioSlice, [], ["sound"]);
+
+    /// <summary>The families that have left the store so far: text and interface (T4.1) and audio (T5.1), as one guard.</summary>
+    public static readonly DroppedPaths ConvertedFamilies = TextAndUiFamily.Plus(AudioFamily);
+
     private readonly object _lock = new();
     private readonly Dictionary<string, byte[]> _files = new(StringComparer.OrdinalIgnoreCase);
     private readonly HashSet<string> _directories = new(StringComparer.OrdinalIgnoreCase) { string.Empty };

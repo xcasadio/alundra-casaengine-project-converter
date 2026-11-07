@@ -36,28 +36,37 @@ Console.WriteLine($"Output: {options.OutputDirectory}");
 var report = new ConversionReport();
 var totalStopwatch = System.Diagnostics.Stopwatch.StartNew();
 
-// The default extraction, from the bytes of the nine disc files, into the in-memory store. The defaults are those of the
-// reference extraction (Compact layouts, PAL tick profile); a track that is not written needs no clean-up, since the store
-// starts empty. The duration is printed on the console only: report.json stays equal to the converter's.
-// T4.1b: the nine files are loaded once (DefaultExtraction.Load); the text and interface family is read from the analyser
-// objects of that context (TextAndUiData, before the extraction runs, as the extractor computed it first), and the store
-// drops its paths (MemorySink.TextAndUiFamily): the extraction still writes them to the sink, which skips them.
+// The default extraction, from the bytes of the nine disc files. The defaults are those of the reference extraction (Compact
+// layouts, PAL tick profile). The durations are printed on the console only: report.json stays equal to the converter's.
+// The nine files are loaded once (DefaultExtraction.Load), then, in the order of the extractor's default mode:
+//  - T4.1b: the text and interface family is read from the analyser objects of that context (TextAndUiData);
+//  - the maps family is written into the in-memory store, the only family still read through it (until T7.1);
+//  - T5.1b: the sound effects (computed from the context) and the music (computed from the SOUND.BIN bytes) are held as
+//    records and samples for the converted writer (AudioData).
+// The generator no longer calls the text, interface or audio writes of the extraction at all, so nothing of those families is
+// computed twice; the store keeps their paths in its drop list (MemorySink.ConvertedFamilies) as a guard: a write is skipped
+// and a read is refused.
 var files = disc.Files!;
 var inputs = new DefaultExtractionInputs(
     files.DatasBin, files.BalanceBin, "BALANCE.BIN", files.SoundBin, files.EtcResR, "ETC_RES.R",
     files.AlunCdExe, files.ClosingExe, files.Font3Tim, files.WindCl, files.WindTx);
-var store = new MemorySink(MemorySink.TextAndUiFamily);
+var store = new MemorySink(MemorySink.ConvertedFamilies);
 var extractionStopwatch = System.Diagnostics.Stopwatch.StartNew();
 var context = DefaultExtraction.Load(inputs);
 using var textAndUi = TextAndUiData.Create(context);
-DefaultExtraction.Write(
-    context, TiledTilesetLayoutMode.Compact, SpriteSheetLayoutMode.Compact, SequencerTickProfile.PalBinary, store,
-    Console.WriteLine, _ => { });
+DefaultExtraction.WriteMaps(context, TiledTilesetLayoutMode.Compact, SpriteSheetLayoutMode.Compact, store, Console.WriteLine);
 extractionStopwatch.Stop();
 Console.WriteLine(
-    $"Extraction: {store.Count} files in memory ({store.DroppedCount} of the {MemorySink.TextAndUiFamily.Slice} family " +
-    $"read from the analyser objects instead), {store.TotalBytes / (1024.0 * 1024.0):F2} MB, " +
+    $"Extraction: {store.Count} files in memory (maps family; {store.DroppedCount} writes of the " +
+    $"{MemorySink.ConvertedFamilies.Slice} families skipped), {store.TotalBytes / (1024.0 * 1024.0):F2} MB, " +
     $"{extractionStopwatch.Elapsed.TotalSeconds:F1} s.");
+
+var audioStopwatch = System.Diagnostics.Stopwatch.StartNew();
+var audio = AudioData.Create(context, SequencerTickProfile.PalBinary, Console.WriteLine);
+audioStopwatch.Stop();
+Console.WriteLine(
+    $"Audio: {audio.Sfx.Records.Count} sound effect records ({audio.Sfx.Tones.Count} samples), {audio.BgmTracks.Count} music tracks, " +
+    $"{audioStopwatch.Elapsed.TotalSeconds:F1} s.");
 
 // The virtual input root is the image path: a path the copied code builds under it names a file of the store.
 var inputRoot = options.ImagePath;
@@ -122,11 +131,11 @@ if (options.Phase >= 3)
             prefabAssetIdsByBankKey, report));
 }
 
-// Phase 4: BGM and SFX preserved as raw WAV assets plus their manifests.
+// Phase 4: BGM and SFX preserved as WAV assets plus their manifests, written from the analyser's records and samples.
 if (options.Phase >= 4)
 {
     report.RunPhase("Phase4.Audio", () =>
-        AudioWriter.ConvertAudio(inputRoot, options.OutputDirectory, report));
+        AudioWriter.ConvertAudio(options.OutputDirectory, audio, report));
 }
 
 // Phase 5: the compiled Yarn dialogue assets (docs/plan-e15-yarn.md, E15.b), which also remove any
@@ -205,7 +214,9 @@ report.MeasureOutput(options.OutputDirectory);
 
 report.Save(Path.Combine(options.OutputDirectory, "report.json"));
 report.PrintSummary();
-Console.WriteLine($"  Duration: extraction {extractionStopwatch.Elapsed.TotalSeconds:F1} s, total {totalStopwatch.Elapsed.TotalSeconds:F1} s.");
+Console.WriteLine(
+    $"  Duration: extraction {extractionStopwatch.Elapsed.TotalSeconds:F1} s, audio {audioStopwatch.Elapsed.TotalSeconds:F1} s, " +
+    $"total {totalStopwatch.Elapsed.TotalSeconds:F1} s.");
 
 if (!options.Verify)
 {
