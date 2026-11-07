@@ -21,7 +21,7 @@ namespace PsxDiscImage.Iso9660;
 /// <see cref="Entries" />; <see cref="Find" /> returns the first one.
 /// </para>
 /// </summary>
-public sealed class Iso9660FileSystem
+public sealed partial class Iso9660FileSystem
 {
     private const int FixedRecordLength = 33;
     private const int XaRecordLength = 14;

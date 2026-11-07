@@ -474,7 +474,7 @@ Proposition de l'agent, validée avec le plan.
   commence pas au LBA 0 ; ce cas lève désormais une `Iso9660Exception` explicite (« not supported »), toutes les images locales
   ayant leur piste de données au LBA 0. Test `A_Data_Track_That_Does_Not_Start_At_Lba_0_Is_Refused_Not_Guessed` ; 304 verts.
 
-### ⏳ T4.3 — Lecture des fichiers
+### ✅ T4.3 — Lecture des fichiers
 
 - Objectif : flux de données utilisateur d'un fichier (2048 octets par secteur, coupé à la taille, positionnable) et flux
   de secteurs bruts (2352 octets par secteur, ⌈taille / 2048⌉ secteurs ; non disponible sur une image cuite, erreur
@@ -483,6 +483,21 @@ Proposition de l'agent, validée avec le plan.
 - Étapes : tests (contenu exact, lecture partielle, `Seek`, fichier de taille non multiple de 2048, fichier Form 2), puis code.
 - Validation : build et tests.
 - Commit : `feat(psx-disc-image): user-data and raw-sector file streams`
+- Validation faite (2026-11-07) : `dotnet build PsxDiscImage.Tests/PsxDiscImage.Tests.csproj` : 0 avertissement, 0 erreur ;
+  `dotnet test … --filter "Category!=RealDisc" --blame-hang-timeout 5m` : 322 réussis (304 existants + 18 nouveaux), 0 échec.
+  Code : `PsxDiscImage/Iso9660/IsoFileStreams.cs` ; `Iso9660FileSystem` devient `partial` (seul changement du fichier existant) et gagne
+  `OpenUserData(IsoEntry)`, `OpenRawSectors(IsoEntry)` (NotSupportedException sur image cuite) et `EnumerateSectors(IsoEntry)` (`IsoFileSector(Index, ImageLba, Info)`,
+  un seul tampon de 2352 octets, NotSupportedException sur image cuite). Aucun changement de `DiscImage`.
+  Règle par secteur du flux de données (2048 octets, coupé à `Size`) : piste cuite -> secteur stocké entier (via `ReadUserData`) ; piste brute -> `ReadRawSector` puis `RawSector.Classify` :
+  Mode 1 -> octets 16..2063 ; Mode 2 Form 1, Form 2 ou forme indéterminée -> octets 24..2071 ; sans synchro, mode inconnu, piste audio, secteur non stocké, LBA hors disque
+  ou fichier tronqué -> `IOException` nommant le LBA (jamais de zéros). Flux brut : octets stockés non interprétés (un secteur sans synchro est rendu tel quel), non stocké -> IOException.
+  Flux : lecture seule, `Seek` Begin/Current/End (position négative -> IOException), lecture au-delà de la fin -> 0, un secteur en cache ; ils ne possèdent pas le `DiscImage`
+  (l'image doit leur survivre), non thread-safe (documenté).
+  Tests (`PsxDiscImage.Tests/Iso9660/FileStreamTests.cs`) : contenu exact des 85 fichiers du disque synthétique (brut et cuit) contre le modèle, ODD.BIN 5000 octets, fichiers entrelacés
+  identiques brut/cuit, lectures partielles aux frontières, Seek, fin de fichier, erreurs (sans synchro, mode inconnu, hors disque), forme indéterminée, Mode 1, flux brut = octets de l'image
+  avec charge utile Form 2 de 2324 octets, flux brut refusé sur image cuite, énumération.
+  Preuve « échoue sans » : décalage Mode 2 des données remplacé par 16 (au lieu de 24) -> 5 rouges sur 322 ; restauré -> 322 verts.
+  Écarts : aucun. Choix : un répertoire est refusé (ArgumentException) ; l'extent d'un fichier n'est vérifié qu'à la lecture, pas à l'ouverture.
 
 ---
 
