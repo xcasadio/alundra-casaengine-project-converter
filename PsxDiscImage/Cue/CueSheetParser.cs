@@ -237,6 +237,15 @@ public sealed class CueSheetParser
 
             break;
         }
+
+        // Deliberate deviation from cueparser (author's decision of 2026-11-07, open point O3 of
+        // ai-agent/tasks/psx-disc-image-tasks.md): cueparser sets inRem when the word REM is terminated
+        // (cueparser.c:292-293), after the terminating character is consumed, so a bare REM ended by a lone LF also
+        // swallows the next line (cueparser.c:248-253). Here a REM ended by the end of its line leaves nothing to skip.
+        if (isEol)
+        {
+            _inRem = false;
+        }
     }
 
     private void Dispatch(string keyword, string argument, int length)
@@ -368,7 +377,8 @@ public sealed class CueSheetParser
             case "":
                 break;
             case "REM":
-                // Faithful to cueparser: a bare REM ended by a lone LF also swallows the next line.
+                // The rest of the line is a comment. A REM ended by the end of its line is handled after the dispatch
+                // loop of Feed: the comment is already over there.
                 _inRem = true;
                 break;
             case "CATALOG":

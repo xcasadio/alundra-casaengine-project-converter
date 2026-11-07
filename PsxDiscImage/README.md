@@ -18,7 +18,8 @@ Never by size: a cooked image whose size is a multiple of 301 056 bytes is not m
 - Track modes: `MODE2/2352`, `MODE1/2352`, `MODE1/2048` and `AUDIO`. Audio tracks are listed, not decoded.
 - Cue commands: several `FILE` and `TRACK`, `INDEX 00`/`01`..., `PREGAP`, `POSTGAP`, `FLAGS`, `ISRC`, `CATALOG`,
   `CDTEXTFILE`, `TITLE`, `PERFORMER`, `SONGWRITER`; `REM` is ignored. The grammar follows cueparser (case-insensitive
-  keywords, quotes, errors with a line number) with one deliberate difference: `MODE1/2048` is accepted.
+  keywords, quotes, errors with a line number) with two deliberate differences: `MODE1/2048` is accepted, and a bare
+  `REM` ended by a lone LF does not swallow the next line.
 - ISO 9660 with CD-ROM XA records (attributes, file number), directories over several sectors, names without `;n`.
 - Mode 2 raw sectors are classified Form 1, Form 2 or "undetermined" (the two copies of the subheader differ: no form is
   guessed). EDC and ECC (P/Q parity) of Mode 2 sectors can be checked; nothing is corrected.
@@ -164,8 +165,8 @@ if (image.ReadRawSector(fs.ImageLba(sound.Lba), rawSector))
 - A `FILE` that mixes tracks of different stored sector sizes (`MODE1/2048` with 2352-byte tracks) is refused.
 - A `.cue` file is read with `File.ReadAllText`: a BOM is honoured, text without one is UTF-8, so file names in another
   code page may not match the file on disk.
-- cueparser quirk kept on purpose (open point O3 of the plan, for the author to decide): a `REM` alone on a line ended
-  by a bare LF swallows the next line; with CRLF nothing is swallowed.
+- cueparser defect not reproduced (author's decision of 2026-11-07, open point O3 of the plan): in cueparser a `REM`
+  alone on a line ended by a bare LF swallows the next line; here the next line is always parsed.
 - Out of scope: CHD, ECM, PBP, CCD/IMG/SUB, MDS/MDF, cdrdao TOC, multisession, writing or modifying an image, ECC
   correction, decoding of audio, XA ADPCM and STR movies. There is no NuGet package.
 

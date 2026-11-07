@@ -150,14 +150,27 @@ public class CueSheetParserTests
         Assert.Single(sheet.Tracks);
     }
 
+    // Deliberate deviation from cueparser (open point O3, author's decision of 2026-11-07): cueparser.c:292-293 sets
+    // inRem after the LF that ends a bare REM has been consumed, so it swallows the next line. Here it does not.
     [Fact]
-    public void Bare_Rem_Ended_By_A_Lone_Lf_Also_Swallows_The_Next_Line_Like_Cueparser()
+    public void Bare_Rem_Ended_By_A_Lone_Lf_Does_Not_Swallow_The_Next_Line()
     {
-        // cueparser.c:292-293 sets inRem when the word REM is terminated, and the terminating LF has already been
-        // consumed, so the whole following line is skipped. With CRLF only the CR terminates the word.
-        CueSheet sheet = CueSheetParser.Parse("REM\nFOO unknown keyword\n" + Valid);
+        CueSheet sheet = CueSheetParser.Parse("REM\n" + Valid);
 
         Assert.Single(sheet.Tracks);
+    }
+
+    [Fact]
+    public void The_Line_After_A_Bare_Rem_Ended_By_A_Lone_Lf_Is_Parsed()
+    {
+        Fails("REM\nFOO unknown keyword\n" + Valid, 2, "unknown keyword");
+    }
+
+    [Fact]
+    public void Bare_Rem_Ended_By_Crlf_Or_Lone_Cr_Does_Not_Swallow_The_Next_Line()
+    {
+        Assert.Single(CueSheetParser.Parse("REM\r\n" + Valid).Tracks);
+        Assert.Single(CueSheetParser.Parse("REM\r" + Valid).Tracks);
     }
 
     [Fact]
