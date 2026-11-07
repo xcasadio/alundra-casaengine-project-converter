@@ -304,7 +304,7 @@ Proposition de l'agent, validée avec le plan.
   (`AlundraGame`, `AlundraTools`), comme la base de T0.1. Extraction fraîche (`t1.1/data-extracted`) : 67 s, code 0,
   `diff -rq` avec `t0.2/data-extracted-1` vide.
 
-### ⏳ T1.2 — Séparer calcul et écriture
+### 🚧 T1.2 — Séparer calcul et écriture
 
 - Objectif : pour chaque fonction d'extraction du mode par défaut, mettre dans `AlundraExtraction` la partie calcul
   **et** le sérialiseur ou l'encodeur de chaque fichier produit (options JSON, PNG, WAV, Tiled), en API publique qui rend
@@ -313,6 +313,18 @@ Proposition de l'agent, validée avec le plan.
   un commit par famille.
 - Validation : à chaque commit, extraction fraîche identique à T0.2.
 - Commits : analyseur `refactor(extraction): <family> computation separated from file writing` ; parent : pointeurs.
+- Famille 1/4 (texte et interface), faite le 2026-11-07, non commitée : infrastructure dans `AlundraExtraction`
+  (espace de noms `AlundraExtraction`, `ExtractionInfrastructure.cs`) : `IExtractionSink.WriteBytes(relativePath, bytes)`
+  (chemins en `/`, relatifs à la racine), `DirectorySink(root)`, `ExtractionJson.Options` (options de l'extracteur
+  construites une fois : indenté, champs, `ByteArrayAsNumbersConverter`) et `ExtractionJson.Serialize<T>` (UTF-8 sans BOM),
+  `ExtractionImages.EncodePng(Image)`. `TextAndUiExtraction.cs` : calculs `ComputeMemoryCardFrames`, `ComputeClosingImages`
+  (nouvelle `ClosingExeInspector.EnumerateImages()`, additive, mêmes noms que `SaveAllImages`), `DecodeFont3WithWindClut`,
+  `ComputeFont3Records`, `ComputeWind` (image et tuiles triées), `ComputeSortedEtcStrings`, `ComputeLoadingScreen` ; écritures
+  `WriteMemoryCardFrames`, `WriteClosingImages`, `WriteBalance`, `WriteFont3AndWind`, `WriteEtcStrings`, `WriteLoadingScreen`.
+  `Program.cs` : fonctions et tables de tuiles déplacées, options JSON via `ExtractionJson.Options` pour toutes les familles.
+  Builds Release : `AlundraExtraction` 0 erreur, 2 avertissements propres ; `AlundraDataExtractor` 0 erreur, 7 ;
+  `Alundra.sln` : seules erreurs NU1605 (`AlundraGame`, `AlundraTools`), comme la base. Extraction fraîche
+  (`t1.2-f1/data-extracted`) : 69 s, code 0, `diff -rq` avec `t0.2/data-extracted-1` vide (PNG par flux mémoire identiques).
 
 ### ⏳ T1.3 — Entrées par octets des lecteurs
 
