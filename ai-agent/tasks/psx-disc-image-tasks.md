@@ -215,7 +215,7 @@ Proposition de l'agent, validée avec le plan.
 
 ## Phase 1 — Projets et couche secteur
 
-### ⏳ T1.1 — Projets, solution et modèle de secteur
+### ✅ T1.1 — Projets, solution et modèle de secteur
 
 - Objectif : créer `PsxDiscImage` et `PsxDiscImage.Tests`, les ajouter au `.slnx`, et livrer la couche secteur sans EDC :
   constantes, MSF ↔ LBA, en-tête, sous-en-tête XA, détection du type d'un secteur brut : pas de synchro (audio ou
@@ -234,6 +234,14 @@ Proposition de l'agent, validée avec le plan.
   3. Ajouter les deux projets au `.slnx` dans un dossier `/PsxDiscImage/` (P2).
 - Validation : build et tests de la règle d'exécution ; `dotnet sln alundra-casaengine-project-converter.slnx list` montre les deux projets.
 - Commit : `feat(psx-disc-image): projects, solution entries and the sector model`
+- Validation faite (2026-11-07) : `dotnet build PsxDiscImage.Tests/PsxDiscImage.Tests.csproj` : 0 avertissement, 0 erreur ;
+  `dotnet test … --filter "Category!=RealDisc" --blame-hang-timeout 5m` : 42 réussis, 0 échec ;
+  `dotnet sln alundra-casaengine-project-converter.slnx list` : `PsxDiscImage` et `PsxDiscImage.Tests` listés (15 projets).
+  Preuve « échoue sans le code » : comparaison des deux copies du sous-en-tête remplacée par `false` dans `RawSector.Classify`
+  → 4 tests rouges (les 4 cas de `Differing_Subheader_Copies_Are_Undetermined_Never_Defaulted`), restauré → 42 verts.
+  Un premier lancement a montré une erreur de ma valeur attendue dans `MsfTests` (74:59:74 = 337 499 images, pas 334 949), corrigée.
+  Écart au plan : un type `UnknownMode` s'ajoute aux types de secteur (synchro présente, octet de mode ni 1 ni 2), requis par le
+  classement de T5.1 (« mode autre que 2 ») ; accepté à la relecture de la session principale.
 
 ### ⏳ T1.2 — EDC et ECC
 

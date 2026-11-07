@@ -6,6 +6,10 @@
     <Project Path="CasaEngineMonogame/MGUI/MGUI.Rendering.Abstractions/MGUI.Rendering.Abstractions.csproj" />
     <Project Path="CasaEngineMonogame/MGUI/MGUI.Shared/MGUI.Shared.csproj" />
   </Folder>
+  <Folder Name="/PsxDiscImage/">
+    <Project Path="PsxDiscImage/PsxDiscImage.csproj" />
+    <Project Path="PsxDiscImage.Tests/PsxDiscImage.Tests.csproj" />
+  </Folder>
   <Project Path="alundra-casaengine-project-converter/alundra-casaengine-project-converter.csproj" />
   <Project Path="alundra-casaengine-project-converter.Tests/alundra-casaengine-project-converter.Tests.csproj" />
   <Project Path="CasaEngineMonogame/CasaEngine.Launcher/CasaEngine.Launcher.csproj" />
