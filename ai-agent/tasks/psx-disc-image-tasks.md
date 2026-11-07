@@ -441,7 +441,7 @@ Proposition de l'agent, validée avec le plan.
   d'un fichier entrelacé est posé égal au numéro de fichier de ses sous-en-têtes (1 et 2), 0 pour les autres : choix du générateur, non mesuré sur le disque
   France (le probe ne contrôle que sa présence) ; zone système 0-15 en Form 1 vide. Le disque cuit fait 301 056 octets = 128 × 2352 (taille ambiguë du cas `CdImageReader`).
 
-### ⏳ T4.2 — Lecture du système de fichiers
+### ✅ T4.2 — Lecture du système de fichiers
 
 - Objectif : descripteurs de volume de LBA 16 jusqu'au terminateur, PVD (taille du volume, taille de bloc, racine,
   marqueur `CD-XA001`), arbre complet sans limite de profondeur arbitraire (garde contre les boucles), noms sans `;n`
@@ -453,6 +453,26 @@ Proposition de l'agent, validée avec le plan.
 - Étapes : tests sur les disques du générateur (brut et cuit), puis code.
 - Validation : build et tests.
 - Commit : `feat(psx-disc-image): ISO 9660 directory tree with XA attributes`
+- Validation faite (2026-11-07) : `dotnet build PsxDiscImage.Tests/PsxDiscImage.Tests.csproj` : 0 avertissement, 0 erreur ;
+  `dotnet test … --filter "Category!=RealDisc" --blame-hang-timeout 5m` : 303 réussis (264 existants + 39 nouveaux), 0 échec.
+  Code : `PsxDiscImage/Iso9660/Iso9660FileSystem.cs` (`Iso9660FileSystem.Read(DiscImage)`, `Volume`, `Root`, `Entries`, `Files`, `Find(path)`,
+  `ImageLba`, `TrackStartLba`), `Iso9660Types.cs` (`IsoEntry`, `XaRecord` + aides de bits, `PrimaryVolumeDescriptor`, `Iso9660Exception`).
+  Champs d'après ECMA-119 et l'ordre de `iso9660-lowlevel.h` ; aucun code adapté, donc pas de notice ; libcdio non consulté (les bits XA viennent du plan).
+  Choix : le système de fichiers se lit sur la première piste de données ; les LBA ISO sont relatifs à `StartLba` de cette piste (0 sur tout disque local connu) ;
+  parcours en largeur sans pile récursive (pas de limite de profondeur) ; garde de boucle = ensemble des extents de dossiers vus (racine comprise), un second passage
+  sur le même extent (boucle ou extent partagé) est une erreur. Erreurs explicites (`Iso9660Exception`) : pas de piste de données, pas de CD001, terminateur absent
+  (y compris jusqu'à la fin du disque), pas de PVD, taille de bloc ≠ 2048, enregistrement < 33 octets ou qui déborde du secteur, identifiant qui déborde,
+  drapeau multi-extent 0x80, longueur d'attribut étendu ≠ 0 (non pris en charge, rien n'est deviné), taille de dossier 0, secteur illisible ou hors de la piste.
+  Enregistrement XA : lu à 33 + longueur d'identifiant + 1 octet de remplissage si la longueur est paire ; absent (`Xa` = null) si l'enregistrement est trop court ou
+  si « XA » manque aux octets 6-7. Champs LE seuls lus (les copies BE ne sont pas comparées) ; version « ;n » analysée seulement pour les fichiers ;
+  un même chemin en plusieurs versions est listé plusieurs fois, `Find` rend la première.
+  Preuves « échoue sans » : test multi-extent désactivé (`false &&`) → 2 rouges (`A_Multi_Extent_Entry_Is_An_Explicit_Error`, brut et cuit) ; octet de remplissage XA
+  supprimé → 7 rouges ; restaurés → 303 verts. Le garde de boucle n'a pas été muté : sans lui le parcours ne se termine pas (boucle infinie), donc pas de preuve par mutation.
+  Les corruptions se font en modifiant les octets du modèle du générateur dans les tests (aucun changement du générateur, ni de son contrôle Python). Limite de test :
+  le PVD à `CD001` faux n'est testé qu'en brut (`DiscImage.Open` refuse déjà une image cuite sans `CD001`).
+  Relecture de la session principale : les LBA relatifs à `StartLba` étaient un choix non établi pour une piste de données qui ne
+  commence pas au LBA 0 ; ce cas lève désormais une `Iso9660Exception` explicite (« not supported »), toutes les images locales
+  ayant leur piste de données au LBA 0. Test `A_Data_Track_That_Does_Not_Start_At_Lba_0_Is_Refused_Not_Guessed` ; 304 verts.
 
 ### ⏳ T4.3 — Lecture des fichiers
 
