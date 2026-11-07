@@ -340,6 +340,18 @@ Proposition de l'agent, validée avec le plan.
   (`AlundraGame`, `AlundraTools`). Extraction fraîche (`t1.2-f2/data-extracted`, `extract.log`) : 67 s, code 0,
   `diff -rq` avec `t0.2/data-extracted-1` vide ; journal identique à `t0.2/extract-1.log` hors chemin
   (« rendered=45 silent=1 failed=0 (of 46) », « sequencer=18 sfx=0 exporter=0 »).
+- Famille 3/4 (sprites et effets), faite le 2026-11-07 (analyseur `3ce5e62`) : `GameMapHelper.SaveSpriteSheet`/`SaveEffectSheet`/
+  `SaveWordCanvas` remplacées par `ComputeSpriteSheet(gameMap, mode)` -> `Bitmap` et `ComputeEffectSheet(gameMap)` -> `Bitmap?`
+  (null sans quad d'effet), qui rangent et posent AtlasX/AtlasY comme avant sans rien écrire. `AlundraExtraction/SpriteExtraction.cs` :
+  `ComputeSpriteSheetPng`, `ComputeEffectSheetPng` (octets PNG via `ExtractionImages.EncodePng`), `WriteAlundraMap(gameMap, mode,
+  sink)` (`data/map_alundra_spritesheet.png`, `..._effectsheet.png`, `data/map_alundra.json`, dans cet ordre) et
+  `WriteMapSheets(gameMap, id, mode, sink)` (`data/map_{id}_spritesheet.png`, `..._effectsheet.png`). Les portraits
+  (`LoadDialoguePortraits`, `InventoryPortrait`) restent inchangés dans `Program.cs`/`GameMapHelper`. `Program.cs` : un
+  `DirectorySink(extractionPath)` passé à `SaveAlundraMap` et `SaveMap` (le reste de `SaveMap` et la boucle des 483 cartes
+  sont laissés à la famille 4). Builds Release : `AlundraExtraction` 0 erreur, 3 avertissements propres ; `AlundraDataExtractor`
+  0 erreur, 6 ; `Alundra.sln` : seules les erreurs NU1605 (`AlundraGame`, `AlundraTools`). Extraction fraîche
+  (`t1.2-f3/data-extracted`, `extract.log`) : 67 s, code 0, `diff -rq` avec `t0.2/data-extracted-1` vide, journal identique
+  hors ligne « To ».
 
 ### ⏳ T1.3 — Entrées par octets des lecteurs
 
