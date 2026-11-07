@@ -1237,12 +1237,46 @@ normalisé compris (compteurs, erreurs et avertissements de la famille inchangé
   245 et 13 PNG encodés, autant écrits). Écarts au plan consignés : deux commits de l'analyseur dans T8.1 (options du consommateur par
   carte), et les amendements (b) et (c) de la recherche 2, décisions de la session principale.
 
-### ⏳ T8.2 — Documentation, ADR, vérification indépendante
+### ✅ T8.2 — Documentation, ADR, vérification indépendante
 
 - Objectif : README du générateur ; ADR-0139 mise à jour si un choix a changé (nouvelle ADR sinon) ; `verifier` frais
   sur le critère d'acceptation ; rapport de fin.
 - Validation : CONFIRMED.
 - Commit : `docs(plan): project-generator closed`
+- Documentation écrite (2026-11-07, partie documentaire seule ; la vérification indépendante et le rapport de fin restent à faire,
+  la tâche reste 🚧) :
+  - `alundra-project-generator/README.md` (anglais) : fonction, ligne de commande (P6) et codes de sortie de `Program.cs`, entrées
+    (neuf fichiers du disque, CSV et `maps.json` à côté de l'exécutable), règle d'acceptation du disque, fonctionnement, ancienne
+    chaîne et outils de comparaison (E = { `report.json` }), tests, catégories et variables d'environnement, durées mesurées
+    (D11, rapportées sans seuil), limites (France seule, P10, O1 à O3, constats bas reportés) et emplacement des décisions.
+  - `docs/decisions/0139-…md` : section « Amendment of 2026-11-07 » ajoutée sous le texte d'origine, qui est conservé (orchestration
+    et étapes par famille dans `AlundraExtraction`, options du consommateur `WantsTileSheets` et `WantsSpriteSheetPngs`, espaces de
+    noms des fichiers copiés conservés, objet jeu de tuiles construit sans `.tsj`, échafaudage retiré en T8.1, amendements (b) et (c)
+    de la recherche 2).
+  - `docs/decisions/0141-only-the-french-alundra-disc-is-accepted-by-its-boot-line-and-the-sha-1-of-the-nine-input-files.md`
+    (nouvelle ADR, avec sa ligne dans `docs/decisions/README.md`) : règle BOOT + SHA-1 des neuf fichiers, mesurée en T3.2. Numéro :
+    0138 et 0140 existent sur `chantier/theme3-moteur-script` (`git ls-tree`), 0139 est cette ADR de ce chantier ; 0141 évite la collision.
+  - `ai-agent/README.md` : ligne du plan mise à jour (T8.2 en cours).
+- Vérification indépendante et clôture (2026-11-07), vérificateur neuf sur le critère d'acceptation entier :
+  1. Générateur sur l'image France (`t8.2-verify/project-b`, Release) : code 0, 141 s (extraction 6,1 s, audio 87,6 s) ; seul
+     `report.json` change contre A (24 083 fichiers), rapports égaux après normalisation ; manifeste de A recalculé, inchangé
+     (`d869b631…`).
+  2. Ancienne chaîne gardée (D7) : convertisseur inchangé depuis `45665e60` ; extraction neuve par l'extracteur actuel identique à
+     `t0.2/data-extracted-1` (`diff -rq` vide, 4 536 fichiers, 92,8 s) ; conversion de cette extraction (65,8 s) égale à A hors
+     `report.json`, rapports égaux après normalisation. Durées (D11, rapportées sans seuil) : ancienne chaîne 92,8 + 65,8 = 158,6 s,
+     générateur 141 s, sur la même machine, l'une après l'autre.
+  3. Tests : `PsxDiscImage.Tests` 364/364, `alundra-casaengine-project-converter.Tests` 812/812, `alundra-project-generator.Tests`
+     127/127 (dont `RealDisc` et `Generator`, test de bout en bout compris).
+  4. Documentation : réfutée trois fois (contenu des fichiers copiés, tâche d'ajout de `FrenchDisc.cs` (erreur introduite par la
+     session principale en corrigeant la première), lecteurs restés sur les chemins, lieu de lecture d'`EntityNames.csv`, références
+     des tests `Generator`, liste des refus de l'ADR-0141), corrigée par la session principale après recomptage (`cmp` : 28 fichiers
+     copiés différents dont `Program.cs` et `CliOptions.cs`, 6 nouveaux), puis CONFIRMED par un vérificateur neuf. Remarques de
+     formulation restantes, DEFER (P4) : l'ADR-0141 dit des deux images sans `SYSTEM.CNF` qu'elles « n'ont pas de ligne BOOT » (le
+     refus est « SYSTEM.CNF not found ») ; la première phrase du README dit « fichier par fichier » sans rappeler le périmètre du
+     manifeste (exclusions précisées plus bas) ; une redite sur `Program.cs`/`CliOptions.cs` ; « only » au lieu de « by default » pour
+     le masque de `compare_reports.py`.
+  - Rien poussé ; rien fusionné. Les branches `chantier/project-generator` des clones de l'analyseur et du moteur du worktree sont à
+    rapatrier par l'auteur (P11).
 
 ---
 
