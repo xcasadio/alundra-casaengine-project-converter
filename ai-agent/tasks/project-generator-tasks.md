@@ -381,7 +381,7 @@ Proposition de l'agent, validée avec le plan.
   différence sur une exécution qui réussit ; le calcul séparé de l'écriture est l'objet même de T1.2). Journaux et diff gardés
   dans le dossier temporaire de la session (`scratchpad/t1.2-verify/logs`), sorties supprimées.
 
-### ⏳ T1.3 — Entrées par octets des lecteurs
+### ✅ T1.3 — Entrées par octets des lecteurs
 
 - Objectif : `DatasBin`, `SoundBin` (sans réouverture du fichier), `AlunCdExe`, `ClosingExeInspector`, `BalanceBin`,
   `EtcResR`, `EtcResUsa`, `Font3` et la lecture de `FONT3.TIM` reçoivent une entrée par octets en plus de leur entrée par
@@ -389,6 +389,55 @@ Proposition de l'agent, validée avec le plan.
 - Validation : extraction fraîche identique à T0.2 en passant par les nouvelles entrées (lecture des fichiers du disque
   listés en section « Entrées » de `mapping.md`, en octets) ; solution de l'analyseur construite.
 - Commits : analyseur `feat(engine): byte-array entry points for the disc file readers` ; parent : pointeur.
+- Validation faite (2026-11-07, analyseur `c634d76`) : entrées par octets ajoutées à côté des entrées par chemin, qui gardent leur
+  comportement (mêmes ouvertures de fichier ; le corps d'analyse est partagé par une méthode privée). `AlundraEngine` :
+  `DatasBin(byte[] datasBin)` (`Binfile` devient `string?`, null par cette entrée ; `OpenBin()` rend un lecteur sur un
+  `MemoryStream` en lecture seule du même tableau, sans copie), `SoundBin(byte[] soundBin)` (plus aucune réouverture :
+  `ScanSoundBinSections`, les lectures du constructeur, `ReadRange`, `OpenMapVab` passent par `OpenSoundBin()`),
+  `BalanceBin(byte[] balanceBin, string fileName)`, `EtcResR(byte[] etcRes, string fileName)`, `EtcResUsa(byte[] etcRes,
+  string fileName)`, `AlunCdExe(byte[] alunCdExe)` (mêmes offsets, même `catch` global ; les quatre champs perdent `readonly`
+  pour garder l'affectation champ par champ), `ClosingExeInspector(byte[] closingExe)`, `Font3(byte[] font3Tim, byte[]
+  windCl, byte[] windTx)`. `ClosingEngine.cs:167` et les autres appelants restent sur les entrées par chemin.
+  `AlundraExtraction` : `AudioExtraction.ComputeMaxSoundIndex(byte[])`, `ComputeBgmTrack(byte[], int, SequencerTickProfile)`
+  (un `SoundBin` neuf par piste, du même tableau), `ExtractBgm(byte[], SequencerTickProfile, IExtractionSink, Action<string>,
+  Action<string>)` ; `TextAndUiExtraction.DecodeFont3WithWindClut(byte[] font3Tim, byte[] windCl, int)` et
+  `WriteFont3AndWind(Font3, StaticVariables, byte[] font3Tim, byte[] windCl, IExtractionSink)` (les surcharges par dossier
+  délèguent aux octets : mêmes octets lus). `AlundraDataExtractor`, mode par défaut seulement : `ReadDiscFiles` lit les neuf
+  fichiers une fois (`File.ReadAllBytes`), puis lecteurs et extractions sont construits depuis les octets ; les sous-commandes
+  restent sur les chemins. Point mesuré : `data/BALANCE.BIN.json` sérialise `BalanceBin.FileName` ; passer le nom court
+  `BALANCE.BIN` change ce fichier (premier essai : `diff -rq` non vide, ce seul fichier), donc le chemin complet tel que
+  l'entrée par chemin le construit est passé en nom logique (les noms de sortie viennent de `Path.GetFileName`). Pas de projet
+  de test dans l'analyseur : aucun test unitaire ajouté. Builds Release (`--no-incremental`) : `AlundraEngine` 0 erreur, 609
+  avertissements (base 601 ; +8 CS8618 des nouveaux constructeurs : `AlunCdExe` 4, `Font3` 3, `SoundBin` 1) ;
+  `AlundraExtraction` 0 erreur, 3 propres ; `AlundraDataExtractor` 0 erreur, 7 propres (base 6 ; +1 CS8625, `null` du
+  `GameEngine` dans le nouveau `CreateGameEngine`) ; `Alundra.sln` : « 4 Erreur(s) », toutes NU1605 (`AlundraGame`,
+  `AlundraTools`), comme la base. Extraction fraîche (`t1.3/data-extracted-2`, `extract-2.log`) : 81 s, code 0, `diff -rq` avec
+  `t0.2/data-extracted-1` vide, journal identique hors ligne « To ». Le premier essai (`t1.3/data-extracted`, 82 s) est resté
+  sur disque, non supprimé. `log.txt` de 0 octet dans le dossier de l'extracteur (`bin/Release/net9.0-windows`), aucun dans
+  le dossier source.
+- Vérification (2026-11-07, session principale et vérificateurs) :
+  - Essai sur un dossier qui ne contient **que** les neuf fichiers du disque (copies vérifiées par `cmp` ; DATAS.BIN
+    109 103 104 octets, SOUND.BIN 12 185 600, CLOSING.EXE 1 669 120, ALUN_CD.EXE 700 416, FONT3.TIM 32 832, WIND.TX 32 768,
+    BALANCE.BIN 11 169, ETC_RES.R 10 757, WIND.CL 512) : code 0, 110 s ; 4 536 fichiers, un seul diffère de
+    `t0.2/data-extracted-1` : `data/BALANCE.BIN.json`, par sa seule propriété `FileName`, qui contient le chemin absolu du
+    dossier d'entrée (déjà vrai avant le chantier) ; identique octet pour octet après substitution de ce chemin ; journal
+    identique hors lignes 1-2 (chemins). Deux exécutions sur ces neuf fichiers : sorties identiques entre elles. Le mode par
+    défaut ne lit donc aucun autre fichier du disque.
+  - Ce champ ne gêne pas le générateur : le convertisseur le retire explicitement (`UiWriter.cs:275`, « an absolute path from
+    the extractor's machine ») et `rg` ne trouve aucune occurrence du dossier d'entrée dans le projet A. Le générateur pourra
+    passer à `BalanceBin` le nom logique `BALANCE.BIN`.
+  - Relecture adverse : CONFIRMED (entrées par chemin inchangées pour tous les appelants ; entrées par octets au même état ;
+    aucun état partagé mutable ; noms de sortie inchangés). Trois constats bas, disposition DEFER (P4, aucune différence de
+    sortie) : F1, la formule « ne lit plus rien par chemin » est trop large, `EntityNames.csv` (fichier du dépôt, pas du
+    disque) reste lu par `GameEngine.InitializeEngine` comme avant ; F2, un `ALUN_CD.EXE` absent échoue désormais dès
+    `ReadDiscFiles` (`FileNotFoundException`) au lieu d'une `NullReferenceException` plus loin, sans sortie dans les deux cas ;
+    F3, les quatre champs image d'`AlunCdExe` ne sont plus `readonly` (aucun appelant n'y écrit).
+  - `Alundra.sln` échoue à la restauration (NU1605, base), donc `AlundraGame` et `AlundraTools` n'y sont pas compilés. Essai
+    complémentaire `dotnet build AlundraTools/AlundraTools.csproj -c Release -p:NoWarn=NU1605` : `AlundraGame` s'arrête sur
+    deux erreurs étrangères à T1.3 (`FrmGameDebugPanelController.cs:6` et `:463`, types MGUI `Fill_Brushes`/`IFillBrush`
+    absents du paquet MGUI résolu ; le sous-module MGUI de l'analyseur n'est pas initialisé dans ce clone) ; aucune erreur
+    dans les fichiers touchés par T1.3, et `AlundraTools`, qui dépend d'`AlundraGame`, n'est pas compilé. Le jeu reste sur les
+    entrées par chemin (P4).
 
 ## Phase 2 — Import Tiled du moteur par contenu (G2, D5)
 
