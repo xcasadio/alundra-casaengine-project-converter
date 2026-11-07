@@ -1,0 +1,78 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net9.0-windows</TargetFramework>
+    <RootNamespace>alundra_project_generator</RootNamespace>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- System.Drawing.Common (Bitmap/Image) for baking backdrop layer PNGs. Referenced directly
+         (rather than via UseWindowsForms, which the analyser's AlundraEngine project uses) because
+         UseWindowsForms's implicit "using System.Drawing" collides with Microsoft.Xna.Framework's
+         own Rectangle/Point already used elsewhere in this project. -->
+    <PackageReference Include="System.Drawing.Common" Version="9.0.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include="maps.json">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+    <!-- Linked, not copied: the analyser owns these tables and the game engine reads the same files,
+         so a second copy here would drift the moment either side edits them. Same eleven links, with
+         the same Link names, as the converter project (ADR-0139: this project starts as a copy of it). -->
+    <None Include="..\alundra-datas-analyser\AlundraTools\AlundraTools\EntityNames.csv" Link="EntityNames.csv">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+    <None Include="..\alundra-datas-analyser\AlundraTools\AlundraTools\MapMusicIndex.csv" Link="MapMusicIndex.csv">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+    <None Include="..\alundra-datas-analyser\AlundraTools\AlundraTools\FontCharWidths.csv" Link="FontCharWidths.csv">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+    <None Include="..\alundra-datas-analyser\AlundraTools\AlundraTools\FontGlyphTable.csv" Link="FontGlyphTable.csv">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+    <!-- Not in the decompiled code: the first 1024 int16 of the game's own ETC_RES.R file, dumped once
+         by the analyser (see EtcIndexTable.csv's own header comment in AlundraTools.csproj). -->
+    <None Include="..\alundra-datas-analyser\AlundraTools\AlundraTools\EtcIndexTable.csv" Link="EtcIndexTable.csv">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+    <None Include="..\alundra-datas-analyser\AlundraTools\AlundraTools\MapSoundGroupIndex.csv" Link="MapSoundGroupIndex.csv">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+    <None Include="..\alundra-datas-analyser\AlundraTools\AlundraTools\ItemsProperties.csv" Link="ItemsProperties.csv">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+    <None Include="..\alundra-datas-analyser\AlundraTools\AlundraTools\ItemPortrait.csv" Link="ItemPortrait.csv">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+    <None Include="..\alundra-datas-analyser\AlundraTools\AlundraTools\ItemDropProperties.csv" Link="ItemDropProperties.csv">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+    <None Include="..\alundra-datas-analyser\AlundraTools\AlundraTools\UiBoxes.csv" Link="UiBoxes.csv">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+    <None Include="..\alundra-datas-analyser\AlundraTools\AlundraTools\UiBoxCells.csv" Link="UiBoxCells.csv">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\CasaEngineMonogame\CasaEngine\CasaEngine.csproj" />
+    <!-- The engine's Yarn compiler (YarnDialogueCompiler), used to compile the emitted .yarn sources
+         into catalogued .dialogue assets. -->
+    <ProjectReference Include="..\CasaEngineMonogame\CasaEngine.Compiler\CasaEngine.Compiler.csproj" />
+    <ProjectReference Include="..\CasaEngineMonogame\CasaEngine.EditorServices\CasaEngine.EditorServices.csproj" />
+    <ProjectReference Include="..\CasaEngineMonogame\MGUI\MGUI.Core\MGUI.Core.csproj" />
+    <ProjectReference Include="..\CasaEngineMonogame\MGUI\MGUI.FontStashSharp\MGUI.FontStashSharp.csproj" />
+    <ProjectReference Include="..\CasaEngineMonogame\MGUI\MGUI.Rendering.Abstractions\MGUI.Rendering.Abstractions.csproj" />
+    <ProjectReference Include="..\CasaEngineMonogame\MGUI\MGUI.Shared\MGUI.Shared.csproj" />
+    <!-- ADR-0139: the generator reads the disc image itself and the analyser objects through them. -->
+    <ProjectReference Include="..\PsxDiscImage\PsxDiscImage.csproj" />
+    <ProjectReference Include="..\alundra-datas-analyser\AlundraTools\AlundraExtraction\AlundraExtraction.csproj" />
+  </ItemGroup>
+
+</Project>

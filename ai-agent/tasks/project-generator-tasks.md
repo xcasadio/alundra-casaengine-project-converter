@@ -500,13 +500,39 @@ Proposition de l'agent, validée avec le plan.
     conformes ; tests ciblés 24/24 relancés par lui).
 
 
-### ⏳ T3.1 — Projet copié
+### ✅ T3.1 — Projet copié
 
 - Objectif : `alundra-project-generator/` = copie des sources du convertisseur de `main` (`45665e60`), de `maps.json` et
   des liens vers les 11 CSV ; nouveaux `Program` et options (P6) ; références `PsxDiscImage`, `AlundraExtraction`,
   moteur ; projet de tests `alundra-project-generator.Tests` (P8) ; les deux ajoutés au `.slnx`.
 - Validation : build ; `dotnet sln … list`.
 - Commit : `feat(generator): project copied from the converter, new command line`
+- Validation faite (2026-11-07) :
+  - Fichiers : `alundra-project-generator/` = 53 `.cs` aux mêmes chemins relatifs + `maps.json`, copiés par `cp` (`cmp` identique
+    à la source ; `git diff 45665e60 -- alundra-casaengine-project-converter` vide avant la copie). Pas de `bin/`, `obj/`, csproj
+    du convertisseur ni `Properties/launchSettings.json` (ses profils visent les dossiers du convertisseur : le générateur n'en a
+    pas). Nouveaux : `alundra-project-generator.csproj` (même forme que le convertisseur, mêmes 11 liens CSV et mêmes références
+    moteur/MGUI, plus `PsxDiscImage` et `AlundraExtraction`, `RootNamespace` `alundra_project_generator`).
+  - Décision de la session principale : les fichiers copiés gardent leurs espaces de noms (`AlundraCasaEngineProjectConverter...`)
+    et leur contenu, pour qu'un correctif du convertisseur se porte par `diff` (conséquence de l'ADR-0139) ; seuls `Program.cs`
+    et `CliOptions.cs` diffèrent de la copie.
+  - Ligne de commande (P6) : `alundra-project-generator <image .cue/.bin/.iso> <outputDir> [--phase N] [--maps 0,4,10] [--no-verify]` ;
+    `CliOptions.ImagePath` remplace `InputDirectory`, extension refusée si ni `.cue`, `.bin`, `.iso` (insensible à la casse).
+    `Program.cs` : analyse, refuse une image absente (code 1), affiche une ligne « pas encore câblée (T3.3) » et rend 2 ; il
+    n'appelle pas encore le code de phases des rédacteurs copiés (laissé intact).
+  - Tests : `alundra-project-generator.Tests` (xunit, mêmes versions), `CliOptionsTests` écrits pour le générateur : 22/22 verts
+    (`dotnet test --no-build --blame-hang-timeout 5m`). Pas de test de bout en bout (T3.3).
+  - Exe (dossier de sortie comme répertoire courant) : sans argument → usage, code 1 ; image absente → code 1 ; mauvaise
+    extension → code 1 ; image France existante → ligne « pas câblée », code 2, dossier de sortie non créé. Les 11 CSV et
+    `maps.json` sont dans `bin/` et identiques (`cmp`) à leurs sources.
+  - Builds : le `.slnx` complet, 0 erreur, avant et après (références de base : 262 avertissements au départ ; le build final
+    était incrémental, donc sans avertissements réaffichés) ; `dotnet sln list` montre les deux nouveaux projets
+    (`dotnet sln add --include-references false`, pour ne pas ajouter les projets référencés au `.slnx`).
+  - Vérificateur neuf : CONFIRMED (`diff -rq` hors `bin`, `obj`, `Properties` et csproj : seuls `CliOptions.cs` et `Program.cs`
+    diffèrent, 53 `.cs` de chaque côté ; csproj comparés élément par élément ; ancien convertisseur et ses tests inchangés ; 22/22
+    relancés ; CSV et `maps.json` identiques). Deux remarques P4, DEFER : un troisième argument positionnel est ignoré sans message,
+    comme dans le convertisseur ; les codes de sortie de `Program.cs` ne sont vérifiés qu'à la main (les tests de T3.2 et T3.3 les
+    couvriront).
 
 ### ⏳ T3.2 — Identification de la version France
 
