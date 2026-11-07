@@ -57,7 +57,7 @@ public static class EventCodeWriter
         ConversionReport report)
     {
         var nativeMapPath = Path.Combine(inputDirectory, "data", $"map_{mapIndex}.json");
-        if (!File.Exists(nativeMapPath))
+        if (!InputFiles.Exists(nativeMapPath))
         {
             report.Warnings.Add($"map_{mapIndex}: native map file not found at '{nativeMapPath}'.");
             return;

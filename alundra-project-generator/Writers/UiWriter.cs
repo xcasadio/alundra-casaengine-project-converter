@@ -83,7 +83,7 @@ public static class UiWriter
         var windJsonPath = Path.Combine(inputDirectory, "ui", "wind.json");
         var windPngPath = Path.Combine(inputDirectory, "ui", "wind.png");
 
-        if (!File.Exists(windJsonPath))
+        if (!InputFiles.Exists(windJsonPath))
         {
             report.Warnings.Add($"UI: '{windJsonPath}' not found; UI sprites skipped.");
             return new HashSet<int>();
@@ -216,7 +216,7 @@ public static class UiWriter
         sourcePaths.AddRange(EnumeratePngs(Path.Combine(inputDirectory, "closing"), report));
 
         var loadingScreenPath = Path.Combine(inputDirectory, "data", "loading_screen.png");
-        if (File.Exists(loadingScreenPath))
+        if (InputFiles.Exists(loadingScreenPath))
         {
             sourcePaths.Add(loadingScreenPath);
         }
@@ -241,25 +241,25 @@ public static class UiWriter
 
     private static IEnumerable<string> EnumeratePngs(string directory, ConversionReport report)
     {
-        if (!Directory.Exists(directory))
+        if (!InputFiles.DirectoryExists(directory))
         {
             report.Warnings.Add($"UI: directory '{directory}' not found.");
             return Array.Empty<string>();
         }
 
-        return Directory.EnumerateFiles(directory, "*.png").OrderBy(path => path, StringComparer.Ordinal);
+        return InputFiles.EnumerateFiles(directory, "*.png").OrderBy(path => path, StringComparer.Ordinal);
     }
 
     private static void ConvertBalance(string inputDirectory, string outputDirectory, ConversionReport report)
     {
         var balancePath = Path.Combine(inputDirectory, "data", "BALANCE.BIN.json");
-        if (!File.Exists(balancePath))
+        if (!InputFiles.Exists(balancePath))
         {
             report.Warnings.Add($"UI: '{balancePath}' not found; balance table skipped.");
             return;
         }
 
-        using var stream = File.OpenRead(balancePath);
+        using var stream = InputFiles.OpenRead(balancePath);
         using var document = JsonDocument.Parse(stream);
         var root = document.RootElement;
 

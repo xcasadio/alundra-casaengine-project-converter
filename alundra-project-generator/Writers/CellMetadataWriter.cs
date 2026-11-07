@@ -72,13 +72,13 @@ public static class CellMetadataWriter
         var tileMapRelativePath = location.TileMapRelativePath;
         var tileMapFullPath = Path.Combine(outputDirectory, tileMapRelativePath);
 
-        if (!File.Exists(companionPath))
+        if (!InputFiles.Exists(companionPath))
         {
             report.Warnings.Add($"map_{mapIndex}: companion file not found at '{companionPath}'.");
             return;
         }
 
-        if (!File.Exists(nativeMapPath))
+        if (!InputFiles.Exists(nativeMapPath))
         {
             report.Warnings.Add($"map_{mapIndex}: native map file not found at '{nativeMapPath}'.");
             return;
@@ -135,7 +135,7 @@ public static class CellMetadataWriter
         var tilesetPath = Path.Combine(inputDirectory, "data", "tiled", $"map_{mapIndex}_tileset.tsj");
         var mapTmjPath = Path.Combine(inputDirectory, "data", "tiled", $"map_{mapIndex}.tmj");
 
-        if (!File.Exists(tilesetPath) || !File.Exists(mapTmjPath))
+        if (!InputFiles.Exists(tilesetPath) || !InputFiles.Exists(mapTmjPath))
         {
             report.Warnings.Add(
                 $"map_{mapIndex}: tileset or Tiled map not found; AlundraWallPlacements not written.");

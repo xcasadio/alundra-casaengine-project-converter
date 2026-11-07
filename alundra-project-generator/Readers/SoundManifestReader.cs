@@ -94,7 +94,7 @@ public static class SoundManifestReader
 {
     public static List<BgmEntry> ReadBgm(string filePath)
     {
-        using var stream = System.IO.File.OpenRead(filePath);
+        using var stream = InputFiles.OpenRead(filePath);
         using var document = JsonDocument.Parse(stream);
 
         var entries = new List<BgmEntry>();
@@ -125,7 +125,7 @@ public static class SoundManifestReader
 
     public static List<SfxRecord> ReadSfx(string filePath)
     {
-        using var stream = System.IO.File.OpenRead(filePath);
+        using var stream = InputFiles.OpenRead(filePath);
         using var document = JsonDocument.Parse(stream);
 
         var records = new List<SfxRecord>();

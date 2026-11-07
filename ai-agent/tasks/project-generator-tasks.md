@@ -584,7 +584,7 @@ Proposition de l'agent, validée avec le plan.
     Remarque P4 : la boucle d'empreintes du test France ne prouve les constantes qu'avec la comparaison à `measure.txt` et
     l'acceptation ; c'est le cas.
 
-### ⏳ T3.3 — Chaîne complète par échafaudage
+### ✅ T3.3 — Chaîne complète par échafaudage
 
 - Dépend de T1.2, T1.3 (API d'`AlundraExtraction`, entrées par octets) et de T2.1 (import Tiled par contenu, P7).
 - Objectif : image → octets des fichiers du disque de la section « Entrées » de `mapping.md` → objets de l'analyseur →
@@ -595,6 +595,99 @@ Proposition de l'agent, validée avec le plan.
   erreur « Tiled import failed » ; les `.tileMap`, `.tileset`, `.texture` et PNG de jeux de tuiles de toutes les cartes
   présents et égaux à ceux de A ; durée de la génération relevée.
 - Commit : `feat(generator): end-to-end generation through the transitional in-memory store`
+- T3.3a, orchestration de l'extraction par défaut dans AlundraExtraction (2026-11-07) :
+  - API (`AlundraExtraction/DefaultExtraction.cs`, namespace `AlundraExtraction`) : `public sealed record
+    DefaultExtractionInputs(byte[] DatasBin, byte[] BalanceBin, string BalanceBinName, byte[] SoundBin, byte[] EtcRes, string
+    EtcResName, byte[] AlunCdExe, byte[] ClosingExe, byte[] Font3Tim, byte[] WindCl, byte[] WindTx)` (même sens que l'ancien
+    `DiscFiles`) et `public static void DefaultExtraction.Write(DefaultExtractionInputs inputs, TiledTilesetLayoutMode
+    tiledTilesetLayoutMode, SpriteSheetLayoutMode spriteSheetLayoutMode, SequencerTickProfile tickProfile, IExtractionSink
+    sink, Action<string> log, Action<string> notWritten)`. Elle construit les lecteurs depuis les octets, appelle
+    `InitializeEngine`, puis écrit dans l'ordre du mode par défaut : cartes mémoire, images de fermeture, balance, font3 et
+    wind, chaînes ETC, écran de chargement, `EntityNames.Load(French)`, `WriteAllMaps`, effets sonores (`ComputeSfx`,
+    `WriteSfx`, deux lignes), musiques (ligne « Extract BGM », `ExtractBgm`, ligne de résumé, `VoicePitchGuard.FormatReport()`).
+    Chaque ligne de console passe par `log`, mêmes textes, même ordre.
+  - Extracteur : `ReadDiscFiles` inchangé dans sa lecture, il rend maintenant `DefaultExtractionInputs` (le record privé
+    `DiscFiles` est supprimé) ; le mode par défaut lit les options, crée `sound/sfx` et `sound/bgm`, puis appelle
+    `DefaultExtraction.Write` avec un `DirectorySink`, `Console.WriteLine` et `DeleteStaleBgm`. Code mort retiré :
+    `CreateGameEngine(DiscFiles, ...)`, `ExtractDataFromDatasBin`, la surcharge `ExtractDataFromBgm(byte[], ...)`. Sous-commandes
+    inchangées.
+  - La boucle d'affichage `entitySpriteSheetIds` de l'ancien `ExtractDataFromDatasBin` n'affichait rien : le dictionnaire n'est
+    jamais rempli (le code qui le remplissait est en commentaire dans `GetEntitySpriteSheets`, qui n'est appelée par personne
+    dans le mode par défaut) ; elle n'est donc pas reprise.
+  - Résultats : `AlundraExtraction` Release 0 erreur, 4 avertissements (base 3 : +1 CS8625, le `null` du `GameEngine` y est
+    passé) ; `AlundraDataExtractor` Release 0 erreur, 6 avertissements (base 7 : -1 pour la même raison) ; `Alundra.sln` :
+    « 4 Erreur(s) », toutes NU1605. Extraction fraîche (`t3.3a/data-extracted`, `extract.log`), exe Release lancé depuis son
+    dossier : code 0, 110 s, 4 536 fichiers, `diff -rq` avec `t0.2/data-extracted-1` vide, journal identique à `extract-1.log`
+    hors ligne « To ». Rien supprimé.
+- T3.3b, générateur de bout en bout par le magasin en mémoire (2026-11-07) :
+  - Conception (décidée par la session principale) : `Scaffold/MemorySink.cs` (`IExtractionSink`, octets par chemin relatif en `/`,
+    insensible à la casse, aucun fichier sur disque), `Scaffold/IInputStore.cs` + `MemoryInputStore.cs` (interface d'entrée sur le
+    magasin), `Scaffold/InputFiles.cs` (porteur statique ambiant, posé par `Program`), `Scaffold/GlobalUsings.cs` (un `global using`
+    pour ne pas toucher les `using` des fichiers copiés). Tout est transitoire (P7), retiré par T8.1. La racine d'entrée passée aux
+    rédacteurs est la RACINE VIRTUELLE = chemin de l'image (jeton `<IN>` du rapport = chemin de l'image) ; `MemoryInputStore` fait
+    `Path.GetFullPath`, relatif à la racine, séparateurs `/` ; un chemin hors racine lève `InvalidOperationException`
+    (`IsUnderRoot` seul le teste). Octets de sortie des copies = octets du magasin (`File.WriteAllBytes`). `OpenBitmap` =
+    `new Bitmap(MemoryStream)` ; le flux est lié à la vie du `Bitmap` par un `ConditionalWeakTable`. `ReadAllText` = `StreamReader`
+    UTF-8 avec détection de BOM, comme `File.ReadAllText`.
+  - `Program.cs` : analyse, image existante, `FrenchDisc.Read` (refus : stderr, code 1), `DefaultExtraction.Write` (entrées de
+    `FrenchDiscFiles`, noms `BALANCE.BIN` et `ETC_RES.R`, `Compact`, `Compact`, `SequencerTickProfile.PalBinary`, `notWritten`
+    vide) vers un `MemorySink`, durée affichée sur la console seulement (aucune phase ni champ ajouté à `report.json`), puis le
+    flux du convertisseur à l'identique (`maps.json`, phases 0 à 9, vérification, rapport, résumé, code de sortie). Lignes de
+    console « Image » au lieu de « Input ».
+  - Sites d'entrée recâblés vers `InputFiles` (appels, `grep -c "InputFiles\."` par fichier) : Readers : `BackdropReader` 1,
+    `CellMetadataReader` 3, `EffectBankReader` 1, `EventCodeReader` 1, `SoundManifestReader` 2, `SpriteBankReader` 7,
+    `StringTableReader` 2, `TileSetGidMapReader` 2, `UiSpriteReader` 1 ; Writers : `AudioWriter` 7, `BackdropWriter` 1,
+    `CellMetadataWriter` 3, `EffectWriter` 4, `EventCodeWriter` 1, `FontWriter` 2, `MapDiscovery` 2, `NavigationWriter` 1 (deux
+    existences dans une ligne), `SpriteWriter` 2, `TextureAssetWriter` 3, `TileMapWriter` 8, `UiBoxWriter` 2, `UiWriter` 6,
+    `WorldWriter` 2, `YarnDialogueWriter` 3. Total 70 appels (31 `Exists`, 19 `OpenRead`, 5 `DirectoryExists`, 4 `EnumerateFiles`,
+    4 `ReadAllText`, 3 `CopyToFile`, 2 `IsUnderRoot`, 1 `OpenBitmap`, 1 `TryReadAllBytes`). Restent en `System.IO` : tout ce qui
+    touche la sortie (projet, catalogue, `.tileMap` relus, `report.json`, `AssetVerifier`), les 11 CSV et `maps.json` (lus
+    depuis `AppContext.BaseDirectory`, entrées hors disque), et les PNG cuits par `BackdropWriter`, `NavigationWriter` et
+    `UiBoxWriter` dans un dossier temporaire (pas des fichiers du magasin ; comportement du convertisseur inchangé).
+  - Deux endroits à double voie : `TextureAssetWriter.EnsureTexture` reçoit soit un PNG du magasin soit un PNG cuit en dossier
+    temporaire, il choisit par `IsUnderRoot` ; `UiBoxWriter` vérifie ses quatre chemins (deux CSV du dossier de l'exécutable,
+    deux fichiers `wind`) de la même façon.
+  - Tiled : `TileMapWriter` existence du `.tmj`, copie verbatim du `.tmj` dans le projet et `PreSeedAssetCatalog` passent par
+    l'interface ; `ImportTiledMap(chemin)` devient `ImportTiledMapContent(texte du .tmj, chemin virtuel du .tmj, résolveur
+    (texte du .tsj du magasin puis `TiledMapImporter.ReadTilesetJson(texte, request.FilePath, FirstGid, MapTileWidth,
+    MapTileHeight)`), lecture d'image du magasin (nul si absente), destination)`. Aucun fichier du magasin n'est écrit hors du
+    projet, même temporaire.
+  - Ordre des énumérations : `InputFiles.EnumerateFiles` rend l'ordre de noms insensible à la casse (ordinal), celui que NTFS
+    donne. `MapDiscovery` (`map_*.tmj`) ne trie pas : l'ordre NTFS est reproduit ; ses appelants triment (`TileMapWriter`
+    `OrderBy`) ou non, sans effet mesuré sur la sortie. `SpriteBankReader.DiscoverNativeMapIndices` (`map_*.json`) trie
+    (`indices.Sort()`). `AudioWriter` (`*.wav`) et `UiWriter.EnumeratePngs` (`*.png`) trient déjà (`OrderBy(Ordinal)`).
+  - Résultats (Debug, exe lancé depuis son dossier `bin/Debug/net9.0-windows`, image France `.cue`, sortie `t3.3/project`,
+    journal `t3.3/generate.log`) : code 0 ; extraction 335,3 s (4 536 fichiers, 4 056,73 Mo en mémoire), total 427,6 s (le
+    convertisseur seul : 65,9 s en A). Manifeste (`manifest.py`) : 24 083 fichiers, `7aa8e41b…` ; `diff_manifests.py` contre
+    `t0.2/manifest-1.sha1` : AJOUTÉS 0, RETIRÉS 0, CHANGÉS 1 (`report.json`), code 0, donc tous les `.tileMap`, `.tileset`,
+    `.texture` et PNG de jeux de tuiles de A sont présents et égaux. `compare_reports.py` : « equal after normalization », code
+    0. « Tiled import failed » : 0. Lignes « Output: 24082 files, 1868,96 MB » et « Verification: PASSED (20132 loaded, 2477
+    existence-checked) » identiques à A. Aucun dossier `data-extracted` ni fichier du magasin créé (dossier de l'image, dossier
+    de l'exe : seul `log.txt` vide du moteur ; dossiers temporaires de cuisson vides) ; l'ancien convertisseur est inchangé
+    (`git diff --stat -- alundra-casaengine-project-converter` vide).
+  - Test de bout en bout opt-in (`alundra-project-generator.Tests/GeneratorEndToEndTests.cs`, trait `Category=Generator`,
+    variables `ALUNDRA_GENERATOR_IMAGE` et `ALUNDRA_GENERATOR_REFERENCE_MANIFEST`) : lance l'exe copié dans le dossier de sortie
+    des tests en processus enfant dans un dossier temporaire neuf, construit le manifeste avec les règles de `manifest.py`,
+    compare à la référence hors `report.json` en listant chaque chemin différent, supprime le dossier. Avec les variables
+    (Release) : 1/1, 3 min 41 s. Sans elles : échec nommant `ALUNDRA_GENERATOR_IMAGE`. Hors `RealDisc` et `Generator` : 60/60.
+    Le test ne compare pas `report.json` (le script `compare_reports.py` le fait, étape manuelle ci-dessus).
+- Vérification et clôture (2026-11-07, analyseur `1757902`) :
+  - Écart au plan, consigné : T3.3 a deux commits au lieu d'un, l'orchestration du mode par défaut passant dans
+    `AlundraExtraction` (`DefaultExtraction.Write`) pour que le générateur la référence au lieu de la copier (D6).
+  - Reproduction neuve par un vérificateur : deux générations (Debug, `t3.3-verify/run1` et `run2`) : code 0, 412 s et 355 s
+    (extraction 317 s et 264 s ; la seconde partageait le disque avec un calcul de manifeste) ; run1 contre A : seul `report.json`
+    change, rapports égaux après normalisation ; run1 contre run2 : seul `report.json` change, rapports égaux après
+    normalisation (déterministe). Test opt-in `Category=Generator` relancé par lui : 1/1 (7 min 29 s en Debug). Le relecteur a
+    lancé une quatrième génération (Release) : code 0, 201 s dont extraction 109 s, même résultat contre A.
+  - Durées (D11, sans seuil) : ancienne chaîne en A, extraction 72,3 s + conversion 65,9 s ; générateur Release 201 s et 221 s,
+    Debug 355 à 428 s.
+  - Relecture adverse : CONFIRMED (tous les accès d'entrée du code copié passent par `InputFiles` ; aucun fichier du magasin sur
+    disque ; ordre des énumérations reproduit ; flux des images liés à leur `Bitmap` ; orchestration identique à l'extracteur ;
+    rapport sans phase nouvelle ; test opt-in non vide). Quatre constats bas, DEFER : A1 (P4) `data/BALANCE.BIN.json` du magasin
+    porte `FileName` « BALANCE.BIN », sans effet (champ retiré par `UiWriter.cs:275`) ; A2 (P4) l'extracteur lit les options de
+    disposition avant toute écriture, une valeur invalide ne laisse plus d'extraction partielle ; A3 (P3) le test opt-in ne refuse
+    pas un manifeste de référence vide (cas dégénéré seulement) ; A4 (P4) le magasin n'a pas de test unitaire, couvert par le test
+    de bout en bout, retiré en T8.1.
 
 ## Phases 4 à 7 — Lecture directe par famille (G4-G7, D1)
 

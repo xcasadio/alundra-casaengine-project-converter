@@ -37,7 +37,7 @@ public static class StringTableReader
     /// </summary>
     public static IReadOnlyList<GlobalStringEntry> ReadGlobalTable(string filePath)
     {
-        using var stream = File.OpenRead(filePath);
+        using var stream = InputFiles.OpenRead(filePath);
         using var document = JsonDocument.Parse(stream);
 
         var entries = new List<GlobalStringEntry>();
@@ -65,7 +65,7 @@ public static class StringTableReader
     /// </summary>
     public static IReadOnlyList<string?> ReadMapStrings(string mapJsonPath)
     {
-        using var stream = File.OpenRead(mapJsonPath);
+        using var stream = InputFiles.OpenRead(mapJsonPath);
         using var document = JsonDocument.Parse(stream);
 
         if (!document.RootElement.TryGetProperty("Strings", out var stringsElement)

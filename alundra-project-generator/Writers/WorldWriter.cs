@@ -641,7 +641,7 @@ public static class WorldWriter
     private static void CountSourceObjects(string inputDirectory, int mapIndex, ConversionReport report)
     {
         var nativeMapPath = Path.Combine(inputDirectory, "data", $"map_{mapIndex}.json");
-        if (!File.Exists(nativeMapPath))
+        if (!InputFiles.Exists(nativeMapPath))
         {
             report.Warnings.Add($"map_{mapIndex}: native map file not found at '{nativeMapPath}'; world object counters skipped.");
             return;
@@ -692,7 +692,7 @@ public static class WorldWriter
     {
         public static MapObjectCounts Read(string nativeMapFilePath)
         {
-            using var stream = File.OpenRead(nativeMapFilePath);
+            using var stream = InputFiles.OpenRead(nativeMapFilePath);
             using var jsonDocument = System.Text.Json.JsonDocument.Parse(stream);
             var root = jsonDocument.RootElement;
 

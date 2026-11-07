@@ -57,7 +57,7 @@ public static class CellMetadataReader
     /// </summary>
     public static (int Width, int Height) ReadMapSize(string companionFilePath)
     {
-        using var stream = File.OpenRead(companionFilePath);
+        using var stream = InputFiles.OpenRead(companionFilePath);
         using var jsonDocument = JsonDocument.Parse(stream);
         var width = jsonDocument.RootElement.GetProperty("Width").GetInt32();
         var height = jsonDocument.RootElement.GetProperty("Height").GetInt32();
@@ -66,7 +66,7 @@ public static class CellMetadataReader
 
     private static CellMetadataDocument ReadCompanion(string companionFilePath, int mapIndex)
     {
-        using var stream = File.OpenRead(companionFilePath);
+        using var stream = InputFiles.OpenRead(companionFilePath);
         using var jsonDocument = JsonDocument.Parse(stream);
         var cellsElement = jsonDocument.RootElement.GetProperty("Cells");
         var cellCount = cellsElement.GetArrayLength();
@@ -106,7 +106,7 @@ public static class CellMetadataReader
 
     private static void MergeWallTiles(CellMetadataDocument document, string nativeMapFilePath)
     {
-        using var stream = File.OpenRead(nativeMapFilePath);
+        using var stream = InputFiles.OpenRead(nativeMapFilePath);
         using var jsonDocument = JsonDocument.Parse(stream);
         var mapTilesElement = jsonDocument.RootElement.GetProperty("Map").GetProperty("MapTiles");
 

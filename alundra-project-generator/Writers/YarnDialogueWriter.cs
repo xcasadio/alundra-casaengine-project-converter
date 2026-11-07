@@ -110,7 +110,7 @@ public static class YarnDialogueWriter
         RawTextCleanup.RemoveMapStringsFile(outputDirectory, location, report);
 
         var mapJsonPath = Path.Combine(inputDirectory, "data", $"map_{mapIndex}.json");
-        if (!File.Exists(mapJsonPath))
+        if (!InputFiles.Exists(mapJsonPath))
         {
             report.Warnings.Add($"Yarn: map_{mapIndex}: native map file not found at '{mapJsonPath}'.");
             return;
@@ -164,7 +164,7 @@ public static class YarnDialogueWriter
     private static void ConvertSharedTable(string inputDirectory, string outputDirectory, ConversionReport report)
     {
         var mapAlundraPath = Path.Combine(inputDirectory, "data", "map_alundra.json");
-        if (!File.Exists(mapAlundraPath))
+        if (!InputFiles.Exists(mapAlundraPath))
         {
             report.Errors.Add($"Yarn: shared table not found at '{mapAlundraPath}'; Dialogues/Shared not written.");
             return;
@@ -225,7 +225,7 @@ public static class YarnDialogueWriter
         }
 
         var etcJsonPath = Path.Combine(inputDirectory, "data", "ETC_RES.R.json");
-        if (!File.Exists(etcJsonPath))
+        if (!InputFiles.Exists(etcJsonPath))
         {
             report.Errors.Add($"Yarn: '{etcJsonPath}' not found; Dialogues/Etc not written.");
             return;

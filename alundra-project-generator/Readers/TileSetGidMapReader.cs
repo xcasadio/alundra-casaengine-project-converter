@@ -22,7 +22,7 @@ public static class TileSetGidMapReader
         var firstGid = ReadFirstGid(mapFilePath);
         var gidByRawTileId = new Dictionary<int, int>();
 
-        using var stream = File.OpenRead(tilesetFilePath);
+        using var stream = InputFiles.OpenRead(tilesetFilePath);
         using var jsonDocument = JsonDocument.Parse(stream);
 
         if (!jsonDocument.RootElement.TryGetProperty("tiles", out var tilesElement))
@@ -57,7 +57,7 @@ public static class TileSetGidMapReader
 
     private static int ReadFirstGid(string mapFilePath)
     {
-        using var stream = File.OpenRead(mapFilePath);
+        using var stream = InputFiles.OpenRead(mapFilePath);
         using var jsonDocument = JsonDocument.Parse(stream);
 
         foreach (var tilesetElement in jsonDocument.RootElement.GetProperty("tilesets").EnumerateArray())

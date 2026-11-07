@@ -39,7 +39,8 @@ public static class UiBoxWriter
 
         foreach (var path in new[] { boxesCsvPath, cellsCsvPath, windJsonPath, windPngPath })
         {
-            if (!File.Exists(path))
+            // The two CSVs ship beside the executable; the wind files are in the input folder.
+            if (!(InputFiles.IsUnderRoot(path) ? InputFiles.Exists(path) : File.Exists(path)))
             {
                 report.Errors.Add($"UI boxes: '{path}' not found; no inventory box baked.");
                 return;
@@ -119,7 +120,7 @@ public static class UiBoxWriter
     /// <summary>The PNG's pixels as 32bpp ARGB (System.Drawing's byte order), rows packed without padding.</summary>
     private static (byte[] Pixels, int Width, int Height) ReadArgbPixels(string pngPath)
     {
-        using var bitmap = new Bitmap(pngPath);
+        using var bitmap = InputFiles.OpenBitmap(pngPath);
         var width = bitmap.Width;
         var height = bitmap.Height;
         var pixels = new byte[width * height * 4];

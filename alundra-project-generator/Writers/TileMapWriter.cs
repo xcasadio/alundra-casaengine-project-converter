@@ -40,7 +40,7 @@ public static class TileMapWriter
         ConversionReport report)
     {
         var sourceTmjPath = Path.Combine(inputDirectory, "data", "tiled", $"map_{mapIndex}.tmj");
-        if (!File.Exists(sourceTmjPath))
+        if (!InputFiles.Exists(sourceTmjPath))
         {
             report.Warnings.Add($"map_{mapIndex}: source Tiled map not found at '{sourceTmjPath}'.");
             return;
@@ -58,14 +58,26 @@ public static class TileMapWriter
 
         PurgeStaleTilemapFiles(destinationDirectory, report);
 
-        File.Copy(sourceTmjPath, destinationTmjPath, overwrite: true);
+        InputFiles.CopyToFile(sourceTmjPath, destinationTmjPath);
 
         PreSeedAssetCatalog(sourceTmjPath, location, mapIndex, report);
 
         TiledMapImportResult result;
         try
         {
-            result = EditorAssetImportService.ImportTiledMap(sourceTmjPath, destinationTmjPath);
+            // Content entry (engine ADR 0078): the .tmj text, the .tsj texts and the tileset PNG bytes come from the
+            // in-memory store, never from a file. The resolver throws the FileNotFoundException the path entry throws.
+            result = EditorAssetImportService.ImportTiledMapContent(
+                InputFiles.ReadAllText(sourceTmjPath),
+                sourceTmjPath,
+                request => TiledMapImporter.ReadTilesetJson(
+                    InputFiles.ReadAllText(request.FilePath),
+                    request.FilePath,
+                    request.FirstGid,
+                    request.MapTileWidth,
+                    request.MapTileHeight),
+                InputFiles.TryReadAllBytes,
+                destinationTmjPath);
         }
         catch (Exception exception)
         {
@@ -186,7 +198,7 @@ public static class TileMapWriter
         JObject mapObject;
         try
         {
-            mapObject = JObject.Parse(File.ReadAllText(sourceTmjPath));
+            mapObject = JObject.Parse(InputFiles.ReadAllText(sourceTmjPath));
         }
         catch (Exception exception)
         {
@@ -213,7 +225,7 @@ public static class TileMapWriter
             var tsjPath = Path.Combine(
                 Path.GetDirectoryName(sourceTmjPath) ?? string.Empty,
                 source.Replace('/', Path.DirectorySeparatorChar));
-            if (!File.Exists(tsjPath))
+            if (!InputFiles.Exists(tsjPath))
             {
                 skipReason = $"external tileset '{tsjPath}' not found";
                 return false;
@@ -221,7 +233,7 @@ public static class TileMapWriter
 
             try
             {
-                tilesetRoot = JObject.Parse(File.ReadAllText(tsjPath));
+                tilesetRoot = JObject.Parse(InputFiles.ReadAllText(tsjPath));
             }
             catch (Exception exception)
             {

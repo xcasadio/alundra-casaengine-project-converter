@@ -107,7 +107,7 @@ public static class FontWriter
         var fontJsonPath = Path.Combine(inputDirectory, "ui", "font3.json");
         var fontPngPath = Path.Combine(inputDirectory, "ui", "font3.png");
 
-        if (!File.Exists(fontJsonPath))
+        if (!InputFiles.Exists(fontJsonPath))
         {
             report.Warnings.Add($"Font: '{fontJsonPath}' not found; font skipped.");
             return;
@@ -195,7 +195,7 @@ public static class FontWriter
 
     private static List<FontGlyphRecord> ReadGlyphRecords(string fontJsonPath)
     {
-        using var stream = File.OpenRead(fontJsonPath);
+        using var stream = InputFiles.OpenRead(fontJsonPath);
         using var document = JsonDocument.Parse(stream);
 
         var records = new List<FontGlyphRecord>();

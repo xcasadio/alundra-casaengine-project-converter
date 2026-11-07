@@ -182,7 +182,7 @@ public static class NavigationWriter
         var companionPath = Path.Combine(inputDirectory, "data", "tiled", $"map_{mapIndex}.alundra.json");
         var nativeMapPath = Path.Combine(inputDirectory, "data", $"map_{mapIndex}.json");
 
-        if (!File.Exists(companionPath) || !File.Exists(nativeMapPath))
+        if (!InputFiles.Exists(companionPath) || !InputFiles.Exists(nativeMapPath))
         {
             report.Increment("Navigation.MapsWithoutCells");
             return;

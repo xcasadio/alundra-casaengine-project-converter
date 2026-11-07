@@ -29,7 +29,7 @@ public static class UiSpriteReader
 {
     public static List<UiSpriteEntry> Read(string filePath)
     {
-        using var stream = File.OpenRead(filePath);
+        using var stream = InputFiles.OpenRead(filePath);
         using var document = JsonDocument.Parse(stream);
 
         var entries = new List<UiSpriteEntry>();

@@ -52,7 +52,7 @@ public static class AudioWriter
     public static void ConvertAudio(string inputDirectory, string outputDirectory, ConversionReport report)
     {
         var soundDirectory = Path.Combine(inputDirectory, "sound");
-        if (!Directory.Exists(soundDirectory))
+        if (!InputFiles.DirectoryExists(soundDirectory))
         {
             report.Warnings.Add($"Audio: sound directory not found at '{soundDirectory}'; phase 4 skipped.");
             return;
@@ -69,7 +69,7 @@ public static class AudioWriter
     private static int ConvertBgm(string soundDirectory, string outputDirectory, ConversionReport report)
     {
         var manifestSourcePath = Path.Combine(soundDirectory, "bgm.json");
-        if (!File.Exists(manifestSourcePath))
+        if (!InputFiles.Exists(manifestSourcePath))
         {
             report.Warnings.Add($"Audio: '{manifestSourcePath}' not found; BGM skipped.");
             return 0;
@@ -105,7 +105,7 @@ public static class AudioWriter
     private static int ConvertSfx(string soundDirectory, string outputDirectory, ConversionReport report)
     {
         var manifestSourcePath = Path.Combine(soundDirectory, "sfx.json");
-        if (!File.Exists(manifestSourcePath))
+        if (!InputFiles.Exists(manifestSourcePath))
         {
             report.Warnings.Add($"Audio: '{manifestSourcePath}' not found; SFX skipped.");
             return 0;
@@ -160,13 +160,13 @@ public static class AudioWriter
         ConversionReport report)
     {
         var sourcePath = Path.Combine(sourceDirectory, fileName);
-        if (!File.Exists(sourcePath))
+        if (!InputFiles.Exists(sourcePath))
         {
             report.Warnings.Add($"Audio: manifest references '{fileName}' but '{sourcePath}' does not exist.");
             return false;
         }
 
-        File.Copy(sourcePath, Path.Combine(targetDirectory, fileName), overwrite: true);
+        InputFiles.CopyToFile(sourcePath, Path.Combine(targetDirectory, fileName));
 
         EditorAssetCatalogService.Add(new AssetInfo(assetId)
         {
@@ -182,13 +182,13 @@ public static class AudioWriter
     private static void WarnAboutUnreferencedWavs(
         string sourceDirectory, HashSet<string> referencedFileNames, string label, ConversionReport report)
     {
-        if (!Directory.Exists(sourceDirectory))
+        if (!InputFiles.DirectoryExists(sourceDirectory))
         {
             report.Warnings.Add($"Audio: '{sourceDirectory}' not found; no {label} WAV was copied.");
             return;
         }
 
-        foreach (var path in Directory.EnumerateFiles(sourceDirectory, "*.wav").OrderBy(p => p, StringComparer.Ordinal))
+        foreach (var path in InputFiles.EnumerateFiles(sourceDirectory, "*.wav").OrderBy(p => p, StringComparer.Ordinal))
         {
             var fileName = Path.GetFileName(path);
             if (!referencedFileNames.Contains(fileName))

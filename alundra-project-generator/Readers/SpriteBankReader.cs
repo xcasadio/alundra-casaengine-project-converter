@@ -260,12 +260,12 @@ public static class SpriteBankReader
     public static SpriteQuad? ReadInventoryPortrait(string inputDirectory)
     {
         var alundraPath = Path.Combine(inputDirectory, "data", "map_alundra.json");
-        if (!File.Exists(alundraPath))
+        if (!InputFiles.Exists(alundraPath))
         {
             return null;
         }
 
-        using var stream = File.OpenRead(alundraPath);
+        using var stream = InputFiles.OpenRead(alundraPath);
         using var document = JsonDocument.Parse(stream);
         return document.RootElement.TryGetProperty(InventoryPortraitPropertyName, out var portraitElement)
                && portraitElement.ValueKind == JsonValueKind.Object
@@ -285,7 +285,7 @@ public static class SpriteBankReader
         var banksByKey = new Dictionary<string, SpriteBank>();
 
         var alundraPath = Path.Combine(inputDirectory, "data", "map_alundra.json");
-        if (File.Exists(alundraPath))
+        if (InputFiles.Exists(alundraPath))
         {
             ReadMapSpriteRecords(
                 alundraPath, mapIndex: -1, AlundraSpritesheetFileName, isAlundraBank: true, banksByKey, report, validIndices: null);
@@ -298,7 +298,7 @@ public static class SpriteBankReader
         foreach (var mapIndex in DiscoverNativeMapIndices(inputDirectory))
         {
             var mapPath = Path.Combine(inputDirectory, "data", $"map_{mapIndex}.json");
-            if (!File.Exists(mapPath))
+            if (!InputFiles.Exists(mapPath))
             {
                 report.Warnings.Add($"map_{mapIndex}: native map file not found at '{mapPath}'.");
                 continue;
@@ -322,7 +322,7 @@ public static class SpriteBankReader
         ConversionReport report,
         List<int>? validIndices)
     {
-        using var stream = File.OpenRead(mapPath);
+        using var stream = InputFiles.OpenRead(mapPath);
         using var document = JsonDocument.Parse(stream);
 
         var hasSpriteInfo = document.RootElement.TryGetProperty("SpriteInfo", out var spriteInfoElement);
@@ -707,13 +707,13 @@ public static class SpriteBankReader
     private static IReadOnlyList<int> DiscoverNativeMapIndices(string inputDirectory)
     {
         var dataDirectory = Path.Combine(inputDirectory, "data");
-        if (!Directory.Exists(dataDirectory))
+        if (!InputFiles.DirectoryExists(dataDirectory))
         {
             return Array.Empty<int>();
         }
 
         var indices = new List<int>();
-        foreach (var filePath in Directory.EnumerateFiles(dataDirectory, "map_*.json"))
+        foreach (var filePath in InputFiles.EnumerateFiles(dataDirectory, "map_*.json"))
         {
             var fileName = Path.GetFileNameWithoutExtension(filePath);
             if (fileName.StartsWith("map_", StringComparison.Ordinal)

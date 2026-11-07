@@ -10,13 +10,13 @@ internal static class MapDiscovery
     public static IReadOnlyList<int> DiscoverMapIndices(string inputDirectory)
     {
         var tiledDirectory = Path.Combine(inputDirectory, "data", "tiled");
-        if (!Directory.Exists(tiledDirectory))
+        if (!InputFiles.DirectoryExists(tiledDirectory))
         {
             return Array.Empty<int>();
         }
 
         var indices = new List<int>();
-        foreach (var filePath in Directory.EnumerateFiles(tiledDirectory, "map_*.tmj"))
+        foreach (var filePath in InputFiles.EnumerateFiles(tiledDirectory, "map_*.tmj"))
         {
             var fileName = Path.GetFileNameWithoutExtension(filePath);
             if (fileName.StartsWith("map_", StringComparison.Ordinal)

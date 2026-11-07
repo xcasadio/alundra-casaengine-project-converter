@@ -53,7 +53,7 @@ public static class EffectBankReader
 
     public static EffectBank Read(string nativeMapPath)
     {
-        using var stream = File.OpenRead(nativeMapPath);
+        using var stream = InputFiles.OpenRead(nativeMapPath);
         using var document = JsonDocument.Parse(stream);
         return Read(document.RootElement);
     }

@@ -59,7 +59,7 @@ public static class EventCodeReader
 {
     public static EventCodeDocument Read(string nativeMapFilePath, int mapIndex)
     {
-        using var stream = File.OpenRead(nativeMapFilePath);
+        using var stream = InputFiles.OpenRead(nativeMapFilePath);
         using var jsonDocument = JsonDocument.Parse(stream);
         return Read(jsonDocument.RootElement, mapIndex);
     }

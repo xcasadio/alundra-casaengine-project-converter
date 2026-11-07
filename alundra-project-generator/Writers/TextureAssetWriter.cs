@@ -38,7 +38,9 @@ public static class TextureAssetWriter
             return existingId;
         }
 
-        if (!File.Exists(sourcePngPath))
+        // The PNG is either a file of the input folder (the in-memory store) or one the caller baked into a temporary folder.
+        var isInputFile = InputFiles.IsUnderRoot(sourcePngPath);
+        if (!(isInputFile ? InputFiles.Exists(sourcePngPath) : File.Exists(sourcePngPath)))
         {
             throw new FileNotFoundException("Texture PNG not found.", sourcePngPath);
         }
@@ -46,7 +48,14 @@ public static class TextureAssetWriter
         var fileName = Path.GetFileName(sourcePngPath);
         var targetDirectory = Path.Combine(outputDirectory, relativeDirectory);
         Directory.CreateDirectory(targetDirectory);
-        File.Copy(sourcePngPath, Path.Combine(targetDirectory, fileName), overwrite: true);
+        if (isInputFile)
+        {
+            InputFiles.CopyToFile(sourcePngPath, Path.Combine(targetDirectory, fileName));
+        }
+        else
+        {
+            File.Copy(sourcePngPath, Path.Combine(targetDirectory, fileName), overwrite: true);
+        }
 
         var rawRelativePath = Path.Combine(relativeDirectory, fileName);
         var rawName = Path.GetFileNameWithoutExtension(fileName);

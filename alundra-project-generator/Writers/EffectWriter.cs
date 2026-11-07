@@ -101,7 +101,7 @@ public static class EffectWriter
     private static EffectBank? ReadGlobalBank(string dataDirectory, ConversionReport report)
     {
         var globalMapPath = Path.Combine(dataDirectory, "map_alundra.json");
-        if (!File.Exists(globalMapPath))
+        if (!InputFiles.Exists(globalMapPath))
         {
             return null;
         }
@@ -133,7 +133,7 @@ public static class EffectWriter
         ConversionReport report)
     {
         var nativeMapPath = Path.Combine(dataDirectory, $"map_{mapIndex}.json");
-        if (!File.Exists(nativeMapPath))
+        if (!InputFiles.Exists(nativeMapPath))
         {
             report.Warnings.Add($"map_{mapIndex}: native map file not found at '{nativeMapPath}'.");
             return;
@@ -169,7 +169,7 @@ public static class EffectWriter
         if (bank.Tables.Any(table => table.Animations.Count > 0))
         {
             var sheetPath = Path.Combine(dataDirectory, $"map_{mapIndex}_effectsheet.png");
-            if (File.Exists(sheetPath))
+            if (InputFiles.Exists(sheetPath))
             {
                 sheetTextureAssetId = TextureAssetWriter.EnsureTexture(
                     sheetPath, location.EffectsDirectory, outputDirectory, textureCache).ToString();
@@ -202,7 +202,7 @@ public static class EffectWriter
 
         string? sheetTextureAssetId = null;
         var sheetPath = Path.Combine(dataDirectory, "map_alundra_effectsheet.png");
-        if (File.Exists(sheetPath))
+        if (InputFiles.Exists(sheetPath))
         {
             sheetTextureAssetId = TextureAssetWriter.EnsureTexture(
                 sheetPath, GlobalDirectory, outputDirectory, textureCache).ToString();

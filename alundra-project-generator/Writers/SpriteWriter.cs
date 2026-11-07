@@ -1119,12 +1119,12 @@ public static class SpriteWriter
     private static void PreserveHeroEffects(string inputDirectory, string outputDirectory, ConversionReport report)
     {
         var heroPath = Path.Combine(inputDirectory, "data", "map_alundra.json");
-        if (!File.Exists(heroPath))
+        if (!InputFiles.Exists(heroPath))
         {
             return;
         }
 
-        using var stream = File.OpenRead(heroPath);
+        using var stream = InputFiles.OpenRead(heroPath);
         using var document = JsonDocument.Parse(stream);
 
         if (!document.RootElement.TryGetProperty("SpriteInfo", out var spriteInfoElement)
