@@ -248,7 +248,7 @@ Proposition de l'agent, validée avec le plan.
   vérification des tâches suivantes le seront de même, pour garder plus de 10 Go libres (27 Go après les deux
   lancements, 33 Go après suppression).
 
-### ⏳ T0.3 — Contrat de correspondance à `3cde0f8`
+### ✅ T0.3 — Contrat de correspondance à `3cde0f8`
 
 - Objectif : écrire `ai-agent/tasks/project-generator/mapping.md`, en trois sections :
   1. **Entrées** : tout ce que lit le mode par défaut de l'extracteur à `3cde0f8` — fichiers du disque (la liste des 9
@@ -270,6 +270,19 @@ Proposition de l'agent, validée avec le plan.
   `MapMusicIndex`/`MapSoundGroupIndex`, `Frames` au-delà de `NumberOfFrames`, `Height ≥ 128` dans les drapeaux) sont
   tranchées par lecture ou mesure, ou deviennent des points ouverts.
 - Commit : `docs(generator): field-level mapping from the converter inputs to the analyser objects`
+- Validation faite (2026-11-07) : `ai-agent/tasks/project-generator/mapping.md`, assemblé par la session principale à
+  partir de cinq éclaireurs en lecture seule à `3cde0f8` et d'un relecteur critique (25 lignes vérifiées, 24 vraies, une
+  citation corrigée), puis vérifié par recherche. La correspondance champ par champ repose sur une règle vérifiée (les
+  JSON intermédiaires sont la sérialisation `System.Text.Json` des objets de l'analyseur, options citées) et sur une table
+  générée par `tools/converter_reads.py` (propriétés lues et noms de `data-extracted/` par fichier du convertisseur),
+  plutôt que sur une ligne par champ. Entrées : 9 fichiers du disque confirmés, dont `DATA/ETC_RES.R` choisi par
+  `PathHelper` (un seul `*.R` sur le disque France), plus `EntityNames.csv` côté extracteur et 12 fichiers du dépôt côté
+  convertisseur ; `MapMusicIndex.csv` et `MapSoundGroupIndex.csv` sont des entrées. Mesures (`tools/measure_reference.py`) :
+  483 cartes contiguës ; `Height` max 60, `Flags` max 1 006 899 265 (< `int.MaxValue`) ; aucun `Frames` plus long que
+  `NumberOfFrames` ; 483 jeux de tuiles en 16 colonnes ; 45 musiques à `TickRate` 49,761 ; 961 effets dont 91 sautés ;
+  277 tuiles de fenêtre aux (U0, V0) tous distincts ; 916 clés ETC en ordre numérique ; méthode de `hero_effects.json`
+  vérifiée octet pour octet par substitut Python. Seul `Program.cs` a changé entre `ec80ab1` et `3cde0f8`. Ajout : un
+  `.gitattributes` de l'annexe garde les scripts `.sh` en LF (Git Bash).
 
 ## Phase 1 — Bibliothèque d'extraction de l'analyseur (G1, D8)
 
