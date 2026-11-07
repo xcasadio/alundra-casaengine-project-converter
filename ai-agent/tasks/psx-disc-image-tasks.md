@@ -592,12 +592,23 @@ Proposition de l'agent, validée avec le plan.
 
 ## Phase 6 — Documentation et clôture
 
-### ⏳ T6.1 — Documentation
+### ✅ T6.1 — Documentation
 
 - Objectif : `PsxDiscImage/README.md` (usage, API, formats couverts, limites, lancement des tests `RealDisc`),
   `PsxDiscImage/THIRD-PARTY-NOTICES.md` complet, ligne d'index dans `ai-agent/README.md` à jour.
 - Validation : relecture ; chaque exemple de code du README compile (copié dans un test).
 - Commit : `docs(psx-disc-image): README, third-party notices`
+- Validation faite (2026-11-07) : `dotnet build PsxDiscImage.Tests/PsxDiscImage.Tests.csproj` : 0 avertissement, 0 erreur ;
+  `dotnet test … --filter "Category!=RealDisc" --blame-hang-timeout 5m` : 323 réussis (322 existants + 1 nouveau), 0 échec.
+  `PsxDiscImage/README.md` (anglais) : formats lus, API par espace de noms, usage, règles par secteur, limites et refus, tests unitaires et `RealDisc`
+  (`PSXDISCIMAGE_REALDISC_PATHS`, relance de l'oracle), licences. Chaque nom d'API cité a été relu dans le code. Les cinq extraits de code sont copiés tels quels dans
+  `PsxDiscImage.Tests/ReadmeExamplesTests.cs`, qui les exécute sur le disque synthétique brut (`SyntheticDiscBuilder`) et vérifie leurs résultats contre le modèle
+  du générateur (taille du fichier, nombre et octets de charge Form 2, données utilisateur du premier secteur, EDC/ECC). Un premier lancement a échoué sur une
+  hypothèse fausse de mon test (le premier secteur de `SOUND.XA` est Form 2, donc 2324 octets et non 2048), corrigée dans le test seul.
+  `THIRD-PARTY-NOTICES.md` : relecture du code (recherche de « adapted », « port », « copied », de noms de dépôts) : seuls iec-60908b (`EdcEcc.cs`) et cueparser
+  (`CueSheetParser.cs`, `StrToLong.cs`, `DiscLayout.cs`, corpus de test) sont adaptés, tous deux déjà listés avec la notice MIT complète ; ajout d'une phrase qui dit que rien d'autre
+  n'est adapté et que le code GPL n'a été que lu. `ai-agent/README.md` : colonne « Reste à faire » mise à jour (T6.2, O3, O4).
+  Fait à connaître : `Msf.cs`, `RawSector.cs`, `SectorSizes.cs`, `XaSubHeader.cs` citent `iec-60908b.h` de pcsx-redux (MIT) comme source des constantes, sans code recopié : pas de notice ajoutée.
 
 ### ⏳ T6.2 — Vérification indépendante et rapport
 

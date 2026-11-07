@@ -1,6 +1,10 @@
 # Third-party notices
 
-`PsxDiscImage` adapts the following third-party code.
+`PsxDiscImage` adapts the following third-party code, and nothing else: the two components below, both from the
+pcsx-redux repository, are the only external code adapted in `PsxDiscImage/`. Every other source named in code comments
+(psx-spx, ECMA-119, ECMA-130, pcsx-redux `supportpsx/iec-60908b.h` and `iso9660-lowlevel.h`) was used as a specification or
+to check field order and constants, and no code was taken from it. Code under GPL or other copyleft licences
+(pcsx-redux `src/cdrom`, mkpsxiso) was only read to understand a behaviour and was never copied.
 
 ## iec-60908b (EDC and ECC)
 
