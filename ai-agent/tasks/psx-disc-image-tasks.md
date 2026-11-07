@@ -503,7 +503,7 @@ Proposition de l'agent, validée avec le plan.
 
 ## Phase 5 — Acceptation sur les images réelles
 
-### ⏳ T5.1 — Oracles des images réelles
+### ✅ T5.1 — Oracles des images réelles
 
 - Objectif : produire avec les scripts Python de l'annexe, indépendants du code C#, les faits attendus de chaque image
   locale, et les committer dans `PsxDiscImage.Tests/TestData/real-discs.json`.
@@ -538,6 +538,19 @@ Proposition de l'agent, validée avec le plan.
   EDC égalent ceux d'`edc_count.py` (233 910 Form 1 et 23 831 Form 2 bons). Si l'ECC de la France n'est pas bon sur
   tous ses secteurs Form 1, la tâche passe en ⚠️ avec la liste des LBA (le critère d'acceptation en dépend).
 - Commit : `test(psx-disc-image): real disc oracles from the independent Python probe`
+- Avancement (2026-11-07, agent d'écriture des scripts ; la tâche reste 🚧 : l'exécution complète est faite par la session principale) :
+  `ai-agent/tasks/psx-disc-image/oracle_real_discs.py` (indépendant du C#, ECC vectorisé vérifié par `--selftest` contre un port octet par octet d'`edcecc.c`
+  et contre `tables.c`), `PsxDiscImage.Tests/TestData/real-disc-paths.example.json` (11 identifiants), `ai-agent/tasks/psx-disc-image/oracle-run.md` (commandes,
+  validation France, tables de pistes des deux disques multipistes calculées à la main). Validation France seule : 257 741 secteurs, 20 fichiers, 233 910 Form 1 et
+  23 831 Form 2 tous à EDC bon, ECC bon sur les 233 910 Form 1, 0 indéterminé, 0 MSF faux, 20 SHA-1 égaux à `Alundra (France)_extracted`, 5,2 s. Reste : lancement
+  complet des 10 images, `real-discs.json`, section « Exécution complète » d'`oracle-run.md`. Problème constaté : voir O4.
+- Validation faite (2026-11-07, session principale) : image `alundra-fr-patch` absente du disque, retirée du fichier de chemins (O4,
+  9 images). Lancement complet en 36,3 s, code de sortie 0, aucune erreur ISO ; `real-discs.json` 4 962 675 octets, SHA-1
+  `a7a24822a76a13ba57027deb8d97480ef9a29fe4`, seulement des noms, des nombres et des empreintes (vérifié : chaînes hors SHA-1 = noms
+  de fichiers et d'images). Sur les 9 images, aucun EDC ni ECC faux ; EDC Form 2 nul (« absent ») sur toute l'image japonaise
+  (20 106) et les deux v1.1 (23 456 chacune) ; France : comptes identiques à `edc_count.py`, ECC bon sur les 233 910 Form 1,
+  20 SHA-1 égaux au dossier extrait. Sept fichiers `.DA` des deux disques Programmer Tools ont leur étendue dans les pistes audio
+  (attributs `0x4555`, bit CDDA) : pas d'empreinte, raison notée dans le JSON.
 
 ### ⏳ T5.2 — Tests d'acceptation `RealDisc`
 
@@ -586,6 +599,7 @@ Proposition de l'agent, validée avec le plan.
 | O1 | Les écarts entre notre disposition et un `.gold` du corpus autres que ceux de P3 | T2.1, T2.2 |
 | O2 | Une image locale qui ne suit pas l'oracle pour une raison extérieure à la bibliothèque (image abîmée, format inattendu) | T5.2 |
 | O3 | Défaut de cueparser reproduit selon P3 (non bloquant, à trancher par l'auteur) : un `REM` seul sur sa ligne, terminé par un LF sans CR, avale la ligne suivante, car `inRem` est posé après la fin de ligne déjà consommée (`cueparser.c:248-253` et `:292-293`, vérifié par la session principale). Avec CRLF, rien n'est avalé. Le corriger serait un second écart à cueparser : il faut l'accord de l'auteur (P3). | T2.1 |
+| O4 | `D:/development/repo/Alundra Remake/Alundra (France)/patch/Alundra (France).cue` (id `alundra-fr-patch`) n'existe plus à la date du 2026-11-07 (le dossier `Alundra (France)` ne contient que `Alundra (France).bin/.cue` et `_extracted`, modifié le 2026-11-07 08:05). Le script échouera sur cet identifiant. Déplacé ? supprimé ? Nouveau chemin, ou écarter l'image (9 images, P5 et T5.2 à ajuster) ? **Arbitrage provisoire de la session principale (mode AUTO, 2026-11-07)** : vérifié (`ls`, `fd` sous `Alundra Remake` : ni le dossier `patch`, ni `Alundra (France) patch.bin`, présents le matin, n'existent plus) ; l'image est retirée de `real-disc-paths.example.json` et l'acceptation porte sur **9 images** ; aucune autre image ne remplace celle-ci. Pour la réintégrer : ajouter son identifiant et son chemin au fichier de chemins, relancer l'oracle et les tests `RealDisc`. Question laissée à l'auteur. | T5.1, T5.2 |
 
 ## Hors périmètre
 
