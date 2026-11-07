@@ -4,6 +4,7 @@ using System.Text.Encodings.Web;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using AlundraCasaEngineProjectConverter.Readers;
+using AlundraDataExtractor;
 using CasaEngine.EditorServices;
 using CasaEngine.Framework.Assets;
 
@@ -102,32 +103,19 @@ public static class FontWriter
         { 0xC9, 0x00C9 }, // É
     };
 
-    public static void ConvertFont(string inputDirectory, string outputDirectory, ConversionReport report)
+    /// <summary>
+    /// T4.1b: the 256 glyph records are the analyser's <see cref="FontCharTile"/> list (TextAndUiExtraction.ComputeFont3Records,
+    /// the objects ui/font3.json was serialized from) and the page is the PNG TextAndUiData encoded from the decoded FONT3.TIM.
+    /// </summary>
+    public static void ConvertFont(string outputDirectory, TextAndUiData data, ConversionReport report)
     {
-        var fontJsonPath = Path.Combine(inputDirectory, "ui", "font3.json");
-        var fontPngPath = Path.Combine(inputDirectory, "ui", "font3.png");
-
-        if (!InputFiles.Exists(fontJsonPath))
-        {
-            report.Warnings.Add($"Font: '{fontJsonPath}' not found; font skipped.");
-            return;
-        }
-
-        List<FontGlyphRecord> records;
-        try
-        {
-            records = ReadGlyphRecords(fontJsonPath);
-        }
-        catch (Exception exception)
-        {
-            report.Errors.Add($"Font: failed to read '{fontJsonPath}' - {exception.Message}");
-            return;
-        }
+        var records = data.Font3Records;
 
         var textureCache = new Dictionary<string, Guid>(StringComparer.OrdinalIgnoreCase);
         try
         {
-            TextureAssetWriter.EnsureTexture(fontPngPath, UiTexturesRelativeDirectory, outputDirectory, textureCache);
+            TextureAssetWriter.EnsureTexture(
+                "ui/font3.png", "font3.png", data.Font3Png, UiTexturesRelativeDirectory, outputDirectory, textureCache);
         }
         catch (Exception exception)
         {
@@ -193,30 +181,8 @@ public static class FontWriter
         return result.EntryByRawCode;
     }
 
-    private static List<FontGlyphRecord> ReadGlyphRecords(string fontJsonPath)
-    {
-        using var stream = InputFiles.OpenRead(fontJsonPath);
-        using var document = JsonDocument.Parse(stream);
-
-        var records = new List<FontGlyphRecord>();
-        foreach (var element in document.RootElement.EnumerateArray())
-        {
-            records.Add(new FontGlyphRecord
-            {
-                Code = element.GetProperty("Code").GetInt32(),
-                X = element.GetProperty("X").GetInt32(),
-                Y = element.GetProperty("Y").GetInt32(),
-                Width = element.GetProperty("Width").GetInt32(),
-                Height = element.GetProperty("Height").GetInt32(),
-                Palette = element.GetProperty("Palette").GetInt32(),
-            });
-        }
-
-        return records;
-    }
-
     private static List<CharsetRow> BuildCharset(
-        List<FontGlyphRecord> records,
+        IReadOnlyList<FontCharTile> records,
         IReadOnlyDictionary<int, int> advanceByRawCode,
         IReadOnlyDictionary<int, FontGlyphTableCatalogReader.GlyphEntry> glyphTable,
         ConversionReport report)
@@ -354,17 +320,6 @@ public static class FontWriter
             Path.Combine(outputDirectory, UiRelativeDirectory, CharsetFileName),
             JsonSerializer.Serialize(rows, SerializerOptions),
             new UTF8Encoding(encoderShouldEmitUTF8Identifier: false));
-    }
-
-    /// <summary>One record of ui/font3.json, field names as the extractor wrote them.</summary>
-    private sealed class FontGlyphRecord
-    {
-        public int Code { get; set; }
-        public int X { get; set; }
-        public int Y { get; set; }
-        public int Width { get; set; }
-        public int Height { get; set; }
-        public int Palette { get; set; }
     }
 
     /// <summary>

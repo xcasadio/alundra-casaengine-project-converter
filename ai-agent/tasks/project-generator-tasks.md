@@ -696,8 +696,89 @@ selon `mapping.md`, écrire directement les fichiers du projet recopiés autrefo
 (mêmes options), retirer la famille du magasin, ajouter des tests ciblés. Validation : B égal à A hors E, `report.json`
 normalisé compris (compteurs, erreurs et avertissements de la famille inchangés) ; tests verts.
 
-### ⏳ T4.1 — Texte, interface, police, balance, carte mémoire, générique, écran de chargement
+### ✅ T4.1 — Texte, interface, police, balance, carte mémoire, générique, écran de chargement
 - Commit : `feat(generator): text and UI read from the analyser objects`
+- T4.1a, étape de chargement de DefaultExtraction (2026-11-07) :
+  - API (`AlundraExtraction/DefaultExtraction.cs`) : `public sealed record DefaultExtractionContext(DefaultExtractionInputs
+    Inputs, GameEngine GameEngine, BalanceBin BalanceBin, Font3 Font3, EtcRes EtcRes, AlunCdExe AlunCdExe, ClosingExeInspector
+    ClosingExeInspector, byte[] Font3Tim, byte[] WindCl)` ; `public static DefaultExtractionContext Load(DefaultExtractionInputs
+    inputs)` (même ordre qu'avant : lecteurs depuis les octets, `GameEngine` puis `InitializeEngine`, puis `AlunCdExe` et
+    `ClosingExeInspector`) ; `public static void Write(DefaultExtractionContext context, TiledTilesetLayoutMode,
+    SpriteSheetLayoutMode, SequencerTickProfile, IExtractionSink, Action<string> log, Action<string> notWritten)` (le reste,
+    inchangé) ; `Write(DefaultExtractionInputs, ...)` reste, = `Load` puis `Write(context, ...)`. DatasBin, SoundBin et
+    StaticVariables s'atteignent par `context.GameEngine`.
+  - Résultats : `AlundraExtraction` et `AlundraDataExtractor` Release 0 erreur ; `Alundra.sln` « 4 Erreur(s) » (NU1605).
+    Extraction fraîche (`t4.1a/data-extracted`, `extract.log`, exe Release lancé depuis son dossier) : code 0, 108 s, 4 536
+    fichiers, `diff -rq` avec `t0.2/data-extracted-1` vide, journal identique à `extract-1.log` hors ligne « To ». Rien supprimé.
+- T4.1b, lecture directe du texte et de l'interface (2026-11-07) :
+  - Famille retirée du magasin : `ui/font3.json`, `ui/font3.png`, `ui/wind.json`, `ui/wind.png`, `memorycard/*.png` (3), `closing/*.png`
+    (13), `data/loading_screen.png`, `data/BALANCE.BIN.json`, `data/ETC_RES.R.json` : 23 fichiers. Les lecteurs ne lisent plus aucun de
+    ces chemins ; `rg` ne trouve aucun autre lecteur dans le générateur (hors la liste du magasin et le message du rapport).
+  - Orchestration (`Program.cs`) : `DefaultExtraction.Load(inputs)` une fois, puis `TextAndUiData.Create(context)` (nouveau,
+    `Readers/TextAndUiData.cs`, calculé AVANT l'extraction, comme l'extracteur écrivait cette famille en premier), puis
+    `DefaultExtraction.Write(context, ...)` vers le `MemorySink` (l'extraction écrit encore ces 23 chemins vers le sink, qui les
+    ignore ; le calcul est donc fait deux fois, durée mesurée ci-dessous). Les rédacteurs reçoivent l'objet `TextAndUiData` (signatures
+    changées, `inputDirectory` supprimé là où il ne servait plus). `TextAndUiData` ne contient ni JSON ni PNG relu : objets
+    (`FontCharTile`, `SpriteSheetTile`, `BalanceBin`, dictionnaire ETC, `Bitmap` du wind) et octets PNG de `ExtractionImages.EncodePng`
+    (mêmes noms, mêmes octets que l'extracteur).
+  - Sites convertis (fichier : ce qui vient de quel objet) :
+    - `FontWriter.ConvertFont` : enregistrements des glyphes = `TextAndUiExtraction.ComputeFont3Records()` (`FontCharTile`, plus de
+      `ReadGlyphRecords` ni de classe `FontGlyphRecord`) ; page = `DecodeFont3WithWindClut(Font3Tim, WindCl, 8)` encodée, écrite par
+      `TextureAssetWriter.EnsureTexture` (surcharge par octets) dans `UI/Textures/font3.png`.
+    - `UiWriter.ConvertWindSprites` : `ui/wind.json` = tuiles de `ComputeWind(Font3, StaticVariables)` (`SpriteSheetTile`, ordre
+      `(U0, V0)`), via `UiSpriteReader.Read(IReadOnlyList<SpriteSheetTile>)` ; `ui/wind.png` = octets du `Bitmap` de `ComputeWind`.
+    - `UiWriter.CopyStandaloneTextures` : `ComputeMemoryCardFrames(AlunCdExe)` (`memorycardframe{1..3}.png`),
+      `ComputeClosingImages(ClosingExeInspector)` (`closing_NN.png`, triés par nom ordinal comme les listages), `ComputeLoadingScreen(DatasBin)` ;
+      ordre d'enregistrement inchangé (wind, cartes mémoire, fermeture, chargement). Plus de contrôle d'existence ni d'avertissement
+      « not found » (le cas ne peut plus se produire).
+    - `UiWriter.ConvertBalance` : objet `BalanceBin` (voir l'exception ci-dessous). O1 / P9 : le compteur `Data.BalanceRecords` reste 0
+      (constante commentée), le message du rapport est identique.
+    - `UiBoxWriter.ConvertUiBoxes` : tuiles = `WindTiles`, pixels de l'atlas lus par `LockBits` sur le `Bitmap` de `ComputeWind` (plus
+      de décodage PNG, même en mémoire) ; seuls les deux CSV restent des fichiers (`File.Exists`).
+    - `StringTableReader.ReadGlobalTable(IReadOnlyDictionary<int, string?>)` remplace la lecture de `ETC_RES.R.json` : source =
+      `ComputeSortedEtcStrings(EtcRes)` ; clé du texte = entier en décimal invariant (celui du JSON) ; `YarnDialogueWriter.ConvertDialogues`
+      reçoit le dictionnaire et `ConvertEtcTable` n'a plus de chemin d'entrée. Les chaînes par carte (`map_{id}.json`) restent sur le magasin
+      jusqu'à T7.1.
+    - `TextureAssetWriter` : surcharge `EnsureTexture(cacheKey, fileName, pngBytes, ...)` qui écrit les octets tels quels ; le reste
+      (catalogue, enveloppe `.texture`) est partagé avec la surcharge fichier (`RegisterTexture`).
+  - Magasin : `Scaffold/DroppedPaths.cs` (nouveau) et `MemorySink.TextAndUiFamily` (liste nommée : trois fichiers `data/` et les dossiers `ui`,
+    `memorycard`, `closing`, qui ne contiennent rien d'autre) ; `MemorySink(DroppedPaths?)` ignore et compte (`DroppedCount`) les écritures
+    de ces chemins ; `MemoryInputStore` lève `InvalidOperationException` (chemin, clé et tranche « T4.1 text and interface ») pour toute
+    lecture ou existence de ces chemins (`FileExists`, `DirectoryExists`, `EnumerateFiles`, `OpenRead`, `ReadAllText`, `ReadAllBytes`,
+    `TryReadAllBytes`, `CopyToFile`, `OpenBitmap`). `IsUnderRoot` reste permis. Entrées du magasin : 4 536 avant, 4 513 après
+    (4 536 - 23), `DroppedCount` 23 (ligne « Extraction » de `generate.log`).
+  - Exception T8.1 (fichier du projet qui est la sérialisation directe d'un objet de l'analyseur) : `Data/balance.json` seul =
+    `BalanceBin` sérialisé par `JsonSerializer` avec une copie de `ExtractionJson.Options` dont le résolveur de types retire le membre
+    `FileName` de `BalanceBin` (`UiWriter.SerializeBalance`, UTF-8 sans BOM, sans saut de ligne final) ; octets égaux à ceux du projet A
+    (sha1 identique dans le manifeste). Aucun autre fichier de la famille n'est sérialisé : les PNG sont des octets d'`EncodePng` écrits tels
+    quels.
+  - Tests (`alundra-project-generator.Tests`) : `TextAndUiFamilyTests` (19 tests, objets synthétiques, sans disque : `UiSpriteReader`,
+    `ReadGlobalTable`, `DroppedPaths`, `MemorySink` avec et sans liste, 10 chemins retirés lus par les 9 accès du magasin, chemins voisins
+    toujours servis, `SerializeBalance` égal à la sérialisation de l'extracteur sans la ligne `FileName` sur un `BalanceBin` synthétique
+    d'un enregistrement, options de l'extracteur intactes, `TextAndUiData`) ; `TextAndUiRealDiscTests` (`Category=Generator`, 1 test,
+    variables `ALUNDRA_GENERATOR_IMAGE` et `ALUNDRA_GENERATOR_REFERENCE_MANIFEST`, échec explicite si absentes) : charge le disque
+    (`Load` + `TextAndUiData.Create`, moins d'une seconde), vérifie 256 glyphes, 277 tuiles, 916 chaînes dont 562 nulles, 3 + 13 images, et
+    compare le sha1 de 20 fichiers du projet (`UI/Textures/` font3, wind, chargement, 3 cartes mémoire, 13 fermetures, plus
+    `Data/balance.json`) à ceux du manifeste de A : 1/1. Choix : un test léger, plutôt qu'un second test de bout en bout de 3 à 7 min ; les fichiers
+    dérivés (`font3.fnt`, sprites wind, boîtes, yarn Etc) sont comparés par le test de bout en bout existant et par la comparaison de manifestes
+    ci-dessous. Résultats : hors `RealDisc` et `Generator` 79/79 (60 + 19) ; `RealDisc` (avec `PSXDISCIMAGE_REALDISC_PATHS`) 9/9 ; test
+    `TextAndUiRealDiscTests` 1/1 ; builds Release du générateur et des tests 0 erreur.
+  - Génération (Release, exe lancé depuis son dossier, `t4.1/project`, `t4.1/generate.log`) : code 0 ; extraction 105,3 s (`Load` + `Create` +
+    `Write`), total 194,4 s (T3.3 Release : 201 s et 221 s) ; `Phase5.Font` 0,08 s, `Phase7.Ui` 0,111 s, `Phase7.UiBoxes` 0,110 s,
+    `Phase5.Yarn` 9,0 s. « Output: 24082 files, 1868,96 MB », « Verification: PASSED (20132 loaded, 2477 existence-checked) » comme A.
+    `manifest.py` : 24 083 fichiers ; `diff_manifests.py` contre `t0.2/manifest-1.sha1` : AJOUTÉS 0, RETIRÉS 0, CHANGÉS 1 (`report.json`), code 0 ;
+    `compare_reports.py` : « equal after normalization », code 0 (compteurs, erreurs et avertissements de la famille inchangés, dont
+    `Data.BalanceRecords` à 0). Ancien convertisseur : `git diff --stat -- alundra-casaengine-project-converter` vide ; analyseur et moteur non
+    touchés.
+- Vérification et clôture (2026-11-07) : écart au plan consigné, T4.1 a un commit de l'analyseur (étape `Load`) en plus du commit du
+  générateur. Génération Release neuve par un vérificateur (`t4.1-verify`) : code 0, 168 s (extraction 83,6 s) ; seul `report.json`
+  change contre A, rapports égaux après normalisation ; tests hors `Generator` 88/88. Relecture adverse : CONFIRMED (D1 tenu dans le
+  générateur ; famille hors du magasin, lectures refusées ; correspondance des membres exacte ; étape `Load` = préfixe de `Write`
+  déplacé tel quel ; tests non vides). Constats bas : A1 (P4) l'extraction transitoire sérialise et encode encore la famille en
+  mémoire puis le magasin la jette, sans lecture : à faire disparaître en T8.1 (le générateur ne doit plus appeler
+  `DefaultExtraction.Write`) ; A2 références de lignes du plan mises à jour (T8.1, O1) ; A3 (P3) pas de test sans disque contre
+  l'ancien algorithme de recopie de `balance.json` (l'égalité avec A est prouvée par le manifeste et le test `Category=Generator`) et
+  A4 (P4) un message d'erreur d'import nomme la clé de cache au lieu du chemin virtuel, seulement si l'écriture échoue : DEFER.
 
 ### ⏳ T5.1 — Audio (musiques et effets sonores)
 - Commit : `feat(generator): audio written from the rendered samples`
@@ -724,7 +805,8 @@ normalisé compris (compteurs, erreurs et avertissements de la famille inchangé
   2. dans les **littéraux de chaîne** seulement (les commentaires ne comptent pas), en recherche sensible à la casse (le
      projet écrit `Data/`, `UI/`, `Sounds/`, qui ne doivent pas compter), les chemins et noms de `data-extracted/` ;
      seule exception admise : un texte de rapport identique, octet pour octet, à une chaîne du `report.json` normalisé du
-     projet A, nommé dans la liste d'exceptions (au moins le message de `Writers/UiWriter.cs:292-293`, `Messages[6]`) ;
+     projet A, nommé dans la liste d'exceptions (au moins le message de `Writers/UiWriter.cs:292-293` du convertisseur,
+     `UiWriter.cs:278-279` de la copie du générateur depuis T4.1, `Messages[6]`) ;
      motifs : (`data/`, `ui/`, `sound/`, `memorycard/`, `closing/`, `tiled/`,
      `map_alundra.json`, `map_` suivi d'un indice et de `.json`, `_spritesheet.png`, `_effectsheet.png`,
      `_tilesheet.png`, `_tileset.tsj`, `.alundra.json`, `bgm.json`, `sfx.json`, `BALANCE.BIN.json`, `ETC_RES.R.json`,
@@ -755,7 +837,7 @@ normalisé compris (compteurs, erreurs et avertissements de la famille inchangé
 
 | Réf | Sujet | Tâche concernée |
 |---|---|---|
-| O1 | Défaut existant du convertisseur recopié tel quel : `UiWriter.cs:286` cherche `BalanceRecords`, le champ de l'analyseur est `EntriesBySpriteIndex` ; le compteur du rapport vaut toujours 0. À corriger plus tard dans les deux chaînes si l'auteur le souhaite (P9). | T4.1 |
+| O1 | Défaut existant du convertisseur recopié tel quel : `UiWriter.cs:286` cherche `BalanceRecords`, le champ de l'analyseur est `EntriesBySpriteIndex` ; le compteur du rapport vaut toujours 0. Depuis T4.1, la copie du générateur garde ce 0 comme constante commentée (`alundra-project-generator/Writers/UiWriter.cs:272-276`). À corriger plus tard dans les deux chaînes si l'auteur le souhaite (P9). | T4.1 |
 | O2 | Licence d'EPPlus héritée par le générateur (P12). | T0.1 |
 | O3 | Images ISO fabriquées à la main : un enregistrement de racine ou de fichier de LBA `0xFFFFFFFF` lève une `OverflowException` dans `PsxDiscImage` (`Iso9660/Iso9660FileSystem.cs:203`, `:281`, conversions vérifiées) au lieu d'une `Iso9660Exception`, et un `SYSTEM.CNF` de taille `0xFFFFFFF0` en lève une dans `alundra-project-generator/FrenchDisc.cs:228` (`new byte[entry.Size]`) ; le générateur s'arrête alors sur une exception non gérée au lieu du refus « Cannot read the disc image », contrairement au commentaire de `FrenchDisc.Read`. Aucune image n'est acceptée à tort. Trouvé par le vérificateur de T3.2 (images dans le dossier temporaire de la session) ; P3, DEFER : à corriger dans `PsxDiscImage` (l'exception de format attendue) si l'auteur le souhaite. | T3.2 |
 

@@ -56,6 +56,7 @@ public static class YarnDialogueWriter
         string outputDirectory,
         IReadOnlyList<int>? mapFilter,
         IReadOnlyDictionary<int, MapLocation> mapLocations,
+        IReadOnlyDictionary<int, string?> etcStrings,
         ConversionReport report)
     {
         RawTextCleanup.RemoveDialoguesFolderFiles(outputDirectory, report);
@@ -63,7 +64,7 @@ public static class YarnDialogueWriter
         var encodingCheck = new SourceEncodingCheck();
         ConvertMapTables(inputDirectory, outputDirectory, mapFilter, mapLocations, encodingCheck, report);
         ConvertSharedTable(inputDirectory, outputDirectory, report);
-        ConvertEtcTable(inputDirectory, outputDirectory, encodingCheck, report);
+        ConvertEtcTable(outputDirectory, etcStrings, encodingCheck, report);
         encodingCheck.Report(report);
 
         // One save for the whole phase: every table above may have added a catalog entry, and the
@@ -198,10 +199,13 @@ public static class YarnDialogueWriter
             report);
     }
 
-    // ---- ETC table (EtcIndexTable.csv -> data/ETC_RES.R.json) --------------------------------------
+    // ---- ETC table (EtcIndexTable.csv -> the ETC_RES.R strings of the analyser, T4.1b) --------------
 
     private static void ConvertEtcTable(
-        string inputDirectory, string outputDirectory, SourceEncodingCheck encodingCheck, ConversionReport report)
+        string outputDirectory,
+        IReadOnlyDictionary<int, string?> etcStrings,
+        SourceEncodingCheck encodingCheck,
+        ConversionReport report)
     {
         var csvPath = Path.Combine(AppContext.BaseDirectory, "EtcIndexTable.csv");
         if (!File.Exists(csvPath))
@@ -224,23 +228,7 @@ public static class YarnDialogueWriter
             return;
         }
 
-        var etcJsonPath = Path.Combine(inputDirectory, "data", "ETC_RES.R.json");
-        if (!InputFiles.Exists(etcJsonPath))
-        {
-            report.Errors.Add($"Yarn: '{etcJsonPath}' not found; Dialogues/Etc not written.");
-            return;
-        }
-
-        IReadOnlyList<GlobalStringEntry> globalEntries;
-        try
-        {
-            globalEntries = StringTableReader.ReadGlobalTable(etcJsonPath);
-        }
-        catch (Exception exception)
-        {
-            report.Errors.Add($"Yarn: failed to read '{etcJsonPath}' - {exception.Message}");
-            return;
-        }
+        var globalEntries = StringTableReader.ReadGlobalTable(etcStrings);
 
         encodingCheck.MarkEtcTableRead();
 

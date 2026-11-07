@@ -13,8 +13,9 @@ namespace AlundraCasaEngineProjectConverter.Writers;
 /// docs/plan-e13d-inventaire.md, slice D3.b, decisions D-E13D-13 and D-E13D-14.
 ///
 /// Reads the box layout the analyser exports (<see cref="UiBoxLayoutReader"/>, <c>UiBoxes.csv</c> and
-/// <c>UiBoxCells.csv</c>, linked into this project) and the same inputs <see cref="UiWriter"/> reads,
-/// <c>ui/wind.png</c> and <c>ui/wind.json</c>; bakes each non-empty box with <see cref="UiBoxBaker"/>; then,
+/// <c>UiBoxCells.csv</c>, linked into this project) and the same inputs <see cref="UiWriter"/> reads, the wind atlas
+/// image and its tiles (T4.1b: the analyser's objects, <see cref="TextAndUiData"/>, no longer <c>ui/wind.png</c> and
+/// <c>ui/wind.json</c>); bakes each non-empty box with <see cref="UiBoxBaker"/>; then,
 /// for each box, writes <c>UI/Textures/&lt;box&gt;.png</c> and its <c>.texture</c> wrapper through
 /// <see cref="TextureAssetWriter.EnsureTexture"/> and a <c>UI/&lt;box&gt;.sprite</c> covering the whole
 /// image, id <c>Ids.For("sprite-ui:" + box)</c>, named after the box's variable in the decompilation.
@@ -30,17 +31,15 @@ public static class UiBoxWriter
     private const string UiRelativeDirectory = "UI";
     private static readonly string UiTexturesRelativeDirectory = Path.Combine("UI", "Textures");
 
-    public static void ConvertUiBoxes(string inputDirectory, string outputDirectory, ConversionReport report)
+    public static void ConvertUiBoxes(string outputDirectory, TextAndUiData data, ConversionReport report)
     {
         var boxesCsvPath = Path.Combine(AppContext.BaseDirectory, "UiBoxes.csv");
         var cellsCsvPath = Path.Combine(AppContext.BaseDirectory, "UiBoxCells.csv");
-        var windJsonPath = Path.Combine(inputDirectory, "ui", "wind.json");
-        var windPngPath = Path.Combine(inputDirectory, "ui", "wind.png");
 
-        foreach (var path in new[] { boxesCsvPath, cellsCsvPath, windJsonPath, windPngPath })
+        foreach (var path in new[] { boxesCsvPath, cellsCsvPath })
         {
-            // The two CSVs ship beside the executable; the wind files are in the input folder.
-            if (!(InputFiles.IsUnderRoot(path) ? InputFiles.Exists(path) : File.Exists(path)))
+            // The two CSVs ship beside the executable.
+            if (!File.Exists(path))
             {
                 report.Errors.Add($"UI boxes: '{path}' not found; no inventory box baked.");
                 return;
@@ -53,10 +52,10 @@ public static class UiBoxWriter
             report.Warnings.Add(warning);
         }
 
-        var atlasTiles = UiSpriteReader.Read(windJsonPath)
+        var atlasTiles = UiSpriteReader.Read(data.WindTiles)
             .Select(entry => (entry.U0, entry.V0, entry.Width, entry.Height, entry.PaletteIndex))
             .ToHashSet();
-        var (atlasPixels, atlasWidth, atlasHeight) = ReadArgbPixels(windPngPath);
+        var (atlasPixels, atlasWidth, atlasHeight) = ReadArgbPixels(data.WindImage);
 
         var tempDirectory = Path.Combine(Path.GetTempPath(), "AlundraCasaEngineUiBoxBake", Guid.NewGuid().ToString("N"));
         var textureCache = new Dictionary<string, Guid>(StringComparer.OrdinalIgnoreCase);
@@ -118,9 +117,8 @@ public static class UiBoxWriter
     }
 
     /// <summary>The PNG's pixels as 32bpp ARGB (System.Drawing's byte order), rows packed without padding.</summary>
-    private static (byte[] Pixels, int Width, int Height) ReadArgbPixels(string pngPath)
+    private static (byte[] Pixels, int Width, int Height) ReadArgbPixels(Bitmap bitmap)
     {
-        using var bitmap = InputFiles.OpenBitmap(pngPath);
         var width = bitmap.Width;
         var height = bitmap.Height;
         var pixels = new byte[width * height * 4];

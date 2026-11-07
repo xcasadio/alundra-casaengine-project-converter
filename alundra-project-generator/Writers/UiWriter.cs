@@ -1,5 +1,9 @@
+using System.Text;
 using System.Text.Json;
+using System.Text.Json.Serialization.Metadata;
 using AlundraCasaEngineProjectConverter.Readers;
+using AlundraEngine.Balance;
+using AlundraExtraction;
 using CasaEngine.EditorServices;
 using CasaEngine.Framework.Assets;
 using CasaEngine.Framework.Assets.Sprites;
@@ -31,13 +35,15 @@ namespace AlundraCasaEngineProjectConverter.Writers;
 ///    "<area>/Textures/" convention Phase 3 established with Sprites/Textures/. They get no
 ///    SpriteData: they are full-screen or full-frame images a UI layer draws directly, and inventing
 ///    a whole-image sprite for each would add an asset with no information in it.
-///  - data/BALANCE.BIN.json (512 per-level records: Hp, the 11 unnamed Values, the NumAnimVals
-///    AnimVals pairs, OffsetToNextLevel, Offset, Next) is copied to Data/balance.json with its
+///  - The BALANCE.BIN table (512 per-level records: Hp, the 11 unnamed Values, the NumAnimVals
+///    AnimVals pairs, OffsetToNextLevel, Offset, Next) is written to Data/balance.json with its
 ///    structure and field names untouched - the fields' meanings are still unknown, so renaming
-///    them would destroy the only handle a future gameplay DLL has on them. The single exception is
-///    the top-level FileName: it is the absolute path of the .BIN on the extractor's own machine,
-///    i.e. provenance of the extraction rather than game data, and keeping it would make the
-///    converter's output depend on where the extraction happened.
+///    them would destroy the only handle a future gameplay DLL has on them. T4.1b: the file is the
+///    BalanceBin object serialized directly (the extractor's options, <see cref="ExtractionJson.Options"/>)
+///    without its FileName member, the same bytes as the former recopy of data/BALANCE.BIN.json. The member is
+///    dropped because it is the name of the .BIN on the extractor's own machine, i.e. provenance of the
+///    extraction rather than game data, and keeping it would make the converter's output depend on where
+///    the extraction happened.
 ///  - The looping UI animations the screens name (cursor, magic pip, coin) are written from those sprites by
 ///    <see cref="UiAnimationWriter"/>, under UI/Animations/.
 ///  - UI/Screens/ holds screens versioned in git (parent ADR-0002): never written here, only catalogued again
@@ -59,15 +65,19 @@ public static class UiWriter
         WriteIndented = true,
     };
 
-    public static void ConvertUi(string inputDirectory, string outputDirectory, ConversionReport report)
+    // T4.1b, the one project file of this family that is the serialization of an analyser object (T8.1 exception list):
+    // the extractor's options with the FileName member of BalanceBin removed.
+    private static readonly JsonSerializerOptions BalanceSerializerOptions = CreateBalanceSerializerOptions();
+
+    public static void ConvertUi(string outputDirectory, TextAndUiData data, ConversionReport report)
     {
         var textureAssetIdsBySourcePath = new Dictionary<string, Guid>(StringComparer.OrdinalIgnoreCase);
 
-        var writtenWindIndices = ConvertWindSprites(inputDirectory, outputDirectory, textureAssetIdsBySourcePath, report);
+        var writtenWindIndices = ConvertWindSprites(outputDirectory, data, textureAssetIdsBySourcePath, report);
         UiAnimationWriter.WriteUiAnimations(outputDirectory, writtenWindIndices, report);
         RegisterVersionedScreens(outputDirectory, report);
-        CopyStandaloneTextures(inputDirectory, outputDirectory, textureAssetIdsBySourcePath, report);
-        ConvertBalance(inputDirectory, outputDirectory, report);
+        CopyStandaloneTextures(outputDirectory, data, textureAssetIdsBySourcePath, report);
+        ConvertBalance(outputDirectory, data.Balance, report);
 
         EditorAssetCatalogService.Save();
         report.Increment("Assets.UiTexture", textureAssetIdsBySourcePath.Count);
@@ -75,25 +85,16 @@ public static class UiWriter
 
     /// <returns>The wind.json indices whose sprite was written (empty when the table is missing).</returns>
     private static HashSet<int> ConvertWindSprites(
-        string inputDirectory,
         string outputDirectory,
+        TextAndUiData data,
         Dictionary<string, Guid> textureAssetIdsBySourcePath,
         ConversionReport report)
     {
-        var windJsonPath = Path.Combine(inputDirectory, "ui", "wind.json");
-        var windPngPath = Path.Combine(inputDirectory, "ui", "wind.png");
-
-        if (!InputFiles.Exists(windJsonPath))
-        {
-            report.Warnings.Add($"UI: '{windJsonPath}' not found; UI sprites skipped.");
-            return new HashSet<int>();
-        }
-
         Guid textureAssetId;
         try
         {
             textureAssetId = TextureAssetWriter.EnsureTexture(
-                windPngPath, UiTexturesRelativeDirectory, outputDirectory, textureAssetIdsBySourcePath);
+                "ui/wind.png", "wind.png", data.WindPng, UiTexturesRelativeDirectory, outputDirectory, textureAssetIdsBySourcePath);
         }
         catch (Exception exception)
         {
@@ -101,7 +102,7 @@ public static class UiWriter
             return new HashSet<int>();
         }
 
-        var entries = UiSpriteReader.Read(windJsonPath);
+        var entries = UiSpriteReader.Read(data.WindTiles);
         Directory.CreateDirectory(Path.Combine(outputDirectory, UiRelativeDirectory));
 
         var companionEntries = new List<UiSpriteManifestEntry>(entries.Count);
@@ -205,90 +206,74 @@ public static class UiWriter
         report.Increment("Assets.UiScreen", registered);
     }
 
+    // The standalone PNGs, in the order the folder listings gave them: memory card frames, closing images (each by ordinal
+    // file name), then the loading screen. The bytes are the extractor's encoder output (TextAndUiData).
     private static void CopyStandaloneTextures(
-        string inputDirectory,
         string outputDirectory,
+        TextAndUiData data,
         Dictionary<string, Guid> textureAssetIdsBySourcePath,
         ConversionReport report)
     {
-        var sourcePaths = new List<string>();
-        sourcePaths.AddRange(EnumeratePngs(Path.Combine(inputDirectory, "memorycard"), report));
-        sourcePaths.AddRange(EnumeratePngs(Path.Combine(inputDirectory, "closing"), report));
+        var textures = new List<(string Directory, NamedPng Png)>();
+        textures.AddRange(data.MemoryCardPngs.OrderBy(png => png.FileName, StringComparer.Ordinal).Select(png => ("memorycard", png)));
+        textures.AddRange(data.ClosingPngs.OrderBy(png => png.FileName, StringComparer.Ordinal).Select(png => ("closing", png)));
+        textures.Add(("data", new NamedPng("loading_screen.png", data.LoadingScreenPng)));
 
-        var loadingScreenPath = Path.Combine(inputDirectory, "data", "loading_screen.png");
-        if (InputFiles.Exists(loadingScreenPath))
+        foreach (var (directory, png) in textures)
         {
-            sourcePaths.Add(loadingScreenPath);
-        }
-        else
-        {
-            report.Warnings.Add($"UI: '{loadingScreenPath}' not found.");
-        }
-
-        foreach (var sourcePath in sourcePaths)
-        {
+            var cacheKey = $"{directory}/{png.FileName}";
             try
             {
                 TextureAssetWriter.EnsureTexture(
-                    sourcePath, UiTexturesRelativeDirectory, outputDirectory, textureAssetIdsBySourcePath);
+                    cacheKey, png.FileName, png.Bytes, UiTexturesRelativeDirectory, outputDirectory, textureAssetIdsBySourcePath);
             }
             catch (Exception exception)
             {
-                report.Errors.Add($"UI: failed to import '{sourcePath}' - {exception.Message}");
+                report.Errors.Add($"UI: failed to import '{cacheKey}' - {exception.Message}");
             }
         }
     }
 
-    private static IEnumerable<string> EnumeratePngs(string directory, ConversionReport report)
+    private static JsonSerializerOptions CreateBalanceSerializerOptions()
     {
-        if (!InputFiles.DirectoryExists(directory))
+        var options = new JsonSerializerOptions(ExtractionJson.Options)
         {
-            report.Warnings.Add($"UI: directory '{directory}' not found.");
-            return Array.Empty<string>();
-        }
-
-        return InputFiles.EnumerateFiles(directory, "*.png").OrderBy(path => path, StringComparer.Ordinal);
+            TypeInfoResolver = new DefaultJsonTypeInfoResolver
+            {
+                Modifiers =
+                {
+                    typeInfo =>
+                    {
+                        if (typeInfo.Type == typeof(BalanceBin))
+                        {
+                            typeInfo.Properties.Remove(typeInfo.Properties.Single(property => property.Name == nameof(BalanceBin.FileName)));
+                        }
+                    },
+                },
+            },
+        };
+        return options;
     }
 
-    private static void ConvertBalance(string inputDirectory, string outputDirectory, ConversionReport report)
+    /// <summary>
+    /// The bytes of Data/balance.json: the BalanceBin object serialized with the extractor's options, FileName left out, in UTF-8
+    /// without a byte order mark and without a trailing newline (as the former Utf8JsonWriter output).
+    /// </summary>
+    public static byte[] SerializeBalance(BalanceBin balance) =>
+        new UTF8Encoding(false).GetBytes(JsonSerializer.Serialize(balance, BalanceSerializerOptions));
+
+    private static void ConvertBalance(string outputDirectory, BalanceBin balance, ConversionReport report)
     {
-        var balancePath = Path.Combine(inputDirectory, "data", "BALANCE.BIN.json");
-        if (!InputFiles.Exists(balancePath))
-        {
-            report.Warnings.Add($"UI: '{balancePath}' not found; balance table skipped.");
-            return;
-        }
-
-        using var stream = InputFiles.OpenRead(balancePath);
-        using var document = JsonDocument.Parse(stream);
-        var root = document.RootElement;
-
         var targetDirectory = Path.Combine(outputDirectory, DataRelativeDirectory);
         Directory.CreateDirectory(targetDirectory);
 
-        using (var outputStream = File.Create(Path.Combine(targetDirectory, "balance.json")))
-        using (var writer = new Utf8JsonWriter(outputStream, new JsonWriterOptions { Indented = true }))
-        {
-            writer.WriteStartObject();
-            foreach (var property in root.EnumerateObject())
-            {
-                if (property.NameEquals("FileName"))
-                {
-                    continue;
-                }
+        File.WriteAllBytes(Path.Combine(targetDirectory, "balance.json"), SerializeBalance(balance));
 
-                property.WriteTo(writer);
-            }
-
-            writer.WriteEndObject();
-        }
-
-        var recordCount = root.TryGetProperty("BalanceRecords", out var recordsElement)
-                          && recordsElement.ValueKind == JsonValueKind.Array
-            ? recordsElement.GetArrayLength()
-            : 0;
-
-        report.Increment("Data.BalanceRecords", recordCount);
+        // O1 (plan "Points ouverts", P9): the former code counted the elements of a "BalanceRecords" property, which the
+        // extracted JSON never had (BalanceBin's list is EntriesBySpriteIndex), so the counter was always 0. The defect is
+        // kept as it is, for the equality of report.json: the counter stays 0.
+        const int balanceRecordsCounter = 0;
+        report.Increment("Data.BalanceRecords", balanceRecordsCounter);
         report.Messages.Add(
             "Data/balance.json is a structured recopy of BALANCE.BIN.json with unknown field names kept; "
             + "only the top-level 'FileName' was dropped (an absolute path from the extractor's machine, "

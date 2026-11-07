@@ -39,18 +39,24 @@ var totalStopwatch = System.Diagnostics.Stopwatch.StartNew();
 // The default extraction, from the bytes of the nine disc files, into the in-memory store. The defaults are those of the
 // reference extraction (Compact layouts, PAL tick profile); a track that is not written needs no clean-up, since the store
 // starts empty. The duration is printed on the console only: report.json stays equal to the converter's.
+// T4.1b: the nine files are loaded once (DefaultExtraction.Load); the text and interface family is read from the analyser
+// objects of that context (TextAndUiData, before the extraction runs, as the extractor computed it first), and the store
+// drops its paths (MemorySink.TextAndUiFamily): the extraction still writes them to the sink, which skips them.
 var files = disc.Files!;
 var inputs = new DefaultExtractionInputs(
     files.DatasBin, files.BalanceBin, "BALANCE.BIN", files.SoundBin, files.EtcResR, "ETC_RES.R",
     files.AlunCdExe, files.ClosingExe, files.Font3Tim, files.WindCl, files.WindTx);
-var store = new MemorySink();
+var store = new MemorySink(MemorySink.TextAndUiFamily);
 var extractionStopwatch = System.Diagnostics.Stopwatch.StartNew();
+var context = DefaultExtraction.Load(inputs);
+using var textAndUi = TextAndUiData.Create(context);
 DefaultExtraction.Write(
-    inputs, TiledTilesetLayoutMode.Compact, SpriteSheetLayoutMode.Compact, SequencerTickProfile.PalBinary, store,
+    context, TiledTilesetLayoutMode.Compact, SpriteSheetLayoutMode.Compact, SequencerTickProfile.PalBinary, store,
     Console.WriteLine, _ => { });
 extractionStopwatch.Stop();
 Console.WriteLine(
-    $"Extraction: {store.Count} files, {store.TotalBytes / (1024.0 * 1024.0):F2} MB in memory, " +
+    $"Extraction: {store.Count} files in memory ({store.DroppedCount} of the {MemorySink.TextAndUiFamily.Slice} family " +
+    $"read from the analyser objects instead), {store.TotalBytes / (1024.0 * 1024.0):F2} MB, " +
     $"{extractionStopwatch.Elapsed.TotalSeconds:F1} s.");
 
 // The virtual input root is the image path: a path the copied code builds under it names a file of the store.
@@ -128,9 +134,10 @@ if (options.Phase >= 4)
 if (options.Phase >= 5)
 {
     report.RunPhase("Phase5.Yarn", () =>
-        YarnDialogueWriter.ConvertDialogues(inputRoot, options.OutputDirectory, options.MapFilter, mapLocations, report));
+        YarnDialogueWriter.ConvertDialogues(
+            inputRoot, options.OutputDirectory, options.MapFilter, mapLocations, textAndUi.EtcStrings, report));
     report.RunPhase("Phase5.Font", () =>
-        FontWriter.ConvertFont(inputRoot, options.OutputDirectory, report));
+        FontWriter.ConvertFont(options.OutputDirectory, textAndUi, report));
 }
 
 // Phase 6: the hero's PlayerStartupSettings (.gameMode) and input mapping (.buttonsMapping) - see
@@ -163,12 +170,12 @@ if (options.Phase >= 6)
 // Phase 7: UI sprites, standalone screen textures and the BALANCE.BIN table.
 if (options.Phase >= 7)
 {
-    report.RunPhase("Phase7.Ui", () => UiWriter.ConvertUi(inputRoot, options.OutputDirectory, report));
+    report.RunPhase("Phase7.Ui", () => UiWriter.ConvertUi(options.OutputDirectory, textAndUi, report));
 
     // E13.d D3.b (docs/plan-e13d-inventaire.md, D-E13D-13): the main inventory's background boxes, one
     // baked image each, from the analyser's box layout and the wind atlas Phase7.Ui just registered.
     report.RunPhase("Phase7.UiBoxes", () =>
-        UiBoxWriter.ConvertUiBoxes(inputRoot, options.OutputDirectory, report));
+        UiBoxWriter.ConvertUiBoxes(options.OutputDirectory, textAndUi, report));
 }
 
 // Phase 9: each map's scrolling background layers (the PSX parallax backdrop), then its effects.

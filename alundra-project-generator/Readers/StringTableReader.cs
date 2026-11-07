@@ -16,7 +16,8 @@ public sealed record GlobalStringEntry(string Key, int? Offset, string? Value);
 
 /// <summary>
 /// Reads Alundra's two string sources, without touching the strings themselves:
-///  - data/ETC_RES.R.json, an object of 916 (key -> string|null) rows: menu/item/chapter texts;
+///  - the ETC_RES.R strings (916 (offset -> string|null) rows: menu/item/chapter texts), taken from the analyser's
+///    EtcRes object through TextAndUiExtraction.ComputeSortedEtcStrings (T4.1b; they used to be read from data/ETC_RES.R.json);
 ///  - data/map_N.json "Strings", an array of exactly 128 strings per map: the map's dialogue lines.
 ///
 /// Values are returned exactly as they are in the source, including the trailing space padding
@@ -31,26 +32,16 @@ public sealed record GlobalStringEntry(string Key, int? Offset, string? Value);
 public static class StringTableReader
 {
     /// <summary>
-    /// Rows of ETC_RES.R.json, sorted by the numeric value of their key so "2049" precedes "10240"
-    /// (a plain string sort would not) and the output is byte-stable between runs. Keys that are
-    /// not numeric - none in the current data - keep their original text and sort last.
+    /// Rows of the ETC_RES.R strings, sorted by the numeric value of their key so "2049" precedes "10240"
+    /// (a plain string sort would not) and the output is byte-stable between runs. The key is the offset as the
+    /// invariant decimal text the JSON object used (a JSON dictionary key of an integer).
     /// </summary>
-    public static IReadOnlyList<GlobalStringEntry> ReadGlobalTable(string filePath)
+    public static IReadOnlyList<GlobalStringEntry> ReadGlobalTable(IReadOnlyDictionary<int, string?> etcStrings)
     {
-        using var stream = InputFiles.OpenRead(filePath);
-        using var document = JsonDocument.Parse(stream);
-
-        var entries = new List<GlobalStringEntry>();
-        foreach (var property in document.RootElement.EnumerateObject())
+        var entries = new List<GlobalStringEntry>(etcStrings.Count);
+        foreach (var (offset, value) in etcStrings)
         {
-            var offset = int.TryParse(property.Name, NumberStyles.Integer, CultureInfo.InvariantCulture, out var parsed)
-                ? parsed
-                : (int?)null;
-
-            entries.Add(new GlobalStringEntry(
-                property.Name,
-                offset,
-                property.Value.ValueKind == JsonValueKind.Null ? null : property.Value.GetString()));
+            entries.Add(new GlobalStringEntry(offset.ToString(CultureInfo.InvariantCulture), offset, value));
         }
 
         return entries

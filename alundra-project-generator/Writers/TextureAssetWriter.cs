@@ -57,6 +57,37 @@ public static class TextureAssetWriter
             File.Copy(sourcePngPath, Path.Combine(targetDirectory, fileName), overwrite: true);
         }
 
+        return RegisterTexture(sourcePngPath, fileName, relativeDirectory, cache);
+    }
+
+    /// <summary>
+    /// T4.1b: same as the file overload for a PNG that is not a file of the input folder: the already encoded bytes are written
+    /// into <paramref name="relativeDirectory"/> under <paramref name="fileName"/> (byte for byte, nothing is re-encoded), then
+    /// registered the same way. <paramref name="cacheKey"/> plays the role the source path plays in the file overload.
+    /// </summary>
+    public static Guid EnsureTexture(
+        string cacheKey,
+        string fileName,
+        byte[] pngBytes,
+        string relativeDirectory,
+        string outputDirectory,
+        Dictionary<string, Guid> cache)
+    {
+        if (cache.TryGetValue(cacheKey, out var existingId))
+        {
+            return existingId;
+        }
+
+        var targetDirectory = Path.Combine(outputDirectory, relativeDirectory);
+        Directory.CreateDirectory(targetDirectory);
+        File.WriteAllBytes(Path.Combine(targetDirectory, fileName), pngBytes);
+
+        return RegisterTexture(cacheKey, fileName, relativeDirectory, cache);
+    }
+
+    private static Guid RegisterTexture(
+        string cacheKey, string fileName, string relativeDirectory, Dictionary<string, Guid> cache)
+    {
         var rawRelativePath = Path.Combine(relativeDirectory, fileName);
         var rawName = Path.GetFileNameWithoutExtension(fileName);
         var rawAssetInfo = new AssetInfo(Ids.For("texture-raw:" + rawRelativePath)) { Name = rawName, FileName = rawRelativePath };
@@ -84,7 +115,7 @@ public static class TextureAssetWriter
         EditorAssetWriterService.SaveDocument(wrapperRelativePath, wrapperDocument);
         EditorAssetCatalogService.Add(new AssetInfo(wrapperId) { Name = rawName, FileName = wrapperRelativePath });
 
-        cache[sourcePngPath] = wrapperId;
+        cache[cacheKey] = wrapperId;
         return wrapperId;
     }
 

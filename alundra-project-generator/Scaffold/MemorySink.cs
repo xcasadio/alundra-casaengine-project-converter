@@ -6,12 +6,55 @@ namespace AlundraProjectGenerator;
 /// Transitional in-memory store (plan decision P7, removed by task T8.1): every file the analyser's default extraction writes,
 /// as bytes, keyed by its "/"-separated relative path (the same names the extractor's data-extracted folder has). Keys are
 /// case-insensitive, like the Windows folder this store replaces. Nothing is ever written to disk.
+///
+/// A family converted to a direct read of the analyser objects leaves the store (plan tasks T4.1 to T7.1): its paths are listed
+/// in a <see cref="DroppedPaths"/> given to the constructor, and a write to one of them is skipped (counted in
+/// <see cref="DroppedCount"/>) instead of stored. <see cref="MemoryInputStore"/> refuses any read of such a path.
 /// </summary>
 public sealed class MemorySink : IExtractionSink
 {
+    /// <summary>The slice name used in the message of a refused read.</summary>
+    public const string TextAndUiSlice = "T4.1 text and interface";
+
+    /// <summary>
+    /// T4.1b, the paths of the text and interface family, which no longer travel through the store (the 23 files of the French
+    /// disc: ui/font3.{json,png}, ui/wind.{json,png}, memorycard/ (3 PNG), closing/ (13 PNG), data/loading_screen.png,
+    /// data/BALANCE.BIN.json, data/ETC_RES.R.json). The folders ui/, memorycard/ and closing/ hold nothing else.
+    /// </summary>
+    public static readonly DroppedPaths TextAndUiFamily = new(
+        TextAndUiSlice,
+        ["data/loading_screen.png", "data/BALANCE.BIN.json", "data/ETC_RES.R.json"],
+        ["ui", "memorycard", "closing"]);
+
     private readonly object _lock = new();
     private readonly Dictionary<string, byte[]> _files = new(StringComparer.OrdinalIgnoreCase);
     private readonly HashSet<string> _directories = new(StringComparer.OrdinalIgnoreCase) { string.Empty };
+    private int _droppedCount;
+
+    public MemorySink()
+        : this(null)
+    {
+    }
+
+    public MemorySink(DroppedPaths? dropped)
+    {
+        Dropped = dropped;
+    }
+
+    /// <summary>The paths that are not stored, or null when everything is.</summary>
+    public DroppedPaths? Dropped { get; }
+
+    /// <summary>The number of writes skipped because their path is in <see cref="Dropped"/>.</summary>
+    public int DroppedCount
+    {
+        get
+        {
+            lock (_lock)
+            {
+                return _droppedCount;
+            }
+        }
+    }
 
     public int Count
     {
@@ -43,6 +86,12 @@ public sealed class MemorySink : IExtractionSink
         var key = relativePath.Replace('\\', '/').Trim('/');
         lock (_lock)
         {
+            if (Dropped is not null && Dropped.Covers(key))
+            {
+                _droppedCount++;
+                return;
+            }
+
             _files[key] = bytes;
             var separator = key.LastIndexOf('/');
             while (separator > 0)

@@ -1,4 +1,4 @@
-using System.Text.Json;
+using AlundraDataExtractor;
 
 namespace AlundraCasaEngineProjectConverter.Readers;
 
@@ -22,36 +22,29 @@ public sealed class UiSpriteEntry
 }
 
 /// <summary>
-/// Reads the UI sprite rectangle table (ui/wind.json). Order is the source array order, which is
-/// the index the game uses, so it is preserved as-is rather than sorted.
+/// Reads the UI sprite rectangle table: the wind tiles of the analyser (TextAndUiExtraction.ComputeWind, the objects
+/// ui/wind.json was serialized from; T4.1b). Order is the tile order, which is the index the game uses, so it is preserved
+/// as-is rather than sorted.
 /// </summary>
 public static class UiSpriteReader
 {
-    public static List<UiSpriteEntry> Read(string filePath)
+    public static List<UiSpriteEntry> Read(IReadOnlyList<SpriteSheetTile> tiles)
     {
-        using var stream = InputFiles.OpenRead(filePath);
-        using var document = JsonDocument.Parse(stream);
-
-        var entries = new List<UiSpriteEntry>();
-        var index = 0;
-        foreach (var element in document.RootElement.EnumerateArray())
+        var entries = new List<UiSpriteEntry>(tiles.Count);
+        for (var index = 0; index < tiles.Count; index++)
         {
+            var tile = tiles[index];
             entries.Add(new UiSpriteEntry
             {
-                Index = index++,
-                U0 = GetInt32(element, "U0"),
-                V0 = GetInt32(element, "V0"),
-                Width = GetInt32(element, "Width"),
-                Height = GetInt32(element, "Height"),
-                PaletteIndex = GetInt32(element, "PaletteIndex"),
+                Index = index,
+                U0 = tile.U0,
+                V0 = tile.V0,
+                Width = tile.Width,
+                Height = tile.Height,
+                PaletteIndex = tile.PaletteIndex,
             });
         }
 
         return entries;
     }
-
-    private static int GetInt32(JsonElement element, string propertyName)
-        => element.TryGetProperty(propertyName, out var value) && value.ValueKind == JsonValueKind.Number
-            ? value.GetInt32()
-            : 0;
 }

@@ -27,13 +27,13 @@ public sealed class MemoryInputStore : IInputStore
 
     public bool IsUnderRoot(string path) => TryGetKey(path, out _);
 
-    public bool FileExists(string path) => _sink.ContainsFile(GetKey(path));
+    public bool FileExists(string path) => _sink.ContainsFile(GetKeyOfStored(path));
 
-    public bool DirectoryExists(string path) => _sink.ContainsDirectory(GetKey(path));
+    public bool DirectoryExists(string path) => _sink.ContainsDirectory(GetKeyOfStored(path));
 
     public IReadOnlyList<string> EnumerateFiles(string directory, string searchPattern)
     {
-        var directoryKey = GetKey(directory);
+        var directoryKey = GetKeyOfStored(directory);
         if (!_sink.ContainsDirectory(directoryKey))
         {
             throw new DirectoryNotFoundException($"Could not find a part of the path '{directory}'.");
@@ -59,9 +59,9 @@ public sealed class MemoryInputStore : IInputStore
     }
 
     public byte[] ReadAllBytes(string path) =>
-        _sink.TryGet(GetKey(path)) ?? throw new FileNotFoundException("Could not find file.", path);
+        _sink.TryGet(GetKeyOfStored(path)) ?? throw new FileNotFoundException("Could not find file.", path);
 
-    public byte[]? TryReadAllBytes(string path) => _sink.TryGet(GetKey(path));
+    public byte[]? TryReadAllBytes(string path) => _sink.TryGet(GetKeyOfStored(path));
 
     public void CopyToFile(string path, string destinationPath) =>
         File.WriteAllBytes(destinationPath, ReadAllBytes(path));
@@ -72,6 +72,23 @@ public sealed class MemoryInputStore : IInputStore
         var bitmap = new Bitmap(stream);
         BitmapStreams.Add(bitmap, stream);
         return bitmap;
+    }
+
+    /// <summary>
+    /// The key of a path that must be a stored one: a path of a family that left the store (<see cref="MemorySink.Dropped"/>) is
+    /// refused loudly, so a reader that was not converted fails instead of finding nothing.
+    /// </summary>
+    private string GetKeyOfStored(string path)
+    {
+        var key = GetKey(path);
+        if (_sink.Dropped is { } dropped && dropped.Covers(key))
+        {
+            throw new InvalidOperationException(
+                $"The path '{path}' ('{key}') belongs to the {dropped.Slice} family, which is no longer in the in-memory store: " +
+                "read it from the analyser objects instead.");
+        }
+
+        return key;
     }
 
     private string GetKey(string path) =>
