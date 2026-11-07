@@ -49,15 +49,13 @@ public class TiledFamilyRealDiscTests
             files.DatasBin, files.BalanceBin, "BALANCE.BIN", files.SoundBin, files.EtcResR, "ETC_RES.R",
             files.AlunCdExe, files.ClosingExe, files.Font3Tim, files.WindCl, files.WindTx));
 
-        var store = new MemorySink(MemorySink.ConvertedFamilies);
         var stopwatch = Stopwatch.StartNew();
         var tiled = SpriteFamilyData.Create(
-            context, TiledTilesetLayoutMode.Compact, SpriteSheetLayoutMode.Compact, store, _ => { }).Tiled;
+            context, TiledTilesetLayoutMode.Compact, SpriteSheetLayoutMode.Compact, _ => { }).Tiled;
         stopwatch.Stop();
-        _output.WriteLine($"Map loop: {stopwatch.Elapsed.TotalSeconds:F1} s ({store.Count} files in the store).");
+        _output.WriteLine($"Map loop: {stopwatch.Elapsed.TotalSeconds:F1} s.");
 
         Assert.Equal(483, tiled.Count);
-        Assert.False(store.ContainsDirectory("data/tiled"));
         Assert.Equal(Enumerable.Range(0, 483).Select(id => $"map_{id}.tmj").OrderBy(name => name, StringComparer.OrdinalIgnoreCase)
             .Select(name => int.Parse(name.AsSpan(4, name.Length - 8))).ToArray(), tiled.MapIndices.ToArray());
 

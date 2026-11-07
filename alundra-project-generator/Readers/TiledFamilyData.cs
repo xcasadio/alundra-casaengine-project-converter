@@ -44,7 +44,7 @@ public sealed class TiledFamilyData
             _maps[map.Id] = map;
         }
 
-        // The store listed the map_*.tmj names in case-insensitive ordinal order of the file name ("map_1.tmj" before "map_10.tmj").
+        // Case-insensitive ordinal order of the Tiled map file name ("map_1.tmj" before "map_10.tmj").
         _indicesInFileNameOrder = _maps.Values
             .OrderBy(map => map.MapFileName, StringComparer.OrdinalIgnoreCase)
             .Select(map => map.Id)
@@ -53,7 +53,7 @@ public sealed class TiledFamilyData
 
     public int Count => _maps.Count;
 
-    /// <summary>The map numbers in the order the store enumeration of map_*.tmj gave them.</summary>
+    /// <summary>The map numbers in the order of the Tiled map file names.</summary>
     public IReadOnlyList<int> MapIndices => _indicesInFileNameOrder;
 
     public bool Contains(int mapId) => _maps.ContainsKey(mapId);
@@ -68,20 +68,5 @@ public sealed class TiledFamilyData
 
         data = null!;
         return false;
-    }
-}
-
-/// <summary>
-/// Transitional ambient holder of the <see cref="TiledFamilyData"/> (like <see cref="AlundraProjectGenerator.InputFiles"/>, removed by
-/// task T8.1): the copied converter code asks it where it used to read data/tiled/ from the input folder. Program sets it once.
-/// </summary>
-public static class TiledFamily
-{
-    private static TiledFamilyData? _current;
-
-    public static TiledFamilyData Current
-    {
-        get => _current ?? throw new InvalidOperationException("The Tiled family is not set.");
-        set => _current = value;
     }
 }

@@ -52,7 +52,6 @@ public static class YarnDialogueWriter
     private const string EtcFileBaseName = "Etc";
 
     public static void ConvertDialogues(
-        string inputDirectory,
         SpriteFamilyData spriteData,
         string outputDirectory,
         IReadOnlyList<int>? mapFilter,
@@ -64,7 +63,7 @@ public static class YarnDialogueWriter
         RawTextCleanup.RemoveDialoguesFolderFiles(outputDirectory, report);
 
         var encodingCheck = new SourceEncodingCheck();
-        ConvertMapTables(inputDirectory, spriteData, outputDirectory, mapFilter, mapLocations, encodingCheck, report);
+        ConvertMapTables(spriteData, outputDirectory, mapFilter, mapLocations, encodingCheck, report);
         ConvertSharedTable(outputDirectory, sharedStrings, report);
         ConvertEtcTable(outputDirectory, etcStrings, encodingCheck, report);
         encodingCheck.Report(report);
@@ -83,7 +82,6 @@ public static class YarnDialogueWriter
     // ---- Map tables -----------------------------------------------------------------------------
 
     private static void ConvertMapTables(
-        string inputDirectory,
         SpriteFamilyData spriteData,
         string outputDirectory,
         IReadOnlyList<int>? mapFilter,
@@ -91,7 +89,7 @@ public static class YarnDialogueWriter
         SourceEncodingCheck encodingCheck,
         ConversionReport report)
     {
-        var mapIndices = mapFilter is { Count: > 0 } ? mapFilter : MapDiscovery.DiscoverMapIndices(inputDirectory);
+        var mapIndices = mapFilter is { Count: > 0 } ? mapFilter : MapDiscovery.DiscoverMapIndices(spriteData.Tiled);
 
         foreach (var mapIndex in mapIndices.OrderBy(index => index))
         {

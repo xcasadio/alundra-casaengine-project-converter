@@ -61,20 +61,17 @@ public class SpriteFamilyRealDiscTests
             files.DatasBin, files.BalanceBin, "BALANCE.BIN", files.SoundBin, files.EtcResR, "ETC_RES.R",
             files.AlunCdExe, files.ClosingExe, files.Font3Tim, files.WindCl, files.WindTx));
 
-        var store = new MemorySink(MemorySink.ConvertedFamilies);
         var snapshots = new Dictionary<string, string>(StringComparer.Ordinal);
         var stopwatch = Stopwatch.StartNew();
         var data = SpriteFamilyData.Create(
-            context, TiledTilesetLayoutMode.Compact, SpriteSheetLayoutMode.Compact, store, _ => { },
+            context, TiledTilesetLayoutMode.Compact, SpriteSheetLayoutMode.Compact, _ => { },
             inner => new SnapshotConsumer(inner, snapshots));
         stopwatch.Stop();
-        _output.WriteLine($"Map loop: {stopwatch.Elapsed.TotalSeconds:F1} s ({store.Count} files in the store).");
+        _output.WriteLine($"Map loop: {stopwatch.Elapsed.TotalSeconds:F1} s.");
 
         Assert.Equal(483, data.Maps.Count);
         Assert.Equal(484, snapshots.Count);
         Assert.NotNull(data.AlundraEffectSheetPng);
-        Assert.Equal(0, store.Count); // T7.1b: nothing of the maps family goes to the store any more
-        Assert.Equal(0, store.DroppedCount);
 
         // 1. The state of every game map when the readers get it equals its state when its JSON was serialized.
         stopwatch.Restart();
@@ -100,17 +97,17 @@ public class SpriteFamilyRealDiscTests
         var differences = new List<string>();
 
         // 2. The sheets.
-        var produced = new Dictionary<string, byte[]>(StringComparer.Ordinal)
+        var produced = new Dictionary<string, Func<byte[]>>(StringComparer.Ordinal)
         {
-            ["map_alundra_spritesheet.png"] = data.AlundraSpriteSheetPng,
-            ["map_alundra_effectsheet.png"] = data.AlundraEffectSheetPng!,
+            ["map_alundra_spritesheet.png"] = data.AlundraSpriteSheet.Encode,
+            ["map_alundra_effectsheet.png"] = () => data.AlundraEffectSheetPng!,
         };
         foreach (var (id, mapData) in data.Maps)
         {
-            produced[SpriteFamilyData.SpriteSheetFileName(id)] = mapData.SpriteSheetPng;
+            produced[SpriteFamilyData.SpriteSheetFileName(id)] = mapData.SpriteSheet.Encode;
             if (mapData.EffectSheetPng is { } effectSheet)
             {
-                produced[SpriteFamilyData.EffectSheetFileName(id)] = effectSheet;
+                produced[SpriteFamilyData.EffectSheetFileName(id)] = () => effectSheet;
             }
         }
 
@@ -124,11 +121,11 @@ public class SpriteFamilyRealDiscTests
             }
 
             sheetsCompared++;
-            if (!produced.TryGetValue(name, out var bytes))
+            if (!produced.TryGetValue(name, out var produce))
             {
                 differences.Add("NOT PRODUCED " + path);
             }
-            else if (Sha1(bytes) != expected)
+            else if (Sha1(produce()) != expected)
             {
                 differences.Add("CHANGED " + path);
             }
@@ -237,7 +234,11 @@ public class SpriteFamilyRealDiscTests
             _snapshots = snapshots;
         }
 
+        public bool WantsSpriteSheetPngs => _inner.WantsSpriteSheetPngs;
+
         public void AlundraMapSpriteSheet(byte[] png) => _inner.AlundraMapSpriteSheet(png);
+
+        public void AlundraMapSpriteSheetDeferred(DeferredSpriteSheet sheet) => _inner.AlundraMapSpriteSheetDeferred(sheet);
 
         public void AlundraMapEffectSheet(byte[]? png) => _inner.AlundraMapEffectSheet(png);
 
@@ -247,9 +248,11 @@ public class SpriteFamilyRealDiscTests
             _inner.AlundraMap(gameMap);
         }
 
-        public void MapTileSheet(int id, byte[] png) => _inner.MapTileSheet(id, png);
+        public bool WantsTileSheets => _inner.WantsTileSheets;
 
         public void MapSpriteSheet(int id, byte[] png) => _inner.MapSpriteSheet(id, png);
+
+        public void MapSpriteSheetDeferred(int id, DeferredSpriteSheet sheet) => _inner.MapSpriteSheetDeferred(id, sheet);
 
         public void MapEffectSheet(int id, byte[]? png) => _inner.MapEffectSheet(id, png);
 

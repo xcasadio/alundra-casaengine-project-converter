@@ -61,7 +61,7 @@ public static class UiBoxBaker
 
             if (!atlasTiles.Contains((cell.U0, cell.V0, cell.W, cell.H, cell.Clut)))
             {
-                errors.Add($"{where}: tile ({cell.U0}, {cell.V0}, {cell.W}x{cell.H}, palette {cell.Clut}) is not in wind.json.");
+                errors.Add($"{where}: tile ({cell.U0}, {cell.V0}, {cell.W}x{cell.H}, palette {cell.Clut}) is not in the wind atlas.");
                 withoutTile++;
                 continue;
             }

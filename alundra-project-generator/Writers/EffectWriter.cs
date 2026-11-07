@@ -50,14 +50,13 @@ public static class EffectWriter
     private static readonly string GlobalCompanionRelativePath = Path.Combine(GlobalDirectory, "effects-global.json");
 
     public static void ConvertEffects(
-        string inputDirectory,
         SpriteFamilyData spriteData,
         string outputDirectory,
         IReadOnlyList<int>? mapFilter,
         IReadOnlyDictionary<int, MapLocation> mapLocations,
         ConversionReport report)
     {
-        var discoveredMapIndices = MapDiscovery.DiscoverMapIndices(inputDirectory);
+        var discoveredMapIndices = MapDiscovery.DiscoverMapIndices(spriteData.Tiled);
         var mapIndices = mapFilter is { Count: > 0 } ? mapFilter : discoveredMapIndices;
         var isFullRun = discoveredMapIndices.Count == ExpectedMapCorpusSize
                         && discoveredMapIndices.All(mapIndices.Contains);

@@ -18,10 +18,6 @@ namespace AlundraProjectGenerator.Tests;
 /// </summary>
 public class SpriteFamilyTests
 {
-    private static readonly string Root = Path.GetFullPath(@"C:\virtual-input\Alundra.cue");
-
-    private static string Under(string relative) => Path.Combine(Root, relative.Replace('/', Path.DirectorySeparatorChar));
-
     private static readonly byte[] Png = [0x89, 0x50, 0x4E, 0x47];
 
     // ---- byte layouts ----
@@ -138,8 +134,8 @@ public class SpriteFamilyTests
 
     private static SpriteFamilyData BuildData(GameMap alundraMap, params (int Id, GameMap Map)[] maps) =>
         new(
-            alundraMap, Png, null,
-            maps.ToDictionary(entry => entry.Id, entry => new MapSpriteData(entry.Id, entry.Map, Png, null)));
+            alundraMap, SpriteSheetSource.FromBytes(Png), null,
+            maps.ToDictionary(entry => entry.Id, entry => new MapSpriteData(entry.Id, entry.Map, SpriteSheetSource.FromBytes(Png), null)));
 
     // ---- sprite banks ----
 
@@ -329,10 +325,37 @@ public class SpriteFamilyTests
     }
 
     [Fact]
-    public void The_consumer_keeps_the_sprite_objects_and_the_game_maps_and_writes_nothing_to_the_sink()
+    public void A_sprite_sheet_is_encoded_only_when_asked_for_and_each_call_is_counted()
     {
-        var sink = new MemorySink();
-        var consumer = new SpriteFamilyConsumer(sink);
+        var data = BuildData(BuildMap([], null), (12, BuildMap([], null)), (13, BuildMap([], null)));
+        Assert.Equal(0, data.SpriteSheetsEncoded);
+
+        data.GetSpriteSheet("map_12_spritesheet.png");
+        data.GetSpriteSheet("map_alundra_spritesheet.png");
+
+        Assert.Equal(2, data.SpriteSheetsEncoded);
+        Assert.Equal(1, data.Maps[12].SpriteSheet.EncodeCount);
+        Assert.Equal(0, data.Maps[13].SpriteSheet.EncodeCount);
+    }
+
+    [Fact]
+    public void EnsureTexture_does_not_produce_the_PNG_of_a_texture_already_in_the_cache()
+    {
+        var id = Guid.NewGuid();
+        var cache = new Dictionary<string, Guid> { ["map_1_spritesheet.png"] = id };
+
+        var result = TextureAssetWriter.EnsureTexture(
+            "map_1_spritesheet.png", "map_1_spritesheet.png",
+            (Func<byte[]>)(() => throw new InvalidOperationException("The PNG must not be produced for a cached texture.")),
+            "Sprites", "unused", cache);
+
+        Assert.Equal(id, result);
+    }
+
+    [Fact]
+    public void The_consumer_keeps_the_sprite_objects_and_the_game_maps()
+    {
+        var consumer = new SpriteFamilyConsumer();
         var alundra = BuildMap([], null);
         var map = BuildMap([], null);
 
@@ -340,7 +363,8 @@ public class SpriteFamilyTests
         consumer.AlundraMapSpriteSheet(Png);
         consumer.AlundraMapEffectSheet(null);
         consumer.AlundraMap(alundra);
-        consumer.MapTileSheet(4, [1]);
+        Assert.False(consumer.WantsTileSheets);
+        Assert.False(consumer.WantsSpriteSheetPngs);
         consumer.MapSpriteSheet(4, Png);
         consumer.MapEffectSheet(4, [9]);
         consumer.Map(4, map);
@@ -351,65 +375,7 @@ public class SpriteFamilyTests
         var entry = data.Maps[4];
         Assert.Same(map, entry.Map);
         Assert.Equal(new byte[] { 9 }, entry.EffectSheetPng);
-        Assert.Equal(0, sink.Count); // T7.1b: no data/map_4.json, no tile sheet
-        Assert.Empty(sink.Keys());
-    }
-
-    [Fact]
-    public void The_store_guard_skips_the_sprite_effect_tiled_and_native_map_paths_and_refuses_every_read_of_them()
-    {
-        var dropped = MemorySink.ConvertedFamilies;
-        Assert.True(dropped.Covers("data/map_alundra.json"));
-        Assert.True(dropped.Covers("data/map_alundra_spritesheet.png"));
-        Assert.True(dropped.Covers("Data/Map_Alundra_EffectSheet.png"));
-        Assert.True(dropped.Covers("data/map_0_spritesheet.png"));
-        Assert.True(dropped.Covers("data/map_482_effectsheet.png"));
-        Assert.True(dropped.Covers("sound/bgm.json")); // the earlier guards are kept
-        Assert.True(dropped.Covers("ui/wind.json"));
-        Assert.True(dropped.Covers("data/map_12.json")); // T7.1b: the native maps left the store
-        Assert.True(dropped.Covers("Data/Map_12_TileSheet.png"));
-        Assert.False(dropped.Covers("data/map_x.json"));
-        Assert.False(dropped.Covers("data/map_12.json.bak"));
-        Assert.False(dropped.Covers("data/map_12_tilesheet.png.bak"));
-        Assert.True(dropped.Covers("data/tiled/map_12_tileset.png")); // T7.1a: the Tiled family left the store
-        Assert.True(dropped.Covers("data/tiled"));
-        Assert.False(dropped.Covers("data/tiled_other/x.png"));
-        Assert.False(dropped.Covers("data/map_x_spritesheet.png"));
-        Assert.False(dropped.Covers("data/map_12_spritesheet.png.bak"));
-        Assert.Equal("T4.1 text and interface, T5.1 audio, T6.1 sprites and effects, T7.1 Tiled, T7.1 native maps", dropped.Slice);
-
-        var sink = new MemorySink(dropped);
-        sink.WriteBytes("data/map_alundra.json", [1]);
-        sink.WriteBytes("data/map_7_spritesheet.png", [2]);
-        sink.WriteBytes("data/map_7_effectsheet.png", [3]);
-        sink.WriteBytes("data/map_7.json", [4]);
-        sink.WriteBytes("data/map_7_tilesheet.png", [5]);
-        sink.WriteBytes("data/tiled/map_7.tmj", [6]);
-        Assert.Equal(0, sink.Count); // nothing is stored any more (T7.1b)
-        Assert.Equal(6, sink.DroppedCount);
-
-        var store = new MemoryInputStore(sink, Root);
-        foreach (var relative in new[] { "data/map_alundra.json", "data/map_alundra_spritesheet.png", "data/map_alundra_effectsheet.png", "data/map_7_spritesheet.png", "data/map_7_effectsheet.png" })
-        {
-            var path = Under(relative);
-            var exception = Assert.Throws<InvalidOperationException>(() => store.FileExists(path));
-            Assert.Contains("T6.1 sprites and effects", exception.Message);
-            Assert.Contains(path, exception.Message);
-            Assert.Throws<InvalidOperationException>(() => store.ReadAllBytes(path));
-            Assert.Throws<InvalidOperationException>(() => store.OpenRead(path));
-            Assert.Throws<InvalidOperationException>(() => store.OpenBitmap(path));
-        }
-
-        foreach (var relative in new[] { "data/map_7.json", "data/map_7_tilesheet.png" })
-        {
-            var nativeException = Assert.Throws<InvalidOperationException>(() => store.FileExists(Under(relative)));
-            Assert.Contains("T7.1 native maps", nativeException.Message);
-            Assert.Throws<InvalidOperationException>(() => store.ReadAllBytes(Under(relative)));
-        }
-
-        var tiledException = Assert.Throws<InvalidOperationException>(() => store.FileExists(Under("data/tiled/map_7.tmj")));
-        Assert.Contains("T7.1 Tiled", tiledException.Message);
-        Assert.Throws<InvalidOperationException>(() => store.DirectoryExists(Under("data/tiled")));
-        Assert.Throws<InvalidOperationException>(() => store.EnumerateFiles(Under("data/tiled"), "map_*.tmj"));
+        Assert.Equal(0, data.SpriteSheetsEncoded);
+        Assert.Same(Png, data.GetSpriteSheet("map_4_spritesheet.png"));
     }
 }

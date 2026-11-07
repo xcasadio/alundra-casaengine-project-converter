@@ -1,6 +1,7 @@
 using System.Drawing;
 using System.Drawing.Imaging;
 using AlundraCasaEngineProjectConverter.Readers;
+using AlundraExtraction;
 using CasaEngine.EditorServices;
 using CasaEngine.Framework.Assets;
 using CasaEngine.Framework.Assets.TileMap;
@@ -56,7 +57,6 @@ public static class NavigationWriter
     private const int TileSetTileHeight = 16;
 
     public static void ConvertMaps(
-        string inputDirectory,
         SpriteFamilyData spriteData,
         string outputDirectory,
         IReadOnlyList<int>? mapFilter,
@@ -69,7 +69,7 @@ public static class NavigationWriter
             return;
         }
 
-        var mapIndices = mapFilter is { Count: > 0 } ? mapFilter : MapDiscovery.DiscoverMapIndices(inputDirectory);
+        var mapIndices = mapFilter is { Count: > 0 } ? mapFilter : MapDiscovery.DiscoverMapIndices(spriteData.Tiled);
 
         foreach (var mapIndex in mapIndices.OrderBy(index => index))
         {
@@ -80,8 +80,8 @@ public static class NavigationWriter
     }
 
     /// <summary>
-    /// Bakes the one shared 24x16 solid white texture (System.Drawing, same temp-bake-then-import
-    /// pattern as <see cref="BackdropWriter"/>), then hand-builds the .tileset JSON (TileSetData.Load's
+    /// Bakes the one shared 24x16 solid white texture (System.Drawing, encoded in memory like the
+    /// textures of <see cref="BackdropWriter"/>), then hand-builds the .tileset JSON (TileSetData.Load's
     /// exact shape - see TileData.Load/TileSetData.Load) and loads it back through TileSetData.Load so
     /// the id can be deterministic (Ids.For - ObjectBase.Id's setter is private, only Load(JObject) can
     /// assign it, same constraint PlayerSetupWriter's class doc documents) while still going through
@@ -92,12 +92,10 @@ public static class NavigationWriter
     /// </summary>
     private static Guid WriteNavigationTileSet(string outputDirectory, ConversionReport report)
     {
-        var tempDirectory = Path.Combine(Path.GetTempPath(), "AlundraCasaEngineNavigationBake", Guid.NewGuid().ToString("N"));
         Guid textureAssetId;
         try
         {
-            Directory.CreateDirectory(tempDirectory);
-            var tempPngPath = Path.Combine(tempDirectory, "Navigation.png");
+            byte[] png;
             using (var bitmap = new Bitmap(TileSetTileWidth, TileSetTileHeight, PixelFormat.Format32bppArgb))
             {
                 using (var graphics = Graphics.FromImage(bitmap))
@@ -105,23 +103,17 @@ public static class NavigationWriter
                     graphics.Clear(Color.White);
                 }
 
-                bitmap.Save(tempPngPath, ImageFormat.Png);
+                png = ExtractionImages.EncodePng(bitmap);
             }
 
             var textureCache = new Dictionary<string, Guid>();
-            textureAssetId = TextureAssetWriter.EnsureTexture(tempPngPath, DataRelativeDirectory, outputDirectory, textureCache);
+            textureAssetId = TextureAssetWriter.EnsureTexture(
+                Path.Combine(DataRelativeDirectory, "Navigation.png"), "Navigation.png", png, DataRelativeDirectory, outputDirectory, textureCache);
         }
         catch (Exception exception)
         {
             report.Errors.Add($"Navigation: failed to bake the shared tileset texture - {exception.Message}");
             return Guid.Empty;
-        }
-        finally
-        {
-            if (Directory.Exists(tempDirectory))
-            {
-                Directory.Delete(tempDirectory, recursive: true);
-            }
         }
 
         var tileSetAssetId = Ids.For("navigation:tileset");
@@ -180,7 +172,7 @@ public static class NavigationWriter
         Guid tileSetAssetId,
         ConversionReport report)
     {
-        if (!TiledFamily.Current.TryGet(mapIndex, out var tiled) || !spriteData.Maps.TryGetValue(mapIndex, out var nativeMap))
+        if (!spriteData.Tiled.TryGet(mapIndex, out var tiled) || !spriteData.Maps.TryGetValue(mapIndex, out var nativeMap))
         {
             report.Increment("Navigation.MapsWithoutCells");
             return;

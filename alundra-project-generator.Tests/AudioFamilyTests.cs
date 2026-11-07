@@ -7,16 +7,12 @@ using Xunit;
 namespace AlundraProjectGenerator.Tests;
 
 /// <summary>
-/// Plan task T5.1b (P8): the audio family read from the analyser records and samples, and its paths gone from the store.
+/// Plan task T5.1b (P8): the audio family read from the analyser records and samples.
 /// Synthetic objects only, no disc; the comparison of the produced WAVs with project A is AudioRealDiscTests and the
 /// end-to-end test.
 /// </summary>
 public class AudioFamilyTests
 {
-    private static readonly string Root = Path.GetFullPath(@"C:\virtual-input\Alundra.cue");
-
-    private static string Under(string relative) => Path.Combine(Root, relative.Replace('/', Path.DirectorySeparatorChar));
-
     [Fact]
     public void FromBgm_carries_every_member_and_keeps_the_nullable_ones_nullable()
     {
@@ -121,7 +117,7 @@ public class AudioFamilyTests
 
         var bytes = AudioData.EncodeBgmWav(track);
 
-        var written = new MemorySink();
+        var written = new CapturingSink();
         AudioExtraction.WriteBgmTrack(track, written);
         Assert.Equal(written.TryGet("sound/bgm/bgm_005.wav"), bytes);
 
@@ -146,7 +142,7 @@ public class AudioFamilyTests
 
         var bytes = AudioData.EncodeSfxWav(tone);
 
-        var written = new MemorySink();
+        var written = new CapturingSink();
         AudioExtraction.WriteSfx(extraction, written);
         Assert.Equal(written.TryGet("sound/sfx/sfx_0003.wav"), bytes);
 
@@ -155,37 +151,5 @@ public class AudioFamilyTests
         Assert.Equal(11025, BitConverter.ToInt32(bytes, 24));
         Assert.Equal(tone.Pcm.Length, BitConverter.ToInt32(bytes, 40));
         Assert.Equal(44 + tone.Pcm.Length, bytes.Length);
-    }
-
-    [Fact]
-    public void The_store_guard_skips_the_audio_paths_and_refuses_every_read_of_them()
-    {
-        var dropped = MemorySink.ConvertedFamilies;
-        Assert.True(dropped.Covers("sound"));
-        Assert.True(dropped.Covers("sound/bgm.json"));
-        Assert.True(dropped.Covers("Sound/BGM/bgm_001.wav"));
-        Assert.True(dropped.Covers("sound/sfx/sfx_0001.wav"));
-        Assert.True(dropped.Covers("ui/wind.json")); // the text and interface guard is kept
-        Assert.False(dropped.Covers("sounds"));
-        Assert.True(dropped.Covers("data/map_0.json")); // T7.1b: the native maps left the store too
-        Assert.Equal("T4.1 text and interface, T5.1 audio, T6.1 sprites and effects, T7.1 Tiled, T7.1 native maps", dropped.Slice);
-
-        var sink = new MemorySink(dropped);
-        sink.WriteBytes("sound/bgm/bgm_001.wav", [1]);
-        sink.WriteBytes("sound/sfx.json", [2]);
-        sink.WriteBytes("data/map_0.json", [3]);
-        Assert.Equal(0, sink.Count);
-        Assert.Equal(3, sink.DroppedCount);
-        Assert.False(sink.ContainsDirectory("sound"));
-
-        var store = new MemoryInputStore(sink, Root);
-        var exception = Assert.Throws<InvalidOperationException>(() => store.FileExists(Under("sound/bgm.json")));
-        Assert.Contains("T5.1 audio", exception.Message);
-        Assert.Throws<InvalidOperationException>(() => store.DirectoryExists(Under("sound")));
-        Assert.Throws<InvalidOperationException>(() => store.EnumerateFiles(Under("sound/sfx"), "*.wav"));
-        Assert.Throws<InvalidOperationException>(() => store.ReadAllBytes(Under("sound/sfx/sfx_0001.wav")));
-        Assert.Throws<InvalidOperationException>(() => store.OpenRead(Under("sound/bgm/bgm_001.wav")));
-        var mapException = Assert.Throws<InvalidOperationException>(() => store.FileExists(Under("data/map_0.json")));
-        Assert.Contains("T7.1 native maps", mapException.Message);
     }
 }

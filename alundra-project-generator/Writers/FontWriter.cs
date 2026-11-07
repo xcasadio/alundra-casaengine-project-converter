@@ -115,7 +115,7 @@ public static class FontWriter
         try
         {
             TextureAssetWriter.EnsureTexture(
-                "ui/font3.png", "font3.png", data.Font3Png, UiTexturesRelativeDirectory, outputDirectory, textureCache);
+                "font3.png", "font3.png", data.Font3Png, UiTexturesRelativeDirectory, outputDirectory, textureCache);
         }
         catch (Exception exception)
         {
@@ -168,7 +168,7 @@ public static class FontWriter
         {
             report.Warnings.Add(
                 $"Font: FontGlyphTable.csv not found at '{csvPath}'; every glyph falls back to the "
-                + "rectangle of its ui/font3.json record.");
+                + "rectangle of its glyph record.");
             return new Dictionary<int, FontGlyphTableCatalogReader.GlyphEntry>();
         }
 
@@ -223,7 +223,7 @@ public static class FontWriter
             {
                 report.Warnings.Add(
                     $"Font: FontGlyphTable.csv has no row for raw code {record.Code}; "
-                    + "falling back to the rectangle of its ui/font3.json record.");
+                    + "falling back to the rectangle of its glyph record.");
             }
 
             var hasCharacter = TryGetCodepoint(record.Code, out var codepoint);

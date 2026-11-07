@@ -94,7 +94,7 @@ public static class UiWriter
         try
         {
             textureAssetId = TextureAssetWriter.EnsureTexture(
-                "ui/wind.png", "wind.png", data.WindPng, UiTexturesRelativeDirectory, outputDirectory, textureAssetIdsBySourcePath);
+                "wind.png", "wind.png", data.WindPng, UiTexturesRelativeDirectory, outputDirectory, textureAssetIdsBySourcePath);
         }
         catch (Exception exception)
         {
@@ -214,22 +214,22 @@ public static class UiWriter
         Dictionary<string, Guid> textureAssetIdsBySourcePath,
         ConversionReport report)
     {
-        var textures = new List<(string Directory, NamedPng Png)>();
-        textures.AddRange(data.MemoryCardPngs.OrderBy(png => png.FileName, StringComparer.Ordinal).Select(png => ("memorycard", png)));
-        textures.AddRange(data.ClosingPngs.OrderBy(png => png.FileName, StringComparer.Ordinal).Select(png => ("closing", png)));
-        textures.Add(("data", new NamedPng("loading_screen.png", data.LoadingScreenPng)));
+        var textures = new List<NamedPng>();
+        textures.AddRange(data.MemoryCardPngs.OrderBy(png => png.FileName, StringComparer.Ordinal));
+        textures.AddRange(data.ClosingPngs.OrderBy(png => png.FileName, StringComparer.Ordinal));
+        textures.Add(new NamedPng("loading_screen.png", data.LoadingScreenPng));
 
-        foreach (var (directory, png) in textures)
+        // The file names are distinct across the three groups, so a file name is the cache key.
+        foreach (var png in textures)
         {
-            var cacheKey = $"{directory}/{png.FileName}";
             try
             {
                 TextureAssetWriter.EnsureTexture(
-                    cacheKey, png.FileName, png.Bytes, UiTexturesRelativeDirectory, outputDirectory, textureAssetIdsBySourcePath);
+                    png.FileName, png.FileName, png.Bytes, UiTexturesRelativeDirectory, outputDirectory, textureAssetIdsBySourcePath);
             }
             catch (Exception exception)
             {
-                report.Errors.Add($"UI: failed to import '{cacheKey}' - {exception.Message}");
+                report.Errors.Add($"UI: failed to import '{png.FileName}' - {exception.Message}");
             }
         }
     }

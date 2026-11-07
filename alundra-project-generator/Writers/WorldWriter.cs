@@ -157,7 +157,6 @@ public static class WorldWriter
     private const int ExpectedMapEvents = 1714;
 
     public static void ConvertWorlds(
-        string inputDirectory,
         SpriteFamilyData spriteData,
         string outputDirectory,
         IReadOnlyList<int>? mapFilter,
@@ -170,7 +169,7 @@ public static class WorldWriter
         // processed, not about how the caller spelled it (--maps listing all 483 ids is still a full
         // run). Requiring the discovered corpus to be the expected size as well keeps a small test
         // fixture, which trivially "covers everything discovered", from being judged against them.
-        var discoveredMapIndices = MapDiscovery.DiscoverMapIndices(inputDirectory);
+        var discoveredMapIndices = MapDiscovery.DiscoverMapIndices(spriteData.Tiled);
         var mapIndices = mapFilter is { Count: > 0 } ? mapFilter : discoveredMapIndices;
         var isFullRun = discoveredMapIndices.Count == ExpectedWorlds
                         && discoveredMapIndices.All(mapIndices.Contains);

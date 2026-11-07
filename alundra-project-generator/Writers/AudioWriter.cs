@@ -74,6 +74,8 @@ public static class AudioWriter
         foreach (var entry in entries)
         {
             referencedFileNames.Add(entry.File);
+            // Identity seed, not a path (T8.1 exception category (c)): frozen so the asset id of each WAV stays the one the converter
+            // gave it; changing it would change the id of every music asset of the project (equality with project A is proven by manifest).
             entry.AssetId = Ids.For($"sound/bgm/{entry.File}");
 
             tracksByFileName.TryGetValue(entry.File, out var track);
@@ -115,6 +117,7 @@ public static class AudioWriter
             {
                 toneCount++;
                 referencedFileNames.Add(tone.File);
+                // Identity seed, not a path (T8.1 exception category (c), see the music seed above).
                 tone.AssetId = Ids.For($"sound/sfx/{tone.File}");
 
                 tonesByFileName.TryGetValue(tone.File, out var pcm);

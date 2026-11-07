@@ -1040,7 +1040,7 @@ normalisé compris (compteurs, erreurs et avertissements de la famille inchangé
 
 ## Phase 8 — Retrait de l'échafaudage et clôture (G8)
 
-### ⏳ T8.1 — Retrait de l'échafaudage
+### ✅ T8.1 — Retrait de l'échafaudage
 
 - Objectif : supprimer le magasin en mémoire et l'interface d'entrée ; prouver qu'aucune donnée intermédiaire ne reste.
 - Recherches sur les sources du générateur (`alundra-project-generator/`, hors `bin/` et `obj/`), chacune citée avec sa
@@ -1067,6 +1067,175 @@ normalisé compris (compteurs, erreurs et avertissements de la famille inchangé
      d'exceptions nommées ; toute autre fait échouer la tâche.
 - Validation : B égal à A hors E, `report.json` normalisé compris ; durées des deux chaînes rapportées (D11).
 - Commit : `refactor(generator): transitional store removed`
+- Validation faite (2026-11-07) :
+  - Retiré : `alundra-project-generator/Scaffold/` en entier (`MemorySink.cs`, `MemoryInputStore.cs`, `IInputStore.cs`, `InputFiles.cs`,
+    `DroppedPaths.cs`, `GlobalUsings.cs`) ; le porteur ambiant `TiledFamily.Current` (`Readers/TiledFamilyData.cs`) ; le paramètre `sink` de
+    `SpriteFamilyData.Create` et le constructeur à sink de `SpriteFamilyConsumer` ; la racine d'entrée virtuelle (`inputRoot` de `Program.cs`)
+    et tous les paramètres `inputDirectory` des rédacteurs (`TileMapWriter`, `CellMetadataWriter`, `NavigationWriter`, `EntityPrefabLinkWriter`,
+    `YarnDialogueWriter`, `EventCodeWriter`, `WorldWriter`, `BackdropWriter`, `EffectWriter`) ; la branche « fichier du magasin » de
+    `TextureAssetWriter.EnsureTexture(chemin)` (reste la copie d'un PNG cuit en dossier temporaire par `BackdropWriter`, `NavigationWriter`,
+    `UiBoxWriter`). `MapDiscovery.DiscoverMapIndices` reçoit le `TiledFamilyData` ; les rédacteurs qui ont `SpriteFamilyData` lisent
+    `spriteData.Tiled`, `TileMapWriter.ConvertMaps` et `EntityPrefabLinkWriter.LinkMaps` reçoivent le `TiledFamilyData` (`Program.cs` passe
+    `spriteData.Tiled`). `Program.cs` garde l'ordre (`DefaultExtraction.Load`, `TextAndUiData.Create`, `SpriteFamilyData.Create` =
+    `ProcessAllMaps` avec `SpriteFamilyConsumer`, `AudioData.Create`), sans `MemorySink`.
+  - Chemin logique du `.tmj` pour l'import par contenu (`TileMapWriter`) : `<dossier du .tmj du projet>/logical-source/map_{id}.tmj`
+    (jamais créé sur disque ; le moteur ne lit que les octets et modèles fournis). Les sorties sont égales à A (manifeste ci-dessous).
+  - Clés de cache et messages reformulés (aucun ne peut figurer dans le rapport de A, qui n'a pas d'erreur et six avertissements dont
+    aucun de ceux-ci) : clés `ui/wind.png`, `ui/font3.png` devenues `wind.png`, `font3.png` ; clés `memorycard/…`, `closing/…`, `data/…`
+    devenues le nom de fichier (distincts entre les trois groupes ; compteur `Assets.UiTexture` inchangé, report.json égal) ; messages « source Tiled
+    map not found at '<chemin>' », « companion file not found at '<chemin>' », « is not in wind.json », « rectangle of its ui/font3.json
+    record » sans nom de fichier d'entrée ; l'avertissement « tileset or Tiled map not found » de `WriteWallPlacements` (inatteignable : la
+    carte est déjà résolue) est retiré, `WriteWallPlacements` reçoit le `TiledMapData`.
+  - Tests : 16 retirés (gardes du magasin : `TextAndUiFamilyTests` 14 dont les 10 cas du Theory, `AudioFamilyTests` 1, `SpriteFamilyTests` 1) ;
+    ajouté `alundra-project-generator.Tests/CapturingSink.cs` (assistant de test, `IExtractionSink` qui garde les octets, pour comparer les WAV
+    du générateur à ceux d'`AudioExtraction.WriteBgmTrack`/`WriteSfx`, 2 tests conservés) ; tous les tests de famille et le test de bout en bout
+    conservés, appels recâblés (suppression de `store`, de `TiledFamily.Current`, de `InputFiles.Store`, argument `imagePath`/`"ignored"`).
+  - Recherche 1, `rg -n --glob '!bin/**' --glob '!obj/**' "MemorySink|MemoryInputStore|IInputStore|InputFiles|DroppedPaths|TiledFamily\.Current|\bTiledFamily\b|Scaffold" .`
+    dans `alundra-project-generator/` : 0 occurrence (code de sortie 1). Le dossier `Scaffold/` n'existe plus.
+  - Recherche 2, littéraux de chaîne seulement (commentaires exclus), sensible à la casse, outil
+    `python -I -X utf8 <scratchpad>/find_literals.py alundra-project-generator` (analyseur lexical C# : commentaires, littéraux réguliers, verbatim,
+    interpolés, bruts ; motifs : `data/`, `ui/`, `sound/`, `memorycard/`, `closing/`, `tiled/`, `map_alundra\.json`, `map_(\d+|\{…\})\.json`,
+    `_spritesheet\.png`, `_effectsheet\.png`, `_tilesheet\.png`, `_tileset\.tsj`, `\.alundra\.json`, `bgm\.json`, `sfx\.json`, `BALANCE\.BIN\.json`,
+    `ETC_RES\.R\.json`, `font3\.json`, `wind\.json`) : 7 littéraux.
+    - (a) `Writers/UiWriter.cs:278` « Data/balance.json is a structured recopy of BALANCE.BIN.json with unknown field names kept; … » : sixième
+      message (`Messages`) du `report.json` de A, identique octet pour octet (`compare_reports.py` : égal après normalisation).
+    - (b), AMENDEMENT décidé par la session principale le 2026-11-07 (constat A1 de T6.1 ; raison : ces littéraux nomment des fichiers du projet dont
+      le nom est celui de A) :
+      `Readers/SpriteBankReader.cs:238` `map_alundra_spritesheet.png` = `Sprites/Textures/map_alundra_spritesheet.png` (manifeste de A) ;
+      `Readers/SpriteFamilyData.cs:69` `map_{id}_spritesheet.png` = `Sprites/Textures/map_100_spritesheet.png` et les autres cartes (manifeste de A) ;
+      `Readers/SpriteFamilyData.cs:72` `map_{id}_effectsheet.png` = `Maps/Arena Melzas 1/Arena Melzas 1 (Boss)-327/effects/map_327_effectsheet.png`
+      et 85 autres (manifeste de A, 87 lignes `_effectsheet.png` avec celle de `map_alundra`) ;
+      `Writers/EffectWriter.cs:197` `map_alundra_effectsheet.png` = `Data/effects/map_alundra_effectsheet.png` (manifeste de A).
+    - (c), AMENDEMENT décidé par la session principale le 2026-11-07 (T8.1 ; raison : une graine d'identité passée à `Ids.For` n'est pas un chemin
+      lu, elle fixe l'identifiant d'un actif de A, l'égalité étant prouvée par le manifeste, et la changer changerait le catalogue de A) :
+      `Writers/AudioWriter.cs:79` `sound/bgm/{fichier}` (graine de l'`AssetId` de chaque WAV de `Musics/`) et `:121` `sound/sfx/{fichier}` (idem
+      pour `Sounds/`), 1 041 WAV du catalogue ; preuve : manifeste B égal à celui de A (CHANGÉS : `report.json` seul) ; changer la graine change les GUID (constat de la
+      première passe) et sort le projet de cette égalité. Gardés tels quels, commentaire de chaque graine mis à jour (« exception T8.1 catégorie (c) »).
+    - Total : (a) 1 littéral, (b) 4, (c) 2 = 7, aucun autre.
+  - Recherche 3, `rg -n --glob '*.cs' --glob '!bin/**' --glob '!obj/**' 'JsonSerializer\.Serialize|JsonDocument\.Parse|JsonNode\.Parse|new Bitmap\(|Image\.FromStream|Image\.FromFile' .` :
+    23 occurrences, toutes dans la liste ; aucun `JsonNode.Parse`, `Image.FromStream`, `Image.FromFile`.
+    - Relance du 2026-11-07 (après l'amendement de l'analyseur) : mêmes 23 occurrences aux mêmes lignes.
+    - Écrivent un fichier du projet : `CellMetadataWriter.cs:104, 151, 186` (propriétés personnalisées `AlundraCells`, `AlundraWallPlacements`,
+      `AlundraFloorPlacements` du `.tileMap`) ; `BackdropWriter.cs:252` (compagnon de fond) ; `UiWriter.cs:145` (`UI/wind-sprites.json`) ;
+      `UiWriter.cs:263` (`Data/balance.json`, sérialisation directe de `BalanceBin`, exception prévue en T4.1) ; `AudioWriter.cs:184` (manifestes
+      `Musics/bgm-manifest.json`, `Sounds/sfx-manifest.json`) ; `SpriteWriter.cs:1148` (`Sprites/hero/hero_effects.json`, méthode de `mapping.md`),
+      `:1235` (`Data/sprite-records.json`), `:1278` (`Data/map-sprite-indices.json`) ; `EventCodeWriter.cs:80` (compagnon d'événements) ;
+      `FontWriter.cs:321` (`UI/font3-charset.json`) ; `EffectWriter.cs:271, 277, 293, 295` (morceaux du compagnon d'effets) ; `ConversionReport.cs:148`
+      (`report.json`).
+    - Bitmaps construits pour cuire un PNG du projet (pas une lecture d'entrée) : `UiBoxWriter.cs:143` (boîtes `UI/Textures/<boîte>.png`),
+      `BackdropImageBuilder.cs:56, 124, 154` (couches, image transparente et feuille de tuiles de fond), `NavigationWriter.cs:100`
+      (`Data/Navigation.png`).
+    - Entrée hors disque (section « Entrées » de `mapping.md`) : `Readers/MapCatalogReader.cs:98` (`maps.json`, livré avec le générateur).
+  - Recherche 4, `rg -n --glob '*.cs' --glob '!bin/**' --glob '!obj/**' 'ImportTiledMap\b' .` : 0 occurrence ; le seul appel est
+    `ImportTiledMapContent` (`Writers/TileMapWriter.cs:79`).
+  - Recherche 5, API d'`AlundraExtraction` appelées par le générateur qui rendent du JSON ou des octets (appels listés par `rg` sur
+    `ExtractionImages|ExtractionAudio|TiledMapExporter\.Serialize|ProcessAllMaps|ComputeBgm|ComputeSfx|ExtractionJson`) :
+    `ExtractionImages.EncodePng` (`Readers/TextAndUiData.cs:89, 95, 101, 106, 108` ; `Readers/SpriteFamilyData.cs:153`) : PNG écrits tels quels dans
+    le projet par `TextureAssetWriter.EnsureTexture(octets)` (cartes mémoire, fermeture, chargement, `font3.png`, `wind.png`) ou donnés à l'import
+    du moteur comme contenu du PNG de jeu de tuiles (`TileMapWriter`) ; `ExtractionAudio.EncodeStereoWav` et `EncodeMonoWav` (`Readers/AudioData.cs:62,
+    69`) : WAV écrits tels quels (`Musics/`, `Sounds/`) ; `TiledMapExporter.Serialize` (`TileMapWriter.cs:67`) : octets du `.tmj` du projet, écrits tels
+    quels et passés à `ImportTiledMapContent` ; `ExtractionJson.Options` (`SpriteWriter.cs:1148`, `UiWriter.cs:239`) : options seulement, pour
+    `hero_effects.json` et `Data/balance.json` (recherche 3) ; `MapExtraction.ProcessAllMaps` (`SpriteFamilyData.cs:101`) rend par rappels les PNG de
+    feuilles de sprites et d'effets (écrits tels quels dans le projet). `ComputeBgm`, `ComputeSfx` et les autres `Compute*` rendent des objets ou des
+    échantillons, pas du texte ni des octets d'image.
+    Relance du 2026-11-07 avec `rg -n --glob '*.cs' --glob '!bin/**' --glob '!obj/**' 'ExtractionImages|ExtractionAudio|TiledMapExporter\.Serialize|ProcessAllMaps|ComputeBgm|ComputeSfx|ExtractionJson|MapTileSheet|WantsTileSheets' alundra-project-generator` :
+    mêmes appels (`SpriteFamilyData.cs:151` pour `EncodePng` du jeu de tuiles Tiled) ; `MapTileSheet` : 0 appel et 0 définition dans le générateur ;
+    `WantsTileSheets` : seule occurrence `SpriteFamilyData.cs:134` (`=> false`). Plus d'exception : aucun calcul fait pour le générateur n'est jeté.
+  - AMENDEMENT de l'analyseur, décidé par la session principale le 2026-11-07 (T8.1, constat de la première passe : `ProcessAllMaps` calculait puis le
+    générateur jetait le PNG de feuille de tuiles, recherche 5 en échec). Changement (`alundra-datas-analyser/AlundraTools/AlundraExtraction/`) :
+    `IMapFamilyConsumer.WantsTileSheets` (membre d'interface par défaut, `true`) ; `MapTileSheet` devient un membre d'interface par défaut sans effet
+    (`SinkMapFamilyConsumer` le redéfinit, inchangé) ; `MapExtraction.ProcessMap` n'appelle `ComputeTileSheetPng` ni `MapTileSheet` que si
+    `WantsTileSheets`. Le consommateur du générateur répond `false`. Contrôle d'état avant changement : `GameMapHelper.ComputeTileSheet` ne lit que la
+    carte (`Map.MapTiles`, `Info.SpriteMapEntries`) et appelle `GameMap.GetTileBitmap`, dont le seul effet de bord est de remplir `_tileCache`
+    (mémo par indice de tuile, valeur pure de `GenerateTileBitmap(tile, palette)`, jamais modifiée ni libérée : `TiledMapExporter.cs:114` la lit avec
+    `DrawImage`, comme `ComputeTileSheet`) ; aucun autre lecteur de `_tileCache` ; rien d'autre n'est muté (pas d'AtlasX/AtlasY). Sauter le calcul
+    ne peut donc changer aucune sortie suivante (au pire un `Info.Palettes[...]` hors bornes levé par la feuille de tuiles ne se lève plus, ce qui ne
+    se produit pas aujourd'hui puisque l'extracteur termine). Preuve que l'extracteur est inchangé : `dotnet build Alundra.sln -c Release` et en Debug :
+    « 4 Erreur(s) », toutes NU1605 (MonoGame 3.8.5.1 → 3.8.4.1) comme avant ; `AlundraDataExtractor` en Release : 0 erreur ; extraction fraîche
+    (exe Release depuis son dossier, `EntityNames.csv` à côté, entrée `…/Alundra (France)_extracted`) dans `t8.1a/data-extracted` (72 s, journal
+    `t8.1a/extract.log`) : `diff -rq t0.2/data-extracted-1 t8.1a/data-extracted` vide ; journal égal à `t0.2/extract-1.log` hors la ligne « To » ;
+    les 483 `map_N_tilesheet.png` y sont toujours.
+  - AMENDEMENT du critère de la recherche 2, catégories (a), (b), (c) : voir la liste ci-dessus, décidés par la session principale (b : T6.1 constat A1,
+    c : T8.1).
+  - Constructions : `dotnet build -c Release` du générateur et des tests, 0 erreur (avertissements CS8632 préexistants du moteur seulement).
+    `dotnet test -c Release --no-build --blame-hang-timeout 10m --filter "Category!=RealDisc&Category!=Generator"` : 109/109 (125 − 16 retirés) ;
+    `Category=RealDisc` avec `PSXDISCIMAGE_REALDISC_PATHS` : 9/9 ; `Category=Generator` avec les deux variables : 6/6 en 4,08 min, dont
+    `GeneratorEndToEndTests` 1 min 46 s, `NativeMapRealDiscTests` 31 s, `SpriteFamilyRealDiscTests` 31 s, `AudioRealDiscTests` 1 min 1 s,
+    `TiledFamilyRealDiscTests` 12 s, `TextAndUiRealDiscTests` 0,4 s (relance après l'amendement de l'analyseur ; les doublures de test
+    `SnapshotConsumer` relaient `WantsTileSheets`, `SpriteFamilyTests` vérifie qu'il vaut `false`).
+  - Génération après l'amendement (Release, exe lancé depuis son dossier, `t8.1b/project`, `t8.1b/generate.log`) : code 0 ; extraction 6,4 s, audio
+    52,3 s, total 89,1 s ; « Output: 24082 files, 1868,96 MB », « Verification: PASSED (20132 loaded, 2477 existence-checked) » comme A.
+    `manifest.py` : 24 083 fichiers, empreinte `7909d5c46141a40a7d2170ab87be892f8c0c53f4` (diffère de celle de la première passe par le seul
+    `report.json`, qui contient les durées) ; `diff_manifests.py` contre `t0.2/manifest-1.sha1` : AJOUTÉS 0, RETIRÉS 0, CHANGÉS 1 (`report.json`),
+    code 0 ; `compare_reports.py` (chemins absolus) : « equal after normalization », code 0 ; « Tiled import failed » : 0.
+  - Durées (D11, rapportées sans seuil) : ancienne chaîne (`reference.md`) extraction 72,3 s + conversion 65,9 s = 138,2 s (second passage 85,4 s +
+    82,2 s = 167,6 s) ; extracteur modifié, nouvelle extraction 72 s ; générateur 89,1 s (première passe de T8.1 : 88,0 s ; T7.1b : 98,6 s).
+
+  - Passe de reprise (2026-11-07, constat CONFIRMED d'un audit indépendant : `ProcessAllMaps` calculait ET encodait en PNG la feuille de sprites des
+    484 cartes, le générateur n'en écrivait que 104, 380 PNG étaient jetés, recherche 5 en échec ; constat bas : `BackdropWriter`, `NavigationWriter` et
+    `UiBoxWriter` enregistraient leurs PNG cuits dans un dossier de `%TEMP%` que `TextureAssetWriter.EnsureTexture(chemin)` recopiait). Cette passe
+    remplace l'état précédent des points « racine d'entrée / dossier temporaire » ci-dessus.
+    - AMENDEMENT de l'analyseur (décidé par la session principale) : le tassement (AtlasX/AtlasY) est séparé du dessin et de l'encodage.
+      `GameMapHelper.PackSpriteSheet(gameMap, mode)` (interne) résout la disposition et marque AtlasX/AtlasY ; `GameMapHelper.DrawSpriteSheet(gameMap, disposition)`
+      (interne) dessine ; `ComputeSpriteSheet` = les deux, dans cet ordre (avant : dessin puis marquage ; le dessin ne lit pas AtlasX/AtlasY). API publique
+      (`AlundraExtraction`) : `IMapFamilyConsumer.WantsSpriteSheetPngs` (membre par défaut, `true`), `AlundraMapSpriteSheetDeferred(DeferredSpriteSheet)` et
+      `MapSpriteSheetDeferred(int, DeferredSpriteSheet)` (membres par défaut sans effet) ; `DeferredSpriteSheet.EncodePng()` dessine puis encode avec
+      `ExtractionImages.EncodePng` (rien n'est mis en cache) ; `SpriteExtraction.PackSpriteSheet`. `ProcessAlundraMap` et `ProcessMapSheets` appellent la
+      forme différée seulement si `WantsSpriteSheetPngs` est faux, au même point (avant `AlundraMap`/`Map`, après la feuille de sprites, avant la feuille
+      d'effets) ; le défaut et `SinkMapFamilyConsumer` sont inchangés (encodent et écrivent aussitôt). Feuilles d'effets : inchangées (voir les comptes ci-dessous : 87 calculées, 87 écrites).
+    - État relu, non supposé : le dessin lit la disposition (`DrawOrder`, `PositionBySignature`), les champs `Spritesheet`, `Palette`, `SourceX`, `SourceY`,
+      `Swidth`, `Sheight` de chaque `SiImage` (`Signature` et tous sauf `Swidth` sont `readonly` ; `Swidth` n'est affecté qu'au constructeur : `rg` sur
+      `Swidth =` ne trouve que `SiImage.cs:64`), `GameMap._spriteSheetImageData` (affecté seulement par `GameMap.Load`, appelé une fois par carte, `SiImage`
+      de cartes distinctes) et `SpriteInfo.PaletteWords` (champ `readonly`, rempli au constructeur). Rien n'est modifié entre le tassement et un dessin
+      ultérieur. Preuve par mesure : `SpriteSheetLazinessRealDiscTests` (ci-dessous) compare les 484 feuilles différées, encodées après la boucle, aux octets du chemin
+      de l'extracteur (`SpriteExtraction.ComputeSpriteSheetPng`, au rappel de la carte) : 0 différence.
+    - Preuve que l'extracteur est inchangé : `AlundraExtraction` et `AlundraDataExtractor` en Release : 0 erreur ; `dotnet build Alundra.sln` : « 4 Erreur(s) »,
+      toutes NU1605 ; extraction fraîche (exe Release lancé depuis son dossier, `EntityNames.csv` à côté, entrée `…/Alundra (France)_extracted`) dans
+      `t8.1c/data-extracted` (journal `t8.1c/extract.log`) : code 0, 68 s, 4 536 fichiers ; `diff -rq t0.2/data-extracted-1 t8.1c/data-extracted` : vide ;
+      journal égal à `t0.2/extract-1.log` hors la ligne « To » (`diff` vide).
+    - Générateur : `SpriteFamilyConsumer.WantsSpriteSheetPngs` = `false` ; `SpriteSheetSource` (nouveau, `Readers/SpriteFamilyData.cs`) tient la feuille et la
+      dessine/encode à l'appel de `Encode()` (compte `EncodeCount`) ; `MapSpriteData.SpriteSheet`, `SpriteFamilyData.AlundraSpriteSheet`,
+      `SpriteFamilyData.SpriteSheetsEncoded` (somme) remplacent les tableaux d'octets ; `TextureAssetWriter.EnsureTexture` gagne une surcharge qui prend un
+      `Func<byte[]>` appelé seulement si la texture n'est pas déjà au cache (`SpriteWriter.EnsureSpritesheetTexture` l'utilise : l'ancien argument était évalué
+      à chaque appel, même sur un succès de cache). La surcharge « chemin de fichier » est supprimée. `BackdropWriter`, `NavigationWriter` et `UiBoxWriter`
+      encodent leur bitmap en mémoire (`ExtractionImages.EncodePng`, même encodeur que `Bitmap.Save(chemin, Png)`) et passent par la surcharge octets (clé de cache =
+      chemin relatif du PNG du projet) ; plus aucun dossier ni fichier temporaire. `Program.cs` affiche « Sprite sheets: 484 packed, N drawn and encoded ».
+    - Tests : `SpriteSheetLazinessRealDiscTests` (`Category=Generator`, nouveau) : 484 feuilles (map_alundra et 483 cartes) différées == octets de l'extracteur (0
+      différence), 0 feuille encodée par la boucle, puis un passage de `SpriteWriter.ConvertSprites` : 104 encodées == 104 écrites (`Sprites/Textures/*_spritesheet.png`) ;
+      boucle 6,1 s, encodage différé des 484 feuilles et comparaison 0,9 s, écrivain 8,0 s. `SpriteFamilyTests` : +2 (comptage des encodages, `EnsureTexture` ne
+      produit pas le PNG d'une texture au cache). Les doublures `SnapshotConsumer` relaient `WantsSpriteSheetPngs` et les rappels différés ; `SpriteFamilyRealDiscTests`
+      encode à la demande les feuilles qu'il compare au manifeste.
+    - Résultats : builds Release du générateur et des tests 0 erreur ; hors `RealDisc` et `Generator` 111/111 ; `RealDisc` 9/9 avec `PSXDISCIMAGE_REALDISC_PATHS` ;
+      `Category=Generator` avec les deux variables 7/7 en 3,95 min (`GeneratorEndToEndTests` 1 min 47 s, `AudioRealDiscTests` 54 s, `SpriteFamilyRealDiscTests` 25 s,
+      `NativeMapRealDiscTests` 22 s, `SpriteSheetLazinessRealDiscTests` 16 s, `TiledFamilyRealDiscTests` 10 s, `TextAndUiRealDiscTests` 0,3 s).
+    - Génération (Release, exe lancé depuis son dossier, `t8.1d/project`, `t8.1d/generate.log`) : code 0 ; extraction 5,4 s, audio 52,3 s, total 89,2 s (90 s mesurées par le
+      shell) ; « Output: 24082 files, 1868,96 MB », « Verification: PASSED (20132 loaded, 2477 existence-checked) », « Sprite sheets: 484 packed, 104 drawn and encoded ».
+      `manifest.py` : 24 083 fichiers, empreinte `3886932b36062ba20d0dd0c40b3e1e3114166699` (ne diffère de A que par `report.json`) ; `diff_manifests.py` contre
+      `t0.2/manifest-1.sha1` : AJOUTÉS 0, RETIRÉS 0, CHANGÉS 1 (`report.json`), code 0 ; `compare_reports.py` : « equal after normalization », code 0.
+    - Les cinq recherches relancées (mêmes commandes que ci-dessus, `alundra-project-generator/` hors `bin/` et `obj/`) : (1) 0 occurrence (code 1) ; (2) 7 littéraux,
+      les mêmes que ci-dessus (a) 1, (b) 4, (c) 2, lignes de `SpriteFamilyData.cs` devenues 99 (`map_{id}_spritesheet.png`) et 102 (`map_{id}_effectsheet.png`), les
+      autres inchangées ; (3) 23 occurrences, mêmes fichiers, lignes déplacées : `BackdropWriter.cs:243`, `UiBoxWriter.cs:131`, `NavigationWriter.cs:99` (les autres
+      inchangées), toutes dans la liste ; (4) 0 occurrence ; (5) voir les comptes.
+    - Recherche 5, comptes par type de PNG (encodés pour le générateur == fichiers du projet `t8.1d/project`, comptés avec `find`) : feuilles de sprites 484 tassées, 104
+      encodées, 104 `*_spritesheet.png` ; feuilles d'effets 87 calculées par l'extracteur (`map_alundra` et 86 cartes, `Effects.Sheets` 87), 87 `*_effectsheet.png` ;
+      jeux de tuiles Tiled 483 encodés (`SpriteFamilyConsumer.TiledMap`), 483 PNG de jeu de tuiles (`Assets.Texture` 483) ; images d'interface 19 par `TextAndUiData`
+      (3 cartes mémoire, 13 fermetures, `font3.png`, `wind.png`, `loading_screen.png`) + 13 boîtes d'inventaire cuites par `UiBoxWriter` = 32, 32 PNG sous `UI/Textures/` ;
+      fonds 153 couches/images + 92 feuilles cellulaires = 245 encodés (`Backdrop.FramesExported` 153, `Backdrop.CellularSheetsExported` 92), 245 PNG `backdrop` ;
+      `Data/Navigation.png` 1 et 1. Aucun PNG calculé pour le générateur n'est jeté ; les tuiles (`WantsTileSheets` faux) et les feuilles de sprites non écrites ne sont
+      ni dessinées ni encodées.
+    - Fichier temporaire : `rg -n -i 'GetTempPath|GetTempFileName|TempDirectory|temp folder|tempPng|BakeDir' --glob '!bin/**' --glob '!obj/**' alundra-project-generator` : 0 occurrence (code 1).
+      Les tests créent encore un dossier de sortie sous `%TEMP%` (code de test, pas du générateur).
+    - Exceptions de la recherche 5 : aucune ; toute API d'`AlundraExtraction` qui rend du texte ou des octets (liste de la première passe) aboutit à un fichier du projet.
+- Vérification et clôture (2026-11-07) : trois passes. La première a retiré l'échafaudage et s'est arrêtée honnêtement sur deux points
+  hors règle (graines `Ids.For`, feuilles de tuiles jetées) ; la deuxième a ajouté l'exception (c) et l'option `WantsTileSheets` ; son
+  audit indépendant l'a RÉFUTÉE (constat confirmé par contre-vérification : 380 des 484 feuilles de sprites encodées puis jetées) ; la
+  troisième a séparé le placement de l'encodage (`WantsSpriteSheetPngs`, encodage différé, 0 différence sur les 484 feuilles) et retiré
+  les fichiers temporaires des PNG cuits. Vérification finale : génération Release neuve (`t8.1-verify2`) code 0, aucun fichier créé
+  sous `%TEMP%` par la génération, seul `report.json` change contre A, rapports égaux après normalisation ; tous les tests 127/127
+  (dont le bout en bout). Audit indépendant des cinq recherches : CONFIRMED. Constat bas restant, DEFER (P4) : `BackdropWriter`,
+  `UiBoxWriter` et `NavigationWriter` encodent avant de consulter le cache de textures (aucun encodage perdu sur le disque français :
+  245 et 13 PNG encodés, autant écrits). Écarts au plan consignés : deux commits de l'analyseur dans T8.1 (options du consommateur par
+  carte), et les amendements (b) et (c) de la recherche 2, décisions de la session principale.
 
 ### ⏳ T8.2 — Documentation, ADR, vérification indépendante
 

@@ -16,7 +16,6 @@ namespace AlundraProjectGenerator.Tests;
 /// <summary>
 /// Plan task T7.1b (D1), opt-in like the end-to-end test: the French disc is loaded, the map loop runs once
 /// (SpriteFamilyData.Create) and
-///  - the store holds nothing at all and no write was skipped (the maps family no longer goes through it);
 ///  - for each of the 483 maps, the state of the game map when the readers get it equals its state when its JSON used to be serialized
 ///    (SHA-1 of the extractor's serialization at the Map callback and again here), and every converted reader (backdrop, event codes,
 ///    wall tile stacks, world object counters, strings) equals the reader of the commit before T7.1b (JsonReferenceReaders.cs) applied
@@ -62,20 +61,16 @@ public class NativeMapRealDiscTests
             files.DatasBin, files.BalanceBin, "BALANCE.BIN", files.SoundBin, files.EtcResR, "ETC_RES.R",
             files.AlunCdExe, files.ClosingExe, files.Font3Tim, files.WindCl, files.WindTx));
 
-        var store = new MemorySink(MemorySink.ConvertedFamilies);
         var snapshots = new Dictionary<int, string>();
         var stopwatch = Stopwatch.StartNew();
         var data = SpriteFamilyData.Create(
-            context, TiledTilesetLayoutMode.Compact, SpriteSheetLayoutMode.Compact, store, _ => { },
+            context, TiledTilesetLayoutMode.Compact, SpriteSheetLayoutMode.Compact, _ => { },
             inner => new SnapshotConsumer(inner, snapshots));
         stopwatch.Stop();
         _output.WriteLine($"Map loop: {stopwatch.Elapsed.TotalSeconds:F1} s.");
 
         Assert.Equal(483, data.Maps.Count);
         Assert.Equal(483, snapshots.Count);
-        Assert.Equal(0, store.Count);
-        Assert.Equal(0, store.DroppedCount);
-        Assert.Empty(store.Keys());
 
         // 1. The readers against the JSON readers of the previous commit, on the serialization of each map.
         stopwatch.Restart();
@@ -173,8 +168,6 @@ public class NativeMapRealDiscTests
         var mapsJsonPath = Path.Combine(AppContext.BaseDirectory, "maps.json");
         Assert.True(File.Exists(mapsJsonPath), $"maps.json was not found at \"{mapsJsonPath}\".");
         var locations = MapCatalogReader.Read(mapsJsonPath).Locations;
-        TiledFamily.Current = data.Tiled;
-        InputFiles.Store = new MemoryInputStore(store, imagePath); // TextureAssetWriter asks the transitional input whether a path is one of its files (removed by T8.1)
 
         var outputDirectory = Path.Combine(Path.GetTempPath(), "alundra-generator-native-" + Guid.NewGuid().ToString("N"));
         var differences = new List<string>();
@@ -184,10 +177,10 @@ public class NativeMapRealDiscTests
             var report = new ConversionReport();
             stopwatch.Restart();
             ProjectWriter.CreateEmptyProject(outputDirectory, report);
-            EventCodeWriter.ConvertEvents(imagePath, data, outputDirectory, null, locations, report);
+            EventCodeWriter.ConvertEvents(data, outputDirectory, null, locations, report);
             _output.WriteLine($"Event code writer: {stopwatch.Elapsed.TotalSeconds:F1} s.");
             stopwatch.Restart();
-            BackdropWriter.ConvertBackdrops(imagePath, data, outputDirectory, null, locations, report);
+            BackdropWriter.ConvertBackdrops(data, outputDirectory, null, locations, report);
             _output.WriteLine($"Backdrop writer: {stopwatch.Elapsed.TotalSeconds:F1} s.");
             Assert.Empty(report.Errors);
             Assert.Equal(483, report.Counters.GetValueOrDefault("Events.Maps"));
@@ -272,15 +265,21 @@ public class NativeMapRealDiscTests
             _snapshots = snapshots;
         }
 
+        public bool WantsSpriteSheetPngs => _inner.WantsSpriteSheetPngs;
+
         public void AlundraMapSpriteSheet(byte[] png) => _inner.AlundraMapSpriteSheet(png);
+
+        public void AlundraMapSpriteSheetDeferred(DeferredSpriteSheet sheet) => _inner.AlundraMapSpriteSheetDeferred(sheet);
 
         public void AlundraMapEffectSheet(byte[]? png) => _inner.AlundraMapEffectSheet(png);
 
         public void AlundraMap(GameMap gameMap) => _inner.AlundraMap(gameMap);
 
-        public void MapTileSheet(int id, byte[] png) => _inner.MapTileSheet(id, png);
+        public bool WantsTileSheets => _inner.WantsTileSheets;
 
         public void MapSpriteSheet(int id, byte[] png) => _inner.MapSpriteSheet(id, png);
+
+        public void MapSpriteSheetDeferred(int id, DeferredSpriteSheet sheet) => _inner.MapSpriteSheetDeferred(id, sheet);
 
         public void MapEffectSheet(int id, byte[]? png) => _inner.MapEffectSheet(id, png);
 

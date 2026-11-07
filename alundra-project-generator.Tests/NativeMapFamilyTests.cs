@@ -365,9 +365,9 @@ public class NativeMapFamilyTests
         var outputDirectory = Path.Combine(Path.GetTempPath(), "alundra-generator-native-" + Guid.NewGuid().ToString("N"));
         try
         {
-            var data = new SpriteFamilyData(Uninitialized<GameMap>(), [0x89], null, new Dictionary<int, MapSpriteData>());
+            var data = new SpriteFamilyData(Uninitialized<GameMap>(), SpriteSheetSource.FromBytes([0x89]), null, new Dictionary<int, MapSpriteData>());
             var locations = new Dictionary<int, MapLocation>();
-            EventCodeWriter.ConvertEvents("ignored", data, outputDirectory, [3], locations, report);
+            EventCodeWriter.ConvertEvents(data, outputDirectory, [3], locations, report);
 
             Assert.Contains("map_3: the game map was not extracted.", report.Warnings);
             Assert.Empty(report.Errors);

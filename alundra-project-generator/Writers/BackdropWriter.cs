@@ -3,6 +3,7 @@ using System.Drawing.Imaging;
 using System.Linq;
 using System.Text.Json;
 using AlundraCasaEngineProjectConverter.Readers;
+using AlundraExtraction;
 using CasaEngine.EditorServices;
 
 namespace AlundraCasaEngineProjectConverter.Writers;
@@ -42,14 +43,13 @@ public static class BackdropWriter
     private const int ExpectedFramesExported = 153;
 
     public static void ConvertBackdrops(
-        string inputDirectory,
         SpriteFamilyData spriteData,
         string outputDirectory,
         IReadOnlyList<int>? mapFilter,
         IReadOnlyDictionary<int, MapLocation> mapLocations,
         ConversionReport report)
     {
-        var discoveredMapIndices = MapDiscovery.DiscoverMapIndices(inputDirectory);
+        var discoveredMapIndices = MapDiscovery.DiscoverMapIndices(spriteData.Tiled);
         var mapIndices = mapFilter is { Count: > 0 } ? mapFilter : discoveredMapIndices;
         var isFullRun = discoveredMapIndices.Count == ExpectedMapCorpusSize
                         && discoveredMapIndices.All(mapIndices.Contains);
@@ -127,140 +127,122 @@ public static class BackdropWriter
         }
 
         var location = TileMapWriter.ResolveLocation(mapIndex, mapLocations, report);
-        var tempDirectory = Path.Combine(Path.GetTempPath(), "AlundraCasaEngineBackdropBake", Guid.NewGuid().ToString("N"));
-
-        try
+        foreach (var layer in result.Document.Layers)
         {
-            foreach (var layer in result.Document.Layers)
+            report.Increment("Backdrop.Layers");
+            report.Increment($"Backdrop.Layers.{layer.Mode}");
+
+            if (layer.Mode != "Tiles")
             {
-                report.Increment("Backdrop.Layers");
-                report.Increment($"Backdrop.Layers.{layer.Mode}");
-
-                if (layer.Mode != "Tiles")
-                {
-                    continue;
-                }
-
-                var tileGrid = BackdropReader.ExtractTileGrid(result, layer.LayerId);
-                if (tileGrid is null)
-                {
-                    report.Errors.Add(
-                        $"map_{mapIndex}: backdrop layer {layer.LayerId} has graphics but its tile grid offset " +
-                        "falls outside the Data blob.");
-                    continue;
-                }
-
-                using var bitmap = BackdropImageBuilder.Build(tileGrid, result.TileSheetImageData, result.PaletteWords);
-                if (bitmap is null)
-                {
-                    // Every tile in the grid is empty - nothing to draw for this layer.
-                    layer.Width = 0;
-                    layer.Height = 0;
-                    continue;
-                }
-
-                Directory.CreateDirectory(tempDirectory);
-                var tempPngPath = Path.Combine(tempDirectory, location.BackdropLayerTextureFileName(layer.LayerId));
-                bitmap.Save(tempPngPath, ImageFormat.Png);
-
-                var textureAssetId = TextureAssetWriter.EnsureTexture(
-                    tempPngPath, location.BackdropDirectory, outputDirectory, textureCache);
-
-                layer.TextureAssetId = textureAssetId.ToString();
-                report.Increment("Backdrop.LayersExported");
-                report.Increment("Backdrop.FramesExported");
-
-                // D-E9-2/D-E9-3/D-E9-4 (docs/plan-e9-backdrops-residus.md): only maps with AnimNum >
-                // 1 get extra frames - a non-animated map (AnimNum <= 1) leaves FrameTextureAssetIds
-                // null, producing exactly what this method produced before this slice.
-                var animNum = result.Document.AnimNum;
-                if (animNum > 1)
-                {
-                    var frameTextureAssetIds = new string[animNum];
-                    frameTextureAssetIds[0] = textureAssetId.ToString();
-
-                    for (var frame = 1; frame < animNum; frame++)
-                    {
-                        var vAnim = (frame << 8) / animNum;
-                        using var frameBitmap =
-                            BackdropImageBuilder.Build(tileGrid, result.TileSheetImageData, result.PaletteWords, vAnim)
-                            ?? BackdropImageBuilder.CreateTransparentFrame();
-
-                        var frameFileName = location.BackdropLayerFrameTextureFileName(layer.LayerId, frame);
-                        var frameTempPath = Path.Combine(tempDirectory, frameFileName);
-                        frameBitmap.Save(frameTempPath, ImageFormat.Png);
-
-                        var frameTextureAssetId = TextureAssetWriter.EnsureTexture(
-                            frameTempPath, location.BackdropDirectory, outputDirectory, textureCache);
-
-                        frameTextureAssetIds[frame] = frameTextureAssetId.ToString();
-                        report.Increment("Backdrop.FramesExported");
-                    }
-
-                    layer.FrameTextureAssetIds = frameTextureAssetIds;
-                }
+                continue;
             }
 
-            var cellularPalDexes = result.Document.Layers
-                .Where(layer => layer.Mode == "Cellular" && layer.Cellular is not null)
-                .SelectMany(layer => layer.Cellular!.Cells)
-                .Select(cell => cell.PalDex)
-                .Distinct()
-                .OrderBy(palDex => palDex)
-                .ToList();
-
-            if (cellularPalDexes.Count > 0)
+            var tileGrid = BackdropReader.ExtractTileGrid(result, layer.LayerId);
+            if (tileGrid is null)
             {
-                report.Increment("Backdrop.CellularMapsHandled");
-
-                var sheetTextureAssetIds = new string?[8];
-                var wroteAnySheet = false;
-
-                foreach (var palDex in cellularPalDexes)
-                {
-                    if ((uint)palDex >= (uint)result.PaletteWords.Length)
-                    {
-                        continue;
-                    }
-
-                    using var sheetBitmap = BackdropImageBuilder.BuildTileSheet(
-                        result.TileSheetImageData, result.PaletteWords[palDex]);
-                    if (sheetBitmap is null)
-                    {
-                        continue;
-                    }
-
-                    Directory.CreateDirectory(tempDirectory);
-                    var tempSheetPath = Path.Combine(tempDirectory, location.BackdropCellularSheetFileName(palDex));
-                    sheetBitmap.Save(tempSheetPath, ImageFormat.Png);
-
-                    var sheetTextureAssetId = TextureAssetWriter.EnsureTexture(
-                        tempSheetPath, location.BackdropDirectory, outputDirectory, textureCache);
-
-                    sheetTextureAssetIds[palDex] = sheetTextureAssetId.ToString();
-                    wroteAnySheet = true;
-                    report.Increment("Backdrop.CellularSheetsExported");
-                }
-
-                if (wroteAnySheet)
-                {
-                    result.Document.CellularSheetTextureAssetIds = sheetTextureAssetIds;
-                }
+                report.Errors.Add(
+                    $"map_{mapIndex}: backdrop layer {layer.LayerId} has graphics but its tile grid offset " +
+                    "falls outside the Data blob.");
+                continue;
             }
 
-            var companionPath = Path.Combine(outputDirectory, location.BackdropRelativePath);
-            Directory.CreateDirectory(Path.GetDirectoryName(companionPath)!);
-            File.WriteAllText(companionPath, JsonSerializer.Serialize(result.Document, SerializerOptions));
-
-            report.Increment("Backdrop.Maps");
-        }
-        finally
-        {
-            if (Directory.Exists(tempDirectory))
+            using var bitmap = BackdropImageBuilder.Build(tileGrid, result.TileSheetImageData, result.PaletteWords);
+            if (bitmap is null)
             {
-                Directory.Delete(tempDirectory, recursive: true);
+                // Every tile in the grid is empty - nothing to draw for this layer.
+                layer.Width = 0;
+                layer.Height = 0;
+                continue;
+            }
+
+            var layerFileName = location.BackdropLayerTextureFileName(layer.LayerId);
+            var textureAssetId = TextureAssetWriter.EnsureTexture(
+                Path.Combine(location.BackdropDirectory, layerFileName), layerFileName, ExtractionImages.EncodePng(bitmap),
+                location.BackdropDirectory, outputDirectory, textureCache);
+
+            layer.TextureAssetId = textureAssetId.ToString();
+            report.Increment("Backdrop.LayersExported");
+            report.Increment("Backdrop.FramesExported");
+
+            // D-E9-2/D-E9-3/D-E9-4 (docs/plan-e9-backdrops-residus.md): only maps with AnimNum >
+            // 1 get extra frames - a non-animated map (AnimNum <= 1) leaves FrameTextureAssetIds
+            // null, producing exactly what this method produced before this slice.
+            var animNum = result.Document.AnimNum;
+            if (animNum > 1)
+            {
+                var frameTextureAssetIds = new string[animNum];
+                frameTextureAssetIds[0] = textureAssetId.ToString();
+
+                for (var frame = 1; frame < animNum; frame++)
+                {
+                    var vAnim = (frame << 8) / animNum;
+                    using var frameBitmap =
+                        BackdropImageBuilder.Build(tileGrid, result.TileSheetImageData, result.PaletteWords, vAnim)
+                        ?? BackdropImageBuilder.CreateTransparentFrame();
+
+                    var frameFileName = location.BackdropLayerFrameTextureFileName(layer.LayerId, frame);
+                    var frameTextureAssetId = TextureAssetWriter.EnsureTexture(
+                        Path.Combine(location.BackdropDirectory, frameFileName), frameFileName, ExtractionImages.EncodePng(frameBitmap),
+                        location.BackdropDirectory, outputDirectory, textureCache);
+
+                    frameTextureAssetIds[frame] = frameTextureAssetId.ToString();
+                    report.Increment("Backdrop.FramesExported");
+                }
+
+                layer.FrameTextureAssetIds = frameTextureAssetIds;
             }
         }
+
+        var cellularPalDexes = result.Document.Layers
+            .Where(layer => layer.Mode == "Cellular" && layer.Cellular is not null)
+            .SelectMany(layer => layer.Cellular!.Cells)
+            .Select(cell => cell.PalDex)
+            .Distinct()
+            .OrderBy(palDex => palDex)
+            .ToList();
+
+        if (cellularPalDexes.Count > 0)
+        {
+            report.Increment("Backdrop.CellularMapsHandled");
+
+            var sheetTextureAssetIds = new string?[8];
+            var wroteAnySheet = false;
+
+            foreach (var palDex in cellularPalDexes)
+            {
+                if ((uint)palDex >= (uint)result.PaletteWords.Length)
+                {
+                    continue;
+                }
+
+                using var sheetBitmap = BackdropImageBuilder.BuildTileSheet(
+                    result.TileSheetImageData, result.PaletteWords[palDex]);
+                if (sheetBitmap is null)
+                {
+                    continue;
+                }
+
+                var sheetFileName = location.BackdropCellularSheetFileName(palDex);
+                var sheetTextureAssetId = TextureAssetWriter.EnsureTexture(
+                    Path.Combine(location.BackdropDirectory, sheetFileName), sheetFileName, ExtractionImages.EncodePng(sheetBitmap),
+                    location.BackdropDirectory, outputDirectory, textureCache);
+
+                sheetTextureAssetIds[palDex] = sheetTextureAssetId.ToString();
+                wroteAnySheet = true;
+                report.Increment("Backdrop.CellularSheetsExported");
+            }
+
+            if (wroteAnySheet)
+            {
+                result.Document.CellularSheetTextureAssetIds = sheetTextureAssetIds;
+            }
+        }
+
+        var companionPath = Path.Combine(outputDirectory, location.BackdropRelativePath);
+        Directory.CreateDirectory(Path.GetDirectoryName(companionPath)!);
+        File.WriteAllText(companionPath, JsonSerializer.Serialize(result.Document, SerializerOptions));
+
+        report.Increment("Backdrop.Maps");
     }
 
     private static readonly JsonSerializerOptions SerializerOptions = new()

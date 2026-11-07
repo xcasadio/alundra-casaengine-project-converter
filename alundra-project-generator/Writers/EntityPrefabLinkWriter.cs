@@ -47,14 +47,14 @@ public static class EntityPrefabLinkWriter
     private const int ExpectedLinksResolved = 9741;
 
     public static void LinkMaps(
-        string inputDirectory,
+        TiledFamilyData tiledFamily,
         string outputDirectory,
         IReadOnlyList<int>? mapFilter,
         IReadOnlyDictionary<int, MapLocation> mapLocations,
         IReadOnlyDictionary<string, Guid> prefabAssetIdsByBankKey,
         ConversionReport report)
     {
-        var mapIndices = mapFilter is { Count: > 0 } ? mapFilter : MapDiscovery.DiscoverMapIndices(inputDirectory);
+        var mapIndices = mapFilter is { Count: > 0 } ? mapFilter : MapDiscovery.DiscoverMapIndices(tiledFamily);
 
         foreach (var mapIndex in mapIndices.OrderBy(index => index))
         {

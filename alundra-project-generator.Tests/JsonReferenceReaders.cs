@@ -8,7 +8,7 @@ namespace AlundraProjectGenerator.Tests;
 // Generated from the generator's own readers at the commit before task T7.1b (git show HEAD:...): the readers that parsed
 // data/map_{id}.json, kept here as the REFERENCE the direct readers of the GameMap objects are compared with
 // (NativeMapRealDiscTests: the 483 maps, serialized with ExtractionJson exactly as the extractor wrote them).
-// Only the JsonElement-based parts are kept; the file access (InputFiles) is dropped.
+// Only the JsonElement-based parts are kept; the file access is dropped.
 
 /// <summary>The pre-T7.1b backdrop reader, on the serialized map.</summary>
 public static class JsonBackdropReference

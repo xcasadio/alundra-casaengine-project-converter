@@ -2,6 +2,7 @@ using System.Drawing;
 using System.Drawing.Imaging;
 using System.Runtime.InteropServices;
 using AlundraCasaEngineProjectConverter.Readers;
+using AlundraExtraction;
 using CasaEngine.EditorServices;
 using CasaEngine.Framework.Assets;
 using CasaEngine.Framework.Assets.Sprites;
@@ -57,60 +58,47 @@ public static class UiBoxWriter
             .ToHashSet();
         var (atlasPixels, atlasWidth, atlasHeight) = ReadArgbPixels(data.WindImage);
 
-        var tempDirectory = Path.Combine(Path.GetTempPath(), "AlundraCasaEngineUiBoxBake", Guid.NewGuid().ToString("N"));
         var textureCache = new Dictionary<string, Guid>(StringComparer.OrdinalIgnoreCase);
 
-        try
+        foreach (var box in layout.Boxes)
         {
-            foreach (var box in layout.Boxes)
+            var cells = layout.Cells.Where(cell => cell.Box == box.Name).ToList();
+            var result = UiBoxBaker.Bake(box, cells, atlasPixels, atlasWidth, atlasHeight, atlasTiles);
+            report.Increment("UiBoxes.CellsWithoutTile", result.CellsWithoutTile);
+
+            foreach (var error in result.Errors)
             {
-                var cells = layout.Cells.Where(cell => cell.Box == box.Name).ToList();
-                var result = UiBoxBaker.Bake(box, cells, atlasPixels, atlasWidth, atlasHeight, atlasTiles);
-                report.Increment("UiBoxes.CellsWithoutTile", result.CellsWithoutTile);
-
-                foreach (var error in result.Errors)
-                {
-                    report.Errors.Add(error);
-                }
-
-                if (result.Pixels is null)
-                {
-                    continue; // the empty spacer, or a refused box
-                }
-
-                Directory.CreateDirectory(tempDirectory);
-                var tempPngPath = Path.Combine(tempDirectory, box.Name + ".png");
-                WriteArgbPng(tempPngPath, result.Pixels, result.Width, result.Height);
-
-                var textureAssetId = TextureAssetWriter.EnsureTexture(
-                    tempPngPath, UiTexturesRelativeDirectory, outputDirectory, textureCache);
-
-                var spriteData = new SpriteData(Ids.For("sprite-ui:" + box.Name))
-                {
-                    SpriteSheetAssetId = textureAssetId,
-                    PositionInTexture = new Microsoft.Xna.Framework.Rectangle(0, 0, result.Width, result.Height),
-                    Origin = new Microsoft.Xna.Framework.Point(result.Width / 2, result.Height / 2),
-                    Name = box.Name,
-                };
-                spriteData.FileName = Path.Combine(UiRelativeDirectory, $"{spriteData.Name}.sprite");
-
-                EditorAssetWriterService.SaveAsset(spriteData.FileName, spriteData);
-                EditorAssetCatalogService.Add(new AssetInfo(spriteData.Id)
-                {
-                    Name = spriteData.Name,
-                    FileName = spriteData.FileName,
-                });
-
-                report.Increment("UiBoxes.Boxes");
-                report.Increment("UiBoxes.Cells", result.CellsBaked);
+                report.Errors.Add(error);
             }
-        }
-        finally
-        {
-            if (Directory.Exists(tempDirectory))
+
+            if (result.Pixels is null)
             {
-                Directory.Delete(tempDirectory, recursive: true);
+                continue; // the empty spacer, or a refused box
             }
+
+            var boxFileName = box.Name + ".png";
+            var textureAssetId = TextureAssetWriter.EnsureTexture(
+                Path.Combine(UiTexturesRelativeDirectory, boxFileName), boxFileName, EncodeArgbPng(result.Pixels, result.Width, result.Height),
+                UiTexturesRelativeDirectory, outputDirectory, textureCache);
+
+            var spriteData = new SpriteData(Ids.For("sprite-ui:" + box.Name))
+            {
+                SpriteSheetAssetId = textureAssetId,
+                PositionInTexture = new Microsoft.Xna.Framework.Rectangle(0, 0, result.Width, result.Height),
+                Origin = new Microsoft.Xna.Framework.Point(result.Width / 2, result.Height / 2),
+                Name = box.Name,
+            };
+            spriteData.FileName = Path.Combine(UiRelativeDirectory, $"{spriteData.Name}.sprite");
+
+            EditorAssetWriterService.SaveAsset(spriteData.FileName, spriteData);
+            EditorAssetCatalogService.Add(new AssetInfo(spriteData.Id)
+            {
+                Name = spriteData.Name,
+                FileName = spriteData.FileName,
+            });
+
+            report.Increment("UiBoxes.Boxes");
+            report.Increment("UiBoxes.Cells", result.CellsBaked);
         }
 
         EditorAssetCatalogService.Save();
@@ -138,7 +126,7 @@ public static class UiBoxWriter
         return (pixels, width, height);
     }
 
-    private static void WriteArgbPng(string pngPath, byte[] pixels, int width, int height)
+    private static byte[] EncodeArgbPng(byte[] pixels, int width, int height)
     {
         using var bitmap = new Bitmap(width, height, PixelFormat.Format32bppArgb);
         var data = bitmap.LockBits(new Rectangle(0, 0, width, height), ImageLockMode.WriteOnly, PixelFormat.Format32bppArgb);
@@ -154,6 +142,6 @@ public static class UiBoxWriter
             bitmap.UnlockBits(data);
         }
 
-        bitmap.Save(pngPath, ImageFormat.Png);
+        return ExtractionImages.EncodePng(bitmap);
     }
 }

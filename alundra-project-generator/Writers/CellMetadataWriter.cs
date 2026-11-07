@@ -25,18 +25,17 @@ public static class CellMetadataWriter
     };
 
     public static void ConvertMaps(
-        string inputDirectory,
         SpriteFamilyData spriteData,
         string outputDirectory,
         IReadOnlyList<int>? mapFilter,
         IReadOnlyDictionary<int, MapLocation> mapLocations,
         ConversionReport report)
     {
-        var mapIndices = mapFilter is { Count: > 0 } ? mapFilter : MapDiscovery.DiscoverMapIndices(inputDirectory);
+        var mapIndices = mapFilter is { Count: > 0 } ? mapFilter : MapDiscovery.DiscoverMapIndices(spriteData.Tiled);
 
         foreach (var mapIndex in mapIndices.OrderBy(index => index))
         {
-            ConvertMap(inputDirectory, spriteData, outputDirectory, mapIndex, mapLocations, report);
+            ConvertMap(spriteData, outputDirectory, mapIndex, mapLocations, report);
         }
 
         CheckStacksCoveredInvariant(report);
@@ -60,22 +59,19 @@ public static class CellMetadataWriter
     }
 
     private static void ConvertMap(
-        string inputDirectory,
         SpriteFamilyData spriteData,
         string outputDirectory,
         int mapIndex,
         IReadOnlyDictionary<int, MapLocation> mapLocations,
         ConversionReport report)
     {
-        var companionPath = Path.Combine(inputDirectory, "data", "tiled", $"map_{mapIndex}.alundra.json");
-
         var location = TileMapWriter.ResolveLocation(mapIndex, mapLocations, report);
         var tileMapRelativePath = location.TileMapRelativePath;
         var tileMapFullPath = Path.Combine(outputDirectory, tileMapRelativePath);
 
-        if (!TiledFamily.Current.TryGet(mapIndex, out var tiled))
+        if (!spriteData.Tiled.TryGet(mapIndex, out var tiled))
         {
-            report.Warnings.Add($"map_{mapIndex}: companion file not found at '{companionPath}'.");
+            report.Warnings.Add($"map_{mapIndex}: the Tiled companion was not extracted.");
             return;
         }
 
@@ -107,7 +103,7 @@ public static class CellMetadataWriter
 
         tileMapData.CustomProperties[CustomPropertyKey] = JsonSerializer.Serialize(cellMetadata, SerializerOptions);
 
-        WriteWallPlacements(inputDirectory, mapIndex, cellMetadata, tileMapData, report);
+        WriteWallPlacements(tiled, mapIndex, cellMetadata, tileMapData, report);
 
         EditorAssetWriterService.SaveAsset(tileMapRelativePath, tileMapData);
 
@@ -126,20 +122,13 @@ public static class CellMetadataWriter
     /// gameplay time.
     /// </summary>
     private static void WriteWallPlacements(
-        string inputDirectory,
+        TiledMapData tiled,
         int mapIndex,
         CellMetadataDocument cellMetadata,
         TileMapData tileMapData,
         ConversionReport report)
     {
-        // The tileset and the Tiled map of a map are held with its companion (T7.1a): the entry that gave the cell metadata is there.
-        if (!TiledFamily.Current.TryGet(mapIndex, out var tiled))
-        {
-            report.Warnings.Add(
-                $"map_{mapIndex}: tileset or Tiled map not found; AlundraWallPlacements not written.");
-            return;
-        }
-
+        // The tileset and the Tiled map of a map are held with its companion: the entry that gave the cell metadata.
         try
         {
             var (width, height) = CellMetadataReader.ReadMapSize(tiled.Companion);

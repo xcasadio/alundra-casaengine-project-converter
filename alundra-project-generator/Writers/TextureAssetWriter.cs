@@ -21,54 +21,29 @@ namespace AlundraCasaEngineProjectConverter.Writers;
 public static class TextureAssetWriter
 {
     /// <summary>
-    /// Copies <paramref name="sourcePngPath"/> into <paramref name="relativeDirectory"/> under the
-    /// output root, registers the raw PNG and its .texture wrapper in the asset catalog, and
-    /// returns the wrapper asset id. <paramref name="cache"/> is keyed by source path so repeated
-    /// calls for the same PNG reuse the same pair of catalog entries; the caller owns the cache so
-    /// it can also use its final Count as a "distinct textures imported" counter.
-    /// </summary>
-    public static Guid EnsureTexture(
-        string sourcePngPath,
-        string relativeDirectory,
-        string outputDirectory,
-        Dictionary<string, Guid> cache)
-    {
-        if (cache.TryGetValue(sourcePngPath, out var existingId))
-        {
-            return existingId;
-        }
-
-        // The PNG is either a file of the input folder (the in-memory store) or one the caller baked into a temporary folder.
-        var isInputFile = InputFiles.IsUnderRoot(sourcePngPath);
-        if (!(isInputFile ? InputFiles.Exists(sourcePngPath) : File.Exists(sourcePngPath)))
-        {
-            throw new FileNotFoundException("Texture PNG not found.", sourcePngPath);
-        }
-
-        var fileName = Path.GetFileName(sourcePngPath);
-        var targetDirectory = Path.Combine(outputDirectory, relativeDirectory);
-        Directory.CreateDirectory(targetDirectory);
-        if (isInputFile)
-        {
-            InputFiles.CopyToFile(sourcePngPath, Path.Combine(targetDirectory, fileName));
-        }
-        else
-        {
-            File.Copy(sourcePngPath, Path.Combine(targetDirectory, fileName), overwrite: true);
-        }
-
-        return RegisterTexture(sourcePngPath, fileName, relativeDirectory, cache);
-    }
-
-    /// <summary>
-    /// T4.1b: same as the file overload for a PNG that is not a file of the input folder: the already encoded bytes are written
-    /// into <paramref name="relativeDirectory"/> under <paramref name="fileName"/> (byte for byte, nothing is re-encoded), then
-    /// registered the same way. <paramref name="cacheKey"/> plays the role the source path plays in the file overload.
+    /// Writes the already encoded PNG <paramref name="pngBytes"/> into <paramref name="relativeDirectory"/> under the output root as
+    /// <paramref name="fileName"/> (byte for byte, nothing is re-encoded), registers the raw PNG and its .texture wrapper in the asset
+    /// catalog, and returns the wrapper asset id. <paramref name="cache"/> is keyed by <paramref name="cacheKey"/> so repeated calls
+    /// for the same PNG reuse the same pair of catalog entries; the caller owns the cache so it can also use its final Count as a
+    /// "distinct textures imported" counter.
     /// </summary>
     public static Guid EnsureTexture(
         string cacheKey,
         string fileName,
         byte[] pngBytes,
+        string relativeDirectory,
+        string outputDirectory,
+        Dictionary<string, Guid> cache)
+        => EnsureTexture(cacheKey, fileName, () => pngBytes, relativeDirectory, outputDirectory, cache);
+
+    /// <summary>
+    /// Same as the byte overload, but the PNG is produced by <paramref name="producePngBytes"/> only when the texture is not in
+    /// <paramref name="cache"/> yet, so a PNG that is not written is never encoded.
+    /// </summary>
+    public static Guid EnsureTexture(
+        string cacheKey,
+        string fileName,
+        Func<byte[]> producePngBytes,
         string relativeDirectory,
         string outputDirectory,
         Dictionary<string, Guid> cache)
@@ -78,6 +53,7 @@ public static class TextureAssetWriter
             return existingId;
         }
 
+        var pngBytes = producePngBytes();
         var targetDirectory = Path.Combine(outputDirectory, relativeDirectory);
         Directory.CreateDirectory(targetDirectory);
         File.WriteAllBytes(Path.Combine(targetDirectory, fileName), pngBytes);

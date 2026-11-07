@@ -20,32 +20,30 @@ namespace AlundraCasaEngineProjectConverter.Writers;
 public static class TileMapWriter
 {
     public static void ConvertMaps(
-        string inputDirectory,
+        TiledFamilyData tiledFamily,
         string outputDirectory,
         IReadOnlyList<int>? mapFilter,
         IReadOnlyDictionary<int, MapLocation> mapLocations,
         ConversionReport report)
     {
-        var mapIndices = mapFilter is { Count: > 0 } ? mapFilter : MapDiscovery.DiscoverMapIndices(inputDirectory);
+        var mapIndices = mapFilter is { Count: > 0 } ? mapFilter : MapDiscovery.DiscoverMapIndices(tiledFamily);
 
         foreach (var mapIndex in mapIndices.OrderBy(index => index))
         {
-            ConvertMap(inputDirectory, outputDirectory, mapIndex, mapLocations, report);
+            ConvertMap(tiledFamily, outputDirectory, mapIndex, mapLocations, report);
         }
     }
 
     private static void ConvertMap(
-        string inputDirectory,
+        TiledFamilyData tiledFamily,
         string outputDirectory,
         int mapIndex,
         IReadOnlyDictionary<int, MapLocation> mapLocations,
         ConversionReport report)
     {
-        // The virtual path the .tmj had in the extractor's folder: the logical path the engine resolves the tileset and image against.
-        var sourceTmjPath = Path.Combine(inputDirectory, "data", "tiled", $"map_{mapIndex}.tmj");
-        if (!TiledFamily.Current.TryGet(mapIndex, out var tiled))
+        if (!tiledFamily.TryGet(mapIndex, out var tiled))
         {
-            report.Warnings.Add($"map_{mapIndex}: source Tiled map not found at '{sourceTmjPath}'.");
+            report.Warnings.Add($"map_{mapIndex}: the Tiled map was not extracted.");
             return;
         }
 
@@ -58,6 +56,10 @@ public static class TileMapWriter
         var destinationTmjPath = Path.Combine(outputDirectory, location.TiledMapRelativePath);
         var destinationDirectory = Path.GetDirectoryName(destinationTmjPath)!;
         Directory.CreateDirectory(destinationDirectory);
+
+        // The logical path of the .tmj the engine resolves the tileset and the image against: a folder under the destination
+        // folder that no file ever occupies (the content entry reads the held models and bytes, never a file).
+        var sourceTmjPath = Path.GetFullPath(Path.Combine(destinationDirectory, "logical-source", tiled.MapFileName));
 
         PurgeStaleTilemapFiles(destinationDirectory, report);
 

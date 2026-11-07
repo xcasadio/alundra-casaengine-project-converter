@@ -1113,9 +1113,10 @@ public static class SpriteWriter
         SpriteFamilyData data, string outputDirectory, string spritesheetFileName,
         Dictionary<string, Guid> textureAssetIdsBySpritesheet)
     {
-        // T6.1b: the PNG bytes the extractor encoded, written to the project as they are (the sheet's file name is its cache key).
+        // T6.1b: the PNG bytes the extractor encodes, written to the project as they are (the sheet's file name is its cache key).
+        // T8.1 recovery: the sheet is drawn and encoded only on a cache miss, i.e. only for a sheet that becomes a project file.
         return TextureAssetWriter.EnsureTexture(
-            spritesheetFileName, spritesheetFileName, data.GetSpriteSheet(spritesheetFileName),
+            spritesheetFileName, spritesheetFileName, () => data.GetSpriteSheet(spritesheetFileName),
             Path.Combine("Sprites", "Textures"), outputDirectory, textureAssetIdsBySpritesheet);
     }
 

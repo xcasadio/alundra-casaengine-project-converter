@@ -35,14 +35,13 @@ public static class EventCodeWriter
     };
 
     public static void ConvertEvents(
-        string inputDirectory,
         SpriteFamilyData spriteData,
         string outputDirectory,
         IReadOnlyList<int>? mapFilter,
         IReadOnlyDictionary<int, MapLocation> mapLocations,
         ConversionReport report)
     {
-        var mapIndices = mapFilter is { Count: > 0 } ? mapFilter : MapDiscovery.DiscoverMapIndices(inputDirectory);
+        var mapIndices = mapFilter is { Count: > 0 } ? mapFilter : MapDiscovery.DiscoverMapIndices(spriteData.Tiled);
 
         foreach (var mapIndex in mapIndices.OrderBy(index => index))
         {
