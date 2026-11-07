@@ -318,7 +318,7 @@ Proposition de l'agent, validée avec le plan.
   (cueparser finit par « argument too long ») ; les débordements de `strtol` sont plafonnés (cueparser tronque en `int`, selon la plateforme) ;
   la longueur d'un argument se compte en octets UTF-8 du texte reçu ; erreurs de fin de texte : dernière ligne. Pas de BOM retiré (le lecteur de fichier s'en charge en T3.1).
 
-### ⏳ T2.2 — Disposition du disque à partir de la feuille
+### ✅ T2.2 — Disposition du disque à partir de la feuille
 
 - Objectif : à partir du modèle et de la taille de chaque fichier, calculer pour chaque piste son fichier, son décalage
   en octets, sa taille de secteur stockée (2352 ou 2048), ses index en LBA absolu, sa longueur, son prégap
@@ -344,6 +344,23 @@ Proposition de l'agent, validée avec le plan.
 - Validation : build et tests ; retirer une feuille du corpus copié ou inverser une ligne de la table d'écarts fait
   échouer le test du corpus.
 - Commit : `feat(psx-disc-image): disc layout from a cue sheet, checked against the cueparser corpus`
+- Validation faite (2026-11-07) : `dotnet build PsxDiscImage.Tests/PsxDiscImage.Tests.csproj` : 0 avertissement, 0 erreur ;
+  `dotnet test … --filter "Category!=RealDisc" --blame-hang-timeout 5m` : 223 réussis (210 existants + 3 du corpus + 10 de disposition), 0 échec.
+  Code : `PsxDiscImage/Cue/DiscLayout.cs` (`DiscLayout.Compute(CueSheet, Func<string, long?>)`, `TrackLayout`, `DiscLayoutException`),
+  port de `cueparser.c:492-599` et de la fin d'analyse (`parse_eof`, `advance_sectors`) ; notice MIT mise à jour.
+  Erreurs dépendantes des tailles reprises : fichier introuvable, INDEX (le premier de son FILE) au-delà de la fin du FILE,
+  disque de 0x40000000 secteurs ou plus. Seules vérifications de ce genre dans cueparser (relues). Ajout propre à P3 : un FILE qui
+  mêle des pistes de tailles de secteur stockées différentes (MODE1/2048 avec 2352) est refusé (cueparser n'a qu'une taille).
+  Accepté par la session principale : cueparser refuse aussi ces feuilles (il rejette tout MODE1/2048), le résultat est le même.
+  Corpus : copié depuis les blobs git de cueparser (`git cat-file blob`, pas la copie de travail CRLF ; `git archive` convertit
+  aussi en CRLF, écarté) : 156 fichiers (55 `.cue`, 55 `.gold`, 45 `.sizes`, `LICENSE`), SHA-1 de chacun égal à celui du blob
+  (156 contrôlés, 0 écart) ; `.gitattributes` `* -text` (`git check-attr` : `text: unset`) ; seul `rem-crlf-tabs-no-newline.cue` contient des CR.
+  Copié dans le dossier de sortie par le projet de tests.
+  Preuve « échoue sans » : `index00-cut.cue` retiré du corpus copié → `Corpus_Has_55_Sheets…` rouge (54 au lieu de 55), restauré (SHA-1 revérifié) ;
+  entrée d'écart `bad-mode1-2048` avec 871 au lieu de 1000 secteurs → rouge (`size 1000, expected 871`) ; entrée renommée `bad-mode1-2049` →
+  deux rouges (« names no sheet » et « expected error … but the sheet was accepted »). Tout restauré → 223 verts.
+  Écart P3 unique : `bad-mode1-2048` (table à la main : a.iso 2 048 000 octets = 1000 secteurs de 2048, contre 871 en 2352). Aucun autre écart au corpus (O1 vide).
+  Champs `.gold` ignorés : `refs`, `compressed`, `catalog`, `isrc`, `flags`, `redux start` (dérivé de l'index 1).
 
 ---
 

@@ -37,8 +37,12 @@ SOFTWARE.
 
 - Used in: `Cue/CueSheetParser.cs` and `Cue/StrToLong.cs` (the character-by-character state machine, keyword and
   argument handling, quoting rules, error conditions, the `strtol`-based number and timecode parsing, and the
-  implicit-index rules kept in the `Cue` model). The keyword hash is replaced by upper-cased string comparison.
-  One deliberate deviation: MODE1/2048 tracks are accepted.
+  implicit-index rules kept in the `Cue` model) and `Cue/DiscLayout.cs` (absolute index sectors, file cutting by the
+  first INDEX of a FILE, PREGAP shifting, track lengths, file-size errors). The keyword hash is replaced by
+  upper-cased string comparison.
+  One deliberate deviation: MODE1/2048 tracks are accepted (stored in 2048-byte sectors).
+- The test corpus `tests/corpus` of the same repository is copied unmodified into
+  `PsxDiscImage.Tests/TestData/cueparser-corpus/` with its LICENSE (see the README.md there).
 - Upstream: `third_party/cueparser/` of the pcsx-redux repository (https://github.com/grumpycoders/pcsx-redux),
   files `cueparser.c`, `cueparser.h` and `disc.h`.
 
