@@ -282,7 +282,7 @@ Proposition de l'agent, validée avec le plan.
 
 ## Phase 2 — Feuilles cue
 
-### ⏳ T2.1 — Analyse d'une feuille cue
+### ✅ T2.1 — Analyse d'une feuille cue
 
 - Objectif : transformer le texte d'un `.cue` en modèle, avec les mots-clés et les types de `FILE` de cueparser
   (`cueparser.c:44-75` : `FILE` et ses types, `TRACK` et son mode, `INDEX`, `PREGAP`, `POSTGAP`, `FLAGS`, `ISRC`,
@@ -299,6 +299,24 @@ Proposition de l'agent, validée avec le plan.
   2. Code.
 - Validation : build et tests.
 - Commit : `feat(psx-disc-image): cue sheet parser`
+- Validation faite (2026-11-07) : `dotnet build PsxDiscImage.Tests/PsxDiscImage.Tests.csproj` : 0 avertissement, 0 erreur ;
+  `dotnet test … --filter "Category!=RealDisc" --blame-hang-timeout 5m` : 210 réussis (93 existants + 117 nouveaux), 0 échec.
+  Code : `PsxDiscImage/Cue/` (`CueSheetParser.Parse(string)`, modèle `CueSheet`/`CueFile`/`CueTrack`/`CueIndex`, `CueParseException.Line`,
+  `StrToLong` pour le `strtol` de cueparser), port caractère par caractère de la machine à états de `cueparser.c` (hachage de mot-clé
+  remplacé par une comparaison de chaînes en majuscules ASCII) ; notice MIT ajoutée à `THIRD-PARTY-NOTICES.md`. SabreTools non adapté.
+  Erreurs reprises : mots-clés inconnus, guillemets (après guillemet, au milieu d'un argument, argument de plus de 255 octets),
+  arguments manquants (y compris en fin de texte), FILE sans TRACK / FILE consécutifs, TRACK sans FILE, numéros de TRACK/INDEX invalides
+  ou non consécutifs, modes MODE2/2336, CDI/2336, CDI/2352, CDG et inconnus, types de FILE MOTOROLA, AIFF et inconnus, FLAGS avant TRACK ou
+  inconnu, INDEX avant TRACK / après POSTGAP / timecode invalide, PREGAP avant TRACK / après INDEX / invalide, POSTGAP avant TRACK / avant
+  INDEX / en double / invalide, CATALOG hors 13 octets ou en double, ISRC hors 12 octets ou en double, piste sans INDEX 01, feuille sans piste.
+  Laissées à T2.2 (besoin des tailles) : fichier introuvable, INDEX au-delà de la fin du FILE, disque trop grand.
+  Preuve « échoue sans le code » : le contrôle de consécutivité des INDEX désactivé (`if (false && …)`) → 6 échecs
+  (`Indices_Must_Be_Consecutive`), restauré → 210 verts.
+  Écart voulu : MODE1/2048 accepté (P3). Particularités reprises de cueparser, à connaître : un `REM` seul sur sa ligne terminée par un LF
+  seul avale aussi la ligne suivante (test dédié) ; `strtol` accepte espaces de tête, signe, et un champ vide (`INDEX "" …` = INDEX 0,
+  `00:01:` = 1 s). Différences non comportementales : guillemet non fermé en fin de texte → erreur « unterminated » à la ligne d'ouverture
+  (cueparser finit par « argument too long ») ; les débordements de `strtol` sont plafonnés (cueparser tronque en `int`, selon la plateforme) ;
+  la longueur d'un argument se compte en octets UTF-8 du texte reçu ; erreurs de fin de texte : dernière ligne. Pas de BOM retiré (le lecteur de fichier s'en charge en T3.1).
 
 ### ⏳ T2.2 — Disposition du disque à partir de la feuille
 
@@ -484,6 +502,7 @@ Proposition de l'agent, validée avec le plan.
 |---|---|---|
 | O1 | Les écarts entre notre disposition et un `.gold` du corpus autres que ceux de P3 | T2.1, T2.2 |
 | O2 | Une image locale qui ne suit pas l'oracle pour une raison extérieure à la bibliothèque (image abîmée, format inattendu) | T5.2 |
+| O3 | Défaut de cueparser reproduit selon P3 (non bloquant, à trancher par l'auteur) : un `REM` seul sur sa ligne, terminé par un LF sans CR, avale la ligne suivante, car `inRem` est posé après la fin de ligne déjà consommée (`cueparser.c:248-253` et `:292-293`, vérifié par la session principale). Avec CRLF, rien n'est avalé. Le corriger serait un second écart à cueparser : il faut l'accord de l'auteur (P3). | T2.1 |
 
 ## Hors périmètre
 
