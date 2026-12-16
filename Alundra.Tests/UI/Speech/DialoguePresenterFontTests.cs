@@ -180,7 +180,7 @@ public sealed class DialoguePresenterFontTests
             _textEngine = textEngine;
         }
 
-        public IUIDrawTransaction CreateDrawTransaction(DrawSettings settings, bool deferBegin)
+        public IUIDrawTransaction BeginDrawTransaction(DrawSettings settings, bool deferBegin)
             => throw new NotSupportedException($"{nameof(DialoguePresenterFontTests)} never draws.");
 
         public void RegisterView(IUIView view) { }

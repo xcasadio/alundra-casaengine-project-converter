@@ -929,7 +929,7 @@ public class WorldProxy : GameplayProxy, IEntityWorldContext, IScriptHost
 
         // E5.a (decision E5-2): port of GraphicManager.cs's own g_isCameraScrolling = 1 at map load - the
         // next UpdateCameraFollow call snaps straight to that frame's look-at instead of scrolling in from
-        // the engine's default camera Target. Requalified to the camera director (S2's extended proof
+        // the engine's initial camera framing. Requalified to the camera director (S2's extended proof
         // rule delta (b)) since that flag moved there.
         _cameraDirector.ArmFirstFrameSnap();
 
@@ -1586,7 +1586,7 @@ public class WorldProxy : GameplayProxy, IEntityWorldContext, IScriptHost
 
         // E19.f4b (F4B-R4): the portrait of a speaker flies from and to its head point, which needs the scroll of the camera in the original's pixels, read at the opening and at the return
         // (the same conversion as the inventory portrait's head point, UpdateInventoryPortraitHeadPoint). Kept by every later AttachToWorld; the director never reaches the world itself.
-        Dialogues.DialogueDirector.Instance.ScrollSource = () => CameraMath.ToOriginalScrollSpace(_cameraDirector.ResolvedCamera?.Target ?? Vector3.Zero);
+        Dialogues.DialogueDirector.Instance.ScrollSource = () => CameraMath.ToOriginalScrollSpace(CameraMath.GetFramingCentre(_cameraDirector.ResolvedCamera));
     }
 
     /// <summary>
@@ -1911,7 +1911,7 @@ public class WorldProxy : GameplayProxy, IEntityWorldContext, IScriptHost
             return;
         }
 
-        var scroll = CameraMath.ToOriginalScrollSpace(_cameraDirector.ResolvedCamera?.Target ?? Vector3.Zero);
+        var scroll = CameraMath.ToOriginalScrollSpace(CameraMath.GetFramingCentre(_cameraDirector.ResolvedCamera));
         var head = InventoryPortrait.ComputeHeadPoint(player.PosX, player.PosY, player.PosZ, scroll.X, scroll.Y);
         InventoryPortrait.Instance.SetHeadPoint(head.X, head.Y);
     }

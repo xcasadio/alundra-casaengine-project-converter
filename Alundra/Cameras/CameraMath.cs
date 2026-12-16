@@ -58,6 +58,15 @@ internal static class CameraMath
     internal const float CameraVisibleHeight = 240f;
 
     /// <summary>
+    /// Recovers the point passed to <see cref="Camera2dComponent.CentreOn"/> for Alundra's root,
+    /// axis-aligned camera, in render space before view-only pixel snapping.
+    /// </summary>
+    internal static Vector3 GetFramingCentre(Camera2dComponent? camera)
+        => camera == null
+            ? Vector3.Zero
+            : camera.LocalPosition - new Vector3(0f, 0f, Camera2dComponent.DefaultDistance);
+
+    /// <summary>
     /// E5-1's centre-bias: the original's look-at sits at screen position (0xa0, 0x88) = (160, 136) from
     /// the view's top-left (<c>GraphicManager.cs:75-92</c>), and 136 is 16px more than half of 240 (120) -
     /// i.e. the followed point is NOT at the view's geometric vertical centre, it sits 16px below it (more
@@ -296,7 +305,7 @@ internal static class CameraMath
 
     /// <summary>
     /// D-E9-1 (docs/plan-e9-backdrops-residus.md §2, §3 slice B1) - the ONE place in the whole
-    /// codebase that converts a render-space camera <c>Target</c> back into the original's own
+    /// codebase that converts the render-space framing centre back into the original's own
     /// <c>g_cameraScrollingX/Y</c> scroll space (§1.1.a-d): the clamped, smoothed, integer top-left of
     /// the original's 320x240 view. Inverts <see cref="ComputeCameraLookAtRenderPosition"/>'s own two
     /// frozen E5 relations (<c>renderX = scrollX + 160</c>, <c>renderY = -scrollY - 120</c>) - hence

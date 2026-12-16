@@ -145,7 +145,7 @@ public sealed class WorldProxyCameraKickTests : IDisposable
         PosZ = 0,
     };
 
-    private static (int X, int Y) Scroll(Camera2dComponent camera) => CameraMath.ToOriginalScrollSpace(camera.Target);
+    private static (int X, int Y) Scroll(Camera2dComponent camera) => CameraMath.ToOriginalScrollSpace(CameraMath.GetFramingCentre(camera));
 
     [Fact]
     public void K3_AWorldWithNoDriver_E13FilesTheKickAtTheIndex0BeforeUpdate_TheCameraStepOfTheSameImageAppliesIt_TheListIsEmptyAfterwards()
@@ -212,7 +212,7 @@ public sealed class WorldProxyCameraKickTests : IDisposable
             proxy.Update(0.02f);
         }
 
-        var targetBefore = camera.Target;
+        var positionBefore = camera.LocalPosition;
         var state = new GameState();
         var player = new EntityScriptProxy { IsPlayer = true, PosX = (18 * 24 + 12) << 16, PosY = (38 * 16 + 8) << 16 };
         WarpDirector.Instance.BeginDeparture(
@@ -223,7 +223,7 @@ public sealed class WorldProxyCameraKickTests : IDisposable
 
         proxy.Update(0.02f);
 
-        Assert.Equal(targetBefore, camera.Target); // neither the sway nor the kick moves the camera during a transition.
+        Assert.Equal(positionBefore, camera.LocalPosition); // neither the sway nor the kick moves the camera during a transition.
         Assert.Empty(proxy.CameraKickOfTickForTests);
     }
 

@@ -75,7 +75,7 @@ internal static class HeadlessUiTestHarness
             _textEngine = new MeasuringTextEngine(DefaultFontFamily);
         }
 
-        public IUIDrawTransaction CreateDrawTransaction(DrawSettings settings, bool deferBegin)
+        public IUIDrawTransaction BeginDrawTransaction(DrawSettings settings, bool deferBegin)
             => throw new NotSupportedException($"{nameof(HeadlessUiTestHarness)} never draws.");
 
         /// <summary>Gives the surface new bounds, as a window resize gives a game's view a new rectangle (view-local,

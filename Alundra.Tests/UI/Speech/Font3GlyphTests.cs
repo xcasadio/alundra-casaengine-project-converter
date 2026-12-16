@@ -188,7 +188,7 @@ public sealed class Font3GlyphTests
             _textEngine = engine;
         }
 
-        public IUIDrawTransaction CreateDrawTransaction(DrawSettings settings, bool deferBegin)
+        public IUIDrawTransaction BeginDrawTransaction(DrawSettings settings, bool deferBegin)
             => throw new NotSupportedException($"{nameof(Font3GlyphTests)} never draws.");
 
         public void RegisterView(IUIView view)

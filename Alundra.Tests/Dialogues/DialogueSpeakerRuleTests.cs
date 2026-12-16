@@ -11,7 +11,6 @@ using Xunit;
 using Alundra.Session;
 using Alundra.Entities;
 using Alundra.Entities.Spawning;
-using Alundra.Cameras;
 using Alundra.Dialogues;
 using Alundra.UI.Shared;
 using Alundra.Maps;
@@ -334,12 +333,12 @@ public sealed class DialogueSpeakerRuleTests
             Assert.NotNull(camera);
             Assert.NotNull(director.ScrollSource);
 
-            camera!.Target = new Vector3(333f, -222f, 0f);
-            Assert.Equal(CameraMath.ToOriginalScrollSpace(camera.Target), director.ScrollSource!());
+            camera!.CentreOn(new Vector3(333f, -222f, 0f));
+            Assert.Equal((173, 102), director.ScrollSource!());
 
             director.AttachToWorld(null, proxy.GameState); // a re-attachment does not drop it
             Assert.NotNull(director.ScrollSource);
-            Assert.Equal(CameraMath.ToOriginalScrollSpace(camera.Target), director.ScrollSource!());
+            Assert.Equal((173, 102), director.ScrollSource!());
 
             director.ResetForTests();
             Assert.Null(director.ScrollSource);

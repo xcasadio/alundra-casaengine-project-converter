@@ -2,6 +2,7 @@ using AlundraCasaEngineProjectConverter.Readers;
 using AlundraCasaEngineProjectConverter.Writers;
 using CasaEngine.EditorServices;
 using CasaEngine.Engine.Environment;
+using CasaEngine.Framework.Assets;
 using CasaEngine.Framework.Scene.Entities;
 using CasaEngine.Framework.Scene.Entities.Components;
 using Microsoft.Xna.Framework;
@@ -219,7 +220,7 @@ public class WorldWriterTests
     /// <summary>
     /// The shared camera asset. Its values are the pixel-perfect checklist of
     /// CasaEngineMonogame/docs/engine/rendering-2d-3d-spaces.md: Camera2dComponent, integer Zoom,
-    /// PixelSnap on - and a Target at the centre of an Alundra map, which is the same point for all
+    /// PixelSnap on - and a view centred on an Alundra map, which is the same point for all
     /// 483 of them (52 x 60 tiles of 24 x 16 px).
     /// </summary>
     [Fact]
@@ -264,18 +265,23 @@ public class WorldWriterTests
 
             var cameraDocument = JObject.Parse(File.ReadAllText(cameraFullPath));
             Assert.Equal(cameraAssetInfo.Id.ToString(), (string?)cameraDocument["id"]);
-            Assert.Equal("Camera2dComponent", (string?)cameraDocument["root_component"]!["type"]);
+            var componentDocument = Assert.IsType<JObject>(cameraDocument["root_component"]);
+            Assert.Equal("Camera2dComponent", (string?)componentDocument["type"]);
+            Assert.False(componentDocument.ContainsKey("target"));
+            Assert.False(componentDocument.ContainsKey("coordinates"));
 
             // Loaded through the engine, not just read as JSON: the point is that Camera2dComponent
             // gets its framing back, which the component this replaced could not do.
             var cameraEntity = new Entity();
             cameraEntity.Load(cameraDocument);
             var camera = Assert.IsType<Camera2dComponent>(cameraEntity.RootComponent);
-            Assert.Equal(new Vector3(624f, -480f, 0f), camera.Target);
+            Assert.Equal(new Vector3(624f, -480f, 500f), Matrix.Invert(camera.ViewMatrix).Translation);
             Assert.Equal(AlundraDisplay.CameraZoom, camera.Zoom);
             Assert.True(camera.PixelSnap);
 
             // Both worlds point at that one asset, and both point at it first.
+            var assets = new AssetContentManager { RootDirectory = outputDirectory };
+            assets.RegisterAssetLoader(typeof(Entity), new AssetLoader<Entity>());
             foreach (var worldRelativePath in new[]
                      {
                          Path.Combine("Maps", "The Klark", "Ship Klark (beginning)-389", "Ship Klark (beginning)-389.world"),
@@ -286,6 +292,12 @@ public class WorldWriterTests
                 var firstReference = (JObject)((JArray)worldDocument["entity_references"]!)[0];
                 Assert.Equal(cameraAssetInfo.Id.ToString(), (string?)firstReference["asset_id"]);
                 Assert.Equal("camera", (string?)firstReference["name"]);
+
+                var reference = new EntityReference();
+                reference.Load(firstReference);
+                reference.Load(assets);
+                var instance = Assert.IsType<Camera2dComponent>(reference.Entity.RootComponent);
+                Assert.Equal(new Vector3(624f, -480f, 500f), Matrix.Invert(instance.ViewMatrix).Translation);
             }
         }
         finally
@@ -337,7 +349,8 @@ public class WorldWriterTests
             var cameraEntity = new Entity();
             cameraEntity.Load(JObject.Parse(
                 File.ReadAllText(Path.Combine(outputDirectory, "Entities", "AlundraCamera.entity"))));
-            var zoom = Assert.IsType<Camera2dComponent>(cameraEntity.RootComponent).Zoom;
+            var camera = Assert.IsType<Camera2dComponent>(cameraEntity.RootComponent);
+            var zoom = camera.Zoom;
 
             // The 320 x 240 screen of the original binary (ALUN_CD.EXE sets the draw and display environments
             // to 0x140 x 0xF0; the decompilation's 236 was wrong, E19.s).
@@ -347,6 +360,18 @@ public class WorldWriterTests
             // An integer zoom is what makes one tileset texel cover a whole number of screen pixels;
             // the engine's pixel-perfect checklist requires it.
             Assert.Equal(MathF.Round(zoom), zoom);
+
+            var viewProjection = camera.ViewMatrix * camera.ProjectionMatrix;
+            foreach (var z in new[] { 0f, 0.3f })
+            {
+                var centre = Vector3.Transform(new Vector3(624f, -480f, z), viewProjection);
+                var topLeft = Vector3.Transform(new Vector3(464f, -360f, z), viewProjection);
+                Assert.Equal(0f, centre.X, precision: 5);
+                Assert.Equal(0f, centre.Y, precision: 5);
+                Assert.Equal(-1f, topLeft.X, precision: 5);
+                Assert.Equal(1f, topLeft.Y, precision: 5);
+                Assert.InRange(centre.Z, 0f, 1f);
+            }
         }
         finally
         {

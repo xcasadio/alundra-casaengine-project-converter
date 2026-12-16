@@ -78,7 +78,7 @@ public sealed class BackdropCellularPushProductionTests : IDisposable
         Assert.Equal(2, scrollingService.PendingTicks);
         Assert.Equal(2, cellularService.PendingTicks); // SAME tick count as the sibling service.
 
-        var target = proxy._cameraDirector.ResolvedCamera?.Target ?? Vector3.Zero;
+        var target = CameraMath.GetFramingCentre(proxy._cameraDirector.ResolvedCamera);
         Assert.Equal(target, scrollingService.CameraTarget);
         Assert.Equal(target, cellularService.CameraTarget); // SAME camera target as the sibling service.
 

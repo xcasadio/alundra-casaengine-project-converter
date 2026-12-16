@@ -100,7 +100,7 @@ public sealed class EffectStage
             return;
         }
 
-        var scroll = CameraMath.ToOriginalScrollSpace(camera.Target);
+        var scroll = CameraMath.ToOriginalScrollSpace(CameraMath.GetFramingCentre(camera));
         PushFrameAt(true, scroll.X, scroll.Y);
     }
 

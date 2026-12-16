@@ -75,7 +75,7 @@ public sealed class CameraSwayWiringTests : IDisposable
             proxy.Update(0.02f);
         }
 
-        var rest = CameraMath.ToOriginalScrollSpace(camera.Target);
+        var rest = CameraMath.ToOriginalScrollSpace(CameraMath.GetFramingCentre(camera));
 
         PoseSway(CameraSway.Instance);
 
@@ -84,7 +84,7 @@ public sealed class CameraSwayWiringTests : IDisposable
         for (var i = 0; i < 3; i++)
         {
             proxy.Update(0.02f);
-            var (x, y) = CameraMath.ToOriginalScrollSpace(camera.Target);
+            var (x, y) = CameraMath.ToOriginalScrollSpace(CameraMath.GetFramingCentre(camera));
             xs[i] = x - rest.X;
             ys[i] = y - rest.Y;
         }
@@ -128,7 +128,7 @@ public sealed class CameraSwayWiringTests : IDisposable
         PoseSway(sway);
         sway.Step();
         var swayBefore = (sway.Flag, sway.OffsetX, sway.OffsetY, sway.ReachX, sway.ReachY);
-        var targetBefore = camera.Target;
+        var positionBefore = camera.LocalPosition;
 
         var state = new GameState();
         var player = new EntityScriptProxy
@@ -149,6 +149,6 @@ public sealed class CameraSwayWiringTests : IDisposable
         proxy.Update(0.02f);
 
         Assert.Equal(swayBefore, (sway.Flag, sway.OffsetX, sway.OffsetY, sway.ReachX, sway.ReachY));
-        Assert.Equal(targetBefore, camera.Target);
+        Assert.Equal(positionBefore, camera.LocalPosition);
     }
 }

@@ -170,13 +170,16 @@ main.
 | Texte de la map (Yarn) | `Maps/<Zone>/<Nom>-<MapId>/dialogues/<Nom>-<MapId>.{yarn,dialogue}` | catalogué `dialogue_<MapId>` |
 | Bytecode d'évènements de la map | `Maps/<Zone>/<Nom>-<MapId>/events/<Nom>-<MapId>.events.json` | — |
 | Index des worlds | `Maps/world-index.json` | `MapId` → chemin du `.world` |
-| Caméra (partagée par les 483 worlds) | `Entities/AlundraCamera.entity` | `Camera2dComponent`, `Target` (624, −480, 0), `Zoom` 1, `PixelSnap` |
+| Caméra (partagée par les 483 worlds) | `Entities/AlundraCamera.entity` | `Camera2dComponent`, position optique `(624, -480, 500)` pour viser `(624, -480, 0)`, zoom entier et `PixelSnap` |
 | Banque de sprites | `Entities/<NomEntité>/` d'après `EntityNames.csv` ; repli `Entities/bank_<Clé>/` | `Entities/Alundra/`, `Entities/bank_hero_5/` |
 | Animation 2D | `bank<Key>_anim<AnimSetIndex>_<down\|up\|left\|right>.anim2d` | `bankhero_0_anim54_down.anim2d` |
 | Texte partagé et table ETC (Yarn) | `Dialogues/{Shared,Etc}.{yarn,dialogue}` | catalogués `dialogue_shared`, `dialogue_etc` |
 
 `<Zone>` vient de `alundra-casaengine-project-converter/maps.json` (embarqué avec le convertisseur,
 pas avec `data-extracted`) ; les maps absentes de ce fichier tombent dans `Uncategorized`.
+
+La pose optique de la caméra figure aussi dans chaque référence de monde, qui remplace la pose de
+l'asset au chargement. Voir [la migration des projets existants](migrating-existing-camera.md).
 
 Cette disposition est définie **une seule fois**, par `MapLocation`
 (`alundra-casaengine-project-converter/Readers/MapCatalogReader.cs`) : aucun writer ne compose de

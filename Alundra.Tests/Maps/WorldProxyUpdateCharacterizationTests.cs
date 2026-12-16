@@ -4,6 +4,8 @@ using System.IO;
 using System.Linq;
 using System.Reflection;
 using CasaEngine.Framework.Assets.TileMap;
+using CasaEngine.Framework.Rendering.CellularLayers;
+using CasaEngine.Framework.Rendering.ScrollingLayers;
 using CasaEngine.Framework.Scene.Entities;
 using CasaEngine.Framework.Scene.Entities.Components;
 using Microsoft.Xna.Framework;
@@ -181,7 +183,7 @@ public sealed class WorldProxyUpdateCharacterizationTests : IDisposable
         Assert.Equal(1f, camera.Zoom);
         // Smoothed target (100, -184, 0), snapped, plus the non-zero seeded offset (5, 7, 0) - the SUM,
         // not either value alone, so the pan's own contribution is provably present.
-        Assert.Equal(new Vector3(105f, -177f, 0f), camera.Target);
+        Assert.Equal(new Vector3(105f, -177f, 500f), camera.LocalPosition);
     }
 
     // -----------------------------------------------------------------------------------------
@@ -203,13 +205,13 @@ public sealed class WorldProxyUpdateCharacterizationTests : IDisposable
         proxy.EntityFollowedByCamera = followed;
 
         proxy.Update(0.02f); // frame 1: 1 tick - establishes Target = (105, -177, 0), see item 1.
-        Assert.Equal(new Vector3(105f, -177f, 0f), camera.Target);
+        Assert.Equal(new Vector3(105f, -177f, 500f), camera.LocalPosition);
 
         // Perturb Target externally with a value the smoothed target/base would NOT naturally produce,
         // then run a ZERO-tick frame (accumulator sits at 0 after frame 1, so 0.0f elapsed carries no
         // tick at all).
         var externalWrite = new Vector3(999f, 888f, 0f);
-        camera.Target = externalWrite;
+        camera.CentreOn(externalWrite);
 
         proxy.Update(0f); // frame 2: 0 ticks.
 
@@ -217,8 +219,7 @@ public sealed class WorldProxyUpdateCharacterizationTests : IDisposable
         // since 0 ticks ran and the followed entity did not move) straight over the external write - so
         // Target ends up back at exactly the frame-1 value, NOT at externalWrite + offset (which is what
         // a conditional write - mutation (a) - would produce instead: (1004, 895, 0)).
-        Assert.Equal(new Vector3(105f, -177f, 0f), camera.Target);
-        Assert.NotEqual(externalWrite + SeededOffset, camera.Target);
+        Assert.Equal(new Vector3(105f, -177f, 500f), camera.LocalPosition);
     }
 
     // -----------------------------------------------------------------------------------------
@@ -274,8 +275,8 @@ public sealed class WorldProxyUpdateCharacterizationTests : IDisposable
         var followed = BuildFollowedTarget(posXPixels: 100, posYPixels: 200);
         proxy.EntityFollowedByCamera = followed;
 
-        var targetBeforeFrames = camera.Target;
-        Assert.Equal(Vector3.Zero, targetBeforeFrames); // Camera2dComponent's own untouched default.
+        var positionBeforeFrames = camera.LocalPosition;
+        Assert.Equal(new Vector3(0f, 0f, 500f), positionBeforeFrames); // Camera2dComponent's untouched pose.
 
         proxy.Update(0.02f); // camera still never resolves - _debugCamera stays null forever.
 
@@ -285,7 +286,7 @@ public sealed class WorldProxyUpdateCharacterizationTests : IDisposable
         proxy.Update(0.02f);
 
         // Characterized: Target NEVER moves, even though the followed target did.
-        Assert.Equal(Vector3.Zero, camera.Target);
+        Assert.Equal(positionBeforeFrames, camera.LocalPosition);
     }
 
     // -----------------------------------------------------------------------------------------
@@ -307,14 +308,14 @@ public sealed class WorldProxyUpdateCharacterizationTests : IDisposable
         proxy.EntityFollowedByCamera = followed;
 
         proxy.Update(0.02f); // frame 1 (1 tick): needsSnap - smoothed jumps straight to (0, 16, 0).
-        Assert.Equal(new Vector3(5f, 23f, 0f), camera.Target); // (0,16,0) + offset (5,7,0).
+        Assert.Equal(new Vector3(5f, 23f, 500f), camera.LocalPosition); // (0,16,0) + offset (5,7,0) at optical depth.
 
         // Move the look-at FAR away in one jump.
         followed.PosX = 1600 << 16; // lookAt render target becomes (1600, 16, 0).
 
         proxy.Update(0.02f); // frame 2 (1 tick): NOT a snap - StepCameraScroll floors deltaX >> 4.
         // deltaX = 1600 - 0 = 1600; 1600 >> 4 = 100 -> smoothed = (100, 16, 0), NOT (1600, 16, 0).
-        Assert.Equal(new Vector3(105f, 23f, 0f), camera.Target);
+        Assert.Equal(new Vector3(105f, 23f, 500f), camera.LocalPosition);
     }
 
     // -----------------------------------------------------------------------------------------
@@ -339,7 +340,7 @@ public sealed class WorldProxyUpdateCharacterizationTests : IDisposable
         // the smoothed target at (0, 16, 0) - see item 5. Baseline Target = (5, 23, 0).
         Assert.Equal(1, proxy.LogicTicksThisFrame(0.02f));
         proxy.Update(0.02f);
-        Assert.Equal(new Vector3(5f, 23f, 0f), camera.Target);
+        Assert.Equal(new Vector3(5f, 23f, 500f), camera.LocalPosition);
 
         // The look-at now sits far away and stays PUT for the next three frames, so each frame's own
         // tick count is the only thing that changes how far Target moves.
@@ -348,14 +349,14 @@ public sealed class WorldProxyUpdateCharacterizationTests : IDisposable
         // Frame A: dt = 0.01 -> accumulator 0.01 -> 0 ticks.
         Assert.Equal(0, proxy.LogicTicksThisFrame(0.01f));
         proxy.Update(0.01f);
-        var targetAfterA = camera.Target;
+        var targetAfterA = CameraMath.GetFramingCentre(camera);
         Assert.Equal(new Vector3(5f, 23f, 0f), targetAfterA); // unmoved: 0 ticks ran.
 
         // Frame B: dt = 0.02 -> accumulator 0.01 + 0.02 = 0.03 -> 1 tick (accumulator left at 0.01).
         // StepCameraScroll: deltaX = 8000 - 0 = 8000; 8000 >> 4 = 500 -> smoothed X = 500.
         Assert.Equal(1, proxy.LogicTicksThisFrame(0.02f));
         proxy.Update(0.02f);
-        var targetAfterB = camera.Target;
+        var targetAfterB = CameraMath.GetFramingCentre(camera);
         Assert.Equal(new Vector3(505f, 23f, 0f), targetAfterB);
 
         // Frame C: dt = 0.05 -> accumulator 0.01 + 0.05 = 0.06 -> 3 ticks (accumulator left at 0).
@@ -364,7 +365,7 @@ public sealed class WorldProxyUpdateCharacterizationTests : IDisposable
         // tick3: deltaX = 8000 - 1407 = 6593; 6593 >> 4 = 412 -> 1819.
         Assert.Equal(3, proxy.LogicTicksThisFrame(0.05f));
         proxy.Update(0.05f);
-        var targetAfterC = camera.Target;
+        var targetAfterC = CameraMath.GetFramingCentre(camera);
         Assert.Equal(new Vector3(1824f, 23f, 0f), targetAfterC);
 
         // The three frames' own travelled distances (in X) are all different - 0, 500, 1319 - which is
@@ -459,6 +460,10 @@ public sealed class WorldProxyUpdateCharacterizationTests : IDisposable
         // wiring (InitializeWithWorld: "new EventProgramRunner(eventProgramDocument, GameState,
         // this)").
         proxy.EventProgramRunner = new EventProgramRunner(document, proxy.GameState, proxy);
+        var backdrops = new ScrollingLayerService();
+        var cellular = new CellularLayerService();
+        proxy._backdropStage.AttachService(backdrops);
+        proxy._backdropStage.AttachCellularService(cellular);
 
         proxy.Update(0.02f); // exactly one 50Hz logic tick - runs RunMapEventsPass exactly once.
 
@@ -474,7 +479,12 @@ public sealed class WorldProxyUpdateCharacterizationTests : IDisposable
         // bounds are wired in this headless montage (_tileMapData stays null), so nothing clamps it,
         // and needsSnap (armed by InitializeWithWorld) makes this frame jump straight there - see item
         // 1 above for the same snap reasoning.
-        Assert.Equal(new Vector3(564f, -200f, 0f), camera.Target);
+        var centre = new Vector3(564f, -200f, 0f);
+        Assert.Equal(new Vector3(564f, -200f, 500f), Matrix.Invert(camera.ViewMatrix).Translation);
+        Assert.Equal(centre, backdrops.CameraTarget);
+        Assert.Equal(centre, cellular.CameraTarget);
+        Assert.Equal((404, 80), (backdrops.LastPushedScrollX, backdrops.LastPushedScrollY));
+        Assert.Equal((404, 80), (cellular.LastPushedCameraX, cellular.LastPushedCameraY));
     }
 
     // -----------------------------------------------------------------------------------------
@@ -661,11 +671,11 @@ public sealed class WorldProxyUpdateCharacterizationTests : IDisposable
         // One 60Hz-shaped rendered frame (1/60s), free time step - the exact repro shape plan §1 measured:
         // the accumulator only reaches 1/60s, below the 1/50s (0.02) fixed-tick threshold, so this frame
         // carries ZERO raw logic ticks. Pre-fix, that means neither the map-events loop nor the camera
-        // snap run this frame, and camera.Target lands on the player's own raw spawn pose (804,-839), a
+        // snap run this frame, and the camera centres on the player's own raw spawn pose (804,-839), a
         // full 279px away from the correct (804,-560) the fix must produce (plan §1's own measured table).
         proxy.Update(1f / 60f);
 
-        Assert.Equal(new Vector3(804f, -560f, 0f), camera.Target);
+        Assert.Equal(new Vector3(804f, -560f, 500f), camera.LocalPosition);
     }
 
     [Fact]
@@ -685,8 +695,8 @@ public sealed class WorldProxyUpdateCharacterizationTests : IDisposable
         // above. Not the frame under test; just establishes a known baseline and closes frame 1 (clearing
         // any sticky tick floor for every frame after it).
         proxy.Update(0.02f);
-        var baseline = camera.Target;
-        Assert.Equal(new Vector3(105f, -177f, 0f), baseline);
+        var baseline = camera.LocalPosition;
+        Assert.Equal(new Vector3(105f, -177f, 500f), baseline);
 
         // Re-arm the snap (mirrors a later in-game trigger - a map load, an opcode 0x69 forced look-at -
         // arming it again well after frame 1), move the look-at target somewhere the baseline could never
@@ -698,15 +708,15 @@ public sealed class WorldProxyUpdateCharacterizationTests : IDisposable
         proxy.Update(0f);
 
         // The bug this test guards against: an unconditional _cameraNeedsSnap consumption would snap
-        // camera.Target straight to the new look-at even though zero ticks ran this frame. The fix gates
+        // camera straight to the new look-at even though zero ticks ran this frame. The fix gates
         // the snap on ticksThisFrame > 0 in CameraDirector.UpdateCameraFollow (plan §3.2) - so on a
         // zero-tick frame Target must stay exactly at baseline, and the snap must stay armed.
-        Assert.Equal(baseline, camera.Target);
+        Assert.Equal(baseline, camera.LocalPosition);
 
         // The very next TICK-BEARING frame must then actually snap (the armed flag was not silently
         // dropped, only deferred) - straight to the new look-at, not a single incremental step toward it.
         proxy.Update(0.02f);
-        Assert.Equal(new Vector3(5005f, -177f, 0f), camera.Target);
+        Assert.Equal(new Vector3(5005f, -177f, 500f), camera.LocalPosition);
     }
 
     [Fact]

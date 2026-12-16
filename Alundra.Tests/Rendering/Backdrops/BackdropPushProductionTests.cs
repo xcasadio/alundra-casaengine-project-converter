@@ -63,8 +63,8 @@ public sealed class BackdropPushProductionTests : IDisposable
     /// while still incrementing <see cref="ScrollingLayerService.FramesPushed"/>, and the following
     /// <c>Update(0.04f)</c> (exactly 2 ticks) drives it to 2. <c>LastPushedScrollX/Y</c> and
     /// <c>CameraTarget</c> are read back against the SAME conversion/fallback
-    /// <see cref="BackdropStage.PushFrame"/> itself applies to the resolved camera's <c>Target</c>
-    /// (this montage has no camera entity, so the resolved camera - and therefore <c>Target</c> - is the
+    /// <see cref="BackdropStage.PushFrame"/> itself applies to the resolved camera's framing centre
+    /// (this montage has no camera entity, so the framing centre is the
     /// fallback <see cref="Vector3.Zero"/>, same as production on a world with no camera).
     /// </summary>
     [Fact]
@@ -89,7 +89,7 @@ public sealed class BackdropPushProductionTests : IDisposable
         proxy.Update(0.04f);
         Assert.Equal(2, service.PendingTicks);
 
-        var target = proxy._cameraDirector.ResolvedCamera?.Target ?? Vector3.Zero;
+        var target = CameraMath.GetFramingCentre(proxy._cameraDirector.ResolvedCamera);
         var expectedScroll = CameraMath.ToOriginalScrollSpace(target);
         Assert.Equal(expectedScroll.X, service.LastPushedScrollX);
         Assert.Equal(expectedScroll.Y, service.LastPushedScrollY);

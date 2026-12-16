@@ -117,7 +117,7 @@ public sealed class WorldProxyGlobalFreezeTests : IDisposable
         proxy.EntityFollowedByCamera = followed;
 
         proxy.Update(0.02f); // frame 1: snaps straight to the look-at (ArmFirstFrameSnap).
-        var targetAfterFirstFrame = camera.Target;
+        var positionAfterFirstFrame = camera.LocalPosition;
 
         proxy.GameState.PlayerControlFlags |= GameState.PlayerControlBits.MenuOpen;
 
@@ -127,7 +127,7 @@ public sealed class WorldProxyGlobalFreezeTests : IDisposable
         followed.PosY = 500 << 16;
         proxy.Update(0.02f);
 
-        Assert.NotEqual(targetAfterFirstFrame, camera.Target);
+        Assert.NotEqual(positionAfterFirstFrame, camera.LocalPosition);
 
         proxy.GameState.PlayerControlFlags &= ~GameState.PlayerControlBits.MenuOpen;
     }

@@ -3,6 +3,7 @@ using AlundraCasaEngineProjectConverter.Readers;
 using CasaEngine.EditorServices;
 using CasaEngine.Framework.Assets;
 using CasaEngine.Framework.Assets.TileMap;
+using CasaEngine.Framework.Scene.Entities.Components;
 using Newtonsoft.Json.Linq;
 
 namespace AlundraCasaEngineProjectConverter.Writers;
@@ -53,7 +54,7 @@ public readonly record struct TileCentreSpawn(int PixelX, int PixelY, float Worl
 ///  and it has neither zoom nor texel snap, so no pixel-perfect contract is expressible. A
 ///  Camera2dComponent is orthographic: world units are pixels, every layer projects at the same
 ///  scale whatever its Z, and Zoom / PixelSnap make the doc's pixel-perfect checklist satisfiable.
-///  Only the depth window changes, to [Target.Z - 500, Target.Z + 499], which the layer offsets fit
+///  The depth window spans [centre.Z - 500, centre.Z + 499], which the layer offsets fit
 ///  into easily.
 ///
 ///  Framing. The engine shows viewport / Zoom world pixels, and the viewport is the live window, so
@@ -65,14 +66,13 @@ public readonly record struct TileCentreSpawn(int PixelX, int PixelY, float Worl
 ///  resolution declared in AlundraGame.json itself, engine ADR-0048; the zoom written here is the
 ///  placeholder that keeps this file consistent with the window.)
 ///
-///  Why the camera is shared rather than inlined per world. Its Target *is* serialized -
-///  EditorEntityJsonSerializer.SaveCamera2dComponent writes target / zoom / pixel_snap and
-///  Camera2dComponent.Load reads them back - so a camera written here really does keep its framing,
-///  which was not true of the component this replaced. And a single Target frames every map:
+///  Why the camera is shared rather than inlined per world. Its optical position is serialized in
+///  local_transform alongside zoom and pixel_snap, so a camera written here keeps its framing.
+///  A single centre point frames every map:
 ///  all 483 Alundra maps measure exactly 52 x 60 tiles of 24 x 16 px (verified on the 483 .tmj),
 ///  so the map centre is the same point everywhere. Hence one Entities/AlundraCamera.entity asset,
 ///  referenced by asset_id from the 483 worlds. That is a reference, not sharing at runtime:
-///  EntityReference.Load(AssetContentManager) does Load&lt;Entity&gt;(AssetId).Clone(), so each world
+///  EntityReference.Load(AssetContentManager) loads a copy, clones it and applies the reference transform, so each world
 ///  still gets its own instance and a gameplay proxy may move it freely.
 ///
 ///  Why it is written first in entity_references. DefaultRuntimeViewBootstrapper picks a world's
@@ -82,17 +82,16 @@ public readonly record struct TileCentreSpawn(int PixelX, int PixelY, float Worl
 ///  camera-carrying entity is added. The entity keeps the name "camera" so an Alundra world proxy
 ///  can find it by name, the way RPGDemo's ScriptWorld re-aims its camera in OnBeginPlay.
 ///
-/// Assumption, not fact: the Target is the geometric centre of a map. Alundra's real camera tracks
+/// Before gameplay, the camera frames the geometric centre of a map. Alundra's real camera tracks
 /// an entity - g_entityFollowedByCamera, which UpdateEntities reads every frame as
 /// g_cameraLookAtX = followed.PosX &gt;&gt; 16. That entity is usually the hero, but it is a variable, not
 /// a constant: scripts reassign it (cutscenes, bosses), so runtime code must follow whichever entity
-/// is currently designated rather than hard-coding the player. The centred Target here is therefore
+/// is currently designated rather than hard-coding the player. The centre point here is therefore
 /// only the framing a world has *before* any gameplay code runs - deliberately a valid, centred view
 /// of any map rather than a guess at the runtime behaviour.
 ///
-/// That tracking belongs in the gameplay DLL, not in this asset: Camera2dComponent.Target is a
-/// Vector3, so the proxy assigns it each frame from the followed entity's position - which is what
-/// the original does too. CameraTargeted2dComponent would model the follow natively (its Target IS
+/// That tracking belongs in the gameplay DLL, not in this asset: the proxy calls CentreOn each
+/// frame with the computed centre. CameraTargeted2dComponent would model the follow natively (its Target IS
 /// an Entity, with dead zone and limits), but it derives from Camera3dComponent, i.e. it is a
 /// perspective camera, and so falls under the very objection the engine's rendering-2d-3d-spaces.md
 /// raises against the component replaced here. Entity-following and an orthographic pixel-perfect
@@ -130,6 +129,8 @@ public static class WorldWriter
     // a single shared camera correct and not merely convenient (see the class summary).
     private const int AlundraMapWidthInTiles = 52;
     private const int AlundraMapHeightInTiles = 60;
+    private const float CameraCentreX = AlundraMapWidthInTiles * AlundraTileWidth / 2f;
+    private const float CameraCentreY = -(AlundraMapHeightInTiles * AlundraTileHeight / 2f);
 
     // The one camera asset every world references. Written once per run, before the worlds that
     // reference it.
@@ -230,7 +231,7 @@ public static class WorldWriter
     /// <summary>
     /// Writes the single Entities/AlundraCamera.entity every world references, and returns its asset
     /// id. See the class summary for why there is only one and why it is a Camera2dComponent.
-    /// The Target is the centre of a map, derived from the map size rather than written as a literal:
+    /// The framing centre is the centre of a map, derived from the map size:
     /// (52*24/2, -(60*16/2), 0) = (624, -480, 0). The negative Y is the Y = -pixelY convention of
     /// docs/guidelines-runtime-alundra-casaengine.md section 2.3, used everywhere in this converter.
     /// </summary>
@@ -354,7 +355,7 @@ public static class WorldWriter
         {
             // FIRST on purpose: DefaultRuntimeViewBootstrapper takes the first entity of the world
             // carrying a CameraComponent as the default view camera.
-            BuildSharedEntityReference(sharedCameraAssetId, SharedCameraEntityName),
+            BuildSharedCameraReference(sharedCameraAssetId),
 
             BuildEntityReference(
                 Ids.For($"world:{mapIndex}:entity:tileMap"),
@@ -416,15 +417,16 @@ public static class WorldWriter
     /// clone's root component. The keys are exactly the three that branch reads - "entity" would be
     /// ignored here, so it is not written.
     /// </summary>
-    private static JObject BuildSharedEntityReference(Guid assetId, string entityName)
+    private static JObject BuildSharedCameraReference(Guid assetId)
     {
         return new JObject
         {
             ["asset_id"] = assetId.ToString(),
-            ["name"] = entityName,
+            ["name"] = SharedCameraEntityName,
             ["initial_local_transform"] = new JObject
             {
-                ["position"] = new JObject { ["x"] = 0f, ["y"] = 0f, ["z"] = 0f },
+                // EntityReference.Load replaces the loaded camera's root transform with this one.
+                ["position"] = new JObject { ["x"] = CameraCentreX, ["y"] = CameraCentreY, ["z"] = Camera2dComponent.DefaultDistance },
                 ["scale"] = new JObject { ["x"] = 1f, ["y"] = 1f, ["z"] = 1f },
                 ["rotation"] = new JObject { ["x"] = 0f, ["y"] = 0f, ["z"] = 0f, ["w"] = 1f },
             },
@@ -441,13 +443,14 @@ public static class WorldWriter
     /// <summary>
     /// The shared camera's root component. Key order and names mirror exactly what
     /// EditorEntityJsonSerializer.SaveCamera2dComponent emits: the SceneComponent base, then
-    /// SaveCameraComponent's view_distance / viewport, then target / zoom / pixel_snap.
+    /// SaveCameraComponent's view_distance / viewport, then zoom / pixel_snap.
     /// Values follow the pixel-perfect checklist of docs/engine/rendering-2d-3d-spaces.md:
     /// integer Zoom and PixelSnap on.
     /// </summary>
     private static JObject BuildCamera2dComponent(Guid componentId)
     {
-        var node = BuildSceneComponent(componentId, "Camera2dComponent", 0f, 0f, 0f);
+        var node = BuildSceneComponent(componentId, nameof(Camera2dComponent),
+            CameraCentreX, CameraCentreY, Camera2dComponent.DefaultDistance);
 
         // CameraComponent.InitializeWithWorld overwrites the viewport from the live screen size, so
         // these are only placeholders keeping the document loadable (both keys are read
@@ -464,12 +467,6 @@ public static class WorldWriter
             ["max_depth"] = 1000f,
         };
 
-        node["target"] = new JObject
-        {
-            ["x"] = AlundraMapWidthInTiles * AlundraTileWidth / 2f,
-            ["y"] = -(AlundraMapHeightInTiles * AlundraTileHeight / 2f),
-            ["z"] = 0f,
-        };
         // The other half of the framing (see AlundraDisplay). Zoom = 1 with the engine's default
         // window showed 1024x768 world pixels where Alundra shows 320x240 - ten times too much map.
         node["zoom"] = AlundraDisplay.CameraZoom;

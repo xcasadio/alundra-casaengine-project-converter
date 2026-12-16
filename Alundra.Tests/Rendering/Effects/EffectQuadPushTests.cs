@@ -35,7 +35,7 @@ namespace Alundra.Tests.Rendering.Effects;
 [Collection(MusicPlayerSingletonCollection.Name)]
 public sealed class EffectQuadPushTests : IDisposable
 {
-    private static readonly string Root = SaveGameDirectorTestSupport.FindProjectRoot();
+    private static string Root => SaveGameDirectorTestSupport.FindProjectRoot();
 
     private static readonly int[] Plain = { -10, -20, 10, -20, -10, 20, 10, 20 };
 
@@ -334,9 +334,12 @@ public sealed class EffectQuadPushTests : IDisposable
         stage.Reservoir.Create(true, 0, 0, 960 << 16, 160 << 16, (48 << 16) + 1);
         stage.RunFrame(1, new[] { false });
 
-        stage.PushFrame(new Camera2dComponent { Target = new Vector3(960, -112, 0) });
+        var camera = new Camera2dComponent();
+        camera.CentreOn(new Vector3(960, -112, 0));
+        stage.PushFrame(camera);
         var kept = service.QuadCount;
-        stage.PushFrame(new Camera2dComponent { Target = new Vector3(960, -520, 0) });
+        camera.CentreOn(new Vector3(960, -520, 0));
+        stage.PushFrame(camera);
         var culled = service.QuadCount;
         stage.PushFrame(null);
         var uncut = service.QuadCount;
@@ -562,7 +565,7 @@ public sealed class EffectQuadPushTests : IDisposable
         Assert.NotEqual(service.GetSheetId(0), service.GetSheetId(1));
 
         var camera = proxy._cameraDirector.ResolvedCamera;
-        var scroll = CameraMath.ToOriginalScrollSpace(camera?.Target ?? Vector3.Zero);
+        var scroll = CameraMath.ToOriginalScrollSpace(CameraMath.GetFramingCentre(camera));
         var expected = new List<EffectQuad>();
         EffectQuadBuilder.Build(proxy._effectStage.Reservoir.Slots, camera != null, scroll.X, scroll.Y, expected);
 

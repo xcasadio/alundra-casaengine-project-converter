@@ -471,9 +471,9 @@ internal sealed class BackdropStage
     /// Plan E9.b (D-E9b-2) - pushes this frame's original-scroll-space state to <see cref="_service"/>
     /// (a no-op while <see cref="_service"/> is <see langword="null"/>, see <see cref="_service"/>'s own
     /// doc): <see cref="CameraMath.ToOriginalScrollSpace"/> on <paramref name="resolvedCamera"/>'s
-    /// <c>Target</c> (or <see cref="Vector3.Zero"/> with no resolved camera), fed to
+    /// framing centre (or <see cref="Vector3.Zero"/> with no resolved camera), fed to
     /// <see cref="ScrollingLayerService.SetFrame"/> alongside <paramref name="ticksThisFrame"/> and the
-    /// UNCONVERTED <c>Target</c> (still needed engine-side to place the covering quads in world space).
+    /// UNCONVERTED framing centre (needed engine-side to place the covering quads in world space).
     /// Called from <c>WorldProxy.Update</c> at the exact site the retired
     /// <c>UpdateAndDrawBackdrop</c> used to occupy (D-E9b-2, S2): every frame, outside the gameplay
     /// freeze gate, independent of <c>world.Game</c> or of whether this world has any layers at all.
@@ -486,7 +486,7 @@ internal sealed class BackdropStage
     /// </summary>
     internal void PushFrame(int ticksThisFrame, Camera2dComponent? resolvedCamera)
     {
-        var cameraTarget = resolvedCamera?.Target ?? Vector3.Zero;
+        var cameraTarget = CameraMath.GetFramingCentre(resolvedCamera);
         var scroll = CameraMath.ToOriginalScrollSpace(cameraTarget);
 
         _service?.SetFrame(scroll.X, scroll.Y, ticksThisFrame, cameraTarget);

@@ -1,11 +1,12 @@
 #nullable enable
 using System;
 using System.Reflection;
-using System.Runtime.CompilerServices;
 using CasaEngine.Framework.Application;
+using CasaEngine.Framework.Configuration.Project;
 using CasaEngine.Framework.Rendering;
 using CasaEngine.Framework.Scene.Entities;
 using CasaEngine.Framework.Scene.Entities.Components;
+using Microsoft.Xna.Framework.Graphics;
 using Xunit;
 using World = CasaEngine.Framework.Scene.World.World;
 using Alundra.Session;
@@ -15,7 +16,6 @@ using Alundra.Rendering.Backdrops;
 using Alundra.Audio;
 using Alundra.Transitions;
 using Alundra.Maps;
-using Alundra.Tests.Support;
 
 namespace Alundra.Tests.Transitions;
 
@@ -29,7 +29,7 @@ namespace Alundra.Tests.Transitions;
 /// installation path (<see cref="DefaultRuntimeViewBootstrapper"/>, the same bootstrapper
 /// <see cref="CasaEngineGame"/> always uses - nothing under <c>Alundra/</c> overrides
 /// <c>RuntimeViewBootstrapper</c>), that both resolve the SAME <see cref="Camera2dComponent"/> instance:
-/// <see cref="DefaultRuntimeViewBootstrapper.BootstrapViews"/> picks its camera the exact same way
+/// The bootstrapper picks its camera the exact same way
 /// (<c>world.Entities.Select(e =&gt; e.GetComponent&lt;CameraComponent&gt;()).FirstOrDefault(...)</c>) as
 /// <see cref="CameraDirector.ResolveDebugCameraOnce"/> does for <see cref="Camera2dComponent"/> (a
 /// subclass of <see cref="CameraComponent"/>) - same world, same entity order, same "first match" rule.
@@ -66,39 +66,23 @@ public class ScreenFadeCameraWiringTests : IDisposable
     {
         var world = new World { Name = "TestWorld" }; // no map id - BackdropLoader degrades to null, safe.
 
-        var game = (CasaEngineGame)RuntimeHelpers.GetUninitializedObject(typeof(CasaEngineGame));
-        var componentsField = typeof(Microsoft.Xna.Framework.Game).GetField("_components", BindingFlags.Instance | BindingFlags.NonPublic)!;
-        componentsField.SetValue(game, new Microsoft.Xna.Framework.GameComponentCollection());
-
-        // ScreenSizeWidth/Height (read by DefaultRuntimeViewBootstrapper.BootstrapViews below) go through
-        // Window.ClientBounds unless ExecutionPolicy.UseExternalViewManagement is set - neither a real
-        // Window nor a GraphicsDevice exists on this headless-constructed Game, so the external-view-
-        // management policy plus a direct field write are what let this run with no device at all.
-        game.ExecutionPolicy = GameplayExecutionPolicies.EditorSimulation;
-        var screenWidthField = typeof(CasaEngineGame).GetField("_screenSizeWidth", BindingFlags.Instance | BindingFlags.NonPublic)!;
-        var screenHeightField = typeof(CasaEngineGame).GetField("_screenSizeHeight", BindingFlags.Instance | BindingFlags.NonPublic)!;
-        screenWidthField.SetValue(game, 320);
-        screenHeightField.SetValue(game, 240);
-
-        var gameManager = (GameManager)RuntimeHelpers.GetUninitializedObject(typeof(GameManager));
         var viewManager = new ViewManager();
-        var viewManagerField = typeof(GameManager).GetField("<ViewManager>k__BackingField", BindingFlags.Instance | BindingFlags.NonPublic)!;
-        viewManagerField.SetValue(gameManager, viewManager);
-        var gameManagerField = typeof(CasaEngineGame).GetField("<GameManager>k__BackingField", BindingFlags.Instance | BindingFlags.NonPublic)!;
-        gameManagerField.SetValue(game, gameManager);
-
         var camera = new Camera2dComponent();
         var cameraEntity = new Entity { Name = "camera", RootComponent = camera };
         world.Entities.Add(cameraEntity);
 
-        HeroWorldFixture.SetProperty(world, nameof(World.Game), game);
-
-        // The REAL production bootstrapper - CasaEngineGame's own constructor always wires this one
-        // (DefaultRuntimeViewBootstrapper.Instance), and nothing under Alundra/ overrides it.
-        DefaultRuntimeViewBootstrapper.Instance.BootstrapViews(game, world, viewManager);
+        // The launcher's public entry point forwards to this overload after reading the live graphics device.
+        var bootstrap = typeof(DefaultRuntimeViewBootstrapper).GetMethod(
+            nameof(DefaultRuntimeViewBootstrapper.BootstrapViews), BindingFlags.Instance | BindingFlags.NonPublic,
+            [typeof(World), typeof(ViewManager), typeof(int), typeof(int), typeof(VirtualResolutionSettings), typeof(GraphicsDevice)]);
+        Assert.NotNull(bootstrap);
+        bootstrap.Invoke(DefaultRuntimeViewBootstrapper.Instance,
+            [world, viewManager, 1280, 960, new VirtualResolutionSettings { Width = 320, Height = 240 }, null]);
 
         Assert.NotNull(viewManager.ActiveView);
         Assert.Same(camera, viewManager.ActiveView!.Camera);
+        Assert.Equal(320f, camera.Viewport.Width / camera.Zoom);
+        Assert.Equal(240f, camera.Viewport.Height / camera.Zoom);
 
         // The real install path: InitializeWithWorld arms the camera resolve lazily, consumed by the
         // first Update (ResolveDebugCameraOnce, called from CameraDirector).

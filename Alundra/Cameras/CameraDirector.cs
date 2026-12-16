@@ -79,8 +79,8 @@ internal sealed class CameraDirector
     /// <summary>
     /// DEBUG ONLY (see <see cref="UpdateDebugCameraPan"/>). This debug tool's notion of the camera's
     /// "real" target - whatever the camera's own behavior (the scripted follow, or nothing yet) last put
-    /// in <see cref="Camera2dComponent.Target"/>, with the stick's own <see cref="_debugCameraOffset"/>
-    /// subtracted back out. Adopted fresh from <see cref="Camera2dComponent.Target"/> whenever that no
+    /// in the camera's framing centre, with the stick's own <see cref="_debugCameraOffset"/>
+    /// subtracted back out. Adopted fresh from the framing centre whenever that no
     /// longer matches <see cref="_debugCameraLastWrittenTarget"/> - see
     /// <see cref="CameraMath.ResolveDebugCameraBase"/>.
     /// </summary>
@@ -88,16 +88,16 @@ internal sealed class CameraDirector
 
     /// <summary>
     /// DEBUG ONLY. True once <see cref="_debugCameraBase"/> has been seeded from the camera's actual
-    /// <see cref="Camera2dComponent.Target"/> on the first tick the camera was found - before that, there
-    /// is no prior write to compare <see cref="Camera2dComponent.Target"/> against, so
+    /// framing centre on the first tick the camera was found - before that, there
+    /// is no prior write to compare it against, so
     /// <see cref="CameraMath.ResolveDebugCameraBase"/> would otherwise wrongly treat the camera's
     /// initial target as "unchanged from a stale zero base".
     /// </summary>
     private bool _debugCameraBaseInitialized;
 
     /// <summary>
-    /// DEBUG ONLY. The exact <see cref="Camera2dComponent.Target"/> value this class itself wrote last
-    /// frame (<c>base + offset</c>) - compared against the camera's current <c>Target</c> each frame to
+    /// DEBUG ONLY. The exact framing centre this class itself wrote last
+    /// frame (<c>base + offset</c>) - compared against the camera's current framing centre each frame to
     /// detect an external write (see <see cref="_debugCameraBase"/>'s own doc).
     /// </summary>
     private Vector3 _debugCameraLastWrittenTarget;
@@ -115,7 +115,7 @@ internal sealed class CameraDirector
     /// <summary>E5.a (decision E5-2): port of <c>g_isCameraScrolling = 1</c> at map load
     /// (<c>GraphicManager.cs</c>) - true makes the NEXT <see cref="UpdateCameraFollow"/> call snap the
     /// smoothed target straight to that frame's look-at instead of catching up to it, so the camera never
-    /// scrolls in from wherever the engine's own default <c>Target</c> happened to be when a new map
+    /// scrolls in from wherever the engine's initial framing centre happened to be when a new map
     /// loads. Set once by <c>WorldProxy.InitializeWithWorld</c> (requalified field access, S2's
     /// own extended proof rule delta (b)), cleared by the first <see cref="UpdateCameraFollow"/> call
     /// that finds the camera. Internal (rather than private) purely so
@@ -124,7 +124,7 @@ internal sealed class CameraDirector
 
     /// <summary>E5.a (decision E5-2): the smoothed render-space camera target - this class' own float
     /// catch-up state, written every frame by <see cref="UpdateCameraFollow"/> (snap-or-lerp), then
-    /// clamped and pushed onto <see cref="_debugCamera"/>'s <c>Target</c> as the BASE
+    /// clamped and applied to <see cref="_debugCamera"/> as the BASE
     /// <see cref="UpdateDebugCameraPan"/> then adds its own stick offset on top of (see that method's own
     /// doc on adopting an external write as the new base).</summary>
     private Vector3 _cameraSmoothedTarget;
@@ -196,7 +196,7 @@ internal sealed class CameraDirector
     /// <c>GameEngine.UpdateEntities</c>'s own look-at update (<c>GameEngine.cs:1747-1752</c>) plus
     /// <c>GraphicManager</c>'s own scroll smoothing/clamp (<c>GraphicManager.cs:75-122</c>). Runs BEFORE
     /// <see cref="UpdateDebugCameraPan"/> (see <c>WorldProxy.Update</c>'s own ordering comment):
-    /// this method writes the camera's <c>Target</c> as the new BASE, and
+    /// this method centres the camera on the new BASE, and
     /// <see cref="UpdateDebugCameraPan"/>'s own <see cref="CameraMath.ResolveDebugCameraBase"/>
     /// call adopts that write as the base a moment later in the SAME frame, then adds the stick offset
     /// back on top - so the scripted follow and the debug pan never fight.
@@ -266,7 +266,7 @@ internal sealed class CameraDirector
 
         // E5.c: one catch-up step per LOGIC TICK, none at all on a frame that carried no tick - that is
         // what keeps the camera locked to the sprites. The clamped value is what gets stored back into
-        // _cameraSmoothedTarget, not just written out to Target, exactly like the original's own
+        // _cameraSmoothedTarget, not just written to the camera, exactly like the original's own
         // g_cameraScrollingX/Y assignment (fresh verifier of cc1fc60).
         _cameraSmoothedTarget = CameraMath.AdvanceCameraSmoothing(
             _cameraSmoothedTarget, snapsThisFrame, target, ticksThisFrame,
@@ -280,7 +280,7 @@ internal sealed class CameraDirector
         // The state is whole-numbered by construction (see AdvanceCameraSmoothing's own integer
         // invariant), so it IS the rendered value - written unconditionally, including on a zero-tick
         // frame, so UpdateDebugCameraPan's base-adoption still sees this class' own last write.
-        _debugCamera.Target = _cameraSmoothedTarget;
+        _debugCamera.CentreOn(_cameraSmoothedTarget);
     }
 
     /// <summary>
@@ -294,11 +294,11 @@ internal sealed class CameraDirector
     /// through (<c>InputMapping.Update</c>). A no-op whenever no gamepad is connected on player one, or no
     /// camera component can be found (warns once in the latter case).
     ///
-    /// The stick no longer moves <c>Target</c> directly (user decision, 2026-08-24, ahead of E5's own
+    /// The stick does not change the follow centre directly (user decision, 2026-08-24, ahead of E5's own
     /// script-driven follow camera): it only accumulates <see cref="_debugCameraOffset"/> (<c>Z</c> always
     /// 0), applied on top of <see cref="_debugCameraBase"/> - whatever the camera's own behavior (the
-    /// scripted follow) last put in <c>Target</c>. Each frame this method first re-derives
-    /// <see cref="_debugCameraBase"/> from <c>Target</c> (see <see cref="CameraMath.ResolveDebugCameraBase"/>)
+    /// scripted follow) last framed. Each frame this method first re-derives
+    /// <see cref="_debugCameraBase"/> from the framing centre (see <see cref="CameraMath.ResolveDebugCameraBase"/>)
     /// so an external write - the follow's own write - always wins as the base; the stick only ever adds
     /// a debug offset around it. An R3 (right-stick) click resets the offset to 0. While
     /// <c>WorldProxy.DebugCameraPanEnabled</c> is false, the stick never changes the offset and R3
@@ -317,11 +317,12 @@ internal sealed class CameraDirector
             return;
         }
 
-        // Base resilience (E5-proof, see this method's own doc): whatever last wrote Target - including
+        // Base resilience (E5-proof, see this method's own doc): whatever last framed the camera - including
         // nothing yet, on the very first tick the camera was found - becomes the base to pan around.
+        var centre = CameraMath.GetFramingCentre(_debugCamera);
         _debugCameraBase = _debugCameraBaseInitialized
-            ? CameraMath.ResolveDebugCameraBase(_debugCamera.Target, _debugCameraLastWrittenTarget, _debugCameraBase)
-            : _debugCamera.Target;
+            ? CameraMath.ResolveDebugCameraBase(centre, _debugCameraLastWrittenTarget, _debugCameraBase)
+            : centre;
         _debugCameraBaseInitialized = true;
 
         var gamePadManager = world?.Game?.InputComponent?.GamePadManager;
@@ -352,8 +353,8 @@ internal sealed class CameraDirector
             }
         }
 
-        _debugCamera.Target = _debugCameraBase + _debugCameraOffset;
-        _debugCameraLastWrittenTarget = _debugCamera.Target;
+        _debugCamera.CentreOn(_debugCameraBase + _debugCameraOffset);
+        _debugCameraLastWrittenTarget = CameraMath.GetFramingCentre(_debugCamera);
     }
 
     /// <summary>
