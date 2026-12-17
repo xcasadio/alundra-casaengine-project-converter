@@ -2,7 +2,6 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Security.Cryptography;
 using System.Text.Json;
 using Alundra.Cells;
 using Alundra.Dialogues;
@@ -370,19 +369,20 @@ public sealed class Map8SignQualificationTests(ITestOutputHelper output)
         ReplaySign21SouthApproach(continueToSign: false);
 
     [Fact]
-    public void Map8Sign21SouthPadApproachReachesAndReadsTheSign()
+    public void Map8Sign21SouthPadApproachMatchesLegacyThroughTheRetreat()
     {
-        const string expectation = "ALUNDRA_MAP8_SIGN21_EXPECT_NATIVE";
-        bool expectNative = Environment.GetEnvironmentVariable(expectation) switch
+        var native = ReplaySign21SouthApproach(continueToSign: true, native: true);
+        var legacy = ReplaySign21SouthApproach(continueToSign: true, native: false);
+        Assert.Equal(legacy.Trace, native.Trace);
+        Assert.Equal(legacy.Frames.Count, native.Frames.Count);
+        for (int sample = 0; sample < legacy.Frames.Count; sample++)
         {
-            null or "0" => false,
-            "1" => true,
-            _ => throw new InvalidOperationException($"{expectation} must be 0 (legacy) or 1 (native).")
-        };
-        ReplaySign21SouthApproach(continueToSign: true, expectNative: expectNative);
+            Assert.True(legacy.Frames[sample].AsSpan().SequenceEqual(native.Frames[sample]),
+                $"Native and legacy state diverged at sample {sample}.");
+        }
     }
 
-    private void ReplaySign21SouthApproach(bool continueToSign, bool expectNative = false)
+    private Replay ReplaySign21SouthApproach(bool continueToSign, bool native = true)
     {
         const int signRecord = 21, signPc = 1432, one = 1 << 16;
         const int prefixBudget = 7, extraBudget = 5, dialogueBudget = 600;
@@ -403,6 +403,11 @@ public sealed class Map8SignQualificationTests(ITestOutputHelper output)
             beforeInitialize: world =>
                 world.Game!.AssetContentManager.RegisterAssetLoader(typeof(TileSetData), new AssetLoader<TileSetData>()),
             exportRoot: export);
+        if (!native)
+        {
+            arc.ConfigureImmediateDialogueDispatch(native: false);
+        }
+
         var hero = arc.Hero;
         var sign = Assert.IsType<EntityScriptProxy>(arc.EntityByRecord(signRecord));
         var controller = Assert.IsType<CharacterControllerComponent>(hero.Controller);
@@ -630,29 +635,28 @@ public sealed class Map8SignQualificationTests(ITestOutputHelper output)
             (step.Frame, step.Pc, (int)step.Opcode, document.Codes[step.Pc + 1] | (document.Codes[step.Pc + 2] << 8))));
         Assert.Empty(arc.SkippedOrExceeded);
 
-        if (frames is not null)
+        if (frames is null)
         {
-            ArcInstruction[] legacyTake =
-            [
-                new(contactTick, F, signPc, signPc, 0x0d, EventTraceKind.Implemented),
-                new(contactTick, F, signPc, signPc + 3, 0xff, EventTraceKind.End)
-            ];
-            var executedF = arc.Trace.Where(step => step.Slot == F);
-            if (expectNative)
-            {
-                Assert.Empty(executedF);
-            }
-            else
-            {
-                Assert.Equal(legacyTake, executedF);
-            }
-
-            Assert.Equal(115, frames.Count);
-            var normalizedTrace = arc.Trace.Where(step => !legacyTake.Contains(step)).ToArray();
-            output.WriteLine($"Compared {frames.Count} samples and {normalizedTrace.Length} ordered instructions.");
-            output.WriteLine($"map8-sign21-frames={Digest(frames)}");
-            output.WriteLine($"map8-sign21-trace={Digest(normalizedTrace)}");
+            return new Replay(arc.Trace.ToArray(), []);
         }
+
+        ArcInstruction[] legacyTake =
+        [
+            new(contactTick, F, signPc, signPc, 0x0d, EventTraceKind.Implemented),
+            new(contactTick, F, signPc, signPc + 3, 0xff, EventTraceKind.End)
+        ];
+        var executedF = arc.Trace.Where(step => step.Slot == F);
+        if (native)
+        {
+            Assert.Empty(executedF);
+        }
+        else
+        {
+            Assert.Equal(legacyTake, executedF);
+        }
+
+        Assert.Equal(115, frames.Count);
+        return new Replay(arc.Trace.Where(step => !legacyTake.Contains(step)).ToArray(), frames);
 
         byte[] SampleFrame()
         {
@@ -787,9 +791,6 @@ public sealed class Map8SignQualificationTests(ITestOutputHelper output)
     }
 
     private sealed record Replay(ArcInstruction[] Trace, IReadOnlyList<byte[]> Frames);
-
-    private static string Digest<T>(T value) =>
-        Convert.ToHexString(SHA256.HashData(JsonSerializer.SerializeToUtf8Bytes(value)));
 
     private static bool Overlaps(int min, int size, int sweepMin, int sweepMax) =>
         min < sweepMax && min + size > sweepMin;
