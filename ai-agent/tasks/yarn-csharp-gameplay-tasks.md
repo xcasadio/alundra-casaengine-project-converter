@@ -1140,6 +1140,13 @@ Faire du `.yarn` la seule source d'auteur des dialogues et remplacer les événe
 - Retirer le tuple, reconstruire et vérifier l'échec de l'attente native puis la sélection ciblée, dont les différentiels de la carte 16 et les 23 exclusions. Recette en jeu séparée ; un commit tests/docs sans port ni push.
 - Validation : 86 états et traces ordonnées concordent après le seul masque F du tick 6. Une attente neutre de 12 ticks atteint la pause `@330` au tick 84 sans poursuivre la branche. Seule l'attente native de 12/1 échoue après retrait. Build final et 28 tests ciblés réussis. [Recette en jeu en attente](../../docs/event-entry-census.md#t22130--différentiel-natiflegacy-du-panneau-1-de-la-carte-12).
 
+#### 🧪 T2.2.131 — Activer seulement le panneau 1 de la carte 12
+
+- Départ `733c62fa`. Activer uniquement `12/Entities/1/F:129 → Shared_S034` et retirer sa seule exclusion. Recompter les 56 entrées résolues sur l'export en lecture seule.
+- Comparer les états et les traces du rejeu sud hors axe dans un seul build : natif par défaut et contretémoin interprété. Masquer seulement les deux F du tick 6 après preuve de leur présence exacte en legacy et de leur absence en natif. Préserver les différentiels de la carte 16.
+- Build et tests ciblés, recette en jeu séparée et un commit sans push. Borner une prochaine qualification à faible dépendance si le relevé le justifie, sans l'exercer.
+- Validation : 86 états et traces ordonnées concordent dans le même build après le seul masque F du tick 6 ; la pause B `@330` est atteinte au tick 84. Build et 330 tests ciblés réussis ; 483 cartes, 34/56 natifs et 22 exclusions exactes dont 358/12. Seule une pose vers 12/2 est bornée, non exercée. [Recette en jeu en attente](../../docs/event-entry-census.md#t22131--seul-le-f-du-panneau-1-de-la-carte-12-devient-natif).
+
 ### ⏳ T2.3 — Porter les comportements IA restants par famille
 
 - Objectif : remplacer la part d'IA qui dépend encore des programmes PSX, sans réécrire les handlers natifs qui conviennent.

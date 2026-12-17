@@ -1,8 +1,6 @@
 #nullable enable
-using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Security.Cryptography;
 using System.Text.Json;
 using Alundra.Cells;
 using Alundra.Dialogues;
@@ -30,7 +28,20 @@ namespace Alundra.Tests.Arcs;
 public sealed class Map12SignQualificationTests(ITestOutputHelper output)
 {
     [Fact]
-    public void Map12SouthPadApproachOpensOnlyTheLegacySign1()
+    public void Map12Sign1OffAxisSouthPadApproachMatchesLegacyThroughTheNeutralWait()
+    {
+        var native = ReplaySign1SouthApproach(native: true);
+        var legacy = ReplaySign1SouthApproach(native: false);
+        Assert.Equal(legacy.Trace, native.Trace);
+        Assert.Equal(legacy.Frames.Count, native.Frames.Count);
+        for (int sample = 0; sample < legacy.Frames.Count; sample++)
+        {
+            Assert.True(legacy.Frames[sample].SequenceEqual(native.Frames[sample]),
+                $"Native and legacy state diverged at sample {sample}.");
+        }
+    }
+
+    private Replay ReplaySign1SouthApproach(bool native)
     {
         const int signRecord = 1, signProgram = 129, signPc = 832;
         const int approachBudget = 18, dialogueBudget = 600, callsToPause = 22;
@@ -39,13 +50,6 @@ public sealed class Map12SignQualificationTests(ITestOutputHelper output)
         const int A = ScriptHelper.ProgramALoad, B = ScriptHelper.ProgramBMap, C = ScriptHelper.ProgramCTick,
             F = ScriptHelper.ProgramFInteract;
         const uint ambientFlag = 0x0585, ambientMask = 1u << (int)(ambientFlag & 31);
-        const string expectation = "ALUNDRA_MAP12_SIGN1_EXPECT_NATIVE";
-        bool expectNative = Environment.GetEnvironmentVariable(expectation) switch
-        {
-            null or "0" => false,
-            "1" => true,
-            _ => throw new InvalidOperationException($"{expectation} must be 0 (legacy) or 1 (native).")
-        };
         var export = DialogueTestAssets.FindExportRoot();
         var (document, _) = DialogueTestAssets.LoadExportedMap(export, 12);
         Assert.Equal(signPc, document.EventCodesFTable[signProgram & 0x7f]);
@@ -59,6 +63,11 @@ public sealed class Map12SignQualificationTests(ITestOutputHelper output)
             beforeInitialize: world =>
                 world.Game!.AssetContentManager.RegisterAssetLoader(typeof(TileSetData), new AssetLoader<TileSetData>()),
             exportRoot: export);
+        if (!native)
+        {
+            arc.ConfigureImmediateDialogueDispatch(native: false);
+        }
+
         Assert.Equal((186d, 367d, 96d), Position(arc.Hero));
         var sign = Assert.IsType<EntityScriptProxy>(arc.EntityByRecord(signRecord));
         Assert.Equal((180d, 344d, 96d), Position(sign));
@@ -183,7 +192,7 @@ public sealed class Map12SignQualificationTests(ITestOutputHelper output)
             new(contact, F, signPc, signPc + 3, 0xff, EventTraceKind.End)
         ];
         var executedF = arc.Trace.Where(step => step.Slot == F);
-        if (expectNative)
+        if (native)
         {
             Assert.Empty(executedF);
         }
@@ -211,8 +220,7 @@ public sealed class Map12SignQualificationTests(ITestOutputHelper output)
             arc.Trace.Where(step => step.Kind == EventTraceKind.Degraded).Select(step => (step.Frame, step.Pc)));
         Assert.Empty(arc.SkippedOrExceeded);
         Assert.Equal(86, frames.Count);
-        output.WriteLine($"map12-sign1-trace={Digest(arc.Trace.Where(step => !legacyTake.Contains(step)).ToArray())}");
-        output.WriteLine($"map12-sign1-frames={Digest(frames)}");
+        return new Replay(arc.Trace.Where(step => !legacyTake.Contains(step)).ToArray(), frames);
 
         byte[] SampleFrame()
         {
@@ -256,8 +264,7 @@ public sealed class Map12SignQualificationTests(ITestOutputHelper output)
                 .Select(step => step.Pc).Distinct());
     }
 
-    private static string Digest<T>(T value) =>
-        Convert.ToHexString(SHA256.HashData(JsonSerializer.SerializeToUtf8Bytes(value)));
+    private sealed record Replay(ArcInstruction[] Trace, IReadOnlyList<byte[]> Frames);
 
     private static (double X, double Y, double Z) Position(EntityScriptProxy entity) =>
         (entity.PosX / 65536d, entity.PosY / 65536d, entity.PosZ / 65536d);
