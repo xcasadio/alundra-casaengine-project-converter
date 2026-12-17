@@ -14,6 +14,7 @@ T2.2.54 : [relais de bombe et trois prises du panneau de la carte 4](../docs/eve
 T2.2.55 : [différentiel du panneau de la carte 4](../docs/event-entry-census.md#t2255--différentiel-natiflegacy-du-panneau-de-la-carte-4) concluant ; activation retirée, recette en jeu en attente (🧪).
 T2.2.56 : [seul le F du panneau de la carte 4 devient natif](../docs/event-entry-census.md#t2256--seul-le-f-du-panneau-de-la-carte-4-devient-natif) ; différentiel permanent, 19 natifs sur 56 et 37 exclusions, recette en jeu en attente (🧪).
 T2.2.57 : [relevé de 9, 20 et 407 ; seul le panneau ouest de 407 est rejoué](../docs/event-entry-census.md#t2257--comparaison-des-prérequis-et-relais-du-panneau-ouest-de-407) avec son relais, sans port ni recette en jeu (🧪).
+T2.2.58 : [différentiel du panneau ouest de 407](../docs/event-entry-census.md#t2258--différentiel-natiflegacy-du-panneau-ouest-de-407) concluant ; activation retirée, recette en jeu en attente (🧪).
 
 | Fichier | Sujet | Reste à faire |
 |---|---|---|

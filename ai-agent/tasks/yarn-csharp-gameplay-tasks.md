@@ -626,6 +626,13 @@ Faire du `.yarn` la seule source d'auteur des dialogues et remplacer les événe
 - Tests/docs seulement ; aucun port, 242 reste inchangée. Build et régressions ciblées, puis consigner la recette en jeu et les limites.
 - Validation : build et 400 tests ciblés réussis. Sur 407 uniquement, lancer, détection, naissance et retombée du record 9, trois prises du panneau ouest et témoin sans naissance. [Relevé des trois cartes, procédure et limites](../../docs/event-entry-census.md#t2257--comparaison-des-prérequis-et-relais-du-panneau-ouest-de-407). Recette en jeu en attente.
 
+#### 🧪 T2.2.58 — Comparer les dispatchs du panneau ouest de 407 sans activation livrée
+
+- Départ `f700e407`. Comparer les deux builds du vrai dispatch pour `407/Entities/0/F:129`, `Shared_S034` (opérande `0x22`, mode 0 sans rotation). Retirer le seul tuple temporaire avant commit.
+- Rejouer les trois prises, le lancer, le cycle du record 9 et le témoin. Conserver `B:129` dans les traces ; n'en retirer que le F cible aux trois prises, après vérification de sa présence legacy et de son absence native.
+- Build et régressions ciblées après retrait ; recette en jeu en attente. Aucun port ni changement du panneau est, des cartes 9, 20 ou 242.
+- Validation : deux empreintes concordantes hors du seul F ouest aux trois prises. `B:129`, le relais et le témoin restent identiques. Build et 400 tests ciblés réussis après retrait ; l'attente native échoue sur les deux instructions legacy. [Procédure et limites](../../docs/event-entry-census.md#t2258--différentiel-natiflegacy-du-panneau-ouest-de-407). Le port du seul F ouest reste un lot séparé.
+
 ### ⏳ T2.3 — Porter les comportements IA restants par famille
 
 - Objectif : remplacer la part d'IA qui dépend encore des programmes PSX, sans réécrire les handlers natifs qui conviennent.

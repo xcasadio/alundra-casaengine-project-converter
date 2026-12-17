@@ -2714,6 +2714,94 @@ avoir quitté puis rejoint la carte par une vraie transition.
 Aucun port : 19 natifs sur 56 et 37 exclusions inchangés, dont
 242 et les deux panneaux de 407.
 
+## T2.2.58 : différentiel natif/legacy du panneau ouest de 407
+
+Deux builds du dispatch réel ont rejoué le
+[test sur export](../Alundra.Tests/Arcs/CoastSignQualificationTests.cs).
+Seul `407/Entities/0/F:129 → Shared_S034` (opérande partagé
+`0x22`, mode 0 sans rotation) a été activé temporairement dans le
+second build. La variable d'attente ne change que les assertions
+du test ; aucun crochet ni changement du dispatch livré.
+
+- Les trois collisions au pad sélectionnent le panneau ouest
+  record 0 aux frames 10, 402 et 10 (revisite reconstruite).
+  La même page s'ouvre en `MenuOpen` plutôt qu'en `MessageBox`,
+  sans changement de direction, se ferme au pad et rend le
+  contrôle sans réouverture. Le legacy exécute `0x0D @212`
+  et `0xFF @215` à chacune de ces prises ; le natif n'émet
+  aucune trace F à ces ticks. Toute trace du F cible hors
+  des prises échoue.
+- `MapEvents/0/B:129` partage l'octet de racine `0x81` avec
+  `F:129`, pas son opérande de dialogue `0x22`. Il reste
+  interprété dans les deux builds, avec `0x37 @36` vérifié
+  aux deux chargements. Les empreintes conservent toutes les
+  instructions, leur ordre et leurs ticks, hors du seul F
+  ouest aux trois prises déjà vérifiées.
+- Le lancer réel, la retraite au pad, les poses, la boîte
+  d'attaque, les états, animations et secousses du relais
+  concordent : `C:136` détecte l'explosion par `0x95` à 338,
+  crée le record 9 par `0x8B` à 363, puis termine après la
+  retombée à 391. Le témoin sans bombe conserve ses 403
+  résultats faux et aucune naissance. Le contrôle et
+  l'ouverture du dialogue sont comparés frame par frame.
+
+### Rejouer les deux builds
+
+Depuis un worktree sans modification du sélecteur, reprendre
+`$export` de T2.2.57 en lecture seule :
+
+```powershell
+function Get-CoastDigest([int]$expectNative) {
+    $lines = dotnet test .\Alundra.Tests --no-restore --nologo `
+        --filter 'FullyQualifiedName~CoastSignQualificationTests' `
+        -e "ALUNDRA_DIALOGUE_TEST_EXPORT=$export" `
+        -e "ALUNDRA_MAP407_EXPECT_NATIVE=$expectNative" --logger 'console;verbosity=detailed'
+    if ($LASTEXITCODE) { $lines | Out-Host; throw 'Le scénario 407 a échoué' }
+    $digests = @($lines | ForEach-Object {
+        if ($_ -match '^\s*(map407-(?:first|revisit)=[A-F0-9]{64})\s*$') { $Matches[1] }
+    })
+    if ($digests.Count -ne 2) { throw 'Deux empreintes attendues' }
+    $digests
+}
+$legacy = Get-CoastDigest 0
+```
+
+Ajouter temporairement avant `_ => null` dans le **dernier**
+`switch` de
+[`EventProgramRunner.ImmediateLocalDialogues.cs`](../Alundra/Events/EventProgramRunner.ImmediateLocalDialogues.cs) :
+
+```csharp
+(407, 0, 129) => (0x22, ImmediateMenuMode, FaceHero: false),
+```
+
+Exécuter `$native = Get-CoastDigest 1`, puis **retirer la ligne**.
+Vérifier l'absence de changement de production avec
+`git diff --exit-code -- Alundra`, comparer les listes et relancer
+le build et le filtre de régressions de T2.2.57 sans variable
+d'attente :
+
+```powershell
+if (($legacy -join ';') -cne ($native -join ';')) { throw 'Les empreintes divergent' }
+```
+
+Empreintes identiques observées :
+
+```text
+map407-first=014DA713673FEDFFD73C3E8904128091B65AD806FBE88CB5F5E6AFCF0B8CDEA5
+map407-revisit=4D8D3D4A1E7CDAC8E57E6028CAF814E7080A79BEA0C8FB89BD0A70D80FCAFFE8
+```
+
+Après retrait, le build et les **400 tests ciblés** passent.
+Forcer l'attente native sur ce binaire échoue sur `0x0D @212`
+et `0xFF @215`, comme prévu.
+
+**Limites et suite.** Arrivée, repositionnements et revisite sont
+reconstruits. Trajet continu, collecte, persistance, rendu et audio
+restent à vérifier en jeu (🧪). Le résultat justifie de proposer
+séparément le port du **seul** `407/Entities/0/F:129`, avec un
+différentiel permanent. Le panneau est, 9, 20 et 242 sont inchangés :
+19 natifs sur 56, 37 exclusions.
+
 ## Reproduire sans publier le rapport brut
 
 Dans PowerShell, depuis le dépôt, désigner l’export autorisé. Les
