@@ -447,6 +447,16 @@ Faire du `.yarn` la seule source d'auteur des dialogues et remplacer les événe
 - Résultat : 10/10 admissibles natifs, 15 non qualifiés non capturés ; build réussi, 537 tests sans export et 140 sur export. [Preuves, recette et proposition sans orientation](../../docs/event-entry-census.md#t2234--dix-ouvertures-immédiates-f-en-mode-0).
 - Commit : `feat(gameplay): port ten immediate menu dialogues`
 
+#### 🧪 T2.2.35 — Porter les trois ouvertures F immédiates sans orientation
+
+- Préconditions : base `067cdf57`, export déjà autorisé en lecture seule et groupe proposé en T2.2.34. Aucun lancement du jeu ou de l’éditeur, aucune copie d’asset ni publication de rapport brut.
+- Périmètre reconfirmé avant activation : `202/Entities/4/F:131 → M202_S004`, `225/Entities/1/F:130 → M225_S001`, `262/Entities/2/F:131 → M262_S002`. Le record 2 de 202 partage F:131 mais possède un autre slot : il reste exclu.
+- Vérifier la direction inchangée, `MessageBox`, le refus sans continuation et la couverture de 225, sans retrait du compagnon. Le refus à la première instruction conserve le marqueur d'attente partagé ; une ouverture acceptée le consomme.
+- Conserver les neuf exclusions et les variantes voisines. Comparer les chemins natif et legacy sur fixture et export. Proposer un prochain groupe avec rendement mesuré sans l’activer.
+- Aucun changement moteur, sauvegarde, format, compagnon ou export ni début de T2.3.
+- Résultat : trois admissibles portés et neuf exclus interprétés, 225 à 2/2 ; build réussi, 543 tests sans export et 150 sur export. [Preuves, recette et proposition partagée mode 0](../../docs/event-entry-census.md#t2235--trois-ouvertures-locales-immédiates-f-sans-orientation).
+- Commit : `feat(gameplay): port three immediate dialogues without facing`
+
 ### ⏳ T2.3 — Porter les comportements IA restants par famille
 
 - Objectif : remplacer la part d'IA qui dépend encore des programmes PSX, sans réécrire les handlers natifs qui conviennent.

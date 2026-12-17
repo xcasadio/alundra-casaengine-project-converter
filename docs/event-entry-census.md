@@ -1293,6 +1293,76 @@ Le différentiel devra notamment vérifier que la direction est
 préservée même en cas de boîte occupée, sans réutiliser l'orientation
 des ports de ce lot.
 
+## T2.2.35 : trois ouvertures locales immédiates F sans orientation
+
+Sur **12 correspondances graphiques**, les **3 admissibles** de
+[T2.2.34](#t2234--dix-ouvertures-immédiates-f-en-mode-0) sont portées :
+`202/Entities/4/F:131 → M202_S004`, `225/Entities/1/F:130 → M225_S001`
+et `262/Entities/2/F:131 → M262_S002`. Le contrôle en lecture seule
+reconfirme le record F seul, activé sur toute la grille, le préfab
+et son proxy sans programme sprite actif, le corps strict
+`0x0D (local, mode 1) → 0xFF` et la première page en Yarn source et
+compilé. Les racines de carte recensées sont résolues, sans site de
+naissance par record ni réaffectation `0x40`/`0x41` accessible.
+
+La direction ne change pas, y compris au moment de préparer le
+locuteur. Le directeur ne pose **MessageBox** qu'à l'ouverture
+acceptée. Un refus à la première instruction conserve le marqueur
+d'attente partagé, contrairement au F orienté qui le consomme déjà
+en avançant après l'orientation. Une ouverture acceptée, y compris
+le parcours sans présentateur, consomme ce marqueur sans poser de
+continuation : il faut une nouvelle prise F après un refus.
+
+**225 est à 2/2** des références de bytecode de carte recensées :
+le record 0 (`F:129`) reste orienté et le record 1 (`F:130`) ne l'est
+pas. Le compagnon reste nécessaire au bootstrap. Les **neuf exclusions**
+restent interprétées : `202/2`, `210/1`, `224/1`, `235/1` et `246/1`
+ont un autre slot de record ; `84/47`, `411/47`, `422/1` et `423/27`
+n'ont pas de naissance au chargement prouvée et leurs cartes ont des
+sites dynamiques et des programmes sprite voisins non qualifiés.
+En particulier, `202/2` partage `F:131` avec le record 4 porté : le
+numéro d'entrée seul ne suffit pas à sélectionner le natif.
+
+Build réussi : **543 tests sans export et 150 sur export en lecture
+seule**. Le [harnais](../Alundra.Tests/Arcs/ImmediateLocalDialogueTests.cs)
+rejoue chaque tuple en natif et legacy avec le directeur réel :
+direction préservée avec le héros des deux côtés, `MessageBox` seul,
+refus sans ouverture ni nouvelle trace native, puis nouvelle prise
+et ouverture. Les fixtures vérifient le marqueur avant et après
+l'instruction, les flags inchangés hors dialogue et les alias ; sur
+export, les neuf exclus exécutent leur bytecode. Les différentiels
+de modes 0 et 1 orientés restent dans la même sélection.
+
+**Recette en jeu non exécutée (🧪).** Vérifier l'accès aux trois
+locuteurs et la fermeture du dialogue par le joueur, notamment les
+deux comportements distincts sur 225. Aucun moteur, format,
+compagnon, export ou sauvegarde n'a changé.
+
+**Prochain groupe proposé, non activé : ouverture partagée immédiate
+en mode 0 sans orientation.** Le graphe `0x0D (partagé, mode 0) → 0xFF`
+compte 56 références F locales directes. Neuf propriétaires sur neuf
+cartes passent les contrôles de chargement, de préfab, de corps, de
+sites dynamiques et de nœud partagé `Shared_S009` dans `Shared.yarn`
+et `Shared.dialogue`. Les autres programmes sprite rencontrés sur
+ces cartes appartiennent au livre de sauvegarde (type 237), dont
+le dispatch C/F n'installe pas de programme de carte et ne fait pas
+naître de record ; son dialogue ETC et son contrôle restent distincts.
+Les 47 autres correspondances ne sont pas proposées. Le différentiel
+futur devra observer la résolution de l'asset partagé, la direction
+inchangée et le bit menu, sans déclencher le parcours de sauvegarde.
+
+| Carte | Record / F | Références de bytecode de carte recensées |
+| --- | --- | ---: |
+| 170 | `0/F:133` | 3 |
+| 177 | `2/F:130` | 2 |
+| 184 | `2/F:130` | 2 |
+| 187 | `3/F:131` | 5 |
+| 194 | `4/F:132` | 7 |
+| 206 | `3/F:131` | 4 |
+| 213 | `3/F:131` | 5 |
+| 227 | `3/F:131` | 6 |
+| 238 | `3/F:131` | 3 |
+
 ## Reproduire sans publier le rapport brut
 
 Dans PowerShell, depuis le dépôt, désigner l’export autorisé. Les

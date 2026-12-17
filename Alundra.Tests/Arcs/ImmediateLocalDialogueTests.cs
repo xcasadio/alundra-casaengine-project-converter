@@ -19,6 +19,7 @@ public sealed class ImmediateLocalDialogueTests
 {
     private const int C = ScriptHelper.ProgramCTick, F = ScriptHelper.ProgramFInteract;
     private const int TickPc = 1, InteractPc = 8;
+    private const int PendingScratchMarker = 71;
     private const uint Marker = 0x8006, MarkerMask = 1 << 6, OtherControl = GameState.PlayerControlBits.ForcedWeapon;
     private const uint Box = GameState.PlayerControlBits.MessageBox;
     private const uint Menu = GameState.PlayerControlBits.MenuOpen;
@@ -67,6 +68,11 @@ public sealed class ImmediateLocalDialogueTests
         { 228, 1, 130, 2 }, { 239, 0, 129, 0 }, { 243, 2, 131, 2 },
     };
 
+    public static TheoryData<int, int, int, int> EntriesWithoutFacing => new()
+    {
+        { 202, 4, 131, 4 }, { 225, 1, 130, 1 }, { 262, 2, 131, 2 },
+    };
+
     [Theory]
     [MemberData(nameof(Entries))]
     public void SyntheticEntryMatchesLegacy(int map, int record, int program, int node)
@@ -77,12 +83,17 @@ public sealed class ImmediateLocalDialogueTests
     public void SyntheticMenuEntryMatchesLegacy(int map, int record, int program, int node)
         => CompareSynthetic(map, record, program, node, mode: 0);
 
-    private static void CompareSynthetic(int map, int record, int program, int node, int mode)
+    [Theory]
+    [MemberData(nameof(EntriesWithoutFacing))]
+    public void SyntheticEntryWithoutFacingMatchesLegacy(int map, int record, int program, int node)
+        => CompareSynthetic(map, record, program, node, mode: 1, faceHero: false);
+
+    private static void CompareSynthetic(int map, int record, int program, int node, int mode, bool faceHero = true)
     {
         string title = $"M{map}_S{node:000}";
-        var fixture = (SyntheticDocument(map, node, mode),
+        var fixture = (SyntheticDocument(map, node, mode, faceHero),
             DialogueTestAssets.BuildMultiNode("Fixture", (title, ["Synthetic[flag id=6/]"])));
-        Compare(() => fixture, record, program, title, mode, synthetic: true);
+        Compare(() => fixture, record, program, title, mode, faceHero, synthetic: true);
     }
 
     [Theory]
@@ -95,16 +106,22 @@ public sealed class ImmediateLocalDialogueTests
     public void ExportedEntryMenuMatchesLegacy(int map, int record, int program, int node)
         => CompareExported(map, record, program, node, mode: 0);
 
-    private static void CompareExported(int map, int record, int program, int node, int mode)
+    [Theory]
+    [MemberData(nameof(EntriesWithoutFacing))]
+    public void ExportedEntryWithoutFacingMatchesLegacy(int map, int record, int program, int node)
+        => CompareExported(map, record, program, node, mode: 1, faceHero: false);
+
+    private static void CompareExported(int map, int record, int program, int node, int mode, bool faceHero = true)
     {
         var root = DialogueTestAssets.FindExportRoot();
         Compare(() =>
         {
             var fixture = DialogueTestAssets.LoadExportedMap(root, map);
             int entry = fixture.Document.EventCodesFTable[program & 0x7f];
-            Assert.Equal(new[] { 0x27, 0x0d, 0x80 | node, mode, 0xff }, fixture.Document.Codes[entry..(entry + 5)]);
+            var body = ImmediateBody(node, mode, faceHero);
+            Assert.Equal(body, fixture.Document.Codes[entry..(entry + body.Length)]);
             return fixture;
-        }, record, program, $"M{map}_S{node:000}", mode, synthetic: false);
+        }, record, program, $"M{map}_S{node:000}", mode, faceHero, synthetic: false);
     }
 
     [Theory]
@@ -135,8 +152,15 @@ public sealed class ImmediateLocalDialogueTests
     [InlineData(265, 1, 130)]
     [InlineData(267, 0, 129)]
     [InlineData(358, 0, 130)]
-    [InlineData(225, 1, 130)]
-    [InlineData(262, 2, 131)]
+    [InlineData(84, 47, 175)]
+    [InlineData(202, 2, 131)]
+    [InlineData(210, 1, 130)]
+    [InlineData(224, 1, 130)]
+    [InlineData(235, 1, 130)]
+    [InlineData(246, 1, 130)]
+    [InlineData(411, 47, 175)]
+    [InlineData(422, 1, 129)]
+    [InlineData(423, 27, 155)]
     [InlineData(169, 1, 130)]
     [InlineData(169, 2, 131)]
     [InlineData(176, 2, 131)]
@@ -166,7 +190,7 @@ public sealed class ImmediateLocalDialogueTests
     }
 
     private static void Compare(Func<(EventProgramDocument Document, DialogueAsset Asset)> load, int record, int program,
-        string title, int mode, bool synthetic)
+        string title, int mode, bool faceHero, bool synthetic)
     {
         var director = DialogueDirector.Instance;
         uint openedBit = mode == 0 ? Menu : Box;
@@ -190,6 +214,7 @@ public sealed class ImmediateLocalDialogueTests
             director.AttachToWorld(new DialogueService(), scene.GameState);
             director.InstallForMapEntry();
             int fStart = document.EventCodesFTable[program & 0x7f];
+            int dialoguePc = faceHero ? fStart + 1 : fStart;
             var expectedFlags = (uint[])scene.GameState.GameFlags.Clone();
             var temporary = (uint[])scene.GameState.TemporaryFlags.Clone();
             if (synthetic)
@@ -225,7 +250,7 @@ public sealed class ImmediateLocalDialogueTests
             var afterClose = scene.Observe();
             scene.Player.PosY = -scene.Player.PosY;
             Interact(busy: false);
-            Assert.NotEqual(scene.Attempts[0].Direction, scene.Attempts[1].Direction);
+            Assert.Equal(!faceHero, scene.Attempts[0].Direction == scene.Attempts[1].Direction);
             Assert.Equal((title, mode, scene.Attempts[1].Direction, OtherControl), Assert.Single(scene.Opens));
             Assert.Equal(busySerial + 1, director.OpenSerial);
             Assert.Equal(OtherControl | openedBit, scene.GameState.PlayerControlFlags);
@@ -272,18 +297,19 @@ public sealed class ImmediateLocalDialogueTests
             void Interact(bool busy)
             {
                 var previousControl = scene.GameState.PlayerControlFlags;
-                scene.Runner.SharedProgramStateForTests.Parameters[1] = 71;
+                var previousDirection = scene.Actor.TargetDirection;
+                scene.Runner.SharedProgramStateForTests.Parameters[1] = PendingScratchMarker;
                 scene.Runner.SharedProgramStateForTests.Result = 42;
                 scene.Interact();
                 Assert.Equal((0, 0, 0, 0, 5), (scene.Player.ForceX, scene.Player.ForceY, scene.Player.ForceStepX,
                     scene.Player.ForceStepY, scene.Player.ForceZ));
-                Assert.Equal(0, scene.Runner.SharedProgramStateForTests.Parameters[1]);
+                Assert.Equal(busy && !faceHero ? PendingScratchMarker : 0, scene.Runner.SharedProgramStateForTests.Parameters[1]);
                 Assert.Equal(42, scene.Runner.SharedProgramStateForTests.Result);
                 uint facing = ScriptHelper.GetDirectionToTarget(scene.Player.PosX, scene.Player.PosY);
-                Assert.Equal(facing, scene.Actor.TargetDirection);
+                Assert.Equal(faceHero ? facing : previousDirection, scene.Actor.TargetDirection);
                 if (scene.Director != null)
                 {
-                    Assert.Equal((facing, previousControl), scene.Attempts[^1]);
+                    Assert.Equal((scene.Actor.TargetDirection, previousControl, faceHero ? 0 : PendingScratchMarker), scene.Attempts[^1]);
                 }
 
                 if (native)
@@ -292,10 +318,10 @@ public sealed class ImmediateLocalDialogueTests
                 }
                 else
                 {
-                    Assert.Equal(busy ? [fStart, fStart + 1] : new[] { fStart, fStart + 1, fStart + 4 },
-                        scene.Trace.Select(step => step.CodeIndex));
+                    int[] steps = busy ? [dialoguePc] : [dialoguePc, dialoguePc + 3];
+                    Assert.Equal(faceHero ? [fStart, .. steps] : steps, scene.Trace.Select(step => step.CodeIndex));
                     Assert.All(scene.Trace, step => Assert.Equal(F, step.ProgramSlot));
-                    Assert.Equal(busy ? 0 : 3, scene.Trace[1].Size);
+                    Assert.Equal(busy ? 0 : 3, scene.Trace[faceHero ? 1 : 0].Size);
                 }
             }
         }
@@ -327,6 +353,9 @@ public sealed class ImmediateLocalDialogueTests
     [InlineData(173, 0, F, 130)]
     [InlineData(173, 0, F, 1)]
     [InlineData(173, 0, C, 129)]
+    [InlineData(202, 4, F, 3)]
+    [InlineData(225, 1, C, 130)]
+    [InlineData(262, 2, F, 130)]
     public void OtherTuplesStayInterpreted(int map, int record, int slot, int program)
     {
         var scene = new Scene(true, record, program, SyntheticDocument(map, 0), null);
@@ -336,7 +365,13 @@ public sealed class ImmediateLocalDialogueTests
         Assert.All(scene.Trace, step => Assert.Equal(slot, step.ProgramSlot));
     }
 
-    private static EventProgramDocument SyntheticDocument(int map, int node, int mode = 1)
+    private static int[] ImmediateBody(int node, int mode, bool faceHero)
+    {
+        int[] open = [0x0d, 0x80 | node, mode, 0xff];
+        return faceHero ? [0x27, .. open] : open;
+    }
+
+    private static EventProgramDocument SyntheticDocument(int map, int node, int mode = 1, bool faceHero = true)
     {
         var end = Enumerable.Repeat(0, 9).ToArray();
         return new EventProgramDocument
@@ -348,7 +383,7 @@ public sealed class ImmediateLocalDialogueTests
             EventCodesDTable = end,
             EventCodesETable = end,
             EventCodesFTable = Enumerable.Repeat(InteractPc, 9).ToArray(),
-            Codes = [0xff, 0x37, 1, 0xff, 0xff, 0xff, 0xff, 0xff, 0x27, 0x0d, 0x80 | node, mode, 0xff],
+            Codes = [0xff, 0x37, 1, 0xff, 0xff, 0xff, 0xff, 0xff, .. ImmediateBody(node, mode, faceHero)],
         };
     }
 
@@ -378,7 +413,7 @@ public sealed class ImmediateLocalDialogueTests
                 OnOpenSpeaker = speaker =>
                 {
                     Assert.Same(Actor, speaker);
-                    Attempts.Add((Actor.TargetDirection, GameState.PlayerControlFlags));
+                    Attempts.Add((Actor.TargetDirection, GameState.PlayerControlFlags, Runner.SharedProgramStateForTests.Parameters[1]));
                 },
                 OnOpen = (openedAsset, title, mode) =>
                 {
@@ -409,7 +444,7 @@ public sealed class ImmediateLocalDialogueTests
         public FakeDialogueDirector Dialogue { get; }
         public IDialogueDirector? Director { get; set; }
         IDialogueDirector? IEntityWorldContext.DialogueDirector => Director;
-        public List<(uint Direction, uint Control)> Attempts { get; } = [];
+        public List<(uint Direction, uint Control, int ScratchMarker)> Attempts { get; } = [];
         public List<(string? Node, int Mode, uint Direction, uint Control)> Opens { get; } = [];
         public List<EventTraceRecord> Trace { get; } = [];
 
