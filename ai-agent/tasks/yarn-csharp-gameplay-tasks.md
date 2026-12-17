@@ -543,6 +543,13 @@ Faire du `.yarn` la seule source d'auteur des dialogues et remplacer les événe
 - Retirer l'activation avant le commit tests/docs. Aucun changement de production, moteur, compagnon, sauvegarde ou export ; 242 inchangée, pas de T2.3.
 - Validation : quatre cas réussis dans chaque build, deux empreintes concordantes hors `F:133`, témoin natif négatif sans activation. Après retrait : build solution et 221 tests ciblés réussis. [Procédure et limites](../../docs/event-entry-census.md#t2245--différentiel-natiflegacy-du-menu-de-220) : seul le port de `220/Entities/5/F:133` est proposé séparément ; recette en jeu en attente.
 
+#### 🧪 T2.2.46 — Porter le menu du record 5 de 220
+
+- Départ `149651bf`. Activer seulement `220/Entities/5/F:133` pour `Shared_S009` en mode 0 sans rotation ; garder 242, les B/C et les F voisins interprétés.
+- Comparer les deux visites dans le même build, dispatch par défaut contre famille désactivée par le mécanisme de test existant. Vérifier les quatre prises, la naissance, le F automatique, le relais et les demandes de départ. Recompter la famille sur export en lecture seule.
+- Aucun changement moteur, compagnon, sauvegarde ou export ; pas de T2.3 ni de push. Recette en jeu en attente.
+- Validation : 16 natifs sur 56, 40 exclusions exactes ; build et 231 tests ciblés réussis. [Différentiel permanent et limites](../../docs/event-entry-census.md#t2246--seul-le-f-du-record-5-de-220-devient-natif). Seule la qualification de `163/Entities/9/F:135` est proposée, sans port, en s'appuyant sur le producteur rejoué par A8 ; 242 reste en attente de preuve après la marche sous verrou.
+
 ### ⏳ T2.3 — Porter les comportements IA restants par famille
 
 - Objectif : remplacer la part d'IA qui dépend encore des programmes PSX, sans réécrire les handlers natifs qui conviennent.

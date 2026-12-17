@@ -96,6 +96,22 @@ internal sealed class ArcRun : IDisposable
 
     public EventProgramRunner Runner { get; }
 
+    public void ConfigureImmediateDialogueDispatch(bool native)
+    {
+        Assert.True(Runner.ImmediateLocalDialoguesEnabled);
+        if (native)
+        {
+            return;
+        }
+
+        // The real world constructs its runner; use the existing init-only switch before its first tick.
+        var family = typeof(EventProgramRunner).GetProperty(nameof(EventProgramRunner.ImmediateLocalDialoguesEnabled),
+            BindingFlags.Instance | BindingFlags.NonPublic)
+            ?? throw new InvalidOperationException("The legacy comparison requires the existing family switch.");
+        family.SetValue(Runner, false);
+        Assert.False(Runner.ImmediateLocalDialoguesEnabled);
+    }
+
     /// <summary>Frames run so far.</summary>
     public int Frame { get; private set; }
 

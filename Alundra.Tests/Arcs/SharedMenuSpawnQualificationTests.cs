@@ -2,7 +2,6 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
-using System.Security.Cryptography;
 using System.Text.Json;
 using Alundra.Dialogues;
 using Alundra.Entities;
@@ -16,13 +15,12 @@ using Alundra.Transitions;
 using CasaEngine.Framework.Assets;
 using CasaEngine.Framework.Assets.TileMap;
 using Xunit;
-using Xunit.Abstractions;
 using Control = Alundra.Session.GameState.PlayerControlBits;
 
 namespace Alundra.Tests.Arcs;
 
 [Collection(MusicPlayerSingletonCollection.Name)]
-public sealed class SharedMenuSpawnQualificationTests(ITestOutputHelper output)
+public sealed class SharedMenuSpawnQualificationTests
 {
     private const int B = ScriptHelper.ProgramBMap, F = ScriptHelper.ProgramFInteract;
     private const uint InoaGate = 0x0037, InoaContact = 0x8003, SeptimusDone = 0x0120, SeptimusCue = 0x83e8;
@@ -54,31 +52,36 @@ public sealed class SharedMenuSpawnQualificationTests(ITestOutputHelper output)
     }
 
     [Fact]
-    public void Map220NewbornUsesItsOwnTouchProgramAndReturnsOnRevisit()
+    public void Map220NativeMenuMatchesLegacyAcrossBirthAndRevisit()
     {
         var export = Load(220);
-        bool expectNative = Environment.GetEnvironmentVariable("ALUNDRA_MAP220_EXPECT_NATIVE") == "1";
-        var first = RunMap220Visit(export, [(int)InoaGate], expectNative);
-        var revisit = RunMap220Visit(export, first.PersistentFlags, expectNative);
-        Assert.Equal(first.Page, revisit.Page);
-        output.WriteLine($"map220-first={first.Digest}");
-        output.WriteLine($"map220-revisit={revisit.Digest}");
+        var legacy = RunMap220Visits(native: false);
+        var native = RunMap220Visits(native: true);
+        AssertSameVisit(legacy.First, native.First);
+        AssertSameVisit(legacy.Revisit, native.Revisit);
+
+        (Map220Visit First, Map220Visit Revisit) RunMap220Visits(bool native)
+        {
+            var first = RunMap220Visit(export, [(int)InoaGate], native);
+            var revisit = RunMap220Visit(export, first.PersistentFlags, native);
+            Assert.Equal(first.BeforeBirth.Page, revisit.BeforeBirth.Page);
+            return (first, revisit);
+        }
     }
 
-    private static (string Page, int[] PersistentFlags, string Digest) RunMap220Visit(
-        Export export, int[] flags, bool expectNative)
+    private static Map220Visit RunMap220Visit(Export export, int[] flags, bool native)
     {
         using var arc = Enter(export, flags);
-        Assert.True(arc.Runner.ImmediateLocalDialoguesEnabled);
+        arc.ConfigureImmediateDialogueDispatch(native);
         Assert.False(HasFlag(InoaContact));
         Assert.Null(arc.EntityByRecord(export.Newborn));
         var candidate = Find(arc, export.Candidate);
-        var before = OpenCandidate(arc, export, candidate, expectNative);
+        var before = OpenCandidate(arc, export, candidate, native);
         Assert.DoesNotContain(arc.Trace, t => t.Opcode == 0x2d);
         var newcomer = TriggerBirth(arc, export);
         Assert.True(HasFlag(InoaGate));
         Assert.Equal(0u, ArcRun.State.PlayerControlFlags);
-        var after = OpenCandidate(arc, export, candidate, expectNative);
+        var after = OpenCandidate(arc, export, candidate, native);
         Assert.Equal(before.Page, after.Page);
         Assert.Same(newcomer, arc.EntityByRecord(export.Newborn));
 
@@ -98,20 +101,22 @@ public sealed class SharedMenuSpawnQualificationTests(ITestOutputHelper output)
         bool IsCandidateF(ArcInstruction t) => t.Slot == F && t.ProgramStart == export.CandidateF;
         bool IsOpeningFrame(ArcInstruction t) => t.Frame == before.Frame || t.Frame == after.Frame;
         Assert.DoesNotContain(arc.Trace, t => IsCandidateF(t) && !IsOpeningFrame(t));
-        var comparison = new
-        {
-            EntryFlags = flags,
-            Trace = arc.Trace.Where(t => !(IsCandidateF(t) && IsOpeningFrame(t))).ToArray(),
-            arc.Frame,
-            arc.Runner.ScriptRunCount,
-            BeforeBirth = before,
-            AfterBirth = after,
-            Arrival = arrival,
-            PersistentFlags = persistentFlags,
-        };
-        var bytes = JsonSerializer.SerializeToUtf8Bytes(comparison, new JsonSerializerOptions { IncludeFields = true });
-        return (before.Page, persistentFlags, Convert.ToHexString(SHA256.HashData(bytes)));
+        return new Map220Visit(before, after, arc.Frame, arc.Runner.ScriptRunCount, arrival, persistentFlags,
+            arc.Trace.Where(t => !(IsCandidateF(t) && IsOpeningFrame(t))).ToArray());
     }
+
+    private static void AssertSameVisit(Map220Visit legacy, Map220Visit native)
+    {
+        Assert.Equal(legacy.BeforeBirth, native.BeforeBirth);
+        Assert.Equal(legacy.AfterBirth, native.AfterBirth);
+        Assert.Equal((legacy.Frame, legacy.ScriptRuns, legacy.Arrival), (native.Frame, native.ScriptRuns, native.Arrival));
+        Assert.Equal(legacy.PersistentFlags, native.PersistentFlags);
+        Assert.Equal(legacy.RemainingTrace, native.RemainingTrace);
+    }
+
+    private sealed record Map220Visit(MenuTake BeforeBirth, MenuTake AfterBirth, int Frame, int ScriptRuns,
+        (uint MapIndex, int PosX, int PosY, int PosZ, uint AnimationId, uint DirectionId, int EffectId) Arrival,
+        int[] PersistentFlags, ArcInstruction[] RemainingTrace);
 
     [Fact]
     public void Map242BirthAndScriptedMessageOccurUnderLockAndRepeatWithoutCompletion()

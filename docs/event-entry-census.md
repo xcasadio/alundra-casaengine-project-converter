@@ -1948,62 +1948,14 @@ installation ; son producteur sur 221 n'est pas rejoué. Ni le chargement
 de 358, ni le vrai retour sur 220, le rendu ou l'audio ne sont testés.
 La qualification de 242 reste celle de T2.2.44.
 
-### Rejouer le différentiel de 220
-
-Dans un worktree isolé et propre, reprendre `$export` de T2.2.43.
-`ALUNDRA_MAP220_EXPECT_NATIVE` change **seulement l'assertion du test** ;
-le runner utilise son vrai sélecteur par défaut. Le test exige à chacune
-des quatre prises `0x0D, 0xFF` dans le F legacy ou aucune instruction
-dans le F natif. Il refuse toute trace du F cible hors de ces prises.
-Les empreintes SHA-256 couvrent les instructions restantes dans l'ordre
-(avec tick, slot, début du programme, PC, opcode et résultat de dispatch),
-les ticks et données des prises, le nombre d'appels de scripts,
-les persistants pertinents et la demande de départ. Seul `F:133` est
-exclu, aux ticks des prises déjà contrôlées ; `F:132`, tous les B et le
-reste de la trace sont conservés.
-
-```powershell
-function Get-Map220Digests([int]$expectNative) {
-    dotnet build .\Alundra.Tests --nologo -v:q --no-restore | Out-Host
-    if ($LASTEXITCODE) { throw 'Compilation échouée' }
-    $result = dotnet test .\Alundra.Tests --no-build `
-        -e "ALUNDRA_DIALOGUE_TEST_EXPORT=$export" `
-        -e "ALUNDRA_MAP220_EXPECT_NATIVE=$expectNative" `
-        --filter 'FullyQualifiedName~Map220NewbornUsesItsOwnTouchProgramAndReturnsOnRevisit' `
-        --logger 'console;verbosity=detailed'
-    if ($LASTEXITCODE) { $result | Out-Host; throw 'Différentiel échoué' }
-    $digests = @($result | ForEach-Object { $_.Trim() } |
-        Where-Object { $_ -match '^map220-(first|revisit)=[A-F0-9]{64}$' })
-    if ($digests.Count -ne 2 -or @($digests | Where-Object { $_ -like 'map220-first=*' }).Count -ne 1) {
-        throw 'Empreintes des deux visites manquantes'
-    }
-    $digests
-}
-
-$legacy = Get-Map220Digests 0
-```
-
-Ajouter temporairement `or (220, 5, 133)` au groupe qui retourne
-`(SharedMenuOperand, ImmediateMenuMode, FaceHero: false)` dans
-`Alundra/Events/EventProgramRunner.ImmediateLocalDialogues.cs`, sans
-modifier aucun autre tuple. Puis, dans la même session PowerShell :
-
-```powershell
-$native = Get-Map220Digests 1
-if (Compare-Object $legacy $native) { throw 'Différence hors du F cible' }
-```
-
-Retirer uniquement le tuple temporaire, vérifier que le fichier du
-sélecteur ne contient aucun changement et rebâtir. Les tests de la
-branche non modifiée attendent le dispatch legacy ; la variable seule
-ne satisfait pas l'attente native. Aucun crochet de production n'est
-nécessaire.
-
-**Résultat :** les quatre tests ciblés passent dans les deux builds.
+**Résultat de l'essai temporaire :** les quatre tests ciblés passent
+dans les deux builds.
 Le témoin sans tuple échoue bien si l'on demande l'attente native :
 les opcodes `0x0D` et `0xFF` sont encore présents aux PC 268 et 271.
 Après activation temporaire, les deux empreintes concordent avec celles
-du build legacy :
+du build legacy. Elles portaient sur la trace ordonnée hors du seul F
+cible, ainsi que sur les prises, le nombre d'appels, les persistants et
+la demande de départ :
 
 ```text
 map220-first=50517EBE315A80DCA26107EE6B12108AC3D20AC4EE7291EB9668D82BCA49F033
@@ -2019,7 +1971,70 @@ Le différentiel justifie de **proposer séparément le port du seul
 comparaison. La proposition est bornée à la progression fournie et à
 la demande de départ observée ; elle ne concerne ni le bloc, ni son F,
 ni les B, ni 242. Rien n'est activé dans ce lot. **Recette en jeu en
-attente (🧪)** selon T2.2.44.
+attente (🧪)** selon T2.2.44. La procédure à deux builds est remplacée
+par le test ci-dessous.
+
+## T2.2.46 : seul le F du record 5 de 220 devient natif
+
+Seul `220/Entities/5/F:133` rejoint le sélecteur en mode 0 sans rotation
+vers `Shared_S009`. Les B/C, le F automatique `220/Entities/3/F:132` et
+les autres F voisins restent interprétés. 242 reste inchangée.
+
+Sur l'export en lecture seule, le recensement des racines `Entities/F`
+au corps immédiat `0x0D, opérande partagé, 0x00, 0xFF`, joint aux
+tuples du sélecteur, confirme **16 natifs sur 56**. Les **40 exclus**
+correspondent exactement aux tuples et opérandes de
+`ExportedEntryOutsideSharedMenuPortStaysInterpreted` ; leurs tests
+observent encore l'ouverture interprétée. Le tuple 220 rejoint les
+cas synthétiques et exportés de `Shared_S009`.
+
+Le [différentiel permanent](../Alundra.Tests/Arcs/SharedMenuSpawnQualificationTests.cs)
+crée un monde par visite et par mode dans le **même build**. Il garde le
+vrai dispatch par défaut du côté natif. Côté legacy, `ArcRun` désactive
+la famille des dialogues immédiats avant le premier tick avec la même
+propriété interne de runner qu'en T2.2.43. Aucun crochet de production,
+aucune variable d'attente et aucun patch temporaire ne sont nécessaires.
+
+Chaque mode rejoue les quatre prises physiques du record 5 (avant et
+après naissance, dès l'entrée et à la revisite reconstruite). Le test
+vérifie la même première page, `MenuOpen` plutôt que `MessageBox`, la
+direction inchangée et le retour du contrôle. Il exige séparément le
+`0x0D` suivi de `0xFF` par prise legacy, et l'absence de trace de ce F
+en natif. Il compare ensuite directement les traces ordonnées en retirant
+seulement ce F aux ticks des prises vérifiées. La naissance, le F du bloc,
+le signal `0x8003`, la reprise du B et les deux demandes vers 358 restent
+dans la comparaison, avec les prises, les ticks, le nombre d'appels, les
+persistants et les coordonnées d'arrivée demandées.
+
+```powershell
+$export = 'D:\development\repo\alundra-casaengine-project-converter\alundra-project'
+dotnet build .\alundra-casaengine-project-converter.slnx --nologo -v:q --no-restore
+if ($LASTEXITCODE) { throw 'Compilation échouée' }
+dotnet test .\Alundra.Tests --no-build -e "ALUNDRA_DIALOGUE_TEST_EXPORT=$export" `
+    --filter 'FullyQualifiedName~SharedMenuSpawnQualificationTests|FullyQualifiedName~SharedMenuNeighborQualificationTests|FullyQualifiedName~ImmediateLocalDialogueTests.ExportedEntry|FullyQualifiedName~ImmediateLocalDialogueTests.SyntheticSharedMenuEntryMatchesLegacy|FullyQualifiedName~DialogueExportDifferentialTests|FullyQualifiedName~DialogueOpcodesProductionTests|FullyQualifiedName~DialogueOpcodeDispatchTests.Choice_0x44_First'
+```
+
+Build solution réussi, **231 tests ciblés** (221 sur export et 10
+scénarios synthétiques).
+
+**Recette en jeu en attente (🧪)** : `0x0037` est fourni sans rejouer son
+producteur sur 221. Les demandes de départ sont observées, mais 358 n'est
+pas chargée. La revisite est reconstruite, pas un vrai aller-retour ;
+le trajet continu, le rendu et l'audio restent hors preuve.
+
+**Suite mesurée, sans port :** qualifier le seul `163/Entities/9/F:135`
+(`Shared_S009`). Ses 18 racines sont résolues et le seul site dynamique
+est `MapEvents/0/B:129 +7` (PC 67), qui engendre Jess (record 0),
+pas le coffre (record 9). Le [harnais A8](../Alundra.Tests/Arcs/InoaAwakeningArcTests.cs)
+a été rejoué sans lancer le jeu, avec le chemin d'export autorisé fourni
+temporairement au test puis retiré : il couvre la séquence réelle avec
+`G0` initialement clair, le départ de Jess, la pose de `G0` et la
+restitution du contrôle. Il ne couvre pas la prise du coffre. Le lot
+suivant peut vérifier la non-prise sous verrou, puis le contact et la
+prise du record 9 après la séquence et à la revisite avec `G0` observé.
+Ne pas injecter une prise avant naissance si le verrou l'empêche. Pour
+242, le prérequis reste de reproduire la fin réelle de la marche à `+86`
+et la restitution du contrôle.
 
 ## Reproduire sans publier le rapport brut
 

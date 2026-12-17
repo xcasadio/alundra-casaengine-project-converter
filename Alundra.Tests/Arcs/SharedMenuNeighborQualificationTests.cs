@@ -2,7 +2,6 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
-using System.Reflection;
 using System.Text.Json;
 using Alundra.Dialogues;
 using Alundra.Entities;
@@ -54,7 +53,7 @@ public sealed class SharedMenuNeighborQualificationTests
             ArcRun.State.NumberOfItems[export.Item * 2 + 1] = earned;
             ArcRun.State.AddFlag(export.Signal, signal);
         });
-        ConfigureFamily(revisit.Runner, native);
+        revisit.ConfigureImmediateDialogueDispatch(native);
         Assert.False(HasFlag(ArcRun.State, export.Signal));
         AssertMovementGatesClear();
         Assert.Equal(1, PlayerManager.GetNumberOfItem(ArcRun.State, export.Item));
@@ -83,7 +82,7 @@ public sealed class SharedMenuNeighborQualificationTests
         int map = export.Document.MapIndex;
         bool first = map == 199;
         using var arc = EnterWorld(export, [], first ? 13 : 14, first ? 19 : 18);
-        ConfigureFamily(arc.Runner, native);
+        arc.ConfigureImmediateDialogueDispatch(native);
         var anchor = Assert.IsType<EntityScriptProxy>(arc.EntityByRecord(0));
         var neighbor = Assert.IsType<EntityScriptProxy>(arc.EntityByRecord(first ? 2 : 3));
         var candidate = Assert.IsType<EntityScriptProxy>(arc.EntityByRecord(4));
@@ -254,21 +253,6 @@ public sealed class SharedMenuNeighborQualificationTests
             0, 0, 0, 1800, RealController: true, Prefabs: true,
             Arrival: new ArcArrival((x * 24 + 12) << 16, (y * 16 + 8) << 16, 1 << 20, GameState.ResetAnimationId, 0)),
             beforeInitialize: _ => beforeEntry?.Invoke(), exportRoot: export.Root);
-
-    private static void ConfigureFamily(EventProgramRunner runner, bool native)
-    {
-        Assert.True(runner.ImmediateLocalDialoguesEnabled);
-        if (native)
-        {
-            return;
-        }
-
-        // WorldProxy constructs its own runner. Set its existing init-only switch before the first tick.
-        var family = typeof(EventProgramRunner).GetProperty(nameof(EventProgramRunner.ImmediateLocalDialoguesEnabled),
-            BindingFlags.Instance | BindingFlags.NonPublic)
-            ?? throw new InvalidOperationException("The legacy comparison requires the existing family switch.");
-        family.SetValue(runner, false);
-    }
 
     private static void PlaceSouthOf(ArcRun arc, EntityScriptProxy actor) =>
         arc.PlaceHero(actor.PosX >> 16, (actor.PosY >> 16) + 30, actor.PosZ >> 16);
