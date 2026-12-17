@@ -8789,7 +8789,10 @@ concordent. Pas de naissance, de transition ni de nouveau F.
 
 ### Rejouer le différentiel
 
-Sur ce commit, avec l'export autorisé en lecture seule, lancer d'abord
+Cette procédure historique s'applique à `056fa7fe`. Sur la branche
+actuelle, utiliser le [différentiel permanent de T2.2.148](#t22148--seul-le-f-du-panneau-7-de-la-carte-7-devient-natif).
+
+Sur `056fa7fe`, avec l'export autorisé en lecture seule, lancer d'abord
 `Replay-Map7 0 $arcs`. Ajouter uniquement
 `(7, 7, 132) => (0x17, ImmediateMenuMode, FaceHero: false),`
 au sélecteur partagé de `EventProgramRunner.ImmediateLocalDialogues.cs`,
@@ -8819,6 +8822,64 @@ production, crochet de dispatch ou port livré.
 
 **Recette en jeu en attente (🧪)** : accès depuis une vraie entrée,
 rendus audio et visuel, branches actives, revisite et sauvegarde.
+
+## T2.2.148 : seul le F du panneau 7 de la carte 7 devient natif
+
+Seul `7/Entities/7/F:132 @1796 → Shared_S023` rejoint le sélecteur
+(`0x17`, mode 0 sans rotation). Le [recensement de T2.2.56](#t2256--seul-le-f-du-panneau-de-la-carte-4-devient-natif)
+confirme **483 cartes lisibles**, sans diagnostic de compagnon ou de
+balayage, et **39 natifs sur 56**. Les **17 exclusions** correspondent
+exactement aux tuples et opérandes de `ExportedEntryOutsideSharedMenuPortStaysInterpreted`.
+Seul 7/7 en sort ; 7/8 et 358/12 restent interprétés.
+
+[`Map7SignQualificationTests`](../Alundra.Tests/Arcs/Map7SignQualificationTests.cs)
+rejoue la même prise sud depuis `(138,144,48)` dans un seul build :
+natif par défaut, puis legacy via `ArcRun.ConfigureImmediateDialogueDispatch(native: false)`
+avant le premier tick. Le banc compare directement les **92 états**
+(0–91) et les **568 instructions ordonnées**, sans variable ni empreinte.
+Il vérifie d'abord que le seul F du legacy est `0x0D @1796` et
+`0xFF @1799` au tick 7 et que la trace native ne contient aucun F.
+Seule cette paire legacy est masquée ; les gardes de collision, latch,
+acteur actif et ouverture excluent toute autre interaction F.
+
+Dans les deux modes : sept pas jusqu'au contact exclusif à `Y=135`,
+latch puis `Shared_S023_p0` avec `MenuOpen` sans `MessageBox`, direction
+`0` contre `0x1E` vers le héros, contrôle rendu à 89 et recul à 91
+avec latch libéré. Un A, dix B, deux C, quatre effets au chargement,
+deux cellules modifiées, `G0x0583/T0x85E7` et 13 demandes audio
+dégradées concordent, sans naissance ni transition.
+
+Build solution et **332 tests ciblés**, dont les bancs 8/20 et 8/21,
+le témoin sable à sept pas et les bancs 12, 15 et 16 :
+
+```powershell
+dotnet build .\alundra-casaengine-project-converter.slnx --nologo -v:q --no-restore -clp:ErrorsOnly
+if ($LASTEXITCODE) { throw 'Compilation échouée' }
+dotnet test .\Alundra.Tests --no-build -e "ALUNDRA_DIALOGUE_TEST_EXPORT=$export" `
+    --filter 'FullyQualifiedName~Map7SignQualificationTests|FullyQualifiedName~Map8SignQualificationTests|FullyQualifiedName~Map12SignQualificationTests|FullyQualifiedName~Map15SignQualificationTests|FullyQualifiedName~Map16SignQualificationTests|FullyQualifiedName~ImmediateLocalDialogueTests'
+```
+
+**Recette en jeu en attente (🧪)** : accès depuis une vraie entrée,
+rendus audio et visuel, branches actives, revisite, sauvegarde et
+rechargement.
+
+**Seul candidat suivant, borné statiquement et non rejoué :**
+`7/Entities/8/F:133 @1800 → Shared_S024` (`0D 18 00 FF`).
+Le record est activé au chargement, de même préfabriqué que 7/7, avec
+F pour seule racine. Ses coordonnées issues du record sont
+`(660,312,80)` avant ajustement runtime. Aucun des trois sites de
+naissance recensés sur la carte ne cible le record 8.
+
+Depuis `(666,327.5,80)`, les volumes de 7/7 reportés à cette pose
+donnent un affleurement à `Y=327`. Avec une vitesse max de `1.625 px`
+par tick, deux pas entiers couvriraient jusqu'à `Y=324.25`. L'empreinte
+`X=656..677`, `Y=317.25..335.5` reste dans les colonnes 27–28, rangées
+19–20 : hauteur 5 (Z80), pente brute `0x04`, walkability nulle,
+propriété de sol `0x10`. La rangée 21 descend à Z48 sous cette empreinte.
+Confirmer à froid les volumes, le champ et le masque live, la vitesse
+et l'absence de verrou ; arrêter au premier contact, obstacle, verrou
+ou après deux ticks Haut. Aucun accès, contact ni branche n'est
+établi par ce relevé ; ni rejeu ni port de 7/8.
 
 ## Reproduire sans publier le rapport brut
 

@@ -1259,6 +1259,13 @@ Faire du `.yarn` la seule source d'auteur des dialogues et remplacer les événe
 - Retirer le tuple, reconstruire et vérifier l'échec de la seule attente native puis la sélection ciblée, dont les bancs natifs 8/20, 8/21 et 12, 15, 16, et les 18 exclusions dont 358/12. Recette en jeu séparée et un commit tests/docs sans port ni push.
 - Validation : les deux builds concordent sur 92 états et 568 instructions ordonnées après retrait de la seule paire F au tick 7. Après restauration, seule la garde native 7/7 échoue sur cette paire ; avec l'attente legacy, 333 tests ciblés passent, dont les 18 exclusions exactes. [Différentiel et recette en jeu en attente](../../docs/event-entry-census.md#t22147--différentiel-natiflegacy-du-panneau-7-de-la-carte-7).
 
+#### 🧪 T2.2.148 — Activer seulement le panneau 7 de la carte 7
+
+- Départ `056fa7fe`. Activer uniquement `7/Entities/7/F:132 @1796 → Shared_S023` (`0x17`, mode 0 sans rotation), supprimer sa seule exclusion et recompter les 56 entrées résolues sur l'export en lecture seule.
+- Comparer les 92 états et les 568 instructions ordonnées dans le même build, natif par défaut et contretémoin interprété. Masquer seulement les deux F du tick 7 après preuve de leur présence exacte en legacy et de leur absence en natif.
+- Préserver les bancs 8, 12, 15 et 16. Build et tests ciblés, recette en jeu séparée et un commit sans push ; au plus une prochaine prise statique, sans rejeu ni autre port.
+- Validation : 92 états et 568 instructions ordonnées concordent après le seul masque `F @1796/@1799` au tick 7. Build et 332 tests ciblés réussis ; 483 cartes, 39/56 natifs et 17 exclusions exactes dont 7/8 et 358/12. Seule une prise sud de 7/8 est bornée statiquement, sans rejeu. [Recette en jeu en attente](../../docs/event-entry-census.md#t22148--seul-le-f-du-panneau-7-de-la-carte-7-devient-natif).
+
 ### ⏳ T2.3 — Porter les comportements IA restants par famille
 
 - Objectif : remplacer la part d'IA qui dépend encore des programmes PSX, sans réécrire les handlers natifs qui conviennent.
