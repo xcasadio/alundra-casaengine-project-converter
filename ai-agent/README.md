@@ -31,6 +31,7 @@ T2.2.71 : [seul le F du panneau 6 de la carte 9 devient natif](../docs/event-ent
 T2.2.72 : [lancer borné sur la carte 20, jusqu'à la naissance du record 2](../docs/event-entry-census.md#t2272--un-seul-lancer-au-pad-sur-la-carte-20) ; aucun panneau exercé ou porté, accès depuis l'entrée et suite du relais non qualifiés (🧪).
 T2.2.73 : [collecte en vol du record 2 sur la carte 20](../docs/event-entry-census.md#t2273--le-record-2-est-ramassé-avant-de-toucher-le-sol) ; le contrôle au sol reste faux jusqu'au retrait, fin de C non atteinte. Comportement en jeu non confirmé (🧪), aucun panneau proposé.
 T2.2.74 : [une retraite nord sur la carte 20](../docs/event-entry-census.md#t2274--une-retraite-nord-laisse-le-record-2-retomber) laisse le record 2 retomber et C se terminer dans le banc ; passif inchangé, qualification distincte d'un panneau proposée mais non exercée, comportement en jeu non confirmé (🧪).
+T2.2.75 : [record 5 de la carte 20 qualifié au pad](../docs/event-entry-census.md#t2275--qualification-au-pad-du-record-5-de-la-carte-20) avant/après le relais nord et sur revisite sans bombe ; toujours interprété, différentiel distinct proposé, trajet continu et recette en jeu non confirmés (🧪).
 
 | Fichier | Sujet | Reste à faire |
 |---|---|---|

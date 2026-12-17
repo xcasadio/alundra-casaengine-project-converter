@@ -747,6 +747,13 @@ Faire du `.yarn` la seule source d'auteur des dialogues et remplacer les événe
 - Export en lecture seule, sans repositionnement, nouvelle bombe, injection, panneau ni lancement de jeu ou d'éditeur. Build et régressions ciblées. Distinguer les résultats du banc de la recette en jeu et préserver la capture utile.
 - Validation : build et 401 tests ciblés réussis ; le passif reste inchangé. Après 30 ticks nord, mêmes explosion, prédicat et naissance, sans chevauchement ni collecte. Le témoin atteint `0x8D=1` et `0xFF` au tick de trace 307 et retombe à l'échantillon 308 ; les PV restent à 10. [Mesures, capture et proposition bornée distincte](../../docs/event-entry-census.md#t2274--une-retraite-nord-laisse-le-record-2-retomber). Accès depuis l'entrée et comportement en jeu non confirmés ; aucun panneau exercé ou activé.
 
+#### 🧪 T2.2.75 — Qualifier au pad le record 5 de la carte 20
+
+- Départ `02cc9198`. Sur export autorisé en lecture seule, reconfirmer `20/Entities/5/F:129 @664`, opérande `0x2D`, mode 0 sans rotation, et le nœud `Shared_S045`.
+- Mesurer une approche depuis une pose fournie et vérifier d'abord contact, latch et trace aux PC 664/667 au vrai pad. Si la prise fonctionne, comparer avant/après le lancer avec la retraite nord de T2.2.74, puis à la revisite reconstruite sans bombe. Relever les ticks, la page, la direction, `MenuOpen` distinct de `MessageBox`, la fermeture et la reprise du contrôle.
+- Conserver les deux régressions du relais. Aucun autre panneau exercé, aucun port, changement de production ou lancement de jeu ou d'éditeur. En cas d'écart, documenter son premier signe et la capture utile ; ne proposer un différentiel distinct que si le replay le justifie.
+- Validation : build et 402 tests ciblés réussis. Contact et latch du seul record 5, PC 664/667 aux ticks 5/426/5, page identique, `MenuOpen` sans `MessageBox`, fermeture au pad et contrôle rendu. Avec 30 ticks nord, naissance à 403, `0x8D=1` et fin de C à 420, retombée à l'échantillon 421 sans collecte ; revisite avec 406 prédicats faux. [Mesures, limites et capture](../../docs/event-entry-census.md#t2275--qualification-au-pad-du-record-5-de-la-carte-20). Différentiel distinct proposé, aucun port ; trajet continu et recette en jeu non confirmés.
+
 ### ⏳ T2.3 — Porter les comportements IA restants par famille
 
 - Objectif : remplacer la part d'IA qui dépend encore des programmes PSX, sans réécrire les handlers natifs qui conviennent.

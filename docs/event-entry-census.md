@@ -3878,6 +3878,73 @@ Reprendre la commande `Overworld20BombProbeTests` de
 détaillé : elle rejoue le passif et le témoin. Build et **401 tests
 ciblés** réussis avec le même filtre que T2.2.73.
 
+## T2.2.75 : qualification au pad du record 5 de la carte 20
+
+Sur l'export autorisé en lecture seule, `20/Entities/5/F:129`
+pointe à 664 sur `0D 2D 00 FF`. L'opérande `0x2D` ouvre
+`Shared_S045` en mode 0 sans rotation. Le nœud est présent dans
+`Shared.yarn` et dans le programme compilé de `Shared.dialogue` ;
+la page observée correspond à `line:Shared_S045_p0` convertie en
+font 3. Le panneau (sprite 254) est à `(636,856,32)`. Les cellules
+de l'approche sud sont à Z=32. Depuis la pose fournie
+`(636,878,32)`, cinq ticks Haut au vrai pad donnent un contact
+avec le record 5 à `(636,871,32)`. Carré renseigne le latch sur ce
+record et exécute `0x0D @664`, puis `0xFF @667` au même tick,
+sans forcer le contact, le latch, la sélection ou le dialogue.
+
+| Prise | Sélection et trace F | Fermeture au pad | Contrôle libre vérifié |
+|---|---:|---:|---:|
+| Avant le lancer | 5 | 112 | 113 |
+| Après la retombée et la fin de `C:129` | 426 | 533 | 534 |
+| Revisite reconstruite sans bombe | 5 | 112 | 113 |
+
+Les trois prises donnent la même page, le même contact et la même
+direction 0 du panneau. À l'ouverture le contrôle vaut
+`MenuOpen=0x08`, distinct de `MessageBox=0x10`, absent ici. Après
+fermeture, les bits reviennent à 0, sans réouverture ni rotation.
+Seuls les deux PC du record 5 apparaissent en F, aux trois prises.
+
+**Relais du parcours avec panneau.** Après la première fermeture,
+le banc fournit la pose `(1080,680,256)` de T2.2.74. Il garde trois
+ticks neutres et trois ticks Droite, lance une seule bombe à l'est
+au vrai pad, puis maintient Haut 30 ticks après la libération. Il
+ne repositionne plus aucun acteur jusqu'à la fin de C. La
+libération est mesurée à 157, la retraite se termine à 187 et la
+mèche expire à 361 (échantillons du banc). La boîte d'attaque et
+les positions sont inchangées. `0x62 @610` précède le premier
+prédicat au tick de trace 2 ; dans la fenêtre du relais après la
+prise, `0x95 @614` est évalué 266 fois et ne réussit qu'à 378.
+`0x8B @633` engendre le même record 2 à 403. Les volumes restent
+séparés sur Y d'au moins `1,125 + 1/65536` pixel : pas de collecte
+ni de perte de PV. Après 15 faux, `0x8D @652` renvoie `1` à 420 ;
+`0x59 @657` puis `0xFF @660` s'exécutent au même tick. Le record
+est au sol à `(1100,0625 ; 678,25 ; 272)` à l'échantillon 421 et
+reste présent après la seconde lecture, prise depuis la pose sud
+fournie. La revisite est une nouvelle instance `ArcRun` : 406
+prédicats faux jusqu'à 513 (400 ticks neutres après la prise et la
+reprise du contrôle), sans bombe, naissance, fin de C ni héritage
+de la première visite.
+
+**Limites.** La lecture du panneau et le relais sont démontrés depuis
+des poses fournies, pas sur un trajet continu depuis l'entrée,
+entre le panneau et la bande de lancer, ou après une vraie
+transition. Les deux régressions autonomes restent distinctes :
+collecte anticipée en vol sans retraite, retombée sans collecte
+avec retraite nord. Aucune anomalie en jeu n'est confirmée.
+Pour une recette ultérieure, relever les poses et entrées d'un
+trajet continu, les prises et le contrôle, la retraite, le
+chevauchement ou non des volumes, la collecte/retombée, puis la
+revisite réelle ; conserver la capture détaillée de T2.2.73–74.
+Aucun autre panneau exercé, aucun jeu ni éditeur lancé.
+
+Reprendre la commande `Overworld20BombProbeTests` de
+[T2.2.72](#t2272--un-seul-lancer-au-pad-sur-la-carte-20) en mode
+détaillé ; les trois tests de la carte 20 s'exécutent ensemble.
+Build et **402 tests ciblés** réussis avec le même filtre que
+T2.2.74. Ce replay justifie seulement un **différentiel distinct**
+du vrai dispatch legacy/natif du seul `20/Entities/5/F:129`, avec
+comparaison des prises et du relais. Aucun port dans ce lot.
+
 ## Reproduire sans publier le rapport brut
 
 Dans PowerShell, depuis le dépôt, désigner l’export autorisé. Les
