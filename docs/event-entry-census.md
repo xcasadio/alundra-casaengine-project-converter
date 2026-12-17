@@ -5651,6 +5651,99 @@ après le vrai déclenchement de B, puis le contact hors axe et
 la prise. Le banc ne qualifie ni l'arrivée réelle, ni une
 revisite avec `G240` déjà posé, ni la sauvegarde. Aucun port.
 
+## T2.2.99 : différentiel natif/legacy du coffre 6 de la carte 365
+
+Deux builds du vrai sélecteur sur le même export, sans puis
+avec le seul tuple `365/Entities/6/F:130 @460 → Shared_S009`
+(`0x09`, mode 0 sans rotation). Les trois bancs passent dans
+les deux builds : sud, scène B autonome, et prise hors axe
+après cette même scène B, sans changer d'`ArcRun`.
+
+| Prise au pad | Contact et direction dans les deux builds | Prise, fermeture, contrôle libre, recul |
+|---|---|---|
+| Sud, `G240` clair | Coffre 6 seul, héros `(180,135,16)` ; direction 0, déjà face au héros. | Tick 2 ; échantillons 150, 151 et 152. |
+| Après B, `G240` réellement écrit | Coffre 6 seul, héros `(173.017333984375,135,16)` ; direction 0 avant et après Carré, alors que se tourner vers le héros donnerait 2. | Tick 2762 ; échantillons 2910, 2911 et 2912. |
+
+Les deux prises gardent le latch du coffre, la page
+`Shared_S009_p0` et `MenuOpen` sans `MessageBox`. Le parcours
+continu conserve les traces A/B/C et les cinq dialogues de B :
+quatre avec `ControlLocked|MessageBox`, le quatrième avec
+`ControlLocked|MenuOpen`. Les naissances des records 1/3/4
+restent aux ticks 1586/1714/2204, leurs disparitions aux
+échantillons 1626/1796/2727, et `G240 @169` et la libération
+`@172` au tick 2727. Ensuite, aucun temporaire ni renaissance ;
+B ne fait que répéter `@175`. Au sud, B reste en attente.
+Le F voisin `@456` ne s'exécute sur aucun des deux trajets.
+
+Les empreintes SHA-256 couvrent les instructions dans leur
+ordre d'exécution et les états avant le premier tick puis
+après chaque frame, y compris durant B : poses et déplacement,
+contacts, PV et sol, état/animation/direction des acteurs,
+latch, bits de contrôle, dialogue et page, `G240` et banque
+temporaire. Le banc exige le seul F `0x0D @460`, puis
+`0xFF @463` en legacy, et aucune trace F en natif. Seuls
+ces deux événements exacts sont masqués dans l'empreinte,
+au tick de la prise concernée (2 ou 2762).
+
+### Rejouer les deux builds
+
+Sur l'arbre de T2.2.99 sans le tuple temporaire, avec `$export`
+en lecture seule :
+
+```powershell
+function Invoke-Map365Chest([int]$expectNative) {
+    dotnet build .\alundra-casaengine-project-converter.slnx --nologo -v:q --no-restore -clp:ErrorsOnly | Out-Host
+    if ($LASTEXITCODE) { throw 'Compilation échouée' }
+    dotnet test .\Alundra.Tests --no-build -e "ALUNDRA_DIALOGUE_TEST_EXPORT=$export" `
+        -e "ALUNDRA_MAP365_CHEST_EXPECT_NATIVE=$expectNative" `
+        --filter 'FullyQualifiedName~Inoa365MapEventQualificationTests|FullyQualifiedName~Inoa365ChestApproachTests' `
+        --logger 'console;verbosity=detailed'
+}
+function Measure-Map365Chest([int]$expectNative) {
+    $run = Invoke-Map365Chest $expectNative
+    if ($LASTEXITCODE) { $run | Out-Host; throw 'Replay du coffre échoué' }
+    $run | ForEach-Object {
+        if ($_ -cmatch '^\s*(map365-chest-(?:after-b|south)=[0-9A-F]{64})\s*$') { $Matches[1] }
+    } | Sort-Object
+}
+$legacy = @(Measure-Map365Chest 0)
+```
+
+Ajouter temporairement cette ligne après `(272, 11, 129)` dans
+`Alundra\Events\EventProgramRunner.ImmediateLocalDialogues.cs` :
+
+```csharp
+(365, 6, 130) => (0x09, ImmediateMenuMode, FaceHero: false),
+```
+
+```powershell
+$native = @(Measure-Map365Chest 1)
+if ($legacy.Count -ne 2 -or $native.Count -ne 2 -or ($legacy -join "`n") -cne ($native -join "`n")) {
+    throw 'Empreintes du coffre différentes ou manquantes'
+}
+```
+
+La variable ne change que l'attente de trace, pas le dispatch.
+Empreintes identiques mesurées :
+
+```text
+map365-chest-after-b=3413171135D9C1B215811920338F339A160D563B605C12D860129A762A271694
+map365-chest-south=D2AE15EA2A1FA349E892F21A683F2952F22922CC7871CDA7FD779CFA990405F9
+```
+
+Après retrait du tuple, `Invoke-Map365Chest 1` reconstruit et
+doit donner deux échecs sur `Assert.Empty` : F `@460/463`
+réapparaît aux ticks 2 et 2762, tandis que le banc B autonome
+reste vert. Ce contrôle négatif est vérifié. Le build sans
+tuple et les **419 tests ciblés** passent avec l'attente
+legacy (par défaut), anciens résolveurs hors périmètre.
+
+**Recette en jeu en attente (🧪).** L'accord des deux builds
+permet de proposer ce seul tuple dans un lot distinct ;
+aucun port n'est livré ici. Ni l'arrivée réelle, ni le saut
+de B lors d'une revisite avec `G240`, ni la sauvegarde et le
+rechargement ne sont démontrés.
+
 ## Reproduire sans publier le rapport brut
 
 Dans PowerShell, depuis le dépôt, désigner l’export autorisé. Les

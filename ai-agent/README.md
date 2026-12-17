@@ -55,6 +55,7 @@ T2.2.95 : [seul le F du coffre 11 de la carte 272 devient natif](../docs/event-e
 T2.2.96 : [première prise legacy du coffre 6 de la carte 365](../docs/event-entry-census.md#t2296--première-prise-legacy-du-coffre-6-de-la-carte-365) ; contact au pad et menu avant le verrou de B, aucune naissance. Ni port ni scène B complète ; recette en jeu en attente (🧪).
 T2.2.97 : [branche B verrouillée de la carte 365 au pad](../docs/event-entry-census.md#t2297--branche-b-verrouillée-de-la-carte-365-au-pad) ; cinq dialogues, trois naissances et retour du contrôle avec `G240` posé. Aucune prise après la scène ; recette en jeu en attente (🧪).
 T2.2.98 : [prise legacy hors axe du coffre 6 de la carte 365 après B](../docs/event-entry-census.md#t2298--prise-legacy-hors-axe-du-coffre-6-de-la-carte-365-après-b) ; trajet continu dans la même visite, orientation 0 au lieu de 2 et `G240` conservé. Ni revisite, ni port ; recette en jeu en attente (🧪).
+T2.2.99 : [différentiel du coffre 6 de la carte 365](../docs/event-entry-census.md#t2299--différentiel-natiflegacy-du-coffre-6-de-la-carte-365) ; deux empreintes concordantes, seul F masqué, deux contrôles négatifs après retrait du tuple. Aucun port ; recette en jeu en attente (🧪).
 
 | Fichier | Sujet | Reste à faire |
 |---|---|---|

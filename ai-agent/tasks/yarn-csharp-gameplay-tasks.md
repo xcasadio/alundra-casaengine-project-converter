@@ -915,6 +915,13 @@ Faire du `.yarn` la seule source d'auteur des dialogues et remplacer les événe
 - Si prise possible, vérifier le seul F du coffre, l'orientation mesurée et le retour du contrôle. Tests et documents seulement, build et tests ciblés, recette en jeu séparée ; commit sans push.
 - Validation : 11 ticks Gauche, 3 Haut+Gauche puis 19 Haut atteignent le seul coffre au tick 2762. Direction 0 contre 2 vers le héros, F legacy `@460/463`, fermeture/contrôle/recul à 2910/2911/2912. `G240` reste posé, aucun temporaire ni renaissance, B reste à `@175` et le F voisin est absent. Build et 419 tests ciblés réussis. [Recette en jeu en attente](../../docs/event-entry-census.md#t2298--prise-legacy-hors-axe-du-coffre-6-de-la-carte-365-après-b).
 
+#### 🧪 T2.2.99 — Comparer les deux dispatchs du coffre 6 de la carte 365
+
+- Départ `ae320e92`. Comparer les deux prises au vrai pad dans deux builds, avec et sans le seul tuple `365/Entities/6/F:130 → Shared_S009` (`0x09`, mode 0 sans rotation).
+- Comparer les traces ordonnées et les états, en masquant le seul F aux ticks 2 et 2762 après preuve de présence legacy et d'absence native. Garder la scène B et le banc autonome intacts.
+- Retirer le tuple, reconstruire et vérifier les deux échecs attendus avec l'attente native. Aucun changement de production livré ; recette en jeu séparée et commit sans push.
+- Validation : deux empreintes concordantes après vérification du seul F legacy `@460/463` aux ticks 2 et 2762, absent en natif. Après retrait et reconstruction, les deux attentes natives échouent sur ces mêmes instructions ; le banc B autonome reste vert. Build et 419 tests ciblés réussis sans tuple. [Recette en jeu en attente](../../docs/event-entry-census.md#t2299--différentiel-natiflegacy-du-coffre-6-de-la-carte-365).
+
 ### ⏳ T2.3 — Porter les comportements IA restants par famille
 
 - Objectif : remplacer la part d'IA qui dépend encore des programmes PSX, sans réécrire les handlers natifs qui conviennent.

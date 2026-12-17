@@ -34,9 +34,9 @@ public sealed class Inoa365MapEventQualificationTests(ITestOutputHelper output)
     public void Map365SouthwardPadEntersTheLegacyLockedScene() => ReplayLegacyScene();
 
     [Fact]
-    public void Map365WestAndNorthPadApproachTakesTheLegacyChestAfterTheScene() => ReplayLegacyScene(ApproachChestAfterScene);
+    public void Map365WestAndNorthPadApproachTakesTheChestAfterTheLegacyScene() => ReplayLegacyScene(continueToChest: true);
 
-    private void ReplayLegacyScene(Action<ArcRun>? afterScene = null)
+    private void ReplayLegacyScene(bool continueToChest = false)
     {
         var export = DialogueTestAssets.FindExportRoot();
         var (document, _) = DialogueTestAssets.LoadExportedMap(export, 365);
@@ -70,6 +70,7 @@ public sealed class Inoa365MapEventQualificationTests(ITestOutputHelper output)
         Assert.Equal((129, 130, 129), (neighbor.ProgramIndexes[A], neighbor.ProgramIndexes[C], neighbor.ProgramIndexes[F]));
         Assert.Equal(130, chest.ProgramIndexes[F]);
         var controller = Assert.IsType<CharacterControllerComponent>(arc.Hero.Controller);
+        var comparison = continueToChest ? new Inoa365DispatchComparison(arc, controller) : null;
         var director = DialogueDirector.Instance;
         Assert.False(director.IsOpen);
         long serial = director.OpenSerial;
@@ -174,6 +175,10 @@ public sealed class Inoa365MapEventQualificationTests(ITestOutputHelper output)
                 output.WriteLine($"Dialogue opens at sample {arc.Frame}, control {ArcRun.State.PlayerControlFlags:X}.");
             }
         };
+        if (comparison is not null)
+        {
+            arc.OnFrame += comparison.SampleFrame;
+        }
 
         try
         {
@@ -278,15 +283,14 @@ public sealed class Inoa365MapEventQualificationTests(ITestOutputHelper output)
             Assert.Equal(EntityStatus.FlagToDestroy, children[record].Status);
         }
 
-        if (afterScene is not null)
+        if (comparison is not null)
         {
             arc.OnInstruction = null;
-            arc.OnFrame = null;
-            afterScene(arc);
+            ApproachChestAfterScene(arc, comparison);
         }
     }
 
-    private void ApproachChestAfterScene(ArcRun arc)
+    private void ApproachChestAfterScene(ArcRun arc, Inoa365DispatchComparison comparison)
     {
         int released = arc.Frame;
         var field = arc.Proxy.CollisionField;
@@ -304,6 +308,7 @@ public sealed class Inoa365MapEventQualificationTests(ITestOutputHelper output)
         int blocksBefore = arc.Hero.EntityBlockCount;
         AssertSceneComplete(arc);
         arc.OnFrame = () => AssertSceneComplete(arc);
+        arc.OnFrame += comparison.SampleFrame;
         Walk(arc, controller, PadState.Left, 24, () => arc.Hero.PosX <= 180 << 16);
         Assert.Equal((2740, (179.40625d, 167.238037109375d, 16d)), (arc.Frame, Position(arc.Hero)));
         AssertOpenRoute(arc, controller);
@@ -358,16 +363,13 @@ public sealed class Inoa365MapEventQualificationTests(ITestOutputHelper output)
         Assert.Equal(0u, chest.TargetDirection);
         Assert.Equal(0u, ArcRun.State.PlayerControlFlags);
         Assert.Null(ArcRun.State.InteractLatchEntity);
-        Assert.Equal(
-            [new ArcInstruction(take, F, 460, 460, 0x0d, EventTraceKind.Implemented),
-                new ArcInstruction(take, F, 460, 463, 0xff, EventTraceKind.End)],
-            arc.Trace.Where(step => step.Slot == F));
         var afterB = arc.Trace.Where(step => step.Frame >= released && step.Slot == B).ToArray();
         Assert.NotEmpty(afterB);
         Assert.All(afterB, step =>
             Assert.Equal((MapPc, EndPc, 0xff, EventTraceKind.End), (step.ProgramStart, step.Pc, step.Opcode, step.Kind)));
         Assert.DoesNotContain(arc.Trace, step => step.Frame >= released && step.Opcode == 0x2d);
         Assert.Empty(arc.SkippedOrExceeded);
+        comparison.WriteTakeDigest(output, "after-b", take);
         output.WriteLine($"Taken at tick {take}, closed at sample {closed}, Down at {arc.Frame}: {Position(arc.Hero)}.");
         output.WriteLine($"After B, only its terminal PC {EndPc} repeats ({afterB.Length} hits, ticks {afterB[0].Frame}..{afterB[^1].Frame}).");
     }

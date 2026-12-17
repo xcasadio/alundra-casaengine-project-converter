@@ -64,6 +64,8 @@ public sealed class Inoa365ChestApproachTests(ITestOutputHelper output)
         AssertSceneStillWaiting(arc);
         arc.OnFrame = () => AssertSceneStillWaiting(arc);
         var controller = Assert.IsType<CharacterControllerComponent>(arc.Hero.Controller);
+        var comparison = new Inoa365DispatchComparison(arc, controller);
+        arc.OnFrame += comparison.SampleFrame;
         var director = DialogueDirector.Instance;
         Assert.False(director.IsOpen);
         long serial = director.OpenSerial;
@@ -150,10 +152,6 @@ public sealed class Inoa365ChestApproachTests(ITestOutputHelper output)
                     .Select(g => $"{g.Key.Opcode:X2} @{g.Key.Pc} {g.Key.Kind} ({g.Count()} hit(s), ticks {g.First().Frame}..{g.Last().Frame})")));
         }
 
-        Assert.Equal(
-            [new ArcInstruction(2, F, ChestPc, ChestPc, 0x0d, EventTraceKind.Implemented),
-                new ArcInstruction(2, F, ChestPc, ChestPc + 3, 0xff, EventTraceKind.End)],
-            arc.Trace.Where(step => step.Slot == F));
         Assert.Equal(new[] { (0, 60), (0, 66), (0, 28), (0, 33), (0, 38), (0, 56) },
             arc.Trace.Where(step => step.Slot == A).Select(step => (step.Frame, step.Pc)));
         Assert.Contains(arc.Trace, step => step is { Frame: 1, Slot: C, ProgramStart: 176, Pc: 176, Opcode: 0x1a });
@@ -163,6 +161,7 @@ public sealed class Inoa365ChestApproachTests(ITestOutputHelper output)
         Assert.DoesNotContain(arc.Trace, step => step is { Slot: B, ProgramStart: 68, Pc: 87 or 135 or 169 or 172 }
             or { Slot: C, ProgramStart: 176, Pc: 294 or 323 });
         Assert.Empty(arc.SkippedOrExceeded);
+        comparison.WriteTakeDigest(output, "south", 2);
     }
 
     private static double Pixels(int fixedPoint) => fixedPoint / 65536d;
