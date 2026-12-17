@@ -643,6 +643,126 @@ restitution du contrôle après fermeture ; refaire après
 revisite. Observer les naissances 0, 1 et 2 sans supposer
 qu’elles ont lieu à chaque passage ni qu’elles sont portées.
 
+## T2.2.25 : qualification des cartes 135 et 176
+
+Relevé ciblé de l’export autorisé, sans modification : `--census` donne
+47 références et 35 sites de naissance en 135 (32 `0x2D`, deux `0x8A`,
+un `0x8B`) et 21 références et quatre `0x2D` en 176. Les huit
+couples sont `PossibleDynamicRecord` : le record est activé et son
+préfab est résolu, mais le bit de création initiale est absent. Les
+46 corps locaux résolus de 135 et les 21 de 176 ont été parcourus
+depuis leurs entrées, avec les deux issues des branches et les reprises
+après suspension. `135/Entities/7/C:128` est la seule référence non
+résolue de ce périmètre.
+
+### Producteurs, réarmement et cycle A/C/F
+
+- **135, `MapEvents/0/B:129` (@136).** C’est le seul producteur
+  recensé pour 1, 3–6, 7 et 28. Les tests de G201 à G208 sont
+  successifs, pas exclusifs : chaque branche de naissance fait une
+  pause puis passe au test suivant. G203 crée 0 (`0x2D @157`) puis
+  28 (`0x8A @159`), sans pause entre les deux ; l’écriture de position
+  de `0x8A` vise le nouvel acteur 28. Le corps finit à @212.
+- **176, `MapEvents/8/B:137` (@668).** Si G1660 est posé, il tente
+  `0x2D @673` pour 13, puis termine à @675 ; sinon, il termine sans
+  naissance. Les trois autres sites visent 4 et 5 depuis B, puis 6
+  depuis le C de 5. Aucun de ces trois sites ne crée 13.
+- **Unicité bornée à une présence sur la carte.** Chaque producteur a
+  un seul record B et une seule occurrence par cible, sans boucle de
+  création, test « déjà vivant » ni drapeau posé à la naissance. Les
+  corps locaux ne modifient pas leurs drapeaux de sélection. Après `0xFF`,
+  l’interpréteur reste sur la fin du programme ; modifier le drapeau
+  après coup ne relance pas B. Les deux zones couvrent la grille entière
+  (`x=0..51`, `y=0..59`), bornes incluses, et le mouvement normal du héros
+  est borné à la carte par `ScriptedMotion.ClampStepToMapEdge`. Les
+  placements directs du héros dans les graphes relus ne le placent pas
+  hors de ces zones. D’où **au plus une tentative par cible sans sortie
+  de grille**, non une garantie de naissance (capacité des slots, etc.).
+  Si `WorldProxy.RunMapEventsPass` observe le héros hors zone et que le
+  B peut tourner à son retour, il repart du début. `SpawnEntityByRecordId`
+  ne déduplique pas : dans ce cas, un acteur encore vivant n’interdit
+  pas une seconde naissance. Une nouvelle visite reconstruit les
+  records B ; ce n’est pas une garantie d’unicité sur toute la sauvegarde.
+- **Cycle des huit déclarations.** Un acteur né d’un B rejoint le tick
+  de naissance. À `Loaded → Normal`, `PickEventTrigger` choisit A ;
+  l’index A du record et le code A du sprite sont nuls, donc A ne
+  joue pas de script ni de handler d’initialisation pour ces types.
+  Ensuite, F pose le bit indiqué ; le C du même propriétaire attend ce
+  bit temporaire partagé sur la carte, cède un tick, l’efface, verrouille
+  le contrôle, se tourne vers le héros et place le héros en animation d’attente.
+  Il retente l’ouverture locale en mode 1 tant que la boîte est occupée,
+  attend la fermeture, rend le contrôle et boucle. Les cinq titres
+  distincts de 135 et celui de 176 ont été trouvés dans la source et
+  dans les nœuds de l’asset Yarn compilé. Aucun de ces nœuds n’a de
+  choix ou d’écriture de flag.
+
+| Tuple | Naissance et sélection | Signal / nœud | Qualification |
+| --- | --- | --- | --- |
+| `135/Entities/1/C:130 F:129` | B:129 `0x2D @149`, G202 | T1 / `M135_S004` | Non : signal partagé, pas d’exclusivité démontrée avec les autres consommateurs. |
+| `135/Entities/2/C:131 F:129` | Ni chargement initial ni producteur recensé | T1 / `M135_S005` | Non : naissance non prouvée, en plus du partage de T1. |
+| `135/Entities/3/C:132 F:129` | B:129 `0x2D @173`, G204 | T1 / `M135_S006` | Non : peut cohabiter avec 5 si G204 et G206 sont déjà posés ; même corps ne signifie pas même propriétaire. |
+| `135/Entities/4/C:133 F:129` | B:129 `0x2D @181`, G205 | T1 / `M135_S007` | Non : peut cohabiter avec 6 si G205 et G207 sont déjà posés. |
+| `135/Entities/5/C:132 F:129` | B:129 `0x2D @189`, G206 | T1 / `M135_S006` | Non : même concurrence possible avec 3, dans l’ordre réel des ticks. |
+| `135/Entities/6/C:133 F:129` | B:129 `0x2D @197`, G207 | T1 / `M135_S007` | Non : même concurrence possible avec 4. |
+| `135/Entities/28/C:139 F:135` | B:129 `0x8A @159`, G203 ; naissance attestée par A17 | T3 / `M135_S127` | Admissible statiquement : tentative unique dans la zone, aucun autre accès à T3 ni alias du graphe C/F dans les entrées et nœuds relus. |
+| `176/Entities/13/C:131 F:133` | B:137 `0x2D @673`, G1660 ; naissance déduite du graphe | T13 / `M176_S010` | Admissible statiquement : tentative unique dans la zone, aucun autre accès à T13 ni alias du graphe C/F dans les entrées et nœuds relus. |
+
+**Incidence de 135/7 et de la scène voisine.** Le record 7 peut
+naître via G208 (`B:129 @205`). Son `C:128` n’a pas de corps et
+`128 & 0x7f == 0` : `RunPickedEvent` utilise le C du sprite (code 0,
+sans handler pour ce type), et non le bytecode du compagnon. Ce
+n’est pas un acteur sans effet : son F:129 écrit T1. Le même F
+est utilisé par 0, 1–6, 11 et 14 ; outre les C du tableau, les C
+de 0, 11 et 14 lisent puis effacent T1. `MapEvents/13/B:142` le
+pose aussi à @945 sous G1654 et non-G1655. A17 atteste cette
+injection de T1 et la boîte à choix de 0 (`M135_S001`, qui pose T0),
+pas celle de 28 ; ses assertions couvrent la naissance de 28,
+pas son interaction. Les combinaisons de drapeaux du tableau
+sont acceptées par B, pas observées dans cet arc. On ne transforme
+donc ni le partage de T1 en signal individuel ni l’absence de
+corps C de 7 en preuve d’inertie. Aucun accès à T3 par 7 n’est
+identifié dans le runtime courant.
+
+**Contexte ne veut pas dire modification.** En 135, le B:141
+vise 27, puis revient au héros ; les C qui changent de contexte
+visent 13, 16 ou le héros. Le `0x8B` crée 26 et n’écrit que sur
+l’acteur créé ; les destructions relevées visent 8–10, 17, 24
+ou 27. En 176, le B:134 passe par 4 puis revient au héros, et
+les `0x41` des A de 15/16 modifient leurs propres codes sprite,
+pas les octets C/F de 13. Aucun `0x40` ne réaffecte un programme
+dans les deux graphes de carte. Les voisins peuvent déplacer
+le héros, retarder l’interaction ou occuper la boîte ; aucun
+de ces sites ne réécrit le record, les slots ou le nœud de 28
+ou de 13. En 176, [A13/A15](../Alundra.Tests/Arcs/Day3SceneArcTests.cs)
+initialisent G1660 mais suivent les séquences de 4 ou de 5/6
+(T0 à T3 dans A15), sans assertion sur @673, T13 ou le nœud de 13.
+La preuve de séparation n’est pas une recette en jeu.
+
+**Suite bornée :** seuls `135/Entities/28/C:139 F:135` et
+`176/Entities/13/C:131 F:133` sont proposés pour un prochain lot
+de portage. Comparer les deux slots au legacy sur des fixtures
+avec le vrai dispatch B : drapeau absent/présent, passages répétés
+dans la zone, nouvelle visite et sortie/rentrée artificielle
+avec acteur encore vivant. Vérifier aussi la contention due à
+une boîte voisine (dont la scène de 0), le signal intact jusqu’à
+la reprise C, les nœuds attendus et le refus des autres tuples.
+Les six couples à T1 restent hors de ce lot proposé ; il faut
+établir l’origine de 2 et les ordres de consommation de T1
+en présence d’autres propriétaires avant de les requalifier.
+Bilan des 36 couples dynamiques : deux portés en 162, deux
+nouvellement admissibles, douze écartés avec motif et vingt
+encore au seul stade de l’inventaire. **Aucun dispatch n’a
+changé** ; ni les deux cartes ni le compagnon ne sont déclarés
+clos.
+
+Validation : `--census` filtré sur 135 et 176, comparaison des
+graphes et des nœuds de l’export contre `EventProgramWalk`, le
+cycle des acteurs, le dispatch B et les liaisons Yarn ; 171
+tests synthétiques ciblés réussis (recensement, passage B et
+réarmement, naissances et contextes, indices et signal C/F).
+Les arcs à données réelles sont des preuves versionnées relues,
+pas des tests rejoués pour ce lot.
+
 ## Reproduire sans publier le rapport brut
 
 Dans PowerShell, depuis le dépôt, désigner l’export autorisé. Les
@@ -748,6 +868,10 @@ puis suivre séparément chaque corps avec les tailles d’instructions du
 dépôt, jusqu’à la fin de F et au saut arrière de C. Vérifier les deux
 points de reprise, le flag et le nœud à partir du catalogue et de la
 source Yarn, sans afficher les données source.
+
+Pour T2.2.25, relancer `--census` avec `135`, puis avec `176` ; comparer
+ces références aux producteurs et aux bornes des records B dans la
+`.tileMap`, puis aux entrées du compagnon et aux nœuds source et compilés.
 
 Les trois cas exclus des suites dialogue requièrent un export réel à un
 emplacement recherché par le harnais ; ils n’ont pas été exécutés avec

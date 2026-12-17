@@ -317,6 +317,14 @@ Faire du `.yarn` la seule source d'auteur des dialogues et remplacer les événe
 - Commit : `feat(gameplay): port two qualified map 162 dialogue pairs`
 - Note de validation : [preuves, différentiel avec naissances et recette](../../docs/event-entry-census.md#t2224--deux-paires-natives-sur-la-carte-162). Les deux F ont passé le vrai traducteur ; build réussi et 647 tests ciblés passent. 4 références sur 23 passent au natif ; les six cas bloqués et les 28 non qualifiés restent legacy. Recette en jeu restante, export inchangé, compagnon conservé et T2.3 non commencé.
 
+#### ✅ T2.2.25 — Qualifier les huit couples des cartes 135 et 176
+
+- Périmètre : `135/Entities/1/C:130 F:129`, `2/C:131 F:129`, `3/C:132 F:129`, `4/C:133 F:129`, `5/C:132 F:129`, `6/C:133 F:129`, `28/C:139 F:135` ; `176/Entities/13/C:131 F:133`.
+- Croiser le recensement, les graphes locaux, les nœuds et les traces versionnées. Suivre les producteurs de naissances, réarmements, contextes, effets sur les acteurs et sur les flags ; expliciter l’incidence possible de `135/Entities/7/C:128` sans la corriger.
+- Validation : documenter chaque tuple et le prochain lot justifié avec preuves ou obstacles, sans activer de port ni toucher à 10, 331, au runtime ou à l’export.
+- Commit : `docs(gameplay): qualify map 135 and 176 dialogue owners`
+- Résultat : [rapport de qualification](../../docs/event-entry-census.md#t2225--qualification-des-cartes-135-et-176) validé avec le recensement ciblé, les graphes de l’export, les sources du runtime, les nœuds Yarn, les preuves versionnées A13/A15/A17 et 171 tests synthétiques. Seuls 135/28 et 176/13 sont admissibles au prochain lot ; les six couples à T1 restent en legacy, dont 135/2 sans naissance établie. Aucun port et aucune recette en jeu revendiquée.
+
 ### ⏳ T2.3 — Porter les comportements IA restants par famille
 
 - Objectif : remplacer la part d'IA qui dépend encore des programmes PSX, sans réécrire les handlers natifs qui conviennent.
