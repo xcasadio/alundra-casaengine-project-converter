@@ -11,6 +11,7 @@ T2.2.47–T2.2.49 : [seul le F du coffre du record 9 de 163 devient natif](../do
 T2.2.50–T2.2.52 : [seul le F du coffre du record 3 de 290 devient natif](../docs/event-entry-census.md#t2252--seul-le-f-du-coffre-de-290-devient-natif) ; différentiel permanent sur les deux parcours, 18 natifs sur 56 et 38 exclusions. Recette en jeu en attente (🧪).
 T2.2.53 : [bancs de bombe et de repos relançables sur export explicite](../docs/event-entry-census.md#t2253--export-explicite-pour-les-bancs-de-bombe-et-de-repos) (✅) ; relais de la carte 4 non qualifié.
 T2.2.54 : [relais de bombe et trois prises du panneau de la carte 4](../docs/event-entry-census.md#t2254--relais-de-bombe-et-sélection-du-panneau-de-la-carte-4) qualifiés au pad dans le banc ; aucun port, recette en jeu en attente (🧪).
+T2.2.55 : [différentiel du panneau de la carte 4](../docs/event-entry-census.md#t2255--différentiel-natiflegacy-du-panneau-de-la-carte-4) concluant ; activation retirée, recette en jeu en attente (🧪).
 
 | Fichier | Sujet | Reste à faire |
 |---|---|---|

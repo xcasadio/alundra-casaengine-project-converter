@@ -2514,6 +2514,96 @@ relais, du cycle et des autres traces. Aucun port ici : les 18
 natifs sur 56 et les 38 exclusions, dont 242 et ce panneau,
 restent inchangés.
 
+## T2.2.55 : différentiel natif/legacy du panneau de la carte 4
+
+Deux builds du dispatch réel ont rejoué le même
+[test sur export](../Alundra.Tests/Arcs/Overworld4SignQualificationTests.cs).
+Dans le second build, seul `4/Entities/19/F:129` était autorisé,
+vers `Shared_S071` (opérande partagé `0x47`, mode 0 sans rotation).
+Le test ne bascule pas le dispatch : la variable d'attente ne
+pilote que les assertions. L'autorisation a été retirée avant
+le build et le commit finaux.
+
+- Les trois collisions et prises au pad ont les mêmes ticks
+  (10 avant le relais, 416 après, 10 à la revisite). Chaque prise
+  sélectionne le record 19, ouvre la même page, conserve la
+  direction, prend exactement `MenuOpen` plutôt que `MessageBox`,
+  puis ferme au pad et rend le contrôle sans réouverture.
+  Le legacy exécute `0x0D @1284` et `0xFF @1287` à chaque prise ;
+  le natif n'émet aucune trace F à ces ticks. Toute trace du F
+  cible hors des trois prises échoue également.
+- `MapEvents/0/B:129` partage l'octet de racine `0x81` avec
+  `F:129` (à distinguer de l'opérande `0x47`). Il reste interprété
+  à partir du PC 64 aux deux chargements dans les deux builds.
+  Les empreintes conservent **toutes** les instructions, dans
+  leur ordre et avec leurs ticks, sauf le seul F cible aux
+  prises, déjà vérifié séparément.
+- Le vrai lancer, la retraite au pad, les états de la bombe et
+  du héros, la détection `0x95` à 352, la naissance `0x8B` du
+  record 18 à 377, sa retombée à 405 puis la fin de `C:145`
+  concordent. Les relevés incluent la boîte d'attaque, les
+  positions et états, les animations, la secousse, l'argent
+  et le contrôle frame par frame. À la revisite reconstruite,
+  le témoin sans bombe maintient `0x95` faux, sans naissance.
+
+### Rejouer les deux builds
+
+Depuis un worktree de test sans modification du sélecteur,
+reprendre `$export` de T2.2.54 (lecture seule). Capturer la
+référence sans activation :
+
+```powershell
+function Get-Map4Digest([int]$expectNative) {
+    $lines = dotnet test .\Alundra.Tests --no-restore --nologo `
+        --filter 'FullyQualifiedName~Overworld4SignQualificationTests' `
+        -e "ALUNDRA_DIALOGUE_TEST_EXPORT=$export" `
+        -e "ALUNDRA_MAP4_EXPECT_NATIVE=$expectNative" --logger 'console;verbosity=detailed'
+    if ($LASTEXITCODE) { $lines | Out-Host; throw 'Le scénario carte 4 a échoué' }
+    $digests = @($lines | ForEach-Object {
+        if ($_ -match '^\s*(map4-(?:first|revisit)=[A-F0-9]{64})\s*$') { $Matches[1] }
+    })
+    if ($digests.Count -ne 2) { throw 'Deux empreintes attendues' }
+    $digests
+}
+$legacy = Get-Map4Digest 0
+```
+
+Ajouter temporairement la ligne suivante avant `_ => null` dans
+le **dernier** `switch` de
+[`EventProgramRunner.ImmediateLocalDialogues.cs`](../Alundra/Events/EventProgramRunner.ImmediateLocalDialogues.cs) :
+
+```csharp
+(4, 19, 129) => (0x47, ImmediateMenuMode, FaceHero: false),
+```
+
+Exécuter `$native = Get-Map4Digest 1`, puis **retirer la ligne**.
+Vérifier que `git diff --exit-code -- Alundra` ne montre aucun
+changement de production ; comparer les deux listes et relancer
+le build et le filtre de régressions de T2.2.54 :
+
+```powershell
+if (($legacy -join ';') -cne ($native -join ';')) { throw 'Les empreintes divergent' }
+```
+
+Empreintes identiques observées :
+
+```text
+map4-first=F697EBF976655A73032E5B302A57B2C69660652DAF72D4450F2F165CC75D331E
+map4-revisit=7B8B9E6BD1C7EFBD19DCCF044934440DFD45B5DF7A263A5876A2CF8B7EF76140
+```
+
+Après retrait, le build solution et les **400 tests ciblés**
+passent. Sur ce binaire legacy, forcer l'attente native échoue
+sur les instructions `0x0D @1284` et `0xFF @1287`.
+
+**Limites.** Arrivée, repositionnements et revisite sont
+reconstruits ; le trajet continu, la collecte et la persistance
+ne sont pas prouvés. La branche exploratoire sans retraite
+de T2.2.54 n'est pas qualifiée. La recette en jeu reste à faire.
+Le résultat justifie de proposer séparément le port du **seul**
+`4/Entities/19/F:129`, avec un différentiel permanent. Aucun port
+ici : 18 natifs sur 56 et 38 exclusions, dont 242 et ce panneau.
+
 ## Reproduire sans publier le rapport brut
 
 Dans PowerShell, depuis le dépôt, désigner l’export autorisé. Les

@@ -605,6 +605,13 @@ Faire du `.yarn` la seule source d'auteur des dialogues et remplacer les événe
 - Documenter les états fournis et les limites sans modifier les assertions d'autres bancs ni la production. Aucun port ; 242 reste inchangée.
 - Validation : build solution et 400 tests ciblés réussis. Dix racines et un site dynamique ; lancer, détection, naissance et retombée du record 18 confirmés au pad, trois prises du panneau record 19 et témoin sans naissance. [Procédure et limites](../../docs/event-entry-census.md#t2254--relais-de-bombe-et-sélection-du-panneau-de-la-carte-4). Recette en jeu en attente. Seul un différentiel temporaire du F:129 est proposé.
 
+#### 🧪 T2.2.55 — Comparer les dispatchs du panneau de la carte 4 sans activation livrée
+
+- Départ `df61527d`. Comparer les deux builds du vrai dispatch pour `4/Entities/19/F:129`, opérande partagé `0x47`, mode 0 sans rotation ; retirer le tuple d'essai.
+- Rejouer les trois prises, le lancer et le cycle du record 18, puis le témoin sans naissance. Ne retirer de la comparaison que le F cible aux prises ; distinguer la racine `B:129`.
+- Build et régressions ciblées après retrait ; recette en jeu en attente. Aucun port, aucun changement de production livré et 242 inchangée.
+- Validation : deux empreintes concordantes, seule la trace des trois prises du F cible diffère ; `B:129`, le relais et le témoin sont inchangés. Build et 400 tests ciblés réussis après retrait ; l'attente native y échoue sur les deux instructions legacy attendues. [Procédure et limites](../../docs/event-entry-census.md#t2255--différentiel-natiflegacy-du-panneau-de-la-carte-4). Le port du seul F reste un lot séparé.
+
 ### ⏳ T2.3 — Porter les comportements IA restants par famille
 
 - Objectif : remplacer la part d'IA qui dépend encore des programmes PSX, sans réécrire les handlers natifs qui conviennent.
