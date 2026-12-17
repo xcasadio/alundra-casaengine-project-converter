@@ -7850,6 +7850,79 @@ différentiels natifs de 12/1 et 16, les 22 exclusions dont 12/2 et 358/12.
 prise et reprise au pad, rendu audio, branches actives, revisite et
 sauvegarde. Aucun port ni essai depuis une autre pose.
 
+## T2.2.134 : différentiel natif/legacy du panneau 2 de la carte 12
+
+Deux vrais builds à partir de `f78bfdb8` rejouent la même prise est
+hors axe `(955,558,96)` au vrai pad. Le second ajoute uniquement
+`12/Entities/2/F:130 @836 → Shared_S035` (`0x23`, mode 0 sans
+rotation). [`Map12SignQualificationTests`](../Alundra.Tests/Arcs/Map12SignQualificationTests.cs)
+exige exactement `F 0x0D @836` puis `F 0xFF @839` au tick 6 en
+legacy et **aucune** instruction F en natif. Seules ces deux
+instructions exactes sont ensuite masquées ; le F voisin `@832/@835`
+reste absent.
+
+Les traces ordonnées restantes et les **89 états** (0–88) concordent.
+À l'échantillon 6, le seul pas supplémentaire autorisé produit le
+contact H1 exclusif à `X=944`. Sous Carré, même latch et même page
+`Shared_S035_p0` en `MenuOpen` sans `MessageBox`. La direction du
+panneau reste à `0` malgré `0x19` vers le héros. Même fermeture avec
+contrôle libre à 86, puis recul à `(945.21875,558,96)` à 88. Pas
+d'attente ajoutée après le recul ; la sortie du délai `B @328`
+(`@330`) n'est pas exercée.
+
+Sept B et `C @780`, sans trace A. Les bandes `@132/@468` passent
+par `@142/@145` et `@478/@481`, distinctes de celles de 12/1.
+Avec `@528/@531`, les six demandes `BD/BF` restent dégradées ;
+le rendu audio n'est pas mesuré. `@536` efface `G0x0585` déjà
+clair, sans changement de banque, de cellule ou de flag de portail.
+Les sites `@265` et `@801` ne sont pas atteints ; aucune naissance
+des records 0/19 ni transition.
+
+### Rejouer le différentiel
+
+`$export` désigne l'export local en lecture seule. La variable ne règle
+que l'attente de trace de 12/2 ; elle n'a aucun effet sur le dispatch.
+Le banc de la borne `X=944` et les différentiels de 12/1 et 16 n'en
+dépendent pas. Les exclusions se testent sans le tuple temporaire.
+
+```powershell
+function Measure-Map12Sign2([int]$expectNative) {
+    dotnet build .\alundra-casaengine-project-converter.slnx --nologo -v:q --no-restore -clp:ErrorsOnly | Out-Host
+    if ($LASTEXITCODE) { throw 'Compilation échouée' }
+    $run = dotnet test .\Alundra.Tests --no-build -e "ALUNDRA_DIALOGUE_TEST_EXPORT=$export" `
+        -e "ALUNDRA_MAP12_SIGN2_EXPECT_NATIVE=$expectNative" `
+        --filter 'FullyQualifiedName~Map12SignQualificationTests|FullyQualifiedName~Map16SignQualificationTests' `
+        --logger 'console;verbosity=detailed'
+    if ($LASTEXITCODE) { $run | Out-Host; throw 'Rejeu des panneaux échoué' }
+    $run | ForEach-Object {
+        if ($_ -cmatch '^\s*(map12-sign2-(?:trace|frames)=[0-9A-F]{64})\s*$') { $Matches[1] }
+    } | Sort-Object
+}
+$legacy = @(Measure-Map12Sign2 0)
+# Ajouter (12, 2, 130) => (0x23, ImmediateMenuMode, FaceHero: false)
+# au sélecteur d'EventProgramRunner.ImmediateLocalDialogues.cs.
+$native = @(Measure-Map12Sign2 1)
+if ($legacy.Count -ne 2 -or $native.Count -ne 2 -or ($legacy -join "`n") -cne ($native -join "`n")) {
+    throw 'Empreintes différentes ou manquantes'
+}
+# Retirer le tuple et relancer Measure-Map12Sign2 1 (échec attendu).
+```
+
+```text
+map12-sign2-frames=8B1086E50B973BD6F21FD0321F38AEF053F431FB40A9D7D0EFA27838C0461940
+map12-sign2-trace=BFB647F54A9C8E14DB4F50E7A04BA645AC0F293E7957B94AC751859CAFA68857
+```
+
+Après retrait et reconstruction, seule l'attente native de 12/2
+échoue (`Assert.Empty`), avec exactement les deux F du tick 6.
+Les **29 tests ciblés** passent avec l'attente legacy, dont les
+22 cas `ExportedEntryOutsideSharedMenuPortStaysInterpreted` ;
+12/2 et 358/12 restent exclus.
+
+**Recette en jeu en attente (🧪)** : accès depuis une vraie entrée,
+rendu audio, branches actives avec leurs prérequis, revisite,
+sauvegarde et rechargement. Aucun port livré.
+
 ## Reproduire sans publier le rapport brut
 
 Dans PowerShell, depuis le dépôt, désigner l’export autorisé. Les

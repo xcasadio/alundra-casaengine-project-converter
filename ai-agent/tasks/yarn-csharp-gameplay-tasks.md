@@ -1161,6 +1161,13 @@ Faire du `.yarn` la seule source d'auteur des dialogues et remplacer les événe
 - Préserver les bancs natifs de 12/1 et 16 et les 22 exclusions dont 358/12 ; recette en jeu séparée et un commit sans port ni push.
 - Validation : volumes runtime et empreinte complète vérifiés ; le sixième pas s'arrête au contact exclusif à `X=944`, à 0.03125 px de la borne précédente. F legacy `@836/@839`, page `Shared_S035_p0`, direction 0 contre `0x19`, fermeture à 86 et recul à 88. Sept B, C `@780`, six demandes audio dégradées et aucune naissance ni transition. Build et 29 tests ciblés réussis. [Recette en jeu en attente](../../docs/event-entry-census.md#t22133--un-pas-borné-atteint-le-panneau-2-de-la-carte-12).
 
+#### 🧪 T2.2.134 — Comparer les deux dispatchs du panneau 2 de la carte 12
+
+- Départ `f78bfdb8`. Rejouer la prise est hors axe dans deux vrais builds ; ajouter temporairement le seul tuple `12/Entities/2/F:130 → Shared_S035` (`0x23`, mode 0 sans rotation).
+- Comparer les états et les traces ordonnées en ne masquant que `F @836/@839` au tick 6, après constat de la paire exacte en legacy et de son absence en natif. Garder la prise bornée et les mêmes chemins A/B/C, effets et limites.
+- Retirer le tuple, reconstruire et vérifier l'échec de l'attente native puis la sélection ciblée, dont le banc `X=944`, les différentiels de 12/1 et 16 et les 22 exclusions. Recette en jeu séparée ; un commit tests/docs sans port ni push.
+- Validation : 89 états et traces ordonnées concordent après le seul masque `F @836/@839` au tick 6. Après retrait, seul le garde natif de 12/2 échoue sur cette paire ; build final et 29 tests ciblés réussis en legacy, dont les 22 exclusions. [Recette en jeu en attente](../../docs/event-entry-census.md#t22134--différentiel-natiflegacy-du-panneau-2-de-la-carte-12).
+
 ### ⏳ T2.3 — Porter les comportements IA restants par famille
 
 - Objectif : remplacer la part d'IA qui dépend encore des programmes PSX, sans réécrire les handlers natifs qui conviennent.
