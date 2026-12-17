@@ -880,6 +880,13 @@ Faire du `.yarn` la seule source d'auteur des dialogues et remplacer les événe
 - Préserver les trois preuves existantes. Build et sélection ciblée, recette en jeu séparée ; aucun changement de production.
 - Validation : rangée 11 franchie, contact exclusif après 31 ticks Haut à l'échantillon 216. Direction du coffre inchangée à 0 (3 vers le héros), animation 2, `F` legacy `224/227`, `Shared_S009_p0` avec `MenuOpen` sans `MessageBox`, fermeture à 364 et recul à 366. `G75` seul, ni renaissance ni trace B/C. Build et 416 tests ciblés réussis, avec les trois bancs existants. [Procédure et limites](../../docs/event-entry-census.md#t2293--prise-legacy-du-coffre-de-la-carte-272-par-la-rangée-11) ; recette en jeu en attente.
 
+#### 🧪 T2.2.94 — Comparer les deux dispatchs du coffre 11 de la carte 272
+
+- Départ `a2e8b667`. Comparer le banc sud et la rangée 11 dans deux builds du vrai dispatch par défaut, avec et sans le seul tuple `272/Entities/11/F:129 → Shared_S009` (`0x09`, mode 0 sans rotation).
+- Comparer les états et les traces, en retirant seulement les PC F `224/227` aux prises prouvées. Préserver les preuves autonomes de la visite B et de l'obstacle de la rangée 10.
+- Retirer le tuple, reconstruire et vérifier l'échec attendu si le banc exige le natif. Aucun changement de production livré ; recette en jeu séparée.
+- Validation : trois empreintes identiques (sud, B, rangée 11) hors des PC `224/227` aux deux prises, aux ticks 2 et 216. Orientation hors axe, cycles B/C, flags et absences préservés. Tuple retiré, build repris et échec natif vérifié sur les deux prises ; 416 tests ciblés réussis en legacy, B et obstacle autonomes préservés. [Procédure et limites](../../docs/event-entry-census.md#t2294--différentiel-natiflegacy-du-coffre-11-de-la-carte-272) ; recette en jeu en attente.
+
 ### ⏳ T2.3 — Porter les comportements IA restants par famille
 
 - Objectif : remplacer la part d'IA qui dépend encore des programmes PSX, sans réécrire les handlers natifs qui conviennent.

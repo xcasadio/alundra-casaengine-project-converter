@@ -78,6 +78,7 @@ public sealed class InoaChestApproachTests(ITestOutputHelper output)
         {
             AssertProducersDormant(arc);
             arc.OnFrame = () => AssertProducersDormant(arc);
+            var comparison = new Inoa272DispatchComparison(arc);
             arc.HoldDirections(PadState.Up);
             for (int tick = 0; tick < ApproachBudget; tick++)
             {
@@ -137,13 +138,12 @@ public sealed class InoaChestApproachTests(ITestOutputHelper output)
             Assert.Equal(serial + 1, director.OpenSerial);
             Assert.Equal(direction, chest.TargetDirection);
             Assert.Equal(0u, ArcRun.State.PlayerControlFlags);
-            Assert.Equal(new[] { (opened, ChestPc, ChestPc, 0x0d), (opened, ChestPc, ChestPc + 3, 0xff) },
-                arc.Trace.Where(t => t.Slot == F).Select(t => (t.Frame, t.ProgramStart, t.Pc, t.Opcode)));
             Assert.Equal(new[] { (0, LoadPc, 0x1a), (0, LoadPc + 2, 0xff) },
                 arc.Trace.Where(t => t is { Slot: A, ProgramStart: LoadPc }).Select(t => (t.Frame, t.Pc, t.Opcode)));
             Assert.DoesNotContain(arc.Trace, t => t is { Slot: B, ProgramStart: ProducerPc }
                 or { Slot: C, ProgramStart: 136 or 188 });
             Assert.Empty(arc.SkippedOrExceeded);
+            comparison.WriteDigest(output, "south", opened);
             output.WriteLine($"Chest opened at tick {opened}, direction {direction}, closed at sample {closed}, "
                 + $"Down moves the hero to {Position(arc.Hero)} at sample {arc.Frame}.");
         }

@@ -5290,6 +5290,110 @@ avec Carré et reculer. La reconstruction ne valide ni le
 chargement du `GameManager`, ni la sauvegarde. Aucun jeu
 ni éditeur lancé.
 
+## T2.2.94 : différentiel natif/legacy du coffre 11 de la carte 272
+
+Deux builds du vrai sélecteur sur l'export autorisé : sans,
+puis avec le seul tuple `272/Entities/11/F:129 @224 → Shared_S009`
+(`0x09`, mode 0 sans rotation). La variable du banc choisit
+uniquement l'attente de trace, jamais le dispatch. Les quatre
+bancs de la carte passent dans les deux builds : sud, rangée 11,
+visite B autonome et arrêt terrain de la rangée 10.
+
+| Prise au pad | Contact et direction inchangés | Prise, fermeture, contrôle libre, recul |
+|---|---|---|
+| Sud, `G75` clair | Coffre 11 à lui seul, héros `(180,135,16)`. Direction du coffre 0, déjà face au héros sur cet axe. | Tick 2 ; échantillons 150, 151 et 152. |
+| Rangée 11 après B, seul `G75` repris à l'arrivée reconstruite | Coffre 11 à lui seul, héros `(168.75,135,16)`. Direction 0 avant et après Carré, alors que se tourner vers le héros donnerait 3. | Tick 216 ; échantillons 364, 365 et 366. |
+
+Dans les deux cas, même latch, même page `Shared_S009_p0`,
+`MenuOpen` actif sans `MessageBox`, `A:129` et ses PC `24/26`
+intacts, animation 2. Avant le portail de la rangée 11, la
+trace complète de B et C est conservée : mêmes naissances
+aux ticks 430/1057, mêmes destructions à 2009/2001 et même
+écriture de `G75` à 2285. Dans le banc sud et après
+reconstruction, `T0..T6` restent clairs et les deux enfants
+absents.
+
+Les empreintes comparent la trace ordonnée avec ses ticks et
+les échantillons avant le premier tick puis après chaque
+mise à jour : poses, statuts, animations et directions du
+héros, du coffre et des deux enfants, PV, sol, contact, latch,
+bits de contrôle, dialogue et page, `G75`, temporaires et
+arrivée en attente. Seuls `F 0x0D @224` et `F 0xFF @227` sont
+retirés de la trace, au tick de la prise concernée (2 ou
+216), après preuve de leur présence en legacy et de leur
+absence en natif. Aucune instruction n'est retirée de la
+visite B précédant le portail.
+
+### Rejouer les deux builds
+
+Avec `$export` de T2.2.57 en lecture seule et sans le tuple
+temporaire dans l'arbre :
+
+```powershell
+function Measure-Map272Chest([int]$expectNative) {
+    dotnet build .\alundra-casaengine-project-converter.slnx --nologo -v:q --no-restore -clp:ErrorsOnly | Out-Host
+    if ($LASTEXITCODE) { throw 'Compilation échouée' }
+    $run = dotnet test .\Alundra.Tests --no-build -e "ALUNDRA_DIALOGUE_TEST_EXPORT=$export" `
+        -e "ALUNDRA_MAP272_CHEST_EXPECT_NATIVE=$expectNative" `
+        --filter 'FullyQualifiedName~Inoa272MapEventQualificationTests|FullyQualifiedName~InoaChestApproachTests' `
+        --logger 'console;verbosity=detailed'
+    $code = $LASTEXITCODE
+    if ($code) { $run | Out-Host; throw 'Replay du coffre échoué' }
+    $run | ForEach-Object {
+        if ($_ -cmatch '^\s*(map272-chest-(?:b|row11|south)=[0-9A-F]{64})\s*$') { $Matches[1] }
+    } | Sort-Object
+}
+$legacy = @(Measure-Map272Chest 0)
+```
+
+Ajouter temporairement la ligne suivante après `(13, 21, 129)`
+dans `Alundra\Events\EventProgramRunner.ImmediateLocalDialogues.cs` :
+
+```csharp
+(272, 11, 129) => (0x09, ImmediateMenuMode, FaceHero: false),
+```
+
+```powershell
+$native = @(Measure-Map272Chest 1)
+if ($legacy.Count -ne 3 -or $native.Count -ne 3 -or ($legacy -join "`n") -cne ($native -join "`n")) {
+    throw 'Empreintes du coffre différentes ou manquantes'
+}
+```
+
+Empreintes identiques mesurées :
+
+```text
+map272-chest-b=89D9250B5A6C5AAE9F2C55502A7EE78DD6A595C84DB185322F7C520FD062CA5F
+map272-chest-row11=426D3A80131B8805B249F4B28AED3403064BEBE9D940F2930BF7A6EFE1E6B1E3
+map272-chest-south=020BEACC893C9C4D7C437B49C0B97221550BEBB36E8D45EF592484DE4009F6C5
+```
+
+Retirer cette ligne même en cas d'échec, reconstruire et
+vérifier le retour du legacy en exigeant encore le natif :
+
+```powershell
+dotnet build .\alundra-casaengine-project-converter.slnx --nologo -v:q --no-restore -clp:ErrorsOnly
+if ($LASTEXITCODE) { throw 'Compilation échouée après retrait' }
+dotnet test .\Alundra.Tests --no-build -e "ALUNDRA_DIALOGUE_TEST_EXPORT=$export" `
+    -e 'ALUNDRA_MAP272_CHEST_EXPECT_NATIVE=1' `
+    --filter 'FullyQualifiedName~Map272ChestFirstApproachUsesOnlyTheSouthPadRoute|FullyQualifiedName~Map272ReconstructedPortalArrivalTakesTheLegacyChestViaRow11' `
+    --logger 'console;verbosity=detailed'
+```
+
+Les deux attentes natives échouent sur les PC `224/227` revenus
+aux ticks 2 et 216. Le build et les **416 tests ciblés** de
+T2.2.93 passent après retrait, avec l'attente legacy par
+défaut. Le tuple n'est pas livré ; un port éventuel de ce seul
+F relève d'un lot distinct. Les 17 anciens bancs à résolveur
+incompatible restent hors lot.
+
+**Recette en jeu en attente (🧪).** Reprendre séparément la
+prise sud de T2.2.90 et le parcours B, portail puis rangée 11
+de T2.2.93, et comparer notamment le contact hors axe et la
+fermeture avec retour du contrôle. Le chargement effectif du
+`GameManager`, la sauvegarde et le saut B sur `G75` ne sont pas
+démontrés ; aucun jeu ni éditeur lancé.
+
 ## Reproduire sans publier le rapport brut
 
 Dans PowerShell, depuis le dépôt, désigner l’export autorisé. Les

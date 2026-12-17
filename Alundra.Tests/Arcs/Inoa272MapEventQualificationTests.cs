@@ -76,13 +76,14 @@ public sealed class Inoa272MapEventQualificationTests(ITestOutputHelper output)
     [Fact]
     public void Map272ReconstructedPortalArrivalTakesTheLegacyChestViaRow11()
     {
-        var (reconstructed, arrival) = ReconstructPortalArrival("Inoa272-PortalChest-Row11", 600);
+        var (reconstructed, arrival) = ReconstructPortalArrival("Inoa272-PortalChest-Row11", 600, compareB: true);
         using var arc = reconstructed;
         ObserveReconstructedArrival(arc, arrival);
         var controller = Assert.IsType<CharacterControllerComponent>(arc.Hero.Controller);
         var chest = Assert.IsType<EntityScriptProxy>(arc.EntityByRecord(Chest));
         var director = DialogueDirector.Instance;
         long serial = director.OpenSerial;
+        var comparison = new Inoa272DispatchComparison(arc);
 
         WalkToWestWingRow(arc, controller, 184);
         Assert.Equal((120, 13, 11), (arc.Frame, arc.Hero.TileX, arc.Hero.TileY));
@@ -139,17 +140,16 @@ public sealed class Inoa272MapEventQualificationTests(ITestOutputHelper output)
         Assert.False(director.IsOpen);
         Assert.False(WarpDirector.Instance.HasPendingArrival);
         Assert.Equal(new[] { (0, 24), (0, 26) }, Visits(arc, A, 24, [24, 26]));
-        Assert.Equal(new[] { (take, 224, 224, 0x0d), (take, 224, 227, 0xff) },
-            arc.Trace.Where(t => t.Slot == F).Select(t => (t.Frame, t.ProgramStart, t.Pc, t.Opcode)));
         Assert.DoesNotContain(arc.Trace, t => t.Slot is B or C);
         Assert.Empty(arc.SkippedOrExceeded);
+        comparison.WriteDigest(output, "row11", take);
         output.WriteLine($"Opened at tick {take}, closed at sample {closed}, moved Down at sample {arc.Frame}.");
     }
 
-    private (ArcRun Run, ArcArrival Arrival) ReconstructPortalArrival(string name, int frameLimit)
+    private (ArcRun Run, ArcArrival Arrival) ReconstructPortalArrival(string name, int frameLimit, bool compareB = false)
     {
         var export = DialogueTestAssets.FindExportRoot();
-        var (arrival, observedComplete) = ReplayLegacyVisit(export);
+        var (arrival, observedComplete) = ReplayLegacyVisit(export, compareB);
         var arc = new ArcRun(new ArcSpec(name, "Inoa", "Inoa (inner)-272", observedComplete ? [(int)Complete] : [],
             0, 0, 0, frameLimit, RealController: true, Prefabs: true, Arrival: arrival),
             beforeInitialize: world =>
@@ -176,7 +176,7 @@ public sealed class Inoa272MapEventQualificationTests(ITestOutputHelper output)
         Assert.True(Walk(arc, controller, PadState.Up, AisleBudget, () => arc.Hero.PosY <= targetY << 16));
     }
 
-    private (ArcArrival Arrival, bool HasG75) ReplayLegacyVisit(string export)
+    private (ArcArrival Arrival, bool HasG75) ReplayLegacyVisit(string export, bool compare = false)
     {
         var (document, _) = DialogueTestAssets.LoadExportedMap(export, 272);
         Assert.Equal(ProducerPc, document.EventCodesBTable[1]);
@@ -256,6 +256,7 @@ public sealed class Inoa272MapEventQualificationTests(ITestOutputHelper output)
                     break;
             }
         };
+        var comparison = compare ? new Inoa272DispatchComparison(arc) : null;
         try
         {
             arc.HoldDirections(PadState.Right);
@@ -323,6 +324,7 @@ public sealed class Inoa272MapEventQualificationTests(ITestOutputHelper output)
             Assert.Equal(serial, director.OpenSerial);
             Assert.False(director.IsOpen);
             Assert.Empty(arc.SkippedOrExceeded);
+            comparison?.WriteDigest(output, "b");
             return (arrival, observedComplete);
         }
         finally
