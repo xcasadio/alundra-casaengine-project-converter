@@ -1,14 +1,17 @@
 #nullable enable
 using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 using Xunit;
 using static Alundra.Tests.Arcs.ArcChecks;
 using Alundra.Entities;
 using Alundra.Events;
 using Alundra.Dialogues;
+using Alundra.Hero;
 using Alundra.Tests.Support;
 using Alundra.Tests.Audio;
+using Control = Alundra.Session.GameState.PlayerControlBits;
 
 namespace Alundra.Tests.Arcs;
 
@@ -31,6 +34,8 @@ public sealed class InoaAwakeningArcTests
 {
     private const int B = ScriptHelper.ProgramBMap;
     private const int C = ScriptHelper.ProgramCTick;
+    private const int F = ScriptHelper.ProgramFInteract;
+    private const int ChestRecord = 9, ChestProgram = 135;
 
     private static readonly int[] ShopRecords = { 3, 4, 5, 6, 8 };
 
@@ -188,14 +193,84 @@ public sealed class InoaAwakeningArcTests
     [Fact]
     public void A8_TheAwakeningOnMap163_JessWalksToTheWall_TheHeroTakesBackTheHand()
     {
-        using var arc = new ArcRun(A8Spec);
+        var export = DialogueTestAssets.FindExportRoot();
+        var (document, _) = DialogueTestAssets.LoadExportedMap(export, 163);
+        int chestF = document.EventCodesFTable[ChestProgram & 0x7f];
+        Assert.Equal(new[] { 0x0d, 9, 0, 0xff }, document.Codes[chestF..(chestF + 4)]);
+        var shared = DialogueTestAssets.LoadFromDisk(Path.Combine(export, "Dialogues", "Shared.dialogue"));
+        Assert.True(global::Yarn.Program.Parser.ParseFrom(shared.ProgramBytes).Nodes.ContainsKey("Shared_S009"));
+        Assert.True(shared.TryGetLineText("line:Shared_S009_p0", out _));
+
+        string page;
+        int[] carriedFlags;
+        using (var arc = new ArcRun(A8Spec with { Name = "A8-Chest" }, exportRoot: export))
+        {
+            var chest = FindChest(arc);
+            ReplayAwakening(arc, chest);
+            page = OpenChest(arc, chest, chestF);
+            carriedFlags = new[] { 0, 201, 1662 }.Where(flag => IsSet((uint)flag)).ToArray();
+            Assert.Equal(new[] { 0, 201, 1662 }, carriedFlags);
+        }
+
+        using var revisit = new ArcRun(A8Spec with { Name = "A8-Chest-Revisit", Flags = carriedFlags }, exportRoot: export);
+        Assert.True(IsSet(0));
+        Assert.Null(revisit.EntityByRecord(0));
+        revisit.OnFrame = () => Assert.Null(revisit.EntityByRecord(0));
+        revisit.RunUntil(() => revisit.Has(B, 212, 0xff), "the G0 skip of the awakening event");
+        int skipFrame = FrameOf(revisit, B, 212);
+        Assert.Contains(revisit.Trace, t => t.Slot == B && t.Pc == 60 && t.Opcode == 0x30
+            && t.Frame == skipFrame);
+        Assert.Equal(page, OpenChest(revisit, FindChest(revisit), chestF));
+        Assert.DoesNotContain(revisit.Trace, t => t.Slot == B && t.ProgramStart == 60 && t.Pc is not (60 or 212));
+        Assert.Empty(revisit.SkippedOrExceeded);
+    }
+
+    private static void ReplayAwakening(ArcRun arc, EntityScriptProxy chest)
+    {
+        Assert.False(IsSet(0));
+        Assert.Null(arc.EntityByRecord(0));
         var serialAtStart = DialogueDirector.Instance.OpenSerial;
         var samples = new Samples();
-        arc.OnInstruction = t => samples.Take(arc, t);
+        EntityScriptProxy? jess = null;
+        arc.OnInstruction = t =>
+        {
+            samples.Take(arc, t);
+            if (t is { Slot: B, ProgramStart: 60, Pc: 67, Opcode: 0x2d })
+            {
+                Assert.Null(jess);
+                jess = Assert.IsType<EntityScriptProxy>(arc.EntityByRecord(0));
+                Assert.Equal(0x104, jess.SpriteType);
+                Assert.True(jess.JoinsBirthTick);
+                Assert.False(IsSet(0));
+            }
+            else if (t is { Slot: B, ProgramStart: 60, Pc: 198, Opcode: 0x05 })
+            {
+                Assert.True(IsSet(0));
+                Assert.Equal(Control.ControlLocked, ArcRun.State.PlayerControlFlags);
+            }
+        };
         arc.OnFrame = () => samples.TakeFrame(arc);
+
+        arc.RunUntil(() => arc.Has(B, 72, 0x10), "the awakening lock after Jess's birth");
+        Assert.NotNull(jess);
+        Assert.Same(jess, arc.EntityByRecord(0));
+        Assert.Equal(Control.ControlLocked, ArcRun.State.PlayerControlFlags);
+        Assert.False(DialogueDirector.Instance.IsOpen);
+        var previousLatch = ArcRun.State.InteractLatchEntity;
+        int previousSlot = chest.MapEventProgramId;
+        arc.Press(PadState.Square);
+        Assert.Same(previousLatch, ArcRun.State.InteractLatchEntity);
+        Assert.Equal(previousSlot, chest.MapEventProgramId);
+        Assert.Equal(serialAtStart, DialogueDirector.Instance.OpenSerial);
 
         // 1. The end signal (the five boxes are typed with Square held and closed by the press of the arcs' rule, E19.f2a).
         arc.RunUntilPressingTheButtonOnEveryDialogueFrame(() => arc.Has(B, 201, 0x11), "B[1] executes 0x11 @201");
+        arc.OnInstruction = null;
+        arc.OnFrame = null;
+        Assert.DoesNotContain(arc.Trace, t => t.Slot == F);
+        Assert.Equal(previousSlot, chest.MapEventProgramId);
+        Assert.Null(arc.EntityByRecord(0));
+        Assert.Equal(0, arc.TotalEntityBlockCount); // A8's no-contact regression ends before the deliberate chest approach.
 
         // 2. Nothing skipped or exceeded.
         AssertNothingSkippedOrExceeded(arc);
@@ -294,5 +369,54 @@ public sealed class InoaAwakeningArcTests
         }
 
         AssertNoUnexpectedError(arc);
+    }
+
+    private static EntityScriptProxy FindChest(ArcRun arc)
+    {
+        var chest = Assert.IsType<EntityScriptProxy>(arc.EntityByRecord(ChestRecord));
+        Assert.Equal(ChestProgram, chest.ProgramIndexes[F]);
+        Assert.Equal(227, chest.SpriteType);
+        Assert.NotNull(chest.RenderProjection);
+        Assert.Equal(EntityFlags.Collidable | EntityFlags.InteractRequiresButton,
+            chest.Flags & (EntityFlags.Collidable | EntityFlags.InteractRequiresButton));
+        return chest;
+    }
+
+    private static string OpenChest(ArcRun arc, EntityScriptProxy chest, int chestF)
+    {
+        Assert.Equal(0u, ArcRun.State.PlayerControlFlags);
+        arc.PlaceHero((chest.PosX >> 16) - 11, (chest.PosY >> 16) + 30, chest.PosZ >> 16);
+        int blockedSteps = arc.Hero.EntityBlockCount;
+        arc.HoldDirections(PadState.Up);
+        for (int tick = 0; tick < 30 && !ReferenceEquals(arc.Hero.XCollisionEntity, chest); tick++)
+        {
+            arc.OneFrame();
+        }
+
+        arc.ReleaseDirections();
+        Assert.True(ReferenceEquals(arc.Hero.XCollisionEntity, chest),
+            $"Expected physical contact with the chest; hero ({arc.Hero.PosX >> 16},{arc.Hero.PosY >> 16},{arc.Hero.PosZ >> 16}), contact {arc.Hero.XCollisionEntity?.EntityRefId}.");
+        Assert.True(arc.Hero.EntityBlockCount > blockedSteps);
+        var director = DialogueDirector.Instance;
+        long serial = director.OpenSerial;
+        uint direction = chest.TargetDirection;
+        Assert.NotEqual(direction,
+            ScriptHelper.GetDirectionToTarget(arc.Hero.PosX - chest.PosX, arc.Hero.PosY - chest.PosY));
+        int frame = arc.Frame;
+        arc.Press(PadState.Square);
+        Assert.Same(chest, ArcRun.State.InteractLatchEntity);
+        Assert.Equal(F, chest.MapEventProgramId);
+        Assert.Null(chest.LogicEntity);
+        Assert.Equal(new[] { (chestF, 0x0d), (chestF + 3, 0xff) },
+            arc.Trace.Where(t => t.Frame == frame && t.Slot == F).Select(t => (t.Pc, t.Opcode)));
+        Assert.Equal(direction, chest.TargetDirection);
+        Assert.Equal(serial + 1, director.OpenSerial);
+        Assert.Equal(Control.MenuOpen, ArcRun.State.PlayerControlFlags);
+        string? text = director.CurrentLineForTests?.Text;
+        Assert.False(string.IsNullOrEmpty(text));
+        arc.RunUntilPressingTheButtonOnEveryDialogueFrame(() => !director.IsOpen, "the chest menu closes from the pad");
+        Assert.Equal(serial + 1, director.OpenSerial);
+        Assert.Equal(0u, ArcRun.State.PlayerControlFlags);
+        return text!;
     }
 }

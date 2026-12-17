@@ -2036,6 +2036,64 @@ Ne pas injecter une prise avant naissance si le verrou l'empêche. Pour
 242, le prérequis reste de reproduire la fin réelle de la marche à `+86`
 et la restitution du contrôle.
 
+## T2.2.47 : coffre du record 9 de 163, sans activation
+
+Sur l'export autorisé en lecture seule, les **18 racines** sont toutes
+résolues, sans erreur de parcours : 4 B de carte, 5 A, 6 C et 3 F
+d'entités. Le seul site de naissance accessible est
+`MapEvents/0/B:129 +7` (PC 67), `0x2D` vers Jess (record 0, sprite de
+carte `0x104`) ; ce n'est pas le coffre. Le record 9 est chargé à
+l'entrée, sprite 227. Son lien `PrefabAssetId`
+`4b0a376b-d8d0-5916-8c3e-779e91d4da05` se résout en `Coffre d’Anzes`
+dans `AssetInfos.json` ; le proxy instancié a sa projection du prefab,
+la collision et le bit d'interaction par bouton. `F:135` pointe au
+PC 776, corps `0x0D, 9, 0, 0xFF` : `Shared_S009` en mode 0, sans
+rotation. Le nœud et sa première ligne sont présents dans `Shared.dialogue`.
+
+Le [replay A8 étendu](../Alundra.Tests/Arcs/InoaAwakeningArcTests.cs)
+garde les repères et le contrôle de l'absence de contact de l'arc
+d'origine jusqu'à la fin du réveil.
+
+- **Réveil réel, `G0` initialement clair.** Jess est absente à l'entrée
+  puis naît dans le tick du B. Sous le verrou de `0x10` au PC 72, Carré
+  est pressé depuis la position de la séquence : aucune nouvelle prise,
+  aucun F ni dialogue de coffre. Ce test n'établit pas un contact possible
+  avec le coffre sous verrou ; le héros n'y est ni déplacé ni substitué.
+  Les cinq dialogues du réveil, les déplacements de Jess et sa destruction
+  au PC 185 restent rejoués. Le B pose réellement `G0` sous verrou au
+  PC 198 avant de restituer le contrôle au PC 201 (frame 2446).
+- **Prise après le réveil.** Le harnais place le héros au départ d'une
+  approche depuis le sud, décalée pour qu'une rotation soit mesurable.
+  Le pad et la physique produisent le contact avec le record 9 ; une
+  nouvelle pression sur Carré prend ce coffre sans rediriger le
+  propriétaire. Seul son F interprété trace l'ouverture puis la fin,
+  avec `MenuOpen` plutôt que `MessageBox` et direction inchangée. Le
+  menu se ferme au pad et rend le contrôle, sans réouverture.
+- **Revisite reconstruite.** Une nouvelle installation de 163 reprend
+  les persistants observés (`G0`, `G201`, `G1662`). B saute de son test
+  `G0` au PC 212, sans créer ni détruire Jess, qui reste absente
+  pendant tout le replay. La prise et la fermeture du coffre sont
+  rejouées par le même contact, avec la même première page. Aucun F
+  n'est injecté dans l'un ou l'autre parcours.
+
+Reproduction : reprendre le build et `$export` de T2.2.46, et ajouter
+`FullyQualifiedName~InoaAwakeningArcTests` au filtre. Le relevé
+`--census $export 163` confirme les racines et la naissance sans
+publier le rapport brut. Build solution réussi et **232 tests ciblés**
+réussis (222 sur export en lecture seule et 10 synthétiques).
+
+**Recette en jeu en attente (🧪).** Partir avec `G0` clair, observer
+le réveil et le départ de Jess, atteindre le coffre sans repositionner
+le héros, ouvrir puis fermer le menu, quitter et revenir sur 163 :
+Jess ne doit pas revenir et le coffre doit répondre. Le trajet continu,
+le vrai aller-retour, le rendu et l'audio ne sont pas prouvés.
+
+**Suite mesurée :** le contact et la revisite rejoués justifient un
+différentiel natif/legacy isolé du seul `163/Entities/9/F:135`, sans
+activation livrée. B, Jess et les autres slots doivent rester
+inchangés ; aucune prise n'est à simuler avant le déverrouillage.
+La qualification de 242 reste en attente après la marche à `+86`.
+
 ## Reproduire sans publier le rapport brut
 
 Dans PowerShell, depuis le dépôt, désigner l’export autorisé. Les

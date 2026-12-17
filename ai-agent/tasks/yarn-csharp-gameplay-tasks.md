@@ -550,6 +550,13 @@ Faire du `.yarn` la seule source d'auteur des dialogues et remplacer les événe
 - Aucun changement moteur, compagnon, sauvegarde ou export ; pas de T2.3 ni de push. Recette en jeu en attente.
 - Validation : 16 natifs sur 56, 40 exclusions exactes ; build et 231 tests ciblés réussis. [Différentiel permanent et limites](../../docs/event-entry-census.md#t2246--seul-le-f-du-record-5-de-220-devient-natif). Seule la qualification de `163/Entities/9/F:135` est proposée, sans port, en s'appuyant sur le producteur rejoué par A8 ; 242 reste en attente de preuve après la marche sous verrou.
 
+#### 🧪 T2.2.47 — Qualifier le coffre du record 9 de 163
+
+- Départ `8c71b35f`. Tests et documents seulement : vérifier `Shared_S009`, le prefab du coffre, les 18 racines et la naissance unique de Jess par `MapEvents/0/B:129 +7`.
+- Étendre A8 avec une tentative sous verrou, la prise physique du coffre après la pose réelle de `G0`, et une revisite reconstruite avec ce flag observé. Distinguer les repositionnements du trajet continu et du jeu.
+- Aucun port ni changement de production, moteur, compagnon, sauvegarde ou export. 242 reste en attente ; pas de T2.3 ni de push.
+- Validation : 18 racines résolues, naissance unique de Jess et cycle du coffre vérifiés par A8 avant/après la pose de `G0` et à la revisite reconstruite (prise seulement après déverrouillage). Build et 232 tests ciblés réussis. [Preuves et limites](../../docs/event-entry-census.md#t2247--coffre-du-record-9-de-163-sans-activation) : seul un différentiel isolé du `F:135` est proposé ; recette en jeu en attente.
+
 ### ⏳ T2.3 — Porter les comportements IA restants par famille
 
 - Objectif : remplacer la part d'IA qui dépend encore des programmes PSX, sans réécrire les handlers natifs qui conviennent.
