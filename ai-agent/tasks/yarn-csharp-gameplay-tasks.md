@@ -81,13 +81,14 @@ Faire du `.yarn` la seule source d'auteur des dialogues et remplacer les événe
 
 ## Phase 1 — Yarn et pilote natif
 
-### ⏳ T1.1 — Faire du Yarn la source de publication
+### ✅ T1.1 — Faire du Yarn la source de publication
 
 - Objectif : modifier un `.yarn`, republier et obtenir le nouveau dialogue sans réextraire le jeu.
 - Fichiers : les deux `Writers/YarnDialogueWriter.cs`, leurs tests et la documentation de publication.
 - Étapes : séparer initialisation et compilation ; faire compiler les deux chaînes depuis la source d'auteur avec le compilateur existant ; préserver les clés de nœuds, IDs catalogués et contrats de marqueurs ; rendre explicites les échecs de compilation.
 - Validation : une retouche survit à la régénération et est visible dans le `.dialogue` régénéré ; les deux chaînes préservent les mêmes références ; une erreur Yarn empêche une publication trompeuse.
 - Commit : `feat(dialogue): publish compiled dialogues from Yarn sources`
+- Note de validation (2026-12-17) : [commandes et contrat](../../docs/formats/dialogues-yarn.md#initialiser-éditer-et-republier). Les fixtures des deux chaînes vérifient la retouche après régénération, les IDs du catalogue et les clés de nœuds/pages. Les deux exécutables republient sans disque ni extraction, renvoient `1` sur un Yarn invalide et laissent le dernier artefact valide inchangé. Solution compilée ; 131 tests ciblés du convertisseur, 114 tests du générateur sans disque et 38 tests runtime ciblés passent. Aucun asset original utilisé.
 
 ### ⏳ T1.2 — Porter le pilote en C# avec des actions partagées
 

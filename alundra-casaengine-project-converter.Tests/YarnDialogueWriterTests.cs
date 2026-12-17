@@ -20,6 +20,97 @@ namespace AlundraCasaEngineProjectConverter.Tests;
 /// </summary>
 public class YarnDialogueWriterTests
 {
+    [Fact]
+    public void ConvertAndRepublish_UsesTheSeparateAuthorTreeAndKeepsTheLastGoodAssetOnError()
+    {
+        using var output = new StringWriter();
+        using var errors = new StringWriter();
+        var previousOutput = Console.Out;
+        var previousErrors = Console.Error;
+        var previousProjectPath = EngineEnvironment.ProjectPath;
+        var root = Directory.CreateTempSubdirectory("converter-yarn-");
+        try
+        {
+            var input = Path.Combine(root.FullName, "extraction");
+            var source = Path.Combine(root.FullName, "author");
+            var project = Directory.CreateDirectory(Path.Combine(root.FullName, "project")).FullName;
+            WriteFixture(input);
+            EngineEnvironment.ProjectPath = project;
+            EditorAssetCatalogService.Clear();
+
+            const int mapId = 4;
+            var location = new MapLocation("Test Zone", "Test Map-4");
+            var mapLocations = new Dictionary<int, MapLocation> { [mapId] = location };
+            var report = new ConversionReport();
+            YarnDialogueWriter.ConvertDialogues(input, project, [mapId], mapLocations, report, source);
+            Assert.Empty(report.Errors);
+
+            var yarnRelativePath = Path.Combine(location.DialoguesDirectory, "Test Map-4.yarn");
+            var sourcePath = Path.Combine(source, yarnRelativePath);
+            var dialoguePath = Path.Combine(project, Path.ChangeExtension(yarnRelativePath, ".dialogue"));
+            Assert.False(File.Exists(Path.Combine(project, yarnRelativePath)));
+            var edited = File.ReadAllText(sourcePath).Replace("Bonjour !", "Edited {game_var(2)}", StringComparison.Ordinal);
+            File.WriteAllText(sourcePath, edited);
+
+            EditorAssetCatalogService.Clear(); // The real export rebuilds the catalog in phase 0.
+            report = new ConversionReport();
+            YarnDialogueWriter.ConvertDialogues(input, project, [mapId], mapLocations, report, source);
+            Assert.Empty(report.Errors);
+            Assert.Equal(edited, File.ReadAllText(sourcePath));
+            AssertMapDialogue("Edited");
+
+            var unrelatedId = Guid.NewGuid();
+            EditorAssetCatalogService.Add(new AssetInfo(unrelatedId) { Name = "unrelated", FileName = "unrelated.world" });
+            EditorAssetCatalogService.Save();
+            File.WriteAllText(sourcePath, edited.Replace("Edited", "Republished", StringComparison.Ordinal));
+            Console.SetOut(output);
+            Console.SetError(errors);
+            Assert.True(YarnDialoguePublication.TryRun(["--publish-dialogues", source, project], out var exitCode));
+            Assert.Equal(0, exitCode);
+            AssertMapDialogue("Republished");
+            Assert.NotNull(AssetCatalog.Get(unrelatedId));
+
+            var lastGoodDialogue = File.ReadAllBytes(dialoguePath);
+            File.WriteAllText(sourcePath, "title: M4_S000\n---\n-> \n===\n");
+            Assert.True(YarnDialoguePublication.TryRun(["--publish-dialogues", source, project], out exitCode));
+            Assert.Equal(1, exitCode);
+            Assert.Contains("Test Map-4.yarn:", errors.ToString(), StringComparison.Ordinal);
+            Assert.Contains("were not updated", errors.ToString(), StringComparison.Ordinal);
+            Assert.Equal(lastGoodDialogue, File.ReadAllBytes(dialoguePath));
+            AssertMapDialogue("Republished");
+
+            EditorAssetCatalogService.Clear();
+            report = new ConversionReport();
+            YarnDialogueWriter.ConvertDialogues(input, project, [mapId], mapLocations, report, source);
+            Assert.Contains(report.Errors, error => error.Contains("failed to compile", StringComparison.Ordinal));
+            Assert.Contains("->", File.ReadAllText(sourcePath), StringComparison.Ordinal);
+            Assert.Equal(lastGoodDialogue, File.ReadAllBytes(dialoguePath));
+            Assert.Null(AssetCatalog.Get(Ids.For("dialogue:map:4")));
+
+            void AssertMapDialogue(string text)
+            {
+                var asset = new DialogueAsset();
+                asset.Load(JObject.Parse(File.ReadAllText(dialoguePath)));
+                Assert.Equal(Ids.For("dialogue:map:4"), asset.Id);
+                Assert.Equal("M4_S000", asset.StartNode);
+                Assert.True(asset.TryGetLineText("line:M4_S000_p0", out var line));
+                Assert.StartsWith(text, line, StringComparison.Ordinal);
+                Assert.True(asset.TryGetLineText("line:M4_S003_p0", out _));
+                var info = Assert.Single(EditorAssetCatalogService.AssetInfos, entry => entry.Name == "dialogue_4");
+                Assert.Equal(asset.Id, info.Id);
+                Assert.Equal(RelativePath(project, dialoguePath), info.FileName);
+            }
+        }
+        finally
+        {
+            Console.SetOut(previousOutput);
+            Console.SetError(previousErrors);
+            EditorAssetCatalogService.Clear();
+            EngineEnvironment.ProjectPath = previousProjectPath;
+            root.Delete(recursive: true);
+        }
+    }
+
     // ---- Fixture: two small maps, the shared table, and a slice of the real ETC index table --------
 
     [Fact]

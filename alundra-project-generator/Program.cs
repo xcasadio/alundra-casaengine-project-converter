@@ -6,6 +6,11 @@ using AlundraEngine.Sound;
 using AlundraExtraction;
 using AlundraProjectGenerator;
 
+if (YarnDialoguePublication.TryRun(args, out var publicationExitCode))
+{
+    return publicationExitCode;
+}
+
 // The whole project is generated from the disc image (docs: ai-agent/tasks/project-generator-tasks.md, ADR-0139). The analyser
 // objects are read directly (no intermediate JSON, PNG or WAV file, not even in memory); the phases below are the converter's
 // Program.cs flow.
@@ -132,14 +137,13 @@ if (options.Phase >= 4)
         AudioWriter.ConvertAudio(options.OutputDirectory, audio, report));
 }
 
-// Phase 5: the compiled Yarn dialogue assets (docs/plan-e15-yarn.md, E15.b), which also remove any
-// raw text-table files a previous export left behind (E15.d, D-E15-4), and the bitmap font.
+// Phase 5: initialize missing Yarn sources, publish dialogue assets, and convert the bitmap font.
 if (options.Phase >= 5)
 {
     report.RunPhase("Phase5.Yarn", () =>
         YarnDialogueWriter.ConvertDialogues(
             spriteData, options.OutputDirectory, options.MapFilter, mapLocations, textAndUi.EtcStrings,
-            spriteData.AlundraMap.Strings, report));
+            spriteData.AlundraMap.Strings, report, options.YarnSourceDirectory ?? options.OutputDirectory));
     report.RunPhase("Phase5.Font", () =>
         FontWriter.ConvertFont(options.OutputDirectory, textAndUi, report));
 }

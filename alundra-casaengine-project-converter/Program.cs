@@ -2,6 +2,11 @@
 using AlundraCasaEngineProjectConverter.Readers;
 using AlundraCasaEngineProjectConverter.Writers;
 
+if (YarnDialoguePublication.TryRun(args, out var publicationExitCode))
+{
+    return publicationExitCode;
+}
+
 var options = CliOptions.Parse(args);
 if (options is null)
 {
@@ -87,12 +92,12 @@ if (options.Phase >= 4)
         AudioWriter.ConvertAudio(options.InputDirectory, options.OutputDirectory, report));
 }
 
-// Phase 5: the compiled Yarn dialogue assets (docs/plan-e15-yarn.md, E15.b), which also remove any
-// raw text-table files a previous export left behind (E15.d, D-E15-4), and the bitmap font.
+// Phase 5: initialize missing Yarn sources, publish dialogue assets, and convert the bitmap font.
 if (options.Phase >= 5)
 {
     report.RunPhase("Phase5.Yarn", () =>
-        YarnDialogueWriter.ConvertDialogues(options.InputDirectory, options.OutputDirectory, options.MapFilter, mapLocations, report));
+        YarnDialogueWriter.ConvertDialogues(options.InputDirectory, options.OutputDirectory, options.MapFilter, mapLocations,
+            report, options.YarnSourceDirectory ?? options.OutputDirectory));
     report.RunPhase("Phase5.Font", () =>
         FontWriter.ConvertFont(options.InputDirectory, options.OutputDirectory, report));
 }

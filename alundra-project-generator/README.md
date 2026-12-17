@@ -12,8 +12,19 @@ ADR-0139 and ADR-0141 (`docs/decisions/`), and ADR 0078 of the engine
 ## Command line
 
 ```text
-alundra-project-generator <image .cue/.bin/.iso> <outputDir> [--phase N] [--maps 0,4,10] [--no-verify]
+alundra-project-generator <image .cue/.bin/.iso> <outputDir> [--phase N] [--maps 0,4,10] [--no-verify] [--yarn-source <dir>]
 ```
+
+Phase 5 initializes only missing Yarn sources. `--yarn-source` selects a separate authoring tree;
+without it the sources remain alongside the generated dialogue assets. To rebuild dialogue assets
+in an existing project without a disc image or extraction:
+
+```text
+alundra-project-generator --publish-dialogues <yarnSourceDir> <outputDir>
+```
+
+See the [Yarn source and publication contract](../docs/formats/dialogues-yarn.md#initialiser-éditer-et-republier)
+for the directory layout, stable references and error behavior.
 
 - `<image>`: a `.cue`, `.bin` or `.iso` file (extension compared without case), read through `PsxDiscImage`.
 - `<outputDir>`: the folder of the project. The comparisons of the plan were all made into a new, empty folder.

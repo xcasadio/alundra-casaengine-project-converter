@@ -7,6 +7,7 @@ public sealed class CliOptions
 
     public required string InputDirectory { get; init; }
     public required string OutputDirectory { get; init; }
+    internal string? YarnSourceDirectory { get; init; }
     public int Phase { get; init; }
     public IReadOnlyList<int>? MapFilter { get; init; }
 
@@ -32,6 +33,7 @@ public sealed class CliOptions
         var phase = int.MaxValue;
         var verify = true;
         List<int>? mapFilter = null;
+        string? yarnSourceDirectory = null;
 
         for (var i = 0; i < args.Length; i++)
         {
@@ -71,6 +73,17 @@ public sealed class CliOptions
                     verify = false;
                     break;
 
+                case "--yarn-source":
+                    if (i + 1 >= args.Length || string.IsNullOrWhiteSpace(args[i + 1])
+                        || args[i + 1].StartsWith("--", StringComparison.Ordinal))
+                    {
+                        Console.Error.WriteLine("--yarn-source requires a directory.");
+                        return null;
+                    }
+
+                    yarnSourceDirectory = args[++i];
+                    break;
+
                 default:
                     positional.Add(args[i]);
                     break;
@@ -80,7 +93,8 @@ public sealed class CliOptions
         if (positional.Count < 2)
         {
             Console.Error.WriteLine(
-                "Usage: alundra-casaengine-project-converter <inputDir> <outputDir> [--maps 0,4,10] [--phase N] [--no-verify]");
+                "Usage: alundra-casaengine-project-converter <inputDir> <outputDir> [--maps 0,4,10] [--phase N] [--no-verify] [--yarn-source <dir>]");
+            Console.Error.WriteLine("   or: alundra-casaengine-project-converter --publish-dialogues <yarnSourceDir> <outputDir>");
             return null;
         }
 
@@ -88,6 +102,7 @@ public sealed class CliOptions
         {
             InputDirectory = positional[0],
             OutputDirectory = positional[1],
+            YarnSourceDirectory = yarnSourceDirectory,
             Phase = phase,
             MapFilter = mapFilter,
             Verify = verify,
