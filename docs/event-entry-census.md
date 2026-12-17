@@ -9068,6 +9068,75 @@ la vitesse et tout le dernier pas. Arrêter au premier contact,
 obstacle, verrou ou après sept ticks Haut. Aucun accès, contact
 ni branche n'est établi par ce relevé ; ni rejeu ni port de 6/34.
 
+## T2.2.152 : la prise sud du panneau 34 de la carte 6 atteint le contact
+
+[`Map6SignQualificationTests`](../Alundra.Tests/Arcs/Map6SignQualificationTests.cs)
+rejoue uniquement `(150,848,32)` dans la borne de sept ticks Haut.
+Avant le pad, le panneau est chargé et collidable en `(156,824,32)` :
+boîte semi-ouverte `[146,166) × [818,832) × [32,60)`. Le héros a
+le décalage `(-10,-7,0)`, les dimensions `21×15×32` et la fixture
+centrée avec décalage `(0.5,0.5,16)`. L'affleurement est à `Y=839`,
+9 px au nord. La sonde est libre au départ et à `Y=839` ;
+juste en dessous et à `Y=836.625`, elle ne donne que 6/34.
+
+La limite calculée avant le premier appui est `1.625 px` par tick,
+sans poussée ni plateforme. Sept pas entiers couvriraient jusqu'à
+`Y=836.625`. L'empreinte complète `X=140..161`, `Y=829.625..856`
+(colonnes 5–6, rangées 51–53) est praticable sous le masque live
+`0x10041`, avec hauteur de pas 3, terrain plat à Z32, walkability
+et propriété de sol nulles. Aucun autre collidable n'intersecte
+le balayage. Le champ et les volumes du balayage restant sont
+revérifiés avant chaque pas suivant.
+
+Au chargement, avant le pad, le héros et quinze records sont présents,
+sans latch, menu ni verrou. Au tick 0, `0x2D` de `B:146 @1497`
+active le record 31, absent initialement et observé dès
+l'échantillon 1 à `(840,376,272)`, loin du balayage. Aucun verrou
+ne s'installe au premier tick et aucune autre naissance n'est
+observée. Les 29 autres sites de naissance recensés ne sont pas
+atteints, dont `C @2349` vers le record 36, qui reste absent.
+
+Le premier pas avance de `0.8125 px`, puis cinq pas de `1.625 px`
+mènent à `Y=839.0625`. Au septième, H2 demande `-1.625` et applique
+`-0.0625` : **premier contact exclusif à `(150,839,32)`**, sans
+obstacle H1 ni verrou. Aucun repositionnement ni injection après
+l'arrivée. La direction du panneau passe de `0xFFFFFFFF` à `0`,
+avec cible `0`, contre `0x02` vers le héros.
+
+Carré pose le latch 6/34 et ouvre `Shared_S021_p0` (`MenuOpen`
+sans `MessageBox`) par la seule paire F legacy `0x0D @2424`,
+`0xFF @2427` au tick 7 (échantillon 8), sans rotation. À 79 le
+menu ferme et rend le contrôle avec le latch encore présent.
+Après un tick neutre, Bas recule le héros à `(150,839.8125,32)`
+à 81 et libère le latch sans réouverture.
+
+Aucun A n'est tracé. Dix-huit racines B sont exécutées
+(`@168/@172/@252/@280/@320/@360/@420/@436/@440/@532/@624/@688/@828/@832/@1212/@1216/@1308/@1492`).
+Trois racines C sont observées : `@2092 → @2096` (racine
+partagée par les records 19 et 20), `@2324/@2325/@2326/@2330/@2340`
+(record 33, sans la branche `@2349`), et `@2300 → @2308`
+(record 31 né au tick 0). Le réservoir d'effets reste vide ; aucune
+mutation de cellule ni transition n'est observée.
+
+Les seuls changements nets sont `G0x0128`, `G0x02BE` et `G0x0583`,
+passés de clair à posé, avec des écritures à `B @436`, `@764`
+et `@1267`. Aucun changement net des flags temporaires ou de
+portail. Les **treize demandes audio dégradées** sont `BD/BF`
+`@688/@691` (`0x00D8`) et `@1216/@1219` (`0x00E9`) au tick 0,
+puis `BF @834/@890/@953/@1310/@1330` au tick 2, `@1337` au tick 5,
+`@960` au tick 6, `@1344` au tick 78 et `@967` au tick 80.
+Ni sortie audio ni rendu visuel n'est vérifié ; aucun prérequis
+de branche active n'a été forcé.
+
+Build solution et **333 tests ciblés** : ajouter
+`FullyQualifiedName~Map6SignQualificationTests` à la sélection
+de T2.2.148. Les différentiels 7/7 et 7/8, les bancs 8/12/15/16
+et les 16 exclusions exactes, 6/34 et 358/12 inclus, restent inchangés.
+Aucun port livré.
+
+**Recette en jeu en attente (🧪)** : accès depuis une vraie entrée,
+rendus audio et visuel, branches actives, revisite et sauvegarde.
+
 ## Reproduire sans publier le rapport brut
 
 Dans PowerShell, depuis le dépôt, désigner l’export autorisé. Les
