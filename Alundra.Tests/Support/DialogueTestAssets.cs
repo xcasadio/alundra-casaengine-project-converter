@@ -1,6 +1,7 @@
 #nullable enable
 using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 using System.Text;
 using CasaEngine.Compiler.Dialogue;
@@ -23,6 +24,33 @@ namespace Alundra.Tests.Support;
 /// </summary>
 internal static class DialogueTestAssets
 {
+    internal static string FindExportRoot()
+    {
+        const string variable = "ALUNDRA_DIALOGUE_TEST_EXPORT";
+        if (Environment.GetEnvironmentVariable(variable) is { } configured)
+        {
+            if (!Path.IsPathFullyQualified(configured) || !File.Exists(Path.Combine(configured, "Maps", "world-index.json")))
+            {
+                throw new InvalidOperationException(
+                    $"{variable}='{configured}' must name an absolute export root containing Maps/world-index.json.");
+            }
+
+            return configured;
+        }
+
+        for (var directory = new DirectoryInfo(AppContext.BaseDirectory); directory != null; directory = directory.Parent)
+        {
+            var candidate = Path.Combine(directory.FullName, "alundra-project");
+            if (Directory.Exists(Path.Combine(candidate, "Maps")))
+            {
+                return candidate;
+            }
+        }
+
+        throw new InvalidOperationException(
+            $"No alundra-project/Maps found above '{AppContext.BaseDirectory}'. Set {variable} to the absolute export root.");
+    }
+
     /// <summary>A one-page node named <paramref name="node"/> (default <c>"Start"</c>, the asset's own
     /// <see cref="DialogueAsset.StartNode"/>) showing <paramref name="text"/> verbatim.</summary>
     public static DialogueAsset SinglePage(string name, string text, string node = "Start")

@@ -55,32 +55,13 @@ public class DialogueOpcodesProductionTests : IDisposable
         EtcStringTable.ResetForTests();
     }
 
-    private static string FindProjectRoot()
-    {
-        var directory = new DirectoryInfo(AppContext.BaseDirectory);
-        while (directory is not null)
-        {
-            var candidate = Path.Combine(directory.FullName, "alundra-project");
-            if (Directory.Exists(Path.Combine(candidate, "Maps")))
-            {
-                return candidate;
-            }
-
-            directory = directory.Parent;
-        }
-
-        throw new InvalidOperationException(
-            $"DialogueOpcodesProductionTests: no 'alundra-project/Maps' directory found above "
-            + $"'{AppContext.BaseDirectory}' - these tests need the real converter export of map 389.");
-    }
-
     private static void SeedFlag(GameState gameState, uint flag)
         => gameState.AddFlag(flag, 1u << (int)(flag & 0x1f));
 
     [Fact]
     public void SailorTwelve_FirstVisit_FullOuiNonFlow_AcrossRealFrames()
     {
-        var projectRoot = FindProjectRoot();
+        var projectRoot = DialogueTestAssets.FindExportRoot();
         var document = MapEventProgramLoader.Load(projectRoot, WorldName);
         Assert.NotNull(document);
 
@@ -196,7 +177,7 @@ public class DialogueOpcodesProductionTests : IDisposable
     [Fact]
     public void SailorThirteen_MonoLineInteractProgram_BoxClosesOnButton_NoSoftlock()
     {
-        var projectRoot = FindProjectRoot();
+        var projectRoot = DialogueTestAssets.FindExportRoot();
         var document = MapEventProgramLoader.Load(projectRoot, WorldName);
         Assert.NotNull(document);
 
@@ -295,7 +276,7 @@ public class DialogueOpcodesProductionTests : IDisposable
     [Fact]
     public void SailorThirteen_FullInteractionChain_SquareOpensTheBox_AndNothingReopensIt()
     {
-        var projectRoot = FindProjectRoot();
+        var projectRoot = DialogueTestAssets.FindExportRoot();
         var document = MapEventProgramLoader.Load(projectRoot, WorldName);
         Assert.NotNull(document);
 
@@ -439,7 +420,7 @@ public class DialogueOpcodesProductionTests : IDisposable
     [Fact]
     public void SailorTwelve_NegativeCase_WithoutIntroCompletionFlag_NothingOpens()
     {
-        var projectRoot = FindProjectRoot();
+        var projectRoot = DialogueTestAssets.FindExportRoot();
         var document = MapEventProgramLoader.Load(projectRoot, WorldName);
         Assert.NotNull(document);
 

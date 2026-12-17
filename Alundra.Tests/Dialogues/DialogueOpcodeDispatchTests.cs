@@ -432,23 +432,6 @@ public class DialogueOpcodeDispatchTests : IDisposable
 
     // ---- 0x44 choice flow, using the real exported Dialogues/Etc.dialogue --------------------------
 
-    private static string FindProjectRoot()
-    {
-        var directory = new DirectoryInfo(AppContext.BaseDirectory);
-        while (directory is not null)
-        {
-            var candidate = Path.Combine(directory.FullName, "alundra-project");
-            if (Directory.Exists(Path.Combine(candidate, "Maps")))
-            {
-                return candidate;
-            }
-
-            directory = directory.Parent;
-        }
-
-        throw new InvalidOperationException("no alundra-project/Maps directory found above " + AppContext.BaseDirectory);
-    }
-
     [Fact]
     public void Choice_0x44_FirstEntry_OpensRealOuiNonLabels_ThenBlocksUntilSelected_ThenWritesResult()
     {
@@ -456,7 +439,7 @@ public class DialogueOpcodeDispatchTests : IDisposable
         // EtcStringTable no longer reads Dialogues/etc-index.json/global-strings.json off
         // EngineEnvironment.ProjectPath.
         EtcStringTable.SetEtcDialogueAssetForTests(
-            DialogueTestAssets.LoadFromDisk(Path.Combine(FindProjectRoot(), "Dialogues", "Etc.dialogue")));
+            DialogueTestAssets.LoadFromDisk(Path.Combine(DialogueTestAssets.FindExportRoot(), "Dialogues", "Etc.dialogue")));
         var gameState = new GameState();
         var context = NewRealDialogueContext(gameState);
         DialogueDirector.Instance.Open(DialogueTestAssets.SinglePage("Question", "question"), "Start", controlMode: 1);
@@ -497,7 +480,7 @@ public class DialogueOpcodeDispatchTests : IDisposable
     public void Choice_0x44_FirstOptionSelected_ResultOne()
     {
         EtcStringTable.SetEtcDialogueAssetForTests(
-            DialogueTestAssets.LoadFromDisk(Path.Combine(FindProjectRoot(), "Dialogues", "Etc.dialogue")));
+            DialogueTestAssets.LoadFromDisk(Path.Combine(DialogueTestAssets.FindExportRoot(), "Dialogues", "Etc.dialogue")));
         var gameState = new GameState();
         var context = NewRealDialogueContext(gameState);
         DialogueDirector.Instance.Open(DialogueTestAssets.SinglePage("Question", "question"), "Start", controlMode: 1);

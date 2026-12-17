@@ -349,6 +349,14 @@ Faire du `.yarn` la seule source d'auteur des dialogues et remplacer les événe
 - Commit : `feat(gameplay): port four timed polling dialogue pairs`
 - Résultat : quatre F confirmés par la CLI, build solution et 532 tests ciblés réussis ; [port, limites du test élargi et recette en jeu restante](../../docs/event-entry-census.md#t2228--quatre-paires-à-scrutation-temporisée-sur-187-et-188).
 
+#### ✅ T2.2.29 — Valider les ports avec des contrôles ciblés sur export
+
+- Préconditions : base `e4dec744` ; export autorisé `D:\development\repo\alundra-casaengine-project-converter\alundra-project` en lecture seule. Aucun lien, copie, lancement du jeu ou de l’éditeur, ni accès à une image disque.
+- Vérifier d’abord les réglages existants ; sélectionner uniquement des tests pertinents dont les appels ne peuvent pas écrire dans l’export. Si nécessaire, ajouter un chemin explicite au seul harnais concerné en conservant le repli historique.
+- Distinguer contrôles sur export, synthétique, échecs et recette visuelle ; documenter les suites non exercées. Aucun port, changement runtime ou début de T2.3.
+- Résultat : build, 422 tests sans export, six cas de dialogue sur export et quatre recensements réussis ; [option, limites et reproduction](../../docs/event-entry-census.md#t2229--validation-ciblée-sur-export). Les recettes en jeu restent 🧪.
+- Commit : `test(gameplay): validate dialogue ports against a configured export`
+
 ### ⏳ T2.3 — Porter les comportements IA restants par famille
 
 - Objectif : remplacer la part d'IA qui dépend encore des programmes PSX, sans réécrire les handlers natifs qui conviennent.

@@ -985,6 +985,46 @@ reprend après sa fermeture sans rejouer le verrou ni l’orientation.
 La contention forcée du harnais ne prouve pas que cette séquence est
 atteignable en jeu pour les quatre records.
 
+## T2.2.29 : validation ciblée sur export
+
+Le lot de validation ne change aucun port. La CLI `--census` acceptait
+déjà une racine explicite ; les tests de dialogue ci-dessous n’en avaient
+pas. Ils partagent maintenant `ALUNDRA_DIALOGUE_TEST_EXPORT`, limité à
+leur harnais : une valeur explicite doit être une racine absolue avec
+`Maps/world-index.json`, sinon le test affiche le chemin refusé sans
+repli. Sans variable, la recherche historique de `alundra-project/Maps`
+au-dessus des binaires reste en place.
+
+| Périmètre | Preuve et résultat |
+| --- | --- |
+| Ports existants, sans export | **422 tests** : `ShipIntroTests`, `Sailor12PilotTests` et `ShipSailorInteractionTests` pour 389, `Map168InteractionTests`, `CloseGatedDialogueTests`, `TemporaryInteractionSignalTests` (dont 187/188), et tests synthétiques du dialogue, du recensement et du traducteur. |
+| Parcours legacy de 389 sur export | **4 tests** `DialogueOpcodesProductionTests` : choix du marin 12 quand la garde d’intro est satisfaite, absence d’ouverture sinon, puis ouverture, fermeture et absence de réouverture du dialogue du marin 13. Le harnais et ses chargeurs lisent le compagnon, le `.tileMap`, le catalogue, les dialogues et les avances de police ; les cellules, flags et sons simulés restent en mémoire. Le harnais ne charge pas de monde du jeu, n’attache pas de service de sauvegarde et ne progresse pas dans une transition. Ces cas ne remplacent pas les différentiels natifs. |
+| Choix sur export | **2 tests** `DialogueOpcodeDispatchTests.Choice_0x44_First…` : lisent `Dialogues/Etc.dialogue` et jouent OUI et NON avec un runner et un état mémoire. |
+| Contrôles statiques sur export | `--census` confirme **44, 2, 5 et 8 références** pour 389, 168, 187 et 188 respectivement, sans diagnostic de scan. Ce n’est pas un replay. |
+
+Build solution réussi ; aucune régression observée dans ce lot.
+Les six cas sur export faisaient partie des 150 échecs de recherche
+d’export de T2.2.28. Les **144 autres** n’ont pas été relancés :
+les trois cas réels `0x3B`/`0x53` concernent la trappe et la transition,
+les audits Yarn/locuteurs et les oracles de boîte couvrent le corpus
+ou le rendu, et les suites de physique, d’armes, de sons et d’objets
+ne sont pas nécessaires pour valider ces ports. Aucune extension de
+la résolution de chemin pour ces suites ; leurs accès transversaux
+(dont les fixtures de sauvegarde) n’ont pas été audités ici.
+
+Depuis le dépôt, après le build, ne transmettre l’export qu’à ces six tests :
+
+```powershell
+$export = 'D:\development\repo\alundra-casaengine-project-converter\alundra-project'
+$checks = 'FullyQualifiedName~DialogueOpcodesProductionTests|FullyQualifiedName~DialogueOpcodeDispatchTests.Choice_0x44_First'
+dotnet test .\Alundra.Tests --no-build --filter $checks -e "ALUNDRA_DIALOGUE_TEST_EXPORT=$export"
+```
+
+La [recette visuelle](#t2228--quatre-paires-à-scrutation-temporisée-sur-187-et-188)
+et les recettes des ports précédents restent non exécutées (🧪).
+Aucun jeu ni éditeur lancé, aucun export copié, lié ou modifié, aucune
+image disque lue.
+
 ## Reproduire sans publier le rapport brut
 
 Dans PowerShell, depuis le dépôt, désigner l’export autorisé. Les
