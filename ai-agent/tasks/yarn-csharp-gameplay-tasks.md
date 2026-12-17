@@ -1308,6 +1308,13 @@ Faire du `.yarn` la seule source d'auteur des dialogues et remplacer les événe
 - Préserver les différentiels 7/7 et 7/8 et les bancs 8/12/15/16. Build et tests ciblés, recette en jeu séparée et un commit sans push ; au plus une prochaine prise statique, sans rejeu ni autre port.
 - Validation : 82 états et 477 instructions ordonnées concordent après le seul masque `F @2424/@2427` au tick 7, naissance distante du record 31 comprise. Build et 332 tests ciblés réussis ; 483 cartes, 41/56 natifs et 15 exclusions exactes dont 358/12. Seule une prise sud de 6/35 est bornée statiquement, sans rejeu. [Recette en jeu en attente](../../docs/event-entry-census.md#t22154--seul-le-f-du-panneau-34-de-la-carte-6-devient-natif).
 
+#### 🧪 T2.2.155 — Qualifier la prise sud du panneau 35 de la carte 6
+
+- Départ `9fbdf975`. Rejouer uniquement `(978,608,176)`, au plus sept ticks Haut. Avant le pad, vérifier le masque live, le terrain, l'empreinte complète, les volumes, la vitesse et la distance au contact. Surveiller les naissances et verrous ; arrêter au premier obstacle, verrou, contact exclusif ou à la borne, sans autre pose ni injection.
+- Si contact, relever `F @2428/@2431`, le menu, les directions, le latch, la fermeture, la reprise et le recul. Distinguer les traces, effets, cellules, flags, demandes audio, naissances et transitions observés des branches non exercées.
+- Tests/docs uniquement. Préserver le différentiel 6/34, les bancs 7/8/12/15/16 et les 15 exclusions dont 6/35 et 358/12 ; recette en jeu séparée et un commit sans port ni push.
+- Validation : balayage complet jusqu'à `Y=596.625`, une naissance distante sans verrou, contact exclusif à `Y=599` au septième pas. F legacy `@2428/@2431` au tick 7, fermeture à 95 et recul à 97. Aucun A, dix-huit B, trois C, `G0x0128/G0x02BC/G0x0582` et quatorze demandes audio dégradées, sans effet, mutation de cellule ou transition. Build et 333 tests ciblés réussis. [Recette en jeu en attente](../../docs/event-entry-census.md#t22155--la-prise-sud-du-panneau-35-de-la-carte-6-atteint-le-contact).
+
 ### ⏳ T2.3 — Porter les comportements IA restants par famille
 
 - Objectif : remplacer la part d'IA qui dépend encore des programmes PSX, sans réécrire les handlers natifs qui conviennent.

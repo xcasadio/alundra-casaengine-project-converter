@@ -9262,7 +9262,73 @@ brute `0x04`, walkability et propriété de sol nulles. Avant le
 pad, vérifier ces volumes à froid, le champ et le masque live,
 la vitesse et tout le dernier pas. Arrêter au premier contact,
 obstacle, verrou ou après sept ticks Haut. Aucun accès, contact
-ni branche n'est établi par ce relevé ; ni rejeu ni port de 6/35.
+ni branche n'est établi par ce relevé statique. Le rejeu est traité
+séparément en [T2.2.155](#t22155--la-prise-sud-du-panneau-35-de-la-carte-6-atteint-le-contact).
+
+## T2.2.155 : la prise sud du panneau 35 de la carte 6 atteint le contact
+
+[`Map6SignQualificationTests`](../Alundra.Tests/Arcs/Map6SignQualificationTests.cs)
+rejoue uniquement l'arrivée `(978,608,176)`, au plus sept ticks Haut.
+Avant le pad, le panneau est chargé et collidable en `(972,584,176)` :
+boîte `[962,982) × [578,592) × [176,204)`. La boîte du héros
+mesure `21×15×32`, avec décalage `(-10,-7,0)` et fixture centrée en
+`(0.5,0.5,16)` relativement au héros. Le contact théorique est
+à `Y=599`, 9 px au nord : la sonde est libre au départ et à
+l'affleurement et ne donne que le panneau juste au-delà et à
+`Y=596.625`.
+
+Le plafond est de `1.625 px/tick` ; avec un premier pas à demi-vitesse,
+sept ticks sont nécessaires. Pour sept pas entiers, le balayage
+`X=968..989`, `Y=589.625..616`, `Z=176..208` couvre les colonnes 40–41
+et rangées 36–38. Sous le masque live `0x10041` et avec un pas
+vertical max de 3, tout ce terrain est praticable, plat à Z176
+(hauteur brute 11 ; walkability et propriété de sol nulles).
+Aucun autre volume collidable ne coupe le balayage ; le terrain
+et le volume restants sont revérifiés avant chaque pas suivant.
+
+Le chargement laisse le contrôle libre. `B:146 @1497` (`0x2D`)
+active le record 31 au tick 0, observé à l'échantillon 1 en
+`(840,376,272)`, loin du balayage et sans verrou. Aucune autre
+naissance n'est observée jusqu'au recul. Le premier pas avance
+de `0.8125 px`, les cinq suivants de `1.625 px` chacun ; le septième
+pas demande `-1.625` sur H2 et applique `-0.0625`. Premier arrêt :
+**contact exclusif avec 6/35 en `(978,599,176)`**, sans obstacle H1
+ni verrou. Aucune autre pose ni injection.
+
+`6/Entities/35/F:134 @2428` ouvre `Shared_S020_p0` (`0D 14 00 FF`).
+Carré pose le latch et ouvre le menu (`MenuOpen`, sans `MessageBox`)
+par la seule paire F legacy `0x0D @2428`, `0xFF @2431` au tick 7
+(échantillon 8). La direction courante, initialement `0xFFFFFFFF`,
+passe à `0` et la cible reste `0`, contre `0x1E` vers le héros ;
+pas de rotation à l'ouverture. À 95 le menu ferme et rend le
+contrôle, latch encore présent. Après un tick neutre, Bas recule
+à `(978,599.8125,176)` à 97, sans contact, latch ni réouverture.
+
+Aucun A, dix-huit racines B
+(`@168/@172/@252/@280/@320/@360/@420/@436/@440/@532/@624/@688/@828/@832/@1212/@1216/@1308/@1492`),
+et trois chemins C : `@2092 → @2096`, `@2324/@2325/@2326/@2330/@2340`
+et `@2300 → @2308` (record 31 né au tick 0). Le réservoir d'effets
+reste vide ; aucune mutation de cellule ni transition n'est observée.
+`C @2349` vers le record 36 n'est pas atteint ; des 30 sites de
+naissance recensés, seul `B @1497` s'exécute.
+
+Les changements nets sont `G0x0128`, `G0x02BC` et `G0x0582`,
+de clair à posé, sans changement net des flags temporaires ou
+de portail. Les écritures B observées sont `@436/@696/@1224`
+au tick 0 et `@792/@1276` au tick 2. Les branches vers `B @764/@1267`
+observées sur 6/34 ne sont pas exercées ici. Les **quatorze demandes
+audio dégradées** sont `BD/BF @688/@691` (`0x00D8`) et
+`@1216/@1219` (`0x00E9`) au tick 0, puis `BF @834/@1310`
+(mêmes identifiants) aux ticks 2, 4, 6, 94 et 96. Ce sont des
+demandes, pas un rendu audio vérifié.
+
+Build solution et **333 tests ciblés** sur la sélection de T2.2.154.
+Le différentiel natif 6/34, les bancs 7/8/12/15/16 et les
+15 exclusions exactes dont 6/35 et 358/12 sont préservés.
+Aucun port ni changement de production.
+
+**Recette en jeu en attente (🧪)** : accès depuis une vraie entrée,
+rendus audio et visuel, branches actives, revisite et sauvegarde.
 
 ## Reproduire sans publier le rapport brut
 

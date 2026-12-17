@@ -34,6 +34,260 @@ public sealed class Map6SignQualificationTests
     private const int SignPc = 2424;
 
     [Fact]
+    public void Map6Sign35BoundedSouthApproachReachesLegacyMenuAndReleasesLatchOnRetreat()
+    {
+        const int A = ScriptHelper.ProgramALoad, B = ScriptHelper.ProgramBMap, C = ScriptHelper.ProgramCTick,
+            F = ScriptHelper.ProgramFInteract;
+        const int record = 35, program = 134, pc = 2428, one = 1 << 16;
+        const int x = 978, startY = 608, z = 176, approachBudget = 7, dialogueBudget = 600;
+        var export = DialogueTestAssets.FindExportRoot();
+        var (document, _) = DialogueTestAssets.LoadExportedMap(export, 6);
+        Assert.Equal(pc, document.EventCodesFTable[program & 0x7f]);
+        Assert.Equal(new[] { 0x0d, 0x14, 0, 0xff }, document.Codes[pc..(pc + 4)]);
+
+        using var arc = new ArcRun(new ArcSpec("Map6-SouthSign35", "Overworld", "Overworld 1,1-6", [],
+            0, 0, 0, approachBudget + 1 + dialogueBudget + 2, RealController: true, Prefabs: true,
+            Arrival: new ArcArrival(x * one, startY * one, z * one, GameState.ResetAnimationId, 0)),
+            beforeInitialize: world =>
+                world.Game!.AssetContentManager.RegisterAssetLoader(typeof(TileSetData), new AssetLoader<TileSetData>()),
+            exportRoot: export);
+        var hero = arc.Hero;
+        var sign = Assert.IsType<EntityScriptProxy>(arc.EntityByRecord(record));
+        var controller = Assert.IsType<CharacterControllerComponent>(hero.Controller);
+        var director = DialogueDirector.Instance;
+        var state = ArcRun.State;
+        var host = (IScriptHost)arc.Proxy;
+        long serial = director.OpenSerial;
+        Assert.Equal((x, startY, z), Position(hero));
+        Assert.Equal((972d, 584d, 176d), Position(sign));
+        Assert.Null(arc.EntityByRecord(31));
+        Assert.Equal((program, EntityStatus.Loaded, uint.MaxValue, 0u),
+            (sign.ProgramIndexes[F], sign.Status, sign.CurrentDirection, sign.TargetDirection));
+        Assert.Contains(sign, host.Collidables);
+        Assert.Null(state.InteractLatchEntity);
+        Assert.Null(hero.XCollisionEntity);
+        Assert.False(IsLocked());
+        Assert.Equal((0, 0, (sbyte)0, 0u),
+            (hero.ForceX, hero.ForceY, hero.SlideEffectId, hero.TargetAnimationId));
+        Assert.Equal((-10 * one, -7 * one, 0, 21 * one, 15 * one, 32 * one),
+            (hero.ModX, hero.ModY, hero.ModZ, hero.Width + 1, hero.Height + 1, hero.Depth + 1));
+        Assert.Equal((-10 * one, -6 * one, 0, 20 * one, 14 * one, 28 * one),
+            (sign.ModX, sign.ModY, sign.ModZ, sign.Width + 1, sign.Height + 1, sign.Depth + 1));
+        var collider = Assert.IsType<CollisionComponent>(arc.HeroEntity.GetComponent<CollisionComponent>());
+        var fixture = Assert.Single(collider.Fixtures);
+        var root = Assert.IsAssignableFrom<SceneComponent>(arc.HeroEntity.RootComponent);
+        Assert.Equal(new Vector3(21, 15, 32), Assert.IsType<Box>(fixture.Shape).Size);
+        Assert.Equal(new Vector3(0.5f, 0.5f, 16), collider.Position - root.Position + fixture.LocalPosition);
+
+        int north = (int)AnimationTables.DirectionByButtons[(int)(PadState.Up >> 12)];
+        var walk = Assert.IsAssignableFrom<IReadOnlyDictionary<int, AnimSetEntry>>(hero.AnimSetsByAnim)[1];
+        Assert.Equal(0, AnimationTables.OffsetXList[north]);
+        Assert.Equal(1, walk.Acceleration & 0xf);
+        float maxNorth = -AnimationTables.OffsetYList[north] * walk.Speed / (float)one;
+        float sweepEnd = startY - approachBudget * maxNorth;
+        float flushY = (sign.PosY + sign.ModY + sign.Height + 1 - hero.ModY) / (float)one;
+        Assert.Equal((1.625f, 596.625f, 599f, 9f), (maxNorth, sweepEnd, flushY, startY - flushY));
+        Assert.Equal(approachBudget, 1 + (int)MathF.Ceiling((startY - flushY - maxNorth / 2) / maxNorth));
+
+        const int left = 968, right = 989;
+        float northEdge = sweepEnd - 7;
+        var field = Assert.IsType<CellsCollisionField>(arc.RealWorld?.CollisionField);
+        uint mask = controller.Settings.WalkabilityMask;
+        Assert.Equal(0x10041u, mask);
+        Assert.Equal(3f, controller.Settings.StepHeight);
+        AssertSweepClear(startY + 8);
+
+        var probe = Assert.IsType<MovementObstacleProbe>(arc.RealWorld?.MovementObstacleProbe);
+        Assert.False(probe.TryFindObstacle(arc.HeroEntity, new Vector3(x, startY, z), out _));
+        Assert.False(probe.TryFindObstacle(arc.HeroEntity, new Vector3(x, flushY, z), out _));
+        Assert.True(probe.TryFindObstacle(arc.HeroEntity, new Vector3(x, MathF.BitDecrement(flushY), z), out var first));
+        Assert.Same(sign.OwnerEntity, first);
+        Assert.True(probe.TryFindObstacle(arc.HeroEntity, new Vector3(x, sweepEnd, z), out var last));
+        Assert.Same(sign.OwnerEntity, last);
+
+        var known = arc.Entities.ToHashSet();
+        var births = new List<(int Sample, int Record, (double X, double Y, double Z) Position)>();
+        var effects = Assert.IsType<EffectStage>(arc.Proxy.EffectStage).Reservoir;
+        Assert.Empty(effects.ActiveSlots);
+        var gameFlags = state.GameFlags.ToArray();
+        var temporaryFlags = state.TemporaryFlags.ToArray();
+        var portalFlags = host.Portals.Select(portal => portal.Flags).ToArray();
+        var cells = Assert.IsType<CellStore>(arc.Proxy.CellMutator);
+        var cellWrites = new List<(int Tick, int Cell)>();
+        cells.CellsMutated += indices => cellWrites.AddRange(indices.Select(index => (arc.Frame, index)));
+        arc.OnFrame = () =>
+        {
+            Assert.False(WarpDirector.Instance.HasPendingArrival);
+            Assert.False(WarpDirector.Instance.IsTransitionInProgress);
+            Assert.Empty(effects.ActiveSlots);
+            foreach (var actor in arc.Entities)
+            {
+                if (known.Add(actor))
+                {
+                    births.Add((arc.Frame, actor.EntityRefId, Position(actor)));
+                }
+            }
+
+            Assert.True(state.InteractLatchEntity is null || state.InteractLatchEntity == sign);
+            Assert.True(host.ActiveCollisionEntity is null || host.ActiveCollisionEntity == sign);
+            Assert.DoesNotContain(arc.Entities, actor => actor != sign && actor.MapEventProgramId == F);
+        };
+
+        var approach = new List<double>();
+        arc.HoldDirections(PadState.Up);
+        while (arc.Frame < approachBudget)
+        {
+            Assert.Equal(mask, controller.Settings.WalkabilityMask);
+            Assert.Null(hero.RidingEntity);
+            Assert.Null(hero.PlatformEntity);
+            Assert.Equal((0, 0), (hero.PreviousAdjustedForceX, hero.PreviousAdjustedForceY));
+            if (arc.Frame > 0)
+            {
+                AssertSweepClear((float)Position(hero).Y + 8);
+            }
+
+            arc.OneFrame();
+            var motion = controller.LastContact;
+            Assert.Equal((x, z), (Position(hero).X, Position(hero).Z));
+            Assert.Equal(0f, motion.RequestedH1Amount);
+            Assert.InRange(motion.RequestedH2Amount, -maxNorth, 0);
+            Assert.InRange(Position(hero).Y, sweepEnd, startY);
+            approach.Add(Position(hero).Y);
+            if (arc.Frame == 1)
+            {
+                Assert.Equal((1, 31, (840d, 376d, 272d)), Assert.Single(births));
+                Assert.False(IsLocked(), "the loading birth must not lock control");
+            }
+
+            if (IsLocked() || hero.XCollisionEntity is not null || motion.H1Obstacle is not null
+                || motion.H2Obstacle is not null || motion.H1Curtailed || motion.H2Curtailed)
+            {
+                break;
+            }
+        }
+
+        arc.ReleaseDirections();
+        int contact = arc.Frame;
+        Assert.Equal(7, contact);
+        Assert.Equal(new[] { 607.1875, 605.5625, 603.9375, 602.3125, 600.6875, 599.0625, 599 }, approach);
+        Assert.False(IsLocked());
+        Assert.Same(sign, hero.XCollisionEntity);
+        Assert.Same(sign.OwnerEntity, controller.LastContact.H2Obstacle);
+        Assert.Null(controller.LastContact.H1Obstacle);
+        Assert.True(controller.LastContact.H2Curtailed);
+        Assert.False(controller.LastContact.H1Curtailed);
+        Assert.Equal((x, flushY, z), Position(hero));
+        Assert.Equal((-1.625f, -0.0625f),
+            (controller.LastContact.RequestedH2Amount, controller.LastContact.ActualH2Amount));
+        Assert.Null(state.InteractLatchEntity);
+        Assert.DoesNotContain(arc.Trace, step => step.Slot == F);
+        uint facingHero = ScriptHelper.GetDirectionToTarget(hero.PosX - sign.PosX, hero.PosY - sign.PosY);
+        Assert.Equal((0u, 0u, 0x1eu), (sign.CurrentDirection, sign.TargetDirection, facingHero));
+
+        var shared = Assert.IsType<DialogueAsset>(arc.Runner.SharedDialogueAsset);
+        Assert.True(shared.TryGetLineText("line:Shared_S020_p0", out var rawPage));
+        var page = DialogueCapturePresenter.ToFont3Text(YarnLineTextParser.Parse(rawPage));
+        Assert.False(string.IsNullOrEmpty(page));
+        arc.Press(PadState.Square);
+        Assert.Equal(contact + 1, arc.Frame);
+        Assert.Same(sign, state.InteractLatchEntity);
+        Assert.Equal(F, sign.MapEventProgramId);
+        Assert.True(director.IsOpen);
+        Assert.Equal(serial + 1, director.OpenSerial);
+        Assert.Equal(page, director.CurrentLineForTests?.Text);
+        Assert.Equal(Control.MenuOpen, state.PlayerControlFlags);
+        Assert.Equal(0u, state.PlayerControlFlags & Control.MessageBox);
+        Assert.Equal((0u, 0u), (sign.CurrentDirection, sign.TargetDirection));
+
+        int closeDeadline = arc.Frame + dialogueBudget;
+        arc.RunUntilPressingTheButtonOnEveryDialogueFrame(
+            () => !director.IsOpen || arc.Frame >= closeDeadline, "the map 6 sign 35 menu closes from the pad");
+        Assert.False(IsLocked(), arc.StuckMessage("the map 6 sign 35 menu closes and releases control"));
+        Assert.Equal(95, arc.Frame);
+        Assert.Equal((x, flushY, z), Position(hero));
+        Assert.Same(sign, state.InteractLatchEntity);
+        arc.OneFrame();
+        Assert.Equal((x, flushY, z), Position(hero));
+        Assert.False(IsLocked());
+        arc.Press(PadState.Down);
+        Assert.Equal(97, arc.Frame);
+        Assert.Equal((978d, 599.8125d, 176d), Position(hero));
+        Assert.Null(hero.XCollisionEntity);
+        Assert.Null(state.InteractLatchEntity);
+        Assert.False(IsLocked());
+        Assert.Equal(serial + 1, director.OpenSerial);
+        Assert.Equal((0u, 0u), (sign.CurrentDirection, sign.TargetDirection));
+
+        ArcInstruction[] legacyTake =
+        [
+            new(7, F, pc, pc, 0x0d, EventTraceKind.Implemented),
+            new(7, F, pc, pc + 3, 0xff, EventTraceKind.End)
+        ];
+        Assert.Equal(legacyTake, arc.Trace.Where(step => step.Slot == F));
+        Assert.Empty(Roots(A));
+        Assert.Equal(new[] { 168, 172, 252, 280, 320, 360, 420, 436, 440, 532, 624, 688, 828, 832, 1212, 1216, 1308, 1492 },
+            Roots(B));
+        Assert.Equal(new[] { 2092, 2324, 2300 }, Roots(C));
+        AssertPath(C, 2092, 2092, 2096);
+        AssertPath(C, 2324, 2324, 2325, 2326, 2330, 2340);
+        AssertPath(C, 2300, 2300, 2308);
+        AssertPath(B, 1492, 1492, 1497, 1499);
+        Assert.Single(births);
+        Assert.Null(arc.EntityByRecord(36));
+        Assert.Equal(new ArcInstruction(0, B, 1492, 1497, 0x2d, EventTraceKind.Implemented),
+            Assert.Single(arc.Trace, step => step.Opcode is 0x2d or 0x8a or 0x8b));
+        Assert.Equal(31, document.Codes[1498]);
+        Assert.Empty(cellWrites);
+        Assert.Equal(new[] { (0, 436), (0, 696), (0, 1224), (2, 792), (2, 1276) },
+            arc.Trace.Where(step => step is { Slot: B, Opcode: 0x05 }).Select(step => (step.Frame, step.Pc)));
+        ExpectFlagSet(gameFlags, 0x0128);
+        ExpectFlagSet(gameFlags, 0x02bc);
+        ExpectFlagSet(gameFlags, 0x0582);
+        Assert.Equal(gameFlags, state.GameFlags);
+        Assert.Equal(temporaryFlags, state.TemporaryFlags);
+        Assert.Equal(portalFlags, host.Portals.Select(portal => portal.Flags));
+        Assert.Equal(new[]
+        {
+            (0, 688, 0xbd, 0xd8), (0, 691, 0xbf, 0xd8), (0, 1216, 0xbd, 0xe9), (0, 1219, 0xbf, 0xe9),
+            (2, 834, 0xbf, 0xd8), (2, 1310, 0xbf, 0xe9), (4, 834, 0xbf, 0xd8), (4, 1310, 0xbf, 0xe9),
+            (6, 834, 0xbf, 0xd8), (6, 1310, 0xbf, 0xe9), (94, 834, 0xbf, 0xd8), (94, 1310, 0xbf, 0xe9),
+            (96, 834, 0xbf, 0xd8), (96, 1310, 0xbf, 0xe9)
+        }, arc.Trace.Where(step => step.Kind == EventTraceKind.Degraded).Select(step =>
+            (step.Frame, step.Pc, (int)step.Opcode, document.Codes[step.Pc + 1] | (document.Codes[step.Pc + 2] << 8))));
+        Assert.Empty(arc.SkippedOrExceeded);
+
+        bool IsLocked() => director.IsOpen || state.PlayerControlFlags != 0
+            || WarpDirector.Instance.HasPendingArrival || WarpDirector.Instance.IsTransitionInProgress;
+
+        void AssertSweepClear(float south)
+        {
+            for (int px = left; px <= right; px++)
+            for (int py = (int)northEdge; py <= (int)south; py++)
+            {
+                var point = new Vector3(px, py, z + controller.Settings.StepHeight);
+                Assert.True(field.TrySampleGround(point, float.MaxValue, mask, out var sample));
+                Assert.True(sample.IsWalkable, $"terrain ({px}, {py}) is blocked");
+                Assert.Equal((176f, 11, 0, 0), (sample.GroundHeight, field.SampleRawCellHeight(point),
+                    field.SampleRawWalkability(point), field.SampleGroundProperty(point)));
+            }
+
+            foreach (var actor in host.Collidables.Where(actor => actor != hero && actor != sign))
+            {
+                Assert.False(Overlaps(actor.PosX + actor.ModX, actor.Width + 1, left * one, right * one)
+                    && Overlaps(actor.PosY + actor.ModY, actor.Height + 1, (int)(northEdge * one), (int)(south * one))
+                    && Overlaps(actor.PosZ + actor.ModZ, actor.Depth + 1, z * one, (z + 32) * one),
+                    $"record {actor.EntityRefId} overlaps the swept footprint");
+            }
+        }
+
+        IEnumerable<int> Roots(int slot) => arc.Trace.Where(step => step.Slot == slot).Select(step => step.ProgramStart).Distinct();
+
+        void AssertPath(int slot, int rootPc, params int[] pcs) =>
+            Assert.Equal(pcs, arc.Trace.Where(step => step.Slot == slot && step.ProgramStart == rootPc)
+                .Select(step => step.Pc).Distinct());
+    }
+
+    [Fact]
     public void Map6Sign34BoundedSouthApproachMatchesLegacyThroughTheRetreat()
     {
         var native = ReplaySign34();
