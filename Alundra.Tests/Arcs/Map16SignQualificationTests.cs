@@ -1,8 +1,6 @@
 #nullable enable
-using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Security.Cryptography;
 using System.Text.Json;
 using Alundra.Cells;
 using Alundra.Dialogues;
@@ -29,26 +27,23 @@ namespace Alundra.Tests.Arcs;
 public sealed class Map16SignQualificationTests(ITestOutputHelper output)
 {
     [Fact]
-    public void Map16SouthPadApproachOpensOnlyTheLegacySign3() =>
-        ReplaySouthApproach(276, facingHero: 0, observeNeutralWait: false);
+    public void Map16AlignedSouthPadApproachMatchesLegacy() =>
+        AssertMatchesLegacy(
+            ReplaySouthApproach(276, facingHero: 0, observeNeutralWait: false, native: true),
+            ReplaySouthApproach(276, facingHero: 0, observeNeutralWait: false, native: false));
 
     [Fact]
-    public void Map16OffAxisSouthPadApproachDoesNotRotateTheLegacySign3() =>
-        ReplaySouthApproach(282, facingHero: 0x1e, observeNeutralWait: true);
+    public void Map16OffAxisSouthPadApproachMatchesLegacyThroughTheNeutralWait() =>
+        AssertMatchesLegacy(
+            ReplaySouthApproach(282, facingHero: 0x1e, observeNeutralWait: true, native: true),
+            ReplaySouthApproach(282, facingHero: 0x1e, observeNeutralWait: true, native: false));
 
-    private void ReplaySouthApproach(int arrivalX, uint facingHero, bool observeNeutralWait)
+    private Replay ReplaySouthApproach(int arrivalX, uint facingHero, bool observeNeutralWait, bool native)
     {
         const int signRecord = 3, signProgram = 130, signPc = 572;
         const int approachBudget = 18, dialogueBudget = 600, maxNeutralWait = 15;
         const int A = ScriptHelper.ProgramALoad, B = ScriptHelper.ProgramBMap, F = ScriptHelper.ProgramFInteract;
         const uint switchFlag = 0x80b5, switchMask = 1u << (int)(switchFlag & 31);
-        const string expectation = "ALUNDRA_MAP16_SIGN3_EXPECT_NATIVE";
-        bool expectNative = Environment.GetEnvironmentVariable(expectation) switch
-        {
-            null or "0" => false,
-            "1" => true,
-            _ => throw new InvalidOperationException($"{expectation} must be 0 (legacy) or 1 (native).")
-        };
         var export = DialogueTestAssets.FindExportRoot();
         var (document, _) = DialogueTestAssets.LoadExportedMap(export, 16);
         Assert.Equal(signPc, document.EventCodesFTable[signProgram & 0x7f]);
@@ -61,6 +56,11 @@ public sealed class Map16SignQualificationTests(ITestOutputHelper output)
             beforeInitialize: world =>
                 world.Game!.AssetContentManager.RegisterAssetLoader(typeof(TileSetData), new AssetLoader<TileSetData>()),
             exportRoot: export);
+        if (!native)
+        {
+            arc.ConfigureImmediateDialogueDispatch(native: false);
+        }
+
         Assert.Equal(((double)arrivalX, 287d, 64d), Position(arc.Hero));
         var sign = Assert.IsType<EntityScriptProxy>(arc.EntityByRecord(signRecord));
         Assert.Equal((276d, 264d, 64d), Position(sign));
@@ -204,7 +204,7 @@ public sealed class Map16SignQualificationTests(ITestOutputHelper output)
             new(contact, F, signPc, signPc + 3, 0xff, EventTraceKind.End)
         ];
         var executedF = arc.Trace.Where(step => step.Slot == F);
-        if (expectNative)
+        if (native)
         {
             Assert.Empty(executedF);
         }
@@ -221,15 +221,15 @@ public sealed class Map16SignQualificationTests(ITestOutputHelper output)
             state.TemporaryFlags);
         Assert.Empty(arc.SkippedOrExceeded);
         Assert.Equal(observeNeutralWait ? 113 : 98, frames.Count);
-        output.WriteLine($"map16-sign3-{arrivalX}-trace={Digest(arc.Trace.Where(step => !legacyTake.Contains(step)).ToArray())}");
-        output.WriteLine($"map16-sign3-{arrivalX}-frames={Digest(frames)}");
+        return new Replay(arc.Trace.Where(step => !legacyTake.Contains(step)).ToArray(), frames);
     }
 
     [Fact]
-    public void Map16WestPadApproachMatchesLegacyThroughTheNeutralWait()
+    public void Map16WestPadApproachMatchesLegacyThroughTheNeutralWait() =>
+        AssertMatchesLegacy(ReplayWestApproach(native: true), ReplayWestApproach(native: false));
+
+    private static void AssertMatchesLegacy(Replay native, Replay legacy)
     {
-        var native = ReplayWestApproach(native: true);
-        var legacy = ReplayWestApproach(native: false);
         Assert.Equal(legacy.Trace, native.Trace);
         Assert.Equal(legacy.Frames.Count, native.Frames.Count);
         for (int sample = 0; sample < legacy.Frames.Count; sample++)
@@ -444,9 +444,6 @@ public sealed class Map16SignQualificationTests(ITestOutputHelper output)
             H2Sign = ReferenceEquals(sign.OwnerEntity, motion.H2Obstacle)
         });
     }
-
-    private static string Digest<T>(T value) =>
-        Convert.ToHexString(SHA256.HashData(JsonSerializer.SerializeToUtf8Bytes(value)));
 
     private static object SampleActor(EntityScriptProxy actor) => new
     {

@@ -1098,6 +1098,13 @@ Faire du `.yarn` la seule source d'auteur des dialogues et remplacer les événe
 - Retirer le tuple, reconstruire et vérifier les deux échecs de l'attente native puis la sélection ciblée avec les 25 exclusions dont 358/12. Recette en jeu séparée ; un commit tests/docs sans port ni push.
 - Validation : traces ordonnées et 98 états alignés / 113 hors axe concordent après le seul masque F du tick 6 ; `B @222` puis l'effacement idempotent de `G0x01C6` concordent hors axe. Les deux attentes natives échouent comme prévu après retrait et le banc ouest passe toujours. Build final et 28 tests ciblés réussis. [Recette en jeu en attente](../../docs/event-entry-census.md#t22124--différentiel-natiflegacy-du-panneau-3-de-la-carte-16).
 
+#### 🧪 T2.2.125 — Activer seulement le panneau 3 de la carte 16
+
+- Départ `5e441559`. Activer uniquement `16/Entities/3/F:130 → Shared_S040` et retirer sa seule exclusion. Recompter les 56 entrées résolues sur l'export en lecture seule.
+- Comparer les deux prises sud dans le même build, natif par défaut et contretémoin legacy via le réglage de test existant. Ne masquer que les deux F du tick 6 après preuve de leur présence exacte en legacy et de leur absence en natif ; garder le banc du panneau 4 et l'exclusion 358/12.
+- Build et tests ciblés, recette en jeu séparée et un commit sans push. Borner une prochaine qualification à faible dépendance seulement si le relevé le justifie, sans l'exercer.
+- Validation : 98 états alignés et 113 hors axe concordent dans le même build, ainsi que les traces hors du seul F cible. Le B hors axe efface `G0x01C6` déjà clair au tick 111. Build et 330 tests ciblés réussis ; 483 cartes, 32/56 natifs et 24 exclusions exactes dont 358/12. Seule une approche vers 16/5 est bornée, non exercée. [Recette en jeu en attente](../../docs/event-entry-census.md#t22125--seul-le-f-du-panneau-3-de-la-carte-16-devient-natif).
+
 ### ⏳ T2.3 — Porter les comportements IA restants par famille
 
 - Objectif : remplacer la part d'IA qui dépend encore des programmes PSX, sans réécrire les handlers natifs qui conviennent.
