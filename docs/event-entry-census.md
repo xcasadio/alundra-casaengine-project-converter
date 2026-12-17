@@ -6791,6 +6791,126 @@ vérifier une activation légitime du portail 1 avant de chercher
 une demande. Aucun chargement de 359, `GameManager`, coffre ou
 sauvegarde.
 
+## T2.2.118 : conditions du portail 357/1 et entrée directe depuis 217
+
+Lot documentaire : frontières décodées par `EventProgramWalk` et
+`EventOpcodeSizeTable`, propriétaires recoupés avec les couches de
+l'export et les mesures de [T2.2.117](#t22117--restitution-du-contrôle-par-le-record-11-sur-357).
+Aucun parcours rejoué.
+
+### 357 : le désarmement a été mesuré, pas le réarmement
+
+`MapEvents/11 B:140 @852` couvre toute la carte. Les tests de bit
+posé `@869` (`G0x0039`), `@882` (`G0x003A`) et `@895` (`G0x003B`)
+sautent chacun un `0xA2` si le bit est posé ; sinon ils exécutent
+cet effet et rejoignent la même instruction suivante. Les deux
+branches du dernier test rejoignent `@908` (pause), puis
+`0x55 @909` efface `GroundProperty & 0x80` en `(2,22)`. Les trois
+persistants étaient posés dans le banc, mais ne sont pas un
+prérequis du désarmement.
+
+Le rétablissement `0x54 @938` appartient à
+`Entities/0 C:129 @920`. Si `G0x0022` est posé, le saut de `@920`
+va directement à `@949`, après le rétablissement. Sinon `@925`
+attend `G0x0038` posé ; après le verrou `@928` et l'attente de
+déplacement `@931`, `@935` efface `G0x0038`, `@938` repose `0x80`
+et `@943` rend le contrôle avant la désactivation `@944`.
+Au chargement mesuré, **les deux bits étaient clairs** : A passait
+par `@66` (désactivation), puis `@67 → @111`, et le E natif
+détruisait le record avant tout C. Avec l'un des bits posé,
+les branches A `@71` et `@92` effacent elles aussi le bit de sol
+et `G0x0039/003A/003B` ; elles ne réarment pas le portail.
+
+Sur cette reprise, la géométrie seule ne suffit donc pas :
+le réarmement décodé exige un record 0 encore actif, `G0x0022`
+clair et `G0x0038` obtenu légitimement. Le record
+`357/Portals/1` mène à 359 `(38,25,0)` ; le `B:129 @67` de 359
+est un **producteur candidat** de `G0x0038`, pas une source
+accessible par le trajet mesuré. Cette dépendance concerne ce
+trajet et ce réarmement ; elle ne prouve pas un blocage de tous
+les trajets du jeu.
+
+### 217 : parler à Meia avant la demande de changement de carte
+
+`MapEvents/0 B:129 @48` s'exécute sur le héros dans la zone XY
+inclusive `(30,7)..(50,27)`, où `0x36` attend `T0x8064`.
+Le `B:130` de `MapEvents/1` (carte entière) saute de `@164` à
+la fin `@284` : il ne lance pas cette scène.
+Le producteur dans les entrées locales reliées est **Meia,
+`Entities/1 C:130 @321`**, et non un portail ni le B :
+
+| Frontière | Condition ou relais décodé |
+|---|---|
+| `Entities/1 F:130 @608` | Meia remplit les conditions de naissance au chargement (`IsEnabled=1`, `SpriteDirection=0xC3`, zone carte entière, pas de A de record). Le bit `0x8000` des flags du sprite exige un contact réel et un nouvel appui sur Carré. F pose `T0x8001` avant tout test d'aire. `@611` teste ensuite le héros en `X=37..39, Y=9, Z=2` (indices de tuile) ; si vrai, `@621` pose aussi `T0x80C8`. Cette seconde condition n'est pas nécessaire à `T0x8064`. |
+| `Entities/1 C:130 @308–321` | Tant que `T0x8001` est clair, `@308` saute à la pause `@325`. S'il est posé, Meia se tourne vers le héros, ouvre `M217_S006 @315`, efface `T0x8001 @318`, puis pose `T0x8064 @321`. |
+| `MapEvents/0 B:129 @48–88` | Sort de l'attente, verrouille `@52`, attend le dialogue `@56`, active Septimus (record 5) et le bloc invisible (record 6) à `@59/@61`. `@66` efface `T0x8064` ; `@70` ne passe par le déplacement scripté de 24 px du héros (`@75–81`) que si `T0x80C8` est posé. Septimus a son C `@520` et efface aussi `T0x8064 @555` après `M217_S008`. |
+| `MapEvents/0 B:129 @85–132` | Les demandes `T0x8065/8066/8067/8068/8069/806A` attendent chacune leur effacement : Beaumont (`C @498`, puis `@511`), Septimus (`@573`, puis `@584`), et Meia (`@368`, puis `@413`). Pour le dernier relais Septimus attend également `T0x806A @588` ; Meia l'efface. |
+| `MapEvents/0 B:129 @136–150` | Après la fin des relais, musique, fondu et délai, `@147` pose `G0x0578`. `0x53 @150` désigne l'index 358, tuile `(39,8,3)`, soit `(948,136,48)` avant adoption, effet et son encodés 0. La demande exige que le warp ne soit pas désactivé ; animation et direction sont copiées du héros, non mesurées ici. Aucun `G0x0038` n'est écrit sur cette branche. |
+
+**Première approche locale, bornée sur l'export et non jouée.**
+`217/Portals/1` départ `(13,6)..(13,7)` vise bien 217
+`(42,8,0)`, centre `(1020,136)` ; le sol y est plat à Z32.
+Ce n'est pas une arrivée observée. Si ce portail est pris
+légitimement et que l'adoption donne cette pose libre, suivre
+Bas dans la colonne 42 jusqu'au centre de la rangée 15 (`Y=248`),
+Gauche sur cette rangée jusqu'à `X=924` (colonne 38), puis Haut
+vers Meia au centre exporté `(924,136,32)`. Les 19 cellules
+recouvertes par l'empreinte `21×15×32` sur ces trois axes
+sont plates à Z32, `walkability=0`, sans bit de portail.
+Le mur de la colonne 41 des rangées 8 à 14 exclut un
+passage direct vers l'ouest. Les
+autres acteurs placés n'empiètent pas sur ces axes ; notamment
+le bloc du record 6 en `(924,216)` n'est pas né au chargement
+normal (`SpriteDirection & 0x40` clair) et B ne le fait naître
+qu'après le signal. S'arrêter au premier contact réel avec Meia
+et appuyer sur Carré ; relever la tuile du héros, car elle
+détermine la branche `T0x80C8`. L'entrée extérieure encodée par
+`212/Portals/7` arrive à l'ouest en `(5,23,0)` : ni le trajet
+depuis cette entrée ni une prise réelle de `217/Portals/1` ne
+sont établis par cette borne locale.
+
+### 358 : B global, distinct de l'attente locale
+
+`MapEvents/1 B:130 @168` couvre la carte ; son `0x3B` teste
+`X=39..40, Y=8..10, Z=0..3`, bornes inclusives. Hors de
+cette boîte, `@175` saute à la fin `@306` ; le point encodé
+par 217 est dedans. Dans la boîte, `@178` verrouille,
+`@179` place le héros en `(960,152,32)` par script, puis
+`@200` ouvre `M358_S006`.
+Le A de Kline (`Entities/1 A:129 @36`) a la même boîte : son
+test vrai passe par `@43` sans sauter et détruit Kline par
+`0x2E 80 @46` ; hors boîte, `@43` saute à la fin `@48`.
+Cela qualifie des prédicats d'entrée, pas une pose
+effectivement adoptée ni une présence mesurée.
+
+Après le dialogue et les attentes, le B global active Kline
+(`@220`, record 1), attend la cellule du héros `(38,9,2)`
+à `@237`, puis attend les acquittements `T0x80C7` et
+`T0x818F` par le C de Kline (`@319/@353`) et `T0x812B` et
+`T0x81F3` par le C de Jess (`@375/@402`, record 2 activé à
+`@268`). Sur le dernier relais, la première page de
+`M358_S004 @392` contient le marqueur 999 qui produit
+`T0x83E7`, attendu à `@395` avant l'acquittement. Le B
+global rend le contrôle à `@293` et termine en effaçant
+`G0x00D3`, puis en posant `G0x00D4` et `G0x06AD`.
+
+Le **B local** `MapEvents/0 B:129 @52`, zone XY
+`(24,7)..(43,21)`, couvre aussi le point d'arrivée, mais
+`@53` attend toujours `G0x0038`. Rien dans la branche directe
+ne satisfait cette attente ; `T0x8064` est consommé sur 217
+et la banque temporaire est de toute façon vidée au changement
+de carte. La scène globale n'est pas une preuve d'accès à
+`358/Entities/12`, qui reste exclu, ni une base pour un port.
+
+**Recette en jeu en attente (🧪).** Relever une prise légitime
+de `217/Portals/1`, sa pose adoptée et le premier contact avec
+Meia, puis observer `F @608`, `C @321` et les acquittements
+jusqu'au premier obstacle ou à une demande réelle `B @150`.
+Une demande mesurée resterait à distinguer du démarrage
+effectif du B global sur 358. Sur 357, une reprise n'a de sens
+qu'après un réarmement légitime mesuré ; pas de nouvelle sonde
+sur le portail désarmé. Aucun flag ou état injecté.
+
 ## Reproduire sans publier le rapport brut
 
 Dans PowerShell, depuis le dépôt, désigner l’export autorisé. Les

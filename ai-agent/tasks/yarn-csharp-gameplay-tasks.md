@@ -1048,6 +1048,13 @@ Faire du `.yarn` la seule source d'auteur des dialogues et remplacer les événe
 - Si le contrôle revient, mesurer la pose et les persistants et borner géométriquement la reprise vers `357/Portals/1`, sans jouer ce trajet. Tests ciblés, recette en jeu séparée et un commit sans push ni changement de production.
 - Validation : quatre dialogues fermés au pad, `G0x05FC @1682` puis contrôle rendu `@1685` au tick 1427, héros en `(730.171875,432.125,160)` et six persistants exacts. La reprise géométrique est bornée, mais `B @909` a effacé le bit sol du portail 1 : aucune prise de portail exercée. Build et 21 tests ciblés réussis. [Recette en jeu en attente](../../docs/event-entry-census.md#t22117--restitution-du-contrôle-par-le-record-11-sur-357).
 
+#### 🧪 T2.2.118 — Délimiter les prérequis du portail 357/1 et de la branche directe 217
+
+- Départ `66876932`. Confirmer le désarmement `357/B @909` et le réarmement `357/C @938` aux frontières décodées, sans rejouer le trajet.
+- Examiner seulement l'entrée `217/B:129 @150` vers le B global de 358 : propriétaire, producteur de `T0x8064`, relais et géométrie d'une première approche au pad si justifiable. Distinguer du B local de 358 et du coffre exclu.
+- Documentation seule, recette en jeu en attente et un commit sans push. Ne livrer ni parcours, ni port, ni outil, ni export.
+- Validation : les branches des trois tests de B convergent sur `@909` ; `C @938` dépend du record 0 actif, de `G0x0022` clair et de `G0x0038`. Sur 217, le F de Meia déclenche son C, qui pose `T0x8064`. Approche locale bornée conditionnellement à une arrivée réelle du portail interne ; demande `@150` et entrée dans le B global de 358 statiques, distinctes de l'attente du B local. [Recette en jeu en attente](../../docs/event-entry-census.md#t22118--conditions-du-portail-3571-et-entrée-directe-depuis-217).
+
 ### ⏳ T2.3 — Porter les comportements IA restants par famille
 
 - Objectif : remplacer la part d'IA qui dépend encore des programmes PSX, sans réécrire les handlers natifs qui conviennent.
