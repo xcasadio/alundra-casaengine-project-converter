@@ -95,6 +95,7 @@ T2.2.135 : [seul le F du panneau 2 de la carte 12 devient natif](../docs/event-e
 T2.2.136 : [prise sud legacy du panneau 3 de la carte 15](../docs/event-entry-census.md#t22136--la-prise-sud-du-panneau-3-de-la-carte-15-atteint-le-contact) ; septième pas vérifié, contact à `Y=375`, fermeture et recul. Record 8 et effet de carte observés ; bancs 12 et 16 et 21 exclusions préservés. Recette en jeu en attente (🧪).
 T2.2.137 : [différentiel du panneau 3 de la carte 15](../docs/event-entry-census.md#t22137--différentiel-natiflegacy-du-panneau-3-de-la-carte-15) ; traces et 93 états concordants, échec natif vérifié après retrait du tuple. Bancs 12 et 16 et 21 exclusions préservés ; recette en jeu en attente (🧪).
 T2.2.138 : [seul le F du panneau 3 de la carte 15 devient natif](../docs/event-entry-census.md#t22138--seul-le-f-du-panneau-3-de-la-carte-15-devient-natif) ; différentiel hors axe permanent, 36 natifs sur 56 et 20 exclusions dont 358/12. Prise sud de 8/20 bornée, non exercée ; recette en jeu en attente (🧪).
+T2.2.139 : [prise sud legacy du panneau 20 de la carte 8](../docs/event-entry-census.md#t22139--la-prise-sud-du-panneau-20-de-la-carte-8-atteint-le-contact) ; balayage vérifié, contact à `Y=439`, fermeture et recul, effet de carte sans naissance. Bancs 12, 15 et 16 et 20 exclusions préservés ; recette en jeu en attente (🧪).
 
 | Fichier | Sujet | Reste à faire |
 |---|---|---|

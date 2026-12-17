@@ -8198,6 +8198,78 @@ obstacle ou verrou, à la borne vérifiée ou à sept ticks ; ne pas
 engager de pas entier hors du balayage. Le terrain ne prouve
 pas l'accès ou le contact runtime. Aucun rejeu ni activation de 8/20.
 
+## T2.2.139 : la prise sud du panneau 20 de la carte 8 atteint le contact
+
+[`Map8SignQualificationTests`](../Alundra.Tests/Arcs/Map8SignQualificationTests.cs)
+adopte la seule pose `(870,448,96)`. Avant le pad, le panneau en
+`(876,424,96)` figure dans la liste de collision : décalage
+`(-10,-6,0)`, dimensions `20×14×28`, boîte semi-ouverte
+`[866,886) × [418,432) × [96,124)`. Le héros a le décalage
+`(-10,-7,0)` et les dimensions `21×15×32`. X et Z se recouvrent ;
+9 px séparent le héros de l'affleurement `Y=439`. La sonde
+runtime est libre à `439` et ne donne que le panneau au
+premier flottant inférieur ; aucun autre volume chargé ne
+croise le balayage.
+
+Le maximum de marche vers le nord, calculé sur l'animation
+chargée et le vecteur Haut, vaut `1.625 px` par tick, sans
+poussée ni plateforme. Sept pas entiers donnent la borne
+conservatrice `Y=436.625`. Le banc vérifie avant le pad toute
+l'empreinte du contrôleur jusque-là : `X=860..881`,
+`Y=429.625..456`, colonnes 35–36 et rangées 26–28. Le sol
+est plat à Z96, praticable sous le masque runtime, avec
+walkability et propriété de sol nuls. La sonde donne également
+le seul panneau à `Y=436.625`.
+
+Haut avance de `0.8125` px puis cinq fois de `1.625` px sans
+contact ni verrou, jusqu'à `Y=439.0625`. Le septième pas entier
+pourrait atteindre `Y=437.4375`, dans le balayage validé ; le
+solveur n'applique que `-0.0625` px sur `-1.625` demandés.
+Contact exclusif H2 avec le panneau à `(870,439,96)`,
+sans obstacle H1 ni verrou. Aucune autre pose, injection ni
+mouvement imposé après l'arrivée.
+
+Au chargement, la direction courante est la sentinelle `0xFFFFFFFF`,
+la cible est `0`. Au contact puis pendant la lecture, les deux
+valent `0`, contre `0x02` vers le héros. Avant Carré, aucun F ni
+latch. Carré pose le latch du panneau et ouvre `Shared_S026_p0`
+avec `F 0x0D @1428` puis `0xFF @1431` au tick 7 (échantillon 8) :
+`MenuOpen`, sans `MessageBox`. Le F voisin `@1432/@1435` reste
+absent. Le menu ferme à 89 avec contrôle rendu et latch encore
+présent. Un tick neutre ne déplace pas le héros. Bas le recule à
+`(870,439.8125,96)` à 91, sans contact, latch ni réouverture.
+
+Les dix racines B sont `@84/@88/@228/@608/@700/@756/@880/@1004/@1096/@1280`,
+sans trace A. Le B `@608` saute à `@698` et n'atteint pas le site
+de naissance `@665` (record 19). Le B `@1280` saute à `@1287`
+sans atteindre `@1285` (record 9). Le seul C suit
+`@1372 → @1373 → @1374 → @1378 → @1388` sans atteindre `@1397`
+(record 24). Ces sites sont recensés statiquement mais ne sont pas
+exécutés dans la prise : les trois records restent absents et
+aucune naissance d'entité n'est observée.
+
+Le B `@710` crée réellement l'effet de carte du record 0 (effet 0
+observé dans le réservoir dès l'échantillon 1, sans preuve de
+rendu). Les deux changements nets de banque à 91 sont
+`G0x02BC` et `G0x0582`, passés de clair à posé, avec les écritures
+tracées à `@96/@192` et `@1012/@1064`. Pas de changement net
+des temporaires ou des flags de portail, aucune écriture de
+cellule ni transition.
+
+Les **18 demandes audio** sont dégradées, pas entendues :
+`BD/BF @88/@91` (`0x00D8`) et `@1004/@1007` (`0x00E9`) au
+tick 0, `BD/BF @852/@855` (`0x009A`) et `@976/@979` (`0x009B`)
+au tick 2, puis les demandes `BF @230/@1098` (`0x00D8/0x00E9`)
+aux ticks 2, 4, 6, 88 et 90. Aucun prolongement après le recul ;
+aucune branche active forcée.
+
+Build solution et **332 tests ciblés** : qualification de 8/20,
+bancs 12, 15 et 16, et suite `ImmediateLocalDialogueTests` dont
+les 20 exclusions exactes (8/20 et 358/12 inclus). **Recette
+en jeu en attente (🧪)** : accès depuis une vraie entrée,
+lecture et recul, rendus audio et visuel, branches actives,
+revisite et sauvegarde. Aucun port livré.
+
 ## Reproduire sans publier le rapport brut
 
 Dans PowerShell, depuis le dépôt, désigner l’export autorisé. Les

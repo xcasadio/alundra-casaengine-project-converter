@@ -1196,6 +1196,13 @@ Faire du `.yarn` la seule source d'auteur des dialogues et remplacer les événe
 - Préserver les bancs natifs 12 et 16. Build et tests ciblés, recette en jeu séparée et un commit sans push ; borner une prochaine qualification à faible dépendance si justifié, sans l'exercer.
 - Validation : 93 états et traces ordonnées concordent dans le même build après le seul masque `F @1056/@1059` au tick 7, y compris naissance 8, effet de carte et `G0x0583`. Build et 331 tests ciblés réussis ; 483 cartes, 36/56 natifs et 20 exclusions exactes dont 358/12. Seule une prise sud de 8/20 est bornée statiquement, sans rejeu. [Recette en jeu en attente](../../docs/event-entry-census.md#t22138--seul-le-f-du-panneau-3-de-la-carte-15-devient-natif).
 
+#### 🧪 T2.2.139 — Qualifier la prise sud du panneau 20 de la carte 8
+
+- Départ `3405979e`. Depuis `(870,448,96)`, mesurer les volumes runtime et le pas maximal avant le pad, puis valider le balayage complet. Au vrai pad Haut, sept ticks au plus jusqu'au premier contact, obstacle ou verrou sans sortir de la borne.
+- Si contact, mesurer directions, F legacy, latch, menu, fermeture et recul. Relever A/B/C et les effets réels, dont le passage ou non des sites `B @665`, `B @1285` et `C @1397`, sans forcer une branche.
+- Tests/docs uniquement. Préserver les bancs natifs 12, 15 et 16 et les 20 exclusions dont 358/12 ; recette en jeu séparée et un commit sans port ni push.
+- Validation : balayage entier vérifié jusqu'à `Y=436.625`, contact exclusif au septième pas à `Y=439`, F legacy `@1428/@1431`, direction 0 contre `0x02`, fermeture à 89 et recul à 91. Effet de carte et changements `G0x02BC/G0x0582` observés, mais aucune naissance ni transition. Build et 332 tests ciblés réussis. [Recette en jeu en attente](../../docs/event-entry-census.md#t22139--la-prise-sud-du-panneau-20-de-la-carte-8-atteint-le-contact).
+
 ### ⏳ T2.3 — Porter les comportements IA restants par famille
 
 - Objectif : remplacer la part d'IA qui dépend encore des programmes PSX, sans réécrire les handlers natifs qui conviennent.
