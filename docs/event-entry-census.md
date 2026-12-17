@@ -4566,6 +4566,72 @@ six C recensés ailleurs sur la carte. Ni ce trajet, ni ses
 dépendances dynamiques, ni l'accès depuis une vraie entrée
 ne sont établis. La carte et l'exclusion restent inchangées.
 
+## T2.2.84 : première prise au pad du record 21 de la carte 13
+
+Sur l'export autorisé en lecture seule, `13/Entities/21/F:129`
+pointe à 720 sur `0D 24 00 FF` : `Shared_S036`, mode 0 sans
+rotation. Le nœud figure dans `Shared.yarn` et dans le
+programme compilé de `Shared.dialogue` ; la page attendue
+provient de `line:Shared_S036_p0`, convertie en font 3.
+
+### Racines et branches de cette visite
+
+Le census relève 11 références (10 racines distinctes), deux
+sites dynamiques accessibles depuis ces racines et aucun
+diagnostic de compagnon ou de balayage. « Accessible » ne
+signifie pas que la condition du site est satisfaite.
+
+| Propriétaire exporté | Racine(s) | Ce que rejoue la visite |
+|---|---|---|
+| `MapEvents/0` | `B:129 @80` | Le contrôle de zone `0x3B @82`, puis `0x05 @92`, pose `T0` au tick 2. Il reste posé à la fin ; la sortie de zone et `0x06 @107` ne sont pas exercés. |
+| `MapEvents/1` | `B:130 @124` | `G1714` est faux à l'arrivée, donc `0x2D @129` crée le record 27 au tick 0. Le record de type 238 est absent à l'arrivée, puis `Normal` à `(192,720,32)` au contact et après fermeture. `0x87 @132` cherche une attaque de type 6 sur le record 27 : quatre contrôles et aucune prise de la branche `0x05 @138` qui poserait `G1714`. |
+| `Entities/5`, `Entities/13` | `A:134 @68` | Les deux chargements exécutent `0x65` et `0xFF` au tick 0 ; ils ne sont pas neutralisés. |
+| `Entities/6`, `8`, `22`, `23`, `24` | `C:129 @144`, `C:131 @352`, `C:130 @252`, `C:132 @452`, `C:133 @552`, respectivement | Ces racines démarrent et prennent leur branche de fin ; leurs autres branches liées aux drapeaux et zones ne sont pas exercées. |
+| `Entities/19` | `C:147 @664` | Le bloc reste `Normal` à `(132,600,160)` après le chargement. `0x95 @670` teste une attaque de type bombe dans le volume d'origine `(96,576,96)` et de dimensions `(72,48,72)` : trois résultats faux, du tick 2 au tick 117. Le second site, `0x8B @689` vers le record 20, n'est pas atteint ; le record reste absent. |
+| `Entities/21` | `F:129 @720` | Seul F tracé pendant la visite ; aucune entrée A à E locale au panneau. |
+
+### Prise depuis l'ouest
+
+Le banc fournit la pose `(828,808,32)` à l'arrivée puis
+ne repositionne pas le héros. Deux ticks Droite au vrai
+contrôleur donnent le contact à `(831,808,32)`, avec un tick
+de blocage et le héros orienté à l'est (24). Carré au tick 2
+arme le latch sur le seul record 21 ; le dispatch legacy
+normal trace `0x0D @720` et `0xFF @723`, sans injection.
+La page correspond à `Shared_S036_p0`, le panneau reste en
+direction 0 et le contrôle vaut `MenuOpen=0x08`, distinct de
+`MessageBox=0x10`, absent. La fermeture au pad intervient à
+l'échantillon 117 ; le contrôle est à 0 à 118, sans
+réouverture. Les PV en fin de visite sont à 10.
+
+Avec `$export` de T2.2.57 en lecture seule :
+
+```powershell
+dotnet build .\alundra-casaengine-project-converter.slnx --nologo -v:q --no-restore -clp:ErrorsOnly
+if ($LASTEXITCODE) { throw 'Compilation échouée' }
+$census13 = dotnet run --no-build --project .\tools\AlundraEventTranslator -- --census $export 13
+if ($LASTEXITCODE) { throw 'Recensement échoué' }
+dotnet test .\Alundra.Tests --no-build -e "ALUNDRA_DIALOGUE_TEST_EXPORT=$export" `
+    --filter 'FullyQualifiedName~Overworld13SignQualificationTests' --logger 'console;verbosity=detailed'
+```
+
+Le build et **409 tests ciblés** passent (filtre de T2.2.83
+plus la nouvelle prise et `EventEntryCensusTests`). Aucun
+autre slot n'est modifié ; le record 21 reste interprété
+et le recensement de la famille reste inchangé.
+
+**Suite de qualification bornée, non exercée :** partir du
+record 27 créé normalement et vérifier au pad le contact
+d'attaque requis par `B:130`, la mise éventuelle de `G1714` et
+son effet sur une nouvelle prise du même panneau. Ne pas
+confondre cette branche avec la naissance conditionnelle du
+record 20, qui reste non qualifiée. Une seule première prise
+ne justifie pas un port.
+
+**Recette en jeu en attente (🧪).** Aucun jeu ni éditeur
+lancé. Le trajet depuis une vraie entrée, la sortie de zone,
+la revisite et les autres branches ne sont pas rejoués.
+
 ## Reproduire sans publier le rapport brut
 
 Dans PowerShell, depuis le dépôt, désigner l’export autorisé. Les

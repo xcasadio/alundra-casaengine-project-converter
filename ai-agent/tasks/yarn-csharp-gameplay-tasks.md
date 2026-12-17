@@ -810,6 +810,13 @@ Faire du `.yarn` la seule source d'auteur des dialogues et remplacer les événe
 - Build et régressions ciblées, recomptage des exclusions, procédure et recette en jeu en attente. Identifier seulement une qualification candidate parmi les exclusions, sans l'exercer ni l'activer.
 - Validation : build et 401 tests ciblés réussis. Comparaison concordante hors du seul F aux trois prises ; quatre B et `C:129` tracés, retombée à 381 sans collecte ni perte de PV, 404 prédicats faux à la revisite. Aucun contact/latch des records 5 et 6 dans le parcours du 7. 27 natifs sur 56, 29 exclusions exactes. [Procédure et limites](../../docs/event-entry-census.md#t2283--seul-le-f-du-record-7-de-la-carte-20-devient-natif). Une approche du record 21 de la carte 13 depuis l'ouest est bornée statiquement, sans essai ni activation ; recette en jeu en attente.
 
+#### 🧪 T2.2.84 — Qualifier une première prise au pad du record 21 de la carte 13
+
+- Départ `0aff5e3d`. Reconfirmer `13/Entities/21/F:129 @720`, opérande `0x24`, mode 0 sans rotation, le nœud source et compilé `Shared_S036`, ainsi que les racines et sites dynamiques pertinents sur export autorisé en lecture seule.
+- Depuis la pose ouest fournie `(828,808,32)`, vérifier au vrai pad le contact et le latch du seul record 21, les PC 720/723, la page, `MenuOpen` distinct de `MessageBox`, la direction, la fermeture et la reprise du contrôle. Relever les dépendances effectivement vues, sans injection ni revendication sur les branches non rejouées.
+- Build et régressions ciblées. Aucun port, aucun changement de production ni lancement du jeu ou de l'éditeur. En cas d'écart, documenter sa première occurrence sans changer de carte. Ne proposer qu'une qualification bornée des dépendances si nécessaire.
+- Validation : build et 409 tests ciblés réussis. Contact et latch du seul record 21 depuis l'ouest, PC 720/723 au tick 2, fermeture à 117 et contrôle rendu à 118. `B:130` crée le record 27 ; `B:129` pose `T0`. Les contrôles de `C:147` restent faux, sans naissance du record 20. [Racines, sites et capture](../../docs/event-entry-census.md#t2284--première-prise-au-pad-du-record-21-de-la-carte-13). Suite bornée à la dépendance de `B:130` au record 27 ; aucun port proposé, recette en jeu en attente.
+
 ### ⏳ T2.3 — Porter les comportements IA restants par famille
 
 - Objectif : remplacer la part d'IA qui dépend encore des programmes PSX, sans réécrire les handlers natifs qui conviennent.
