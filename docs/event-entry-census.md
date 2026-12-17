@@ -8087,6 +8087,9 @@ sans écriture de cellule ou changement net de flags de portail.
 
 ### Rejouer le différentiel
 
+Cette procédure est historique (`a3fd344a`). Sur la branche
+actuelle, utiliser le [différentiel permanent de T2.2.138](#t22138--seul-le-f-du-panneau-3-de-la-carte-15-devient-natif).
+
 `$export` désigne l'export local en lecture seule. La variable ne règle
 que l'attente de trace de 15/3 ; elle n'a aucun effet sur le dispatch.
 Les bancs de 12 et 16 n'en dépendent pas. Les exclusions se testent
@@ -8129,6 +8132,71 @@ les 21 cas `ExportedEntryOutsideSharedMenuPortStaysInterpreted` ;
 **Recette en jeu en attente (🧪)** : accès depuis une vraie entrée,
 rendu audio et visuel, branches actives avec leurs prérequis, revisite,
 sauvegarde et rechargement. Aucun port livré.
+
+## T2.2.138 : seul le F du panneau 3 de la carte 15 devient natif
+
+Seul `15/Entities/3/F:132 @1056 → Shared_S038` rejoint le sélecteur
+(`0x26`, mode 0 sans rotation). Le [recensement de T2.2.56](#t2256--seul-le-f-du-panneau-de-la-carte-4-devient-natif)
+confirme **483 cartes lisibles**, sans diagnostic de compagnon ni
+de décodage, et **36 natifs sur 56**. Les **20 exclusions**
+correspondent exactement aux tuples et opérandes de
+`ExportedEntryOutsideSharedMenuPortStaysInterpreted` : seul 15/3
+en sort ; 358/12 reste interprété.
+
+[`Map15SignQualificationTests`](../Alundra.Tests/Arcs/Map15SignQualificationTests.cs)
+rejoue la prise sud hors axe dans un seul build : natif par défaut
+et contretémoin interprété via `ArcRun.ConfigureImmediateDialogueDispatch(native: false)`
+avant le premier tick. Les traces ordonnées et les **93 états**
+(0–92) sont comparés directement, sans variable ni empreinte.
+Seuls `F 0x0D @1056` et `F 0xFF @1059` au tick 7 sont masqués
+après preuve de leur présence exacte en legacy et de leur absence
+en natif. Les bancs natifs de 12 et 16 sont inchangés.
+
+Dans les deux modes : contact H2 exclusif à `Y=375` à l'échantillon 7,
+latch sous Carré et `Shared_S038_p0` en `MenuOpen` sans `MessageBox`.
+Direction courante initiale `0xFFFFFFFF`, cible `0`, puis direction
+`0` à la prise malgré `0x02` vers le héros. Même fermeture avec
+contrôle libre à 90 et recul à 92 sans latch ni réouverture.
+
+Les cinq racines B sont préservées, la naissance du record 8 à
+`B @129` avec son A et l'état de l'effet de carte à `B @131`
+concordent. `G0x0583` est réellement posé et les six demandes
+`0x00E9` restent dégradées : ni le rendu visuel ni le rendu audio
+ne sont mesurés. `B @78/@85` ne poursuit pas vers
+`@93/@95/@97/@99`, et le C n'atteint pas `@921`. Aucune naissance
+associée, écriture de cellule ou transition ; pas de changement
+net des flags de portail.
+
+Build solution et **331 tests ciblés** :
+
+```powershell
+dotnet build .\alundra-casaengine-project-converter.slnx --nologo -v:q --no-restore -clp:ErrorsOnly
+if ($LASTEXITCODE) { throw 'Compilation échouée' }
+dotnet test .\Alundra.Tests --no-build -e "ALUNDRA_DIALOGUE_TEST_EXPORT=$export" `
+    --filter 'FullyQualifiedName~Map15SignQualificationTests|FullyQualifiedName~Map12SignQualificationTests|FullyQualifiedName~Map16SignQualificationTests|FullyQualifiedName~ImmediateLocalDialogueTests'
+```
+
+**Recette en jeu en attente (🧪)** : accès depuis une vraie entrée,
+rendu audio et visuel, branches actives avec leurs prérequis, revisite,
+sauvegarde et rechargement.
+
+**Prochaine qualification bornée, non exercée :**
+`8/Entities/20/F:129 @1428 → Shared_S026` (`0D 1A 00 FF`).
+Le panneau générique est activé dans l'export à `(876,424,96)`,
+avec F pour seule racine. Aucun des trois sites dynamiques
+recensés ne le cible (`B @665` vise 19, `B @1285` vise 9,
+`C @1397` vise 24). Ces branches et les autres racines du monde
+restent à mesurer, pas à forcer.
+
+Pour une seule prise sud hors axe, depuis `(870,448,96)`, mesurer
+à froid les volumes et le pas maximal. Avec le pas de marche de
+`1.625 px` à confirmer, sept pas entiers couvrent `Y≥436.625` ;
+l'empreinte `21×15×32` balaie `X=860..881`, `Y=429.625..456`
+(colonnes 35–36, rangées 26–28), plates à Z96, sans walkability
+ni propriété de sol. Au vrai pad Haut, arrêter au premier contact,
+obstacle ou verrou, à la borne vérifiée ou à sept ticks ; ne pas
+engager de pas entier hors du balayage. Le terrain ne prouve
+pas l'accès ou le contact runtime. Aucun rejeu ni activation de 8/20.
 
 ## Reproduire sans publier le rapport brut
 

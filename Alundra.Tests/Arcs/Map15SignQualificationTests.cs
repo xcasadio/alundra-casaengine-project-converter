@@ -2,7 +2,6 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Security.Cryptography;
 using System.Text.Json;
 using Alundra.Cells;
 using Alundra.Dialogues;
@@ -34,20 +33,26 @@ namespace Alundra.Tests.Arcs;
 public sealed class Map15SignQualificationTests(ITestOutputHelper output)
 {
     [Fact]
-    public void Map15BoundedOffAxisSouthApproachReadsSign3()
+    public void Map15Sign3OffAxisSouthPadApproachMatchesLegacyThroughTheRetreat()
+    {
+        var native = ReplaySign3SouthApproach(native: true);
+        var legacy = ReplaySign3SouthApproach(native: false);
+        Assert.Equal(legacy.Trace, native.Trace);
+        Assert.Equal(legacy.Frames.Count, native.Frames.Count);
+        for (int sample = 0; sample < legacy.Frames.Count; sample++)
+        {
+            Assert.True(legacy.Frames[sample].SequenceEqual(native.Frames[sample]),
+                $"Native and legacy state diverged at sample {sample}.");
+        }
+    }
+
+    private Replay ReplaySign3SouthApproach(bool native)
     {
         const int signRecord = 3, signProgram = 132, signPc = 1056, one = 1 << 16;
         const int approachBudget = 7, dialogueBudget = 600;
         const int A = ScriptHelper.ProgramALoad, B = ScriptHelper.ProgramBMap, C = ScriptHelper.ProgramCTick,
             F = ScriptHelper.ProgramFInteract;
         const int x = 834, startY = 384, z = 112;
-        const string expectation = "ALUNDRA_MAP15_SIGN3_EXPECT_NATIVE";
-        bool expectNative = Environment.GetEnvironmentVariable(expectation) switch
-        {
-            null or "0" => false,
-            "1" => true,
-            _ => throw new InvalidOperationException($"{expectation} must be 0 (legacy) or 1 (native).")
-        };
         var export = DialogueTestAssets.FindExportRoot();
         var (document, _) = DialogueTestAssets.LoadExportedMap(export, 15);
         Assert.Equal(signPc, document.EventCodesFTable[signProgram & 0x7f]);
@@ -59,6 +64,11 @@ public sealed class Map15SignQualificationTests(ITestOutputHelper output)
             beforeInitialize: world =>
                 world.Game!.AssetContentManager.RegisterAssetLoader(typeof(TileSetData), new AssetLoader<TileSetData>()),
             exportRoot: export);
+        if (!native)
+        {
+            arc.ConfigureImmediateDialogueDispatch(native: false);
+        }
+
         var sign = Assert.IsType<EntityScriptProxy>(arc.EntityByRecord(signRecord));
         var hero = arc.Hero;
         var controller = Assert.IsType<CharacterControllerComponent>(hero.Controller);
@@ -241,7 +251,7 @@ public sealed class Map15SignQualificationTests(ITestOutputHelper output)
             new(contact, F, signPc, signPc + 3, 0xff, EventTraceKind.End)
         ];
         var executedF = arc.Trace.Where(step => step.Slot == F);
-        if (expectNative)
+        if (native)
         {
             Assert.Empty(executedF);
         }
@@ -278,8 +288,7 @@ public sealed class Map15SignQualificationTests(ITestOutputHelper output)
         Assert.All(degraded, step => Assert.Equal(new[] { 0xe9, 0 }, document.Codes[(step.Pc + 1)..(step.Pc + 3)]));
         Assert.Empty(arc.SkippedOrExceeded);
         Assert.Equal(93, frames.Count);
-        output.WriteLine($"map15-sign3-trace={Digest(arc.Trace.Where(step => !legacyTake.Contains(step)).ToArray())}");
-        output.WriteLine($"map15-sign3-frames={Digest(frames)}");
+        return new Replay(arc.Trace.Where(step => !legacyTake.Contains(step)).ToArray(), frames);
 
         byte[] SampleFrame()
         {
@@ -333,8 +342,7 @@ public sealed class Map15SignQualificationTests(ITestOutputHelper output)
                 .Select(step => step.Pc).Distinct());
     }
 
-    private static string Digest<T>(T value) =>
-        Convert.ToHexString(SHA256.HashData(JsonSerializer.SerializeToUtf8Bytes(value)));
+    private sealed record Replay(ArcInstruction[] Trace, IReadOnlyList<byte[]> Frames);
 
     private static bool Overlaps(int min, int size, int sweepMin, int sweepMax) =>
         min < sweepMax && min + size > sweepMin;

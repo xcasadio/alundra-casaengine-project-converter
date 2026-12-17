@@ -1189,6 +1189,13 @@ Faire du `.yarn` la seule source d'auteur des dialogues et remplacer les événe
 - Retirer le tuple, reconstruire et vérifier l'échec de l'attente native puis la sélection ciblée, dont les bancs natifs 12 et 16 et les 21 exclusions dont 358/12. Recette en jeu séparée et un commit tests/docs sans port ni push.
 - Validation : 93 états et traces ordonnées concordent après le seul masque `F @1056/@1059` au tick 7, y compris la naissance du record 8, l'état de l'effet de carte et `G0x0583`. Après retrait, seul le garde natif de 15/3 échoue sur la paire ; build final et 332 tests ciblés réussis, dont les 21 exclusions. [Recette en jeu en attente](../../docs/event-entry-census.md#t22137--différentiel-natiflegacy-du-panneau-3-de-la-carte-15).
 
+#### 🧪 T2.2.138 — Activer seulement le panneau 3 de la carte 15
+
+- Départ `a3fd344a`. Activer uniquement `15/Entities/3/F:132 → Shared_S038` (`0x26`, mode 0 sans rotation), supprimer sa seule exclusion et recompter les 56 entrées résolues sur l'export en lecture seule.
+- Comparer les traces ordonnées et tous les états de la prise sud dans un seul build, natif par défaut et contretémoin interprété. Masquer seulement les deux F du tick 7 après preuve de leur présence exacte en legacy et de leur absence en natif.
+- Préserver les bancs natifs 12 et 16. Build et tests ciblés, recette en jeu séparée et un commit sans push ; borner une prochaine qualification à faible dépendance si justifié, sans l'exercer.
+- Validation : 93 états et traces ordonnées concordent dans le même build après le seul masque `F @1056/@1059` au tick 7, y compris naissance 8, effet de carte et `G0x0583`. Build et 331 tests ciblés réussis ; 483 cartes, 36/56 natifs et 20 exclusions exactes dont 358/12. Seule une prise sud de 8/20 est bornée statiquement, sans rejeu. [Recette en jeu en attente](../../docs/event-entry-census.md#t22138--seul-le-f-du-panneau-3-de-la-carte-15-devient-natif).
+
 ### ⏳ T2.3 — Porter les comportements IA restants par famille
 
 - Objectif : remplacer la part d'IA qui dépend encore des programmes PSX, sans réécrire les handlers natifs qui conviennent.
