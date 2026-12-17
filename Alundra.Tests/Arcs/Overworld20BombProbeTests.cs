@@ -3,6 +3,8 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Security.Cryptography;
+using System.Text.Json;
 using Alundra.Ai.Items;
 using Alundra.Cameras;
 using Alundra.Combat;
@@ -33,7 +35,9 @@ public sealed class Overworld20BombProbeTests(ITestOutputHelper output)
     private const int ImpulsePc = 647, LandPc = 652, RestPc = 657, EndPc = 660;
     private const int BombItem = 0x23, GrassItem = 0x24;
     private const int F = ScriptHelper.ProgramFInteract, Panel = 5, PanelProgram = 129, PanelPc = 664;
+    private const int B = ScriptHelper.ProgramBMap, MapProgram = 129, MapPc = 28;
     private const int ApproachX = 636, ApproachY = 878, ApproachZ = 32;
+    private const string PanelDispatchExpectation = "ALUNDRA_MAP20_PANEL5_EXPECT_NATIVE";
 
     [Fact]
     public void OneEastwardPadThrowCollectsMap20sGrassBeforeTheGroundCheckSucceeds() =>
@@ -44,10 +48,17 @@ public sealed class Overworld20BombProbeTests(ITestOutputHelper output)
         ProbeGrass(retreatNorth: true);
 
     [Fact]
-    public void Map20Record5OpensFromThePadAroundTheNorthRetreatRelayAndOnRevisit()
+    public void Map20Record5MatchesExpectedDispatchAroundTheNorthRetreatRelayAndOnRevisit()
     {
+        bool expectNative = Environment.GetEnvironmentVariable(PanelDispatchExpectation) switch
+        {
+            null or "0" => false,
+            "1" => true,
+            var value => throw new InvalidOperationException($"{PanelDispatchExpectation} must be 0 or 1, not '{value}'."),
+        };
         var export = DialogueTestAssets.FindExportRoot();
         var (document, _) = DialogueTestAssets.LoadExportedMap(export, 20);
+        Assert.Equal(MapPc, document.EventCodesBTable[MapProgram & 0x7f]);
         Assert.Equal(PanelPc, document.EventCodesFTable[PanelProgram & 0x7f]);
         Assert.Equal(new[] { 0x0d, 0x2d, 0, 0xff }, document.Codes[PanelPc..(PanelPc + 4)]);
         const string node = "Shared_S045";
@@ -59,7 +70,9 @@ public sealed class Overworld20BombProbeTests(ITestOutputHelper output)
         var page = DialogueCapturePresenter.ToFont3Text(YarnLineTextParser.Parse(rawPage));
         using (var arc = Enter(export, ApproachX, ApproachY, ApproachZ))
         {
-            Assert.Equal((5, 112, 113), OpenPanel(arc, page));
+            var frames = CaptureFrames(arc);
+            var before = OpenPanel(arc, page, expectNative);
+            Assert.Equal((5, 112, 113), before.Timing);
             Assert.False(arc.Has(C, BirthPc, 0x8b));
             Assert.Null(arc.EntityByRecord(Grass));
 
@@ -69,16 +82,17 @@ public sealed class Overworld20BombProbeTests(ITestOutputHelper output)
             Assert.Equal(0, PlayerManager.GetNumberOfItem(ArcRun.State, GrassItem));
 
             arc.PlaceHero(ApproachX, ApproachY, ApproachZ);
-            Assert.Equal((426, 533, 534), OpenPanel(arc, page));
-            Assert.Equal(4, arc.Trace.Count(step => step.Slot == F));
+            var after = OpenPanel(arc, page, expectNative);
+            Assert.Equal((426, 533, 534), after.Timing);
             Assert.Same(grass, arc.EntityByRecord(Grass));
             Assert.Equal(EntityStatus.Normal, grass.Status);
             Assert.Equal(1, grass.IsOnGround);
             Assert.Equal(0, PlayerManager.GetNumberOfItem(ArcRun.State, GrassItem));
-            Assert.Empty(arc.SkippedOrExceeded);
+            WriteVisitDigest("first", arc, frames, [before, after], falseChecks: 0, expectNative);
         }
 
         using var revisit = Enter(export, ApproachX, ApproachY, ApproachZ);
+        var revisitFrames = CaptureFrames(revisit);
         var rock = Assert.IsType<EntityScriptProxy>(revisit.EntityByRecord(Rock));
         int falseChecks = 0;
         revisit.OnInstruction = step =>
@@ -89,7 +103,8 @@ public sealed class Overworld20BombProbeTests(ITestOutputHelper output)
                 falseChecks++;
             }
         };
-        Assert.Equal((5, 112, 113), OpenPanel(revisit, page));
+        var reopened = OpenPanel(revisit, page, expectNative);
+        Assert.Equal((5, 112, 113), reopened.Timing);
         for (int tick = 0; tick < BirthLimit; tick++)
         {
             revisit.OneFrame();
@@ -101,8 +116,7 @@ public sealed class Overworld20BombProbeTests(ITestOutputHelper output)
         Assert.False(revisit.Has(C, BirthPc, 0x8b));
         Assert.False(revisit.Has(C, EndPc, 0xff));
         Assert.DoesNotContain(revisit.Entities, e => e.SpriteType == 2);
-        Assert.Equal(2, revisit.Trace.Count(step => step.Slot == F));
-        Assert.Empty(revisit.SkippedOrExceeded);
+        WriteVisitDigest("revisit", revisit, revisitFrames, [reopened], falseChecks, expectNative);
     }
 
     private static ArcRun Enter(string export, int x, int y, int z)
@@ -116,7 +130,7 @@ public sealed class Overworld20BombProbeTests(ITestOutputHelper output)
             exportRoot: export);
     }
 
-    private (int Opened, int Closed, int ControlReturned) OpenPanel(ArcRun arc, string page)
+    private PanelTake OpenPanel(ArcRun arc, string page, bool expectNative)
     {
         var sign = Assert.IsType<EntityScriptProxy>(arc.EntityByRecord(Panel));
         Assert.Equal(254, sign.SpriteType);
@@ -153,13 +167,15 @@ public sealed class Overworld20BombProbeTests(ITestOutputHelper output)
         Assert.Same(sign, ArcRun.State.InteractLatchEntity);
         Assert.Equal(F, sign.MapEventProgramId);
         Assert.Null(sign.LogicEntity);
-        Assert.Equal(new[] { (PanelPc, PanelPc, 0x0d), (PanelPc, PanelPc + 3, 0xff) },
+        Assert.Equal(expectNative ? [] : [(PanelPc, PanelPc, 0x0d), (PanelPc, PanelPc + 3, 0xff)],
             arc.Trace.Where(t => t.Frame == opened && t.Slot == F).Select(t => (t.ProgramStart, t.Pc, t.Opcode)));
         Assert.Equal(direction, sign.TargetDirection);
         Assert.Equal(serial + 1, director.OpenSerial);
-        Assert.Equal(Control.MenuOpen, ArcRun.State.PlayerControlFlags);
-        Assert.Equal(0u, ArcRun.State.PlayerControlFlags & Control.MessageBox);
-        Assert.Equal(page, director.CurrentLineForTests?.Text);
+        uint menuControl = ArcRun.State.PlayerControlFlags;
+        Assert.Equal(Control.MenuOpen, menuControl);
+        Assert.Equal(0u, menuControl & Control.MessageBox);
+        var openedPage = director.CurrentLineForTests?.Text;
+        Assert.Equal(page, openedPage);
         arc.RunUntilPressingTheButtonOnEveryDialogueFrame(() => !director.IsOpen, "the map 20 panel closes from the pad");
         int closed = arc.Frame;
         arc.OneFrame();
@@ -170,7 +186,43 @@ public sealed class Overworld20BombProbeTests(ITestOutputHelper output)
         output.WriteLine($"Record {Panel}: contact {contact}, selected at frame {opened} after {opened - start} north ticks, "
             + $"closed at {closed}, control checked at {arc.Frame}, direction {direction}.");
         Assert.Equal(5, opened - start);
-        return (opened, closed, arc.Frame);
+        return new PanelTake((opened, closed, arc.Frame), contact, Position(sign), direction, menuControl, openedPage);
+    }
+
+    private static List<FrameState> CaptureFrames(ArcRun arc)
+    {
+        Assert.True(arc.Runner.ImmediateLocalDialoguesEnabled);
+        var rock = Assert.IsType<EntityScriptProxy>(arc.EntityByRecord(Rock));
+        var frames = new List<FrameState>();
+        arc.OnFrame = () =>
+        {
+            var contact = arc.Hero.XCollisionEntity?.EntityRefId;
+            var latch = ArcRun.State.InteractLatchEntity?.EntityRefId;
+            Assert.False(contact is 6 or 7 || latch is 6 or 7, $"Another panel was contacted or latched at frame {arc.Frame}.");
+            var grass = arc.EntityByRecord(Grass);
+            var bomb = arc.Entities.SingleOrDefault(e => e.SpriteType == 2);
+            frames.Add(new FrameState(arc.Frame, ArcRun.State.PlayerControlFlags, DialogueDirector.Instance.IsOpen,
+                ArcRun.State.PlayerStats.Hp, Position(arc.Hero), arc.Hero.TargetDirection, contact, latch,
+                rock.EventProgramState.Result, bomb is null ? null : new BombState(Position(bomb), bomb.Status, BombAi.Fuse(bomb),
+                    (bomb.HitBoxX, bomb.HitBoxY, bomb.HitBoxZ), (bomb.CollisionWidth, bomb.CollisionDepth, bomb.CollisionHeight)),
+                grass is null ? null : ReadGrass(arc, rock, grass)));
+        };
+        return frames;
+    }
+
+    private void WriteVisitDigest(string name, ArcRun arc, List<FrameState> frames, PanelTake[] takes, int falseChecks, bool expectNative)
+    {
+        Assert.Empty(arc.SkippedOrExceeded);
+        Assert.Contains(arc.Trace, t => t is { Slot: B, ProgramStart: MapPc, Pc: MapPc, Opcode: 0xbd });
+        Assert.Contains(arc.Trace, t => t is { Slot: C, ProgramStart: RockPc, Pc: PredicatePc, Opcode: 0x95 });
+        Assert.Equal(expectNative ? 0 : 2 * takes.Length, arc.Trace.Count(t => t.Slot == F));
+        bool IsPanelTake(ArcInstruction t) => t is { Slot: F, ProgramStart: PanelPc }
+            && (t is { Pc: PanelPc, Opcode: 0x0d } or { Pc: PanelPc + 3, Opcode: 0xff })
+            && takes.Any(take => take.Timing.Opened == t.Frame);
+        var visit = new Visit(arc.Trace.Where(t => !IsPanelTake(t)).ToArray(), frames.ToArray(), takes, falseChecks);
+        var digest = Convert.ToHexString(SHA256.HashData(JsonSerializer.SerializeToUtf8Bytes(visit,
+            new JsonSerializerOptions { IncludeFields = true })));
+        output.WriteLine($"map20-panel5-{name}={digest}");
     }
 
     private void ProbeGrass(bool retreatNorth)
@@ -420,6 +472,14 @@ public sealed class Overworld20BombProbeTests(ITestOutputHelper output)
         output.WriteLine($"North retreat at frame {arc.Frame}: hero {start} -> {Position(hero)}, cell ({hero.PosX / (24 << 16)}, {hero.PosY / (16 << 16)}).");
         Assert.Equal((1086.09375, 662.9375, 256d), Position(hero));
     }
+
+    private sealed record Visit(ArcInstruction[] Trace, FrameState[] Frames, PanelTake[] Takes, int FalseChecks);
+    private sealed record PanelTake((int Opened, int Closed, int ControlReturned) Timing,
+        (double X, double Y, double Z) Contact, (double X, double Y, double Z) PanelPosition, uint Direction, uint MenuControl, string? Page);
+    private sealed record FrameState(int Frame, uint Control, bool DialogueOpen, int Health,
+        (double X, double Y, double Z) Hero, uint HeroDirection, int? Contact, int? Latch, int RockResult, BombState? Bomb, GrassState? Grass);
+    private sealed record BombState((double X, double Y, double Z) Position, EntityStatus Status, int Fuse,
+        (int X, int Y, int Z) HitBox, (int Width, int Depth, int Height) HitBoxSize);
 
     private sealed record GrassState(int Frame, EntityStatus Status, bool Present, bool ParentIsRock,
         (double X, double Y, double Z) Position, (double X, double Y, double Z) Velocity, double VerticalForce,
