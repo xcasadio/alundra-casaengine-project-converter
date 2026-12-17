@@ -2,6 +2,8 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Security.Cryptography;
+using System.Text;
 using System.Text.Json;
 using Alundra.Dialogues;
 using Alundra.Entities;
@@ -19,17 +21,19 @@ using CasaEngine.Framework.Dialogue.Assets;
 using CasaEngine.Framework.Dialogue.Runtime;
 using Newtonsoft.Json.Linq;
 using Xunit;
+using Xunit.Abstractions;
 using Control = Alundra.Session.GameState.PlayerControlBits;
 
 namespace Alundra.Tests.Arcs;
 
 [Collection(MusicPlayerSingletonCollection.Name)]
-public sealed class SharedMenuNeighborQualificationTests
+public sealed class SharedMenuNeighborQualificationTests(ITestOutputHelper output)
 {
     private const int A = ScriptHelper.ProgramALoad, B = ScriptHelper.ProgramBMap;
     private const int C = ScriptHelper.ProgramCTick, F = ScriptHelper.ProgramFInteract;
     private const uint RetainedControl = Control.ForcedWeapon;
     private const uint MoveIn = 0x83e9, HoldPosition = 0x83ea, MoveOut = 0x83eb;
+    private static bool ExpectNative => Environment.GetEnvironmentVariable("ALUNDRA_SHARED_MENU_EXPECT_NATIVE") == "1";
 
     [Theory]
     [InlineData(199)]
@@ -56,7 +60,8 @@ public sealed class SharedMenuNeighborQualificationTests
         revisit.OneFrame();
         Assert.Null(revisit.EntityByRecord(first ? 2 : 3));
         int candidateF = export.Document.EventCodesFTable[export.CandidateProgram & 127];
-        Assert.Equal(page, OpenCandidate(revisit, candidate, candidateF));
+        var reopened = OpenCandidate(revisit, candidate, candidateF);
+        Assert.Equal(page, reopened.Page);
         int producer = export.Document.EventCodesBTable[first ? 2 : 3];
         int anchorC = export.Document.EventCodesCTable[1];
         Assert.Contains(revisit.Trace, t => t.Slot == B && t.Pc == producer + (first ? 0 : 1)
@@ -64,9 +69,10 @@ public sealed class SharedMenuNeighborQualificationTests
         Assert.Contains(revisit.Trace, t => t.Slot == C && t.Pc == anchorC && t.Opcode == 0x30);
         Assert.DoesNotContain(revisit.Trace, t => (t.Slot == B || t.Slot == C) && t.Opcode is 0x05 or 0x06 or 0x5c or 0x82);
         AssertMovementGatesClear();
+        ReportComparison(map, "revisit", revisit, page, reopened.Frame);
     }
 
-    private static (string Page, short Earned, uint Signal) ExerciseProductionPasses(Export export)
+    private (string Page, short Earned, uint Signal) ExerciseProductionPasses(Export export)
     {
         int map = export.Document.MapIndex;
         bool first = map == 199;
@@ -109,7 +115,7 @@ public sealed class SharedMenuNeighborQualificationTests
             var candidateOrigin = Position(candidate);
             var neighborOrigin = Position(neighbor);
             var anchorOrigin = Position(anchor);
-            var page = OpenCandidate(arc, candidate, candidateF);
+            var beforePickup = OpenCandidate(arc, candidate, candidateF);
             Assert.False(HasFlag(ArcRun.State, export.LoadFlag));
             AssertMovementGatesClear();
             Assert.Empty(writes);
@@ -173,11 +179,16 @@ public sealed class SharedMenuNeighborQualificationTests
             Assert.Same(candidate, arc.EntityByRecord(4));
 
             int selectionAttempts = arc.Trace.Count(t => t.Slot == F);
+            long pickupSerial = director.OpenSerial;
+            // A native attempt can refuse without a bytecode trace; RunScript still sets this field.
+            candidate.MapEventProgramId = ScriptHelper.ProgramUnknown;
             // Both the pickup lock and its mode-1 box must reject a new Square press.
             PlaceSouthOf(arc, candidate);
             arc.Press(PadState.Up | PadState.Square);
+            Assert.Equal(ScriptHelper.ProgramUnknown, candidate.MapEventProgramId);
             Assert.Equal(selectionAttempts, arc.Trace.Count(t => t.Slot == F));
             arc.RunUntil(() => director.IsOpen, "pickup relay box");
+            Assert.Equal(pickupSerial + 1, director.OpenSerial);
             Assert.Equal(first ? 32 : 1, arc.Frame - 1 - pickup);
             Assert.Contains(arc.Trace, t => t.Frame == arc.Frame - 1 && t.Slot == B
                 && t.ProgramStart == relay && t.Opcode == 0x5c);
@@ -195,6 +206,7 @@ public sealed class SharedMenuNeighborQualificationTests
             arc.Press(PadState.Up | PadState.Square);
             Assert.Equal((lockedOrigin.X, lockedOrigin.Y), (arc.Hero.PosX, arc.Hero.PosY));
             Assert.Equal(blockedSteps, arc.Hero.EntityBlockCount);
+            Assert.Equal(ScriptHelper.ProgramUnknown, candidate.MapEventProgramId);
             Assert.Equal(selectionAttempts, arc.Trace.Count(t => t.Slot == F));
             long serial = director.OpenSerial;
             while (ArcRun.State.PlayerControlFlags != 0 && arc.Frame < arc.Spec.FrameLimit)
@@ -205,6 +217,7 @@ public sealed class SharedMenuNeighborQualificationTests
             Assert.Equal(0u, ArcRun.State.PlayerControlFlags);
             Assert.False(director.IsOpen);
             Assert.Equal(serial, director.OpenSerial);
+            Assert.Equal(ScriptHelper.ProgramUnknown, candidate.MapEventProgramId);
             Assert.Equal(selectionAttempts, arc.Trace.Count(t => t.Slot == F));
             Assert.Equal(new[] { 0x51, 0x82, 0x11 }, arc.Trace
                 .Where(t => t.Frame > pickup && t.Slot == B && t.ProgramStart == relay && t.Opcode is 0x51 or 0x82 or 0x11)
@@ -215,9 +228,11 @@ public sealed class SharedMenuNeighborQualificationTests
             Assert.Equal(candidateOrigin, Position(candidate));
             arc.LetGoOfTheDialogueButton();
             arc.OneFrame();
-            Assert.Equal(page, OpenCandidate(arc, candidate, candidateF));
+            var afterPickup = OpenCandidate(arc, candidate, candidateF);
+            Assert.Equal(beforePickup.Page, afterPickup.Page);
             Assert.Equal(endOfMovementWrites, writes.Count);
-            return (page, ArcRun.State.NumberOfItems[export.Item * 2 + 1], ArcRun.State.GetFlag(export.Signal) & Mask(export.Signal));
+            ReportComparison(map, "first", arc, beforePickup.Page, beforePickup.Frame, afterPickup.Frame);
+            return (beforePickup.Page, ArcRun.State.NumberOfItems[export.Item * 2 + 1], ArcRun.State.GetFlag(export.Signal) & Mask(export.Signal));
         }
         finally
         {
@@ -252,17 +267,24 @@ public sealed class SharedMenuNeighborQualificationTests
         Assert.True(arc.Hero.EntityBlockCount > blockedSteps);
     }
 
-    private static string OpenCandidate(ArcRun arc, EntityScriptProxy actor, int program)
+    private static (string Page, int Frame) OpenCandidate(ArcRun arc, EntityScriptProxy actor, int program)
     {
         ReachFromSouth(arc, actor);
         var director = DialogueDirector.Instance;
         long serial = director.OpenSerial;
-        uint direction = actor.TargetDirection;
+        const uint direction = 13;
+        actor.TargetDirection = direction;
+        actor.MapEventProgramId = ScriptHelper.ProgramUnknown;
+        arc.Runner.SharedProgramStateForTests.Parameters[1] = 71;
         int frame = arc.Frame;
         arc.Press(PadState.Square);
         Assert.Same(actor, ArcRun.State.InteractLatchEntity);
-        Assert.Equal(new[] { (program, 0x0d), (program + 3, 0xff) },
+        Assert.Null(actor.LogicEntity); // No redirection: the dialogue uses the picked owner.
+        Assert.Equal(F, actor.MapEventProgramId);
+        Assert.Null(((IScriptHost)arc.Proxy).ActiveCollisionEntity);
+        Assert.Equal(ExpectNative ? [] : new[] { (program, 0x0d), (program + 3, 0xff) },
             arc.Trace.Where(t => t.Frame == frame && t.Slot == F).Select(t => (t.Pc, t.Opcode)));
+        Assert.Equal(0, arc.Runner.SharedProgramStateForTests.Parameters[1]);
         Assert.Equal(serial + 1, director.OpenSerial);
         Assert.Equal(Control.MenuOpen, ArcRun.State.PlayerControlFlags);
         Assert.Equal(direction, actor.TargetDirection);
@@ -272,7 +294,14 @@ public sealed class SharedMenuNeighborQualificationTests
         arc.OneFrame();
         Assert.Equal(0u, ArcRun.State.PlayerControlFlags);
         Assert.Equal(serial + 1, director.OpenSerial);
-        return text!;
+        return (text!, frame);
+    }
+
+    private void ReportComparison(int map, string visit, ArcRun arc, string page, params int[] candidateFrames)
+    {
+        var trace = arc.Trace.Where(t => !(t.Slot == F && candidateFrames.Contains(t.Frame)));
+        var data = JsonSerializer.Serialize(new { Trace = trace, Page = page, arc.Runner.ScriptRunCount, arc.Frame, CandidateFrames = candidateFrames });
+        output.WriteLine($"SHARED_MENU_DIFF {map} {visit} {Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(data)))}");
     }
 
     private static void AssertMovementGatesClear()
@@ -478,7 +507,7 @@ public sealed class SharedMenuNeighborQualificationTests
         Assert.False(scene.Director.IsOpen);
 
         scene.Tick(scene.Candidate);
-        Assert.Equal(new[] { (scene.CandidateStart, 0x0d, 3), (scene.CandidateStart + 3, 0xff, 0) },
+        Assert.Equal(ExpectNative ? [] : new[] { (scene.CandidateStart, 0x0d, 3), (scene.CandidateStart + 3, 0xff, 0) },
             scene.StepsThisTick.Where(t => t.Slot == F).Select(t => (t.Pc, t.Opcode, t.Size)));
         Assert.Equal(0, scene.Runner.SharedProgramStateForTests.Parameters[1]);
         Assert.Equal(serial + 1, scene.Director.OpenSerial);
@@ -502,9 +531,11 @@ public sealed class SharedMenuNeighborQualificationTests
         long serial = scene.Director.OpenSerial;
         uint control = scene.State.PlayerControlFlags;
         uint direction = scene.Candidate.TargetDirection;
+        scene.Candidate.MapEventProgramId = ScriptHelper.ProgramUnknown;
         scene.Runner.SharedProgramStateForTests.Parameters[1] = 71;
         scene.Tick(scene.Candidate);
-        Assert.Equal(new[] { (scene.CandidateStart, 0x0d, 0) },
+        Assert.Equal(F, scene.Candidate.MapEventProgramId);
+        Assert.Equal(ExpectNative ? [] : new[] { (scene.CandidateStart, 0x0d, 0) },
             scene.StepsThisTick.Where(t => t.Slot == F).Select(t => (t.Pc, t.Opcode, t.Size)));
         Assert.Equal(71, scene.Runner.SharedProgramStateForTests.Parameters[1]);
         Assert.Equal(serial, scene.Director.OpenSerial);

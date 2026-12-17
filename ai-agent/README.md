@@ -5,6 +5,7 @@ Les plans plus anciens de ce dépôt sont dans `docs/plan-*.md` et y restent.
 
 Derniers lots du chantier Yarn/C# : [T2.2.37, 13 F partagés natifs sur 56](../docs/event-entry-census.md#t2237--quatre-f-partagés-avec-initialisation-a-interprétée) ; [T2.2.39, 8 F locaux sans orientation natifs sur 12](../docs/event-entry-census.md#t2239--f-du-record-2-de-la-carte-202). Recettes en jeu en attente (🧪).
 T2.2.40–T2.2.41 : [relais, producteurs et sélection des locuteurs de 199 et 231](../docs/event-entry-census.md#t2241--producteurs-et-sélection-du-héros-en-199-et-231) qualifiés en harnais ; aucun port, recette en jeu en attente (🧪).
+T2.2.42 : [différentiel des deux F de `Shared_S009`](../docs/event-entry-census.md#t2242--différentiel-natiflegacy-des-deux-shared_s009) concluant en harnais sans activation livrée ; port séparé proposé, recette en jeu en attente (🧪).
 
 | Fichier | Sujet | Reste à faire |
 |---|---|---|

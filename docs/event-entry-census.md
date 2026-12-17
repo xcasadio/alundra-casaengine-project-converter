@@ -1716,6 +1716,88 @@ et prises avant/après relais et à la revisite, le verrou sans prise,
 le refus isolé de T2.2.40 et la nouvelle interaction. Laisser
 les A/C, voisins et B interprétés ; la recette en jeu reste à faire.
 
+## T2.2.42 : différentiel natif/legacy des deux `Shared_S009`
+
+**Différentiel concluant ; aucun port livré.** L'export autorisé
+reconfirme `199/Entities/4/F:131` et `231/Entities/4/F:132` :
+`0x0D` vers `Shared_S009`, mode 0, puis fin sans rotation. Le
+seul écart attendu des traces est la disparition des instructions du
+F cible lors de sa prise native. A/C, les B producteurs, le F du
+voisin et le B du relais restent interprétés.
+
+- **Monde complet en harnais :** le contact physique et Carré prennent
+  le record 4 avant et après le relais et à la revisite, sans
+  redirection de l'entité logique. Chaque prise ouvre la même
+  première page, sans changer l'orientation, pose `MenuOpen` plutôt
+  que `MessageBox` et rend le contrôle à la fermeture du présentateur.
+  Pendant le verrou de ramassage puis la boîte du relais, aucun F
+  n'est pris : la vérification porte aussi sur le slot exécuté par
+  l'acteur, car un appel natif refusé ne laisserait pas de trace.
+- **Refus isolé :** le harnais injecte une prise F dans une boîte
+  occupée. L'essai entre dans le bon F, préserve le marqueur d'attente
+  et ne change ni l'ouverture, ni le contrôle, ni la direction.
+  Après fermeture, il n'y a pas de reprise spontanée ; une nouvelle
+  interaction ouvre le menu. Cette injection vérifie le refus du
+  directeur, pas une prise possible sous verrou.
+- **Comparaison :** les 12 cas ciblés passent dans chaque build. Les
+  quatre empreintes des visites (199/231, premier passage/revisite)
+  sont identiques. Chacune couvre toute la trace ordonnée avec les
+  numéros de ticks, sauf les instructions F des prises cibles déjà
+  vérifiées séparément, ainsi que les ticks des prises, le nombre
+  d'appels de scripts et la première page. Cela ne compare pas
+  chaque champ interne du scratch.
+
+**Reproduire dans un worktree de validation.** Depuis le dépôt,
+utiliser la fonction ci-dessous avec `$export` pointant vers l'export
+autorisé en lecture seule. La variable `ALUNDRA_SHARED_MENU_EXPECT_NATIVE`
+ne modifie que les assertions des tests, pas le moteur.
+
+```powershell
+function Invoke-SharedMenuComparison($expectNative) {
+    dotnet build .\Alundra.Tests --nologo -v:q --no-restore -clp:ErrorsOnly | Out-Host
+    if ($LASTEXITCODE) { throw 'Compilation échouée' }
+    $run = dotnet test .\Alundra.Tests --no-build `
+        -e "ALUNDRA_DIALOGUE_TEST_EXPORT=$export" `
+        -e "ALUNDRA_SHARED_MENU_EXPECT_NATIVE=$expectNative" `
+        --filter 'FullyQualifiedName~SharedMenuNeighborQualificationTests' `
+        --logger 'console;verbosity=detailed'
+    if ($LASTEXITCODE) { $run | Out-Host; throw 'Essai échoué' }
+    $digests = @($run | ForEach-Object {
+        if ($_ -match '^\s*SHARED_MENU_DIFF (.+)$') { $Matches[1] }
+    })
+    if ($digests.Count -ne 4) { throw 'Quatre empreintes attendues' }
+    $digests
+}
+$legacy = Invoke-SharedMenuComparison 0
+```
+
+Ajouter **temporairement** ces deux tuples dans le dernier
+`return entry switch` de `FindImmediateLocalDialogue`, dans
+`Alundra\Events\EventProgramRunner.ImmediateLocalDialogues.cs` :
+
+```csharp
+(199, 4, 131) or (231, 4, 132)
+    => (SharedMenuOperand, ImmediateMenuMode, FaceHero: false),
+```
+
+```powershell
+$native = Invoke-SharedMenuComparison 1
+$delta = Compare-Object $legacy $native
+if ($delta) { $delta; throw 'Écart natif/legacy' }
+```
+
+Retirer seulement les deux tuples ajoutés, vérifier que le diff de
+production est vide et reconstruire. Les tests persistants vérifient
+par défaut le chemin legacy et l'exclusion des deux tuples ; l'essai
+natif n'est pas activé dans le commit. Avec le sélecteur d'origine,
+une attente native seule échoue sur les deux cartes, comme prévu.
+Build solution réussi après retrait, **623 tests ciblés sans export**
+et **219 sur export autorisé**. Recette en jeu **non exécutée (🧪)** :
+le harnais place le héros entre les étapes et ne mesure ni la route
+continue, ni le rendu et l'audio. **Port séparé proposé** pour ces
+deux seuls F, sans changement des voisins ni des B/C ; le bilan du
+corpus ne change pas dans cette tâche.
+
 ## Reproduire sans publier le rapport brut
 
 Dans PowerShell, depuis le dépôt, désigner l’export autorisé. Les

@@ -515,6 +515,13 @@ Faire du `.yarn` la seule source d'auteur des dialogues et remplacer les événe
 - Validation : build solution, 623 tests sans export et 219 sur export autorisé. Les deux replays confirment les écritures et effacements B/C, le placement, le vrai contact et la sélection du locuteur 4 avant/après relais et à la revisite, sans prise sous verrou. Le héros est placé entre les étapes ; la route continue et la recette en jeu restent à vérifier.
 - [Bilan et prochaine qualification bornée](../../docs/event-entry-census.md#t2241--producteurs-et-sélection-du-héros-en-199-et-231) : différentiel des seuls F des locuteurs 4, non démarré.
 
+#### 🧪 T2.2.42 — Comparer les deux F de `Shared_S009` en 199 et 231 sans les activer
+
+- Périmètre : `199/Entities/4/F:131` et `231/Entities/4/F:132` uniquement, nœud partagé `Shared_S009`, mode 0 sans rotation ; départ `b2e961b2`, export autorisé en lecture seule.
+- Comparer les chemins natif et legacy réels avec la sélection du héros et les producteurs, voisins et relais inchangés. Distinguer refus isolé de l'ouverture et absence de prise sous verrou ; comparer aussi l'ouverture, la fermeture et la revisite.
+- Aucun changement de sélection livré ni nouveau crochet de production ; distinguer la preuve persistante du montage temporaire, s'il est nécessaire. Aucun changement export, moteur, compagnon ou sauvegarde ; aucun début de T2.3.
+- Validation : 12 cas legacy et 12 cas natifs avec sélection temporaire ; les quatre empreintes normalisées concordent. Sélecteur rétabli, build solution réussi, 623 tests sans export et 219 sur export en lecture seule. [Procédure et limites](../../docs/event-entry-census.md#t2242--différentiel-natiflegacy-des-deux-shared_s009) : le port des seuls F est proposé séparément, la recette en jeu reste à faire.
+
 ### ⏳ T2.3 — Porter les comportements IA restants par famille
 
 - Objectif : remplacer la part d'IA qui dépend encore des programmes PSX, sans réécrire les handlers natifs qui conviennent.
