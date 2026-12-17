@@ -817,6 +817,13 @@ Faire du `.yarn` la seule source d'auteur des dialogues et remplacer les événe
 - Build et régressions ciblées. Aucun port, aucun changement de production ni lancement du jeu ou de l'éditeur. En cas d'écart, documenter sa première occurrence sans changer de carte. Ne proposer qu'une qualification bornée des dépendances si nécessaire.
 - Validation : build et 409 tests ciblés réussis. Contact et latch du seul record 21 depuis l'ouest, PC 720/723 au tick 2, fermeture à 117 et contrôle rendu à 118. `B:130` crée le record 27 ; `B:129` pose `T0`. Les contrôles de `C:147` restent faux, sans naissance du record 20. [Racines, sites et capture](../../docs/event-entry-census.md#t2284--première-prise-au-pad-du-record-21-de-la-carte-13). Suite bornée à la dépendance de `B:130` au record 27 ; aucun port proposé, recette en jeu en attente.
 
+#### 🧪 T2.2.85 — Qualifier la dépendance de B:130 au record 27 de la carte 13
+
+- Départ `877d2b6d`. Rejouer la création normale du record 27 par `B:130` avec `G1714` clair, puis tenter un seul parcours borné au vrai pad pour satisfaire `0x87 @132`. Distinguer pose et inventaire fournis, et ne pas injecter de contact d'attaque, de résultat, de drapeau ou de F.
+- En cas de succès, relever `0x05 @138`, `G1714` et l'état du record 27, puis vérifier une prise physique du seul panneau 21 et une revisite reconstruite avec le drapeau observé si le banc le permet. Sinon, documenter le premier écart sans essayer d'autre branche.
+- Garder la première prise et les régressions ciblées. Ne pas qualifier `C:147` ni porter le F sur ce seul résultat. Aucun changement de production ni lancement du jeu ou de l'éditeur.
+- Validation : build et 410 tests ciblés réussis. Naissance du record 27 à 0, tir au pad à 4, `0x87=1` et mise de `G1714` à 21. Prise du panneau à 67 puis disparition de la ronce à 182 ; à la revisite reconstruite avec le drapeau observé, pas de naissance et prise à 2. [Mesures, limites et reproduction](../../docs/event-entry-census.md#t2285--attaque-du-record-27-sous-b130-de-la-carte-13). Seule la dépendance de `C:147` au record 20 reste proposée pour une qualification distincte, sans port ; recette en jeu en attente.
+
 ### ⏳ T2.3 — Porter les comportements IA restants par famille
 
 - Objectif : remplacer la part d'IA qui dépend encore des programmes PSX, sans réécrire les handlers natifs qui conviennent.

@@ -4632,6 +4632,79 @@ ne justifie pas un port.
 lancé. Le trajet depuis une vraie entrée, la sortie de zone,
 la revisite et les autres branches ne sont pas rejoués.
 
+## T2.2.85 : attaque du record 27 sous B:130 de la carte 13
+
+Sur l'export autorisé en lecture seule, `13/MapEvents/1/B:130`
+entre à 124. Le programme teste `G1714` (`0x30 @124`),
+active le record 27 (`0x2D @129`) s'il est clair, puis boucle
+sur `0x87 @132` jusqu'au contact d'attaque de type 6 sur ce
+record. La branche positive pose `G1714` (`0x05 @138`)
+et termine à 141. Type 6 demande ici le nibble d'attaque 6,
+que fournit la boule de feu normale de la baguette, item 16.
+
+### Un seul tir au pad
+
+L'instance `ArcRun` entre avec `G1714` clair, sans record 27
+avant le premier tick. `0x2D @129` crée la ronce de type 238
+au tick 0 à `(192,720,32)`. Le banc fournit seulement la
+pose sud `(192,768,32)` et la baguette mise dans l'inventaire
+et équipée au slot 5. Après trois ticks Haut, un seul appui
+Carré au tick 4 tire depuis `(192 ; 763,9375 ; 32)`,
+direction 16. La boule de type 11, enfant
+du héros, est observée à l'échantillon 16. Le banc ne fournit
+ni l'attaque, ni son contact ni son résultat.
+
+Au tick 21, les 17 premiers contrôles faux laissent place
+au seul `0x87 @132` vrai : `TouchingEntity` de la ronce
+désigne cette boule avec sa boîte d'attaque et son nibble 6.
+`0x05 @138` est tracé au même tick et `G1714` est lu posé
+après la mise à jour, à l'échantillon 22. Aucun F ne part
+pendant le tir. La ronce reste à `(192,720,32)` en animation
+1 (observée à 23). Le projectile a disparu et le héros est
+revenu au repos à 65 ; la même ronce est encore `Normal`.
+
+### Prises physiques et revisite reconstruite
+
+À 65, le banc fournit de nouveau la pose ouest du panneau
+`(828,808,32)` ; deux ticks Droite retrouvent le contact à
+`(831,808,32)`. Carré sélectionne seulement le record 21 et
+trace `0x0D @720` et `0xFF @723` au tick 67. Page
+`Shared_S036_p0`, direction 0, `MenuOpen` distinct de
+`MessageBox`, fermeture au pad à 182 et contrôle rendu à
+183. La ronce, présente au contact, passe `FlagToDestroy`
+à l'échantillon 68 et n'est plus dans le monde à 182
+(`Destroyed`). `G1714` reste posé.
+
+La revisite est une **nouvelle instance** initialisée avec
+le seul `G1714` observé à la fin de la première visite, sans
+baguette ni tir. `B:130` trace `0x30 @124` puis directement
+`0xFF @141` au tick 0, sans `0x2D`, `0x87` ni `0x05` ;
+le record 27 ne renaît pas. La prise du même panneau depuis
+l'ouest trace 720/723 au tick 2, ferme à 117 et rend le
+contrôle à 118. Ce montage ne prouve ni le trajet à pied
+entre les poses, ni une transition réelle, ni la persistance
+par sauvegarde.
+
+Reprendre le build et la commande `Overworld13SignQualificationTests`
+de [T2.2.84](#t2284--première-prise-au-pad-du-record-21-de-la-carte-13)
+avec le logger détaillé. Le build et **410 tests ciblés**
+passent avec le périmètre de régression de T2.2.84, y
+compris la première prise avec `G1714` clair. L'essai
+complémentaire des anciens bancs
+`BallProductionTests` et `FireSwitchRegressionTests` échoue
+sur 17 cas avant le jeu : leur résolveur exige un export
+`alundra-project` dans un ancêtre du dossier des binaires et
+ne prend pas l'export explicite de ce worktree.
+
+**Suite bornée, non exercée :** chercher séparément un vrai
+lancer de bombe dans le volume de `C:147 @670` et vérifier
+si `0x8B @689` crée le record 20 puis si ce nouvel état
+affecte la prise du panneau. Le parcours de feu ci-dessus
+ne déclenche pas ce site et ne le qualifie pas. Aucun port
+proposé sur la seule branche de `B:130`, aucun changement
+de production, aucun jeu ni éditeur lancé. **Recette en jeu
+en attente (🧪).**
+
 ## Reproduire sans publier le rapport brut
 
 Dans PowerShell, depuis le dépôt, désigner l’export autorisé. Les
