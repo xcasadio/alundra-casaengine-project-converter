@@ -2252,12 +2252,101 @@ ou dans la zone B (tuile 35,9) ; seuls les derniers pas de prise
 sont faits au pad. **Recette en jeu en attente (🧪)** : vérifier la vraie
 arrivée, les trajets continus jusqu'au coffre, le premier choix et la
 reprise de contrôle, le retour sur la carte, le rendu et l'audio. La
-réponse alternative n'a pas été rejouée. Le replay qualifie un
+réponse alternative n'avait pas été rejouée à ce stade ; voir T2.2.51.
+Le replay qualifie un
 **différentiel séparé** borné à `290/Entities/3/F:132` sur les trois
 prises physiques, avec conservation du B/C, des signaux, de la
 destruction et du saut à la revisite ; il ne justifie pas encore un
 port. Le sélecteur reste inchangé : 17 natifs sur 56 et 39 exclusions,
 dont 290 et 242. Pour 242, la fin de la marche à `B +86` reste à prouver.
+
+## T2.2.51 : différentiel natif/legacy du coffre de 290
+
+Seul `290/Entities/3/F:132` a été activé temporairement vers
+`Shared_S002`, mode 0 sans rotation. Dans chaque build, le
+[test sur export](../Alundra.Tests/Arcs/InoaNightChestQualificationTests.cs)
+rejoue deux parcours : accepter dès le premier choix (Croix), ou
+refuser (Droite, Croix), puis accepter lorsque le choix revient.
+Le refus exécute `C:129` au PC 191 puis reboucle au PC 173 ; après
+acceptation le C passe par le PC 199 et termine la scène. Les touches
+passent par le pad du héros ; le test attend la sélection et la
+confirmation de la boîte réelle, sans écrire son résultat.
+
+Pour chaque parcours, les trois prises (avant la scène, après la
+reprise de contrôle, à la revisite reconstruite) partent d'une
+collision réelle et d'un front de Carré. Le test exige `0x0D` et
+`0xFF` aux PC 236 et 239 en legacy et **aucune trace F** à ces
+ticks en natif. Toute trace du F cible hors de ces ticks échoue aussi.
+`A:132` partage l'octet 132 mais demeure interprété : `0x1A` au
+PC 32 et `0xFF` au PC 34 au chargement de chacune des visites.
+Les empreintes couvrent la trace ordonnée hors du seul F cible,
+donc aussi A et tous les B/C, les ticks, la naissance et la destruction
+de Meia, les signaux et `G115`, les dialogues de scène, les deux
+non-prises sous verrou et les observations de prise. À chaque prise
+le test vérifie la même page, le record 3, `MenuOpen` plutôt que
+`MessageBox`, la direction conservée et la fermeture par le pad
+avec restitution du contrôle et sans réouverture.
+
+### Rejouer le différentiel de 290
+
+Dans un worktree isolé et propre, reprendre `$export` de T2.2.46.
+`ALUNDRA_MAP290_EXPECT_NATIVE` règle **l'assertion** uniquement :
+le runner garde le dispatch de production par défaut dans les deux builds.
+
+```powershell
+function Get-Map290Digests([int]$expectNative) {
+    dotnet build .\Alundra.Tests --nologo -v:q --no-restore -clp:ErrorsOnly | Out-Host
+    if ($LASTEXITCODE) { throw 'Compilation échouée' }
+    $result = dotnet test .\Alundra.Tests --no-build `
+        -e "ALUNDRA_DIALOGUE_TEST_EXPORT=$export" `
+        -e "ALUNDRA_MAP290_EXPECT_NATIVE=$expectNative" `
+        --filter 'FullyQualifiedName~InoaNightChestQualificationTests' `
+        --logger 'console;verbosity=detailed'
+    if ($LASTEXITCODE) { $result | Out-Host; throw 'Différentiel échoué' }
+    $digests = @($result | ForEach-Object { $_.Trim() } |
+        Where-Object { $_ -match '^map290-(decline-then-accept|accept)-(first|revisit)=[A-F0-9]{64}$' })
+    if ($digests.Count -ne 4 -or @($digests -replace '=.*$' | Sort-Object -Unique).Count -ne 4) {
+        throw 'Empreintes des deux parcours et de leurs revisites manquantes'
+    }
+    $digests
+}
+
+$legacy = Get-Map290Digests 0
+```
+
+Ajouter temporairement `or (290, 3, 132)` au groupe qui retourne
+`(2, ImmediateMenuMode, FaceHero: false)` dans
+`Alundra/Events/EventProgramRunner.ImmediateLocalDialogues.cs`, sans
+modifier aucun autre tuple. Puis, dans la même session PowerShell :
+
+```powershell
+$native = Get-Map290Digests 1
+if (Compare-Object $legacy $native) { throw 'Différence hors du F cible' }
+```
+
+Retirer uniquement le tuple temporaire, vérifier le diff du sélecteur
+et rebâtir. Aucun crochet de production n'est nécessaire.
+
+**Résultat :** les quatre empreintes concordent. Sur le binaire
+legacy, l'attente native seule échoue sur les instructions aux
+PC 236 et 239. Après retrait du tuple, le build solution et **242 tests
+ciblés** passent. Les empreintes communes sont :
+
+```text
+map290-accept-first=0C142D77E3D96E9F46718690B3EE23C3DF33B55811EB9D9DDBA55C94E11CA77F
+map290-accept-revisit=C615E5E4BDC05F6F6FF0200AF523E7FE47CE9E5C36FEBF9F85BA8A5E3FC7810F
+map290-decline-then-accept-first=360D34DC3554FFA20A31858E0EBDDA962989F5D4FB2C815918E43984B0055CC8
+map290-decline-then-accept-revisit=C615E5E4BDC05F6F6FF0200AF523E7FE47CE9E5C36FEBF9F85BA8A5E3FC7810F
+```
+
+Le différentiel justifie de proposer séparément le port du **seul**
+`290/Entities/3/F:132` et un test permanent dans un build. Aucun port
+n'est livré ici ; 242 et les 39 exclusions restent inchangées.
+**Recette en jeu en attente (🧪)** : arrivée et revisite fournies par
+le harnais, héros repositionné entre les zones, aucun contact du
+coffre établi sous verrou, trajet continu, véritable aller-retour,
+rendu et audio non vérifiés. Un refus suivi d'une acceptation est
+exercé, pas des refus répétés ni un abandon sur la boîte de choix.
 
 ## Reproduire sans publier le rapport brut
 

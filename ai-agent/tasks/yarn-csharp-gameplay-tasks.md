@@ -577,6 +577,13 @@ Faire du `.yarn` la seule source d'auteur des dialogues et remplacer les événe
 - Rejouer le producteur et la sélection physique si le harnais le permet ; distinguer les préconditions fournies, la revisite et la recette en jeu. Aucun port ; 242 reste en attente.
 - Validation : build solution et 241 tests ciblés réussis. [Preuves et limites](../../docs/event-entry-census.md#t2250--qualification-du-coffre-de-290-sans-activation) : quatre racines résolues, naissance unique de Meia, séquence jusqu'à `G115` et reprise de contrôle, trois prises du même coffre. Seul un différentiel de ce F est proposé ; recette en jeu en attente.
 
+#### 🧪 T2.2.51 — Comparer les dispatchs du coffre de 290 sans activation livrée
+
+- Départ `395787a8`. Comparer les trois prises réelles avec puis sans activation temporaire du seul `290/Entities/3/F:132` (`Shared_S002`, mode 0 sans rotation).
+- Vérifier la trace restante, dont `A:132`, et les observations de la scène, de la prise sous verrou et de la revisite ; essayer la réponse alternative au pad sans changer le scénario exporté.
+- Retirer l'activation avant le commit. Aucun port ni changement de 242 ; recette en jeu en attente.
+- Validation : build solution et 242 tests ciblés réussis après retrait. [Résultat et procédure](../../docs/event-entry-census.md#t2251--différentiel-natiflegacy-du-coffre-de-290) : quatre empreintes égales hors du seul F, acceptation directe et refus puis acceptation au pad ; `A:132` interprété dans les deux builds. Seul le port de ce F est proposé séparément.
+
 ### ⏳ T2.3 — Porter les comportements IA restants par famille
 
 - Objectif : remplacer la part d'IA qui dépend encore des programmes PSX, sans réécrire les handlers natifs qui conviennent.
