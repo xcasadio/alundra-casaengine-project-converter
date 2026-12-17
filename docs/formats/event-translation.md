@@ -70,3 +70,90 @@ Les [tests synthétiques](../../Alundra.Tests/Events/EventTranslatorTests.cs)
 compilent la sortie C et F en mémoire, comparent les deux banques de flags et
 le contrôle du joueur à chaque tick, et vérifient les refus et le
 non-écrasement. Ils ne valident pas la recette réelle de la carte 389.
+
+## Recenser les entrées avant de choisir un lot
+
+Le mode `--census` complète les anciens audits : le [désassemblage de
+l'intro](../intro-programs-389.txt) est propre à la carte 389, et le
+[recensement historique d'opcodes](../plan-e19-sm-annexe/census.py)
+regroupe par slot et index masqué, sans préserver chaque propriétaire
+ni résoudre la différence local/global. La CLI réemploie le parcours
+de flot de `StoryChainOpcodeAudit` et le validateur T2.1, sans émettre
+de C# ni démarrer le moteur.
+
+Depuis la racine du dépôt, fournir explicitement un export local
+autorisé, pas un fichier de jeu ni un répertoire d'extraction brute :
+
+```powershell
+$export = 'C:\chemin\vers\projet-exporte'
+dotnet run --project .\tools\AlundraEventTranslator -- --census $export 389
+dotnet run --project .\tools\AlundraEventTranslator -- --census $export
+```
+
+Sans ID, la commande lit toutes les cartes de `Maps\world-index.json`
+par ID croissant ; avec un ID, seule cette carte est ouverte. Chaque
+carte requiert son `.tileMap` exporté et utilise le `.events.json` du
+même nom s'il existe. L'index fournit les chemins relatifs ; le
+fichier `.world` lui-même, les sprites, l'audio, l'image du disque et
+les exécutables du jeu ne sont pas lus. Les entrées sont ouvertes en
+lecture seule et le rapport JSON est écrit sur stdout. Une invocation
+invalide renvoie `2`. Un export illisible ou structurellement invalide
+(octet mal formé, ID incohérent, etc.) renvoie `1` avec un diagnostic
+sur stderr et sans rapport partiel. La présence d'un rapport (`0`)
+n'indique pas que tous les corps sont résolus.
+
+- `References` conserve le calque, l'`Index` réel du record, le slot,
+  l'octet complet et l'index masqué. Un même octet sur deux records ou
+  slots n'est pas dédoublonné. Les propriétés absentes ou à zéro ne
+  déclarent pas d'entrée ; `128` reste visible comme `NoBytecode`, et
+  les octets globaux sont `GlobalNotResolved` même si la table locale a
+  une entrée au même index. Le fallback local du runtime n'est pas un
+  oracle de comportement global.
+- `Body` distingue le compagnon absent, l'entrée hors table, l'offset
+  hors blob et une entrée qui pointe dans le blob. Un offset `0`
+  valide comme adresse n'est pas la preuve qu'il désigne le bon
+  programme. `Translation: Candidate` signifie que le corps C/F local
+  passe la validation T2.1 ; `Rejected` donne le motif. Ni ce test ni
+  `EntryInBlob` ne valident l'intégration ou ne disent si le corps est
+  déjà porté.
+- `Origin` signale les records désactivés, le bit `0x40` absent
+  (`PossibleDynamicRecord`) ou présent (`LoadFlagSet`) et les cas sans
+  renseignement. Ni `IsEnabled` ni ce bit ne prouvent une naissance,
+  notamment parce que la zone de chargement et l'acteur ne sont pas
+  simulés.
+- `UnprovenSites` relève les réaffectations de bytecode `0x40` et les
+  naissances `0x2D`, `0x8A` et `0x8B` depuis les corps locaux
+  adressables. Les nouvelles cibles locales lisibles de `0x40` sont
+  parcourues à leur tour, sans les compter comme des références
+  déclarées. Le rapport conserve le slot et l'octet source, le PC et
+  la cible encodée, sans attribuer une réaffectation à un record : la
+  cible réelle est l'entité logique courante. `ScanIssues` signale les
+  instructions inconnues ou tronquées rencontrées. Le parcours est
+  une approximation statique (dont les deux branches conditionnelles)
+  et ne résout ni le dispatch natif de sprite (`0x41`), ni les
+  dépendances globales, ni la faisabilité d'un chemin.
+
+Pour vérifier la méthode **sans aucun export réel** :
+
+```powershell
+dotnet test .\Alundra.Tests\Alundra.Tests.csproj --filter 'FullyQualifiedName~EventEntryCensusTests|FullyQualifiedName~EventTranslatorTests|FullyQualifiedName~KnownMap389ReferenceDispatches'
+```
+
+La fixture 389 reprend les propriétaires de la
+[matrice de référence](../ship-intro-389.md#couverture-du-dispatch-connu-de-la-carte-389)
+avec des corps sentinelles. Elle compare les 44 tuples (18 A, 7 B,
+12 C, 7 F), indépendamment de l'ordre des objets dans l'export. Une
+seconde fixture distingue les corps absents et illisibles, les
+octets globaux, les sites dynamiques et les refus réels de T2.1. Ce
+n'est pas un recensement mesuré sur un export du corpus.
+
+Pour choisir le prochain lot, examiner d'abord les références et
+sites d'une carte de l'export autorisé, recouper avec le désassemblage
+et les traces versionnées, puis séparer les entrées déjà portées,
+les candidats T2.1 et les corps à porter à la main. Identifier les
+acteurs et les dépendances (slots, réaffectations, naissances, flags,
+dialogues, cellules et ordre des passes) ; lever les corps et chemins
+non résolus avant de retenir un scénario. Exiger une fixture
+différentielle sans assets et une recette en jeu séparée. Un compte
+de références ou de candidats ne mesure pas la couverture gameplay
+et ne justifie ni le retrait de `.events.json` ni la clôture de T2.2.

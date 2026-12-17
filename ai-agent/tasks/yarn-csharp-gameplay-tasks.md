@@ -206,6 +206,13 @@ Faire du `.yarn` la seule source d'auteur des dialogues et remplacer les événe
 - Commit : `feat(gameplay): port ship ambience and verify map dispatch`
 - Note de validation : [contrat, couverture par record et recette locale](../../docs/ship-intro-389.md#ambiance-du-bateau--b135). Trois boucles à `794` passes éligibles, sortie gelée puis réarmement, ordre B:134 → B:135 et rechargement de `860` concordent avec le legacy ; les 44 références inventoriées sélectionnent le natif sans opcode interprété. Solution compilée ; 287 tests runtime ciblés, 20 du convertisseur et 114 du générateur passent sans asset original. Les sept tests d'intégration audio de la sélection élargie requièrent les exports `Maps`/`Sounds` absents ; son audible et recette en jeu restent à vérifier. Le bootstrap `.events.json` et le reste du corpus ne sont pas validés par cette fermeture.
 
+#### 🧪 T2.2.12 — Rendre reproductible le recensement des entrées du corpus
+
+- Sources : index des mondes, calques `Entities`/`MapEvents`, compagnons d'événements ; réutiliser l'audit statique et le validateur T2.1.
+- Validation : comparer les propriétaires et octets d'une fixture 389 à la matrice versionnée ; exercer les références globales, corps manquants, sites dynamiques et réaffectations non prouvés, refus T2.1 et diagnostics d'entrée. Lecture seule, sans disque ni changement runtime. Documenter les prérequis pour choisir un autre lot, sans porter une nouvelle carte.
+- Commit : `feat(tools): reproduce the event entry census offline`
+- Note de validation : [commande, limites et prérequis](../../docs/formats/event-translation.md#recenser-les-entrées-avant-de-choisir-un-lot). La CLI retrouve exactement les 44 tuples de la matrice 389 sur une fixture synthétique et distingue corps absents, local/global, indices invalides, candidats T2.1 et sites statiques non prouvés. Solution compilée ; 269 tests ciblés d'Alundra et 20 du convertisseur passent. Aucun export réel ni asset original lu ; le relevé du corpus sur un export autorisé reste à faire avant de choisir le lot suivant. Aucun port/runtime ni retrait du compagnon ; T2.2 reste ouvert et T2.3 n'est pas commencé.
+
 ### ⏳ T2.3 — Porter les comportements IA restants par famille
 
 - Objectif : remplacer la part d'IA qui dépend encore des programmes PSX, sans réécrire les handlers natifs qui conviennent.

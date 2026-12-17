@@ -338,7 +338,9 @@ Pour isoler un scénario, remplacer le filtre par le ou les sélecteurs
 
 **Prérequis pour le corpus :** établir l'inventaire par carte, calque,
 record, slot et octet local/global, y compris les naissances et la
-réaffectation d'entrées à l'exécution. Confirmer les corps et les
+réaffectation d'entrées à l'exécution. Le [recensement hors jeu](formats/event-translation.md#recenser-les-entrées-avant-de-choisir-un-lot)
+fournit ce relevé déclaratif et signale les sites statiques à vérifier.
+Confirmer les corps et les
 dépendances (flags, dialogues, cellules, audio, physique, ordre de
 passe et sauvegarde) par désassemblage, traces de référence et recettes
 autorisées. Construire des fixtures différentielles sans assets par

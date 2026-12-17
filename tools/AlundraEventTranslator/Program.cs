@@ -7,6 +7,7 @@ namespace AlundraEventTranslator;
 internal static class Program
 {
     private const string Usage = "Usage: AlundraEventTranslator <map.events.json> <C|F> <local program byte in decimal> <new output.cs>";
+    private const string CensusUsage = "Usage: AlundraEventTranslator --census <export-project-root> [map ID]";
 
     private static int Main(string[] args) => Run(args, Console.Out, Console.Error);
 
@@ -15,7 +16,13 @@ internal static class Program
         if (args is ["--help"])
         {
             output.WriteLine(Usage);
+            output.WriteLine(CensusUsage);
             return 0;
+        }
+
+        if (args.FirstOrDefault() == "--census")
+        {
+            return RunCensus(args, output, error);
         }
 
         if (args.Length != 4
@@ -50,6 +57,32 @@ internal static class Program
 
         output.WriteLine($"Created {destination}");
         return 0;
+    }
+
+    private static int RunCensus(string[] args, TextWriter output, TextWriter error)
+    {
+        int? selectedMap = null;
+        if (args.Length == 3 && EventEntryCensus.TryNumber(args[2], out var map) && map >= 0)
+        {
+            selectedMap = map;
+        }
+        else if (args.Length != 2)
+        {
+            error.WriteLine(CensusUsage);
+            return 2;
+        }
+
+        try
+        {
+            var result = EventEntryCensus.Read(args[1], selectedMap);
+            output.WriteLine(JsonSerializer.Serialize(result, new JsonSerializerOptions { WriteIndented = true }));
+            return 0;
+        }
+        catch (Exception ex) when (ex is InvalidDataException or IOException or UnauthorizedAccessException or ArgumentException or NotSupportedException)
+        {
+            error.WriteLine($"{args[1]}: {ex.Message}");
+            return 1;
+        }
     }
 
     private static void PublishNewFile(string destination, string code)

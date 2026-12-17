@@ -33,6 +33,16 @@ internal static class EventTranslator
 
     internal static string Translate(EventProgramDocument document, char slot, byte program)
     {
+        var (context, start, end, body) = Analyze(document, slot, program);
+        return Emit(context, document.MapIndex, slot, program, start, end, body);
+    }
+
+    internal static void Validate(EventProgramDocument document, char slot, byte program) =>
+        Analyze(document, slot, program);
+
+    private static (string Context, int Start, int End, Instruction[] Body) Analyze(
+        EventProgramDocument document, char slot, byte program)
+    {
         var context = Invariant($"map {document.MapIndex}, slot {slot}, program {program} (0x{program:X2})");
         TranslationException Refuse(string message) => new($"{context}: {message}");
         TranslationException At(int offset, string message) => Refuse(Invariant($"offset {offset} (0x{offset:X}): {message}"));
@@ -218,7 +228,7 @@ internal static class EventTranslator
             }
         }
 
-        return Emit(context, document.MapIndex, slot, program, start, last.Next, body);
+        return (context, start, last.Next, body);
     }
 
     private static IEnumerable<int> Successors(Instruction instruction)
