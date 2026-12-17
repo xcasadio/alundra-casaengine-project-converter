@@ -8881,6 +8881,71 @@ et l'absence de verrou ; arrêter au premier contact, obstacle, verrou
 ou après deux ticks Haut. Aucun accès, contact ni branche n'est
 établi par ce relevé ; ni rejeu ni port de 7/8.
 
+## T2.2.149 : la prise sud du panneau 8 de la carte 7 atteint le contact
+
+[`Map7SignQualificationTests`](../Alundra.Tests/Arcs/Map7SignQualificationTests.cs)
+rejoue uniquement `(666,327.5,80)` dans la borne de deux ticks Haut.
+Avant le pad, le panneau est chargé et collidable en `(660,312,80)` :
+sa boîte semi-ouverte est `[650,670) × [306,320) × [80,108)`.
+Le héros a le décalage `(-10,-7,0)`, les dimensions `21×15×32` et
+une fixture centrée avec décalage `(0.5,0.5,16)`. L'affleurement
+théorique est à `Y=327`, soit 0.5 px à parcourir. La sonde est libre
+au départ et à `Y=327` ; juste en dessous et à `Y=324.25`, elle ne
+donne que 7/8. Aucun autre collidable n'intersecte le balayage.
+
+La limite calculée avant le premier appui est `1.625 px` par tick,
+sans poussée ni plateforme. Deux pas entiers couvriraient jusqu'à
+`Y=324.25` ; toute l'empreinte `X=656..677`, `Y=317.25..335.5`
+(colonnes 27–28, rangées 19–20) est praticable sous le masque live
+`0x10041`, avec hauteur de pas 3, terrain plat à Z80, walkability
+nulle et propriété `0x10`. Elle ne touche pas la rangée 21.
+
+**Premier arrêt : contact exclusif H2 dès l'échantillon 1 à
+`(666,327,80)`**, sans obstacle H1 ni verrou. Le rapport H2
+indique `-0.8125` dans `RequestedH2Amount` et `0` dans `ActualH2Amount` ; les positions du héros
+mesurent séparément un déplacement net de `-0.5 px` jusqu'au
+contact. Le second tick Haut n'est pas joué. Aucun repositionnement
+ni injection après l'arrivée.
+
+Le panneau passe de la sentinelle `0xFFFFFFFF` à `0` au contact ;
+la cible est `0`, alors que la direction vers le héros serait `0x1E`.
+Carré pose le latch 7/8 et ouvre `Shared_S024_p0` (`MenuOpen`,
+sans `MessageBox`) par la seule paire F legacy `0x0D @1800`,
+`0xFF @1803` au tick 1 (échantillon 2), sans rotation ni autre F.
+Fermeture et contrôle rendu à 166, latch encore présent. Après
+un tick neutre, Bas recule le héros à `(666,327.8125,80)` à 168
+et libère le latch sans réouverture.
+
+Le A du record 11 (`@92 → @97 → @102`), les dix racines B
+(`@112/@300/@340/@604/@636/@820/@912/@1016/@1228/@1268`) et les
+deux C (`@1712` du record 6 et `@1728` du record 15) sont observés.
+`B @912` passe par `@980` puis `@983`, pas par `@973` ;
+`B @1016` prend `@1028/@1033/@1035`, pas `@1038` ; `B @636`
+n'atteint pas `@665`. Les sites `B @1411/@1483` et `C @1753`
+ne sont pas exercés ; les records 31 et 26 restent absents.
+Ni naissance ni transition.
+
+Au chargement, les effets `(record, effet)` `(0,0)`, `(1,0)`,
+`(2,1)`, `(6,3)` entrent dans le réservoir à l'échantillon 1,
+sans opcode de création d'effet tracé. Au tick 0, `0x55` de
+`B @604` et `A @97` met à zéro les couples walkability/propriété
+des cellules `(6,47)` et `(35,45)`, initialement `(0x04,0x80)`
+et `(0,0x80)`. Seuls `G0x0583` et `T0x85E6` passent de clair
+à posé (`B @871` et `B @983`) ; aucun changement net de portail.
+
+Les **neuf demandes audio dégradées** sont `BD/BF @820/@823`
+(`0x00E9`) et `@912/@915` (`0x0093`) au tick 0, puis
+`BF @638/@1018` au tick 165 et `@638/@658/@1018` au tick 167.
+Ni sortie audio ni rendu d'effet n'est vérifié. Aucun prérequis
+de branche active n'a été forcé.
+
+Build solution et **333 tests ciblés** avec la sélection de
+T2.2.148, dont le différentiel permanent 7/7, les bancs 8/12/15/16
+et les 17 exclusions exactes, 7/8 et 358/12 inclus. Aucun port livré.
+
+**Recette en jeu en attente (🧪)** : accès depuis une vraie entrée,
+rendus audio et visuel, branches actives, revisite et sauvegarde.
+
 ## Reproduire sans publier le rapport brut
 
 Dans PowerShell, depuis le dépôt, désigner l’export autorisé. Les
