@@ -1119,6 +1119,13 @@ Faire du `.yarn` la seule source d'auteur des dialogues et remplacer les événe
 - Retirer le tuple, reconstruire et vérifier l'échec de l'attente native puis la sélection ciblée avec les 24 exclusions, dont 358/12. Recette en jeu séparée ; un commit tests/docs sans port ni push.
 - Validation : 83 états et traces ordonnées concordent après le seul masque F du tick 6 ; sortie de B à `@222` au tick 78, puis effacement idempotent de `G0x01C6` au tick 81. Seule l'attente native de 16/5 échoue après retrait. Build final et 28 tests ciblés réussis. [Recette en jeu en attente](../../docs/event-entry-census.md#t22127--différentiel-natiflegacy-du-panneau-5-de-la-carte-16).
 
+#### 🧪 T2.2.128 — Activer seulement le panneau 5 de la carte 16
+
+- Départ `3715d5ee`. Activer uniquement `16/Entities/5/F:132 → Shared_S042` et retirer sa seule exclusion. Recompter les 56 entrées résolues sur l'export en lecture seule.
+- Comparer les états et les traces du rejeu sud hors axe dans un seul build : natif par défaut et contretémoin interprété. Masquer seulement les deux F du tick 6 après preuve de leur présence exacte en legacy et de leur absence en natif. Préserver les différentiels de 16/3 et 16/4.
+- Build et tests ciblés, recette en jeu séparée et un commit sans push. Borner une prochaine qualification à faible dépendance si le relevé le justifie, sans l'exercer.
+- Validation : 83 états et traces ordonnées concordent dans le même build hors du seul F cible. Le B atteint `@222` au tick 78, puis efface `G0x01C6` déjà clair au tick 81. Build et 330 tests ciblés réussis ; 483 cartes, 33/56 natifs et 23 exclusions exactes dont 358/12. Seule une pose vers 12/1 est bornée, non exercée. [Recette en jeu en attente](../../docs/event-entry-census.md#t22128--seul-le-f-du-panneau-5-de-la-carte-16-devient-natif).
+
 ### ⏳ T2.3 — Porter les comportements IA restants par famille
 
 - Objectif : remplacer la part d'IA qui dépend encore des programmes PSX, sans réécrire les handlers natifs qui conviennent.

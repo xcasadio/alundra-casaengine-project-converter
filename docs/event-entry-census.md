@@ -7435,6 +7435,9 @@ changement de banque, aucune naissance ni transition.
 
 ### Rejouer le différentiel
 
+Cette procédure est historique (`3715d5ee`). Sur la branche
+actuelle, utiliser le [différentiel permanent de T2.2.128](#t22128--seul-le-f-du-panneau-5-de-la-carte-16-devient-natif).
+
 `$export` désigne l'export local en lecture seule. La variable
 de test ne règle que l'attente de trace de 16/5, jamais le
 sélecteur. Les trois différentiels permanents des panneaux 3 et 4
@@ -7480,6 +7483,68 @@ une vraie entrée ; vérifier les branches actives avec leurs
 prérequis gagnés en jeu, puis la revisite, la sauvegarde et le
 rechargement. Le différentiel est limité à la prise mesurée ;
 aucun port livré.
+
+## T2.2.128 : seul le F du panneau 5 de la carte 16 devient natif
+
+Seul `16/Entities/5/F:132 @580 → Shared_S042` rejoint le
+sélecteur (`0x2A`, mode 0 sans rotation).
+Le [recensement de T2.2.56](#t2256--seul-le-f-du-panneau-de-la-carte-4-devient-natif)
+confirme **483 cartes lisibles**, sans diagnostic de compagnon
+ni de décodage, et **33 natifs sur 56**. Les **23 exclusions**
+correspondent exactement aux tuples et opérandes du test
+`ExportedEntryOutsideSharedMenuPortStaysInterpreted` : seul 16/5
+en sort et 358/12 reste exclu.
+
+[`Map16SignQualificationTests`](../Alundra.Tests/Arcs/Map16SignQualificationTests.cs)
+rejoue la prise sud hors axe dans un seul build : natif par
+défaut et contretémoin interprété via
+`ArcRun.ConfigureImmediateDialogueDispatch(native: false)`
+avant le premier tick. Les traces ordonnées et les **83 états**
+(0–82) sont comparés directement, sans variable ni empreinte.
+Seuls `F 0x0D @580` et `F 0xFF @583` au tick 6 sont masqués
+après preuve de leur présence exacte en legacy et de leur
+absence en natif. Aucun F voisin ne s'exécute ; les trois
+différentiels permanents des panneaux 3 et 4 sont inchangés.
+
+Dans les deux modes : contact H2 exclusif à 6, latch sous Carré,
+`Shared_S042_p0` en `MenuOpen` sans `MessageBox`, direction 0
+conservée malgré `0x1E` vers le héros, fermeture avec contrôle
+libre à 65 et recul à 67. Au tick 0, A `@74` du record 2 pose
+`T0x80B5` et B `@320` modifie le sol distant `(45,11)` de
+`0x90` à `0x10`. Après le recul, `B @220` atteint `@222` au
+tick 78 puis efface `G0x01C6` déjà clair au tick 81 sans
+atteindre `@236/@246`. Aucun autre changement de banque,
+aucune naissance ni transition.
+
+Build solution et **330 tests ciblés** :
+
+```powershell
+dotnet build .\alundra-casaengine-project-converter.slnx --nologo -v:q --no-restore -clp:ErrorsOnly
+if ($LASTEXITCODE) { throw 'Compilation échouée' }
+dotnet test .\Alundra.Tests --no-build -e "ALUNDRA_DIALOGUE_TEST_EXPORT=$export" `
+    --filter 'FullyQualifiedName~Map16SignQualificationTests|FullyQualifiedName~ImmediateLocalDialogueTests'
+```
+
+**Recette en jeu en attente (🧪)** : rejoindre le panneau depuis
+une vraie entrée ; vérifier les branches actives avec leurs
+prérequis gagnés en jeu, puis la revisite, la sauvegarde et le
+rechargement. Le banc ne qualifie pas ces parcours.
+
+**Prochaine qualification bornée, non exercée :**
+`12/Entities/1/F:129 @832 → Shared_S034` a le corps `0D 22 00 FF`.
+Le panneau est activé dans l'export en `(180,344,96)` et n'a
+pas d'autre racine ; les seuls sites dynamiques recensés ciblent
+les records 0 et 19, pas ce panneau. Depuis la seule pose sud
+candidate `(186,367,96)`, tenir Haut au vrai pad sans injection
+après l'arrivée. Jusqu'à `Y=358`, l'empreinte `21×15×32` couvre
+les colonnes 7–8 et rangées 21–23, six cellules plates à Z96
+avec `walkability=0` et `ground_property=0`. Arrêter au premier
+contact, obstacle ou verrou, à la limite du corridor ou après
+18 ticks au plus. Si le contact est exclusif, vérifier la
+lecture legacy, la direction mesurée puis la fermeture et le
+recul, sans forcer les sept programmes B de la carte ni les
+naissances. La prise au pad et l'accès depuis une vraie entrée
+ne sont pas prouvés ; aucune activation de 12/1 ici.
 
 ## Reproduire sans publier le rapport brut
 

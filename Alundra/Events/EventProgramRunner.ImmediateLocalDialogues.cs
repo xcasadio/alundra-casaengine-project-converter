@@ -139,6 +139,7 @@ public sealed partial class EventProgramRunner
             (13, 21, 129) => (0x24, ImmediateMenuMode, FaceHero: false),
             (16, 3, 130) => (0x28, ImmediateMenuMode, FaceHero: false),
             (16, 4, 131) => (0x29, ImmediateMenuMode, FaceHero: false),
+            (16, 5, 132) => (0x2a, ImmediateMenuMode, FaceHero: false),
             (272, 11, 129) => (0x09, ImmediateMenuMode, FaceHero: false),
             (365, 6, 130) => (0x09, ImmediateMenuMode, FaceHero: false),
             (20, 5, 129) => (0x2d, ImmediateMenuMode, FaceHero: false),
