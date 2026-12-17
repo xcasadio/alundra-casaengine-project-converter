@@ -7795,6 +7795,61 @@ contact depuis une vraie entrée avant de vérifier lecture,
 fermeture et recul ; vérifier aussi le rendu audio, les branches
 actives, la revisite et la sauvegarde. Aucun port livré.
 
+## T2.2.133 : un pas borné atteint le panneau 2 de la carte 12
+
+Le [banc de la borne `X=944`](#t22132--lapproche-est-du-panneau-2-de-la-carte-12-atteint-sa-limite-sans-contact)
+est inchangé. Le [nouveau rejeu](../Alundra.Tests/Arcs/Map12SignQualificationTests.cs)
+mesure la géométrie à l'arrivée, puis la revérifie à l'échantillon 5, avant
+toute tentative de pas supplémentaire. Le panneau 2 figure dans la liste
+de collision runtime : à `(924,552,96)`, son décalage `(-10,-6,0)` et
+ses dimensions `20×14×28` donnent la boîte semi-ouverte
+`[914,934) × [546,560) × [96,124)`. Le héros a le décalage
+`(-10,-7,0)` et les dimensions `21×15×32`. À `(944.03125,558,96)`,
+Y et Z se recouvrent ; il reste **0.03125 px** entre les deux faces en X.
+La sonde runtime est libre au ras de la face (`X=944`) et désigne
+uniquement le panneau 2 au premier flottant inférieur et à l'extrémité
+du pas entier (`X=941.59375`). Aucun autre volume de la liste de collision
+ne croise le balayage.
+
+La boîte du contrôleur (`21×15×32`, centre relatif `(0.5,0.5,16)`)
+couvre, même si ce pas n'est pas écourté, `X=931.59375..955.03125`
+et `Y=551..566` (colonnes 38–39, lignes 34–35). Chaque position entière
+échantillonnée sous cette empreinte donne un sol praticable à `Z=96`
+avec le masque runtime du contrôleur : walkability brut `0`, propriété
+`0x00` ou `0x10`, ni trou ni portail. Cela autorise **un seul** pas Gauche
+de plus après les cinq pas libres rejoués depuis `(955,558,96)`.
+À l'échantillon 6, H1 demande `-2.4375` px et n'en applique que
+`-0.03125` : le héros s'arrête à `(944,558,96)` au contact exclusif du
+panneau 2, sans obstacle H2 ni verrou. Aucun déplacement, contact, latch
+ou état n'est imposé après l'arrivée.
+
+Avant Carré, aucun F ni latch. Carré pose le latch du panneau 2 et
+exécute seulement le F legacy `0x0D @836` puis `0xFF @839` (tick 6,
+échantillon 7) ; le F voisin `@832/@835` est absent. La page est
+`Shared_S035_p0` : `MenuOpen` est actif, `MessageBox` ne l'est pas.
+Directions actuelle et cible restent à `0`, alors que la direction vers
+le héros au contact vaut `0x19`. Le pad ferme le menu à l'échantillon 86
+et rend le contrôle ; le latch est encore présent à la fermeture. Après
+un tick neutre sans déplacement, Droite recule de `1.21875` px jusqu'à
+`(945.21875,558,96)` à l'échantillon 88, sans contact, latch ni réouverture.
+
+La prise conserve les sept B et l'absence de A. Les bandes `@132/@468`
+exécutent toujours `BD/BF @142/@145` (`0x009A`) et `@478/@481`
+(`0x009B`) au tick 2, et non les demandes de la bande de 12/1. Avec
+`@528/@531` (`0x00A2`, tick 0), cela fait six demandes audio dégradées,
+pas six sons entendus. `@536` efface `G0x0585` déjà clair, sans mutation
+des banques, des cellules ni des flags de portail. Les seuls passages de
+`B @328` sont le délai `0x37` aux ticks `0–6, 85–87` ; pas de sortie à
+`@330` ni de prolongement après le recul. Le C `@780` atteint le test
+d'attaque `@782` puis redémarre à `@792` ; ni le site `@265` (record 0)
+ni le site `@801` (record 19) n'est atteint. Aucune naissance ni transition.
+
+Build solution et **29 tests ciblés** : les deux bancs de 12/2, les
+différentiels natifs de 12/1 et 16, les 22 exclusions dont 12/2 et 358/12.
+**Recette en jeu en attente (🧪)** : accès depuis une vraie entrée,
+prise et reprise au pad, rendu audio, branches actives, revisite et
+sauvegarde. Aucun port ni essai depuis une autre pose.
+
 ## Reproduire sans publier le rapport brut
 
 Dans PowerShell, depuis le dépôt, désigner l’export autorisé. Les

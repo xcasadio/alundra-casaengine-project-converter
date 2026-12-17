@@ -1154,6 +1154,13 @@ Faire du `.yarn` la seule source d'auteur des dialogues et remplacer les événe
 - Tests/docs uniquement. Préserver les différentiels de 12/1 et de la carte 16, les 22 exclusions dont 358/12 ; recette en jeu séparée et un commit sans port ni push.
 - Validation : cinq pas libres jusqu'à `X=944.03125`, sans contact ni verrou ; un pas de plus sortirait du corridor. Pas de prise, recul ou attente supplémentaires. Les bandes B `@132/@468` déclenchent les demandes dégradées `@142/@145` et `@478/@481`, sans naissance ni transition. Build et 28 tests ciblés réussis. [Recette en jeu en attente](../../docs/event-entry-census.md#t22132--lapproche-est-du-panneau-2-de-la-carte-12-atteint-sa-limite-sans-contact).
 
+#### 🧪 T2.2.133 — Mesurer la portée de collision du panneau 2 de la carte 12
+
+- Départ `0c5faa24`. Garder le banc de la borne `X=944`. Mesurer les volumes runtime et le champ après les cinq pas libres, sans nouvelle entrée pad.
+- Prolonger la même prise seulement si la sonde et l'empreinte justifient une borne. S'arrêter au premier contact exclusif, obstacle ou verrou ; si contact, mesurer la lecture legacy et la reprise.
+- Préserver les bancs natifs de 12/1 et 16 et les 22 exclusions dont 358/12 ; recette en jeu séparée et un commit sans port ni push.
+- Validation : volumes runtime et empreinte complète vérifiés ; le sixième pas s'arrête au contact exclusif à `X=944`, à 0.03125 px de la borne précédente. F legacy `@836/@839`, page `Shared_S035_p0`, direction 0 contre `0x19`, fermeture à 86 et recul à 88. Sept B, C `@780`, six demandes audio dégradées et aucune naissance ni transition. Build et 29 tests ciblés réussis. [Recette en jeu en attente](../../docs/event-entry-census.md#t22133--un-pas-borné-atteint-le-panneau-2-de-la-carte-12).
+
 ### ⏳ T2.3 — Porter les comportements IA restants par famille
 
 - Objectif : remplacer la part d'IA qui dépend encore des programmes PSX, sans réécrire les handlers natifs qui conviennent.
