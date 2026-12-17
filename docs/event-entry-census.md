@@ -809,6 +809,137 @@ sous G1660, confirmer la naissance de 13 et `M176_S010` après
 les séquences voisines. Pour les deux, vérifier la restitution
 du contrôle et refaire après une vraie revisite.
 
+## T2.2.27 : qualification des cartes 10 et 331
+
+**Aucun des vingt couples n’est admissible isolément.** Deux
+recensements et deux parcours indépendants donnent chacun
+200 références locales résolues et 105 sites de naissance
+(60 `0x2D`, 44 `0x8A` et un `0x8B`), sans `0x40` ni problème de
+décodage. Chaque couple du tableau a une cible directe unique.
+La concordance des résultats ne transfère aucune preuve de jeu
+d’une carte à l’autre.
+
+### Producteur, cycle et interférences
+
+- Sur **chaque** carte, `MapEvents/1/B:130` part à @468. Il dessert
+  la grille entière (`0..51`, `0..59`, bornes incluses) et teste
+  chaque G indépendamment. Après une naissance, la pause reprend
+  au test suivant ; il n’y a ni branche exclusive pour le groupe,
+  ni boucle de naissance, ni test d’acteur déjà vivant. Aucun
+  corps local parcouru n’écrit les dix G du tableau. À `0xFF @646`,
+  B s’arrête sans s’effacer : un changement de G en zone ne le
+  relance pas. Une sortie de zone observée par `RunMapEventsPass`
+  le réarme sans détruire les acteurs : un retour peut en créer un
+  second tant que le premier existe et qu’un slot est libre. La
+  marche normale du héros est bornée à la grille ; la revisite
+  reconstruit B et les acteurs. Cette borne n’est pas une preuve
+  d’unicité sur toute une partie.
+- Les vingt records sont activés, avec préfab résolu et bit de
+  création initiale absent. `SpawnEntityByRecordId` crée une
+  instance du record (`EntityRefId`, octets C/F). Elle rejoint le tick
+  de naissance de B, passe de `Loaded` à `Normal` par A sans
+  script A, puis participe à la sélection normale de C/F. Les
+  codes de sprite A/C/F sont nuls pour ces records. Le F:129
+  pose le même **T0 de carte** ; C l’attend, cède un tick, l’efface
+  sans le relire, verrouille, oriente l’acteur, sélectionne le repos
+  du héros et ouvre le nœud local en mode 1. Après un refus, C
+  retente l’ouverture seule ; après fermeture il rend le contrôle
+  et boucle. Les dix nœuds propres à chaque carte sont présents
+  dans sa source et son asset compilé, sans choix ni écriture.
+- En plus des dix cibles, les records **7, 9–13, 16, 84, 108, 112,
+  114 et 115** référencent F:129 et un C qui lit et efface T0,
+  sur chacune des cartes. B:130 peut également créer 7, 9–13,
+  16 (G216 et non-G482), 112 (G218), 114 (G220) et 115 (G221).
+  B:149 peut créer 108 ; aucun site recensé ne crée 84, qui
+  n’a pas de bit de chargement. Aucun autre émetteur de T0 n’a
+  été trouvé dans les corps résolus ni dans les nœuds locaux et
+  partagés inspectés. Les deux tests G208 et G209 peuvent passer
+  dans **une même exécution**, si ces deux flags sont déjà posés :
+  24 et 25 peuvent alors voir le même F. Deux C peuvent même
+  dépasser leur attente avant le premier effacement et tenter
+  chacun une ouverture. Ce scénario illustre pourquoi le signal
+  ne désigne pas le propriétaire ; la combinaison de G n’est
+  pas présumée atteignable sur le parcours normal.
+- Aucun changement de contexte `0x43` ne sélectionne une cible du
+  tableau : par exemple les deux sélections de B:149 visent 107
+  et 108. `0x42` revient au héros. Le contexte ne change pas le
+  propriétaire du programme ; on ne trouve ni réaffectation C/F
+  par `0x40` ni remplacement sprite par `0x41`. En revanche
+  **28 peut être détruit** par `MapEvents/7/B:136 @1062`, sur la
+  branche G215 et G712, sans G714, qui passe par T300 (posé par le
+  C:146 de 34 à @3210). C’est une écriture de cycle de vie,
+  pas un simple contexte voisin. D’autres programmes peuvent
+  occuper la boîte sans toucher les cibles (par exemple B:131
+  ouvre `S008` dans le catalogue local de chaque carte). Suivre
+  le premier C qui passe l’attente, la pause éventuelle des
+  acteurs et l’ordre des ouvertures exige une trace.
+
+### Verdict par tuple
+
+Dans la dernière colonne, **T0** signifie que ni la cohabitation
+ni l’ordre avec les autres consommateurs ne sont écartés. Pour
+chaque ligne, le site est celui de B:130 sur les deux exports.
+
+| Carte 10 — tuple / nœud | Carte 331 — tuple / nœud | Naissance (`0x2D`) | Obstacle vérifié sur chaque carte |
+| --- | --- | --- | --- |
+| `10/Entities/24/C:137 F:129` / `M10_S009` | `331/Entities/24/C:137 F:129` / `M331_S009` | @522, G208 | T0, cohabitation possible avec 25. |
+| `10/Entities/25/C:138 F:129` / `M10_S010` | `331/Entities/25/C:138 F:129` / `M331_S010` | @530, G209 | T0, cohabitation possible avec 24. |
+| `10/Entities/26/C:139 F:129` / `M10_S011` | `331/Entities/26/C:139 F:129` / `M331_S011` | @538, G210 | T0, G210 ne désarme pas les autres naissances. |
+| `10/Entities/27/C:140 F:129` / `M10_S012` | `331/Entities/27/C:140 F:129` / `M331_S012` | @546, G211 | T0, G211 ne désarme pas les autres naissances. |
+| `10/Entities/28/C:141 F:129` / `M10_S013` | `331/Entities/28/C:141 F:129` / `M331_S013` | @554, G212 | T0 et destruction ciblée par B:136. |
+| `10/Entities/29/C:142 F:129` / `M10_S014` | `331/Entities/29/C:142 F:129` / `M331_S014` | @562, G213 | T0, G213 ne désarme pas les autres naissances. |
+| `10/Entities/30/C:143 F:129` / `M10_S015` | `331/Entities/30/C:143 F:129` / `M331_S015` | @570, G214 | T0, G214 ne désarme pas les autres naissances. |
+| `10/Entities/31/C:144 F:129` / `M10_S016` | `331/Entities/31/C:144 F:129` / `M331_S016` | @578, G215 | T0, G215 autorise aussi une branche de B:136 impliquant d’autres acteurs. |
+| `10/Entities/111/C:205 F:129` / `M10_S074` | `331/Entities/111/C:205 F:129` / `M331_S074` | @611, G217 | T0 ; les acteurs déjà nés restent présents, et B peut poursuivre sur 112 sous G218. |
+| `10/Entities/113/C:207 F:129` / `M10_S038` | `331/Entities/113/C:207 F:129` / `M331_S038` | @627, G219 | T0 ; B peut poursuivre sur 114/115 sous G220/G221. |
+
+**Limite des traces.** En 10, les arcs versionnés [A10J](../Alundra.Tests/Arcs/HeroJumpArcTests.cs)
+(G203), [T-B9 et T-A10v](../Alundra.Tests/Arcs/EntityContactArcTests.cs)
+(G216 et G218) épinglent l’ordre et le contrôle des scènes voisines,
+pas les C/F du tableau. Le [relevé G215/G712, §4.4](plan-e20-annexe/e20-h3e/critic/check.md)
+identifie 31 et l’environnement concurrent, pas une interaction
+F:129 suivie de son nœud. Aucune trace relue n’épingle ces C/F en
+331. Pour requalifier, tracer séparément les deux cartes : état des
+G à l’entrée et après revisite, identité et ordre des acteurs actifs,
+contact/F, C qui voient ou effacent T0, boîte refusée/reprise et
+fermeture ; inclure l’ordre de destruction de 28 dans la scène
+G215/G712. Ni l’équité de la boîte ni l’exclusivité des G ne se
+déduisent du graphe statique.
+
+### Prochain lot proposé : dialogue à scrutation temporisée
+
+Quatre paires locales à chargement statique sont directement
+exploitables, sans toucher aux cartes dynamiques :
+
+| Tuple | Signal / nœud |
+| --- | --- |
+| `187/Entities/0/C:129 F:129` | T0 / `M187_S000` |
+| `188/Entities/1/C:130 F:130` | T1 / `M188_S003` |
+| `188/Entities/2/C:132 F:131` | T3 / `M188_S005` |
+| `188/Entities/3/C:131 F:132` | T2 / `M188_S007` |
+
+Le recensement donne 5 et 8 références, sans naissance ni
+réaffectation. Pour ces quatre records, le bit de chargement
+est posé, le record est activé sur toute la grille, A est vide,
+chaque bit est isolé dans les corps et les nœuds sont présents
+en source et compilés. Le traducteur donne une écriture et
+un retour pour chaque F. Les quatre graphes C partagent
+`Wait(1)` puis le test du flag : si absent, retour au délai ;
+si présent, effacement puis verrou, orientation, repos du héros
+et boîte locale (mode 1) jusqu’à fermeture. Ne pas appliquer
+la pause **après** observation de T2.2.21 : comparer au legacy
+le tick de scrutation et sa reprise après refus. Conserver
+`187/1` en legacy (nœud `M187_S002` non résolu), le F direct
+de `187/3` (boîte concurrente possible) et `188/0` (branche
+G241, pose G242 après la fermeture). Aucun lot de port commencé.
+
+Validation : vingt tuples rapprochés des deux recensements,
+des graphes et des nœuds compilés ; 188 tests synthétiques
+ciblés passent (recensement, dispatcher, naissance, réarmement,
+contexte et signal). Les **36 couples dynamiques** ont désormais
+un verdict : **quatre portés, 32 restent en legacy avec motif**.
+Ni l’export, ni le runtime, ni le dispatch n’ont changé.
+
 ## Reproduire sans publier le rapport brut
 
 Dans PowerShell, depuis le dépôt, désigner l’export autorisé. Les
@@ -918,6 +1049,9 @@ source Yarn, sans afficher les données source.
 Pour T2.2.25, relancer `--census` avec `135`, puis avec `176` ; comparer
 ces références aux producteurs et aux bornes des records B dans la
 `.tileMap`, puis aux entrées du compagnon et aux nœuds source et compilés.
+Pour T2.2.27, répéter indépendamment avec `10` et `331`. Vérifier ensuite
+les quatre tuples temporisés avec `187` et `188` et la traduction F
+dans un brouillon éphémère comme ci-dessus.
 
 Les trois cas exclus des suites dialogue requièrent un export réel à un
 emplacement recherché par le harnais ; ils n’ont pas été exécutés avec

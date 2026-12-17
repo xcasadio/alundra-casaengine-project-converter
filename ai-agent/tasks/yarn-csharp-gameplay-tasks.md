@@ -333,6 +333,14 @@ Faire du `.yarn` la seule source d'auteur des dialogues et remplacer les événe
 - Commit : `feat(gameplay): port two qualified map 135 and 176 dialogue pairs`
 - Résultat : deux F traduits par la CLI et deux paires natives, sans autre port. Build solution et 755 tests ciblés réussis ; [différentiels et recette manuelle restante](../../docs/event-entry-census.md#t2226--deux-paires-natives-sur-les-cartes-135-et-176).
 
+#### ✅ T2.2.27 — Qualifier les vingt couples dynamiques des cartes 10 et 331
+
+- Périmètre : les records 24–31, 111 et 113 de chaque carte, recensés en T2.2.23. Vérifier les deux cartes séparément, en lecture seule.
+- Validation : rapprocher les comptes du recensement ; documenter par tuple les producteurs, le cycle et les contextes, le signal partagé, le nœud, la contention et les limites des traces. Proposer une autre famille de port bornée si la séparation reste non prouvée.
+- Aucun port, correction de référence, changement du runtime, du compagnon ou de l’export ; aucun début de T2.3.
+- Commit : `docs(gameplay): qualify dynamic dialogue pairs on maps 10 and 331`
+- Résultat : [rapport vérifié](../../docs/event-entry-census.md#t2227--qualification-des-cartes-10-et-331), 200 références locales et 105 sites de naissance par carte. Les vingt couples restent en legacy (T0 partagé et, pour 28, destruction conditionnelle). Quatre paires statiques de 187/188 ouvrent un nouveau lot à scrutation temporisée ; les quatre F passent la CLI. 188 tests synthétiques réussis ; aucune recette en jeu ni port.
+
 ### ⏳ T2.3 — Porter les comportements IA restants par famille
 
 - Objectif : remplacer la part d'IA qui dépend encore des programmes PSX, sans réécrire les handlers natifs qui conviennent.
