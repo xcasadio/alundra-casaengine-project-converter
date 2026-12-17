@@ -8057,6 +8057,79 @@ attente (🧪)** : accès depuis une vraie entrée, lecture et recul,
 rendu audio et visuel, branches actives, revisite et sauvegarde.
 Aucun port livré.
 
+## T2.2.137 : différentiel natif/legacy du panneau 3 de la carte 15
+
+Deux vrais builds à partir de `c6bfbfe7` rejouent la même prise sud
+hors axe `(834,384,112)`. Le second ajoute uniquement
+`15/Entities/3/F:132 @1056 → Shared_S038` (`0x26`, mode 0 sans
+rotation). [`Map15SignQualificationTests`](../Alundra.Tests/Arcs/Map15SignQualificationTests.cs)
+exige exactement `F 0x0D @1056` puis `F 0xFF @1059` au tick 7 en
+legacy et **aucune** instruction F en natif. Seules ces deux
+instructions exactes sont ensuite masquées.
+
+Les traces ordonnées restantes et les **93 états** (0–92)
+concordent. Même contact H2 exclusif à `Y=375` à l'échantillon 7,
+même latch sous Carré et même page `Shared_S038_p0` en `MenuOpen`
+sans `MessageBox`. Direction courante initiale `0xFFFFFFFF`, cible
+`0` ; à la prise, direction `0` contre `0x02` vers le héros.
+Fermeture et contrôle libre à 90, recul et latch libéré à 92.
+
+Les cinq racines B sont inchangées. `B @129` fait naître le
+record 8 à l'échantillon 1, avec son A `@56 → @60 → @63`.
+L'effet de carte demandé par `B @131` (record 1, effet 0)
+est observé à 1 ; l'état des slots est comparé, pas leur rendu.
+`G0x0583` passe réellement de clair à posé, seul changement net
+des banques. Les six demandes `0x00E9` restent dégradées, sans
+mesure du rendu audio. `B @78` et son retour `@85` passent,
+sans atteindre `@93/@95/@97/@99` ; `C @896` ne va pas jusqu'à
+`@921`. Ni naissance des records 0/1/2/24 et 10 ni transition,
+sans écriture de cellule ou changement net de flags de portail.
+
+### Rejouer le différentiel
+
+`$export` désigne l'export local en lecture seule. La variable ne règle
+que l'attente de trace de 15/3 ; elle n'a aucun effet sur le dispatch.
+Les bancs de 12 et 16 n'en dépendent pas. Les exclusions se testent
+sans le tuple temporaire.
+
+```powershell
+function Measure-Map15Sign3([int]$expectNative) {
+    dotnet build .\alundra-casaengine-project-converter.slnx --nologo -v:q --no-restore -clp:ErrorsOnly | Out-Host
+    if ($LASTEXITCODE) { throw 'Compilation échouée' }
+    $run = dotnet test .\Alundra.Tests --no-build -e "ALUNDRA_DIALOGUE_TEST_EXPORT=$export" `
+        -e "ALUNDRA_MAP15_SIGN3_EXPECT_NATIVE=$expectNative" `
+        --filter 'FullyQualifiedName~Map15SignQualificationTests|FullyQualifiedName~Map12SignQualificationTests|FullyQualifiedName~Map16SignQualificationTests' `
+        --logger 'console;verbosity=detailed'
+    if ($LASTEXITCODE) { $run | Out-Host; throw 'Rejeu des panneaux échoué' }
+    $run | ForEach-Object {
+        if ($_ -cmatch '^\s*(map15-sign3-(?:trace|frames)=[0-9A-F]{64})\s*$') { $Matches[1] }
+    } | Sort-Object
+}
+$legacy = @(Measure-Map15Sign3 0)
+# Ajouter (15, 3, 132) => (0x26, ImmediateMenuMode, FaceHero: false)
+# au sélecteur d'EventProgramRunner.ImmediateLocalDialogues.cs.
+$native = @(Measure-Map15Sign3 1)
+if ($legacy.Count -ne 2 -or $native.Count -ne 2 -or ($legacy -join "`n") -cne ($native -join "`n")) {
+    throw 'Empreintes différentes ou manquantes'
+}
+# Retirer le tuple et relancer Measure-Map15Sign3 1 (échec attendu).
+```
+
+```text
+map15-sign3-frames=5750B1035A0E3B3C16577044ABE334360E7CFF06A82BBDDF3E45DA668D4F55F5
+map15-sign3-trace=1B4A206E5F2ADDCBE5DC1DB6DC4894120D203821E030D74CC51BC9B1A2E606A8
+```
+
+Après retrait et reconstruction, seule l'attente native de 15/3
+échoue (`Assert.Empty`), avec exactement les deux F du tick 7.
+Les **332 tests ciblés** passent ensuite avec l'attente legacy, dont
+les 21 cas `ExportedEntryOutsideSharedMenuPortStaysInterpreted` ;
+15/3 et 358/12 restent exclus.
+
+**Recette en jeu en attente (🧪)** : accès depuis une vraie entrée,
+rendu audio et visuel, branches actives avec leurs prérequis, revisite,
+sauvegarde et rechargement. Aucun port livré.
+
 ## Reproduire sans publier le rapport brut
 
 Dans PowerShell, depuis le dépôt, désigner l’export autorisé. Les

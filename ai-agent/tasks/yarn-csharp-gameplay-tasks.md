@@ -1182,6 +1182,13 @@ Faire du `.yarn` la seule source d'auteur des dialogues et remplacer les événe
 - Tests/docs uniquement. Préserver les bancs natifs 12 et 16 et les 21 exclusions dont 358/12 ; recette en jeu séparée et un commit sans port ni push.
 - Validation : balayage entier vérifié jusqu'à `Y=372.625`, contact exclusif au septième pas à `Y=375`, F legacy `@1056/@1059`, direction 0 contre `0x02`, fermeture à 90 et recul à 92. Naissance du record 8 et effet de carte observés ; aucun des sites `@93/@95/@97/@99/@921` n'est atteint. Build et 332 tests ciblés réussis. [Recette en jeu en attente](../../docs/event-entry-census.md#t22136--la-prise-sud-du-panneau-3-de-la-carte-15-atteint-le-contact).
 
+#### 🧪 T2.2.137 — Comparer les deux dispatchs du panneau 3 de la carte 15
+
+- Départ `c6bfbfe7`. Rejouer la prise sud dans deux vrais builds ; ajouter temporairement le seul tuple `15/Entities/3/F:132 → Shared_S038` (`0x26`, mode 0 sans rotation).
+- Comparer les états, dont le réservoir d'effets, et les traces ordonnées en ne masquant que `F @1056/@1059` au tick 7, après preuve de leur présence exacte en legacy et de leur absence en natif.
+- Retirer le tuple, reconstruire et vérifier l'échec de l'attente native puis la sélection ciblée, dont les bancs natifs 12 et 16 et les 21 exclusions dont 358/12. Recette en jeu séparée et un commit tests/docs sans port ni push.
+- Validation : 93 états et traces ordonnées concordent après le seul masque `F @1056/@1059` au tick 7, y compris la naissance du record 8, l'état de l'effet de carte et `G0x0583`. Après retrait, seul le garde natif de 15/3 échoue sur la paire ; build final et 332 tests ciblés réussis, dont les 21 exclusions. [Recette en jeu en attente](../../docs/event-entry-census.md#t22137--différentiel-natiflegacy-du-panneau-3-de-la-carte-15).
+
 ### ⏳ T2.3 — Porter les comportements IA restants par famille
 
 - Objectif : remplacer la part d'IA qui dépend encore des programmes PSX, sans réécrire les handlers natifs qui conviennent.
