@@ -6381,6 +6381,58 @@ Build de la solution et 12 tests ciblés réussis
 aucun chargement via `GameManager`, sauvegarde, trajet 357/359 ni
 port du coffre 358/12 démontré.
 
+## T2.2.110 : reprise du relais ouest sur 220 par la colonne 14
+
+**Pourquoi décaler avant le verrou.** `B @53` (`0x1F`, distance
+80) marche vers le nord en mémorisant sa propre pose de départ. Le
+seuil est testé sur chaque axe et le script peut aussi terminer sur
+`ForceAdjusted` (pas demandé sans progrès), sans détour. En
+revanche, `C @177` (`0x0B`, distance 48) relance l'animation de
+marche et n'avance qu'après 48 pixels depuis son propre repère sur
+l'un des axes. Ce PC n'a ni minuterie ni sortie sur contact ;
+le détour du runtime est réservé au terrain et ne s'engage pas
+quand `XCollisionEntity` désigne le héros. Le pas réduit de T2.2.109
+conservait `0.53125` pixel de progrès : cet échantillon ne mesure
+pas à lui seul un arrêt durable. Comme le héros a fini sa marche
+avant ce contact et reste verrouillé dans l'axe de l'acteur,
+le nouveau banc évite cet alignement **avant** le verrou au lieu
+d'attendre ou de déplacer le héros sous contrôle du script.
+
+**Un seul trajet.** Le banc T2.2.109 reste autonome. Le nouveau
+banc refait la demande de `219/Portals/0` après la vraie écriture
+de `G0x0037` sur 221, puis ouvre un `ArcRun` distinct sur 220 à
+partir de `(132,296,0)`, animation `0x36`, direction `0x10`, effet 0,
+avec `G0x0037` seul. Le champ de collision confirme le sol de
+hauteur 16 dans les enveloppes du trajet Haut/Droite/Bas et de la
+marche scriptée au nord. Le seuil au pad passe de X324 à X352
+dans l'allée, pour une entrée en colonne 14, toujours dans la zone
+de `B @36`. Le héros se verrouille à l'échantillon 121 en
+`(353.8125,274.875,16)`, 26.8125 pixels à l'est de la première
+entrée. Face à l'axe X326.25 du record 0, l'écart de 27.5625
+pixels dépasse les demi-largeurs cumulées des boîtes (10.5 + 10
+pixels, décalage local X du héros de +0.5). Aucune entrée
+directionnelle ne suit le verrou.
+
+| Tick de trace | Observation |
+|---|---|
+| 121 → 171 | `B @53` parcourt 80.03125 pixels vers le nord sans `ForceAdjusted`. Après l'arrêt de la marche, le héros se stabilise à `(353.8125,194.03125,16)`. `B @58` pose `T0x8000` et `@64` attend. |
+| 254 → 304 | Le record 0 part de `(326.25,136,16)` à `C @177`. Il atteint `@181` après 48.5 pixels vers le sud, sans contact avec le héros. |
+| 305 → 669 | `C @185` ouvre `M220_S000` (texte local `0x80`) ; le pad ne sert qu'à avancer la boîte. `C @189` reprend après fermeture. |
+| 804 → 805 | `C @210` a effacé `T0x8000` ; `C @213` pose réellement `G0x0036` sous verrou, puis `B @67` restitue le contrôle. |
+
+Arrêt dès la restitution, sans nouvelle direction au pad. Seuls
+`G0x0036` et `G0x0037` persistent ; `G0x0038/0039/003A/003B`
+restent clairs. Aucun warp n'est demandé, le warp n'est pas
+désactivé pendant la reprise, et ni B est, ni naissance 3,
+ni `T0x8003`, ni coffre ne sont exercés. Build et 13 tests ciblés
+réussis (`Inoa221GateQualificationTests`,
+`SharedMenuSpawnQualificationTests`, `Inoa358ChestApproachTests`).
+**Recette en jeu en attente (🧪)** : reproduire le même décalage
+après l'arrivée via `GameManager` et vérifier la scène jusqu'au
+retour du contrôle. Le banc ne valide ni ce chargement, ni la
+sauvegarde, ni un trajet 357/359, ni la demande de 358 ou son
+coffre 358/12.
+
 ## Reproduire sans publier le rapport brut
 
 Dans PowerShell, depuis le dépôt, désigner l’export autorisé. Les

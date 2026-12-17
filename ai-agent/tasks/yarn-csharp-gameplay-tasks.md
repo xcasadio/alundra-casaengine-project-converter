@@ -992,6 +992,13 @@ Faire du `.yarn` la seule source d'auteur des dialogues et remplacer les événe
 - Garder les bancs autonomes. Tests ciblés et documents si le trajet est exercé, sinon documents seuls ; recette en jeu séparée et commit sans push.
 - Validation : arrivée réelle demandée puis reconstruite dans la salle ouest. B local verrouille et pose `T0x8000` ; à l'échantillon 289, le record 0 bute sur le héros dans `C @177` et B attend encore `G0x0036 @64`. `G0x0037` seul persiste ; ni naissance `@76`, ni relais `T0x8003`, ni demande `@105`. Build et 12 tests ciblés réussis. [Recette en jeu en attente](../../docs/event-entry-census.md#t22109--premier-blocage-sur-220-depuis-le-portail-de-219).
 
+#### 🧪 T2.2.110 — Qualifier la reprise du relais ouest sur 220
+
+- Départ `e7c2769e`. Garder le banc du premier contact autonome ; vérifier la sémantique du déplacement `B @53` et de l'attente `C @177` avant de borner une seule reprise depuis la même arrivée reconstruite.
+- Rejouer le producteur de 221 et la demande de `219/Portals/0`. Observer la reprise ou son premier obstacle sans injection ni déplacement imposé sous verrou ; ne pas exercer le relais est, le coffre ou la demande vers 358.
+- Tests ciblés si le trajet est exercé ; recette en jeu séparée et un commit sans push ni changement de production.
+- Validation : une seule entrée décalée de 26.8125 px avant le verrou. `C @177` atteint sa distance, ouvre `M220_S000 @185` et pose `G0x0036 @213` ; `B @67` rend le contrôle avec `G0x0037` conservé. Arrêt sans relais est, coffre ni demande de 358. Build et 13 tests ciblés réussis. [Recette en jeu en attente](../../docs/event-entry-census.md#t22110--reprise-du-relais-ouest-sur-220-par-la-colonne-14).
+
 ### ⏳ T2.3 — Porter les comportements IA restants par famille
 
 - Objectif : remplacer la part d'IA qui dépend encore des programmes PSX, sans réécrire les handlers natifs qui conviennent.
