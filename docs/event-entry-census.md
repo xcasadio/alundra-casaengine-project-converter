@@ -6433,6 +6433,56 @@ retour du contrôle. Le banc ne valide ni ce chargement, ni la
 sauvegarde, ni un trajet 357/359, ni la demande de 358 ou son
 coffre 358/12.
 
+## T2.2.111 : demande du portail interne de 220
+
+**Même arrivée et même scène ouest.** Un banc distinct rejoue la
+vraie demande de `219/Portals/0` avec `G0x0037` obtenu sur 221,
+reconstruit l'arrivée `(132,296,0)` sur 220 et reprend le décalage
+de T2.2.110. À l'échantillon 806 (tick de trace 805), `B @67` a
+rendu le contrôle avec `G0x0036` réellement écrit par `C @213`.
+Le héros est à `(353.8125,194.03125,16)` ; le même `ArcRun` continue,
+sans pose empruntée aux anciens bancs ni injection.
+
+**Accès borné.** La colonne 17 coupe la traversée directe de
+l'étage sur les rangées 6–29 : le champ de collision la refuse
+avec le masque du héros. L'export donne `220/Portals/2` au pied
+du trajet ouest, sur `(10,21)..(10,22)`, cible 220
+`(36,22,0)`, drapeaux `0xA007`. Les enveloppes d'alignement
+et de descente sont marchables à Z16. Entre les rangées 21 et
+22, les deux pentes des colonnes 12 et 11 élèvent le sol
+de 16 à 48, sans hausse supérieure à 1 pixel par pixel
+vers l'ouest (pas franchissable du contrôleur : 3 pixels).
+
+| Pad | Budget | Échantillon et pose mesurés |
+|---|---:|---|
+| Gauche | 20 | 815, `(333.09375,194.03125,16)` |
+| Bas | 106 | 913, `(331.875,352.46875,16)` |
+| Gauche | 52 | 947, `(250.21875,353.28125,48)`, tuile `(10,22)` |
+
+**Premier obstacle à la continuité : une transition de monde.**
+Le dernier pas ouest de `−2.4375` pixels est accepté en entier, avec
+`CombinedVramFlagsAND=0x8004` (le bit trou est testé avant le sol
+de portail). Le verrou est à 0, aucune désactivation du warp
+ni contact d'entité. La demande effective en attente est
+**220 `(876,376,0)`**, animation `0x36`, direction `0x08`, effet 0.
+La rangée d'arrivée est 23 plutôt que 22 : le calcul conserve
+le décalage d'une rangée entre le point touché et le début du
+portail. La demande arme le gel, même quand la carte cible a le
+même identifiant ; le banc s'arrête sans la consommer. Le prochain
+prérequis est de qualifier cette arrivée interne exacte et l'accès
+qu'elle donne à la zone du B est, sans importer une pose antérieure.
+
+Seuls `G0x0036` et `G0x0037` persistent à la demande. Le B est
+`@72`, la naissance `@76`, le F automatique du record 3, `T0x8003`,
+les écritures `G0x0039/003A/003B` et `@105` vers 358 restent non
+observés dans ce trajet ; `G0x0038` est clair. Aucun coffre ni
+chargement de 358. Build et 14 tests ciblés réussis
+(`Inoa221GateQualificationTests`, `SharedMenuSpawnQualificationTests`,
+`Inoa358ChestApproachTests`). **Recette en jeu en attente (🧪)** :
+vérifier le transport interne et sa pose d'arrivée via `GameManager`.
+Ni ce chargement, ni la sauvegarde, ni un trajet 357/359 ni le
+port de 358/12 ne sont démontrés.
+
 ## Reproduire sans publier le rapport brut
 
 Dans PowerShell, depuis le dépôt, désigner l’export autorisé. Les

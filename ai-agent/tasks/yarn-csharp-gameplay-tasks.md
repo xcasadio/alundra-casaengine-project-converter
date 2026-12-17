@@ -999,6 +999,13 @@ Faire du `.yarn` la seule source d'auteur des dialogues et remplacer les événe
 - Tests ciblés si le trajet est exercé ; recette en jeu séparée et un commit sans push ni changement de production.
 - Validation : une seule entrée décalée de 26.8125 px avant le verrou. `C @177` atteint sa distance, ouvre `M220_S000 @185` et pose `G0x0036 @213` ; `B @67` rend le contrôle avec `G0x0037` conservé. Arrêt sans relais est, coffre ni demande de 358. Build et 13 tests ciblés réussis. [Recette en jeu en attente](../../docs/event-entry-census.md#t22110--reprise-du-relais-ouest-sur-220-par-la-colonne-14).
 
+#### 🧪 T2.2.111 — Borner le passage vers la salle est de 220 après la scène ouest
+
+- Départ `8a954a8e`. Conserver les bancs autonomes et poursuivre le même `ArcRun` après l'arrivée reconstruite de 219 et la restitution `B @67`, avec `G0x0036` réellement écrit.
+- Borner au pad le trajet jusqu'au relais du record 3. Observer la naissance, le contact automatique, les écritures et la demande de 358, ou le premier obstacle, sans injection, chargement de 358 ni prise de coffre.
+- Tests ciblés si le trajet est exercé ; recette en jeu séparée et un commit sans push ni changement de production.
+- Validation : dans le même `ArcRun`, Gauche/Bas/Gauche mène à `220/Portals/2`, qui demande de recharger 220 à `(876,376,0)` avec `G0x0036` et `G0x0037`. Arrêt sur la demande au premier changement de monde requis, sans la consommer. B est, record 3 et départ vers 358 non atteints. Build et 14 tests ciblés réussis. [Recette en jeu en attente](../../docs/event-entry-census.md#t22111--demande-du-portail-interne-de-220).
+
 ### ⏳ T2.3 — Porter les comportements IA restants par famille
 
 - Objectif : remplacer la part d'IA qui dépend encore des programmes PSX, sans réécrire les handlers natifs qui conviennent.

@@ -29,6 +29,7 @@ public sealed class Inoa221GateQualificationTests(ITestOutputHelper output)
     private const int C = ScriptHelper.ProgramCTick, F = ScriptHelper.ProgramFInteract;
     private const uint Gate = 0x0037, Interact = 0x8002, TextCue = 0x83E7, Scene = 0x83E8, FacingCue = 0x83E9;
     private const int Map219DetourBudget = 140 + 14 + 170;
+    private const int Map220WestRoomBudget = 860;
 
     [Fact]
     public void Map221LegacyRefusalWritesTheGateAndReturnsControl()
@@ -126,8 +127,89 @@ public sealed class Inoa221GateQualificationTests(ITestOutputHelper output)
     [Fact]
     public void Map220ReconstructedArrivalFrom219OffsetsTheWestRoomApproach()
     {
-        const int frameLimit = 860;
-        using var arc = StartMap220("Inoa220-From219-Offset", frameLimit);
+        using var arc = StartMap220("Inoa220-From219-Offset", Map220WestRoomBudget);
+        FinishMap220WestRoom(arc);
+    }
+
+    [Fact]
+    public void Map220ReconstructedArrivalFrom219RequestsTheInternalPortalAfterTheWestRelay()
+    {
+        const int alignBudget = 20, southBudget = 106, portalBudget = 52;
+        using var arc = StartMap220("Inoa220-From219-InternalPortal", Map220WestRoomBudget + alignBudget + southBudget + portalBudget);
+        FinishMap220WestRoom(arc);
+
+        var portal = Assert.Single(((IScriptHost)arc.Proxy).Portals, portal => portal.Index == 2);
+        Assert.Equal((10, 21, 10, 22), (portal.X1, portal.Y1, portal.X2, portal.Y2));
+        Assert.Equal((220, 36, 22, 0, 0xa007), (portal.DestMapId, portal.DestTileX, portal.DestTileY, portal.ZLevel, portal.Flags));
+        var field = arc.Proxy.CollisionField;
+        Assert.NotNull(field);
+        var controller = Assert.IsType<CharacterControllerComponent>(arc.Hero.Controller);
+        uint mask = controller.Settings.WalkabilityMask;
+        Assert.Equal(3f, controller.Settings.StepHeight);
+        for (int y = 6; y <= 29; y++)
+        {
+            Assert.True(field.TryReadBinaryCell(17, y, out _, out int walkability));
+            Assert.NotEqual(0u, (uint)walkability & mask);
+        }
+
+        foreach (var (left, right, top, bottom) in new[] { (321, 365, 186, 203), (319, 347, 186, 362) })
+        {
+            for (int x = left; x <= right; x++)
+            for (int y = top; y <= bottom; y++)
+            {
+                Assert.True(field.TrySampleGround(new Vector3(x, y, 19), 4, mask, out var sample));
+                Assert.True(sample.IsWalkable);
+                Assert.Equal(16f, sample.GroundHeight);
+            }
+        }
+
+        for (int y = 344; y <= 362; y++)
+        {
+            float previousHeight = 16f;
+            for (int x = 347; x >= 240; x--)
+            {
+                Assert.True(field.TrySampleGround(new Vector3(x, y, 48), 32, mask, out var sample));
+                Assert.True(sample.IsWalkable);
+                Assert.InRange(sample.GroundHeight - previousHeight, 0f, 1f);
+                previousHeight = sample.GroundHeight;
+            }
+            Assert.Equal(48f, previousHeight);
+        }
+
+        arc.OnFrame = () => Assert.True(HasFlag(0x0036) && HasFlag(Gate));
+        Move(arc, PadState.Left, () => arc.Hero.PosX <= (334 << 16) || Stop(), alignBudget, "align with the south aisle");
+        Assert.False(Stop());
+        Move(arc, PadState.Down, () => arc.Hero.PosY >= (351 << 16) || Stop(), southBudget, "south to the portal stairs");
+        Assert.False(Stop());
+        Move(arc, PadState.Left, () => arc.Hero.PosX <= (249 << 16) || Stop(), portalBudget, "west up the portal stairs");
+
+        var warp = WarpDirector.Instance;
+        var motion = controller.LastContact;
+        Assert.True(warp.HasPendingArrival);
+        Assert.True(warp.IsTransitionInProgress);
+        Assert.Equal(947, arc.Frame);
+        Assert.Equal((250.21875d, 353.28125d, 48d), Position(arc.Hero));
+        Assert.Equal((10, 22), (arc.Hero.TileX, arc.Hero.TileY));
+        Assert.Equal((2, 0x08u, 0x8004u), (arc.Hero.AnimationDirection, arc.Hero.TargetDirection, arc.Hero.CombinedVramFlagsAND));
+        Assert.Equal((-2.4375f, -2.4375f), (motion.RequestedH1Amount, motion.ActualH1Amount));
+        Assert.False(motion.H1Curtailed || motion.H2Curtailed);
+        Assert.Null(arc.Hero.XCollisionEntity);
+        Assert.Equal((220u, 876 << 16, 376 << 16, 0, 0x36u, 0x08u, 0), warp.ArrivalRecordForTests);
+        Assert.Equal(0u, ArcRun.State.PlayerControlFlags);
+        Assert.False(ArcRun.State.IsWarpDisabled);
+        Assert.False(DialogueDirector.Instance.IsOpen);
+        Assert.Null(ArcRun.State.InteractLatchEntity);
+        Assert.Equal(new[] { 0x0036, (int)Gate }, ReadPersistentFlags());
+        Assert.False(HasFlag(0x8003));
+        Assert.Null(arc.EntityByRecord(3));
+        Assert.DoesNotContain(arc.Trace, step => step is { Slot: B, ProgramStart: 72 or 116 } || step.Slot == F);
+        Assert.Empty(arc.SkippedOrExceeded);
+
+        bool Stop() => PadMovementStopped(arc, controller);
+    }
+
+    private void FinishMap220WestRoom(ArcRun arc)
+    {
         AssertMap220Arrival(arc);
         var field = arc.Proxy.CollisionField;
         Assert.NotNull(field);
@@ -186,7 +268,7 @@ public sealed class Inoa221GateQualificationTests(ITestOutputHelper output)
                     break;
             }
         };
-        while (arc.Frame < frameLimit && !arc.Has(B, 67, 0x11))
+        while (arc.Frame < Map220WestRoomBudget && !arc.Has(B, 67, 0x11))
         {
             arc.OneFrameWithTheDialogueButton();
             Assert.False(actorController.LastContact.H1Curtailed || actorController.LastContact.H2Curtailed,
@@ -195,6 +277,7 @@ public sealed class Inoa221GateQualificationTests(ITestOutputHelper output)
             Assert.False(warp.HasPendingArrival);
         }
         arc.LetGoOfTheDialogueButton();
+        arc.OnInstruction = null;
         Assert.True(arc.Has(B, 67, 0x11), arc.StuckMessage("west relay returns control"));
         Assert.True(wroteWestFlag);
         Assert.Equal(0u, ArcRun.State.PlayerControlFlags);
