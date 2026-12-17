@@ -7410,6 +7410,77 @@ une vraie entrée, vérifier lecture, fermeture et reprise.
 Branches actives, revisite et sauvegarde restent non exercées.
 Aucun port livré.
 
+## T2.2.127 : différentiel natif/legacy du panneau 5 de la carte 16
+
+Deux vrais builds à partir de `525fbe59` rejouent la prise sud
+hors axe `(690,383,32)` au vrai pad. Le second ajoute
+uniquement `16/Entities/5/F:132 @580 → Shared_S042`
+au sélecteur (`0x2A`, mode 0 sans rotation).
+[`Map16SignQualificationTests`](../Alundra.Tests/Arcs/Map16SignQualificationTests.cs)
+exige exactement `F 0x0D @580` et `F 0xFF @583` au tick 6 en
+legacy et **aucune** instruction F en natif. Après ces preuves,
+seules ces deux instructions exactes sont masquées ; les F
+voisins `@572/@575` et `@576/@579` restent absents.
+
+Les traces ordonnées restantes et les **83 états** (0–82)
+concordent. Contact H2 exclusif à 6, latch sous Carré,
+`Shared_S042_p0` en `MenuOpen` sans `MessageBox`, direction 0
+malgré `0x1E` vers le héros, fermeture avec contrôle libre à 65,
+recul à 67 : mêmes résultats dans les deux builds. Le record 2
+pose toujours `T0x80B5` via A `@74` et B modifie le sol distant
+`(45,11)` de `0x90` à `0x10` via `@320`. Après le recul,
+`B @220` atteint `@222` au tick 78, puis efface `G0x01C6` déjà
+clair au tick 81 sans atteindre `@236/@246`. Aucun autre
+changement de banque, aucune naissance ni transition.
+
+### Rejouer le différentiel
+
+`$export` désigne l'export local en lecture seule. La variable
+de test ne règle que l'attente de trace de 16/5, jamais le
+sélecteur. Les trois différentiels permanents des panneaux 3 et 4
+passent indépendamment de cette variable dans les deux builds.
+
+```powershell
+function Measure-Map16Sign5([int]$expectNative) {
+    dotnet build .\alundra-casaengine-project-converter.slnx --nologo -v:q --no-restore -clp:ErrorsOnly | Out-Host
+    if ($LASTEXITCODE) { throw 'Compilation échouée' }
+    $run = dotnet test .\Alundra.Tests --no-build -e "ALUNDRA_DIALOGUE_TEST_EXPORT=$export" `
+        -e "ALUNDRA_MAP16_SIGN5_EXPECT_NATIVE=$expectNative" `
+        --filter 'FullyQualifiedName~Map16SignQualificationTests' --logger 'console;verbosity=detailed'
+    if ($LASTEXITCODE) { $run | Out-Host; throw 'Rejeu des panneaux échoué' }
+    $run | ForEach-Object {
+        if ($_ -cmatch '^\s*(map16-sign5-(?:trace|frames)=[0-9A-F]{64})\s*$') { $Matches[1] }
+    } | Sort-Object
+}
+$legacy = @(Measure-Map16Sign5 0)
+# Ajouter (16, 5, 132) => (0x2a, ImmediateMenuMode, FaceHero: false)
+# au sélecteur d'EventProgramRunner.ImmediateLocalDialogues.cs.
+$native = @(Measure-Map16Sign5 1)
+if ($legacy.Count -ne 2 -or $native.Count -ne 2 -or ($legacy -join "`n") -cne ($native -join "`n")) {
+    throw 'Empreintes différentes ou manquantes'
+}
+# Retirer le tuple et relancer Measure-Map16Sign5 1 (échec attendu).
+```
+
+```text
+map16-sign5-frames=0783BED30BD73DA66B8E8E5A3C0A1CF541916DF8F3D0F65134FE2F938BCA9378
+map16-sign5-trace=10D269F2DEB3FFAE51A3AEABEAADEA2CCBC2CBC6CF0DB48D31948597ACE0856F
+```
+
+Après retrait et reconstruction, seule l'attente native du
+panneau 5 échoue sur `Assert.Empty`, avec exactement les deux F
+du tick 6. Les **28 tests ciblés** passent ensuite avec
+l'attente legacy, dont les 24 cas
+`ExportedEntryOutsideSharedMenuPortStaysInterpreted`. Le census
+de T2.2.125 reste à 32/56 natifs et 24 exclusions, dont 16/5 et
+358/12.
+
+**Recette en jeu en attente (🧪)** : rejoindre le panneau depuis
+une vraie entrée ; vérifier les branches actives avec leurs
+prérequis gagnés en jeu, puis la revisite, la sauvegarde et le
+rechargement. Le différentiel est limité à la prise mesurée ;
+aucun port livré.
+
 ## Reproduire sans publier le rapport brut
 
 Dans PowerShell, depuis le dépôt, désigner l’export autorisé. Les

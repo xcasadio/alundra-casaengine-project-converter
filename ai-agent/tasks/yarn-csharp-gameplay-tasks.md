@@ -1112,6 +1112,13 @@ Faire du `.yarn` la seule source d'auteur des dialogues et remplacer les événe
 - Tests/docs uniquement. Conserver les différentiels de 16/3 et 16/4 et les 24 exclusions, dont 358/12. Recette en jeu séparée et un commit sans port ni push.
 - Validation : contact exclusif à 6, direction 0 conservée malgré `0x1E` vers le héros, F `@580/@583` et `Shared_S042_p0` en `MenuOpen` seul. Contrôle libre à 65, recul à 67 ; une attente neutre atteint `@222` au tick 78, puis l'effacement de `G0x01C6` déjà clair au tick 81. Build et 28 tests ciblés réussis. [Recette en jeu en attente](../../docs/event-entry-census.md#t22126--lecture-legacy-hors-axe-du-panneau-5-de-la-carte-16).
 
+#### 🧪 T2.2.127 — Comparer les deux dispatchs du panneau 5 de la carte 16
+
+- Départ `525fbe59`. Comparer la prise sud hors axe dans deux vrais builds ; n'ajouter que temporairement `16/Entities/5/F:132 → Shared_S042` (`0x2A`, mode 0 sans rotation).
+- Comparer les états à chaque échantillon et les traces ordonnées ; ne masquer que F `@580/@583` au tick 6 après preuve de leur présence exacte en legacy et de leur absence en natif. Garder les différentiels permanents des panneaux 3 et 4 indépendants de l'attente de test.
+- Retirer le tuple, reconstruire et vérifier l'échec de l'attente native puis la sélection ciblée avec les 24 exclusions, dont 358/12. Recette en jeu séparée ; un commit tests/docs sans port ni push.
+- Validation : 83 états et traces ordonnées concordent après le seul masque F du tick 6 ; sortie de B à `@222` au tick 78, puis effacement idempotent de `G0x01C6` au tick 81. Seule l'attente native de 16/5 échoue après retrait. Build final et 28 tests ciblés réussis. [Recette en jeu en attente](../../docs/event-entry-census.md#t22127--différentiel-natiflegacy-du-panneau-5-de-la-carte-16).
+
 ### ⏳ T2.3 — Porter les comportements IA restants par famille
 
 - Objectif : remplacer la part d'IA qui dépend encore des programmes PSX, sans réécrire les handlers natifs qui conviennent.
