@@ -922,6 +922,13 @@ Faire du `.yarn` la seule source d'auteur des dialogues et remplacer les événe
 - Retirer le tuple, reconstruire et vérifier les deux échecs attendus avec l'attente native. Aucun changement de production livré ; recette en jeu séparée et commit sans push.
 - Validation : deux empreintes concordantes après vérification du seul F legacy `@460/463` aux ticks 2 et 2762, absent en natif. Après retrait et reconstruction, les deux attentes natives échouent sur ces mêmes instructions ; le banc B autonome reste vert. Build et 419 tests ciblés réussis sans tuple. [Recette en jeu en attente](../../docs/event-entry-census.md#t2299--différentiel-natiflegacy-du-coffre-6-de-la-carte-365).
 
+#### 🧪 T2.2.100 — Porter le seul F du coffre 6 de la carte 365
+
+- Départ `e061fd9a`. Activer seulement `365/Entities/6/F:130 @460 → Shared_S009` (`0x09`, mode 0 sans rotation).
+- Comparer les bancs sud et après B dans un seul build (natif par défaut, contretémoin legacy via `ArcRun.ConfigureImmediateDialogueDispatch`) ; exclure seulement le F exact aux ticks 2 et 2762. Garder le banc B autonome.
+- Vérifier le retrait de la seule exclusion `365/6` sur l'export, le build et les classes ciblées. Recette en jeu séparée ; commit sans push.
+- Validation : build et 419 tests ciblés réussis. Les deux comparaisons permanentes concordent hors du seul F aux ticks 2 et 2762 ; la scène B autonome est préservée. Sur 483 cartes, 30 natifs sur 56 et 26 exclusions exactes. Seule l'approche initiale du coffre 12 de la carte 358 est bornée statiquement, sans essai ni activation. [Procédure et recette en jeu en attente](../../docs/event-entry-census.md#t22100--seul-le-f-du-coffre-6-de-la-carte-365-devient-natif).
+
 ### ⏳ T2.3 — Porter les comportements IA restants par famille
 
 - Objectif : remplacer la part d'IA qui dépend encore des programmes PSX, sans réécrire les handlers natifs qui conviennent.

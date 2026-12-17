@@ -31,12 +31,19 @@ public sealed class Inoa365MapEventQualificationTests(ITestOutputHelper output)
     private static readonly int[] Children = [1, 3, 4];
 
     [Fact]
-    public void Map365SouthwardPadEntersTheLegacyLockedScene() => ReplayLegacyScene();
+    public void Map365SouthwardPadEntersTheLegacyLockedScene() => ReplayScene();
 
     [Fact]
-    public void Map365WestAndNorthPadApproachTakesTheChestAfterTheLegacyScene() => ReplayLegacyScene(continueToChest: true);
+    public void Map365ChestNativeMatchesLegacyAfterTheMapEvent()
+    {
+        var legacy = ReplayScene(continueToChest: true, native: false);
+        var native = ReplayScene(continueToChest: true);
+        Assert.NotNull(legacy);
+        Assert.NotNull(native);
+        legacy.AssertMatches(native);
+    }
 
-    private void ReplayLegacyScene(bool continueToChest = false)
+    private Inoa365DispatchComparison.Visit? ReplayScene(bool continueToChest = false, bool native = true)
     {
         var export = DialogueTestAssets.FindExportRoot();
         var (document, _) = DialogueTestAssets.LoadExportedMap(export, 365);
@@ -49,6 +56,11 @@ public sealed class Inoa365MapEventQualificationTests(ITestOutputHelper output)
             beforeInitialize: world =>
                 world.Game!.AssetContentManager.RegisterAssetLoader(typeof(TileSetData), new AssetLoader<TileSetData>()),
             exportRoot: export);
+        if (continueToChest)
+        {
+            arc.ConfigureImmediateDialogueDispatch(native);
+        }
+
         var field = arc.Proxy.CollisionField;
         Assert.NotNull(field);
         foreach (int row in new[] { 17, 18 })
@@ -286,11 +298,13 @@ public sealed class Inoa365MapEventQualificationTests(ITestOutputHelper output)
         if (comparison is not null)
         {
             arc.OnInstruction = null;
-            ApproachChestAfterScene(arc, comparison);
+            return ApproachChestAfterScene(arc, comparison, native);
         }
+
+        return null;
     }
 
-    private void ApproachChestAfterScene(ArcRun arc, Inoa365DispatchComparison comparison)
+    private Inoa365DispatchComparison.Visit ApproachChestAfterScene(ArcRun arc, Inoa365DispatchComparison comparison, bool native)
     {
         int released = arc.Frame;
         var field = arc.Proxy.CollisionField;
@@ -369,9 +383,9 @@ public sealed class Inoa365MapEventQualificationTests(ITestOutputHelper output)
             Assert.Equal((MapPc, EndPc, 0xff, EventTraceKind.End), (step.ProgramStart, step.Pc, step.Opcode, step.Kind)));
         Assert.DoesNotContain(arc.Trace, step => step.Frame >= released && step.Opcode == 0x2d);
         Assert.Empty(arc.SkippedOrExceeded);
-        comparison.WriteTakeDigest(output, "after-b", take);
         output.WriteLine($"Taken at tick {take}, closed at sample {closed}, Down at {arc.Frame}: {Position(arc.Hero)}.");
         output.WriteLine($"After B, only its terminal PC {EndPc} repeats ({afterB.Length} hits, ticks {afterB[0].Frame}..{afterB[^1].Frame}).");
+        return comparison.CaptureTake(take, native);
     }
 
     private static void AssertSceneComplete(ArcRun arc)

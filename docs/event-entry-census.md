@@ -5687,7 +5687,7 @@ au tick de la prise concernée (2 ou 2762).
 
 ### Rejouer les deux builds
 
-Sur l'arbre de T2.2.99 sans le tuple temporaire, avec `$export`
+Sur l'arbre historique `e061fd9a`, sans le tuple temporaire, avec `$export`
 en lecture seule :
 
 ```powershell
@@ -5743,6 +5743,67 @@ permet de proposer ce seul tuple dans un lot distinct ;
 aucun port n'est livré ici. Ni l'arrivée réelle, ni le saut
 de B lors d'une revisite avec `G240`, ni la sauvegarde et le
 rechargement ne sont démontrés.
+
+## T2.2.100 : seul le F du coffre 6 de la carte 365 devient natif
+
+Seul `365/Entities/6/F:130 @460 → Shared_S009` entre dans le
+sélecteur (`0x09`, mode 0 sans rotation). Le recensement de
+[T2.2.56](#t2256--seul-le-f-du-panneau-de-la-carte-4-devient-natif)
+confirme **483 cartes lisibles sur 483, 30 natifs sur 56 et
+26 exclusions exactes**, tuples et opérandes compris. Seule
+l'exclusion `365/6` est retirée. Le test ciblé sur l'entrée
+exportée vérifie aussi le refus lorsque la fenêtre est occupée.
+
+Dans un seul build, les bancs sud et après B rejouent les deux
+prises au pad : natif par défaut et contretémoin désactivé
+avant le premier tick via `ArcRun.ConfigureImmediateDialogueDispatch`.
+Chaque état échantillonné et chaque instruction ordonnée sont
+comparés directement, sans variable d'attente ni empreinte.
+Seuls `F 0x0D @460` et `F 0xFF @463` sont masqués aux ticks
+2 et 2762, après preuve de leur présence exacte en legacy et
+de leur absence en natif. Le F voisin `@456` ne part jamais.
+
+Contact exclusif, latch et page `Shared_S009_p0` concordent,
+avec `MenuOpen` sans `MessageBox`. Le coffre reste à 0, même
+hors axe quand se tourner vers le héros donnerait 2. La
+fermeture, le retour du contrôle et le recul restent à 150/151/152 au
+sud et à 2910/2911/2912 après B. Le banc sud garde `G240` clair.
+Dans l'autre parcours, la scène et la prise partagent le même
+`ArcRun` : traces A/B/C, cycles des records 1/3/4, cinq
+dialogues et bits de contrôle, et véritable écriture de `G240`
+suivie de la libération concordent. Après B, pas de temporaire
+ni de renaissance ; seul `B @175` se répète. Le banc B
+autonome reste distinct et ne prend pas le coffre.
+
+```powershell
+dotnet build .\alundra-casaengine-project-converter.slnx --nologo -v:q --no-restore -clp:ErrorsOnly
+if ($LASTEXITCODE) { throw 'Compilation échouée' }
+dotnet test .\Alundra.Tests --no-build -e "ALUNDRA_DIALOGUE_TEST_EXPORT=$export" `
+    --filter 'FullyQualifiedName~Inoa365MapEventQualificationTests|FullyQualifiedName~Inoa365ChestApproachTests|FullyQualifiedName~ImmediateLocalDialogueTests.ExportedEntryMap365ChestSharedMenuMatchesLegacy'
+```
+
+Le build solution et les **419 tests ciblés** passent, avec
+le même périmètre que T2.2.99 et sans les anciens résolveurs.
+
+**Recette en jeu en attente (🧪).** Rejouer les deux prises,
+dont le trajet hors axe après le déclenchement réel de B.
+L'arrivée réelle, le saut B lors d'une revisite avec `G240`
+et la sauvegarde/rechargement ne sont pas démontrés.
+
+**Prochaine qualification bornée par l'export, non exercée :**
+`358/Entities/12/F:131 @440 → Shared_S009` (`0D 09 00 FF`)
+reste exclu. Le rectangle du coffre est `(168,96,24,16)` ;
+les cellules `(7,8)` et `(7,7)` ont hauteur 16 et
+`walkability=0`, contre 80 et 65 à `(7,6)`. Depuis la pose
+locale candidate `(180,136,16)`, essayer au plus 18 ticks
+Haut, jusqu'au premier contact, verrou ou obstacle, sans
+imposer l'issue. Distinguer le B local `@52` (rectangle de
+cellules `(24,7)` à `(43,21)`) du B global `@168` et leurs
+sites de naissance `@69/117` et `@220/268` vers les records
+1/2 ; ne les attribuer à des acteurs que s'ils s'exécutent.
+Les F voisins `@424/432` restent distincts. La demande
+d'arrivée depuis 220 est observée en T2.2.45, pas son
+chargement ; la pose candidate n'est pas cette arrivée.
 
 ## Reproduire sans publier le rapport brut
 

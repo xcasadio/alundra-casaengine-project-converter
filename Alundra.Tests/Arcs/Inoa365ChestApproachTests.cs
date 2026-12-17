@@ -27,7 +27,13 @@ public sealed class Inoa365ChestApproachTests(ITestOutputHelper output)
     private const int Chest = 6, Neighbor = 2, ChestPc = 460, NeighborPc = 456, ApproachBudget = 18;
 
     [Fact]
-    public void Map365SouthPadApproachOpensTheLegacyChestWhileTheSceneWaits()
+    public void Map365ChestNativeMatchesLegacyOnTheSouthPadRoute()
+    {
+        var legacy = ReplaySouth(native: false);
+        legacy.AssertMatches(ReplaySouth(native: true));
+    }
+
+    private Inoa365DispatchComparison.Visit ReplaySouth(bool native)
     {
         var export = DialogueTestAssets.FindExportRoot();
         var (document, _) = DialogueTestAssets.LoadExportedMap(export, 365);
@@ -49,6 +55,7 @@ public sealed class Inoa365ChestApproachTests(ITestOutputHelper output)
             beforeInitialize: world =>
                 world.Game!.AssetContentManager.RegisterAssetLoader(typeof(TileSetData), new AssetLoader<TileSetData>()),
             exportRoot: export);
+        arc.ConfigureImmediateDialogueDispatch(native);
         var actor = Assert.IsType<EntityScriptProxy>(arc.EntityByRecord(0));
         var chest = Assert.IsType<EntityScriptProxy>(arc.EntityByRecord(Chest));
         var neighbor = Assert.IsType<EntityScriptProxy>(arc.EntityByRecord(Neighbor));
@@ -161,7 +168,7 @@ public sealed class Inoa365ChestApproachTests(ITestOutputHelper output)
         Assert.DoesNotContain(arc.Trace, step => step is { Slot: B, ProgramStart: 68, Pc: 87 or 135 or 169 or 172 }
             or { Slot: C, ProgramStart: 176, Pc: 294 or 323 });
         Assert.Empty(arc.SkippedOrExceeded);
-        comparison.WriteTakeDigest(output, "south", 2);
+        return comparison.CaptureTake(2, native);
     }
 
     private static double Pixels(int fixedPoint) => fixedPoint / 65536d;
