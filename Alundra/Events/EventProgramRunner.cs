@@ -197,6 +197,7 @@ public sealed partial class EventProgramRunner : IEventProgramRunner
         var shipSailorRoutines = ShipSailorRoutinesEnabled && _document.MapIndex == ShipMap;
         var nativeSailorLoad = shipSailorRoutines && IsShipSailorLoad(entity, programSlot);
         var patrolDistance = shipSailorRoutines ? GetShipSailorPatrolDistance(entity, programSlot) : 0;
+        var shipGull = FindShipGull(entity, programSlot);
         var shipCrewRelay = FindShipCrewRelay(entity, programSlot);
         var shipInteraction = FindShipSailorInteraction(entity, programSlot);
         EventProgramState state;
@@ -222,6 +223,7 @@ public sealed partial class EventProgramRunner : IEventProgramRunner
                     : nativeCamera ? state.ShipCamera != ShipCameraStage.Start
                     : nativeBlockZone ? state.ShipBlockZone != ShipBlockZonePhase.Start
                     : patrolDistance > 0 ? state.ShipSailorPatrol.Started
+                    : shipGull.HasValue ? state.ShipGull.Stage != ShipGullStage.Start
                     : shipCrewRelay.HasValue ? state.ShipCrew.Started
                     : state.Codes != null;
                 if (resumed && entity.MapEventProgramId != ScriptHelper.ProgramCTick)
@@ -258,7 +260,7 @@ public sealed partial class EventProgramRunner : IEventProgramRunner
         }
 
         if (!nativeSailor && !nativeCabin && !nativeCamera && !nativeBlockLoad && !nativeBlockZone
-            && !nativeSailorLoad && patrolDistance == 0 && shipCrewRelay == null && shipInteraction == null && !resumed)
+            && !nativeSailorLoad && patrolDistance == 0 && shipGull == null && shipCrewRelay == null && shipInteraction == null && !resumed)
         {
             InitializeEventData(entity, programSlot, state);
         }
@@ -266,6 +268,22 @@ public sealed partial class EventProgramRunner : IEventProgramRunner
         // EntityEventHandlers.cs:297 (SET_LOGIC_MODE) - both the resumed and re-initialized paths reach
         // this same assignment next, in the original.
         entity.MapEventProgramId = programSlot;
+
+        if (shipGull is { } gull)
+        {
+            ClearProgramStateRequested = false;
+            var logic = entity.LogicEntity ?? entity;
+            if (programSlot == ScriptHelper.ProgramALoad)
+            {
+                InitializeShipGull(entity.EntityRefId, logic, state);
+            }
+            else
+            {
+                RunShipGullFlight(logic, state, gull);
+            }
+
+            return;
+        }
 
         if (nativeSailorLoad)
         {
@@ -583,6 +601,7 @@ public sealed partial class EventProgramRunner : IEventProgramRunner
         state.ShipCamera = default;
         state.ShipBlockZone = default;
         state.ShipSailorPatrol = default;
+        state.ShipGull = default;
         state.ShipCrew = default;
     }
 
@@ -1420,7 +1439,7 @@ public sealed partial class EventProgramRunner : IEventProgramRunner
                 return 8;
 
             case 0xAC: // Set entity shadow size - Script_172_0AC
-                SetEntityShadowSize(entity, v);
+                SetEntityShadowSize(entity, v[1], (uint)v[2]);
                 return 4;
 
             case 0x67: // Camera follow entity - Script_103_067 (E5.a, EntityEventHandlers.cs:2068-2074)
@@ -2779,13 +2798,13 @@ public sealed partial class EventProgramRunner : IEventProgramRunner
     /// <c>g_matchingEntitiesBuffer[0]</c> unconditionally when <c>count != 0</c>, every other match is
     /// ignored). Actual shadow drawing stays unported (no shadow renderer yet) - this only reproduces the
     /// flag write, which is all following searches/reads of the shadow-size bits can observe.</summary>
-    private void SetEntityShadowSize(EntityScriptProxy entity, int[] v)
+    private void SetEntityShadowSize(EntityScriptProxy entity, int searchType, uint size)
     {
-        var matches = EntitySearchService.GetMatchingEntitiesBySearchType(entity, v[1], _worldContext.SpawnedEntities, _worldContext.PlayerEntity);
+        var matches = EntitySearchService.GetMatchingEntitiesBySearchType(entity, searchType, _worldContext.SpawnedEntities, _worldContext.PlayerEntity);
 
         if (matches.Count != 0)
         {
-            matches[0].Flags = EntityFlags.WithShadowSize(matches[0].Flags, (uint)v[2]);
+            matches[0].Flags = EntityFlags.WithShadowSize(matches[0].Flags, size);
         }
     }
 

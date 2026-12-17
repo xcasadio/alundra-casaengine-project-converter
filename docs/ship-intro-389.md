@@ -151,6 +151,38 @@ son propre dispatch ; au retour vers C, le marin reprend sa marche et
 retrouve l'animation et l'orientation d'avant F. La phase de marche
 n'est pas sauvegardée.
 
+## Chargements et vols des mouettes
+
+T2.2.10 porte les **A et C locaux `134–137` des records `6–9`**
+sur la carte `389`. A met à zéro la taille d'ombre avec l'opération
+existante ; le rendu n'est pas modifié. A:134 demande ensuite le son
+`302`. En nouvelle partie, A:134 pose `200` et les quatre mouettes
+demandent l'animation `10`. À la revisite, A:134 place le record `6` à
+`(591,584,502)` et A:135 place le `7` à `(344,584,358)` ; chacun empêche
+les passagers, retire la gravité et demande l'animation `12`. Le `6`
+active ensuite le `7`, dont le chargement reste distinct. Les suites
+après le premier `Break` d'A:134/A:135 ne sont pas reprises par le
+runtime : le `6` ne pose donc pas `200`, et les deux gardent `12`.
+A:136–137 sont inchangés entre nouvelle partie et revisite.
+
+| C / record | Cap | Tuile Z de montée → descente | Si `860` est posé | Son à l'arrivée |
+| --- | --- | --- | --- | --- |
+| C:134 / `6` | Ouest (`8`) | `32 → 30` | Pas de vol | `301` |
+| C:135 / `7` | Est (`24`) | `23 → 21` | Pas de vol | `301` |
+| C:136 / `8` | Ouest (`8`) | `64 → 62` | Vol inchangé | Aucun |
+| C:137 / `9` | Est (`24`) | `64 → 62` | Vol inchangé | Aucun |
+
+La première passe de vol fixe le cap, demande le son `301` et cède la
+passe. Chaque essai de montée réapplique `+3,5 px/tick` avant de tester
+la tuile dans la boîte inclusive `X=0..51, Y=0..59`, à la hauteur
+indiquée. Au passage suivant l'acceptation, la mouette passe à
+l'animation `11`, retire la gravité, empêche les passagers et annule la
+force verticale. **64 passes C** après cet arrêt (armement, `Wait(60)`,
+puis les `Break`), la descente commence : chaque essai réapplique
+`−129/256 px/tick` et teste la deuxième hauteur dans la même boîte.
+Au passage suivant l'acceptation, le script annule la force, demande le
+son éventuel, puis garde l'animation `12` sans répéter les effets.
+
 ## Preuves hors jeu et recette restante
 
 ```powershell
@@ -201,6 +233,13 @@ neufs. La trace de nouvelle partie montre les premières inversions des
 records `13` et `14` aux ticks `99` et `157` ; ces durées dépendent du
 déplacement réel et ne sont pas des minuteries du script.
 
+Les fixtures des mouettes comparent les quatre vols passage par passage
+avec positions injectées ainsi que l'ordre des sons, du chargement et
+de la naissance du `7` à la revisite. Elles vérifient les deux
+branches, l'exclusivité et que B:135 exécute toujours sa boucle legacy.
+La trace de nouvelle partie confirme les quatre départs ; elle ne
+constitue pas une recette de revisite ou du rendu des ombres.
+
 Sur un projet local autorisé, lancer une nouvelle partie : vérifier les
 plans caméra et le placement du héros, le trajet réel du bloc caméra
 (arrêt, descente, reprise du plan par B), la naissance des trois mouettes,
@@ -217,6 +256,10 @@ Pour le bloc `5`, entrer dans le volume, en sortir puis y retourner :
 vérifier la franchissabilité réelle des deux rangées, la géométrie et
 l'absence de fuite du flag temporaire au rechargement. La fixture
 confirme les écritures dans `CellStore`, pas le passage réel du héros.
+Pour les mouettes, vérifier les montées, paliers, descentes, animations
+et sons en jeu, puis revoir le placement des records `6–7` et l'absence
+de redécollage à la revisite. Vérifier le rendu des ombres à part :
+le port réutilise l'écriture de taille existante, sans modifier le rendu.
 
 ## Programmes encore interprétés sur la carte 389
 
@@ -225,11 +268,10 @@ et du [désassemblage](intro-programs-389.txt), pas l'ensemble du corpus.
 
 | Famille | Entrées encore interprétées |
 | --- | --- |
-| Initialisation et mouvement des mouettes | A:134–137 et C:134–137 (records `6–9` ; initialisation avec ombres et branches de revisite selon le record, vols/atterrissages et sons). |
 | Ambiance | B:135 (`MapEvents` record `6` ; boucle de son temporisée). |
 
-Les autres références A (`133`, `138–145`), B (`129–134`),
-C (`133`, `138–143`, `146`) et F (`139–145`) ont des ports C# pour
+Les autres références A (`133–145`), B (`129–134`),
+C (`133–143`, `146`) et F (`139–145`) ont des ports C# pour
 leurs propriétaires. Un slot à zéro
 n'est pas un programme PSX à porter ; le slot E du bloc caméra relève
 du runtime existant. La fixture de relais ne couvre pas les programmes

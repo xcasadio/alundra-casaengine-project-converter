@@ -190,6 +190,14 @@ Faire du `.yarn` la seule source d'auteur des dialogues et remplacer les événe
 - Commit : `feat(gameplay): port ship sailor loads and patrols`
 - Note de validation : [contrat et recette](../../docs/ship-intro-389.md#initialisations-et-patrouilles-des-marins). 21 nouveaux cas (85 pour `ShipIntroTests`) comparent les sept chargements avec et sans `860`, les deux seuils et la reprise après F, le détour sur grille synthétique, le rechargement et les sélections. Les deux scénarios d'intro conservent l'oracle legacy jusqu'au retour du contrôle. Solution compilée ; 183 tests runtime ciblés, 20 du convertisseur et 114 du générateur passent sans asset original. Le rendu des animations, les positions de revisite et les trajectoires réelles restent à vérifier.
 
+#### 🧪 T2.2.10 — Porter les chargements et les vols des mouettes
+
+- Entrées : A et C locaux `134–137` des records `6–9`, exclusivement sur la carte `389`. Sources : [désassemblage, offsets 136–226 et 868–1123](../../docs/intro-programs-389.txt), [trace](../../docs/intro-trace-389.txt), [inventaire de la carte](../../docs/intro-roadmap.md#c-entités-et-map-events-de-la-map-389) et runtime.
+- Dépendances : garder les effets A jusqu'au premier `Break` ou `End`, dont ombre, son, `200`, placement et naissance de revisite ; garder en C la garde `860` des deux premières mouettes, les quatre paires de hauteurs, impulsions réappliquées, ordres des animations et sons, `Wait(60)` et `Break`. Ne modifier ni la physique ni le rendu ni B:135.
+- Validation : comparer ordonnanceur, deux branches et tous les seuils/ticks avec positions et effets injectés ; vérifier l'exclusivité avec les autres cartes, records et slots, et séparer la recette en jeu.
+- Commit : `feat(gameplay): port ship gull loads and flights`
+- Note de validation : [contrat et recette](../../docs/ship-intro-389.md#chargements-et-vols-des-mouettes). 18 nouveaux cas (103 pour `ShipIntroTests`) comparent les deux branches des quatre propriétaires, l'ordre des sons, la naissance de revisite, les seuils et les 64 passes entre l'arrêt de montée et la reprise de descente. B:135 reste interprété, y compris sa première attente. Solution compilée ; 201 tests runtime ciblés, 20 du convertisseur et 114 du générateur passent sans asset original. Vols, placement en revisite, son audible et rendu restent à vérifier en jeu.
+
 ### ⏳ T2.3 — Porter les comportements IA restants par famille
 
 - Objectif : remplacer la part d'IA qui dépend encore des programmes PSX, sans réécrire les handlers natifs qui conviennent.

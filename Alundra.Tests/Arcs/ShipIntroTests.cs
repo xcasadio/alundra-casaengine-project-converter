@@ -688,10 +688,10 @@ public sealed partial class ShipIntroTests
     private static (int X, int Y, int Z) Position(EntityScriptProxy entity) =>
         (entity.PosX >> 16, entity.PosY >> 16, entity.PosZ >> 16);
 
-    private sealed class Comparison(bool useBlocks = false, bool useSailorRoutines = false)
+    private sealed class Comparison(bool useBlocks = false, bool useSailorRoutines = false, bool useGulls = false)
     {
-        public Fixture Legacy { get; } = new(false, useBlocks: useBlocks, useSailorRoutines: useSailorRoutines);
-        public Fixture Native { get; } = new(true, useBlocks: useBlocks, useSailorRoutines: useSailorRoutines);
+        public Fixture Legacy { get; } = new(false, useBlocks: useBlocks, useSailorRoutines: useSailorRoutines, useGulls: useGulls);
+        public Fixture Native { get; } = new(true, useBlocks: useBlocks, useSailorRoutines: useSailorRoutines, useGulls: useGulls);
         public Fixture[] Scenes => [Legacy, Native];
 
         public void Step(bool runEntities = false, uint freeze = 0, int x = 18, int y = 57)
@@ -773,6 +773,7 @@ public sealed partial class ShipIntroTests
     private sealed class Fixture : IEntityWorldContext
     {
         private readonly ContactHost _host;
+        private readonly bool _useGulls;
         private readonly List<EntityScriptProxy> _entities = new();
         private readonly CellsRecords _cells = new()
         {
@@ -784,9 +785,11 @@ public sealed partial class ShipIntroTests
         private (bool Flag, EntityStatus Status) _cabinCameraReturn;
         private int _tick;
 
-        public Fixture(bool native, int map = Map, bool useBlocks = false, bool useSailorRoutines = false)
+        public Fixture(bool native, int map = Map, bool useBlocks = false, bool useSailorRoutines = false, bool useGulls = false)
         {
-            Runner = new EventProgramRunner(ShipIntroPrograms.Create(map), State, this)
+            _useGulls = useGulls;
+            SoundPlayer = Sound;
+            Runner = new EventProgramRunner(ShipIntroPrograms.Create(map, useGulls), State, this)
             {
                 ShipIntroEnabled = native,
                 ShipCabinArrivalEnabled = native,
@@ -794,6 +797,7 @@ public sealed partial class ShipIntroTests
                 ShipBlocksEnabled = native && useBlocks,
                 ShipSailorRoutinesEnabled = native && useSailorRoutines,
                 ShipSailorsEnabled = native && useSailorRoutines,
+                ShipGullsEnabled = native && useGulls,
                 ShipCrewRelaysEnabled = native,
                 ShipProgressionEnabled = native,
                 Sailor12Enabled = native,
@@ -842,7 +846,7 @@ public sealed partial class ShipIntroTests
         public IReadOnlyList<EntityScriptProxy> SpawnedEntities => _entities;
         public ICellMutator CellMutator { get; }
         public RecordingSoundPlayer Sound { get; } = new();
-        public ISoundPlayer SoundPlayer => Sound;
+        public ISoundPlayer SoundPlayer { get; set; }
         public NavigationGrid2D? NavigationGrid { get; set; }
         public MapEvent Record { get; }
         public EventProgramRunner Runner { get; }
@@ -863,6 +867,7 @@ public sealed partial class ShipIntroTests
         public int CameraBlockRemovals => _host.Destroyed.Count(entry => entry.Entity.EntityRefId == 10);
         public (uint Animation, uint Direction) CameraPoseOnTakeover { get; private set; }
         public bool InterruptWalksWithCollision { get; set; }
+        public Action<EntityScriptProxy, int>? BeforeSpawn { get; set; }
 
         public EntityScriptProxy? EntityFollowedByCamera
         {
@@ -920,6 +925,18 @@ public sealed partial class ShipIntroTests
             return sailor;
         }
 
+        public EntityScriptProxy PrepareGullLoad(int id)
+        {
+            var gull = id == 6 ? Find(id) : AddEntity(id, 0, 200, 300, 20);
+            gull.Status = EntityStatus.Loaded;
+            gull.ProgramIndexes[A] = gull.ProgramIndexes[C] = 128 + id;
+            gull.Flags = EntityFlags.WithShadowSize(EntityFlags.Gravity | EntityFlags.Collidable, 3);
+            gull.TargetAnimationId = 91;
+            gull.TargetDirection = 31;
+            gull.ForceZ = 123;
+            return gull;
+        }
+
         public void SeedBlockCells()
         {
             foreach (var (x, y) in BlockCells)
@@ -939,7 +956,13 @@ public sealed partial class ShipIntroTests
 
         public EntityScriptProxy SpawnEntityByRecordId(EntityScriptProxy logicEntity, int entityRecordId)
         {
+            BeforeSpawn?.Invoke(logicEntity, entityRecordId);
             Spawns.Add((_tick, entityRecordId, logicEntity.EntityRefId));
+            if (_useGulls && entityRecordId is >= 7 and <= 9)
+            {
+                return PrepareGullLoad(entityRecordId);
+            }
+
             var spawned = AddEntity(entityRecordId, entityRecordId is 10 or 18 ? 128 + entityRecordId : 0);
             if (entityRecordId is 10 or 18)
             {

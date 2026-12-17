@@ -49,6 +49,7 @@ public sealed class EventProgramState
     internal EventProgramRunner.ShipCameraStage ShipCamera;
     internal EventProgramRunner.ShipBlockZonePhase ShipBlockZone;
     internal EventProgramRunner.ShipSailorPatrolProgress ShipSailorPatrol;
+    internal EventProgramRunner.ShipGullProgress ShipGull;
     internal EventProgramRunner.ShipCrewProgress ShipCrew;
 
     public void CopyFrom(EventProgramState other)
@@ -65,6 +66,7 @@ public sealed class EventProgramState
         ShipCamera = other.ShipCamera;
         ShipBlockZone = other.ShipBlockZone;
         ShipSailorPatrol = other.ShipSailorPatrol;
+        ShipGull = other.ShipGull;
         ShipCrew = other.ShipCrew;
     }
 }
