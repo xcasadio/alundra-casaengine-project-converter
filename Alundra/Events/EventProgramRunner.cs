@@ -202,6 +202,7 @@ public sealed partial class EventProgramRunner : IEventProgramRunner
         var shipInteraction = FindShipSailorInteraction(entity, programSlot);
         var map168Interaction = IsMap168Interaction(entity, programSlot);
         var closeGatedDialogue = FindCloseGatedDialogue(entity, programSlot);
+        var temporaryInteractionSignal = FindTemporaryInteractionSignal(entity, programSlot);
         EventProgramState state;
         var resumed = false;
 
@@ -265,7 +266,7 @@ public sealed partial class EventProgramRunner : IEventProgramRunner
 
         if (!nativeSailor && !nativeCabin && !nativeCamera && !nativeBlockLoad && !nativeBlockZone
             && !nativeSailorLoad && patrolDistance == 0 && shipGull == null && shipCrewRelay == null && shipInteraction == null
-            && !map168Interaction && !closeGatedDialogue.HasValue && !resumed)
+            && !map168Interaction && !closeGatedDialogue.HasValue && !temporaryInteractionSignal.HasValue && !resumed)
         {
             InitializeEventData(entity, programSlot, state);
         }
@@ -371,7 +372,7 @@ public sealed partial class EventProgramRunner : IEventProgramRunner
             }
             else
             {
-                RunMap168Interaction(state);
+                RunTemporaryInteractionSignal(state, Map168InteractionRequested);
             }
 
             return;
@@ -388,6 +389,12 @@ public sealed partial class EventProgramRunner : IEventProgramRunner
                 RunCloseGatedDialogueTrigger(state, dialogue);
             }
 
+            return;
+        }
+
+        if (temporaryInteractionSignal is { } requestedFlag)
+        {
+            RunTemporaryInteractionSignal(state, requestedFlag);
             return;
         }
 

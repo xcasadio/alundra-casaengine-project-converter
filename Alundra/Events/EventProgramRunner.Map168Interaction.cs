@@ -47,11 +47,4 @@ public sealed partial class EventProgramRunner
         // The loop reaches the flag wait again in this tick, now with the flag clear.
         state.Map168Interaction = Map168InteractionStage.AwaitRequest;
     }
-
-    private void RunMap168Interaction(EventProgramState scratch)
-    {
-        ClearProgramStateRequested = false;
-        SetScenarioFlag(Map168InteractionRequested, true);
-        scratch.Parameters[1] = 0;
-    }
 }

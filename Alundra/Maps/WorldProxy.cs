@@ -963,6 +963,7 @@ public class WorldProxy : GameplayProxy, IEntityWorldContext, IScriptHost
             ShipCrewRelaysEnabled = true,
             Map168InteractionEnabled = true,
             CloseGatedDialoguesEnabled = true,
+            TemporaryInteractionSignalsEnabled = true,
         };
         InstallDialogueAssets(world, eventProgramRunner);
         EventProgramRunner = eventProgramRunner;

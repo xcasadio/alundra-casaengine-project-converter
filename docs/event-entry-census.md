@@ -326,6 +326,59 @@ du verrou pendant la pause, puis le dialogue attendu et la restitution
 du contrôle après fermeture. Vérifier si possible une boîte déjà
 occupée, puis répéter après fermeture et après revisite.
 
+## T2.2.20 : signaux temporaires F validés par T2.1
+
+Le recensement compte **650 références F candidates T2.1**, dont **378**
+corps complets qui posent un bit temporaire puis terminent. Sur ces 378,
+2 étaient déjà natifs (168 et 389), 266 sont sur des cartes écartées
+par le filtre de résolution statique, 2 n’ont pas de consommateur C
+local sur un propriétaire chargé et 69 ne passent pas la vérification
+du graphe consommateur. Les **39** autres correspondent aux formes de
+consommateur C recherchées ; **30** partagent le graphe C du lot
+ci-dessous et seuls les 12 sélectionnés sont confirmés pour ce port.
+Ces nombres comptent des
+références de record, pas des exécutions en jeu.
+
+Le lot porte **12 slots F**, et aucun C. Ces trois cartes permettent de
+vérifier l’intégralité des références recensées : seuls C et F sont
+présents, un propriétaire déclaré par entrée et aucun site de naissance
+ou de réaffectation non résolu. Sur une même carte, les bits temporaires
+des couples sont distincts. Chacun n’est lu et effacé que par son C
+dans les corps recensés. Les nœuds locaux du catalogue ont été vérifiés :
+pas de commande, marqueur de flag ni choix dans ces nœuds.
+
+| Carte / calque | Records (ordre des colonnes) | Octets locaux C et F | Bits temporaires | Nœuds locaux dans C | Delta natif / références recensées |
+| --- | --- | --- | --- | --- | --- |
+| 373 / `Entities` | 0, 1, 2 | 129, 130, 131 | 0, 1, 2 | 0, 1, 2 | 3 / 6 |
+| 374 / `Entities` | 0, 1, 2, 3, 4 | 129, 130, 131, 132, 133 | 0, 1, 2, 3, 4 | 0, 1, 3, 4, 2 | 5 / 10 |
+| 376 / `Entities` | 0, 1, 2, 3 | 129, 130, 131, 132 | 0, 1, 2, 3 | 0, 1, 2, 3 | 4 / 8 |
+
+La CLI T2.1 a généré les 12 brouillons hors de l’export. Chacun a été
+relu : une écriture du bit attendu et un retour synchrone, sans verrou
+ni attente. Les brouillons ont été supprimés et ne font pas partie du
+runtime. Le port emploie la même action nommée que F:131 en 168, après
+le préambule F commun (prise du signal et forces horizontales du héros).
+
+C reste interprété. Il attend le bit, cède un tick **avant** de
+l’effacer, puis verrouille, oriente l’acteur, sélectionne l’animation
+du héros et ouvre le dialogue local. Il reprend à l’ouverture si la
+boîte est occupée, puis à l’attente de fermeture, libère le verrou et
+reboucle. Les [différentiels](../Alundra.Tests/Arcs/TemporaryInteractionSignalTests.cs)
+vérifient le bit et les autres flags, le refus sur acteur bloqué, la
+seconde prise F pendant la pause sans déplacement du curseur C,
+l’ordre des reprises et les mauvais tuples. Le delta est de 12
+références F natives ; les 12 C et le compagnon restent requis.
+Dans la forme F recensée, 14 des 378 références sont désormais natives
+et 364 restent legacy, dont 18 autres correspondances à ce graphe C
+hors lot et non confirmées pour un port.
+
+**Recette en jeu non exécutée (🧪).** Pour chaque record retenu,
+confirmer le spawn et qu’en l’absence d’interaction C attend. Interagir :
+vérifier la pause avant les effets de C (par pas logique si nécessaire),
+le dialogue local attendu et le retour du contrôle après fermeture.
+Si possible, répéter avec une boîte occupée, puis après revisite.
+Le recensement et la fixture ne prouvent pas le rendu ni l’éligibilité en jeu.
+
 ## Reproduire sans publier le rapport brut
 
 Dans PowerShell, depuis le dépôt, désigner l’export autorisé. Les
@@ -410,8 +463,14 @@ try {
 } finally {
     if (Test-Path -LiteralPath $draft) { Remove-Item -LiteralPath $draft }
 }
-dotnet test .\Alundra.Tests\Alundra.Tests.csproj --no-build --filter '(FullyQualifiedName~CloseGatedDialogueTests|FullyQualifiedName~Map168InteractionTests|FullyQualifiedName~ShipIntroTests|FullyQualifiedName~ShipSailorInteractionTests|FullyQualifiedName~Sailor12PilotTests|FullyQualifiedName~EventTranslatorTests|FullyQualifiedName~DialogueOpcodeDispatchTests|FullyQualifiedName~DialogueSpeakerOpcodeTests)&FullyQualifiedName!~Corpus_The31Sites&FullyQualifiedName!~Choice_0x44_First'
+dotnet test .\Alundra.Tests\Alundra.Tests.csproj --no-build --filter '(FullyQualifiedName~TemporaryInteractionSignalTests|FullyQualifiedName~CloseGatedDialogueTests|FullyQualifiedName~Map168InteractionTests|FullyQualifiedName~ShipIntroTests|FullyQualifiedName~ShipSailorInteractionTests|FullyQualifiedName~Sailor12PilotTests|FullyQualifiedName~EventTranslatorTests|FullyQualifiedName~DialogueOpcodeDispatchTests|FullyQualifiedName~DialogueSpeakerOpcodeTests)&FullyQualifiedName!~Corpus_The31Sites&FullyQualifiedName!~Choice_0x44_First'
 ```
+
+Pour T2.2.20, appliquer la même commande de traduction F aux douze
+entrées du tableau, en résolvant le compagnon de chaque carte dans
+`Maps\world-index.json` et avec un fichier temporaire neuf par entrée.
+Relire l’unique écriture du bit et le retour, sans afficher le brouillon,
+puis supprimer le fichier temporaire.
 
 Pour contrôler les propriétaires T2.2.16–T2.2.19, relancer `--census` avec
 les ID du tableau comme avec `168` ci-dessus. Comparer les références C/F

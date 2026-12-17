@@ -264,6 +264,14 @@ Faire du `.yarn` la seule source d'auteur des dialogues et remplacer les événe
 - Commit : `feat(gameplay): port deferred dialogue on map 299`
 - Note de validation : [contrat relu, dispatch et recette](../../docs/event-entry-census.md#t2219--fermeture-du-dispatch-connu-de-la-carte-299). Build réussi ; 326 tests synthétiques ciblés réussis. Les 14 références recensées de la carte 299 correspondent aux gardes natives ; ni la recette en jeu ni l'indépendance du compagnon ne sont acquises. Export inchangé, T2.2 ouvert et T2.3 non commencé.
 
+#### 🧪 T2.2.20 — Porter douze signaux temporaires F validés par T2.1
+
+- Tuples exacts du calque `Entities` : `373/0/F:129`, `373/1/F:130`, `373/2/F:131` ; `374/0/F:129`, `374/1/F:130`, `374/2/F:131`, `374/3/F:132`, `374/4/F:133` ; `376/0/F:129`, `376/1/F:130`, `376/2/F:131`, `376/3/F:132`.
+- Chaque F pose le bit temporaire d'index égal au record et termine. Son seul consommateur recensé est C du même propriétaire et du même octet local : attente du bit, pause d'un tick, effacement, verrou, orientation, animation du héros, dialogue local, attente de fermeture, libération, boucle. Ces C restent legacy ; les nœuds locaux du catalogue et l'absence de sites dynamiques non résolus sont vérifiés.
+- Validation : générer et relire les douze corps via T2.1, puis comparer natif/legacy par tuple, dont refus, bit exact et reprises C. Garder les gardes précises, le compagnon et les ports précédents.
+- Commit : `feat(gameplay): port verified temporary interaction signals`
+- Note de validation : [mesure, preuve T2.1, différentiels et recette](../../docs/event-entry-census.md#t2220--signaux-temporaires-f-validés-par-t21). Les 12 corps ont été générés et relus ; 12 références F natives, 12 C legacy. Build réussi ; 350 tests ciblés passent avec les régressions 168, 299 et 389. Recette en jeu restante, export inchangé, compagnon conservé, T2.2 ouvert et T2.3 non commencé.
+
 ### ⏳ T2.3 — Porter les comportements IA restants par famille
 
 - Objectif : remplacer la part d'IA qui dépend encore des programmes PSX, sans réécrire les handlers natifs qui conviennent.
