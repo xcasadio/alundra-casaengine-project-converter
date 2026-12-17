@@ -8754,6 +8754,72 @@ de T2.2.145. Les bancs natifs 8/20, 8/21 et 12, 15, 16, et les
 lecture et recul, rendus audio et visuel, branches actives,
 revisite et sauvegarde. Aucun port livré.
 
+## T2.2.147 : différentiel natif/legacy du panneau 7 de la carte 7
+
+Deux builds de la même prise sud de T2.2.146 depuis `(138,144,48)` :
+sélecteur de `2015fa9d` intact, puis ajout temporaire du seul
+`7/Entities/7/F:132 @1796 → Shared_S023` (`0x17`, mode 0, sans rotation).
+La variable d'attente du test ne change pas le dispatch. Le build legacy
+trace exactement `F 0x0D @1796` (`Implemented`) et `F 0xFF @1799`
+(`End`) au tick 7, tous deux de racine `1796`. Le build natif ne trace
+aucun F. Avant le masque, le banc vérifie l'intégralité des F :
+le voisin `@1800/@1803` est absent. À chaque tick, contact, cible de
+latch et collision active ne peuvent concerner que 7/7 ; aucun autre
+acteur n'est en F et le compteur d'ouvertures ne bouge qu'au Carré sur
+7/7. Aucun autre F natif ne participe.
+
+Après retrait de cette seule paire, les **568 instructions ordonnées**
+et les **92 états** (échantillons 0 à 91) donnent les mêmes empreintes
+SHA-256 dans les deux builds. Les états incluent les acteurs et le
+mouvement, le latch, la page et les verrous, les banques de flags, les
+portails, les mutations et valeurs des deux cellules, les naissances,
+le réservoir d'effets et l'état de transition.
+
+| Éléments comparés | SHA-256 |
+|---|---|
+| 92 états | `5C1C54705C43C7C1FEA5E098D004418770823D32429ACD36E7164FBFBA08DA31` |
+| 568 instructions après le seul masque F | `317E3788A1C0D865172E181BF31B358FF17484030C231275DA19FC142B2541B7` |
+
+Dans les deux builds : sept pas jusqu'au contact exclusif `Y=135`,
+latch puis `Shared_S023_p0` avec `MenuOpen` sans `MessageBox`, direction
+du panneau `0` contre `0x1E` vers le héros, fermeture à 89 et recul à 91
+avec latch libéré. Un A, dix B, deux C, quatre effets de chargement, deux
+cellules modifiées, `G0x0583/T0x85E7` et 13 demandes audio dégradées
+concordent. Pas de naissance, de transition ni de nouveau F.
+
+### Rejouer le différentiel
+
+Sur ce commit, avec l'export autorisé en lecture seule, lancer d'abord
+`Replay-Map7 0 $arcs`. Ajouter uniquement
+`(7, 7, 132) => (0x17, ImmediateMenuMode, FaceHero: false),`
+au sélecteur partagé de `EventProgramRunner.ImmediateLocalDialogues.cs`,
+puis lancer `Replay-Map7 1 $arcs` et comparer les deux empreintes.
+
+```powershell
+$export = 'D:\development\repo\alundra-casaengine-project-converter\alundra-project'
+$arcs = 'FullyQualifiedName~Map7SignQualificationTests|FullyQualifiedName~Map8SignQualificationTests|FullyQualifiedName~Map12SignQualificationTests|FullyQualifiedName~Map15SignQualificationTests|FullyQualifiedName~Map16SignQualificationTests'
+$full = "$arcs|FullyQualifiedName~ImmediateLocalDialogueTests"
+function Replay-Map7($expected, $filter) {
+    dotnet build .\alundra-casaengine-project-converter.slnx --nologo -v:q
+    if ($LASTEXITCODE) { throw 'Compilation échouée' }
+    dotnet test .\Alundra.Tests --no-build --filter $filter `
+        -e "ALUNDRA_DIALOGUE_TEST_EXPORT=$export" `
+        -e "ALUNDRA_MAP7_SIGN7_EXPECT_NATIVE=$expected" `
+        --logger 'console;verbosity=detailed'
+}
+```
+
+Retirer cette seule ligne et vérifier `git diff --exit-code 2015fa9d --
+Alundra`. `Replay-Map7 1 $full` reconstruit alors le build restauré :
+**332 réussites et un seul échec**, la garde `Assert.Empty` native de
+7/7, sur la paire exacte du tick 7. `Replay-Map7 0 $full` repasse les
+**333 tests ciblés**, dont les bancs natifs 8/20, 8/21, 12, 15 et 16 et
+les 18 exclusions exactes, 7/7 et 358/12 inclus. Aucun changement de
+production, crochet de dispatch ou port livré.
+
+**Recette en jeu en attente (🧪)** : accès depuis une vraie entrée,
+rendus audio et visuel, branches actives, revisite et sauvegarde.
+
 ## Reproduire sans publier le rapport brut
 
 Dans PowerShell, depuis le dépôt, désigner l’export autorisé. Les

@@ -1252,6 +1252,13 @@ Faire du `.yarn` la seule source d'auteur des dialogues et remplacer les événe
 - Tests/docs uniquement. Préserver les bancs natifs 8/20, 8/21 et 12, 15, 16, ainsi que les 18 exclusions dont 358/12 ; recette en jeu séparée et un commit sans port ni push.
 - Validation : balayage entier vérifié jusqu'à `Y=132.625`, contact exclusif au septième pas à `Y=135`. F legacy `@1796/@1799`, direction `0` contre `0x1E`, fermeture à 89 et recul à 91. Un A, dix B, deux C, quatre effets au chargement, deux écritures de cellule, `G0x0583/T0x85E7` et 13 demandes dégradées observés, sans naissance ni transition. Build et 333 tests ciblés réussis. [Recette en jeu en attente](../../docs/event-entry-census.md#t22146--la-prise-sud-du-panneau-7-de-la-carte-7-atteint-le-contact).
 
+#### 🧪 T2.2.147 — Comparer les deux dispatchs du panneau 7 de la carte 7
+
+- Départ `2015fa9d`. Rejouer la prise sud dans deux vrais builds ; ajouter temporairement le seul tuple `7/Entities/7/F:132 → Shared_S023` (`0x17`, mode 0 sans rotation).
+- Comparer les états et les traces ordonnées en ne masquant que `F @1796/@1799` au tick 7, après preuve de leur présence exacte en legacy et de leur absence en natif. Aucun autre F natif dans la prise.
+- Retirer le tuple, reconstruire et vérifier l'échec de la seule attente native puis la sélection ciblée, dont les bancs natifs 8/20, 8/21 et 12, 15, 16, et les 18 exclusions dont 358/12. Recette en jeu séparée et un commit tests/docs sans port ni push.
+- Validation : les deux builds concordent sur 92 états et 568 instructions ordonnées après retrait de la seule paire F au tick 7. Après restauration, seule la garde native 7/7 échoue sur cette paire ; avec l'attente legacy, 333 tests ciblés passent, dont les 18 exclusions exactes. [Différentiel et recette en jeu en attente](../../docs/event-entry-census.md#t22147--différentiel-natiflegacy-du-panneau-7-de-la-carte-7).
+
 ### ⏳ T2.3 — Porter les comportements IA restants par famille
 
 - Objectif : remplacer la part d'IA qui dépend encore des programmes PSX, sans réécrire les handlers natifs qui conviennent.
