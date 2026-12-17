@@ -447,8 +447,11 @@ Désassemblage complet dans `docs/intro-programs-389.txt` (linéaire, un bloc pa
 | 143 | 1520 | 0x36, 0x5B, 0x1F, 0xBD, 0x85, 0x37, 0x64, 0x00, 0x2E | marin 15 : attend 0x83EA, trappe (0x85), se détruit |
 | 146 | 1608 | 0x67, 0x17, 0x5B, 0x1E, 0x1A, 0x1B, 0x00, 0x70, 0x04, 0x05, 0x2E | bloc 18 : caméra, chute, au sol → flag 860, caméra → joueur, se détruit |
 
-**Slot F (Interact)**, 7 programmes (ids 139-145) : 0x27 Face player, 0x0D Dialog, 0x05 flags 861-868 ;
-F 140 (marin 12) pose seulement le flag 0x800C qui déclenche le dialogue dans son Tick.
+**Slot F (Interact)**, 7 programmes (ids 139-145). F 140 (marin 12) pose
+seulement le flag `0x800C` qui déclenche le dialogue dans son Tick.
+Les [six autres interactions](ship-sailor-interactions-389.md) ouvrent des
+dialogues ; seules F 139 et F 145 lisent `870`. Les écritures de ces six
+programmes se limitent aux flags `861`, `862`, `864`, `867`, `868`.
 
 ### B. Fichiers générés
 

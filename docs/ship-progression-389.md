@@ -26,7 +26,8 @@ Le marin 12 écrit `863` via [son propre parcours](sailor-12-pilot.md) ; ce
 seul flag ne suffit pas à franchir le seuil. Les sources ci-dessus ne
 prouvent pas tous les producteurs de `861–869`, notamment celui de `869`.
 `F:139 @1637` et `F:145 @1692` lisent `870` pour choisir une branche de
-conversation ; leur comportement reste inchangé et n'est pas rejoué ici.
+conversation ; ces consommateurs sont comparés à l'interpréteur dans le
+[lot des interactions F](ship-sailor-interactions-389.md), pas dans cette fixture.
 
 ## Preuves et recette restante
 

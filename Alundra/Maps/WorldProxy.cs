@@ -951,6 +951,7 @@ public class WorldProxy : GameplayProxy, IEntityWorldContext, IScriptHost
         {
             Sailor12Enabled = true,
             ShipProgressionEnabled = true,
+            ShipSailorsEnabled = true,
         };
         InstallDialogueAssets(world, eventProgramRunner);
         EventProgramRunner = eventProgramRunner;

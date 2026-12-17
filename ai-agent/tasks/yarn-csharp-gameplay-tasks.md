@@ -126,6 +126,14 @@ Faire du `.yarn` la seule source d'auteur des dialogues et remplacer les événe
 - Commit : `feat(gameplay): migrate a verified event and quest batch`
 - Note de validation (2026-12-17) : [contrat et recette](../../docs/ship-progression-389.md). La comparaison synthétique confirme chaque flag manquant, la pose unique de `870` par visite, l'ordre de la passe, le retour en zone et le rechargement JSON v1 avant/après réussite. Seul le record 5 de la carte 389 portant `B:134` quitte l'interpréteur. Solution compilée ; 209 tests runtime ciblés (dont 18 du lot), 17 du convertisseur et 114 du générateur sans disque passent. Aucun asset original utilisé ; recette manuelle et reste du corpus non validés.
 
+#### 🧪 T2.2.2 — Porter les autres interactions des marins de la carte 389
+
+- Entrées : slot `F` uniquement, records `11`, `13–17`, octets locaux `139`, `141–145` respectivement. `F:140` reste au pilote, les slots A/C et les autres propriétaires restent hors lot. Sources : [désassemblage, offsets 1636–1707](../../docs/intro-programs-389.txt) et [records de la carte](../../docs/intro-roadmap.md#c-entités-et-map-events-de-la-map-389).
+- Dépendances : `F:139` et `F:145` lisent le flag `870` du lot T2.2.1 pour choisir la variante locale. Les six interactions ouvrent des nœuds Yarn en mode `0` sans opcode de choix ; préserver l'orientation, la présentation du locuteur, le refus sur boîte occupée, les actions après ouverture et la reprise de C. Écritures prouvées : `861`, `862`, `864`, `867`, `868` uniquement ; pas de producteur supposé pour `869`. Port manuel : le traducteur ne couvre ni `0x0D`/`0x27`, ni les `Break` de F.
+- Validation : comparer les six entrées au legacy, dont `870` off/on, boîte occupée, dégradé et retours C ; distinguer les mêmes octets d'autres records/cartes/slots et vérifier `F:140`/`B:134`. Recette réelle hors fixture.
+- Commit : `feat(gameplay): port the ship sailors' interactions`
+- Note de validation (2026-12-17) : [contrat et recette](../../docs/ship-sailor-interactions-389.md). Les 21 cas du lot confirment les nœuds, l'ordre des écritures, les variantes `870`, la boîte occupée, la reprise C et l'exclusivité. Le pilote et B:134 restent couverts par leurs suites. Solution compilée ; 187 tests runtime ciblés, 20 du convertisseur et 114 du générateur passent. Les sélections runtime élargies requièrent des exports réels absents et ne sont pas couvertes. Aucun asset original utilisé ; recette en jeu et reste du corpus non validés.
+
 ### ⏳ T2.3 — Porter les comportements IA restants par famille
 
 - Objectif : remplacer la part d'IA qui dépend encore des programmes PSX, sans réécrire les handlers natifs qui conviennent.

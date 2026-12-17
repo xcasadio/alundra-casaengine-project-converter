@@ -189,6 +189,7 @@ public sealed partial class EventProgramRunner : IEventProgramRunner
             && entity.EntityRefId == Sailor12Record
             && programSlot is ScriptHelper.ProgramCTick or ScriptHelper.ProgramFInteract
             && entity.ProgramIndexes[programSlot] == Sailor12LocalProgram;
+        var shipInteraction = FindShipSailorInteraction(entity, programSlot);
         EventProgramState state;
         var resumed = false;
 
@@ -245,7 +246,7 @@ public sealed partial class EventProgramRunner : IEventProgramRunner
                 break;
         }
 
-        if (!nativeSailor && !resumed)
+        if (!nativeSailor && shipInteraction == null && !resumed)
         {
             InitializeEventData(entity, programSlot, state);
         }
@@ -268,6 +269,13 @@ public sealed partial class EventProgramRunner : IEventProgramRunner
                 RunSailor12Tick(entity.LogicEntity ?? entity, ref state.Sailor12);
             }
 
+            return;
+        }
+
+        if (shipInteraction is { } interaction)
+        {
+            ClearProgramStateRequested = false;
+            RunShipSailorInteraction(entity.LogicEntity ?? entity, state, interaction);
             return;
         }
 

@@ -247,7 +247,11 @@ public sealed class ShipProgressionTests
                 EventCodesCTable = [0, 0, 0, 0, 0, 0, EntityEventStart],
                 Codes = codes,
             };
-            Runner = new EventProgramRunner(document, State) { ShipProgressionEnabled = native };
+            Runner = new EventProgramRunner(document, State)
+            {
+                ShipProgressionEnabled = native,
+                ShipSailorsEnabled = native,
+            };
             Runner.TraceSink = step => Trace.Add((Hero.EventTrigger, step.ProgramSlot, step.CodeIndex));
             Gate = NewMapEvent(GateRecord, GateProgram);
         }
