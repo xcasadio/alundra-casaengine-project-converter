@@ -6,10 +6,12 @@ public sealed partial class EventProgramRunner
 {
     private const int ImmediateMenuMode = 0;
     private const int ImmediateMessageMode = 1;
+    private const int MapDialogueOperandBit = 0x80;
+    private const int SharedMenuOperand = 9;
 
     internal bool ImmediateLocalDialoguesEnabled { get; init; }
 
-    private (int Node, int ControlMode, bool FaceHero)? FindImmediateLocalDialogue(EntityScriptProxy entity, int slot)
+    private (int DialogueOperand, int ControlMode, bool FaceHero)? FindImmediateLocalDialogue(EntityScriptProxy entity, int slot)
     {
         if (!ImmediateLocalDialoguesEnabled || slot != ScriptHelper.ProgramFInteract)
         {
@@ -101,30 +103,34 @@ public sealed partial class EventProgramRunner
 
         if (messageNode is { } node)
         {
-            return (node, ImmediateMessageMode, FaceHero: true);
+            return (MapDialogueOperandBit | node, ImmediateMessageMode, FaceHero: true);
         }
 
         return entry switch
         {
-            (171, 0, 129) => (1, ImmediateMenuMode, FaceHero: true),
-            (171, 1, 130) => (2, ImmediateMenuMode, FaceHero: true),
-            (173, 0, 129) => (1, ImmediateMenuMode, FaceHero: true),
-            (173, 1, 130) => (2, ImmediateMenuMode, FaceHero: true),
-            (173, 2, 131) => (3, ImmediateMenuMode, FaceHero: true),
-            (174, 0, 129) => (1, ImmediateMenuMode, FaceHero: true),
-            (175, 0, 129) => (1, ImmediateMenuMode, FaceHero: true),
-            (228, 1, 130) => (2, ImmediateMenuMode, FaceHero: true),
-            (239, 0, 129) => (0, ImmediateMenuMode, FaceHero: true),
-            (243, 2, 131) => (2, ImmediateMenuMode, FaceHero: true),
+            (171, 0, 129) => (MapDialogueOperandBit | 1, ImmediateMenuMode, FaceHero: true),
+            (171, 1, 130) => (MapDialogueOperandBit | 2, ImmediateMenuMode, FaceHero: true),
+            (173, 0, 129) => (MapDialogueOperandBit | 1, ImmediateMenuMode, FaceHero: true),
+            (173, 1, 130) => (MapDialogueOperandBit | 2, ImmediateMenuMode, FaceHero: true),
+            (173, 2, 131) => (MapDialogueOperandBit | 3, ImmediateMenuMode, FaceHero: true),
+            (174, 0, 129) => (MapDialogueOperandBit | 1, ImmediateMenuMode, FaceHero: true),
+            (175, 0, 129) => (MapDialogueOperandBit | 1, ImmediateMenuMode, FaceHero: true),
+            (228, 1, 130) => (MapDialogueOperandBit | 2, ImmediateMenuMode, FaceHero: true),
+            (239, 0, 129) => (MapDialogueOperandBit, ImmediateMenuMode, FaceHero: true),
+            (243, 2, 131) => (MapDialogueOperandBit | 2, ImmediateMenuMode, FaceHero: true),
 
-            (202, 4, 131) => (4, ImmediateMessageMode, FaceHero: false),
-            (225, 1, 130) => (1, ImmediateMessageMode, FaceHero: false),
-            (262, 2, 131) => (2, ImmediateMessageMode, FaceHero: false),
+            (202, 4, 131) => (MapDialogueOperandBit | 4, ImmediateMessageMode, FaceHero: false),
+            (225, 1, 130) => (MapDialogueOperandBit | 1, ImmediateMessageMode, FaceHero: false),
+            (262, 2, 131) => (MapDialogueOperandBit | 2, ImmediateMessageMode, FaceHero: false),
+
+            (170, 0, 133) or (177, 2, 130) or (184, 2, 130) or (187, 3, 131) or (194, 4, 132)
+                or (206, 3, 131) or (213, 3, 131) or (227, 3, 131) or (238, 3, 131)
+                => (SharedMenuOperand, ImmediateMenuMode, FaceHero: false),
             _ => null,
         };
     }
 
-    private void RunImmediateLocalDialogue(EntityScriptProxy logic, EventProgramState scratch, int node, int controlMode, bool faceHero)
+    private void RunImmediateLocalDialogue(EntityScriptProxy logic, EventProgramState scratch, int dialogueOperand, int controlMode, bool faceHero)
     {
         ClearProgramStateRequested = false;
         if (faceHero)
@@ -133,7 +139,7 @@ public sealed partial class EventProgramRunner
             scratch.Parameters[1] = 0;
         }
 
-        if (TryOpenDialog(0x80 | node, controlMode, opcode: 0x0D, opcodeName: "Dialog", logic))
+        if (TryOpenDialog(dialogueOperand, controlMode, opcode: 0x0D, opcodeName: "Dialog", logic))
         {
             // A refused open does not advance, so only a completed instruction consumes the marker.
             scratch.Parameters[1] = 0;

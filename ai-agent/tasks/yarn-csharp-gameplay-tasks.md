@@ -457,6 +457,16 @@ Faire du `.yarn` la seule source d'auteur des dialogues et remplacer les événe
 - Résultat : trois admissibles portés et neuf exclus interprétés, 225 à 2/2 ; build réussi, 543 tests sans export et 150 sur export. [Preuves, recette et proposition partagée mode 0](../../docs/event-entry-census.md#t2235--trois-ouvertures-locales-immédiates-f-sans-orientation).
 - Commit : `feat(gameplay): port three immediate dialogues without facing`
 
+#### 🧪 T2.2.36 — Porter neuf ouvertures F immédiates vers le nœud partagé
+
+- Préconditions : base `b7a28b92`, worktree `yarn-csharp-gameplay`, export déjà autorisé en lecture seule et groupe proposé en T2.2.35. Aucun lancement du jeu ou de l’éditeur, aucune copie d’asset ni publication de rapport brut.
+- Périmètre reconfirmé (`carte/Entities/record/F:octet`) : `170/Entities/0/F:133`, `177/Entities/2/F:130`, `184/Entities/2/F:130`, `187/Entities/3/F:131`, `194/Entities/4/F:132`, `206/Entities/3/F:131`, `213/Entities/3/F:131`, `227/Entities/3/F:131`, `238/Entities/3/F:131`. Tous ouvrent `Shared_S009` en mode 0 sans orientation ; 47 autres références graphiques restent exclues.
+- Reconfirmer et inscrire les tuples avant activation. Vérifier la résolution de l’asset partagé, le mode 0 sans orientation, la préservation du marqueur au refus et l’exécution sans présentateur.
+- Comparer les neuf tuples au legacy sur export en lecture seule. Garder les 47 autres références hors sélection et préserver le livre de sauvegarde et l’exclusion de 194/1. Aucun changement moteur, sauvegarde, compagnon, export ni début de T2.3.
+- Proposer un prochain groupe mesuré sans l’activer.
+- Résultat : neuf admissibles portés, 47 exclus toujours interprétés ; livre de sauvegarde et `194/1` inchangés. Build réussi, 572 tests sans export et 206 sur export. [Preuves, recette manuelle restante et quatre F avec initialisation A proposés](../../docs/event-entry-census.md#t2236--neuf-ouvertures-f-immédiates-vers-le-nœud-partagé).
+- Commit : `feat(gameplay): port nine shared immediate menu dialogues`
+
 ### ⏳ T2.3 — Porter les comportements IA restants par famille
 
 - Objectif : remplacer la part d'IA qui dépend encore des programmes PSX, sans réécrire les handlers natifs qui conviennent.

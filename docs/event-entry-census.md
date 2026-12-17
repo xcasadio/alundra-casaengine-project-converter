@@ -1363,6 +1363,62 @@ inchangée et le bit menu, sans déclencher le parcours de sauvegarde.
 | 227 | `3/F:131` | 6 |
 | 238 | `3/F:131` | 3 |
 
+## T2.2.36 : neuf ouvertures F immédiates vers le nœud partagé
+
+Sur **56 correspondances graphiques**, les **9 admissibles du tableau
+précédent sont natives** ; les **47 autres restent interprétées**. Le
+recensement en lecture seule croise les F locaux de `Entities` avec leur
+corps exact `0x0D (partagé, mode 0) → 0xFF`, puis vérifie, pour le lot, les
+records F seuls, activés au chargement sur toute la grille, le préfab
+`EntityScriptProxy` sans programme sprite actif et la première page de
+`Shared_S009` dans `Shared.yarn` et `Shared.dialogue`. Toutes les racines
+recensées des neuf cartes sont résolues ; le parcours des instructions
+depuis ces racines ne trouve aucun `0x40`, `0x41`, `0x2D`, `0x8A` ni `0x8B`.
+Les dépendances sprite restent les objets portables déjà qualifiés et le
+livre de sauvegarde (type 237). Ses entrées sprite C/F et le dialogue ETC
+ne passent pas par ce sélecteur. Sur 194, les slots C:130 et F:130 du
+record 1 restent legacy ; `M194_S002` est toujours absent du Yarn source
+et compilé. Ce record ne fait pas partie des 56 correspondances.
+
+Le bit local du **programme F** ne détermine pas l'asset Yarn : c'est
+le bit de **l'opérande de dialogue**, ici partagé, qui est transmis à
+la résolution existante. Pas de rotation ; le directeur pose `MenuOpen`
+et non `MessageBox`. Si une boîte est déjà ouverte, la tentative ne change
+ni son contrôle ni le marqueur d'attente et n'installe aucune continuation.
+Il faut une nouvelle prise F après fermeture. Une ouverture acceptée ou
+l'exécution sans présentateur consomme le marqueur, sans poser de bit de
+boîte dans ce dernier cas.
+
+Parmi les 47 exclus, 41 ont au moins un site dynamique signalé par le
+recensement, 30 une dépendance sprite voisine non qualifiée et 8 un autre
+slot de record ; ces catégories se recoupent. Le
+[harnais](../Alundra.Tests/Arcs/ImmediateLocalDialogueTests.cs) compare
+les neuf entrées en natif et legacy sur fixture et export et vérifie que
+les 47 exclus commencent encore par leur instruction F interprétée.
+Il contrôle l'identité de l'asset partagé, la direction, les bits réels
+du directeur, le refus, la nouvelle interaction et l'exécution sans
+présentateur. Build réussi, **572 tests sans export** (dont le dispatch du
+livre) et **206 tests sur export en lecture seule**.
+
+**Recette en jeu non exécutée (🧪).** Sur les neuf cartes, vérifier le
+locuteur et la fenêtre de `Shared_S009`, sa fermeture et la reprise du
+contrôle, puis une nouvelle interaction, y compris à côté du livre.
+Vérifier que le livre ouvre toujours son propre dialogue ETC, sans
+effectuer de sauvegarde. Moteur, sauvegarde, formats, compagnon et export
+inchangés.
+
+**Prochain groupe mesuré, non activé : quatre F immédiats avec
+initialisation A.** Parmi les huit exclusions à slots multiples, quatre
+ont un A local qui fixe l'animation 2 puis termine, et un F vers
+`Shared_S002` en mode 0 sans orientation : `267/Entities/2`
+(`A:129`, `F:130`), `276/Entities/3` (`A:129`, `F:131`),
+`283/Entities/2` (`A:129`, `F:130`) et `294/Entities/1` (`A:130`,
+`F:130`). Leurs racines sont résolues et le parcours ne trouve aucun des
+cinq opcodes dynamiques ci-dessus. Rendement proposé : **quatre F sur
+quatre cartes**, en laissant les quatre A interprétés. Comparer
+l'initialisation au chargement puis F et une revisite avant de valider
+ce lot. Aucun de ces tuples n'est activé ici.
+
 ## Reproduire sans publier le rapport brut
 
 Dans PowerShell, depuis le dépôt, désigner l’export autorisé. Les

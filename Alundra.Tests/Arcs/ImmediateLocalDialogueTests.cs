@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 using Alundra.Dialogues;
 using Alundra.Entities;
@@ -73,6 +74,13 @@ public sealed class ImmediateLocalDialogueTests
         { 202, 4, 131, 4 }, { 225, 1, 130, 1 }, { 262, 2, 131, 2 },
     };
 
+    public static TheoryData<int, int, int> SharedMenuEntries => new()
+    {
+        { 170, 0, 133 }, { 177, 2, 130 }, { 184, 2, 130 },
+        { 187, 3, 131 }, { 194, 4, 132 }, { 206, 3, 131 },
+        { 213, 3, 131 }, { 227, 3, 131 }, { 238, 3, 131 },
+    };
+
     [Theory]
     [MemberData(nameof(Entries))]
     public void SyntheticEntryMatchesLegacy(int map, int record, int program, int node)
@@ -88,12 +96,18 @@ public sealed class ImmediateLocalDialogueTests
     public void SyntheticEntryWithoutFacingMatchesLegacy(int map, int record, int program, int node)
         => CompareSynthetic(map, record, program, node, mode: 1, faceHero: false);
 
-    private static void CompareSynthetic(int map, int record, int program, int node, int mode, bool faceHero = true)
+    [Theory]
+    [MemberData(nameof(SharedMenuEntries))]
+    public void SyntheticSharedMenuEntryMatchesLegacy(int map, int record, int program)
+        => CompareSynthetic(map, record, program, node: 9, mode: 0, faceHero: false, shared: true);
+
+    private static void CompareSynthetic(int map, int record, int program, int node, int mode, bool faceHero = true, bool shared = false)
     {
-        string title = $"M{map}_S{node:000}";
-        var fixture = (SyntheticDocument(map, node, mode, faceHero),
-            DialogueTestAssets.BuildMultiNode("Fixture", (title, ["Synthetic[flag id=6/]"])));
-        Compare(() => fixture, record, program, title, mode, faceHero, synthetic: true);
+        string title = shared ? $"Shared_S{node:000}" : $"M{map}_S{node:000}";
+        var asset = DialogueTestAssets.BuildMultiNode("Fixture", (title, ["Synthetic[flag id=6/]"]));
+        var mapAsset = shared ? DialogueTestAssets.BuildMultiNode("Map", ($"M{map}_S{node:000}", ["Local fixture"])) : asset;
+        var fixture = (SyntheticDocument(map, node, mode, faceHero, shared), mapAsset, shared ? asset : null);
+        Compare(() => fixture, record, program, title, mode, faceHero, synthetic: true, shared);
     }
 
     [Theory]
@@ -111,17 +125,23 @@ public sealed class ImmediateLocalDialogueTests
     public void ExportedEntryWithoutFacingMatchesLegacy(int map, int record, int program, int node)
         => CompareExported(map, record, program, node, mode: 1, faceHero: false);
 
-    private static void CompareExported(int map, int record, int program, int node, int mode, bool faceHero = true)
+    [Theory]
+    [MemberData(nameof(SharedMenuEntries))]
+    public void ExportedEntrySharedMenuMatchesLegacy(int map, int record, int program)
+        => CompareExported(map, record, program, node: 9, mode: 0, faceHero: false, shared: true);
+
+    private static void CompareExported(int map, int record, int program, int node, int mode, bool faceHero = true, bool shared = false)
     {
         var root = DialogueTestAssets.FindExportRoot();
         Compare(() =>
         {
-            var fixture = DialogueTestAssets.LoadExportedMap(root, map);
-            int entry = fixture.Document.EventCodesFTable[program & 0x7f];
-            var body = ImmediateBody(node, mode, faceHero);
-            Assert.Equal(body, fixture.Document.Codes[entry..(entry + body.Length)]);
-            return fixture;
-        }, record, program, $"M{map}_S{node:000}", mode, faceHero, synthetic: false);
+            var (document, asset) = DialogueTestAssets.LoadExportedMap(root, map);
+            int entry = document.EventCodesFTable[program & 0x7f];
+            var body = ImmediateBody(node, mode, faceHero, shared);
+            Assert.Equal(body, document.Codes[entry..(entry + body.Length)]);
+            var sharedAsset = shared ? DialogueTestAssets.LoadFromDisk(Path.Combine(root, "Dialogues", "Shared.dialogue")) : null;
+            return (document, asset, sharedAsset);
+        }, record, program, shared ? $"Shared_S{node:000}" : $"M{map}_S{node:000}", mode, faceHero, synthetic: false, shared);
     }
 
     [Theory]
@@ -189,8 +209,73 @@ public sealed class ImmediateLocalDialogueTests
         Assert.Empty(scene.Opens);
     }
 
-    private static void Compare(Func<(EventProgramDocument Document, DialogueAsset Asset)> load, int record, int program,
-        string title, int mode, bool faceHero, bool synthetic)
+    [Theory]
+    [InlineData(2, 29, 130, 22)]
+    [InlineData(4, 19, 129, 71)]
+    [InlineData(6, 34, 133, 21)]
+    [InlineData(6, 35, 134, 20)]
+    [InlineData(7, 7, 132, 23)]
+    [InlineData(7, 8, 133, 24)]
+    [InlineData(8, 20, 129, 26)]
+    [InlineData(8, 21, 130, 27)]
+    [InlineData(9, 4, 129, 29)]
+    [InlineData(9, 5, 130, 28)]
+    [InlineData(9, 6, 131, 30)]
+    [InlineData(10, 99, 141, 31)]
+    [InlineData(10, 116, 150, 70)]
+    [InlineData(12, 1, 129, 34)]
+    [InlineData(12, 2, 130, 35)]
+    [InlineData(13, 21, 129, 36)]
+    [InlineData(15, 3, 132, 38)]
+    [InlineData(16, 3, 130, 40)]
+    [InlineData(16, 4, 131, 41)]
+    [InlineData(16, 5, 132, 42)]
+    [InlineData(19, 19, 129, 43)]
+    [InlineData(19, 20, 130, 44)]
+    [InlineData(20, 5, 129, 45)]
+    [InlineData(20, 6, 130, 46)]
+    [InlineData(20, 7, 131, 47)]
+    [InlineData(163, 9, 135, 9)]
+    [InlineData(199, 4, 131, 9)]
+    [InlineData(220, 5, 133, 9)]
+    [InlineData(231, 4, 132, 9)]
+    [InlineData(242, 4, 131, 9)]
+    [InlineData(249, 6, 131, 9)]
+    [InlineData(253, 7, 131, 9)]
+    [InlineData(267, 2, 130, 2)]
+    [InlineData(272, 11, 129, 9)]
+    [InlineData(276, 3, 131, 2)]
+    [InlineData(283, 2, 130, 2)]
+    [InlineData(290, 3, 132, 2)]
+    [InlineData(294, 1, 130, 2)]
+    [InlineData(298, 9, 136, 2)]
+    [InlineData(302, 9, 136, 2)]
+    [InlineData(331, 99, 141, 31)]
+    [InlineData(331, 116, 150, 70)]
+    [InlineData(358, 12, 131, 9)]
+    [InlineData(365, 6, 130, 9)]
+    [InlineData(372, 8, 133, 9)]
+    [InlineData(407, 0, 129, 34)]
+    [InlineData(407, 1, 130, 19)]
+    public void ExportedEntryOutsideSharedMenuPortStaysInterpreted(int map, int record, int program, int operand)
+    {
+        var root = DialogueTestAssets.FindExportRoot();
+        var (document, asset) = DialogueTestAssets.LoadExportedMap(root, map);
+        var sharedAsset = DialogueTestAssets.LoadFromDisk(Path.Combine(root, "Dialogues", "Shared.dialogue"));
+        int entry = document.EventCodesFTable[program & 0x7f];
+        Assert.Equal(ImmediateBody(operand, mode: 0, faceHero: false, shared: true), document.Codes[entry..(entry + 4)]);
+        var scene = new Scene(true, record, program, document, asset, sharedAsset: sharedAsset);
+        scene.Dialogue.IsOpen = true;
+        scene.Interact();
+
+        var step = Assert.Single(scene.Trace);
+        Assert.Equal((F, entry, 0), (step.ProgramSlot, step.CodeIndex, step.Size));
+        Assert.Single(scene.Attempts);
+        Assert.Empty(scene.Opens);
+    }
+
+    private static void Compare(Func<(EventProgramDocument Document, DialogueAsset MapAsset, DialogueAsset? SharedAsset)> load,
+        int record, int program, string title, int mode, bool faceHero, bool synthetic, bool shared)
     {
         var director = DialogueDirector.Instance;
         uint openedBit = mode == 0 ? Menu : Box;
@@ -206,11 +291,12 @@ public sealed class ImmediateLocalDialogueTests
 
         Snapshot[] Run(bool native)
         {
-            var (document, asset) = load();
+            var (document, mapAsset, sharedAsset) = load();
+            var asset = shared ? Assert.IsType<DialogueAsset>(sharedAsset) : mapAsset;
             Assert.True(global::Yarn.Program.Parser.ParseFrom(asset.ProgramBytes).Nodes.ContainsKey(title));
             Assert.True(asset.TryGetLineText($"line:{title}_p0", out _));
             director.ResetForTests();
-            var scene = new Scene(native, record, program, document, asset, director);
+            var scene = new Scene(native, record, program, document, mapAsset, director, sharedAsset);
             director.AttachToWorld(new DialogueService(), scene.GameState);
             director.InstallForMapEntry();
             int fStart = document.EventCodesFTable[program & 0x7f];
@@ -356,6 +442,11 @@ public sealed class ImmediateLocalDialogueTests
     [InlineData(202, 4, F, 3)]
     [InlineData(225, 1, C, 130)]
     [InlineData(262, 2, F, 130)]
+    [InlineData(170, 0, F, 5)]
+    [InlineData(170, 0, F, 132)]
+    [InlineData(170, 1, F, 133)]
+    [InlineData(170, 0, C, 133)]
+    [InlineData(194, 1, F, 130)]
     public void OtherTuplesStayInterpreted(int map, int record, int slot, int program)
     {
         var scene = new Scene(true, record, program, SyntheticDocument(map, 0), null);
@@ -365,13 +456,13 @@ public sealed class ImmediateLocalDialogueTests
         Assert.All(scene.Trace, step => Assert.Equal(slot, step.ProgramSlot));
     }
 
-    private static int[] ImmediateBody(int node, int mode, bool faceHero)
+    private static int[] ImmediateBody(int node, int mode, bool faceHero, bool shared)
     {
-        int[] open = [0x0d, 0x80 | node, mode, 0xff];
+        int[] open = [0x0d, shared ? node : 0x80 | node, mode, 0xff];
         return faceHero ? [0x27, .. open] : open;
     }
 
-    private static EventProgramDocument SyntheticDocument(int map, int node, int mode = 1, bool faceHero = true)
+    private static EventProgramDocument SyntheticDocument(int map, int node, int mode = 1, bool faceHero = true, bool shared = false)
     {
         var end = Enumerable.Repeat(0, 9).ToArray();
         return new EventProgramDocument
@@ -383,7 +474,7 @@ public sealed class ImmediateLocalDialogueTests
             EventCodesDTable = end,
             EventCodesETable = end,
             EventCodesFTable = Enumerable.Repeat(InteractPc, 9).ToArray(),
-            Codes = [0xff, 0x37, 1, 0xff, 0xff, 0xff, 0xff, 0xff, .. ImmediateBody(node, mode, faceHero)],
+            Codes = [0xff, 0x37, 1, 0xff, 0xff, 0xff, 0xff, 0xff, .. ImmediateBody(node, mode, faceHero, shared)],
         };
     }
 
@@ -394,13 +485,14 @@ public sealed class ImmediateLocalDialogueTests
         private readonly DialogueDirector? _productionDialogue;
 
         public Scene(bool native, int record, int program, EventProgramDocument document, DialogueAsset? asset,
-            DialogueDirector? productionDialogue = null)
+            DialogueDirector? productionDialogue = null, DialogueAsset? sharedAsset = null)
         {
             _productionDialogue = productionDialogue;
             Runner = new EventProgramRunner(document, GameState, this)
             {
                 ImmediateLocalDialoguesEnabled = native,
                 MapDialogueAsset = asset,
+                SharedDialogueAsset = sharedAsset,
                 TraceSink = Trace.Add,
             };
             Actor = new EntityScriptProxy { ScriptHost = this, Status = EntityStatus.Normal, EntityRefId = record, TargetDirection = 15 };
@@ -417,7 +509,7 @@ public sealed class ImmediateLocalDialogueTests
                 },
                 OnOpen = (openedAsset, title, mode) =>
                 {
-                    Assert.Same(asset, openedAsset);
+                    Assert.Same(sharedAsset ?? asset, openedAsset);
                     Opens.Add((title, mode, Actor.TargetDirection, GameState.PlayerControlFlags));
                     if (_productionDialogue != null)
                     {

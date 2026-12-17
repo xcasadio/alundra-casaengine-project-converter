@@ -369,7 +369,7 @@ public sealed partial class EventProgramRunner : IEventProgramRunner
 
         if (immediateLocalDialogue is { } localDialogue)
         {
-            RunImmediateLocalDialogue(entity.LogicEntity ?? entity, state, localDialogue.Node, localDialogue.ControlMode, localDialogue.FaceHero);
+            RunImmediateLocalDialogue(entity.LogicEntity ?? entity, state, localDialogue.DialogueOperand, localDialogue.ControlMode, localDialogue.FaceHero);
             return;
         }
 
