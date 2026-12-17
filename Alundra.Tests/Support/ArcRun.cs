@@ -142,7 +142,8 @@ internal sealed class ArcRun : IDisposable
 
     /// <param name="spec">What the arc loads and runs.</param>
     /// <param name="beforeInitialize">E19.t: called on the world right before <c>InitializeWithWorld</c> (the montage of the map-load tests: a game with audio, a record edited).</param>
-    public ArcRun(ArcSpec spec, Action<World>? beforeInitialize = null)
+    /// <param name="exportRoot">The read-only export to load, if the test uses an explicit resolver.</param>
+    public ArcRun(ArcSpec spec, Action<World>? beforeInitialize = null, string? exportRoot = null)
     {
         Spec = spec;
 
@@ -165,7 +166,7 @@ internal sealed class ArcRun : IDisposable
 
             WorldProxy.SetDebugCameraPanEnabledOverrideForTests(true);
 
-            var root = FindProjectRoot();
+            var root = exportRoot ?? FindProjectRoot();
             EngineEnvironment.ProjectPath = root; // the sprite record catalog is resolved when the proxy is built.
 
             foreach (var flag in spec.Flags)

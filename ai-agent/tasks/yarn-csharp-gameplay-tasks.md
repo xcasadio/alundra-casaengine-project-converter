@@ -506,6 +506,15 @@ Faire du `.yarn` la seule source d'auteur des dialogues et remplacer les événe
 - Résultat : build réussi, 615 tests sans export et 217 sur export. A/C/F et B prouvés dans le harnais avec portes C et prise pilotées ; les deux candidats restent non qualifiés. [Limites et prérequis de qualification intégrée](../../docs/event-entry-census.md#t2240--qualification-des-voisins-et-relais-de-199-et-231).
 - Commit : `test(gameplay): qualify legacy pickup relays beside shared menus`
 
+#### 🧪 T2.2.41 — Rejouer les producteurs réels des portes de mouvement de 199 et 231
+
+- Préconditions : base `22df85c7`, worktree `yarn-csharp-gameplay` et export autorisé en lecture seule. Pas de lancement du jeu ou de l’éditeur, de copie d’asset ni de publication de rapport brut.
+- Périmètre : `199/MapEvents/1/B` et `199/Entities/0/C`, `231/MapEvents/2/B` et `231/Entities/0/C`, avec leurs voisins, locuteurs et relais de T2.2.40.
+- Rejouer la vraie cadence B puis C avant et après le relais et à la revisite, sans écrire les portes à la place du bytecode. Vérifier la contribution du vrai sélecteur du héros si le harnais peut l’exercer sans modification de production ; distinguer contact injecté et accessibilité.
+- Tests et documents seulement ; aucun port ni changement moteur, compagnon, sauvegarde ou export. Aucun début de T2.3.
+- Validation : build solution, 623 tests sans export et 219 sur export autorisé. Les deux replays confirment les écritures et effacements B/C, le placement, le vrai contact et la sélection du locuteur 4 avant/après relais et à la revisite, sans prise sous verrou. Le héros est placé entre les étapes ; la route continue et la recette en jeu restent à vérifier.
+- [Bilan et prochaine qualification bornée](../../docs/event-entry-census.md#t2241--producteurs-et-sélection-du-héros-en-199-et-231) : différentiel des seuls F des locuteurs 4, non démarré.
+
 ### ⏳ T2.3 — Porter les comportements IA restants par famille
 
 - Objectif : remplacer la part d'IA qui dépend encore des programmes PSX, sans réécrire les handlers natifs qui conviennent.

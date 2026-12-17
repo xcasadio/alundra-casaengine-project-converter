@@ -1656,6 +1656,66 @@ locuteurs et la sélection du candidat avant et après le relais, puis
 à la revisite. Tant que les flags sont pilotés et la prise injectée
 dans le harnais, ne proposer aucun des deux ports.
 
+## T2.2.41 : producteurs et sélection du héros en 199 et 231
+
+**Qualification seulement, aucun port.** Les mêmes 12 racines en 199
+et 13 en 231 sont résolues dans l'export lu sans modification. Le
+parcours ne trouve pas de site de naissance ou de réaffectation
+`0x2D`, `0x40`, `0x41`, `0x8A` ou `0x8B`. Les records 0, voisin et 4
+ont leurs préfab et en-têtes exportés. Les deux F vers `Shared_S009`
+restent interprétés ; le bilan des ouvertures partagées est inchangé.
+
+| Carte | Producteurs et consommateurs rejoués dans la cadence du monde |
+|---|---|
+| 199 | `MapEvents/1/B:130` pose `0x83EA`. `Entities/0/C:129` pose puis efface `0x83EB`, efface `0x83EA` et pose `0x0021`. Le voisin `Entities/2/C:230` consomme `0x83EB` dans le même tick que sa pose, se déplace relativement au record 0 et termine son retour. B ne rend le contrôle qu'après l'effacement de `0x83EA`. |
+| 231 | `MapEvents/2/B:131` pose successivement `0x83E8`, `0x83E9`, `0x83EA`, `0x83EB`. `Entities/0/C:129` efface `0x83E8` et `0x83EA` ; le voisin `Entities/3/C:131` efface `0x83E9` et `0x83EB` après les mouvements correspondants. Le premier placement du voisin suit la pose de `0x83E9` dans le même tick. B pose `0x0102` avant la restitution du contrôle. |
+
+Les [deux replays intégrés](../Alundra.Tests/Arcs/SharedMenuNeighborQualificationTests.cs)
+utilisent `ArcRun` avec la vraie scène de carte, les préfab exportés,
+le contrôleur physique, le pad du harnais, Yarn et `WorldProxy.Update`.
+Les arrivées passent le filtre de naissance en zone. Le harnais place
+le héros dans les zones successives que les B testent, puis laisse
+la physique et les animations faire avancer les scripts ; il ne
+pose ni n'efface les flags de mouvement. Les traces vérifient les
+écritures, leur effet immédiat, B avant C, les attentes avant le
+mouvement et les changements de position du record 0 et du voisin,
+sans déplacement du locuteur 4.
+
+Le héros marche depuis le sud jusqu'à un blocage réellement attribué
+au record 4 ; Carré passe par le sélecteur et exécute son F legacy,
+en mode `MenuOpen` sans rotation, avant le scénario puis après le
+relais. La même chaîne prend le voisin ; son F le marque seul pour
+destruction et B ouvre la boîte `MessageBox` à F+32 en 199 et F+1
+en 231. Sous le verrou puis pendant la boîte, les tentatives de
+marche et d'interaction vers le locuteur ne prennent pas de F ;
+après fermeture, attribution de l'objet et déverrouillage, il faut
+un nouveau contact et une nouvelle pression. Aucune prise F n'est
+injectée dans ces replays. Le refus par le directeur sur un F déjà
+pris reste la preuve distincte du harnais isolé de T2.2.40.
+
+À la revisite, `ArcRun` reconstruit la carte en reportant le flag
+persistant, l'objet et le signal temporaire obtenus au premier
+passage, sans sauvegarde. L'entrée réelle efface le signal ; les
+B/C producteurs restent sur les branches post-scénario et ne
+réécrivent pas les portes. A élimine le voisin acquis et le contact
+depuis le sud retrouve le même menu du record 4.
+
+Build solution réussi, **623 tests ciblés sans export** et **219 sur
+export autorisé en lecture seule** (dont les deux replays). Ajouter
+`FullyQualifiedName~SharedMenuNeighborQualificationTests` au filtre
+sur export avec `ALUNDRA_DIALOGUE_TEST_EXPORT`. **Recette en jeu non
+exécutée (🧪)** : le chemin continu depuis une arrivée de joueur, les
+autres approches, la cadence visuelle du dialogue et l'audio ne
+sont pas démontrés ; le harnais place le héros aux étapes de la
+route avant de mesurer les déplacements et contacts.
+
+**Suite proposée, sans activation :** limiter l'éventuel
+différentiel natif/legacy à `199/Entities/4/F:131` et
+`231/Entities/4/F:132` avec ce scénario intact. Comparer les contacts
+et prises avant/après relais et à la revisite, le verrou sans prise,
+le refus isolé de T2.2.40 et la nouvelle interaction. Laisser
+les A/C, voisins et B interprétés ; la recette en jeu reste à faire.
+
 ## Reproduire sans publier le rapport brut
 
 Dans PowerShell, depuis le dépôt, désigner l’export autorisé. Les

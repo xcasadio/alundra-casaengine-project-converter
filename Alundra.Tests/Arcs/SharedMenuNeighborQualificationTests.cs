@@ -11,6 +11,7 @@ using Alundra.Hero;
 using Alundra.Items;
 using Alundra.Maps;
 using Alundra.Session;
+using Alundra.Tests.Audio;
 using Alundra.Tests.Support;
 using CasaEngine.Framework.AI.Navigation;
 using CasaEngine.Framework.Assets.TileMap;
@@ -22,12 +23,267 @@ using Control = Alundra.Session.GameState.PlayerControlBits;
 
 namespace Alundra.Tests.Arcs;
 
+[Collection(MusicPlayerSingletonCollection.Name)]
 public sealed class SharedMenuNeighborQualificationTests
 {
     private const int A = ScriptHelper.ProgramALoad, B = ScriptHelper.ProgramBMap;
     private const int C = ScriptHelper.ProgramCTick, F = ScriptHelper.ProgramFInteract;
     private const uint RetainedControl = Control.ForcedWeapon;
     private const uint MoveIn = 0x83e9, HoldPosition = 0x83ea, MoveOut = 0x83eb;
+
+    [Theory]
+    [InlineData(199)]
+    [InlineData(231)]
+    public void ExportedMovementProducersRunInWorldCadence(int map)
+    {
+        var export = Load(map);
+        var (page, earned, signal) = ExerciseProductionPasses(export);
+        bool first = map == 199;
+        using var revisit = EnterWorld(export, [(int)export.LoadFlag], first ? 13 : 14, first ? 19 : 18, () =>
+        {
+            // ArcRun resets its session; transport only the outcome of the first visit to the real map-entry reset.
+            ArcRun.State.NumberOfItems[export.Item * 2 + 1] = earned;
+            ArcRun.State.AddFlag(export.Signal, signal);
+        });
+        Assert.False(HasFlag(ArcRun.State, export.Signal));
+        AssertMovementGatesClear();
+        Assert.Equal(1, PlayerManager.GetNumberOfItem(ArcRun.State, export.Item));
+        Assert.True(HasFlag(ArcRun.State, export.LoadFlag));
+        var neighbor = Assert.IsType<EntityScriptProxy>(revisit.EntityByRecord(first ? 2 : 3));
+        var candidate = Assert.IsType<EntityScriptProxy>(revisit.EntityByRecord(4));
+        revisit.OneFrame();
+        Assert.Equal(EntityStatus.FlagToDestroy, neighbor.Status);
+        revisit.OneFrame();
+        Assert.Null(revisit.EntityByRecord(first ? 2 : 3));
+        int candidateF = export.Document.EventCodesFTable[export.CandidateProgram & 127];
+        Assert.Equal(page, OpenCandidate(revisit, candidate, candidateF));
+        int producer = export.Document.EventCodesBTable[first ? 2 : 3];
+        int anchorC = export.Document.EventCodesCTable[1];
+        Assert.Contains(revisit.Trace, t => t.Slot == B && t.Pc == producer + (first ? 0 : 1)
+            && t.Opcode == (first ? 0x30 : 0x35));
+        Assert.Contains(revisit.Trace, t => t.Slot == C && t.Pc == anchorC && t.Opcode == 0x30);
+        Assert.DoesNotContain(revisit.Trace, t => (t.Slot == B || t.Slot == C) && t.Opcode is 0x05 or 0x06 or 0x5c or 0x82);
+        AssertMovementGatesClear();
+    }
+
+    private static (string Page, short Earned, uint Signal) ExerciseProductionPasses(Export export)
+    {
+        int map = export.Document.MapIndex;
+        bool first = map == 199;
+        using var arc = EnterWorld(export, [], first ? 13 : 14, first ? 19 : 18);
+        var anchor = Assert.IsType<EntityScriptProxy>(arc.EntityByRecord(0));
+        var neighbor = Assert.IsType<EntityScriptProxy>(arc.EntityByRecord(first ? 2 : 3));
+        var candidate = Assert.IsType<EntityScriptProxy>(arc.EntityByRecord(4));
+        int producer = export.Document.EventCodesBTable[first ? 2 : 3];
+        int relay = export.Document.EventCodesBTable[export.CandidateProgram & 127];
+        int anchorC = export.Document.EventCodesCTable[1];
+        int neighborC = export.Document.EventCodesCTable[export.NeighborProgram & 127];
+        int neighborF = export.Document.EventCodesFTable[export.NeighborProgram & 127];
+        int candidateF = export.Document.EventCodesFTable[export.CandidateProgram & 127];
+        var writes = new List<GateWrite>();
+        var placements = new List<(int Frame, int Pc, (int X, int Y, int Z) Position)>();
+        arc.OnInstruction = t =>
+        {
+            if (t.Slot is B or C && t.Opcode is 0x05 or 0x06)
+            {
+                var codes = export.Document.Codes;
+                uint flag = (uint)(codes[t.Pc + 1] | (codes[t.Pc + 2] << 8));
+                if (flag is >= 0x83e8 and <= MoveOut || flag == export.LoadFlag)
+                {
+                    writes.Add(new GateWrite(t.Frame, t.Slot, t.Pc, flag, t.Opcode == 0x05));
+                    Assert.Equal(t.Opcode == 0x05, HasFlag(ArcRun.State, flag));
+                }
+            }
+
+            if (t.Slot == C && t.ProgramStart == neighborC && t.Opcode == 0x89)
+            {
+                placements.Add((t.Frame, t.Pc, Position(neighbor)));
+            }
+        };
+        var director = DialogueDirector.Instance;
+        var savedAdvance = director.AdvanceProviderForTests;
+        director.AdvanceProviderForTests = _ => 6;
+        try
+        {
+            arc.OneFrame(); // B has not yet started testing the entry area. Let A place the actors.
+            var candidateOrigin = Position(candidate);
+            var neighborOrigin = Position(neighbor);
+            var anchorOrigin = Position(anchor);
+            var page = OpenCandidate(arc, candidate, candidateF);
+            Assert.False(HasFlag(ArcRun.State, export.LoadFlag));
+            AssertMovementGatesClear();
+            Assert.Empty(writes);
+            Assert.Empty(placements);
+            Assert.True(arc.Has(C, neighborC + (first ? 4 : 0), 0x36));
+            arc.PlaceHero((first ? 13 : 14) * 24 + 12, (first ? 19 : 18) * 16 + 8, 16);
+            arc.RunUntil(() => arc.Has(B, producer + (first ? 17 : 13), 0x5b), "producer lock");
+            Assert.True((ArcRun.State.PlayerControlFlags & Control.ControlLocked) != 0);
+            arc.PlaceHero((first ? 8 : 10) * 24 + 12, (first ? 10 : 12) * 16 + 8, 16);
+            arc.RunUntil(() => arc.Has(B, producer + (first ? 47 : 43), 0x0b), "producer walk");
+            while (!HasFlag(ArcRun.State, export.LoadFlag) && arc.Frame < arc.Spec.FrameLimit)
+            {
+                arc.OneFrameWithTheDialogueButton();
+            }
+
+            Assert.True(HasFlag(ArcRun.State, export.LoadFlag),
+                arc.StuckMessage($"persistent completion, hero {Position(arc.Hero)}, anchor {Position(anchor)}"));
+            arc.RunUntil(() => arc.Has(C, neighborC + (first ? 223 : 107), 0xff), "neighbor settles");
+            arc.RunUntil(() => ArcRun.State.PlayerControlFlags == 0, "producer releases the hero");
+            arc.LetGoOfTheDialogueButton();
+            arc.OneFrame();
+            AssertMovementGatesClear();
+            Assert.Equal(0u, ArcRun.State.PlayerControlFlags);
+            Assert.Equal(candidateOrigin, Position(candidate));
+            Assert.NotEqual(anchorOrigin, Position(anchor));
+            Assert.Equal(
+                first
+                    ? [(B, producer + 55, HoldPosition, true),
+                       (C, anchorC + 48, MoveOut, true), (C, anchorC + 66, MoveOut, false),
+                       (C, anchorC + 79, HoldPosition, false), (C, anchorC + 82, export.LoadFlag, true)]
+                    : [(B, producer + 59, 0x83e8u, true), (C, anchorC + 44, 0x83e8u, false),
+                       (B, producer + 68, MoveIn, true), (C, neighborC + 36, MoveIn, false),
+                       (B, producer + 77, HoldPosition, true), (C, anchorC + 64, HoldPosition, false),
+                       (B, producer + 86, MoveOut, true), (C, neighborC + 100, MoveOut, false),
+                       (B, producer + 100, export.LoadFlag, true)],
+                writes.Select(t => (t.Slot, t.Pc, t.Flag, t.Set)));
+            Assert.NotEmpty(placements);
+            var firstPlacement = placements[0];
+            var movementStart = Assert.Single(writes, t => t.Set && t.Flag == (first ? MoveOut : MoveIn));
+            Assert.Equal(movementStart.Frame, firstPlacement.Frame);
+            Assert.Equal(neighborC + (first ? 7 : 3), firstPlacement.Pc);
+            Assert.True(arc.FirstIndexOf(movementStart.Slot, movementStart.Pc, 0x05)
+                < arc.FirstIndexOf(C, firstPlacement.Pc, 0x89));
+            Assert.NotEqual(neighborOrigin, firstPlacement.Position);
+            Assert.Contains(placements, p => p.Pc == neighborC + (first ? 209 : 91)
+                && p.Position != firstPlacement.Position);
+            var endOfMovementWrites = writes.Count;
+            Assert.False(HasFlag(ArcRun.State, export.Signal));
+            Assert.Equal(0, PlayerManager.GetNumberOfItem(ArcRun.State, export.Item));
+
+            ReachFromSouth(arc, neighbor);
+            int pickup = arc.Frame;
+            arc.Press(PadState.Square);
+            Assert.Equal(new[] { 0x05, 0x10, 0x59, 0x2e, 0xff },
+                arc.Trace.Where(t => t.Frame == pickup && t.ProgramStart == neighborF && t.Slot == F).Select(t => t.Opcode));
+            Assert.Contains(arc.Trace, t => t.Frame == pickup && t.Slot == B && t.Pc == relay && t.Opcode == 0x36);
+            Assert.DoesNotContain(arc.Trace, t => t.Frame == pickup && t.ProgramStart == relay && t.Opcode == 0x5c);
+            Assert.True(HasFlag(ArcRun.State, export.Signal));
+            Assert.Equal(Control.ControlLocked, ArcRun.State.PlayerControlFlags);
+            Assert.Equal(EntityStatus.FlagToDestroy, neighbor.Status);
+            Assert.Same(candidate, arc.EntityByRecord(4));
+
+            int selectionAttempts = arc.Trace.Count(t => t.Slot == F);
+            // Both the pickup lock and its mode-1 box must reject a new Square press.
+            PlaceSouthOf(arc, candidate);
+            arc.Press(PadState.Up | PadState.Square);
+            Assert.Equal(selectionAttempts, arc.Trace.Count(t => t.Slot == F));
+            arc.RunUntil(() => director.IsOpen, "pickup relay box");
+            Assert.Equal(first ? 32 : 1, arc.Frame - 1 - pickup);
+            Assert.Contains(arc.Trace, t => t.Frame == arc.Frame - 1 && t.Slot == B
+                && t.ProgramStart == relay && t.Opcode == 0x5c);
+            Assert.Equal(Control.ControlLocked | Control.MessageBox, ArcRun.State.PlayerControlFlags);
+            Assert.Null(arc.EntityByRecord(first ? 2 : 3));
+            int blockedSteps = arc.Hero.EntityBlockCount;
+            var lockedOrigin = Position(arc.Hero);
+            arc.HoldDirections(PadState.Up);
+            for (int tick = 0; tick < 12; tick++)
+            {
+                arc.OneFrame();
+            }
+
+            arc.ReleaseDirections();
+            arc.Press(PadState.Up | PadState.Square);
+            Assert.Equal((lockedOrigin.X, lockedOrigin.Y), (arc.Hero.PosX, arc.Hero.PosY));
+            Assert.Equal(blockedSteps, arc.Hero.EntityBlockCount);
+            Assert.Equal(selectionAttempts, arc.Trace.Count(t => t.Slot == F));
+            long serial = director.OpenSerial;
+            while (ArcRun.State.PlayerControlFlags != 0 && arc.Frame < arc.Spec.FrameLimit)
+            {
+                arc.OneFrameWithTheDialogueButton();
+            }
+
+            Assert.Equal(0u, ArcRun.State.PlayerControlFlags);
+            Assert.False(director.IsOpen);
+            Assert.Equal(serial, director.OpenSerial);
+            Assert.Equal(selectionAttempts, arc.Trace.Count(t => t.Slot == F));
+            Assert.Equal(new[] { 0x51, 0x82, 0x11 }, arc.Trace
+                .Where(t => t.Frame > pickup && t.Slot == B && t.ProgramStart == relay && t.Opcode is 0x51 or 0x82 or 0x11)
+                .Select(t => t.Opcode));
+            Assert.Equal(1, PlayerManager.GetNumberOfItem(ArcRun.State, export.Item));
+            AssertMovementGatesClear();
+            Assert.True(HasFlag(ArcRun.State, export.Signal));
+            Assert.Equal(candidateOrigin, Position(candidate));
+            arc.LetGoOfTheDialogueButton();
+            arc.OneFrame();
+            Assert.Equal(page, OpenCandidate(arc, candidate, candidateF));
+            Assert.Equal(endOfMovementWrites, writes.Count);
+            return (page, ArcRun.State.NumberOfItems[export.Item * 2 + 1], ArcRun.State.GetFlag(export.Signal) & Mask(export.Signal));
+        }
+        finally
+        {
+            director.AdvanceProviderForTests = savedAdvance;
+        }
+    }
+
+    private sealed record GateWrite(int Frame, int Slot, int Pc, uint Flag, bool Set);
+
+    private static ArcRun EnterWorld(Export export, int[] flags, int x, int y, Action? beforeEntry = null) =>
+        new(new ArcSpec($"Producers-{export.Document.MapIndex}", export.Zone, export.WorldName, flags,
+            0, 0, 0, 1800, RealController: true, Prefabs: true,
+            Arrival: new ArcArrival((x * 24 + 12) << 16, (y * 16 + 8) << 16, 1 << 20, GameState.ResetAnimationId, 0)),
+            beforeInitialize: _ => beforeEntry?.Invoke(), exportRoot: export.Root);
+
+    private static void PlaceSouthOf(ArcRun arc, EntityScriptProxy actor) =>
+        arc.PlaceHero(actor.PosX >> 16, (actor.PosY >> 16) + 30, actor.PosZ >> 16);
+
+    private static void ReachFromSouth(ArcRun arc, EntityScriptProxy actor)
+    {
+        PlaceSouthOf(arc, actor);
+        int blockedSteps = arc.Hero.EntityBlockCount;
+        arc.HoldDirections(PadState.Up);
+        for (int tick = 0; tick < 30 && !ReferenceEquals(arc.Hero.XCollisionEntity, actor); tick++)
+        {
+            arc.OneFrame();
+        }
+
+        arc.ReleaseDirections();
+        Assert.True(ReferenceEquals(arc.Hero.XCollisionEntity, actor),
+            $"Expected physical contact with record {actor.EntityRefId} at {Position(actor)}; hero {Position(arc.Hero)}, contact {arc.Hero.XCollisionEntity?.EntityRefId}.");
+        Assert.True(arc.Hero.EntityBlockCount > blockedSteps);
+    }
+
+    private static string OpenCandidate(ArcRun arc, EntityScriptProxy actor, int program)
+    {
+        ReachFromSouth(arc, actor);
+        var director = DialogueDirector.Instance;
+        long serial = director.OpenSerial;
+        uint direction = actor.TargetDirection;
+        int frame = arc.Frame;
+        arc.Press(PadState.Square);
+        Assert.Same(actor, ArcRun.State.InteractLatchEntity);
+        Assert.Equal(new[] { (program, 0x0d), (program + 3, 0xff) },
+            arc.Trace.Where(t => t.Frame == frame && t.Slot == F).Select(t => (t.Pc, t.Opcode)));
+        Assert.Equal(serial + 1, director.OpenSerial);
+        Assert.Equal(Control.MenuOpen, ArcRun.State.PlayerControlFlags);
+        Assert.Equal(direction, actor.TargetDirection);
+        string? text = director.CurrentLineForTests?.Text;
+        Assert.False(string.IsNullOrEmpty(text));
+        director.NotifyPresenterClosed();
+        arc.OneFrame();
+        Assert.Equal(0u, ArcRun.State.PlayerControlFlags);
+        Assert.Equal(serial + 1, director.OpenSerial);
+        return text!;
+    }
+
+    private static void AssertMovementGatesClear()
+    {
+        foreach (var flag in new[] { 0x83e8u, MoveIn, HoldPosition, MoveOut })
+        {
+            Assert.False(HasFlag(ArcRun.State, flag), $"Movement flag 0x{flag:X4} is still set.");
+        }
+    }
+
+    private static bool HasFlag(GameState state, uint flag) => (state.GetFlag(flag) & Mask(flag)) != 0;
 
     [Theory]
     [InlineData(199, false, false, false, false)]
@@ -286,11 +542,13 @@ public sealed class SharedMenuNeighborQualificationTests
         var shared = DialogueTestAssets.LoadFromDisk(Path.Combine(root, "Dialogues", "Shared.dialogue"));
         Assert.True(global::Yarn.Program.Parser.ParseFrom(shared.ProgramBytes).Nodes.ContainsKey("Shared_S009"));
         Assert.True(shared.TryGetLineText("line:Shared_S009_p0", out _));
-        return new Export(document, asset, shared, new ItemTables(root), anchor, neighbor, candidate, relay,
+        return new Export(root, Directory.GetParent(Path.GetDirectoryName(world)!)!.Name, Path.GetFileNameWithoutExtension(world),
+            document, asset, shared, new ItemTables(root), anchor, neighbor, candidate, relay,
             nProgram, program, first ? 0x0021u : 0x0102u, first ? 0x8066u : 0x8003u, first ? 9 : 5);
     }
 
-    private sealed record Export(EventProgramDocument Document, DialogueAsset LocalAsset, DialogueAsset SharedAsset, ItemTables ItemTables,
+    private sealed record Export(string Root, string Zone, string WorldName,
+        EventProgramDocument Document, DialogueAsset LocalAsset, DialogueAsset SharedAsset, ItemTables ItemTables,
         TileMapObjectData Anchor, TileMapObjectData Neighbor, TileMapObjectData Candidate, TileMapObjectData Relay,
         int NeighborProgram, int CandidateProgram, uint LoadFlag, uint Signal, int Item);
 
