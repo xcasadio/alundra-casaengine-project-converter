@@ -1,5 +1,9 @@
 #nullable enable
+using System;
+using System.Collections.Generic;
 using System.Linq;
+using System.Security.Cryptography;
+using System.Text.Json;
 using Alundra.Cells;
 using Alundra.Dialogues;
 using Alundra.Dialogues.Yarn;
@@ -29,19 +33,28 @@ public sealed class Map12SignQualificationTests(ITestOutputHelper output)
     public void Map12SouthPadApproachOpensOnlyTheLegacySign1()
     {
         const int signRecord = 1, signProgram = 129, signPc = 832;
-        const int approachBudget = 18, dialogueBudget = 600;
+        const int approachBudget = 18, dialogueBudget = 600, callsToPause = 22;
+        const int waitPc = 328, pausePc = 330, maxNeutralWait = 12;
         const double corridorLimit = 358d, maxNorthStep = 1.625d;
         const int A = ScriptHelper.ProgramALoad, B = ScriptHelper.ProgramBMap, C = ScriptHelper.ProgramCTick,
             F = ScriptHelper.ProgramFInteract;
         const uint ambientFlag = 0x0585, ambientMask = 1u << (int)(ambientFlag & 31);
+        const string expectation = "ALUNDRA_MAP12_SIGN1_EXPECT_NATIVE";
+        bool expectNative = Environment.GetEnvironmentVariable(expectation) switch
+        {
+            null or "0" => false,
+            "1" => true,
+            _ => throw new InvalidOperationException($"{expectation} must be 0 (legacy) or 1 (native).")
+        };
         var export = DialogueTestAssets.FindExportRoot();
         var (document, _) = DialogueTestAssets.LoadExportedMap(export, 12);
         Assert.Equal(signPc, document.EventCodesFTable[signProgram & 0x7f]);
         Assert.Equal(new[] { 0x0d, 0x22, 0, 0xff }, document.Codes[signPc..(signPc + 4)]);
         Assert.Equal(new[] { 68, 192, 272, 328, 368, 404, 528 }, document.EventCodesBTable[1..8]);
+        Assert.Equal(new[] { 0x37, 0x14, 0x00 }, document.Codes[waitPc..(pausePc + 1)]);
 
         using var arc = new ArcRun(new ArcSpec("Map12-SouthSign1", "Overworld", "Overworld 2,3-12", [],
-            0, 0, 0, approachBudget + 1 + dialogueBudget + 2, RealController: true, Prefabs: true,
+            0, 0, 0, approachBudget + 1 + dialogueBudget + 2 + maxNeutralWait, RealController: true, Prefabs: true,
             Arrival: new ArcArrival(186 << 16, 367 << 16, 96 << 16, GameState.ResetAnimationId, 0)),
             beforeInitialize: world =>
                 world.Game!.AssetContentManager.RegisterAssetLoader(typeof(TileSetData), new AssetLoader<TileSetData>()),
@@ -65,6 +78,7 @@ public sealed class Map12SignQualificationTests(ITestOutputHelper output)
         Assert.Null(arc.EntityByRecord(0));
         Assert.Null(arc.EntityByRecord(19));
         Assert.Equal(0u, state.GetFlag(ambientFlag) & ambientMask);
+        var frames = new List<byte[]> { SampleFrame() };
         arc.OnFrame = () =>
         {
             Assert.Empty(arc.Entities.Except(actors));
@@ -74,6 +88,7 @@ public sealed class Map12SignQualificationTests(ITestOutputHelper output)
             Assert.Equal(temporaryFlags, state.TemporaryFlags);
             Assert.Equal(portalFlags, portals.Select(portal => portal.Flags));
             Assert.Equal((0u, 0u), (sign.CurrentDirection, sign.TargetDirection));
+            frames.Add(SampleFrame());
         };
         Assert.Null(state.InteractLatchEntity);
         Assert.False(director.IsOpen);
@@ -144,17 +159,46 @@ public sealed class Map12SignQualificationTests(ITestOutputHelper output)
         Assert.False(director.IsOpen);
         Assert.Equal(serial + 1, director.OpenSerial);
         Assert.Equal(0u, state.PlayerControlFlags);
-        Assert.Equal(
-            [new ArcInstruction(contact, F, signPc, signPc, 0x0d, EventTraceKind.Implemented),
-                new ArcInstruction(contact, F, signPc, signPc + 3, 0xff, EventTraceKind.End)],
-            arc.Trace.Where(step => step.Slot == F));
+
+        var wait = arc.Trace.Where(step => step is { Slot: B, ProgramStart: waitPc }).ToArray();
+        Assert.All(wait, step => Assert.Equal((waitPc, 0x37), (step.Pc, step.Opcode)));
+        int remaining = callsToPause - wait.Length;
+        Assert.Equal(maxNeutralWait, remaining);
+        for (int tick = 0; tick < remaining && !arc.Has(B, pausePc, 0x00); tick++)
+        {
+            arc.OneFrame();
+            Assert.Null(state.InteractLatchEntity);
+            Assert.False(director.IsOpen);
+            Assert.Equal(0u, state.PlayerControlFlags);
+        }
+
+        Assert.Contains(arc.Trace, step => step is { Frame: 84, Slot: B, ProgramStart: waitPc,
+            Pc: pausePc, Opcode: 0x00, Kind: EventTraceKind.Break });
+        Assert.Equal(85, arc.Frame);
+        Assert.Equal((186d, 360.21875d, 96d), Position(arc.Hero));
+        Assert.Equal(serial + 1, director.OpenSerial);
+        ArcInstruction[] legacyTake =
+        [
+            new(contact, F, signPc, signPc, 0x0d, EventTraceKind.Implemented),
+            new(contact, F, signPc, signPc + 3, 0xff, EventTraceKind.End)
+        ];
+        var executedF = arc.Trace.Where(step => step.Slot == F);
+        if (expectNative)
+        {
+            Assert.Empty(executedF);
+        }
+        else
+        {
+            Assert.Equal(legacyTake, executedF);
+        }
+
         Assert.DoesNotContain(arc.Trace, step => step.Slot == A);
         Assert.Equal(new[] { 68, 192, 272, 328, 368, 404, 528 },
             arc.Trace.Where(step => step.Slot == B).Select(step => step.ProgramStart).Distinct());
         AssertPath(B, 68, 68, 70, 77, 105, 112, 132, 139, 154, 161, 164, 167, 172, 173);
         AssertPath(B, 192, 192, 269);
         AssertPath(B, 272, 272, 327);
-        AssertPath(B, 328, 328);
+        AssertPath(B, waitPc, waitPc, pausePc);
         AssertPath(B, 368, 368, 370, 377);
         AssertPath(B, 404, 404, 406, 413, 441, 448, 468, 475, 490, 497, 500, 503, 508, 509);
         AssertPath(B, 528, 528, 531, 536, 539, 540, 542, 555, 564, 567, 576, 579, 588, 591);
@@ -166,11 +210,54 @@ public sealed class Map12SignQualificationTests(ITestOutputHelper output)
         Assert.Equal(new[] { (0, 528), (0, 531), (2, 164), (2, 167), (2, 500), (2, 503) },
             arc.Trace.Where(step => step.Kind == EventTraceKind.Degraded).Select(step => (step.Frame, step.Pc)));
         Assert.Empty(arc.SkippedOrExceeded);
+        Assert.Equal(86, frames.Count);
+        output.WriteLine($"map12-sign1-trace={Digest(arc.Trace.Where(step => !legacyTake.Contains(step)).ToArray())}");
+        output.WriteLine($"map12-sign1-frames={Digest(frames)}");
+
+        byte[] SampleFrame()
+        {
+            var motion = controller.LastContact;
+            return JsonSerializer.SerializeToUtf8Bytes(new
+            {
+                arc.Frame,
+                state.PlayerStats.Hp,
+                Latch = state.InteractLatchEntity?.EntityRefId,
+                state.PlayerControlFlags,
+                director.IsOpen,
+                Opens = director.OpenSerial - serial,
+                Page = director.CurrentLineForTests?.Text,
+                director.Box.IsWaitingForPress,
+                director.Box.IsSliding,
+                state.GameFlags,
+                state.TemporaryFlags,
+                PortalFlags = portals.Select(portal => portal.Flags).ToArray(),
+                CellWrites = cellWrites,
+                WarpDirector.Instance.HasPendingArrival,
+                WarpDirector.Instance.IsTransitionInProgress,
+                Actors = arc.Entities.Select(actor => new
+                {
+                    actor.EntityRefId, actor.Status, actor.PosX, actor.PosY, actor.PosZ, actor.FloorHeight,
+                    actor.Flags, actor.TargetAnimationId, actor.CurrentDirection, actor.TargetDirection,
+                    actor.MapEventProgramId, Contact = actor.XCollisionEntity?.EntityRefId, actor.EntityBlockCount
+                }).ToArray(),
+                motion.RequestedH1Amount,
+                motion.RequestedH2Amount,
+                motion.ActualH1Amount,
+                motion.ActualH2Amount,
+                motion.H1Curtailed,
+                motion.H2Curtailed,
+                H1Sign = ReferenceEquals(sign.OwnerEntity, motion.H1Obstacle),
+                H2Sign = ReferenceEquals(sign.OwnerEntity, motion.H2Obstacle)
+            });
+        }
 
         void AssertPath(int slot, int start, params int[] pcs) =>
             Assert.Equal(pcs, arc.Trace.Where(step => step.Slot == slot && step.ProgramStart == start)
                 .Select(step => step.Pc).Distinct());
     }
+
+    private static string Digest<T>(T value) =>
+        Convert.ToHexString(SHA256.HashData(JsonSerializer.SerializeToUtf8Bytes(value)));
 
     private static (double X, double Y, double Z) Position(EntityScriptProxy entity) =>
         (entity.PosX / 65536d, entity.PosY / 65536d, entity.PosZ / 65536d);

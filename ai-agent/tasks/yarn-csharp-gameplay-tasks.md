@@ -1133,6 +1133,13 @@ Faire du `.yarn` la seule source d'auteur des dialogues et remplacer les événe
 - Tests/docs uniquement. Préserver les différentiels de la carte 16 et les 23 exclusions, dont 358/12. Recette en jeu séparée et un commit sans port ni push.
 - Validation : contact exclusif à 6, direction 0 conservée malgré `0x1E`, F `@832/@835` avec `Shared_S034_p0` en `MenuOpen` seul, contrôle libre à 71 et recul à 73. Sept B visités sans trace A ; `G0x0585` effacé alors que déjà clair, six demandes audio dégradées, ni naissance ni transition. Build et 28 tests ciblés réussis. [Recette en jeu en attente](../../docs/event-entry-census.md#t22129--lecture-legacy-hors-axe-du-panneau-1-de-la-carte-12).
 
+#### 🧪 T2.2.130 — Comparer les deux dispatchs du panneau 1 de la carte 12
+
+- Départ `89d365ca`. Comparer la prise sud hors axe dans deux vrais builds ; n'ajouter que temporairement `12/Entities/1/F:129 → Shared_S034` (`0x22`, mode 0 sans rotation).
+- Comparer les états et les traces ordonnées en ne masquant que le F `@832/@835` au tick 6 après preuve de sa présence exacte en legacy et de son absence en natif. Attendre une seule fois après le recul jusqu'à la pause suivant `B @328`, dans la limite des passages manquants.
+- Retirer le tuple, reconstruire et vérifier l'échec de l'attente native puis la sélection ciblée, dont les différentiels de la carte 16 et les 23 exclusions. Recette en jeu séparée ; un commit tests/docs sans port ni push.
+- Validation : 86 états et traces ordonnées concordent après le seul masque F du tick 6. Une attente neutre de 12 ticks atteint la pause `@330` au tick 84 sans poursuivre la branche. Seule l'attente native de 12/1 échoue après retrait. Build final et 28 tests ciblés réussis. [Recette en jeu en attente](../../docs/event-entry-census.md#t22130--différentiel-natiflegacy-du-panneau-1-de-la-carte-12).
+
 ### ⏳ T2.3 — Porter les comportements IA restants par famille
 
 - Objectif : remplacer la part d'IA qui dépend encore des programmes PSX, sans réécrire les handlers natifs qui conviennent.

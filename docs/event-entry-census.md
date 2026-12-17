@@ -7600,6 +7600,88 @@ une vraie entrée ; vérifier lecture, fermeture, recul et
 rendu sonore. Les branches actives avec leurs prérequis,
 la revisite et la sauvegarde restent non exercées. Aucun port livré.
 
+## T2.2.130 : différentiel natif/legacy du panneau 1 de la carte 12
+
+Deux vrais builds à partir de `89d365ca` rejouent la prise sud
+hors axe `(186,367,96)` au vrai pad. Le second ajoute uniquement
+`12/Entities/1/F:129 @832 → Shared_S034` au sélecteur (`0x22`,
+mode 0 sans rotation).
+[`Map12SignQualificationTests`](../Alundra.Tests/Arcs/Map12SignQualificationTests.cs)
+exige exactement `F 0x0D @832` et `F 0xFF @835` au tick 6 en
+legacy et **aucune** instruction F en natif. Après ces preuves,
+seules ces deux instructions exactes sont masquées ; le F
+voisin `@836/@839` reste absent.
+
+Les traces ordonnées restantes et les **86 états** (0–85)
+concordent. Contact H2 exclusif à 6, latch sous Carré,
+`Shared_S034_p0` en `MenuOpen` sans `MessageBox`, direction 0
+malgré `0x1E` vers le héros, fermeture avec contrôle libre à 71
+et recul à 73 : mêmes résultats dans les deux builds. Les sept
+B et `C @780` gardent les chemins observés en T2.2.129, sauf
+la sortie du délai détaillée ci-dessous. Aucune trace A.
+`B @536` efface `G0x0585` déjà clair, sans changement de
+banque. Les six instructions audio `BD/BF` restent dégradées
+dans le banc : seule leur trace est comparée, pas le rendu.
+Aucune cellule ni flag de portail modifié, aucune naissance
+des records 0/19, et aucune transition.
+
+**Sortie de `B @328` observée.** Dix passages du `37 14` ont
+lieu jusqu'au recul. Une seule attente neutre de 12 ticks
+couvre les passages manquants jusqu'à la pause `0x00 @330`
+au tick 84. Les deux rejeux s'arrêtent à l'échantillon 85,
+en `(186,360.21875,96)`, sans atteindre la nouvelle
+temporisation `@331` ni le prédicat `@333`. Leur chemin reste
+non exercé, comme les sites de naissance `@265/@801`.
+
+### Rejouer le différentiel
+
+`$export` désigne l'export local en lecture seule. La variable
+de test ne règle que l'attente de trace de 12/1, jamais le
+sélecteur. Les différentiels des trois panneaux de la carte 16
+restent indépendants.
+
+```powershell
+function Measure-Map12Sign1([int]$expectNative) {
+    dotnet build .\alundra-casaengine-project-converter.slnx --nologo -v:q --no-restore -clp:ErrorsOnly | Out-Host
+    if ($LASTEXITCODE) { throw 'Compilation échouée' }
+    $run = dotnet test .\Alundra.Tests --no-build -e "ALUNDRA_DIALOGUE_TEST_EXPORT=$export" `
+        -e "ALUNDRA_MAP12_SIGN1_EXPECT_NATIVE=$expectNative" `
+        --filter 'FullyQualifiedName~Map12SignQualificationTests|FullyQualifiedName~Map16SignQualificationTests' `
+        --logger 'console;verbosity=detailed'
+    if ($LASTEXITCODE) { $run | Out-Host; throw 'Rejeu des panneaux échoué' }
+    $run | ForEach-Object {
+        if ($_ -cmatch '^\s*(map12-sign1-(?:trace|frames)=[0-9A-F]{64})\s*$') { $Matches[1] }
+    } | Sort-Object
+}
+$legacy = @(Measure-Map12Sign1 0)
+# Ajouter (12, 1, 129) => (0x22, ImmediateMenuMode, FaceHero: false)
+# au sélecteur d'EventProgramRunner.ImmediateLocalDialogues.cs.
+$native = @(Measure-Map12Sign1 1)
+if ($legacy.Count -ne 2 -or $native.Count -ne 2 -or ($legacy -join "`n") -cne ($native -join "`n")) {
+    throw 'Empreintes différentes ou manquantes'
+}
+# Retirer le tuple et relancer Measure-Map12Sign1 1 (échec attendu).
+```
+
+```text
+map12-sign1-frames=F6ED8B7D66BDDECDE09690E555FFB69660E2EDBFEB77D803711BF2390A70BAA9
+map12-sign1-trace=1EB8084A71944F4B16E051275BFDF63E50DB378272DC8205A31AA2C7A3713EAB
+```
+
+Après retrait et reconstruction, seule l'attente native de
+12/1 échoue sur `Assert.Empty`, avec exactement les deux F du
+tick 6. Les **28 tests ciblés** passent ensuite avec l'attente
+legacy, dont les 23 cas
+`ExportedEntryOutsideSharedMenuPortStaysInterpreted`. Le census
+de T2.2.128 reste à 33/56 natifs et 23 exclusions, dont 12/1
+et 358/12.
+
+**Recette en jeu en attente (🧪)** : rejoindre le panneau depuis
+une vraie entrée ; vérifier le rendu audio, les branches actives
+avec leurs prérequis, puis la revisite, la sauvegarde et le
+rechargement. Le différentiel est limité au trajet mesuré ;
+aucun port livré.
+
 ## Reproduire sans publier le rapport brut
 
 Dans PowerShell, depuis le dépôt, désigner l’export autorisé. Les
