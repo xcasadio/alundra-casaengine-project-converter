@@ -2421,6 +2421,99 @@ des deux bancs ne prouve pas ce parcours : aucun relais ni F de la
 carte 4 n'a été qualifié, et les 18 natifs et 38 exclusions (dont 242)
 restent inchangés.
 
+## T2.2.54 : relais de bombe et sélection du panneau de la carte 4
+
+Sur l'export autorisé, le census de `Overworld 0,3-4` résout dix
+racines, sans erreur de compagnon ni de balayage :
+
+| Propriétaire | Entrée | PC |
+|---|---|---|
+| `MapEvents/0..7` | `B:129..136` | 64, 204, 324, 704, 828, 952, 956, 1140 |
+| `Entities/17`, bloc transparent (type 25) | `C:145` | 1232 |
+| `Entities/19`, panneau (type 254) | `F:129` | 1284 |
+
+`Entities/18`, les 10 Gildas (type 101), n'est ni chargé au départ
+ni propriétaire d'une racine. Le seul site dynamique signalé par le
+census est `C:145 @1253` (`0x8B`, record 18) : son exécution est
+prouvée dans ce scénario, pas par le census statique. Le panneau
+a le corps `0D 47 00 FF` : `Shared_S071`, mode 0 sans rotation.
+Le titre du Yarn source, le nœud compilé et sa page `p0` ont été
+vérifiés, y compris le texte et les glyphes après conversion Font3.
+
+[`Overworld4SignQualificationTests`](../Alundra.Tests/Arcs/Overworld4SignQualificationTests.cs)
+charge la vraie scène dans `ArcRun` avec contrôleur, préfabriqués
+et terrain de l'export. Le banc fournit une arrivée `(204,104,0)`,
+aucun flag et, pour le lancer, l'objet virtuel `0x23` équipé. Il
+repositionne le héros côté sud du panneau pour chaque approche, et
+à `(660,376,80)` pour le lancer. Entre ces points, il ne prétend
+pas avoir parcouru la carte. Depuis la pose du lancer, en revanche,
+la direction droite, Cercle, Carré avec la droite maintenue puis
+60 ticks de retraite à gauche sont de vraies entrées pad sans
+autre repositionnement jusqu'à la fin du relais.
+
+- La bombe quitte les mains à `(667,376,116)` et explose d'elle-même
+  à `(701,376,80)`. À la frame 352, sa boîte d'attaque commence à
+  `(678,362,80)` et **recouvre** le volume de `0x95 @1234`
+  (origine `(720,368,80)`, dimensions `(72,48,72)`, masque
+  `0x0808`, type 3). Le contrôle sur cette seule bombe et le
+  résultat `1` du vrai `C:145` concordent ; le centre de la bombe
+  n'a pas besoin d'être dans le volume.
+- Le bloc du record 17 lance puis arrête la secousse `0x8E/0x8F`.
+  Le seul `0x8B` fait naître le record 18 à la frame 377,
+  `(756,392,144)`, avec le bloc pour parent et la projection
+  chargée. `0x5B/0x5E` donnent l'animation et l'impulsion ;
+  `0x8D @1272` réussit à la frame 405 à `(675,392,80)`, puis
+  `0x59/0xFF` remettent l'animation au repos et terminent le C.
+  Le héros a reculé jusqu'à `(567,376,80)` et n'a rien ramassé.
+  Aucun signal, record, F ni résultat de prédicat n'a été injecté.
+- Le panneau au point `(924,600,80)` est pris après collision
+  avec le **record 19** et un nouvel appui sur Carré, avant
+  (frame 10), après la fin du C (416), puis au rechargement
+  reconstruit (10). Chaque fois, seul `F @1284/1287` est
+  interprété ; le latch, la page, `MenuOpen`, la direction
+  inchangée et la fermeture au pad avec retour du contrôle sont
+  vérifiés. Aucun F ne part pendant le lancer/relais. Au
+  rechargement, sans bombe et près du volume pendant 400 ticks,
+  `0x95` reste faux, sans `0x8B` ni record 18.
+
+Le parcours exploratoire sans retraite a bien créé le record 18,
+mais celui-ci a été détruit avant que `0x8D` ne donne `1` ; le C
+restait à `0x00 @1271` à la limite du banc (1800 frames). Ce n'est
+pas le parcours qualifié. Aucun opcode ignoré ni budget dépassé
+n'a été observé sur le parcours retenu.
+
+```powershell
+# $export désigne la racine absolue autorisée, en lecture seule.
+dotnet build .\alundra-casaengine-project-converter.slnx --nologo -v:q --no-restore -clp:ErrorsOnly
+if ($LASTEXITCODE) { throw 'Compilation échouée' }
+$raw = dotnet run --no-build --project .\tools\AlundraEventTranslator -- --census $export 4
+if ($LASTEXITCODE) { throw 'Recensement échoué' }
+$map = ($raw | Out-String | ConvertFrom-Json).Maps[0]
+$map.References | ForEach-Object { '{0}/{1}/{2}:{3} @{4}' -f $_.Layer, $_.Record, $_.Entry.Slot, $_.Entry.Byte, $_.Entry.Offset }
+$map.UnprovenSites | Select-Object SourceSlot, SourceByte, Pc, Opcode, Record
+$filter = 'FullyQualifiedName~Overworld4SignQualificationTests|FullyQualifiedName~BombRockMap10ArcTests|FullyQualifiedName~LiftableBreakProductionTests.P3_TheTypesAtRestOfARealMap|FullyQualifiedName~HitOpcodesTests|FullyQualifiedName~ImmediateLocalDialogueTests|FullyQualifiedName~SharedMenuSpawnQualificationTests|FullyQualifiedName~InoaNightChestQualificationTests'
+dotnet test .\Alundra.Tests --no-build -e "ALUNDRA_DIALOGUE_TEST_EXPORT=$export" --filter $filter --logger 'console;verbosity=detailed'
+```
+
+Le build solution et les **400 tests ciblés** passent, dont ce
+parcours et l'exclusion conservée du panneau.
+
+**Recette en jeu en attente.** Rejoindre à pied le panneau depuis
+une entrée réelle, le lire et le fermer, puis atteindre le côté
+ouest du rocher, lancer la bombe et s'écarter assez pour ne pas
+ramasser les Gildas avant leur retombée. Vérifier la secousse,
+la retombée, la relecture du même panneau, puis quitter/revenir
+par une vraie transition. Le banc ne valide ni ce trajet complet,
+ni la collecte, la persistance ou le rendu en jeu.
+
+**Suite mesurable, non exécutée :** comparer le dispatch réel
+interprété et natif de ce seul `4/Entities/19/F:129`, par activation
+temporaire retirée ensuite, sur les mêmes prises et le témoin.
+Exiger l'absence du seul F cible côté natif et la conservation du
+relais, du cycle et des autres traces. Aucun port ici : les 18
+natifs sur 56 et les 38 exclusions, dont 242 et ce panneau,
+restent inchangés.
+
 ## Reproduire sans publier le rapport brut
 
 Dans PowerShell, depuis le dépôt, désigner l’export autorisé. Les

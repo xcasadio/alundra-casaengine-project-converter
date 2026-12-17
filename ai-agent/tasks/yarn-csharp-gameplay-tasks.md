@@ -598,6 +598,13 @@ Faire du `.yarn` la seule source d'auteur des dialogues et remplacer les événe
 - Aucun port ni qualification de la carte 4 ; 242 reste inchangée.
 - Validation : build solution, 26 cas des bancs et 42 régressions réussis ; diagnostic historique confirmé sans override et refus explicite des chemins invalides. [Procédure et étape mesurable](../../docs/event-entry-census.md#t2253--export-explicite-pour-les-bancs-de-bombe-et-de-repos).
 
+#### 🧪 T2.2.54 — Qualifier le relais et le panneau de la carte 4
+
+- Départ `1ef887b2`. Vérifier le census, les propriétaires et le nœud `Shared_S071` de `4/Entities/19/F:129` sur export autorisé en lecture seule.
+- Rejouer au pad le lancer du jeu pour mesurer le relais `C:145` et le cycle du record 18, puis la prise physique du panneau avant, après et à la revisite, avec témoin sans déclenchement si le harnais le permet.
+- Documenter les états fournis et les limites sans modifier les assertions d'autres bancs ni la production. Aucun port ; 242 reste inchangée.
+- Validation : build solution et 400 tests ciblés réussis. Dix racines et un site dynamique ; lancer, détection, naissance et retombée du record 18 confirmés au pad, trois prises du panneau record 19 et témoin sans naissance. [Procédure et limites](../../docs/event-entry-census.md#t2254--relais-de-bombe-et-sélection-du-panneau-de-la-carte-4). Recette en jeu en attente. Seul un différentiel temporaire du F:129 est proposé.
+
 ### ⏳ T2.3 — Porter les comportements IA restants par famille
 
 - Objectif : remplacer la part d'IA qui dépend encore des programmes PSX, sans réécrire les handlers natifs qui conviennent.
