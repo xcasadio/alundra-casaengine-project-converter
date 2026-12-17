@@ -31,6 +31,10 @@ structure maintenant reviendrait à figer une supposition dans le projet convert
 le blob `Codes` sont donc copiés avec leurs noms de champ et leur ordre source, sous forme
 losslessly re-dérivable.
 
+Pour une migration hors jeu, le [traducteur C#](event-translation.md) lit ce
+format tel quel, pour un sous-ensemble de programmes bien défini. Il ne
+modifie ni l'export ni son interprétation dans le jeu.
+
 `SpriteInfo.Header` porte les champs pointeur/taille des `EventCodes` : les tables contiennent des
 offsets relatifs à l'adresse de chargement PSX du blob, donc sans `EventCodeAddress` et les paires
 pointeur/taille par programme, un offset dans une table ne peut pas être retraduit en index dans

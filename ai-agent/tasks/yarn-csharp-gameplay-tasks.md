@@ -101,13 +101,14 @@ Faire du `.yarn` la seule source d'auteur des dialogues et remplacer les événe
 
 ## Phase 2 — Accélérer et étendre la couverture
 
-### ⏳ T2.1 — Construire le traducteur automatique hors runtime
+### ✅ T2.1 — Construire le traducteur automatique hors runtime
 
 - Objectif : émettre du C# maintenable pour un premier sous-ensemble prouvé, sans produire de traduction partielle silencieuse.
 - Sources : `Alundra/Events/EventProgramRunner.cs`, `docs/formats/events.md`, `docs/intro-programs-389.txt` et traces T0.1.
 - Étapes : décoder les instructions et le graphe de contrôle du sous-ensemble ; mapper aux actions partagées ; générer de manière déterministe et conserver la provenance hors runtime ; produire les diagnostics de refus par programme et site.
 - Validation : compiler la sortie ; comparer ses traces à l'oracle sur branches, boucles et attentes prises en charge ; rejeter une cible invalide, une instruction tronquée ou inconnue, et un appel non résolu ; ne jamais écraser une source maintenue.
 - Commit : `feat(tooling): translate verified event programs to C#`
+- Note de validation (2026-12-17) : [commande, sous-ensemble C/F et refus](../../docs/formats/event-translation.md). La sortie compilée reproduit le corps synthétique de F:140 et les traces par tick de la fixture C pour les branches, la boucle, les attentes et les effets sur les flags et le contrôle. C:140 complet n'est pas traduisible par ce sous-ensemble. Les refus n'écrivent aucun brouillon ; l'invocation CLI préserve une sortie existante. Solution compilée ; 191 tests runtime ciblés (dont 19 du traducteur), 17 tests du convertisseur et 114 tests du générateur sans disque passent. Aucun changement du runtime ni asset original utilisé ; la recette manuelle du pilote reste en attente.
 
 ### ⏳ T2.2 — Porter les événements et la progression des quêtes par lots
 
