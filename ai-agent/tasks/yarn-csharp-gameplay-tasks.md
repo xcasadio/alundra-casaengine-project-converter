@@ -705,6 +705,13 @@ Faire du `.yarn` la seule source d'auteur des dialogues et remplacer les événe
 - Build et régressions ciblées, recomptage des exclusions. Recette en jeu en attente ; conserver les limites et la capture de la retraite ouest seule. Vérifier statiquement si le panneau 6 offre une approche mesurable, sans l'exercer ni l'activer.
 - Validation : build et 399 tests ciblés réussis. Les deux modes concordent hors du seul F aux trois prises, avec `B:129`, `C:150`, le cœur après lecture, un PV perdu et 403 prédicats faux. Aucun contact ni latch du panneau 4 pendant ce parcours ; sa régression à 28 ticks passe séparément. 23 natifs sur 56, 33 exclusions exactes. [Procédure et limites](../../docs/event-entry-census.md#t2268--seul-le-f-du-panneau-5-de-la-carte-9-devient-natif). Le panneau 6 offre une approche sud statique depuis `(924,250,48)`, non exercée.
 
+#### 🧪 T2.2.69 — Qualifier le panneau 6 de la carte 9 sans activation
+
+- Départ `04f9718c`. Vérifier `9/Entities/6/F:131 @160 → Shared_S030` (`0x1E`, mode 0 sans rotation), puis le contact et le latch au pad depuis `(924,250,48)` sans injection.
+- Si la prise fonctionne, rejouer les prises avant et après `C:150` et à la revisite, mesurer le cycle du cœur et les PV et conserver le témoin sans naissance. En cas de blocage, relever le premier écart sans forcer la sélection.
+- Aucun port ; les panneaux 4 et 5 conservent leurs différentiels distincts. Build et régressions ciblées, recette en jeu en attente ; la retraite ouest seule reste non qualifiée.
+- Validation : build et 400 tests ciblés réussis. Contact et latch au pad dès le troisième tick, `F @160/163` aux trois prises. Avec 30 ticks au nord, le cœur naît au tick 343, retombe au tick 371 et reste après lecture ; le héros perd un PV et le témoin garde 403 prédicats faux. [Mesures, procédure et limites](../../docs/event-entry-census.md#t2269--qualification-au-pad-du-panneau-6-de-la-carte-9). Différentiel temporaire distinct proposé, recette en jeu en attente.
+
 ### ⏳ T2.3 — Porter les comportements IA restants par famille
 
 - Objectif : remplacer la part d'IA qui dépend encore des programmes PSX, sans réécrire les handlers natifs qui conviennent.

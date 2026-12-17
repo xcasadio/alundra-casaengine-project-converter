@@ -3523,6 +3523,62 @@ ni propriété de sol ; le bord à l'est est à Z=64 et la rangée 13 au
 nord atteint Z=80. Le contact, le latch et la prise restent à mesurer
 au pad. Aucun jeu ni éditeur n'a été lancé.
 
+## T2.2.69 : qualification au pad du panneau 6 de la carte 9
+
+Sur l'export en lecture seule, `9/Entities/6/F:131 @160`
+contient `0D 1E 00 FF` (mode 0 sans rotation). Le test vérifie
+`Shared_S030` dans la source et le programme Yarn compilé, puis
+compare la page affichée à `line:Shared_S030_p0`.
+
+Le premier essai, sans relais, confirme l'approche sud : depuis
+`(924,250,48)`, trois ticks de Haut donnent le contact à
+`(924,247,48)`. Carré sélectionne et verrouille le record 6 sans
+injection ; le vrai dispatch par défaut trace `0x0D @160` et
+`0xFF @163`. Le panneau reste interprété. Le replay complet retrouve
+ces deux instructions aux trois prises, aux ticks 3, 375 et 3
+(avant/après `C:150`, puis à la revisite reconstruite), et aucun
+autre F. Même page, direction 0 inchangée, `MenuOpen` plutôt que
+`MessageBox`, fermeture au pad aux ticks 55, 427 et 55, contrôle
+libre au tick suivant. `B:129 @64` reste tracé.
+
+Après la première lecture, le banc fournit la pose `(794,584,48)`.
+Le lancer au pad libère la bombe à `(801,584,84)` ; 60 ticks à
+l'ouest puis 30 au nord amènent le héros à `(778,536,48)` avant
+l'explosion. Sans repositionnement pendant le relais, la mèche expire
+au tick 301 à `(835,584,48)`. `C:150` exécute `0x62 @98`, puis
+`0x95 @102` détecte au tick 318. Le cœur record 23 naît au tick 343
+à `(852,600,112)`. Après l'impulsion, il retombe à `(794,561,48)` ;
+le test du sol et la fin de C ont lieu au tick 371. Le héros finit à
+`(771,536,48)` et ses PV passent de 10 à 9. Le cœur reste présent
+et normal après la seconde lecture. Mesurés pour le panneau 6, ces
+ticks ne sont pas ceux des panneaux 4 et 5. À la revisite sans bombe,
+403 prédicats restent faux et aucun cœur ne naît.
+
+Reprendre `$export` de T2.2.57 :
+
+```powershell
+dotnet build .\alundra-casaengine-project-converter.slnx --nologo -v:q --no-restore -clp:ErrorsOnly
+if ($LASTEXITCODE) { throw 'Compilation échouée' }
+dotnet test .\Alundra.Tests --no-build -e "ALUNDRA_DIALOGUE_TEST_EXPORT=$export" `
+    --filter 'FullyQualifiedName~Overworld9SignQualificationTests' --logger 'console;verbosity=detailed'
+```
+
+Le build et les **400 tests ciblés** du filtre T2.2.57 complété
+par le banc de la carte 9 passent. Le panneau 4 reste natif avec
+son différentiel à 28 ticks au nord,
+et le panneau 5 avec le sien à 30 ticks. Aucun port ici ; les
+cartes 20, 242 et 407 sont inchangées. Ce replay justifie un
+**différentiel distinct** du seul F du panneau 6 avant tout port.
+
+**Recette en jeu en attente (🧪).** Les déplacements au pad sont
+locaux, depuis des poses fournies pour lire le panneau et lancer la
+bombe. La revisite est reconstruite : trajet continu, transition,
+collecte, persistance et rendu restent à vérifier. La retraite ouest
+seule reste non qualifiée ; si le cœur reste suspendu, reprendre la
+[capture de T2.2.64](#t2264--différentiel-natiflegacy-du-panneau-4-de-la-carte-9)
+et la comparer à la retraite nord mesurée ici sans déplacer le héros
+ni le cœur pendant le relais. Aucun jeu ni éditeur lancé.
+
 ## Reproduire sans publier le rapport brut
 
 Dans PowerShell, depuis le dépôt, désigner l’export autorisé. Les

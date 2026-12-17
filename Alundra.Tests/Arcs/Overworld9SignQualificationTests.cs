@@ -32,6 +32,7 @@ public sealed class Overworld9SignQualificationTests(ITestOutputHelper output)
     private const int LaunchX = 794, LaunchY = 584, LaunchZ = 48;
     private static readonly SignSite Panel4 = new(4, 129, 152, 0x1d, (732, 472, 48), (724, 490, 48), NorthRetreatTicks: 28);
     private static readonly SignSite Panel5 = new(5, 130, 156, 0x1c, (300, 760, 48), (304, 778, 48), NorthRetreatTicks: 30);
+    private static readonly SignSite Panel6 = new(6, 131, 160, 0x1e, (924, 232, 48), (924, 250, 48), NorthRetreatTicks: 30);
 
     [Fact]
     public void Map9NativeSignMatchesLegacyAroundTheHeartRelayAndOnRevisit() =>
@@ -41,16 +42,22 @@ public sealed class Overworld9SignQualificationTests(ITestOutputHelper output)
     public void Map9NativePanel5MatchesLegacyAroundTheHeartRelayAndOnRevisit() =>
         AssertDispatchMatchesLegacy(Panel5);
 
+    [Fact]
+    public void Map9SelectsTheInterpretedPanel6AroundTheHeartRelayAndOnRevisit()
+    {
+        var export = DialogueTestAssets.FindExportRoot();
+        var page = ReadSignPage(export, Panel6);
+        RunVisits(export, Panel6, page, expectNative: false);
+    }
+
     private void AssertDispatchMatchesLegacy(SignSite site)
     {
         var export = DialogueTestAssets.FindExportRoot();
         var page = ReadSignPage(export, site);
-        var legacy = RunVisits(export, site, page, native: false);
-        var native = RunVisits(export, site, page, native: true);
+        var legacy = RunVisits(export, site, page, expectNative: false, dispatchEnabled: false);
+        var native = RunVisits(export, site, page, expectNative: true);
         AssertSameVisit(legacy.First, native.First);
         AssertSameVisit(legacy.Revisit, native.Revisit);
-        var direction = legacy.First.Takes[0].DirectionAtContact;
-        Assert.All(legacy.First.Takes.Concat(legacy.Revisit.Takes), take => Assert.Equal(direction, take.DirectionAtContact));
     }
 
     private static string ReadSignPage(string export, SignSite site)
@@ -72,25 +79,27 @@ public sealed class Overworld9SignQualificationTests(ITestOutputHelper output)
         return DialogueCapturePresenter.ToFont3Text(YarnLineTextParser.Parse(rawPage));
     }
 
-    private (Visit First, Visit Revisit) RunVisits(string export, SignSite site, string page, bool native)
+    private (Visit First, Visit Revisit) RunVisits(string export, SignSite site, string page, bool expectNative, bool dispatchEnabled = true)
     {
         Visit first;
-        using (var arc = Enter(export, site, native, out var frames))
+        using (var arc = Enter(export, site, dispatchEnabled, out var frames))
         {
             var sign = FindSign(arc, site);
-            var before = OpenSign(arc, sign, site, page, native);
+            var before = OpenSign(arc, sign, site, page, expectNative);
             AssertWaiting(arc);
             var relay = new List<RelayObservation>();
             var child = ReplayBomb(arc, site.NorthRetreatTicks, relay);
             Assert.Same(sign, FindSign(arc, site));
-            var after = OpenSign(arc, sign, site, page, native);
+            var after = OpenSign(arc, sign, site, page, expectNative);
             Assert.Same(child, arc.EntityByRecord(Heart));
             Assert.Equal(EntityStatus.Normal, child.Status);
-            first = CaptureVisit(arc, site, [before, after], frames, relay, falseChecks: 0, native);
+            first = CaptureVisit(arc, site, [before, after], frames, relay, falseChecks: 0, expectNative);
         }
 
-        using var revisit = Enter(export, site, native, out var revisitFrames);
-        var reopened = OpenSign(revisit, FindSign(revisit, site), site, page, native);
+        using var revisit = Enter(export, site, dispatchEnabled, out var revisitFrames);
+        var reopened = OpenSign(revisit, FindSign(revisit, site), site, page, expectNative);
+        var direction = first.Takes[0].DirectionAtContact;
+        Assert.All(first.Takes.Append(reopened), take => Assert.Equal(direction, take.DirectionAtContact));
         AssertWaiting(revisit);
         var rock = Assert.IsType<EntityScriptProxy>(revisit.EntityByRecord(Rock));
         int checks = 0;
@@ -112,7 +121,7 @@ public sealed class Overworld9SignQualificationTests(ITestOutputHelper output)
         AssertWaiting(revisit);
         Assert.DoesNotContain(revisit.Entities, e => e.SpriteType == 2);
         output.WriteLine($"Negative visit: {checks} false checks and no birth.");
-        return (first, CaptureVisit(revisit, site, [reopened], revisitFrames, [], checks, native));
+        return (first, CaptureVisit(revisit, site, [reopened], revisitFrames, [], checks, expectNative));
     }
 
     private EntityScriptProxy ReplayBomb(ArcRun arc, int northRetreatTicks, List<RelayObservation> observations)
@@ -222,12 +231,12 @@ public sealed class Overworld9SignQualificationTests(ITestOutputHelper output)
         Assert.Equal(new[] { 0x8e, 0x8f, 0x8b, 0x5b, 0x5e, 0x59, 0xff }, arc.Trace
             .Where(t => t.Slot == C && t.ProgramStart == RockC && t.Opcode is 0x8e or 0x8f or 0x8b or 0x5b or 0x5e or 0x59 or 0xff)
             .Select(t => t.Opcode));
+        output.WriteLine($"C:150 ends at frame {arc.Trace.Last(t => t is { Slot: C, ProgramStart: RockC, Pc: End }).Frame}; "
+            + $"hero {Position(arc.Hero)}, HP {health} -> {ArcRun.State.PlayerStats.Hp}, heart status {child.Status}.");
         Assert.Same(child, Assert.Single(arc.Entities, e => e.EntityRefId == Heart));
         Assert.Equal(EntityStatus.Normal, child.Status);
         Assert.Equal(0u, child.TargetAnimationId);
         Assert.Equal(health - 1, ArcRun.State.PlayerStats.Hp);
-        output.WriteLine($"C:150 ends at frame {arc.Trace.Last(t => t is { Slot: C, ProgramStart: RockC, Pc: End }).Frame}; "
-            + $"hero {Position(arc.Hero)}, HP {health} -> {ArcRun.State.PlayerStats.Hp}.");
         Assert.DoesNotContain(arc.Trace, t => t.Slot == F && t.Frame >= launched.ThrowFrame);
         return child;
     }
