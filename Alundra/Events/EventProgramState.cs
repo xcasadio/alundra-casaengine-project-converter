@@ -51,6 +51,7 @@ public sealed class EventProgramState
     internal EventProgramRunner.ShipSailorPatrolProgress ShipSailorPatrol;
     internal EventProgramRunner.ShipGullProgress ShipGull;
     internal EventProgramRunner.ShipCrewProgress ShipCrew;
+    internal EventProgramRunner.Map168InteractionStage Map168Interaction;
 
     public void CopyFrom(EventProgramState other)
     {
@@ -68,5 +69,6 @@ public sealed class EventProgramState
         ShipSailorPatrol = other.ShipSailorPatrol;
         ShipGull = other.ShipGull;
         ShipCrew = other.ShipCrew;
+        Map168Interaction = other.Map168Interaction;
     }
 }

@@ -19,10 +19,14 @@ public sealed class Map168InteractionTests
     private const int Map = 168, Record = 2, Local = 131;
     private const int C = ScriptHelper.ProgramCTick, F = ScriptHelper.ProgramFInteract;
     private const uint Latch = 0x8002, LatchMask = 1u << 2, NeighborMask = 1u << 3;
-    private const int WaitPc = 2, DialoguePc = 5, ClearPc = 8, JumpPc = 11, InteractPc = 16, EndPc = 24;
+    private const uint Locked = GameState.PlayerControlBits.ControlLocked, Box = GameState.PlayerControlBits.MessageBox;
+    private const uint OtherControl = GameState.PlayerControlBits.ForcedWeapon;
+    private const int WaitPc = 1, LockPc = 4, AnimationPc = 5, FacePc = 8, DialoguePc = 10;
+    private const int ClearPc = 13, UnlockPc = 16, JumpPc = 17, InteractPc = 24, EndPc = 32;
+    private const string LocalNode = "M168_S002";
 
     [Fact]
-    public void InteractionResumesTheSameLegacyWaitAndRetriesABusyDialogueWithoutAnotherPick()
+    public void NativeInteractionMatchesLegacyTicksAndRetriesOnlyTheBusyDialogue()
     {
         var legacy = new Scene(false);
         var native = new Scene(true);
@@ -31,14 +35,15 @@ public sealed class Map168InteractionTests
         {
             scene.GameState.AddFlag(2, LatchMask); // The same index in the persistent bank is not the latch.
             scene.GameState.AddFlag(0x8003, NeighborMask);
+            scene.GameState.PlayerControlFlags = OtherControl;
             scene.Runner.SharedProgramStateForTests.Result = 41;
         }
 
         Step();
-        Assert.Equal(new[] { (C, 0), (C, WaitPc) }, native.Trace);
+        Assert.Equal(new[] { (C, 0), (C, WaitPc) }, legacy.Trace);
         Assert.False(native.Requested);
         Step();
-        Assert.Equal((C, WaitPc), Assert.Single(native.Trace));
+        Assert.Equal((C, WaitPc), Assert.Single(legacy.Trace));
         foreach (var scene in pair)
         {
             scene.Dialogue.IsOpen = true;
@@ -49,8 +54,7 @@ public sealed class Map168InteractionTests
         Step(F);
         Assert.True(native.Requested);
         Assert.Equal((F, InteractPc), legacy.Trace[0]);
-        Assert.Empty(native.Trace);
-        Assert.Equal(WaitPc, native.Actor.EventProgramState.CodeIndex);
+        Assert.Equal(WaitPc, legacy.Actor.EventProgramState.CodeIndex);
         foreach (var scene in pair)
         {
             Assert.Null(scene.ActiveCollisionEntity);
@@ -63,21 +67,35 @@ public sealed class Map168InteractionTests
         }
 
         Step();
-        Assert.Equal(new[] { (C, WaitPc), (C, DialoguePc) }, native.Trace);
+        Assert.Equal(new[] { (C, WaitPc), (C, LockPc), (C, AnimationPc), (C, FacePc), (C, 9), (C, DialoguePc) }, legacy.Trace);
+        var facing = ScriptHelper.GetDirectionToTarget(native.PlayerEntity.PosX, native.PlayerEntity.PosY);
         Assert.Equal(73u, native.Actor.TargetAnimationId);
-        Assert.Equal(8u, native.Actor.TargetDirection);
+        Assert.Equal(facing, native.Actor.TargetDirection);
+        Assert.Equal(0u, native.PlayerEntity.TargetAnimationId);
+        Assert.Equal(OtherControl | Locked, native.GameState.PlayerControlFlags);
+        Assert.Equal((1, 0), (native.SpeakerCalls, native.OpenCalls));
         Assert.True(native.Requested);
 
         foreach (var scene in pair)
         {
+            scene.PlayerEntity.PosY = -scene.PlayerEntity.PosY;
+            scene.PlayerEntity.TargetAnimationId = 63;
             scene.RequestInteraction();
         }
 
         Step(F);
-        Assert.Equal(DialoguePc, native.Actor.EventProgramState.CodeIndex);
+        Assert.Equal(DialoguePc, legacy.Actor.EventProgramState.CodeIndex);
+        Assert.Equal((1, 0), (native.SpeakerCalls, native.OpenCalls));
+        foreach (var scene in pair)
+        {
+            scene.Actor.TargetDirection = 24;
+        }
+
         Step();
-        Assert.Equal((C, DialoguePc), Assert.Single(native.Trace));
-        Assert.True(native.Requested);
+        Assert.Equal((C, DialoguePc), Assert.Single(legacy.Trace));
+        Assert.Equal((2, 0), (native.SpeakerCalls, native.OpenCalls));
+        Assert.Equal(facing, native.Actor.TargetDirection);
+        Assert.Equal(63u, native.PlayerEntity.TargetAnimationId);
 
         foreach (var scene in pair)
         {
@@ -85,22 +103,30 @@ public sealed class Map168InteractionTests
         }
 
         Step();
-        Assert.Equal(new[] { (C, DialoguePc), (C, ClearPc), (C, JumpPc), (C, 0), (C, WaitPc) }, native.Trace);
+        Assert.Equal(new[] { (C, DialoguePc), (C, ClearPc), (C, UnlockPc), (C, JumpPc), (C, WaitPc) }, legacy.Trace);
+        Assert.Equal((3, 1), (native.SpeakerCalls, native.OpenCalls));
+        Assert.Equal((LocalNode, 1, true, OtherControl | Locked), native.LastOpen);
+        Assert.True(native.Dialogue.IsOpen);
+        Assert.Equal(OtherControl | Box, native.GameState.PlayerControlFlags);
         Assert.False(native.Requested);
         Step();
-        Assert.Equal((C, WaitPc), Assert.Single(native.Trace));
+        Assert.Equal((C, WaitPc), Assert.Single(legacy.Trace));
         Assert.Equal(LatchMask, native.GameState.GetFlag(2) & LatchMask);
         Assert.Equal(NeighborMask, native.GameState.GetFlag(0x8003) & NeighborMask);
 
         foreach (var scene in pair)
         {
+            scene.CloseDialogue();
             scene.RequestInteraction();
         }
 
         Step(F);
         Step();
         Assert.False(native.Requested);
-        Assert.Equal((C, WaitPc), native.Trace[0]);
+        Assert.Equal((C, WaitPc), legacy.Trace[0]);
+        Assert.Equal((4, 2), (native.SpeakerCalls, native.OpenCalls));
+        Assert.Equal(0u, native.PlayerEntity.TargetAnimationId);
+        Assert.NotEqual(facing, native.Actor.TargetDirection);
 
         void Step(int slot = C)
         {
@@ -111,15 +137,12 @@ public sealed class Map168InteractionTests
             }
 
             Assert.Equal(legacy.Observe(), native.Observe());
-            if (slot == C)
-            {
-                Assert.Equal(legacy.Trace, native.Trace);
-            }
+            Assert.Empty(native.Trace);
         }
     }
 
     [Fact]
-    public void AnIneligiblePickCannotSetTheLatchAndMapEntryClearsAnUnconsumedRequest()
+    public void AnIneligiblePickCannotSetTheLatchAndRevisitDoesNotResumeAPendingDialogue()
     {
         foreach (var enabled in new[] { false, true })
         {
@@ -138,6 +161,10 @@ public sealed class Map168InteractionTests
             scene.Step();
             Assert.True(scene.Requested);
             Assert.Equal(F, scene.Actor.MapEventProgramId);
+            scene.Dialogue.IsOpen = true;
+            scene.Step();
+            Assert.Equal((1, 0), (scene.SpeakerCalls, scene.OpenCalls));
+            Assert.True(scene.Requested);
             scene.GameState.AddFlag(2, LatchMask);
             scene.GameState.InteractLatchEntity = scene.Actor;
             scene.GameState.InstallForMapEntry();
@@ -147,7 +174,12 @@ public sealed class Map168InteractionTests
 
             var revisit = new Scene(enabled, gameState: scene.GameState);
             revisit.Step();
-            Assert.Equal(new[] { (C, 0), (C, WaitPc) }, revisit.Trace);
+            Assert.Equal(0, revisit.SpeakerCalls);
+            Assert.False(revisit.Requested);
+            revisit.RequestInteraction();
+            revisit.Step();
+            revisit.Step();
+            Assert.Equal((1, 1), (revisit.SpeakerCalls, revisit.OpenCalls));
             Assert.False(revisit.Requested);
         }
     }
@@ -159,7 +191,12 @@ public sealed class Map168InteractionTests
     [InlineData(Map, 3, F, Local, InteractPc)]
     [InlineData(Map, Record, F, 3, InteractPc)]
     [InlineData(Map, Record, F, 132, EndPc)]
-    [InlineData(Map, Record, C, Local, 0)]
+    [InlineData(167, Record, C, Local, 0)]
+    [InlineData(389, Record, C, Local, 0)]
+    [InlineData(Map, 1, C, Local, 0)]
+    [InlineData(Map, 3, C, Local, 0)]
+    [InlineData(Map, Record, C, 3, 0)]
+    [InlineData(Map, Record, C, 132, EndPc)]
     [InlineData(Map, Record, ScriptHelper.ProgramALoad, Local, EndPc)]
     [InlineData(Map, Record, ScriptHelper.ProgramBMap, Local, EndPc)]
     [InlineData(Map, Record, ScriptHelper.ProgramDTouch, Local, EndPc)]
@@ -179,10 +216,11 @@ public sealed class Map168InteractionTests
         {
             GameState = gameState ?? new GameState();
             const int low = (int)(Latch & 0xFF), high = (int)(Latch >> 8);
-            // Synthetic loop and interaction, not copies of either source program.
+            // Synthetic layout with extra no-ops and distinct offsets.
             int[] codes =
             [
-                0x1A, 73, 0x36, low, high, 0x0D, 0x87, 0, 0x06, low, high, 0x02, 245, 255, 0xFF, 0xFF,
+                0x01, 0x36, low, high, 0x10, 0x59, 0x81, 0, 0x27, 0x01, 0x0D, 0x82, 1, 0x06, low, high,
+                0x11, 0x02, 240, 255, 0xFF, 0xFF, 0xFF, 0xFF,
                 0x05, low, high, 0x02, 4, 0, 0xFF, 0xFF, 0xFF,
             ];
             var sentinelTable = new[] { EndPc, EndPc, EndPc, EndPc };
@@ -191,7 +229,7 @@ public sealed class Map168InteractionTests
                 MapIndex = map,
                 EventCodesATable = sentinelTable,
                 EventCodesBTable = sentinelTable,
-                EventCodesCTable = [0, 0, 0, 0],
+                EventCodesCTable = [EndPc, EndPc, EndPc, 0, EndPc],
                 EventCodesDTable = sentinelTable,
                 EventCodesETable = sentinelTable,
                 EventCodesFTable = [EndPc, EndPc, EndPc, InteractPc, EndPc],
@@ -201,6 +239,7 @@ public sealed class Map168InteractionTests
                 Map168InteractionEnabled = native,
                 ShipSailorsEnabled = native,
                 Sailor12Enabled = native,
+                MapDialogueAsset = DialogueTestAssets.BuildMultiNode("Synthetic", (LocalNode, ["Fixture"])),
             };
             Runner.TraceSink = step => Trace.Add((step.ProgramSlot, step.CodeIndex));
             Actor = new EntityScriptProxy
@@ -209,17 +248,37 @@ public sealed class Map168InteractionTests
                 EntityRefId = record,
                 Status = EntityStatus.Normal,
                 TargetDirection = 8,
+                TargetAnimationId = 73,
                 ForceX = 91,
             };
             Actor.ProgramIndexes[C] = Actor.ProgramIndexes[F] = Local;
+            Dialogue = new FakeDialogueDirector
+            {
+                OnOpenSpeaker = speaker =>
+                {
+                    Assert.Same(Actor, speaker);
+                    SpeakerCalls++;
+                },
+                OnOpen = (asset, node, mode) =>
+                {
+                    Assert.Same(Runner.MapDialogueAsset, asset);
+                    OpenCalls++;
+                    LastOpen = (node, mode, Requested, GameState.PlayerControlFlags);
+                    Dialogue.IsOpen = true;
+                    GameState.PlayerControlFlags |= Box;
+                },
+            };
         }
 
         public EventProgramRunner Runner { get; }
         IEventProgramRunner IScriptHost.Runner => Runner;
         public GameState GameState { get; }
         public EntityScriptProxy Actor { get; }
-        public EntityScriptProxy PlayerEntity { get; } = new() { IsPlayer = true };
-        public FakeDialogueDirector Dialogue { get; } = new();
+        public EntityScriptProxy PlayerEntity { get; } = new() { IsPlayer = true, PosY = 0x100000, TargetAnimationId = 42 };
+        public FakeDialogueDirector Dialogue { get; }
+        public int SpeakerCalls { get; private set; }
+        public int OpenCalls { get; private set; }
+        public (string? Node, int Mode, bool Requested, uint Control) LastOpen { get; private set; }
         IDialogueDirector IEntityWorldContext.DialogueDirector => Dialogue;
         public List<(int Slot, int Pc)> Trace { get; } = new();
         public EntityScriptProxy? ActiveCollisionEntity { get; set; }
@@ -248,9 +307,16 @@ public sealed class Map168InteractionTests
             Actor.TickPrograms();
         }
 
-        public (bool Requested, int COffset, int ScriptCalls, uint Control, uint Animation, uint Direction) Observe() =>
-            (Requested, Actor.EventProgramState.CodeIndex, Runner.ScriptRunCount, GameState.PlayerControlFlags,
-                Actor.TargetAnimationId, Actor.TargetDirection);
+        public void CloseDialogue()
+        {
+            Dialogue.IsOpen = false;
+            GameState.PlayerControlFlags &= ~Box;
+        }
+
+        public (bool Requested, int Calls, uint Control, uint Animation, uint Direction, uint HeroAnimation,
+            int Speakers, int Opens, (string? Node, int Mode, bool Requested, uint Control) LastOpen) Observe() =>
+            (Requested, Runner.ScriptRunCount, GameState.PlayerControlFlags, Actor.TargetAnimationId,
+                Actor.TargetDirection, PlayerEntity.TargetAnimationId, SpeakerCalls, OpenCalls, LastOpen);
 
         public int LogicTicksThisFrame(float elapsedTime) => 1;
         public EntityScriptProxy? SpawnEntityByRecordId(EntityScriptProxy logicEntity, int entityRecordId) => throw new NotSupportedException();

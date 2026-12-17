@@ -100,44 +100,63 @@ sur les corps parcourus. Cela n’étend pas le parcours aux dépendances
 globales, à l’IA de sprite ou à des chemins non décodés depuis une
 entrée connue. Aucun de ces nombres n’est un taux de couverture gameplay.
 
-## Lot T2.2.14 : carte 168, record 2, F:131 seul
+## Carte 168 : fermeture du dispatch connu
 
 Le calque `Entities` déclare seulement deux références sur cette carte,
 toutes deux sur le record 2 : C:131 à l’offset 64 et F:131 à l’offset
 92. Les deux entrées pointent dans le blob, le bit de chargement du
 record est posé, et aucun site de réaffectation ou de naissance ni
-diagnostic de décodage n’est remonté sur cette carte.
+diagnostic de décodage n’est remonté sur cette carte. La garde native
+vérifie la carte, le record, le slot et l’octet local complet (`131`, pas
+l’octet global `3`).
 
-T2.1 a généré le corps F:131 entier : il pose le flag temporaire d’index 2
-et termine dans le même appel, sans attente ni écriture du contrôle joueur.
-Le port relu emploie l’aide commune des flags, après le préambule F qui remet
-à zéro les forces horizontales du héros et préserve les cibles d’animation
-et de direction de C. La garde vérifie la carte, le record, le slot et
-l’octet local complet (`131`, pas l’octet global `3`).
+| Référence connue | Dispatch | Exercé sur fixture synthétique |
+| --- | --- | --- |
+| `Entities/2/F:131` | Natif depuis T2.2.14. Corps entier accepté par T2.1 : pose le flag temporaire d’index 2 et termine dans le même appel. | Une prise par signal, refus si l’acteur est bloqué, forces horizontales du héros effacées, autres flags et reprise de C préservés. |
+| `Entities/2/C:131` | Natif depuis T2.2.15. Port manuel : T2.1 refuse la sélection d’animation du héros. | Attente et reprise au tick, animation, orientation, ouverture différée et ordre des effets, nouvelle interaction et revisite. |
 
-C:131 reste interprété : T2.1 le refuse dès la sélection d’animation. Il
-attend le **même flag**, puis poursuit ses effets de direction, de dialogue
-et de contrôle. L’effacement du flag suit l’instruction de dialogue : si
-la boîte est déjà occupée, C reprend sur cette instruction sans revenir
-à l’attente du flag. C reboucle ensuite à son entrée. Le compagnon
-`.events.json` reste requis au chargement et pour C ; aucune des six
-cartes aux références non résolues n’est modifiée.
+C attend **le flag posé par F**. Au premier tick qui le voit, C verrouille
+le contrôle du script, sélectionne l’animation de repos du héros et oriente
+l’acteur logique vers lui, avant de tenter le dialogue local, en mode boîte
+de message. Si la boîte est occupée, le prochain tick C reprend seulement
+à l’ouverture (offset 72), y compris la préparation du locuteur. Ni le
+verrou ni le flag ne sont libérés pendant cette attente ; une nouvelle
+prise de F ne redémarre pas C. Une fois l’ouverture acceptée, C efface
+le flag, libère le verrou du script et revient à l’attente dans le même
+tick. Il n’attend pas la fermeture : la boîte conserve son propre bit
+de contrôle.
 
-La [fixture synthétique](../Alundra.Tests/Arcs/Map168InteractionTests.cs)
-compare natif et legacy sur la sélection F (une fois par signal), le refus
-sur un acteur bloqué, le maintien de la continuation C pendant F et une
-seconde interaction pendant le dialogue occupé. Elle vérifie la reprise,
-le réarmement de l’attente, la préservation des flags voisins et persistants,
-la remise à zéro des temporaires à la revisite, et le repli des autres
-cartes, records, slots et octets. Le dialogue est simulé : cela ne prouve pas
-le spawn réel, l’affichage Yarn ni la restitution effective du contrôle.
+La [fixture](../Alundra.Tests/Arcs/Map168InteractionTests.cs) compare les
+deux slots natifs aux deux slots legacy à chaque tick, avec un présentateur
+simulé et un nœud Yarn synthétique. Elle contrôle le repli des autres
+cartes, records, slots et octets. **Deux références sur deux** de l’export
+recensé sélectionnent le natif ; ce n’est pas une preuve de couverture
+gameplay. Le compagnon `.events.json` reste requis au chargement et pour
+les dispatchs legacy ; aucune des six cartes aux références non résolues
+n’est modifiée.
 
 **Recette en jeu non exécutée (🧪).** Sur une entrée autorisée dans la
-carte 168, confirmer le spawn du record 2, l’absence de dialogue sans
-interaction, puis le déclenchement au contact et le retour du contrôle.
-Recommencer après fermeture, puis après sortie et retour sur la carte :
-aucune demande antérieure ne doit déclencher le dialogue. Le bit de
-chargement recensé ne suffit pas à prouver les préconditions de cette recette.
+carte 168, confirmer le spawn du record 2 et l’absence de dialogue sans
+interaction. Interagir au contact : vérifier l’animation et l’orientation,
+l’affichage Yarn, puis le retour du contrôle à la fermeture. Si un
+scénario autorisé permet de présenter une boîte déjà occupée, confirmer
+une seule ouverture après libération, sans rejouer animation ni orientation.
+Répéter après fermeture, puis après sortie et retour : aucune demande
+antérieure ne doit déclencher le dialogue. Le bit de chargement ne suffit
+pas à prouver le spawn ou l’éligibilité en jeu.
+
+### Regrouper les prochains lots par famille
+
+Partir des propriétaires recensés dont tous les corps et dépendances sont
+résolus. Regrouper les paires C/F si une comparaison des effets et du
+graphe d’exécution confirme les mêmes cibles, points d’attente/reprise et
+ordre d’animation, dialogue, flags et contrôle. Ne paramétrer que les
+différences d’opérandes vérifiées (par exemple le flag ou le nœud local) ;
+garder une garde exacte par tuple et une comparaison par variante. Un
+même numéro de programme, le statut « candidat T2.1 » de F ou une même
+suite d’opérations sans les pauses ne suffisent pas à former une famille.
+Laisser à part les références globales, réaffectées ou dynamiques non
+résolues, et toute différence de contrôle ou de reprise non expliquée.
 
 ## Reproduire sans publier le rapport brut
 
@@ -202,8 +221,9 @@ if ($LASTEXITCODE) { throw 'Recensement 168 échoué' }
         @{n='Offset';e={$_.Entry.Offset}}, @{n='Translation';e={$_.Entry.Translation}}
 ```
 
-Pour confirmer que T2.1 produit le corps F entier, utiliser un brouillon
-hors de l’export, à relire localement puis à effacer sans le publier :
+Pour confirmer le refus T2.1 de C à l’animation et la génération du corps
+F entier, utiliser un brouillon hors de l’export, à relire localement puis
+à effacer sans le publier :
 
 ```powershell
 $index = Get-Content (Join-Path $export 'Maps\world-index.json') -Raw | ConvertFrom-Json
@@ -212,14 +232,22 @@ $stem = [IO.Path]::GetFileNameWithoutExtension($world)
 $companion = Join-Path (Split-Path $world) "events\$stem.events.json"
 $draft = Join-Path ([IO.Path]::GetTempPath()) "$([guid]::NewGuid()).cs"
 try {
+    $refusal = dotnet run --no-build --project $tool -- $companion C 131 $draft 2>&1
+    if ($LASTEXITCODE -ne 1 -or (Test-Path -LiteralPath $draft) -or ($refusal | Out-String) -notmatch '(?i)0x59') {
+        throw "Refus attendu de C:131 à la sélection d’animation"
+    }
     dotnet run --no-build --project $tool -- $companion F 131 $draft
     if ($LASTEXITCODE) { throw 'Traduction F:131 échouée' }
     # Relire le brouillon local avant sa suppression.
 } finally {
     if (Test-Path -LiteralPath $draft) { Remove-Item -LiteralPath $draft }
 }
-dotnet test .\Alundra.Tests\Alundra.Tests.csproj --no-build --filter 'FullyQualifiedName~Map168InteractionTests|FullyQualifiedName~ShipIntroTests|FullyQualifiedName~ShipSailorInteractionTests|FullyQualifiedName~Sailor12PilotTests|FullyQualifiedName~EventTranslatorTests'
+dotnet test .\Alundra.Tests\Alundra.Tests.csproj --no-build --filter '(FullyQualifiedName~Map168InteractionTests|FullyQualifiedName~ShipIntroTests|FullyQualifiedName~ShipSailorInteractionTests|FullyQualifiedName~Sailor12PilotTests|FullyQualifiedName~EventTranslatorTests|FullyQualifiedName~DialogueOpcodeDispatchTests|FullyQualifiedName~DialogueSpeakerOpcodeTests)&FullyQualifiedName!~Corpus_The31Sites&FullyQualifiedName!~Choice_0x44_First'
 ```
+
+Les trois cas exclus des suites dialogue requièrent un export réel à un
+emplacement recherché par le harnais ; ils n’ont pas été exécutés avec
+cette précondition.
 
 La CLI échoue sans rapport partiel si une carte est rejetée. Pour un
 autre export, en cas d’échec global, relancer par ID indexé et compter

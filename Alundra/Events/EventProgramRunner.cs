@@ -226,6 +226,7 @@ public sealed partial class EventProgramRunner : IEventProgramRunner
                     : patrolDistance > 0 ? state.ShipSailorPatrol.Started
                     : shipGull.HasValue ? state.ShipGull.Stage != ShipGullStage.Start
                     : shipCrewRelay.HasValue ? state.ShipCrew.Started
+                    : map168Interaction ? state.Map168Interaction != Map168InteractionStage.Start
                     : state.Codes != null;
                 if (resumed && entity.MapEventProgramId != ScriptHelper.ProgramCTick)
                 {
@@ -362,7 +363,15 @@ public sealed partial class EventProgramRunner : IEventProgramRunner
 
         if (map168Interaction)
         {
-            RunMap168Interaction(state);
+            if (programSlot == ScriptHelper.ProgramCTick)
+            {
+                RunMap168InteractionTick(entity.LogicEntity ?? entity, state);
+            }
+            else
+            {
+                RunMap168Interaction(state);
+            }
+
             return;
         }
 
@@ -611,6 +620,7 @@ public sealed partial class EventProgramRunner : IEventProgramRunner
         state.ShipSailorPatrol = default;
         state.ShipGull = default;
         state.ShipCrew = default;
+        state.Map168Interaction = default;
     }
 
     private void SetPlayerControlLocked(bool locked)

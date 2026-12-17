@@ -226,7 +226,14 @@ Faire du `.yarn` la seule source d'auteur des dialogues et remplacer les événe
 - Entrée : seul `Entities/2/F:131` sur la carte `168` ; confirmer corps, proposition T2.1 et dépendance de C:131 à partir de l'export autorisé en lecture seule.
 - Validation : comparer la prise d'interaction, l'écriture temporaire et la reprise de C:131 (resté legacy), ainsi que les replis hors du propriétaire exact, sur fixtures synthétiques. Garder le compagnon, ne toucher ni aux six cartes non résolues ni à T2.3.
 - Commit : `feat(gameplay): port map 168 interaction trigger`
-- Note de validation : [contrat relu, fixture et recette restante](../../docs/event-entry-census.md#lot-t2214--carte-168-record-2-f131-seul). T2.1 produit tout F:131 ; seul ce corps est natif, C:131 et le compagnon restent requis. Solution compilée et 234 tests ciblés réussis, dont les régressions de la carte 389. Reste la recette en jeu (spawn, interaction, dialogue Yarn, contrôle et revisite). Aucun changement dans l'export ni sur les six cartes non résolues ; T2.2 reste ouvert, T2.3 non commencé.
+- Note de validation : [contrat relu, fixture et recette restante](../../docs/event-entry-census.md#carte-168--fermeture-du-dispatch-connu). T2.1 produit tout F:131 ; à l'issue de ce lot, seul F était natif, avant le port de C en T2.2.15. Solution compilée et 234 tests ciblés réussis, dont les régressions de la carte 389. Reste la recette en jeu (spawn, interaction, dialogue Yarn, contrôle et revisite). Aucun changement dans l'export ni sur les six cartes non résolues ; T2.2 reste ouvert, T2.3 non commencé.
+
+#### 🧪 T2.2.15 — Porter le tick C:131 de la carte 168
+
+- Entrée : seul `Entities/2/C:131` sur la carte `168` ; revalider le corps et sa dépendance à F:131 sur l'export autorisé en lecture seule. Porter à la main, sans étendre T2.1.
+- Validation : comparer C/F natifs aux deux slots legacy, y compris attente, reprise sur dialogue occupé, ordre des effets, revisite et garde exacte. Documenter la fermeture du dispatch connu et un critère de regroupement par famille ; conserver le compagnon.
+- Commit : `feat(gameplay): port map 168 interaction tick`
+- Note de validation : [contrat, couverture et recette](../../docs/event-entry-census.md#carte-168--fermeture-du-dispatch-connu). Build réussi ; 262 tests synthétiques ciblés réussis, dont les régressions de la 389. Trois cas hors lot des suites dialogue demandent un export à un emplacement absent du harnais. Les deux seules références recensées de la 168 sélectionnent le natif ; la recette en jeu reste à faire, le compagnon est conservé. Aucun changement dans l'export, T2.2 reste ouvert et T2.3 non commencé.
 
 ### ⏳ T2.3 — Porter les comportements IA restants par famille
 
