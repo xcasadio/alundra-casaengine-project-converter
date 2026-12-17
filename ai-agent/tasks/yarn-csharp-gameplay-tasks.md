@@ -943,6 +943,13 @@ Faire du `.yarn` la seule source d'auteur des dialogues et remplacer les événe
 - Distinguer traces, acteurs et sites statiques ; ni chargement réel revendiqué, ni autre branche, port ou sauvegarde. Tests et documents seulement, build et sélection ciblée, recette en jeu séparée ; commit sans push.
 - Validation : 220 demande `(900,168,32)`, animation/direction 0 ; seuls `G0x0037/0039/003A/003B` sont repris. En 358, B local attend `G0x0038` à `@53`, B global termine à `@306` hors zone et Haut rencontre le terrain à `(900,151,32)` à l'échantillon 11 sans naissance ni verrou. Build et 421 tests ciblés réussis. [Recette en jeu en attente](../../docs/event-entry-census.md#t22102--arrivée-reconstruite-de-220-vers-358-scène-non-déclenchée).
 
+#### 🧪 T2.2.103 — Recenser les producteurs du flag G0x0038 requis sur 358
+
+- Départ `78d0f2e6`. Décoder hors ligne les frontières d'instructions depuis les entrées et dépendances recensées, d'abord autour de 220/358, puis dans le corpus indexé si nécessaire.
+- Distinguer producteurs, lectures, temporaires, code non relié et effets non couverts. Borner un trajet amont seulement si les préconditions sont établies.
+- Reproduire le relevé sans publier l'export ni le rapport brut. Documents seulement, un commit sans push ; recette en jeu séparée.
+- Validation : quatre mises à 1 reliées sur 357/359, aucune sur 220/358 dans les chemins décodés. Les dix sites, dont deux pour `T0x8038` sur 93, sont reproduits sur 483 cartes. Le retour 359→357 peut consommer `G0x0038` ; son arrivée posé sur 358 n'est pas prouvée. [Relevé et recette en jeu en attente](../../docs/event-entry-census.md#t22103--producteurs-et-consommateurs-de-g0x0038).
+
 ### ⏳ T2.3 — Porter les comportements IA restants par famille
 
 - Objectif : remplacer la part d'IA qui dépend encore des programmes PSX, sans réécrire les handlers natifs qui conviennent.

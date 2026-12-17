@@ -59,6 +59,7 @@ T2.2.99 : [différentiel du coffre 6 de la carte 365](../docs/event-entry-census
 T2.2.100 : [seul le F du coffre 6 de la carte 365 devient natif](../docs/event-entry-census.md#t22100--seul-le-f-du-coffre-6-de-la-carte-365-devient-natif) ; différentiels permanents sud et après B, 30 natifs sur 56 et 26 exclusions. Première approche du coffre 12 de la carte 358 bornée statiquement, non exercée ; recette en jeu en attente (🧪).
 T2.2.101 : [première prise legacy du coffre 12 de la carte 358](../docs/event-entry-census.md#t22101--première-prise-legacy-du-coffre-12-de-la-carte-358) ; contact au pad, menu fermé et contrôle rendu sans scène B. Ni port ni arrivée réelle depuis 220 ; recette en jeu en attente (🧪).
 T2.2.102 : [arrivée reconstruite de 220 vers 358](../docs/event-entry-census.md#t22102--arrivée-reconstruite-de-220-vers-358-scène-non-déclenchée) ; B local attend `G0x0038`, B global termine hors zone et l'approche nord s'arrête sur le terrain. Aucune scène ni prise en 358 dans ce banc ; recette en jeu en attente (🧪).
+T2.2.103 : [producteurs et consommateurs de `G0x0038`](../docs/event-entry-census.md#t22103--producteurs-et-consommateurs-de-g0x0038) ; quatre écritures reliées sur 357/359 et consommation possible au retour sur 357. Aucun transfert avec le bit posé vers 358 démontré ; recette en jeu en attente (🧪).
 
 | Fichier | Sujet | Reste à faire |
 |---|---|---|

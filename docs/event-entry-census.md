@@ -5910,6 +5910,168 @@ la vraie transition, puis la condition du premier B et l'accès
 deux B, les cycles des records 1/2, les F voisins et la
 sauvegarde ne sont pas qualifiés. Aucun port.
 
+## T2.2.103 : producteurs et consommateurs de G0x0038
+
+L'inventaire hors ligne trouve **quatre mises à 1 de `G0x0038`** :
+trois sur 357 et une sur 359, toutes reliées à une entrée du
+census. 220 ne touche pas ce bit ; sur 358, seul
+`MapEvents/0/B:129 @52` le lit (`0x36 @53`, attente du bit
+posé). Le B couvrant toute la carte 358, `B:130 @168`, ne
+l'utilise pas : son embranchement est le test de zone.
+
+| Écriture persistante | Préconditions et suite décodées |
+|---|---|
+| `359/MapEvents/0/B:129 @16`, `0x05 @67` | Zone de cellules `(35,15)` à `(47,26)`. Attend la fin du dialogue à `@17`, puis `G0x0037 @18`. Crée le record 0 à `@21`, verrouille à `@24`, marche avec collision et attend la libération des relais `T0x83E8/T0x83E9`. Le `C:129 @84` du record 0 efface ces relais à `@118/144`, après le dialogue et les déplacements associés. Après la dernière marche, B efface `G0x0022` et `G0x0037` à `@61/64`, pose `G0x0038`, puis demande **357 `(2,23,13)`** à `@72` (`0x53`). |
+| `357/Entities/2/C:130 @1008`, `0x05 @1098` | Record 2 créé par `MapEvents/2/B:131 @228`, site `@254`, dans la cellule `(5,33)`. B attend `G0x0039` clair et `T0x80C7` posé. Le producteur du relais teste `(5,33,10)`. |
+| `357/Entities/4/C:132 @1180`, `0x05 @1264` | Record 4 créé par `MapEvents/3/B:132 @264`, site `@290`, dans `(23,41)`. B attend `G0x003A` clair et `T0x812B` posé. Le producteur du relais teste `(23,41,3)`. |
+| `357/Entities/6/C:134 @1344`, `0x05 @1428` | Record 6 créé par `MapEvents/4/B:133 @300`, site `@326`, dans `(26,54)`. B attend `G0x003B` clair et `T0x818F` posé. Le producteur du relais teste `(26,54,1)`. |
+
+Sur 357, `MapEvents/7/B:136 @344` produit ces trois relais aux
+sites `@501/513/525` après les tests de cellules et des
+persistants associés. Les trois C suivent la même logique :
+si `G0x0044` et `G0x0045` sont tous deux clairs, le C pose
+`G0x0044` ; s'ils diffèrent, il pose `G0x0045`. Ces deux cas
+sautent l'écriture de `G0x0038`. Les branches
+où les deux sont posés (`0x33 @1036/1202/1366`) passent par
+des dialogues, des déplacements et des attentes avant
+l'écriture. Chacune demande ensuite **227 `(39,8,3)`**,
+respectivement à `@1135/1301/1465`, pas 358.
+
+Le même record 0 de 357 peut consommer le flag : si
+`G0x0022` est clair, `A:129 @56` teste `G0x0038 @61` et
+peut emprunter la branche de verrou ; `C:129 @920` l'attend
+à `@925`, verrouille à `@928` et l'efface par `0x06 @935`
+après l'attente de déplacement `@931`, avant de rendre le
+contrôle `@943`. `G0x0022` posé envoie ce C ailleurs
+(`@949`). Le départ de 359 efface précisément `G0x0022`
+avant de poser `G0x0038` : la conservation du bit sur 357
+jusqu'à un autre portail ne peut donc pas être supposée.
+
+**Trajet amont candidat, non exercé.** Le portail 1 de 357,
+à `(2,22)`, désigne 359 `(38,25,0)` dans l'export ; la
+cellule de destination a hauteur 1 et `walkability=0` et
+est déjà dans la zone B de 359. Le premier banc à borner
+suivrait la prise effective de ce portail avec `G0x0037`
+légitimement obtenu (`221/Entities/2/C:129 @324`, non
+rejoué). Le départ vers 357 dans ce même C (`@307`,
+après `G0x0022 @304`) relève d'une autre branche, pas
+d'une preuve de transport de `G0x0037`. Sur 359, observer le
+verrou puis suivre les relais sans les forcer jusqu'au
+premier blocage ou à `@67/72`. Si ces PC sont atteints,
+mesurer le départ puis la consommation éventuelle
+à `357/C @935` avant toute demande vers 358. Le portail 0
+de 357 désigne 358 `(5,18,0)`, hors zone du B local à
+l'arrivée : ni l'accès à ce portail ni la conservation de
+`G0x0038` jusque dans la zone ne sont établis.
+
+Les demandes directes restent distinctes : `220/B:130
+@105` vers 358 `(37,10,2)`, observée sans `G0x0038` en
+T2.2.102, et `217/B:129 @150` vers 358 `(39,8,3)`,
+statique et dans la zone du B global (attente de `T0x8064`
+à `@48` sur 217, puis relais de scène). Ce dernier chemin
+n'établit pas le prérequis `G0x0038` du B local.
+
+### Périmètre et reproduction hors ligne
+
+Sur **483 cartes indexées**, tous les compagnons sont lisibles
+et le census ne signale aucun problème de décodage sur ses
+racines. Le seul homonyme temporaire est
+`93/Entities/4/C:133 @400`, lecture `0x30 @483` et écriture
+`0x05 @548` de **`T0x8038`**, sans effet sur `G0x0038`.
+Aucun résultat supplémentaire ne vient des entrées locales
+de table sans lien résolu. Les six références de programme
+**à banque globale** (`C:1/4/10` des records 0/1/2/3/4/9
+sur 60) restent non résolues, sans utiliser le repli local.
+La banque du programme et celle du flag sont indépendantes.
+
+Utiliser le census et le décodeur du même build, d'abord
+sur 217/220/221/357/358/359, puis sur l'index complet.
+Le décodeur suit les sauts et considère les deux issues
+conditionnelles, sans prouver qu'elles surviennent en jeu.
+Le relevé compare les opérandes little-endian aux PC
+décodés et contrôle la taille et l'absence de chevauchement
+des instructions retenues. Il ne couvre ni les octets hors
+des chemins décodés, ni les appels ou affectations
+dynamiques non résolus, ni les écritures indirectes par
+dialogues/Yarn, données de sauvegarde ou code natif.
+Il n'établit donc pas une absence globale de producteur.
+
+Dans PowerShell, après compilation du traducteur, avec
+`$export` en lecture seule :
+
+```powershell
+$bin = (Resolve-Path .\tools\AlundraEventTranslator\bin\Debug\net9.0-windows).Path
+$lib = [Reflection.Assembly]::LoadFrom((Join-Path $bin 'Alundra.dll'))
+$translator = [Reflection.Assembly]::LoadFrom((Join-Path $bin 'AlundraEventTranslator.dll'))
+$binding = [Reflection.BindingFlags]'Static,NonPublic'
+$read = $translator.GetType('AlundraEventTranslator.EventEntryCensus').GetMethod('Read', $binding)
+$walk = $translator.GetType('AlundraEventTranslator.EventProgramWalk').GetMethod('Walk', $binding)
+$docType = $lib.GetType('Alundra.Events.EventProgramDocument')
+$sizes = [Alundra.Events.EventOpcodeSizeTable]::Entries
+$maps = $read.Invoke($null, @($export, $null)).Maps
+$index = Get-Content (Join-Path $export 'Maps\world-index.json') -Raw | ConvertFrom-Json
+
+function Measure-Flag0038($selected) {
+    foreach ($map in $selected) {
+        if ($map.CompanionDiagnostic -or $map.ScanIssues.Count) { throw "Census incomplet : $($map.Map)" }
+        $linked = @($map.References.Entry) + @($map.UnprovenSites.Target) |
+            Where-Object Body -eq 'EntryInBlob' | ForEach-Object { "$($_.Slot):$($_.Byte)" }
+        $world = Join-Path $export $index.([string]$map.Map)
+        $stem = [IO.Path]::GetFileNameWithoutExtension($world)
+        $json = Get-Content (Join-Path (Split-Path $world) "events\$stem.events.json") -Raw | ConvertFrom-Json
+        $doc = [Activator]::CreateInstance($docType)
+        $doc.Codes = [int[]]$json.Codes
+        $c = $doc.Codes
+        foreach ($slot in 'A','B','C','D','E','F') {
+            $table = $json."EventCodes${slot}Table"
+            for ($i = 1; $i -lt [Math]::Min(128, $table.Count); $i++) {
+                $start = $table[$i]
+                if ($start -lt 0 -or $start -ge $c.Length) { continue }
+                $root = "${slot}:$(128+$i)"
+                $decoded = $walk.Invoke($null, @($doc, [int]$start, $null))
+                $end = -1
+                foreach ($pc in ($decoded.Keys | Sort-Object)) {
+                    $op = [byte]$decoded[$pc]
+                    if (!$sizes.ContainsKey($op)) { continue }
+                    $size = $sizes[$op].Size
+                    if ($size -le 0 -or $pc + $size -gt $c.Length) { continue }
+                    $overlap = $pc -lt $end
+                    $end = [Math]::Max($end, $pc + $size)
+                    $at = if ($op -in 0x33,0x34) { 1,3,5,7 } elseif (
+                        $op -in 5,6,0x30,0x31,0x32,0x35,0x36,0x7B,0x7C,0x80,0x81) { 1 }
+                    foreach ($offset in $at) {
+                        $value = $c[$pc+$offset] -bor ($c[$pc+$offset+1] -shl 8)
+                        if ($value -notin 0x0038,0x8038) { continue }
+                        if ($overlap -or ($decoded.Keys | Where-Object { $_ -gt $pc -and $_ -lt $pc + $size })) {
+                            throw "Frontière ambiguë : $($map.Map)/$root @$pc"
+                        }
+                        '{0}/{1} @{2} -> @{3} {4:X2} {5:X4} linked={6}' -f $map.Map,$root,$start,$pc,$op,$value,($root -in $linked)
+                    }
+                }
+            }
+        }
+    }
+}
+$near = @(Measure-Flag0038 ($maps | Where-Object Map -in 217,220,221,357,358,359))
+$all = @(Measure-Flag0038 $maps)
+if ($maps.Count -ne 483 -or $near.Count -ne 8 -or $all.Count -ne 10) { throw 'Relevé inattendu' }
+$all
+```
+
+Le même parcours des PC décodés donne les transitions
+`0x53` (carte en opérande 1/2, cellule en 3/4/5) et les
+conditions des producteurs ci-dessus ; les portails sont
+relevés séparément dans la couche `Portals` des `.tileMap`.
+La procédure reproduit exactement les dix sites retenus :
+huit pour le bit persistant autour de 220/358, deux de plus
+pour son homonyme temporaire dans le corpus. Aucun rapport
+brut n'est publié.
+
+**Recette en jeu en attente (🧪).** Aucun producteur ni
+chargement supplémentaire n'a été joué, et aucune
+continuation avec `G0x0038` déjà posé sur 358 n'est démontrée.
+Aucun test de gameplay ou changement de production.
+
 ## Reproduire sans publier le rapport brut
 
 Dans PowerShell, depuis le dépôt, désigner l’export autorisé. Les
