@@ -2,6 +2,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Security.Cryptography;
 using System.Text.Json;
 using Alundra.Cells;
 using Alundra.Dialogues;
@@ -24,12 +25,13 @@ using CasaEngine.Framework.Dialogue.Yarn;
 using CasaEngine.Framework.Scene.Entities.Components;
 using Microsoft.Xna.Framework;
 using Xunit;
+using Xunit.Abstractions;
 using Control = Alundra.Session.GameState.PlayerControlBits;
 
 namespace Alundra.Tests.Arcs;
 
 [Collection(MusicPlayerSingletonCollection.Name)]
-public sealed class Map7SignQualificationTests
+public sealed class Map7SignQualificationTests(ITestOutputHelper output)
 {
     private const int SignPc = 1796;
 
@@ -67,6 +69,13 @@ public sealed class Map7SignQualificationTests
         const int signRecord = 8, signProgram = 133, signPc = 1800, one = 1 << 16;
         const int x = 666, z = 80, approachBudget = 2, dialogueBudget = 600;
         const float startY = 327.5f;
+        const string expectation = "ALUNDRA_MAP7_SIGN8_EXPECT_NATIVE";
+        bool expectNative = Environment.GetEnvironmentVariable(expectation) switch
+        {
+            null or "0" => false,
+            "1" => true,
+            _ => throw new InvalidOperationException($"{expectation} must be 0 (legacy) or 1 (native).")
+        };
         var export = DialogueTestAssets.FindExportRoot();
         var (document, _) = DialogueTestAssets.LoadExportedMap(export, 7);
         Assert.Equal(signPc, document.EventCodesFTable[signProgram & 0x7f]);
@@ -166,6 +175,8 @@ public sealed class Map7SignQualificationTests
         Assert.Equal((0, 0x80), (cells.GetWalkability(35, 45), cells.GetGroundProperty(35, 45)));
         var cellWrites = new List<(int Tick, int Cell)>();
         cells.CellsMutated += indices => cellWrites.AddRange(indices.Select(index => (arc.Frame, index)));
+        var sampleFrame = CreateFrameSampler(arc, serial, cellWrites, births, newEffects);
+        var frames = new List<byte[]> { sampleFrame() };
         arc.OnFrame = () =>
         {
             Assert.False(WarpDirector.Instance.HasPendingArrival);
@@ -189,6 +200,9 @@ public sealed class Map7SignQualificationTests
                     newEffects.Add((arc.Frame, slot.RecordIndex, slot.TargetEffect));
                 }
             }
+
+            Assert.Equal(serial + (arc.Frame > 1 ? 1 : 0), director.OpenSerial);
+            frames.Add(sampleFrame());
         };
 
         arc.HoldDirections(PadState.Up);
@@ -265,10 +279,6 @@ public sealed class Map7SignQualificationTests
         Assert.Equal(serial + 1, director.OpenSerial);
         Assert.Equal(0u, state.PlayerControlFlags);
         Assert.Equal((0u, 0u), (sign.CurrentDirection, sign.TargetDirection));
-        Assert.Equal(
-            [new ArcInstruction(contact, F, signPc, signPc, 0x0d, EventTraceKind.Implemented),
-                new ArcInstruction(contact, F, signPc, signPc + 3, 0xff, EventTraceKind.End)],
-            arc.Trace.Where(step => step.Slot == F));
         Assert.Equal(new[] { 92 }, Roots(A));
         AssertPath(A, 92, 92, 97, 102);
         Assert.Equal(new[] { 112, 300, 340, 604, 636, 820, 912, 1016, 1228, 1268 }, Roots(B));
@@ -303,6 +313,27 @@ public sealed class Map7SignQualificationTests
         }, arc.Trace.Where(step => step.Kind == EventTraceKind.Degraded).Select(step =>
             (step.Frame, step.Pc, (int)step.Opcode, document.Codes[step.Pc + 1] | (document.Codes[step.Pc + 2] << 8))));
         Assert.Empty(arc.SkippedOrExceeded);
+
+        ArcInstruction[] legacyTake =
+        [
+            new(contact, F, signPc, signPc, 0x0d, EventTraceKind.Implemented),
+            new(contact, F, signPc, signPc + 3, 0xff, EventTraceKind.End)
+        ];
+        var executedF = arc.Trace.Where(step => step.Slot == F);
+        if (expectNative)
+        {
+            Assert.Empty(executedF);
+        }
+        else
+        {
+            Assert.Equal(legacyTake, executedF);
+        }
+
+        Assert.Equal(169, frames.Count);
+        var normalizedTrace = arc.Trace.Where(step => !legacyTake.Contains(step)).ToArray();
+        output.WriteLine($"Compared {frames.Count} samples and {normalizedTrace.Length} ordered instructions.");
+        output.WriteLine($"map7-sign8-frames={Digest(frames)}");
+        output.WriteLine($"map7-sign8-trace={Digest(normalizedTrace)}");
 
         IEnumerable<int> Roots(int slot) => arc.Trace.Where(step => step.Slot == slot).Select(step => step.ProgramStart).Distinct();
 
@@ -423,7 +454,8 @@ public sealed class Map7SignQualificationTests
         var cellWrites = new List<(int Tick, int Cell)>();
         cells.CellsMutated += indices => cellWrites.AddRange(indices.Select(index => (arc.Frame, index)));
         Assert.All(new[] { 26, 31 }, record => Assert.Null(arc.EntityByRecord(record)));
-        var frames = new List<byte[]> { SampleFrame() };
+        var sampleFrame = CreateFrameSampler(arc, serial, cellWrites, births, newEffects);
+        var frames = new List<byte[]> { sampleFrame() };
         arc.OnFrame = () =>
         {
             Assert.False(WarpDirector.Instance.HasPendingArrival);
@@ -449,7 +481,7 @@ public sealed class Map7SignQualificationTests
             Assert.True(host.ActiveCollisionEntity is null || host.ActiveCollisionEntity == sign);
             Assert.DoesNotContain(arc.Entities, actor => actor != sign && actor.MapEventProgramId == F);
             Assert.Equal(serial + (arc.Frame > approachBudget ? 1 : 0), director.OpenSerial);
-            frames.Add(SampleFrame());
+            frames.Add(sampleFrame());
         };
 
         var approach = new List<double>();
@@ -574,6 +606,26 @@ public sealed class Map7SignQualificationTests
 
         return new Replay(arc.Trace.ToArray(), frames);
 
+        IEnumerable<int> Roots(int slot) => arc.Trace.Where(step => step.Slot == slot).Select(step => step.ProgramStart).Distinct();
+
+        void AssertPath(int slot, int rootPc, params int[] pcs) =>
+            Assert.Equal(pcs, arc.Trace.Where(step => step.Slot == slot && step.ProgramStart == rootPc)
+                .Select(step => step.Pc).Distinct());
+    }
+
+    private static Func<byte[]> CreateFrameSampler(ArcRun arc, long serial,
+        IReadOnlyList<(int Tick, int Cell)> cellWrites, IReadOnlyList<(int Sample, int Record)> births,
+        IReadOnlyList<(int Sample, int Record, int Id)> newEffects)
+    {
+        var state = ArcRun.State;
+        var hero = arc.Hero;
+        var controller = Assert.IsType<CharacterControllerComponent>(hero.Controller);
+        var host = (IScriptHost)arc.Proxy;
+        var director = DialogueDirector.Instance;
+        var cells = Assert.IsType<CellStore>(arc.Proxy.CellMutator);
+        var effects = Assert.IsType<EffectStage>(arc.Proxy.EffectStage).Reservoir;
+        return SampleFrame;
+
         byte[] SampleFrame()
         {
             var motion = controller.LastContact;
@@ -633,15 +685,12 @@ public sealed class Map7SignQualificationTests
                 H2Obstacle = (motion.H2Obstacle?.GameplayProxy as EntityScriptProxy)?.EntityRefId
             });
         }
-
-        IEnumerable<int> Roots(int slot) => arc.Trace.Where(step => step.Slot == slot).Select(step => step.ProgramStart).Distinct();
-
-        void AssertPath(int slot, int rootPc, params int[] pcs) =>
-            Assert.Equal(pcs, arc.Trace.Where(step => step.Slot == slot && step.ProgramStart == rootPc)
-                .Select(step => step.Pc).Distinct());
     }
 
     private sealed record Replay(ArcInstruction[] Trace, IReadOnlyList<byte[]> Frames);
+
+    private static string Digest<T>(T value) =>
+        Convert.ToHexString(SHA256.HashData(JsonSerializer.SerializeToUtf8Bytes(value)));
 
     private static bool Overlaps(int min, int size, int sweepMin, int sweepMax) =>
         min < sweepMax && min + size > sweepMin;

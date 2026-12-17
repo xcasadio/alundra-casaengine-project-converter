@@ -1273,6 +1273,13 @@ Faire du `.yarn` la seule source d'auteur des dialogues et remplacer les événe
 - Tests/docs uniquement. Préserver le différentiel 7/7, les bancs 8, 12, 15 et 16 et les 17 exclusions dont 7/8 et 358/12 ; recette en jeu séparée et un commit sans port ni push.
 - Validation : empreinte complète vérifiée jusqu'à `Y=324.25`, contact exclusif au premier pas à `Y=327`, F legacy `@1800/@1803` au tick 1, fermeture à 166 et recul à 168. Un A, dix B, deux C, quatre effets au chargement, deux cellules, `G0x0583/T0x85E6` et neuf demandes audio dégradées, sans naissance ni transition. Build et 333 tests ciblés réussis. [Recette en jeu en attente](../../docs/event-entry-census.md#t22149--la-prise-sud-du-panneau-8-de-la-carte-7-atteint-le-contact).
 
+#### 🧪 T2.2.150 — Comparer les deux dispatchs du panneau 8 de la carte 7
+
+- Départ `28530109`. Rejouer la même prise sud dans deux vrais builds ; ajouter temporairement le seul tuple `7/Entities/8/F:133 @1800 → Shared_S024` (`0x18`, mode 0 sans rotation).
+- Comparer chaque état et chaque instruction ordonnée. Vérifier la paire exacte `F @1800/@1803` au tick 1 en legacy et l'absence de tout F en natif avant de masquer seulement cette paire. Aucune autre interaction F native.
+- Retirer le tuple et reconstruire ; vérifier l'échec de la seule garde native 7/8, puis la sélection ciblée, dont le différentiel permanent 7/7, les bancs 8/12/15/16 et les 17 exclusions dont 358/12. Recette en jeu séparée et un commit tests/docs sans port ni push.
+- Validation : les deux builds concordent sur 169 états et 213 instructions ordonnées après retrait de la seule paire F au tick 1. Après restauration, seule la garde native 7/8 échoue sur cette paire ; avec l'attente legacy, 333 tests ciblés passent, dont les 17 exclusions exactes. [Différentiel et recette en jeu en attente](../../docs/event-entry-census.md#t22150--différentiel-natiflegacy-du-panneau-8-de-la-carte-7).
+
 ### ⏳ T2.3 — Porter les comportements IA restants par famille
 
 - Objectif : remplacer la part d'IA qui dépend encore des programmes PSX, sans réécrire les handlers natifs qui conviennent.
