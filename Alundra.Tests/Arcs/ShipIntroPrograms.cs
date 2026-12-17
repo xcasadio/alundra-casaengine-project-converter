@@ -23,6 +23,7 @@ internal static class ShipIntroPrograms
         ];
         mapIntro.CopyTo(codes, 300);
         codes[400] = codes[401] = 0x00;
+        codes[228] = 0x17; // A:138 clears gravity; the following byte is End.
 
         int[] cameraBlock =
         [
@@ -87,8 +88,9 @@ internal static class ShipIntroPrograms
         tickTable[18] = 1608;
         var loadTable = new int[16];
         loadTable[11] = loadTable[15] = 400;
+        loadTable[10] = 228;
         var interactTable = new int[19];
-        interactTable[1] = interactTable[11] = interactTable[15] = interactTable[18] = 400;
+        interactTable[1] = interactTable[10] = interactTable[11] = interactTable[15] = interactTable[18] = 400;
         return new EventProgramDocument
         {
             MapIndex = map,

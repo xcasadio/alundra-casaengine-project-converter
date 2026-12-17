@@ -68,7 +68,7 @@ public sealed partial class EventProgramRunner
                 break;
 
             case ShipIntroPhase.SpawnCameraBlock:
-                SpawnEntityNextToEntity(logic, searchType: 6, recordId: 10, dx: 0, dy: 64, dz: 48);
+                SpawnEntityNextToEntity(logic, searchType: 6, recordId: ShipCameraRecord, dx: 0, dy: 64, dz: 48);
                 intro.Schedule(ShipIntroPhase.ReleaseSailor, 3 * IntroWait60 + 1);
                 break;
 

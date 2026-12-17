@@ -166,6 +166,14 @@ Faire du `.yarn` la seule source d'auteur des dialogues et remplacer les événe
 - Commit : `feat(gameplay): port the ship crew handoffs`
 - Note de validation : [preuves et recette](../../docs/ship-intro-389.md#marin-et-écoutille-c139-et-c143). Seize cas couvrent ce lot (33 pour l'intro) : refus et reprise aux deux zones, collision injectée à l'armement, patrouille de revisite, reprise après F, ordre `0x83E8 → 0x83EA → 0x83E9`, son, copies et destruction de la trappe, et propriétaires exacts. Solution compilée ; 139 tests runtime ciblés, 20 du convertisseur et 114 du générateur passent sans asset original. Collision, rendu, son audible et recette réelle restent à vérifier.
 
+#### 🧪 T2.2.7 — Porter le travelling C:138 du bloc caméra
+
+- Entrée : carte `389`, seul record dynamique `10`, slot C local `138`. Sources : [désassemblage, offsets 228–229, 349 et 1124–1164](../../docs/intro-programs-389.txt), [trace](../../docs/intro-trace-389.txt), [contrat de l'intro](../../docs/ship-intro-389.md) et runtime. B:129 le crée près du record `6` ; son propre A:138 reste interprété.
+- Dépendances : caméra, orientation/animation et déplacement existants. Conserver les deux boîtes inclusives, l'arrêt d'animation, les `Break`, la vitesse verticale `−0,75 px/tick` et la désactivation. B:129 reprend la caméra selon sa propre séquence, sans attendre la fin de C:138. Port manuel ; le traducteur ne couvre pas les opérations de caméra et de déplacement.
+- Validation : comparer C natif et legacy sans disque, incluant les refus, les limites de zone, la naissance et la reprise caméra. Exercer la chaîne des relais déjà portés jusqu'au contrôle rendu en injectant le mouvement, puis documenter les limites et les familles encore interprétées sur la carte. Aucune modification de moteur, de physique, de saut ou d'ombre.
+- Commit : `feat(gameplay): port the ship intro camera travel`
+- Note de validation : [contrat, preuves et recette](../../docs/ship-intro-389.md#travelling-du-bloc-caméra--c138) et [inventaire restant](../../docs/ship-intro-389.md#programmes-encore-interprétés-sur-la-carte-389). Huit nouveaux cas portent l'intro à 41 ; les deux scénarios intégrés comparent la chaîne des relais natifs à la chaîne interprétée jusqu'au retour du contrôle, avec désactivation avant ou après la reprise caméra de B. Solution compilée ; 131 tests runtime ciblés, 20 du convertisseur et 114 du générateur passent sans asset original. Le trajet réel du bloc caméra, la collision, le rendu et la recette en jeu restent à valider.
+
 ### ⏳ T2.3 — Porter les comportements IA restants par famille
 
 - Objectif : remplacer la part d'IA qui dépend encore des programmes PSX, sans réécrire les handlers natifs qui conviennent.

@@ -190,6 +190,7 @@ public sealed partial class EventProgramRunner : IEventProgramRunner
             && programSlot is ScriptHelper.ProgramCTick or ScriptHelper.ProgramFInteract
             && entity.ProgramIndexes[programSlot] == Sailor12LocalProgram;
         var nativeCabin = IsShipCabinArrival(entity, programSlot);
+        var nativeCamera = IsShipCameraTravel(entity, programSlot);
         var shipCrewRelay = FindShipCrewRelay(entity, programSlot);
         var shipInteraction = FindShipSailorInteraction(entity, programSlot);
         EventProgramState state;
@@ -212,6 +213,7 @@ public sealed partial class EventProgramRunner : IEventProgramRunner
                 state = entity.EventProgramState;
                 resumed = nativeSailor ? state.Sailor12.Stage != Sailor12Stage.Start
                     : nativeCabin ? state.ShipCabin.Phase != ShipCabinPhase.Start
+                    : nativeCamera ? state.ShipCamera != ShipCameraStage.Start
                     : shipCrewRelay.HasValue ? state.ShipCrew.Started
                     : state.Codes != null;
                 if (resumed && entity.MapEventProgramId != ScriptHelper.ProgramCTick)
@@ -247,7 +249,7 @@ public sealed partial class EventProgramRunner : IEventProgramRunner
                 break;
         }
 
-        if (!nativeSailor && !nativeCabin && shipCrewRelay == null && shipInteraction == null && !resumed)
+        if (!nativeSailor && !nativeCabin && !nativeCamera && shipCrewRelay == null && shipInteraction == null && !resumed)
         {
             InitializeEventData(entity, programSlot, state);
         }
@@ -255,6 +257,13 @@ public sealed partial class EventProgramRunner : IEventProgramRunner
         // EntityEventHandlers.cs:297 (SET_LOGIC_MODE) - both the resumed and re-initialized paths reach
         // this same assignment next, in the original.
         entity.MapEventProgramId = programSlot;
+
+        if (nativeCamera)
+        {
+            ClearProgramStateRequested = false;
+            RunShipCameraTravel(entity.LogicEntity ?? entity, state);
+            return;
+        }
 
         if (shipCrewRelay is { } relay)
         {
@@ -534,6 +543,7 @@ public sealed partial class EventProgramRunner : IEventProgramRunner
         state.Codes = null;
         state.Sailor12 = default;
         state.ShipCabin = default;
+        state.ShipCamera = default;
         state.ShipCrew = default;
     }
 
@@ -3427,9 +3437,7 @@ public sealed partial class EventProgramRunner : IEventProgramRunner
 
         foreach (var match in matches)
         {
-            if (match.TileX >= xmin && match.TileX <= xmax
-                && match.TileY >= ymin && match.TileY <= ymax
-                && match.TileZ >= zmin && match.TileZ <= zmax)
+            if (IsInTileBox(match, xmin, xmax, ymin, ymax, zmin, zmax))
             {
                 return true;
             }
@@ -3437,6 +3445,11 @@ public sealed partial class EventProgramRunner : IEventProgramRunner
 
         return false;
     }
+
+    private static bool IsInTileBox(EntityScriptProxy entity, int xmin, int xmax, int ymin, int ymax, int zmin, int zmax) =>
+        entity.TileX >= xmin && entity.TileX <= xmax
+        && entity.TileY >= ymin && entity.TileY <= ymax
+        && entity.TileZ >= zmin && entity.TileZ <= zmax;
 
     /// <summary>Script_173_0AD (0xAD CheckEntityInAabb) - see the 0xAD case's own doc on
     /// <see cref="Dispatch"/> for the three binary-vs-decompilation disagreements this corrects
