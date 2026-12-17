@@ -6911,6 +6911,66 @@ effectif du B global sur 358. Sur 357, une reprise n'a de sens
 qu'après un réarmement légitime mesuré ; pas de nouvelle sonde
 sur le portail désarmé. Aucun flag ou état injecté.
 
+## T2.2.119 : première lecture legacy du panneau 4 de la carte 16
+
+**Choix et budget avant essai.** Parmi les 26 tuples de
+`ExportedEntryOutsideSharedMenuPortStaysInterpreted`, le
+`16/Entities/4/F:131 @576` est un panneau chargé normalement
+(`IsEnabled=1`, bit `SpriteDirection & 0x40` posé, zone carte
+entière, aucun A/C de record ou de sprite). Il offre une
+approche ouest hors de l'axe de sa direction initiale. Son
+voisin `16/Entities/3/F:130 @572`, également chargé, a une
+bande sud plate, mais pas de bande ouest équivalente. Le
+coffre `253/Entities/7/F:131 @320` est également chargé,
+mais son approche sud est dans le B `@28`, qui verrouille
+`@33` puis demande quatre naissances si `G0x0047` est clair.
+Le panneau 4 ne demande ni naissance ni transition pour
+la première lecture. Aucune autre exclusion n'est jouée.
+
+Le panneau en `(276,824,16)` a une boîte `20×14×28`, dont
+le bord ouest est à `X=266`. Depuis la pose locale fournie
+`(246,824,16)`, les six cellules balayées par l'empreinte
+`21×15×32` sur la bande des colonnes 9 à 11 et des rangées
+51–52 sont plates à Z16, `walkability=0`, sans bit de
+portail ni autre volume sur cet axe. Budget fixé à 18 ticks
+à Droite (environ 10 px jusqu'au contact, même à moins
+d'1 px/tick), un appui sur Carré puis 600 ticks au plus
+pour révéler et fermer la page unique sous Carré. Un tick
+neutre et un tick Gauche vérifient ensuite la reprise.
+
+[`Map16SignQualificationTests`](../Alundra.Tests/Arcs/Map16SignQualificationTests.cs)
+adopte cette pose une seule fois dans `ArcRun`. Sans
+repositionnement, flag ni contact forcé :
+
+| Échantillon | Observation |
+|---|---|
+| 1–4 | Pas libres vers l'est, jusqu'à `(254.53125,824,16)`. Aucun contact, menu ou verrou. |
+| 5 | Le seul panneau 4 écourte le pas H1 de `2.4375` à `0.46875` px ; pas d'obstacle H2. Héros `(255,824,16)`, tuile `(10,51,1)`. Le panneau est passé de `Loaded` à `Normal` ; ni latch ni F avant Carré. |
+| 6 | Carré sélectionne le panneau 4 et fixe le latch. Seules instructions F au tick 5 : `0x0D @576` (`0D 29 00`) puis `0xFF @579`. La page compilée `line:Shared_S041_p0` s'ouvre en `MenuOpen`, sans `MessageBox`. Le panneau garde sa direction 0, alors que se tourner vers le héros à l'ouest donnerait `0x08`. Les F `@572/@580` ne partent pas. |
+| 101–103 | Fermeture au pad à 101, bits de contrôle déjà à 0. Le tick neutre ne déplace pas le héros. Gauche recule à `(253.78125,824,16)`, latch effacé et pas de réouverture. |
+
+**Dépendances observées, distinctes du F.** Au tick 0 le A de
+l'interrupteur à ballon (record 2) exécute `0x05 @74` et pose
+`T0x80B5`, seul changement de banque ; aucun persistant ne
+change. `B:132 @320` efface à distance le bit de sol en
+`(45,11)` (`0x90 → 0x10`), puis saute à `@348` avec
+`G0x0590` clair. Les deux tests de `G0x01C5` clair font
+aboutir `B:129` à la série de pauses `@207…` et `B:131` à
+`@315/316`. `B:130` reste à la temporisation `@220` pendant
+ce parcours. Les branches de verrou et la naissance du chien
+(record 0, site `@201`) restent des constats statiques :
+pas de naissance ni de demande de carte dans la trace.
+
+Build solution et **27 tests ciblés** : ce trajet et les
+26 cas d'exclusion exacte. Aucun tuple ajouté au sélecteur.
+**Recette en jeu en attente (🧪)** : rejoindre la bande ouest
+depuis une véritable entrée, lire le panneau, fermer et
+reculer. La pose fournie ne prouve ni l'entrée, ni une
+revisite, ni la persistance. Aucun essai sur 217 ou 357 ;
+358/12 reste exclu, sa recette ouverte : le trajet mesuré via
+357 ne fournit pas `G0x0038`, et la demande statique de 217
+vise le B global de 358, pas l'attente de son B local.
+
 ## Reproduire sans publier le rapport brut
 
 Dans PowerShell, depuis le dépôt, désigner l’export autorisé. Les

@@ -75,6 +75,7 @@ T2.2.115 : [demande interne et portail ouest de 358](../docs/event-entry-census.
 T2.2.116 : [premier verrou sur 357 depuis le portail ouest de 358](../docs/event-entry-census.md#t22116--premier-verrou-sur-357-depuis-le-portail-ouest-de-358) ; le record 11 verrouille le contrôle au deuxième échantillon sous Gauche ; la route bornée vers le portail 1 n'est pas qualifiée au-delà du verrou (🧪).
 T2.2.117 : [restitution du contrôle par le record 11 sur 357](../docs/event-entry-census.md#t22117--restitution-du-contrôle-par-le-record-11-sur-357) ; les quatre dialogues mènent à `G0x05FC` et au retour du contrôle. La reprise est bornée, mais le bit de sol du portail 1 a été effacé ; aucune demande vers 359 (🧪).
 T2.2.118 : [conditions du portail 357/1 et entrée directe depuis 217](../docs/event-entry-census.md#t22118--conditions-du-portail-3571-et-entrée-directe-depuis-217) ; sur 357, le réarmement décodé attend `G0x0038`. Le F de Meia relaie vers `T0x8064` sur 217 ; la demande vers le B global de 358 et l'approche depuis la porte interne restent à observer en jeu (🧪).
+T2.2.119 : [première lecture legacy du panneau 4 de la carte 16](../docs/event-entry-census.md#t22119--première-lecture-legacy-du-panneau-4-de-la-carte-16) ; contact ouest exclusif, `Shared_S041_p0` en `MenuOpen` seul et retour du contrôle. Entrée réelle à vérifier en jeu ; les 26 exclusions, dont 358/12, restent inchangées (🧪).
 
 | Fichier | Sujet | Reste à faire |
 |---|---|---|

@@ -1055,6 +1055,14 @@ Faire du `.yarn` la seule source d'auteur des dialogues et remplacer les événe
 - Documentation seule, recette en jeu en attente et un commit sans push. Ne livrer ni parcours, ni port, ni outil, ni export.
 - Validation : les branches des trois tests de B convergent sur `@909` ; `C @938` dépend du record 0 actif, de `G0x0022` clair et de `G0x0038`. Sur 217, le F de Meia déclenche son C, qui pose `T0x8064`. Approche locale bornée conditionnellement à une arrivée réelle du portail interne ; demande `@150` et entrée dans le B global de 358 statiques, distinctes de l'attente du B local. [Recette en jeu en attente](../../docs/event-entry-census.md#t22118--conditions-du-portail-3571-et-entrée-directe-depuis-217).
 
+#### 🧪 T2.2.119 — Qualifier une première prise legacy hors de la chaîne de 358
+
+- Départ `8f2ff008`. Garder 358/12 exclu et sa recette ouverte : 357 ne fournit pas `G0x0038` et 217 vise le B global de 358. Ne rejouer ni 217 ni 357.
+- Comparer les exclusions exactes et retenir un propriétaire chargé dont l'approche peut être bornée sur l'export, sans dépendance de naissance ou transition non prouvée si possible. Fixer la pose candidate et le budget avant essai.
+- Avant essai : retenir `16/Entities/4/F:131 @576`, hors chaîne et sans A/C de record. Depuis `(246,824,16)`, Droite traverse six cellules plates de l'empreinte vers le flanc ouest ; le panneau 3 n'offre pas cette approche ouest, et `253/7` est dans une zone B qui verrouille et fait naître des acteurs sur un état vierge. Arrêter Droite au premier contact ou obstacle, au plus 18 ticks ; 600 ticks au plus pour la page unique sous Carré, puis un tick neutre et un de recul.
+- Exercer uniquement la première prise au pad sans injection après l'arrivée ; distinguer contact, F, dialogue et retour du contrôle des dépendances seulement statiques. Tests ciblés et build si le parcours est exercé ; recette en jeu séparée et un commit sans port, changement de production ni push.
+- Validation : contact exclusif sur 16/4 à l'échantillon 5, F `@576/@579`, `Shared_S041_p0` en `MenuOpen` seul, direction 0 inchangée et contrôle libre à la fermeture (101). `T0x80B5` vient du A de l'interrupteur, pas du panneau. Build et 27 tests ciblés réussis. [Recette en jeu en attente](../../docs/event-entry-census.md#t22119--première-lecture-legacy-du-panneau-4-de-la-carte-16).
+
 ### ⏳ T2.3 — Porter les comportements IA restants par famille
 
 - Objectif : remplacer la part d'IA qui dépend encore des programmes PSX, sans réécrire les handlers natifs qui conviennent.
