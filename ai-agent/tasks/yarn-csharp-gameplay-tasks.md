@@ -1006,6 +1006,13 @@ Faire du `.yarn` la seule source d'auteur des dialogues et remplacer les événe
 - Tests ciblés si le trajet est exercé ; recette en jeu séparée et un commit sans push ni changement de production.
 - Validation : dans le même `ArcRun`, Gauche/Bas/Gauche mène à `220/Portals/2`, qui demande de recharger 220 à `(876,376,0)` avec `G0x0036` et `G0x0037`. Arrêt sur la demande au premier changement de monde requis, sans la consommer. B est, record 3 et départ vers 358 non atteints. Build et 14 tests ciblés réussis. [Recette en jeu en attente](../../docs/event-entry-census.md#t22111--demande-du-portail-interne-de-220).
 
+#### 🧪 T2.2.112 — Qualifier le relais est depuis l'arrivée interne de 220
+
+- Départ `0bc4269a`. Rejouer la demande de `220/Portals/2`, puis reconstruire son arrivée exacte dans un `ArcRun` distinct avec les seuls persistants observés.
+- Mesurer ce que déclenche l'arrivée puis suivre au pad le record 3 jusqu'à la demande de 358 ou au premier obstacle, sans injection, chargement de 358 ni prise de coffre.
+- Conserver les bancs autonomes. Tests ciblés si le trajet est exercé ; recette en jeu séparée et un commit sans push ni changement de production.
+- Validation : l'arrivée reconstruite déclenche `B @72/73/76/78` au premier tick. Le pad rejoint le record 3, dont le F automatique pose `T0x8003`. `B @96/99/102` écrit `G0x0039/003A/003B`, puis `@105` demande 358 `(900,168,32)`, animation/direction/effet 0, avec `G0x0036/0037` conservés et `G0x0038` clair. Arrêt sans charger 358. Build et 15 tests ciblés réussis. [Recette en jeu en attente](../../docs/event-entry-census.md#t22112--demande-de-358-depuis-le-portail-interne-de-220).
+
 ### ⏳ T2.3 — Porter les comportements IA restants par famille
 
 - Objectif : remplacer la part d'IA qui dépend encore des programmes PSX, sans réécrire les handlers natifs qui conviennent.

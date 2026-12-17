@@ -6483,6 +6483,51 @@ vérifier le transport interne et sa pose d'arrivée via `GameManager`.
 Ni ce chargement, ni la sauvegarde, ni un trajet 357/359 ni le
 port de 358/12 ne sont démontrés.
 
+## T2.2.112 : demande de 358 depuis le portail interne de 220
+
+**Point de départ mesuré.** Le banc rejoue la demande réelle de
+`220/Portals/2` au terme du relais ouest, puis la reconstruit dans
+un `ArcRun` distinct : `(876,376,0)`, animation `0x36`, direction
+`0x08`, effet 0. Seuls `G0x0036` et `G0x0037` sont repris ;
+ni pose des bancs T2.2.45/102 ni temporaire importé. Le sol place
+le héros à `(876,376,32)`, tuile `(36,23)`, dans la zone B est.
+Avant le premier tick, record 3 et `T0x8003` sont absents.
+Le tick neutre 0, sans déplacement du héros, exécute
+`MapEvents/1/B:130 @72` (contrôle), `@73` (test de `G0x0037`),
+`@76` (naissance à `(960,152,32)`, avec F `132` automatique),
+puis `@78` (attente de `T0x8003`).
+
+**Prise au pad.** Le champ de collision confirme le sol marchable
+à Z32 sous les quatre enveloppes. Le trajet remonte par la colonne
+36, traverse l'allée, remonte par la colonne 38 pour éviter les
+cellules hautes ou bloquées, puis tourne à droite dans la rangée 9.
+
+| Pad | Budget | Échantillon et pose mesurés |
+|---|---:|---|
+| Haut | 68 | 61, `(876,279.3125,32)` |
+| Droite | 26 | 80, `(921.09375,278.5,32)` |
+| Haut | 85 | 158, `(922.3125,152.5625,32)` |
+| Droite | 18 | 165, `(937,151.75,32)` : pas écourté sur le record 3 |
+
+Après relâchement du pad, au tick de trace 165, B attend encore
+à `@78` quand `Entities/3/F:132 @252` déplace **le record 3**
+à `(960,192,32)` sans déplacer le héros. Le F verrouille à
+`@260` et pose `T0x8003 @261`, sans Carré, latch ni dialogue.
+B reprend à `@81` au tick suivant, fait marcher le héros à
+`(956.5,151.75,32)`, puis attend sous verrou. Au tick 236,
+`@96`, `@99`, `@102` posent successivement `G0x0039`,
+`G0x003A`, `G0x003B`, et `0x53 @105` demande effectivement
+**358 `(900,168,32)`**, animation 0, direction 0, effet 0.
+À l'arrêt, échantillon 237, les seuls persistants sont
+`G0x0036/0037/0039/003A/003B` ; `G0x0038` est resté clair.
+
+Build et 15 tests ciblés réussis (`Inoa221GateQualificationTests`,
+`SharedMenuSpawnQualificationTests`, `Inoa358ChestApproachTests`).
+**Recette en jeu en attente (🧪)** : reproduire le transport interne
+et vérifier le relais est jusqu'à la demande. Le banc n'exerce ni
+chargement via `GameManager`, ni chargement de 358, coffre,
+sauvegarde ou trajet 357/359. Le port de 358/12 reste exclu.
+
 ## Reproduire sans publier le rapport brut
 
 Dans PowerShell, depuis le dépôt, désigner l’export autorisé. Les
