@@ -6971,6 +6971,102 @@ revisite, ni la persistance. Aucun essai sur 217 ou 357 ;
 357 ne fournit pas `G0x0038`, et la demande statique de 217
 vise le B global de 358, pas l'attente de son B local.
 
+## T2.2.120 : différentiel natif/legacy du panneau 4 de la carte 16
+
+Deux vrais builds sur le même export en lecture seule :
+sélecteur inchangé, puis seul
+`16/Entities/4/F:131 @576 → Shared_S041` ajouté (`0x29`,
+mode 0 sans rotation). Le même banc reprend la pose fournie
+`(246,824,16)` et la prise ouest de
+[T2.2.119](#t22119--première-lecture-legacy-du-panneau-4-de-la-carte-16).
+Il exige exactement `F 0x0D @576` et `F 0xFF @579` au tick 5
+en legacy, et **aucun F** en natif, avant de masquer seulement
+ces deux événements exacts dans la trace ordonnée. Les F
+voisins `@572/@580` ne partent dans aucun build.
+
+Les **104 états** capturés (échantillons 0 à 103) concordent :
+poses, animations et directions des acteurs, contact H1
+exclusif avec le panneau 4 à 5 (`2.4375 → 0.46875` px),
+latch, page `Shared_S041_p0`, `MenuOpen` sans `MessageBox`,
+et direction 0 alors qu'une rotation vers le héros donnerait
+`0x08`. La page ferme avec le contrôle libre à 101 ; le recul
+à 103 atteint `(253.78125,824,16)`. Les traces A/B/C et les
+effets observés concordent également : `A:130 @74` du
+record 2 pose `T0x80B5`, seul changement de banque, et
+`B:132 @320` fait passer le sol distant `(45,11)` de `0x90`
+à `0x10`, sans naissance ni transition.
+
+### Frontières non couvertes
+
+- `B:130` reste sur `37 14 @220` : **neuf exécutions**,
+  aux ticks 0–5 puis 100–102 (`MenuOpen` suspend B). Le
+  compteur du `0x37` s'initialise au premier passage, puis
+  teste l'ancienne valeur contre 20 ; il manquerait donc
+  **13 passages B** pour atteindre la pause `@222`, si le
+  programme continue sans réinitialisation. Après `@223`,
+  `@225` exige le chien (record 0) en `X=0..12, Y=9..21,
+  Z=0..59` et `@236` le héros en `X=0..5, Y=15..21,
+  Z=0..10`. Un échec dans l'une des deux boîtes efface
+  `G0x01C6 @252`, le succès des deux le pose `@246`. Ni
+  sortie du délai ni écriture de ce relais n'a été exercée.
+- Les B `@128/@260` bifurquent au repos avec `G0x01C5`
+  clair. Leurs chemins actifs demandent ce bit posé,
+  `G0x01C3` clair, et leurs boîtes respectives
+  `(16..17,7,4)` et `(0..1,15..59,0..10)`. La naissance
+  du chien `@201` exige en plus `G0x01C6` posé à `@148`.
+  Le B `@320` termine à `@348` avec `G0x0590` clair ;
+  l'autre branche attend le héros en `(45,11,4..59)` avant
+  l'écriture `G0x0595 @344` et l'appel du portail `@347`.
+
+Le différentiel couvre la première lecture **avant ces
+relais**, pas un parcours dans ces scènes. Une qualification
+plus large devrait observer séparément la sortie du délai,
+puis les branches actives avec leurs prérequis gagnés en jeu ;
+aucun délai prolongé, flag ou condition de zone n'est forcé
+dans ce lot.
+
+### Rejouer le différentiel
+
+`$export` désigne l'export local en lecture seule. La variable
+de test change l'attente de trace, jamais le sélecteur.
+
+```powershell
+function Measure-Map16Sign([int]$expectNative) {
+    dotnet build .\alundra-casaengine-project-converter.slnx --nologo -v:q --no-restore -clp:ErrorsOnly | Out-Host
+    if ($LASTEXITCODE) { throw 'Compilation échouée' }
+    $run = dotnet test .\Alundra.Tests --no-build -e "ALUNDRA_DIALOGUE_TEST_EXPORT=$export" `
+        -e "ALUNDRA_MAP16_SIGN_EXPECT_NATIVE=$expectNative" `
+        --filter 'FullyQualifiedName~Map16SignQualificationTests' --logger 'console;verbosity=detailed'
+    if ($LASTEXITCODE) { $run | Out-Host; throw 'Rejeu du panneau échoué' }
+    $run | ForEach-Object {
+        if ($_ -cmatch '^\s*(map16-(?:trace|frames)=[0-9A-F]{64})\s*$') { $Matches[1] }
+    } | Sort-Object
+}
+$legacy = @(Measure-Map16Sign 0)
+# Ajouter (16, 4, 131) => (0x29, ImmediateMenuMode, FaceHero: false)
+# au sélecteur d'EventProgramRunner.ImmediateLocalDialogues.cs.
+$native = @(Measure-Map16Sign 1)
+if ($legacy.Count -ne 2 -or $native.Count -ne 2 -or ($legacy -join "`n") -cne ($native -join "`n")) {
+    throw 'Empreintes différentes ou manquantes'
+}
+```
+
+```text
+map16-frames=70D0C21870A48A6C8FE00C3A02EDE37F77B23EFC56D0D91D059468894DA2A53C
+map16-trace=6892417017A994E78FC7A2E1F20B91EB528BCCEE93AF3519E1728987C8863483
+```
+
+Après retrait du tuple et reconstruction, `Measure-Map16Sign 1`
+échoue bien sur `Assert.Empty` : les deux F du tick 5
+réapparaissent. Le build final sans tuple et les **27 tests
+ciblés** passent avec l'attente legacy, dont les 26 cas
+exacts de `ExportedEntryOutsideSharedMenuPortStaysInterpreted`.
+Les 26 exclusions, dont 358/12, restent inchangées.
+
+**Recette en jeu en attente (🧪).** Rejoindre le panneau depuis
+une vraie entrée, le lire, puis vérifier la revisite, la
+sauvegarde et le rechargement. Ce lot ne livre aucun port.
+
 ## Reproduire sans publier le rapport brut
 
 Dans PowerShell, depuis le dépôt, désigner l’export autorisé. Les

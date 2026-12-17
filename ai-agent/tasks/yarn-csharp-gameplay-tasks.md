@@ -1063,6 +1063,13 @@ Faire du `.yarn` la seule source d'auteur des dialogues et remplacer les événe
 - Exercer uniquement la première prise au pad sans injection après l'arrivée ; distinguer contact, F, dialogue et retour du contrôle des dépendances seulement statiques. Tests ciblés et build si le parcours est exercé ; recette en jeu séparée et un commit sans port, changement de production ni push.
 - Validation : contact exclusif sur 16/4 à l'échantillon 5, F `@576/@579`, `Shared_S041_p0` en `MenuOpen` seul, direction 0 inchangée et contrôle libre à la fermeture (101). `T0x80B5` vient du A de l'interrupteur, pas du panneau. Build et 27 tests ciblés réussis. [Recette en jeu en attente](../../docs/event-entry-census.md#t22119--première-lecture-legacy-du-panneau-4-de-la-carte-16).
 
+#### 🧪 T2.2.120 — Comparer les deux dispatchs du panneau 4 de la carte 16
+
+- Départ `8b6fe933`. Rejouer la même prise ouest et comparer les traces ordonnées et les états à chaque échantillon dans deux vrais builds. N'essayer que le tuple `16/Entities/4/F:131 → Shared_S041` (`0x29`, mode 0 sans rotation).
+- Prouver la présence legacy et l'absence native des deux seuls événements masqués au tick 5 ; conserver en comparaison les A/B/C et les effets mesurés. Examiner le reste des branches sur les frontières décodées, sans les forcer ni étendre le parcours.
+- Retirer le tuple avant commit, reconstruire et faire échouer explicitement l'attente native. Garder les 26 exclusions et 358/12 ; recette en jeu séparée et un commit sans port ni push.
+- Validation : les deux empreintes concordent (trace ordonnée et 104 états), seuls les deux F du tick 5 sont masqués. B `@220` reste dans l'attente : sa sortie et les branches actives ne sont pas couvertes. Après retrait, l'attente native échoue sur les F `@576/@579`, puis build et 27 tests ciblés réussissent en legacy. [Recette en jeu en attente](../../docs/event-entry-census.md#t22120--différentiel-natiflegacy-du-panneau-4-de-la-carte-16).
+
 ### ⏳ T2.3 — Porter les comportements IA restants par famille
 
 - Objectif : remplacer la part d'IA qui dépend encore des programmes PSX, sans réécrire les handlers natifs qui conviennent.
