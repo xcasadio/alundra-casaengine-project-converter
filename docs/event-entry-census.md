@@ -6237,6 +6237,43 @@ Build de la solution et 9 tests ciblés réussis (`Inoa221GateQualificationTests
 `SharedMenuSpawnQualificationTests`, `Inoa358ChestApproachTests`).
 **Recette en jeu en attente (🧪).**
 
+## T2.2.107 : détour sud et second obstacle sur 219
+
+Le banc autonome de T2.2.106 s'arrête toujours à l'échantillon
+110. Le nouveau banc rejoue la demande de `221/Portals/1`,
+reconstruit l'arrivée en 219 avec le seul persistant mesuré
+`G0x0037`, puis reprend exactement le trajet jusqu'au pas
+écourté à `(325,360,175)`. Aucun état ni pose n'est imposé
+après l'arrivée sur 219.
+
+| Segment au pad, sur le même `ArcRun` | Mesure |
+|---|---|
+| Bas, 14 ticks au plus, centre de la rangée 23 à `y=376` | Seuil franchi en 11 ticks (échantillon 121), pose `(326.1484375,377.015625,175.5)`, tuile `(13,23)`. Aucun contact, verrou ou pas écourté. |
+| Droite le long de la rangée 23, 170 ticks au plus | Premier pas écourté après 139 ticks (échantillon 260), pose `(661,377.8046875,160)`, tuile `(27,23)`. Pas horizontal `2.4375 → 0.6796875` pixels, aucune entité touchée. |
+
+La rangée 23 est plate, de hauteur 10 et `walkability=0`
+jusqu'à la colonne 28 ; `(29,23)` monte à 15. La borne est
+le bord `x=696` de cette cellule, à environ 370 pixels du
+départ : 170 ticks couvrent la distance au pas horizontal
+de `2.4375` pixels avec marge pour la mise en mouvement.
+L'arrêt survient plus tôt, au bord dont la cellule voisine
+au sud-est `(28,24)` est déjà à hauteur 14 : l'empreinte
+déborde sur la rangée 24 même si le centre reste en 23.
+Le banc n'essaie pas une autre trajectoire.
+
+`G0x0037` reste posé et seul persistant aux deux arrêts. Le
+contrôle et le warp restent libres, sans latch ni dialogue.
+Les B d'ambiance continuent, notamment les modulations
+`B:129 @68/@49` et le volume nul puis l'attente de zone
+`B:130 @215/@223`. Aucun `0x38`, `0x52/53` ou `0x9B/9C`
+exécuté, aucune demande de portail. Le portail 0 vers 220
+reste hors d'atteinte de ce trajet.
+
+Build de la solution et 10 tests ciblés réussis
+(`Inoa221GateQualificationTests`, `SharedMenuSpawnQualificationTests`,
+`Inoa358ChestApproachTests`). **Recette en jeu en attente (🧪)** :
+aucun chargement réel, sauvegarde, `G0x0038` ni passage vers 357/359.
+
 ## Reproduire sans publier le rapport brut
 
 Dans PowerShell, depuis le dépôt, désigner l’export autorisé. Les

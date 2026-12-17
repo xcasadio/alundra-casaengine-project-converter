@@ -971,6 +971,13 @@ Faire du `.yarn` la seule source d'auteur des dialogues et remplacer les événe
 - Garder les bancs autonomes. Tests et documents si le parcours est exerçable, sinon documents seuls ; recette en jeu séparée et commit sans push.
 - Validation : seul `G0x0037` est repris de la demande réelle depuis 221. Sur 219, Droite rencontre son premier obstacle à l'échantillon 110, `(325,360,175)`, sans verrou, contact d'entité ni demande vers 220. Les quatre B observés gèrent l'ambiance et ne bloquent pas le warp. Build et 9 tests ciblés réussis. [Recette en jeu en attente](../../docs/event-entry-census.md#t22106--premier-obstacle-sur-219-après-le-retour-de-221).
 
+#### 🧪 T2.2.107 — Mesurer le détour sud sur 219
+
+- Départ `536e723e`. Garder le banc du premier obstacle autonome et reproduire son état dans le banc de continuation, sans changer l'arrivée ni les entrées.
+- Au même `ArcRun`, tenir Bas au plus 14 ticks, jusqu'au centre de la rangée 23 ou au premier obstacle, verrou ou contact. Si le détour passe, borner une seule continuation est par le terrain ; sinon s'arrêter.
+- Mesurer les permissions, les relais et `G0x0037`, sans autre carte. Tests par classes et documents seulement ; recette en jeu séparée et commit sans push.
+- Validation : Bas atteint la rangée 23 en 11 ticks, sans obstacle ; Droite rencontre son premier pas écourté 139 ticks plus tard à `(661,377.8046875,160)`. `G0x0037` reste seul posé, sans verrou ni demande de portail. Build et 10 tests ciblés réussis. [Recette en jeu en attente](../../docs/event-entry-census.md#t22107--détour-sud-et-second-obstacle-sur-219).
+
 ### ⏳ T2.3 — Porter les comportements IA restants par famille
 
 - Objectif : remplacer la part d'IA qui dépend encore des programmes PSX, sans réécrire les handlers natifs qui conviennent.
