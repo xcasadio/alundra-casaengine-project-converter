@@ -7990,6 +7990,73 @@ conditionnelle du record 8 (`B @129`) et celle du record 10
 (`C @921`). Ne forcer aucune branche ni déduire leur absence du
 corridor. Aucun rejeu ni activation de 15/3.
 
+## T2.2.136 : la prise sud du panneau 3 de la carte 15 atteint le contact
+
+[`Map15SignQualificationTests`](../Alundra.Tests/Arcs/Map15SignQualificationTests.cs)
+adopte la seule pose `(834,384,112)`. Avant tout pad, le panneau
+à `(840,360,112)` est bien présent dans la liste de collision :
+décalage `(-10,-6,0)`, dimensions `20×14×28`, boîte semi-ouverte
+`[830,850) × [354,368) × [112,140)`. La boîte du héros a le
+décalage `(-10,-7,0)` et les dimensions `21×15×32`. X et Z
+se recouvrent, avec **9 px** à parcourir jusqu'à l'affleurement
+`Y=375`. La sonde runtime est libre au ras de la face et désigne
+le panneau 3 au premier flottant inférieur ; aucun autre volume
+chargé ne croise le balayage.
+
+Le maximum de marche vers le nord, calculé sur l'animation de
+marche chargée et sa composante directionnelle, vaut `1.625 px`
+par tick, sans poussée ni plateforme. Sept pas entiers donnent
+une borne conservative **`Y=372.625`**, sous la limite statique
+`Y=373`. Avant de l'autoriser, le banc vérifie toute l'empreinte
+du contrôleur jusqu'à cette borne : `X=824..845`, `Y=365.625..392`,
+colonnes 34–35 et rangées 22–24. Sous le masque chargé, tous
+les échantillons donnent un sol plat à Z112, walkability et
+propriété de sol nuls, sans trou ni portail. La sonde donne
+encore le seul panneau à `Y=372.625`.
+
+Haut avance de `0.8125` px puis cinq fois de `1.625` px sans
+contact ni verrou, jusqu'à `Y=375.0625`. Le pas entier suivant
+pourrait atteindre `Y=373.4375`, dans le balayage vérifié.
+Le septième pas est écourté de `-1.625` demandé à `-0.0625`
+appliqué : contact H2 exclusif avec le panneau à `(834,375,112)`,
+sans obstacle H1 ni verrou. Pas d'autre pose ni état imposé.
+
+Au chargement, la direction courante du panneau est la sentinelle
+`0xFFFFFFFF` et la cible vaut `0`. Au contact puis pendant la
+lecture, les deux valent `0`, contre `0x02` vers le héros. Avant Carré, aucun F ni
+latch. Carré pose le latch du panneau et ouvre `Shared_S038_p0`
+avec `F 0x0D @1056` puis `0xFF @1059` au tick 7 (échantillon 8) :
+`MenuOpen`, sans `MessageBox`. Le pad ferme le menu à l'échantillon
+90 et rend le contrôle ; le latch est encore présent à la fermeture.
+Un tick neutre ne déplace pas le héros. Bas le recule jusqu'à
+`(834,375.8125,112)` à 92, sans contact, latch ni réouverture.
+
+Les cinq racines B sont `@72/@124/@136/@156/@248`.
+`B @78` teste la zone et `@85` reboucle ; les sites
+`@93/@95/@97/@99` ne sont pas exécutés et les records 0/1/2/24
+restent absents. En revanche `B @129` fait réellement naître
+le record 8 à l'échantillon 1 ; son `A @56 → @60 → @63` est
+tracé. `B @131` lance l'effet de carte du record 1 (effet 0
+observé dans le réservoir au même échantillon, sans preuve de
+rendu). Le seul C observé suit `@896 → @897 → @898 → @902 → @912` ;
+il n'atteint pas `@921` et le record 10 reste absent.
+
+`B @156` exécute ses écritures sur `G0x0582–0x0584` ;
+le seul changement net de banque à 92 est `G0x0583`, passé
+de clair à posé. Pas de changement net des temporaires ou
+des flags de portail, aucune écriture de cellule ni transition.
+Les six demandes pour `0x00E9` sont dégradées, pas entendues :
+`BD/BF @156/@159` au tick 0, `BF @250/@270` au tick 2,
+`BF @277` au tick 5 et `BF @284` au tick 89. Aucun parcours
+ni branche supplémentaire n'est forcé après le recul.
+
+Build solution et **332 tests ciblés** : qualification de 15/3,
+bancs 12 et 16, et suite `ImmediateLocalDialogueTests` dont les
+21 exclusions exactes (15/3 et 358/12 inclus). **Recette en jeu en
+attente (🧪)** : accès depuis une vraie entrée, lecture et recul,
+rendu audio et visuel, branches actives, revisite et sauvegarde.
+Aucun port livré.
+
 ## Reproduire sans publier le rapport brut
 
 Dans PowerShell, depuis le dépôt, désigner l’export autorisé. Les

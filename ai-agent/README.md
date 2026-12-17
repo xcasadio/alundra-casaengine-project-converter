@@ -92,6 +92,7 @@ T2.2.132 : [approche est de 12/2 arrêtée à la limite sans contact](../docs/ev
 T2.2.133 : [un pas borné atteint 12/2 et qualifie sa lecture legacy](../docs/event-entry-census.md#t22133--un-pas-borné-atteint-le-panneau-2-de-la-carte-12) ; géométrie runtime vérifiée, contact exclusif à `X=944`, fermeture et recul. Bancs natifs et 22 exclusions préservés ; recette en jeu en attente (🧪).
 T2.2.134 : [différentiel du panneau 2 de la carte 12](../docs/event-entry-census.md#t22134--différentiel-natiflegacy-du-panneau-2-de-la-carte-12) ; traces et 89 états concordants, échec natif vérifié après retrait du tuple. Banc `X=944`, différentiels natifs et 22 exclusions préservés ; recette en jeu en attente (🧪).
 T2.2.135 : [seul le F du panneau 2 de la carte 12 devient natif](../docs/event-entry-census.md#t22135--seul-le-f-du-panneau-2-de-la-carte-12-devient-natif) ; différentiel hors axe permanent, 35 natifs sur 56 et 21 exclusions dont 358/12. Prise sud de 15/3 bornée, non exercée ; recette en jeu en attente (🧪).
+T2.2.136 : [prise sud legacy du panneau 3 de la carte 15](../docs/event-entry-census.md#t22136--la-prise-sud-du-panneau-3-de-la-carte-15-atteint-le-contact) ; septième pas vérifié, contact à `Y=375`, fermeture et recul. Record 8 et effet de carte observés ; bancs 12 et 16 et 21 exclusions préservés. Recette en jeu en attente (🧪).
 
 | Fichier | Sujet | Reste à faire |
 |---|---|---|

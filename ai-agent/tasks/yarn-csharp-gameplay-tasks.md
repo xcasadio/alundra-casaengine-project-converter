@@ -1175,6 +1175,13 @@ Faire du `.yarn` la seule source d'auteur des dialogues et remplacer les événe
 - Préserver le banc `X=944` et les différentiels de 12/1 et 16. Build et tests ciblés, recette en jeu séparée et un commit sans push ; borner une prochaine qualification à faible dépendance si justifié, sans l'exercer.
 - Validation : 89 états et traces ordonnées concordent dans le même build après le seul masque `F @836/@839` au tick 6. Build et 331 tests ciblés réussis ; 483 cartes, 35/56 natifs et 21 exclusions exactes dont 358/12. Seule une prise sud de 15/3 est bornée statiquement, sans rejeu. [Recette en jeu en attente](../../docs/event-entry-census.md#t22135--seul-le-f-du-panneau-2-de-la-carte-12-devient-natif).
 
+#### 🧪 T2.2.136 — Qualifier la prise sud du panneau 3 de la carte 15
+
+- Départ `28cc286c`. Depuis `(834,384,112)`, mesurer les volumes runtime et le pas maximal avant le pad. Vérifier tout le balayage avant de valider la borne du pas entier, y compris s'il dépasse `Y=373`.
+- Au vrai pad Haut, sept ticks au plus jusqu'au premier contact exclusif, obstacle ou verrou. Si contact, mesurer directions, F legacy, latch, menu, fermeture et recul ; relever les chemins A/B/C et les naissances réellement observées, sans les forcer.
+- Tests/docs uniquement. Préserver les bancs natifs 12 et 16 et les 21 exclusions dont 358/12 ; recette en jeu séparée et un commit sans port ni push.
+- Validation : balayage entier vérifié jusqu'à `Y=372.625`, contact exclusif au septième pas à `Y=375`, F legacy `@1056/@1059`, direction 0 contre `0x02`, fermeture à 90 et recul à 92. Naissance du record 8 et effet de carte observés ; aucun des sites `@93/@95/@97/@99/@921` n'est atteint. Build et 332 tests ciblés réussis. [Recette en jeu en attente](../../docs/event-entry-census.md#t22136--la-prise-sud-du-panneau-3-de-la-carte-15-atteint-le-contact).
+
 ### ⏳ T2.3 — Porter les comportements IA restants par famille
 
 - Objectif : remplacer la part d'IA qui dépend encore des programmes PSX, sans réécrire les handlers natifs qui conviennent.
