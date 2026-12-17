@@ -5,7 +5,8 @@ Les plans plus anciens de ce dépôt sont dans `docs/plan-*.md` et y restent.
 
 Derniers lots du chantier Yarn/C# : [T2.2.43, 15 F partagés natifs sur 56](../docs/event-entry-census.md#t2243--deux-f-natifs-pour-les-locuteurs-de-199-et-231) ; [T2.2.39, 8 F locaux sans orientation natifs sur 12](../docs/event-entry-census.md#t2239--f-du-record-2-de-la-carte-202). Recettes en jeu en attente (🧪).
 T2.2.40–T2.2.41 : [relais, producteurs et sélection des locuteurs de 199 et 231](../docs/event-entry-census.md#t2241--producteurs-et-sélection-du-héros-en-199-et-231) qualifiés en harnais ; aucun port, recette en jeu en attente (🧪).
-T2.2.42–T2.2.43 : [les deux F de `Shared_S009` de 199 et 231](../docs/event-entry-census.md#t2243--deux-f-natifs-pour-les-locuteurs-de-199-et-231) sont natifs et couverts par un différentiel permanent ; les naissances de 220 et 242 restent à qualifier, sans port proposé.
+T2.2.42–T2.2.43 : [les deux F de `Shared_S009` de 199 et 231](../docs/event-entry-census.md#t2243--deux-f-natifs-pour-les-locuteurs-de-199-et-231) sont natifs et couverts par un différentiel permanent.
+T2.2.44 : [naissances rejouées en 220 et 242](../docs/event-entry-census.md#t2244--naissances-voisines-en-220-et-242-sans-activation), sans port. 220 testé jusqu'au départ demandé et à la revisite ; 242 non qualifié après la marche sous verrou. Recette en jeu en attente (🧪).
 
 | Fichier | Sujet | Reste à faire |
 |---|---|---|

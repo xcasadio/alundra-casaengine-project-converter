@@ -529,6 +529,13 @@ Faire du `.yarn` la seule source d'auteur des dialogues et remplacer les événe
 - Recompter les 56 entrées de la famille et vérifier les exclusions sur export en lecture seule. Pas de nouveau crochet de production, de changement moteur, sauvegarde, compagnon ou export, ni de début de T2.3.
 - Validation : 15 natifs sur 56, 41 exclus vérifiés ; build, 623 tests sans export et 217 sur export réussis. [Différentiel permanent et prochaine qualification](../../docs/event-entry-census.md#t2243--deux-f-natifs-pour-les-locuteurs-de-199-et-231) : naissances en 220 et 242 à qualifier, sans activation ; recette en jeu en attente.
 
+#### 🧪 T2.2.44 — Qualifier les naissances voisines des menus de 220 et 242
+
+- Tests et documents seulement, départ `5f4a52db`. Reconfirmer sur export en lecture seule les racines, les vrais producteurs B et les records engendrés à côté des locuteurs `220/Entities/5/F:133` et `242/Entities/4/F:131`.
+- Rejouer les préconditions B, la naissance et la revisite avec vraie scène, physique et sélecteur. Distinguer les prises du locuteur et du nouveau venu, les états injectés et les états inaccessibles.
+- Aucun port ni changement production, moteur, compagnon, sauvegarde ou export. Aucun début de T2.3.
+- Validation : build solution et 221 tests sur export en lecture seule. [Preuves et limites](../../docs/event-entry-census.md#t2244--naissances-voisines-en-220-et-242-sans-activation) : 220 rejoué jusqu'à la demande de départ et au contact sur revisite reconstruite (précondition de 221 fournie) ; 242 rejoué jusqu'à la marche de sortie sous verrou, sans preuve de la fin de séquence ni de la prise suivante. Recette en jeu en attente ; seul 220 justifie un différentiel isolé, sans activation.
+
 ### ⏳ T2.3 — Porter les comportements IA restants par famille
 
 - Objectif : remplacer la part d'IA qui dépend encore des programmes PSX, sans réécrire les handlers natifs qui conviennent.

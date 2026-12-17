@@ -1815,6 +1815,116 @@ les dépendances sprite du nouveau venu, puis vérifier par contact le
 bon propriétaire avant/après la naissance et à la revisite. Les deux
 F restent legacy tant que cette preuve manque.
 
+## T2.2.44 : naissances voisines en 220 et 242, sans activation
+
+Sur l'export autorisé en lecture seule, toutes les racines ci-dessous sont
+résolues, sans erreur de parcours. `:n` désigne l'octet du record, pas le
+PC dans `Codes`. Chaque carte n'a qu'un site dynamique accessible depuis
+ces racines.
+
+| Carte | Racines vérifiées | Unique site dynamique |
+|---|---|---|
+| 220 | `MapEvents/0..2/B:129..131`, `Entities/0/C:129`, `Entities/0..3/F:129..132`, `Entities/5/F:133` (9) | `MapEvents/1/B:130` à `+4` (PC 76), `0x2D` crée le record 3 |
+| 242 | `MapEvents/0..1/B:129..130`, `Entities/0..1/F:129..130`, `Entities/4/F:131` (5) | `MapEvents/0/B:129` à `+38` (PC 62), `0x2D` crée le record 2 |
+
+Les deux locuteurs sont du type sprite 227. Leurs F sont toujours
+interprétés : ouverture de `Shared_S009` en mode 0, fin, sans rotation.
+Le [harnais](../Alundra.Tests/Arcs/SharedMenuSpawnQualificationTests.cs)
+charge les scènes, prefabs, cellules et tilesets exportés. Il repositionne
+le héros au départ de chaque segment, puis laisse la vraie physique et
+le pad produire le contact et le sélecteur choisir le locuteur. À chaque
+naissance, le `0x2D` réel inscrit un seul nouveau proxy dans le tick de B ;
+les tests vérifient son origine, ses slots et sa présence dans les
+collidables. La fermeture par notification du présentateur ne teste pas
+le rendu.
+
+**220 — le contact automatique et son relais sont rejoués.** Dans le
+rectangle B (X 24–43, Y 7–30 en tuiles), `B:130` attend le persistant
+`0x0037` à `+1`. Sans ce flag, le héros traverse l'emplacement vide du
+record 3 sans son F. Le seul écrivain `0x05` retrouvé depuis les racines
+du corpus est `221/Entities/2/C:129 +264` ; le harnais reçoit `0x0037` en
+entrée du scénario positif et ne rejoue pas le producteur de 221.
+
+- Le record 3 n'est pas chargé à l'entrée. Son prefab (type 25, bloc
+  transparent, boîte 24 × 16 × 32) apparaît à `(960,152,32)` pixels
+  logiques. Il est collidable, sans bouton requis ni programme sprite ;
+  son seul slot de carte est `F:132`. Avant et après cette apparition,
+  le contact sud suivi de Carré sélectionne bien le **record 5** :
+  même page, `MenuOpen` plutôt que `MessageBox`, direction inchangée,
+  contrôle restitué à la fermeture.
+- Une approche ouest du **record 3**, sans Carré, produit la collision
+  puis son propre F au tick suivant. B attend encore `0x8003` à `+6`
+  avant ce F. Le `0x64` déplace le **bloc**, pas le héros, vers
+  `(960,192,32)` ; le F verrouille le contrôle et pose `0x8003` sans
+  ouvrir de dialogue. B reprend, pose `0x0039/0x003A/0x003B` et demande
+  le départ vers 358 à `+33`. Le test s'arrête à l'arrivée en attente ;
+  il ne charge pas 358.
+- Une autre installation de 220 reprend les seuls persistants pertinents
+  observés. `0x8003` n'est pas recopié : le nouveau bloc naît de nouveau,
+  le locuteur répond avant/après, puis le bloc redéclenche son F par
+  contact. C'est une revisite reconstruite, pas un aller-retour continu.
+
+**242 — naissance et dialogue sous verrou rejoués, sortie non qualifiée.**
+Dans le même rectangle, `B:129` attend que `0x0120` soit clair. Le B
+remappe 162 vers 241 en mémoire, verrouille, place le héros à
+`(912,152,32)` et pose `0x83E8` avant la naissance. Le B global
+`MapEvents/1/B:130` surveille ce signal pour animer le héros, sans
+engendrer d'entité. Le record 2 (sprite de carte `0x10C`, index 12,
+Septimus, boîte 20 × 12 × 32) naît à `(864,392,32)`. Il est collidable
+et porte le bit d'interaction par bouton, mais n'a **ni slot sprite ni
+slot de carte**, donc aucun F propre. Le menu avant naissance est pris
+par le **record 4** avec le vrai sélecteur.
+
+- Après la naissance, l'essai direction + Carré pendant le verrou
+  n'approche pas Septimus, n'entraîne pas de nouvelle sélection ni de
+  F. B le déplace, efface `0x83E8` à `+62`, puis ouvre son propre
+  `M242_S001` à `+74` (`ControlLocked | MessageBox`, pas `MenuOpen`).
+  Après fermeture, B atteint la marche de sortie à `+86` (PC 110).
+- Un essai diagnostique de 500 frames après fermeture, avec la grille
+  exportée, restait sur ce `0x0B` (déplacement requis de 48 pixels).
+  Septimus était à `(898,260,32)`, le héros à `(912,152,32)` ;
+  `ForceAdjusted=1`, aucune entité identifiée comme obstacle, tentative
+  de détour déclenchée et aucun opcode inconnu ou garde de boucle.
+  Ce constat est celui du harnais, pas un diagnostic du jeu. Sans
+  déplacer le héros ou Septimus sous verrou, on n'a ni contact libre
+  avec Septimus ni prise du locuteur après la séquence. La réattribution
+  au héros (`+96`), la destruction (`+97`), les écritures
+  `0x0120/0x0121` (`+99/+102`) et le déverrouillage (`+105`) restent
+  établis par lecture, pas par exécution. Le test permanent ne fige
+  pas l'échec de cette marche.
+- Une revisite reconstruite avec l'état réellement inachevé reprend
+  naissance et message sous verrou ; elle ne prétend pas faire sortir
+  le héros de la scène. Un témoin **distinct**, initialisé avec
+  `0x0120` déjà posé, confirme que le B ne remappe pas la carte et
+  n'engendre rien, tandis que le record 4 répond. Ce témoin ne prouve
+  ni l'écriture du flag, ni une revisite après une fin réelle.
+
+Reproduction : appliquer la commande de build de T2.2.43 et ajouter
+`FullyQualifiedName~SharedMenuSpawnQualificationTests` au filtre
+export. Les deux relevés de racines se reproduisent séparément avec
+`--census $export 220` et `--census $export 242` ; ne pas publier les
+rapports bruts. Aucun flag temporaire, F, naissance ou fin de scène
+n'est injecté dans les parcours rejoués. Build solution réussi et
+**221 tests ciblés sur export en lecture seule**, dont les quatre
+scénarios de naissance.
+
+**Recette en jeu en attente (🧪).** Pour 220, partir de la progression
+qui pose `0x0037` sur 221, parler au record 5 avant/après naissance,
+puis vérifier le déclenchement sans bouton du bloc, le départ vers
+358 et un vrai retour. Pour 242, entrer avec `0x0120` clair, parler
+au record 4 avant d'entrer dans le rectangle, tenter l'interaction
+pendant la séquence, puis observer en particulier la marche de sortie,
+la disparition de Septimus, le retour du contrôle et l'absence de
+nouvelle naissance à la revisite ; reparler au record 4. Le trajet
+continu, le rendu et l'audio ne sont pas prouvés.
+
+**Suite mesurée :** le parcours 220 justifie un différentiel natif/legacy
+isolé du seul `220/Entities/5/F:133`, sans activation livrée, en conservant
+le bloc, son F et le vrai relais. Pour 242, établir d'abord les
+préconditions de la sortie réelle et obtenir le contact post-séquence ;
+pas de différentiel présenté comme complet ni de port proposé. Le
+sélecteur de production reste inchangé.
+
 ## Reproduire sans publier le rapport brut
 
 Dans PowerShell, depuis le dépôt, désigner l’export autorisé. Les
