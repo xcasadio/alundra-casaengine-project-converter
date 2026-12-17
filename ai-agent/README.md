@@ -57,6 +57,7 @@ T2.2.97 : [branche B verrouillée de la carte 365 au pad](../docs/event-entry-ce
 T2.2.98 : [prise legacy hors axe du coffre 6 de la carte 365 après B](../docs/event-entry-census.md#t2298--prise-legacy-hors-axe-du-coffre-6-de-la-carte-365-après-b) ; trajet continu dans la même visite, orientation 0 au lieu de 2 et `G240` conservé. Ni revisite, ni port ; recette en jeu en attente (🧪).
 T2.2.99 : [différentiel du coffre 6 de la carte 365](../docs/event-entry-census.md#t2299--différentiel-natiflegacy-du-coffre-6-de-la-carte-365) ; deux empreintes concordantes, seul F masqué, deux contrôles négatifs après retrait du tuple. Aucun port ; recette en jeu en attente (🧪).
 T2.2.100 : [seul le F du coffre 6 de la carte 365 devient natif](../docs/event-entry-census.md#t22100--seul-le-f-du-coffre-6-de-la-carte-365-devient-natif) ; différentiels permanents sud et après B, 30 natifs sur 56 et 26 exclusions. Première approche du coffre 12 de la carte 358 bornée statiquement, non exercée ; recette en jeu en attente (🧪).
+T2.2.101 : [première prise legacy du coffre 12 de la carte 358](../docs/event-entry-census.md#t22101--première-prise-legacy-du-coffre-12-de-la-carte-358) ; contact au pad, menu fermé et contrôle rendu sans scène B. Ni port ni arrivée réelle depuis 220 ; recette en jeu en attente (🧪).
 
 | Fichier | Sujet | Reste à faire |
 |---|---|---|

@@ -5805,6 +5805,54 @@ Les F voisins `@424/432` restent distincts. La demande
 d'arrivée depuis 220 est observée en T2.2.45, pas son
 chargement ; la pose candidate n'est pas cette arrivée.
 
+## T2.2.101 : première prise legacy du coffre 12 de la carte 358
+
+[`Inoa358ChestApproachTests`](../Alundra.Tests/Arcs/Inoa358ChestApproachTests.cs)
+fournit seulement la pose locale `(180,136,16)` à `ArcRun`,
+sur l'export en lecture seule. Aucun flag, acteur, contact,
+latch ni déplacement n'est injecté après l'arrivée. Haut seul,
+budgété à 18 ticks, est relâché après deux ticks :
+
+| Échantillon | Observation au pad |
+|---|---|
+| 1 | Héros à `(180,135.1875,16)` ; le premier pas Haut passe sans contact ni réduction. |
+| 2 | Héros à `(180,135,16)`, cellule `(7,8,1)`. Seul le coffre 12 en `(180,120,16)` réduit le pas de `-1.625` à `-0.1875`, sans obstacle latéral, latch ni verrou. |
+
+| Entrée et sites du recensement | Ce que le banc observe |
+|---|---|
+| `MapEvents/0/B:129 @52`, zone `(24,7)` à `(43,21)` ; `0x2D @69/117` vers 1/2 | B local et sites non exécutés. |
+| `MapEvents/1/B:130 @168`, sur toute la carte ; `0x2D @220/268` vers 1/2 | Au tick 0, `0x3B @168` teste les colonnes 39–40, lignes 8–10 et niveaux 0–3. Hors zone, `0x04 @175` rejoint `0xFF @306`, seul PC ensuite répété. Aucun site de naissance atteint. |
+| Record 0 : `A:130 @36`, `F:130 @432` | Record 0 chargé, puis normal ; A suit `@36/43/48` au tick 0, son F ne part pas. |
+| Record 1 : `A:129 @32`, `C:129 @308` ; record 2 : `C:130 @360`, `F:129 @424` | Records 1/2 absents aux échantillons ; aucun de ces A/C/F ni naissance dans la trace. Les sites statiques ne prouvent aucun cycle d'acteur. |
+
+Carré au tick 2 fixe le latch sur le seul coffre 12 et
+exécute `F 0x0D @440`, puis `0xFF @443` en legacy. La page
+`Shared_S009_p0` s'ouvre en `MenuOpen` sans `MessageBox`.
+Le coffre reste en direction 0, déjà face au héros sur cet
+axe : ce banc ne distingue pas une prise sans rotation d'une
+orientation vers le héros. Fermeture au pad à l'échantillon
+150, contrôle libre à 151, recul Bas à 152 (Y=135.8125),
+sans réouverture.
+
+```powershell
+dotnet build .\alundra-casaengine-project-converter.slnx --nologo -v:q --no-restore -clp:ErrorsOnly
+if ($LASTEXITCODE) { throw 'Compilation échouée' }
+dotnet test .\Alundra.Tests --no-build -e "ALUNDRA_DIALOGUE_TEST_EXPORT=$export" `
+    --filter 'FullyQualifiedName~Inoa358ChestApproachTests|FullyQualifiedName~Inoa365ChestApproachTests|FullyQualifiedName~Inoa365MapEventQualificationTests' `
+    --logger 'console;verbosity=detailed'
+```
+
+Le build solution et les **420 tests ciblés** passent
+(périmètre de T2.2.100 plus le banc 358, sans les anciens
+résolveurs).
+
+**Recette en jeu en attente (🧪).** Vérifier l'accès au sud,
+la prise et la reprise du contrôle. La demande d'arrivée
+sur 358 depuis 220 est observée en T2.2.45, mais ce banc
+ne charge pas cette arrivée. Il ne qualifie ni les scènes B
+ni un retour en jeu ou une sauvegarde. Aucun port ; 358/12
+reste exclu.
+
 ## Reproduire sans publier le rapport brut
 
 Dans PowerShell, depuis le dépôt, désigner l’export autorisé. Les

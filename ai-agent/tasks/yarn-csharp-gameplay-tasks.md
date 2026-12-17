@@ -929,6 +929,13 @@ Faire du `.yarn` la seule source d'auteur des dialogues et remplacer les événe
 - Vérifier le retrait de la seule exclusion `365/6` sur l'export, le build et les classes ciblées. Recette en jeu séparée ; commit sans push.
 - Validation : build et 419 tests ciblés réussis. Les deux comparaisons permanentes concordent hors du seul F aux ticks 2 et 2762 ; la scène B autonome est préservée. Sur 483 cartes, 30 natifs sur 56 et 26 exclusions exactes. Seule l'approche initiale du coffre 12 de la carte 358 est bornée statiquement, sans essai ni activation. [Procédure et recette en jeu en attente](../../docs/event-entry-census.md#t22100--seul-le-f-du-coffre-6-de-la-carte-365-devient-natif).
 
+#### 🧪 T2.2.101 — Qualifier la première approche legacy du coffre 12 de la carte 358
+
+- Départ `d564655e`. Depuis la pose locale `(180,136,16)`, tenir Haut au plus 18 ticks et s'arrêter au premier contact exclusif, verrou ou obstacle.
+- Distinguer les deux B, leurs sites de naissance statiques et les acteurs réellement observés. Vérifier la prise legacy seule si le contact le permet ; sinon borner le premier blocage, sans poursuivre les scènes.
+- Garder la demande d'arrivée depuis 220 distincte de la pose du banc et du chargement réel. Tests et documents seulement, build et sélection ciblée, recette en jeu séparée ; commit sans push.
+- Validation : deux ticks Haut donnent le contact exclusif sans verrou, puis F legacy `@440/443` au tick 2. `MenuOpen` sans `MessageBox`, direction 0 déjà alignée, fermeture/contrôle/recul à 150/151/152. B global termine à `@306` hors de sa zone ; B local, naissances et F voisins restent non exécutés. Build et 420 tests ciblés réussis. [Recette en jeu en attente](../../docs/event-entry-census.md#t22101--première-prise-legacy-du-coffre-12-de-la-carte-358).
+
 ### ⏳ T2.3 — Porter les comportements IA restants par famille
 
 - Objectif : remplacer la part d'IA qui dépend encore des programmes PSX, sans réécrire les handlers natifs qui conviennent.
