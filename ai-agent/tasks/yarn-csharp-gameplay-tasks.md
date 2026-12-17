@@ -964,6 +964,13 @@ Faire du `.yarn` la seule source d'auteur des dialogues et remplacer les événe
 - Garder le banc producteur autonome. Tests et documents si le parcours est exerçable, sinon documents seuls ; recette en jeu séparée et commit sans push.
 - Validation : sans réinitialiser le banc après `C @324`, Bas/Gauche/Bas atteint `221/Portals/1` ; demande vers 219 `(60,360,0)`, animation `0x36`, direction/effet 0 à l'échantillon 1066, `G0x0037` encore posé. Aucun chargement, ni départ `@307`, ni trajet vers 357/359 exercé. Build et 8 tests ciblés réussis. [Recette en jeu en attente](../../docs/event-entry-census.md#t22105--sortie-de-221-après-le-refus).
 
+#### 🧪 T2.2.106 — Borner le retour par 219 vers le portail de 220
+
+- Départ `fb27b29a`. Reprendre la demande effective du portail 1 de 221 et seulement ses persistants mesurés dans un `ArcRun` distinct sur 219.
+- Borner au pad le trajet vers le portail 0 et observer les relais, restrictions, premier obstacle ou demande vers 220, sans charger 220.
+- Garder les bancs autonomes. Tests et documents si le parcours est exerçable, sinon documents seuls ; recette en jeu séparée et commit sans push.
+- Validation : seul `G0x0037` est repris de la demande réelle depuis 221. Sur 219, Droite rencontre son premier obstacle à l'échantillon 110, `(325,360,175)`, sans verrou, contact d'entité ni demande vers 220. Les quatre B observés gèrent l'ambiance et ne bloquent pas le warp. Build et 9 tests ciblés réussis. [Recette en jeu en attente](../../docs/event-entry-census.md#t22106--premier-obstacle-sur-219-après-le-retour-de-221).
+
 ### ⏳ T2.3 — Porter les comportements IA restants par famille
 
 - Objectif : remplacer la part d'IA qui dépend encore des programmes PSX, sans réécrire les handlers natifs qui conviennent.

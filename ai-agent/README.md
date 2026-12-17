@@ -62,6 +62,7 @@ T2.2.102 : [arrivée reconstruite de 220 vers 358](../docs/event-entry-census.md
 T2.2.103 : [producteurs et consommateurs de `G0x0038`](../docs/event-entry-census.md#t22103--producteurs-et-consommateurs-de-g0x0038) ; quatre écritures reliées sur 357/359 et consommation possible au retour sur 357. Aucun transfert avec le bit posé vers 358 démontré ; recette en jeu en attente (🧪).
 T2.2.104 : [écriture de `G0x0037` sur 221](../docs/event-entry-census.md#t22104--écriture-de-g0x0037-sur-la-carte-221) ; refus au deuxième choix, écriture `@324` et retour du contrôle au pad depuis l'arrivée est reconstruite. Aucun départ ni transfert démontré ; recette en jeu en attente (🧪).
 T2.2.105 : [sortie de 221 après le refus](../docs/event-entry-census.md#t22105--sortie-de-221-après-le-refus) ; demande réelle vers 219 par le portail est, avec `G0x0037` posé. Aucun chargement ni transport vers 357/359 démontré ; recette en jeu en attente (🧪).
+T2.2.106 : [premier obstacle sur 219 après le retour de 221](../docs/event-entry-census.md#t22106--premier-obstacle-sur-219-après-le-retour-de-221) ; `G0x0037` encore posé au premier pas écourté sur la rangée 22, sans demande vers 220. Recette en jeu en attente (🧪).
 
 | Fichier | Sujet | Reste à faire |
 |---|---|---|

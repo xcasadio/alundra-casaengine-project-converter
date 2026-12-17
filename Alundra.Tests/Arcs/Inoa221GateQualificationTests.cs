@@ -43,6 +43,74 @@ public sealed class Inoa221GateQualificationTests(ITestOutputHelper output)
 
     [Fact]
     public void Map221LegacyRefusalLeavesThroughTheEastPortalWithTheGateSet()
+        => RunMap221Departure();
+
+    [Fact]
+    public void Map219ReconstructedArrivalFrom221StopsAtTheFirstEastRoadObstacle()
+    {
+        var departure = RunMap221Departure();
+        using var arc = new ArcRun(new ArcSpec("Inoa219-From221", "Inoa", "Inoa-219", departure.PersistentFlags,
+            0, 0, 0, 140, RealController: true, Prefabs: true, Arrival: departure.Arrival),
+            beforeInitialize: world =>
+                world.Game!.AssetContentManager.RegisterAssetLoader(typeof(TileSetData), new AssetLoader<TileSetData>()),
+            exportRoot: DialogueTestAssets.FindExportRoot());
+        var warp = WarpDirector.Instance;
+        var controller = Assert.IsType<CharacterControllerComponent>(arc.Hero.Controller);
+        var portal = Assert.Single(((IScriptHost)arc.Proxy).Portals, portal => portal.Index == 0);
+        Assert.Equal((30, 26, 30, 26), (portal.X1, portal.Y1, portal.X2, portal.Y2));
+        Assert.Equal((220, 5, 18, 0, 1u, 1), (portal.DestMapId, portal.DestTileX, portal.DestTileY,
+            portal.ZLevel, portal.RequiredFacingDirection, portal.ArrivalDirectionIndex));
+        Assert.Equal((60d, 360d, 208d), Position(arc.Hero));
+        Assert.Equal((2, 22), arc.HeroTileAtLoad);
+        Assert.Equal(0u, arc.Hero.TargetDirection);
+        Assert.False(warp.HasPendingArrival);
+        Assert.Equal(departure.PersistentFlags, ReadPersistentFlags());
+        Assert.False(HasFlag(Scene));
+
+        var field = arc.Proxy.CollisionField;
+        Assert.NotNull(field);
+        foreach (var (x, height) in new[] { (11, 13), (12, 11), (13, 11), (14, 11) })
+        {
+            Assert.True(field.TryReadBinaryCell(x, 22, out int actualHeight, out int walkability));
+            Assert.Equal((height, 0), (actualHeight, walkability));
+        }
+
+        bool obstructed = false;
+        arc.OnFrame = () =>
+        {
+            Assert.True(HasFlag(Gate));
+            Assert.False(ArcRun.State.IsWarpDisabled);
+            Assert.False(DialogueDirector.Instance.IsOpen);
+            Assert.Equal(0u, ArcRun.State.PlayerControlFlags);
+            var contact = controller.LastContact;
+            obstructed = arc.Hero.XCollisionEntity is not null || contact.H1Curtailed || contact.H2Curtailed;
+        };
+
+        Move(arc, PadState.Right, () => obstructed || warp.HasPendingArrival, arc.Spec.FrameLimit, "east down row 22");
+        Assert.Equal(110, arc.Frame);
+        Assert.Equal((325d, 360d, 175d), Position(arc.Hero));
+        Assert.Equal((13, 22), (arc.Hero.TileX, arc.Hero.TileY));
+        var obstacle = controller.LastContact;
+        Assert.True(obstacle.H1Curtailed);
+        Assert.False(obstacle.H2Curtailed);
+        Assert.Equal((2.296875f, 1.8671875f), (obstacle.RequestedH1Amount, obstacle.ActualH1Amount));
+        Assert.Null(obstacle.H1Obstacle);
+        Assert.Null(arc.Hero.XCollisionEntity);
+        Assert.Null(ArcRun.State.InteractLatchEntity);
+        Assert.False(warp.HasPendingArrival);
+        Assert.Equal(departure.PersistentFlags, ReadPersistentFlags());
+        Assert.Equal(new[] { 28, 128, 240, 340 },
+            arc.Trace.Where(step => step.Slot == B).Select(step => step.ProgramStart).Distinct().Order());
+        Assert.DoesNotContain(arc.Trace, step => step.Opcode is 0x38 or 0x52 or 0x53 or 0x9b or 0x9c);
+        Assert.Empty(arc.SkippedOrExceeded);
+        foreach (var root in arc.Trace.Where(step => step.Slot == B).GroupBy(step => step.ProgramStart))
+        {
+            output.WriteLine($"B @{root.Key}: "
+                + string.Join("; ", root.Select(step => $"{step.Opcode:X2}@{step.Pc}").Distinct()));
+        }
+    }
+
+    private Map221Departure RunMap221Departure()
     {
         using var arc = StartArc("Inoa221-GateExit");
         var portal = Assert.Single(((IScriptHost)arc.Proxy).Portals, portal => portal.Index == 1);
@@ -82,10 +150,21 @@ public sealed class Inoa221GateQualificationTests(ITestOutputHelper output)
         Assert.Equal(1066, arc.Frame);
         Assert.Equal((924.1875d, 408d, 16d), Position(arc.Hero));
         Assert.Equal((38, 25), (arc.Hero.TileX, arc.Hero.TileY));
-        Assert.Equal((219u, 60 << 16, 360 << 16, 0, 0x36u, 0u, 0), director.ArrivalRecordForTests);
+        var arrival = director.ArrivalRecordForTests;
+        Assert.Equal((219u, 60 << 16, 360 << 16, 0, 0x36u, 0u, 0), arrival);
         Assert.DoesNotContain(arc.Trace, step => step.Opcode is 0x52 or 0x53);
         Assert.Empty(arc.SkippedOrExceeded);
+        var persistentFlags = ReadPersistentFlags();
+        Assert.Equal(new[] { (int)Gate }, persistentFlags);
+        return new Map221Departure(new ArcArrival(arrival.PosX, arrival.PosY, arrival.PosZ, arrival.AnimationId, arrival.DirectionId), persistentFlags);
     }
+
+    private sealed record Map221Departure(ArcArrival Arrival, int[] PersistentFlags);
+
+    private static int[] ReadPersistentFlags() => ArcRun.State.GameFlags
+        .SelectMany((word, index) => Enumerable.Range(0, 32)
+            .Where(bit => (word & (1u << bit)) != 0).Select(bit => index * 32 + bit))
+        .ToArray();
 
     private static ArcRun StartArc(string name)
     {

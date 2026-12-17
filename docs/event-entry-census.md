@@ -6187,6 +6187,56 @@ Build de la solution et 8 tests ciblés réussis (`Inoa221GateQualificationTests
 `SharedMenuSpawnQualificationTests`, `Inoa358ChestApproachTests`).
 **Recette en jeu en attente (🧪).**
 
+## T2.2.106 : premier obstacle sur 219 après le retour de 221
+
+**Reconstruction.** Le départ de T2.2.105 est rejoué jusqu'à la
+demande effective de `221/Portals/1` ; la banque persistante
+contient alors exactement `G0x0037`. Un `ArcRun` distinct reprend
+l'enregistrement vers 219 `(60,360,0)`, animation `0x36`, direction
+et effet 0, et ce seul persistant en précondition. Le temporaire
+`T0x83E8` de la scène de refus n'est pas repris. L'adoption place
+le héros au sol `(60,360,208)`, tuile `(2,22)` ; le harnais passe
+ensuite l'animation de chargement à Idle. Aucun chargement par
+`GameManager` ni transport réel du flag n'est testé.
+
+**Borne vers `219/Portals/0`.** Le portail cible occupe `(30,26)`
+et désigne 220, tuile `(5,18)`, Z 0. Ses flags `0x5001` requièrent
+un warp autorisé, le contrôle libre, Haut et la direction
+d'animation 1. La destination théorique est `(132,296,0)`,
+animation `0x36`, direction `0x10`, effet 0 ; aucune demande ne
+l'a confirmée dans ce banc. Depuis l'arrivée, la première branche
+du trajet suit la rangée 22 vers l'est : les cellules 11 à 14 ont
+`walkability=0` mais passent d'une hauteur 13 (plateau) à 11
+(pentes en 12 et 13, puis plat en 14). Le banc maintient Droite
+avec un budget de 140 ticks et s'arrête au premier contact,
+pas écourté ou départ. À l'échantillon **110**, pose
+`(325,360,175)`, tuile `(13,22)`, le contrôleur écourte le pas
+horizontal de `2.296875` à `1.8671875` pixels. Aucun contact
+d'entité, latch, verrou, boîte ni désactivation du warp ; aucun
+enregistrement d'arrivée en attente. `G0x0037` est toujours le
+seul persistant.
+
+**Relais réellement observés sur 219.** `MapEvents/0/B:129 @28`
+et `1/B:130 @128` jouent et modulent les sons `0xC8/0xCB` selon
+la position ; `2/B:131 @240` atteint la mise à volume nul
+`@318`, puis attend dans sa boucle de zone. `3/B:132 @340`
+crée ses effets d'ambiance (`0xA2 @340..436`) et atteint `@444`.
+Aucun remappage `0x38`, départ scripté `0x52/53` ou changement
+de permission `0x9B/9C` exécuté.
+
+**Seule suite bornée, non exercée :** depuis l'arrêt mesuré,
+essayer Bas au pad pendant au plus 14 ticks, jusqu'au centre de
+la rangée 23 (`y=376`) ou au premier contact, verrou ou pas
+écourté. La cellule voisine `(13,23)` est à hauteur 10, pente
+plate et `walkability=0` ; cela justifie de sonder cette descente,
+pas de présumer qu'elle est franchissable. Pas de demande ni de
+chargement de 220, ni de recette de sauvegarde, de `G0x0038` ou
+de passage vers 357/359.
+
+Build de la solution et 9 tests ciblés réussis (`Inoa221GateQualificationTests`,
+`SharedMenuSpawnQualificationTests`, `Inoa358ChestApproachTests`).
+**Recette en jeu en attente (🧪).**
+
 ## Reproduire sans publier le rapport brut
 
 Dans PowerShell, depuis le dépôt, désigner l’export autorisé. Les
