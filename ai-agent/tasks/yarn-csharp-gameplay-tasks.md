@@ -1210,6 +1210,13 @@ Faire du `.yarn` la seule source d'auteur des dialogues et remplacer les événe
 - Retirer le tuple, reconstruire et vérifier l'échec de l'attente native puis la sélection ciblée, dont les bancs natifs 12, 15 et 16 et les 20 exclusions dont 358/12. Recette en jeu séparée et un commit tests/docs sans port ni push.
 - Validation : 92 états et 296 instructions ordonnées concordent après le seul masque `F @1428/@1431` au tick 7. Effet de carte, deux flags persistants et 18 demandes audio dégradées concordent, sans naissance ni transition. Après retrait, seul le garde natif de 8/20 échoue sur la paire ; build final et 332 tests ciblés réussis, dont les 20 exclusions. [Recette en jeu en attente](../../docs/event-entry-census.md#t22140--différentiel-natiflegacy-du-panneau-20-de-la-carte-8).
 
+#### 🧪 T2.2.141 — Activer seulement le panneau 20 de la carte 8
+
+- Départ `31c34f1f`. Activer uniquement `8/Entities/20/F:129 → Shared_S026` (`0x1A`, mode 0 sans rotation), supprimer sa seule exclusion et recompter les 56 entrées résolues sur l'export en lecture seule.
+- Comparer les traces ordonnées et tous les états de la prise sud dans un seul build, natif par défaut et contretémoin interprété. Masquer seulement les deux F du tick 7 après preuve de leur présence exacte en legacy et de leur absence en natif.
+- Préserver les bancs natifs 12, 15 et 16. Build et tests ciblés, recette en jeu séparée et un commit sans push ; borner une prochaine qualification à faible dépendance si justifié, sans l'exercer.
+- Validation : 92 états et traces ordonnées concordent dans le même build après le seul masque `F @1428/@1431` au tick 7, y compris l'effet de carte, les deux flags et les 18 demandes audio dégradées, sans naissance ni transition. Build et 331 tests ciblés réussis ; 483 cartes, 37/56 natifs et 19 exclusions exactes dont 8/21 et 358/12. Seule une prise sud de 8/21 est bornée statiquement, sans rejeu. [Recette en jeu en attente](../../docs/event-entry-census.md#t22141--seul-le-f-du-panneau-20-de-la-carte-8-devient-natif).
+
 ### ⏳ T2.3 — Porter les comportements IA restants par famille
 
 - Objectif : remplacer la part d'IA qui dépend encore des programmes PSX, sans réécrire les handlers natifs qui conviennent.

@@ -8298,6 +8298,9 @@ audio dégradées concordent, sans preuve de restitution audio.
 
 ### Rejouer le différentiel
 
+Cette procédure historique s'applique à `31c34f1f`. Sur la branche
+actuelle, utiliser le [différentiel permanent de T2.2.141](#t22141--seul-le-f-du-panneau-20-de-la-carte-8-devient-natif).
+
 `$export` désigne l'export local en lecture seule. La variable ne règle
 que l'attente de trace de 8/20, sans effet sur le dispatch ni sur les
 bancs 12, 15 et 16. Les exclusions se testent sans le tuple temporaire.
@@ -8340,6 +8343,74 @@ inclus. Aucun port livré.
 **Recette en jeu en attente (🧪)** : accès depuis une vraie entrée,
 rendu audio et visuel, branches actives avec leurs prérequis, revisite,
 sauvegarde et rechargement.
+
+## T2.2.141 : seul le F du panneau 20 de la carte 8 devient natif
+
+Seul `8/Entities/20/F:129 @1428 → Shared_S026` rejoint le sélecteur
+(`0x1A`, mode 0 sans rotation). Le [recensement de T2.2.56](#t2256--seul-le-f-du-panneau-de-la-carte-4-devient-natif)
+confirme **483 cartes lisibles**, sans diagnostic de compagnon ni de
+décodage, et **37 natifs sur 56**. Les **19 exclusions** correspondent
+exactement aux tuples et opérandes de
+`ExportedEntryOutsideSharedMenuPortStaysInterpreted` : seul 8/20 en
+sort ; 8/21 et 358/12 restent interprétés.
+
+[`Map8SignQualificationTests`](../Alundra.Tests/Arcs/Map8SignQualificationTests.cs)
+rejoue la prise sud hors axe depuis `(870,448,96)` dans un seul build,
+natif par défaut et contretémoin interprété via
+`ArcRun.ConfigureImmediateDialogueDispatch(native: false)` avant
+le premier tick. Les traces ordonnées et les **92 états** (0–91)
+sont comparés directement, sans variable ni empreinte. Seuls
+`F 0x0D @1428` et `F 0xFF @1431` au tick 7 sont masqués après
+preuve de leur présence exacte en legacy et de leur absence en
+natif. Le F voisin `@1432/@1435` reste absent.
+
+Dans les deux modes : contact H2 exclusif à `Y=439` au septième pas,
+latch sous Carré et page `Shared_S026_p0` en `MenuOpen` sans
+`MessageBox`. Direction courante initiale `0xFFFFFFFF`, cible `0`,
+puis `0` à la prise malgré `0x02` vers le héros. Même fermeture
+avec contrôle libre à 89, puis recul à 91 sans latch ni réouverture.
+
+Les dix racines B et le seul C concordent, sans A. `B @710` crée
+l'effet de carte du record 0, dont l'état est comparé dès
+l'échantillon 1, pas le rendu. `G0x02BC` et `G0x0582` passent de
+clair à posé. Les 18 demandes audio dégradées concordent sans preuve
+de rendu. Ni passage aux sites `B @665`, `B @1285`, `C @1397`, ni
+naissance, écriture de cellule ou transition ; pas de changement
+net des flags temporaires ou de portail.
+
+Build solution et **331 tests ciblés**, dont les bancs natifs 12,
+15 et 16 inchangés et les 19 exclusions :
+
+```powershell
+dotnet build .\alundra-casaengine-project-converter.slnx --nologo -v:q --no-restore -clp:ErrorsOnly
+if ($LASTEXITCODE) { throw 'Compilation échouée' }
+dotnet test .\Alundra.Tests --no-build -e "ALUNDRA_DIALOGUE_TEST_EXPORT=$export" `
+    --filter 'FullyQualifiedName~Map8SignQualificationTests|FullyQualifiedName~Map12SignQualificationTests|FullyQualifiedName~Map15SignQualificationTests|FullyQualifiedName~Map16SignQualificationTests|FullyQualifiedName~ImmediateLocalDialogueTests'
+```
+
+**Recette en jeu en attente (🧪)** : accès depuis une vraie entrée,
+rendu audio et visuel, branches actives avec leurs prérequis, revisite,
+sauvegarde et rechargement.
+
+**Prochaine qualification bornée, non exercée :**
+`8/Entities/21/F:130 @1432 → Shared_S027` (`0D 1B 00 FF`).
+Le record générique est activé à l'arrivée dans l'export, avec F pour
+seule racine. Sa position brute selon `EntityRecordMapper` est
+`(1020,680,16)` ; aucun des trois sites dynamiques de la carte ne
+le cible. Les branches du monde restent à observer sans les forcer.
+
+Proposition : une seule prise sud hors axe depuis `(1014,704,16)`.
+Si les volumes de 8/20 et le maximum de `1.625 px` par tick sont
+confirmés à froid, sept pas entiers couvrent `Y≥692.625`, au-delà
+de l'affleurement estimé `Y=695`. L'empreinte `X=1004..1025`,
+`Y=685.625..712` couvre les colonnes 41–42 et rangées 42–44
+d'`AlundraCells` : hauteur 1 (Z16), pente brute `0x04` (plate
+pour le champ), walkability `0x18`, propriété `0x06` (sable).
+La surface diffère de 8/20 : vérifier le masque live, le sol et
+les volumes sur tout le balayage, y compris le dernier pas entier,
+avant d'appuyer sur Haut. Arrêter au premier contact, obstacle,
+verrou ou à la borne vérifiée, au plus tard au septième tick.
+Aucun déplacement ni activation de 8/21 n'a été testé.
 
 ## Reproduire sans publier le rapport brut
 
