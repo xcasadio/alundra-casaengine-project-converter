@@ -29,6 +29,7 @@ T2.2.69 : [panneau 6 de la carte 9 qualifié au pad autour du relais](../docs/ev
 T2.2.70 : [différentiel du panneau 6 de la carte 9](../docs/event-entry-census.md#t2270--différentiel-natiflegacy-du-panneau-6-de-la-carte-9) concluant avec 30 ticks au nord ; activation retirée, port proposé séparément, recette en jeu en attente (🧪).
 T2.2.71 : [seul le F du panneau 6 de la carte 9 devient natif](../docs/event-entry-census.md#t2271--seul-le-f-du-panneau-6-de-la-carte-9-devient-natif) ; différentiel permanent, 24 natifs sur 56 et 32 exclusions. Recette en jeu en attente (🧪) ; pose de lancer candidate sur 20, non exercée.
 T2.2.72 : [lancer borné sur la carte 20, jusqu'à la naissance du record 2](../docs/event-entry-census.md#t2272--un-seul-lancer-au-pad-sur-la-carte-20) ; aucun panneau exercé ou porté, accès depuis l'entrée et suite du relais non qualifiés (🧪).
+T2.2.73 : [collecte en vol du record 2 sur la carte 20](../docs/event-entry-census.md#t2273--le-record-2-est-ramassé-avant-de-toucher-le-sol) ; le contrôle au sol reste faux jusqu'au retrait, fin de C non atteinte. Comportement en jeu non confirmé (🧪), aucun panneau proposé.
 
 | Fichier | Sujet | Reste à faire |
 |---|---|---|

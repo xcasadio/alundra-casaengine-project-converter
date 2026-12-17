@@ -3785,6 +3785,53 @@ dotnet test .\Alundra.Tests --no-build -e "ALUNDRA_DIALOGUE_TEST_EXPORT=$export"
 Le build et les **400 tests ciblés** du filtre T2.2.57 complété
 par les bancs des cartes 9 et 20 passent.
 
+## T2.2.73 : le record 2 est ramassé avant de toucher le sol
+
+Sur le même export en lecture seule, `Overworld20BombProbeTests` rejoue
+la pose fournie et les mêmes entrées au vrai pad. Les preuves de
+T2.2.72 sont conservées : libération et expiration aux ticks 44 et
+248 du banc, `0x62 @610` avant `0x95 @614`, seul résultat vrai au
+tick 265 (1 sur 264), même boîte active et record 2 engendré au
+tick 290. Ensuite, le banc ne fournit plus aucune entrée : ni
+repositionnement, ni autre bombe, ni injection. Les ticks de la
+trace identifient l'instruction ; le numéro de l'échantillon du
+banc est celui **après** la mise à jour (tick de trace + 1).
+
+| Repère | Observation |
+|---|---|
+| Trace 291 ; échantillon 299 | `0x5B @643` et `0x5E @647` sont exécutés. Le record 2, enfant du bloc record 1, culmine à `(1117,8125 ; 689,875 ; 290)`. Son terrain et son sol de collision sont à Z=272 ; sa boîte a une hauteur de `15 − 1/65536` pixels. |
+| Échantillon 303 | Record `Normal`, toujours enfant du bloc, à `(1106,71875 ; 686,8125 ; 287)`, vitesse finale `(-2,7734375 ; -0,765625 ; -1,5)`. Les volumes de ramassage se chevauchent, sans collision d'entité, latch ni portage relevés. |
+| Échantillon 304 | Premier écart par rapport à une retombée sans collecte : l'herbe `0x24` entre dans l'inventaire (0 → 1) et le message s'ouvre. Le record est encore `Normal` à `(1103,9453125 ; 686,046875 ; 285)`, en descente à `-2`, au-dessus du terrain et du sol de collision. Les PV restent à 10 tout au long du suivi. |
+| Trace 292 à 753 ; arrêt à l'échantillon 754 | Les 14 contrôles `0x8D @652` renvoient `0` et `0x04 @654` reboucle sur `0x00 @651`. Au dernier contrôle, aucun enfant ne correspond à `0x89`. Le message est fermé et le record a été détruit et retiré de la scène, encore à Z=285 (dernière vitesse verticale `-2,5`). Le proxy conserve son lien de parent, mais ne fait plus partie des résultats. Le dernier `Result` de C vaut `0` ; ni `0x59 @657` ni la fin `0xFF @660` ne sont exécutés. |
+
+**Cause établie dans le banc :** `PickupAi.Pickup` ramasse sur
+chevauchement des trois axes sans attendre `IsOnGround`. Après
+le message, l'entité est détruite. De son côté, `0x8D` ne peut
+réussir que si un enfant éligible et encore présent, trouvé par
+`0x89`, a `PosZ <= TerrainHeight + 1` (un quantum fixe). Le
+record est ramassé en vol puis retiré sans avoir satisfait ce test.
+Le banc s'arrête à cette disparition, avant la borne de 1800 ticks ;
+il ne prouve ni retombée, ni fin de C, ni boucle indéfinie.
+
+**Limite et capture utile en jeu :** l'accès à la pose depuis
+l'entrée n'est pas établi, et la reproduction de la collecte
+anticipée en jeu reste une hypothèse. Si une capture est faite
+ultérieurement, relever le trajet depuis l'entrée, la pose, le pad
+et la trajectoire du record 2 (statut, parent, Z, vitesse verticale,
+terrain et sol de collision), le chevauchement de ramassage, le
+gain d'herbe, l'ouverture/fermeture du message et le retrait du
+record. Si la trace est disponible, garder les résultats de `0x8D`,
+la branche suivante et l'éventuel `0xFF`. Le cycle n'étant pas
+confirmé, aucun essai de panneau n'est proposé, exercé ou activé.
+Aucun jeu ni éditeur lancé ; production et cartes 9, 242 et 407
+inchangées.
+
+Pour reproduire, utiliser la commande `Overworld20BombProbeTests`
+de [T2.2.72](#t2272--un-seul-lancer-au-pad-sur-la-carte-20) avec
+le logger détaillé. Build et **400 tests ciblés** réussis avec
+le filtre T2.2.57 complété par `Overworld9SignQualificationTests`
+et `Overworld20BombProbeTests`.
+
 ## Reproduire sans publier le rapport brut
 
 Dans PowerShell, depuis le dépôt, désigner l’export autorisé. Les
