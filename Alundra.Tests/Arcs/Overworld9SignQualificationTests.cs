@@ -1,7 +1,10 @@
 #nullable enable
+using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Security.Cryptography;
+using System.Text.Json;
 using Alundra.Ai.Items;
 using Alundra.Cameras;
 using Alundra.Combat;
@@ -30,8 +33,9 @@ public sealed class Overworld9SignQualificationTests(ITestOutputHelper output)
     private const int MapB = 64, RockC = 96, SetFlags = 98, Predicate = 102, Birth = 121, Impulse = 135, Land = 140, End = 148;
     private const int MapProgram = 129;
     private const int LaunchX = 794, LaunchY = 584, LaunchZ = 48;
-    private static readonly SignSite Panel4 = new(4, 129, 152, 0x1d, (732, 472, 48), (724, 490, 48), NorthRetreatTicks: 28, Native: true);
-    private static readonly SignSite Panel5 = new(5, 130, 156, 0x1c, (300, 760, 48), (304, 778, 48), NorthRetreatTicks: 30, Native: false);
+    private const string Panel5DispatchExpectation = "ALUNDRA_MAP9_PANEL5_EXPECT_NATIVE";
+    private static readonly SignSite Panel4 = new(4, 129, 152, 0x1d, (732, 472, 48), (724, 490, 48), NorthRetreatTicks: 28);
+    private static readonly SignSite Panel5 = new(5, 130, 156, 0x1c, (300, 760, 48), (304, 778, 48), NorthRetreatTicks: 30);
 
     [Fact]
     public void Map9NativeSignMatchesLegacyAroundTheHeartRelayAndOnRevisit()
@@ -39,20 +43,28 @@ public sealed class Overworld9SignQualificationTests(ITestOutputHelper output)
         var export = DialogueTestAssets.FindExportRoot();
         var page = ReadSignPage(export, Panel4);
 
-        var legacy = RunVisits(export, Panel4, page, dispatchEnabled: false);
-        var native = RunVisits(export, Panel4, page, dispatchEnabled: true);
+        var legacy = RunVisits(export, Panel4, page, expectNative: false, dispatchEnabled: false);
+        var native = RunVisits(export, Panel4, page, expectNative: true);
         AssertSameVisit(legacy.First, native.First);
         AssertSameVisit(legacy.Revisit, native.Revisit);
     }
 
     [Fact]
-    public void Map9SelectsTheInterpretedPanel5AroundTheHeartRelayAndOnRevisit()
+    public void Map9Panel5MatchesTheExpectedDispatchAroundTheHeartRelayAndOnRevisit()
     {
+        bool expectNative = Environment.GetEnvironmentVariable(Panel5DispatchExpectation) switch
+        {
+            null or "0" => false,
+            "1" => true,
+            var value => throw new InvalidOperationException($"{Panel5DispatchExpectation} must be 0 or 1, not '{value}'."),
+        };
         var export = DialogueTestAssets.FindExportRoot();
         var page = ReadSignPage(export, Panel5);
-        var visits = RunVisits(export, Panel5, page, dispatchEnabled: true);
+        var visits = RunVisits(export, Panel5, page, expectNative);
         var direction = visits.First.Takes[0].DirectionAtContact;
         Assert.All(visits.First.Takes.Concat(visits.Revisit.Takes), take => Assert.Equal(direction, take.DirectionAtContact));
+        output.WriteLine($"map9-panel5-first={VisitDigest(visits.First)}");
+        output.WriteLine($"map9-panel5-revisit={VisitDigest(visits.Revisit)}");
     }
 
     private static string ReadSignPage(string export, SignSite site)
@@ -74,9 +86,8 @@ public sealed class Overworld9SignQualificationTests(ITestOutputHelper output)
         return DialogueCapturePresenter.ToFont3Text(YarnLineTextParser.Parse(rawPage));
     }
 
-    private (Visit First, Visit Revisit) RunVisits(string export, SignSite site, string page, bool dispatchEnabled)
+    private (Visit First, Visit Revisit) RunVisits(string export, SignSite site, string page, bool expectNative, bool dispatchEnabled = true)
     {
-        bool expectNative = dispatchEnabled && site.Native;
         Visit first;
         using (var arc = Enter(export, dispatchEnabled, out var frames))
         {
@@ -88,6 +99,7 @@ public sealed class Overworld9SignQualificationTests(ITestOutputHelper output)
             Assert.Same(sign, FindSign(arc, site));
             var after = OpenSign(arc, sign, site, page, expectNative);
             Assert.Same(child, arc.EntityByRecord(Heart));
+            Assert.Equal(EntityStatus.Normal, child.Status);
             first = CaptureVisit(arc, site, [before, after], frames, relay, falseChecks: 0, expectNative);
         }
 
@@ -322,8 +334,11 @@ public sealed class Overworld9SignQualificationTests(ITestOutputHelper output)
         Assert.Equal(legacy.FalseChecks, native.FalseChecks);
     }
 
+    private static string VisitDigest(Visit visit) =>
+        Convert.ToHexString(SHA256.HashData(JsonSerializer.SerializeToUtf8Bytes(visit, new JsonSerializerOptions { IncludeFields = true })));
+
     private sealed record SignSite(int Record, int Program, int Pc, int Operand, (int X, int Y, int Z) Position,
-        (int X, int Y, int Z) Approach, int NorthRetreatTicks, bool Native);
+        (int X, int Y, int Z) Approach, int NorthRetreatTicks);
     private sealed record Visit(ArcInstruction[] Trace, SignTake[] Takes, FrameState[] Frames, RelayObservation[] Relay, int FalseChecks);
     private sealed record SignTake(int Frame, int Closed, int ApproachTicks, int Owner, ActorPose Contact, ActorPose Sign,
         uint DirectionAtContact, uint MenuControl, string Page);

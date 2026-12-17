@@ -3369,6 +3369,93 @@ La retraite ouest seule reste non qualifiée ; si le cœur reste
 suspendu, reprendre la capture de T2.2.64. Aucun jeu ou
 éditeur n'a été lancé.
 
+## T2.2.67 : différentiel natif/legacy du panneau 5 de la carte 9
+
+Sur le même export en lecture seule, deux builds du vrai dispatch rejouent
+T2.2.66 avec la famille de dialogues immédiats activée par défaut. Seul
+`9/Entities/5/F:130 → Shared_S028` (`0x1C`, mode 0 sans rotation)
+est activé dans le second build, puis retiré. Le panneau 4 reste natif et
+sa régression distincte à 28 ticks au nord passe dans les deux builds.
+Le panneau 6 et les cartes 20, 242 et 407 restent inchangés.
+
+Les trois prises du record 5 concordent : trois ticks de Haut depuis
+`(304,778,48)` jusqu'au contact à `(304,775,48)`, latch et sélection avec
+Carré aux ticks 3, 398 et 3, même page `Shared_S028`, `MenuOpen` plutôt
+que `MessageBox`, direction 0 inchangée. Fermeture au pad aux ticks
+78, 473 et 78 ; contrôle libre au tick suivant. Chaque prise exige
+`0x0D @156` et `0xFF @159` en legacy et aucune trace F en natif.
+Après ces assertions, seules ces traces du F cible aux trois prises
+sont retirées de la comparaison. `MapEvents/0/B:129` (`0x55 @64`)
+reste tracé dans chaque visite.
+
+Avec 60 ticks à l'ouest puis **30 au nord** pour ce panneau, le relais
+`C:150` garde ses ticks : `0x62 @98`, détection par `0x95 @102` au
+tick 341, naissance du cœur record 23 au tick 366, retombée à
+`(794,561,48)` et fin de C au tick 394. Le cœur est encore présent et
+normal après la deuxième lecture ; le héros perd un PV (10 → 9).
+À la revisite reconstruite, le témoin sans bombe compte 403 prédicats
+faux et aucune naissance. Les empreintes couvrent les traces ordonnées
+avec leurs ticks, les prises et poses, les états du relais, le contrôle,
+l'ouverture du dialogue et les PV à chaque tick, et le témoin.
+
+### Rejouer les deux builds sans livrer le tuple
+
+Sur le commit de T2.2.67, reprendre `$export` de T2.2.57. La variable
+d'attente ne change que les assertions de test. Mesurer d'abord le legacy :
+
+```powershell
+function Measure-Map9Panel5([int]$expectNative) {
+    dotnet build .\alundra-casaengine-project-converter.slnx --nologo -v:q --no-restore -clp:ErrorsOnly | Out-Host
+    if ($LASTEXITCODE) { throw 'Compilation échouée' }
+    $run = dotnet test .\Alundra.Tests --no-build -e "ALUNDRA_DIALOGUE_TEST_EXPORT=$export" `
+        -e "ALUNDRA_MAP9_PANEL5_EXPECT_NATIVE=$expectNative" `
+        --filter 'FullyQualifiedName~Overworld9SignQualificationTests' --logger 'console;verbosity=detailed'
+    $code = $LASTEXITCODE
+    $run | Out-Host
+    if ($code) { throw 'Replay de la carte 9 échoué' }
+    $run | ForEach-Object {
+        if ($_ -cmatch '^\s*(map9-panel5-(?:first|revisit)=[0-9A-F]{64})\s*$') { $Matches[1] }
+    }
+}
+$legacy = @(Measure-Map9Panel5 0)
+```
+
+Ajouter temporairement cette ligne juste après le tuple du panneau 4
+dans `Alundra\Events\EventProgramRunner.ImmediateLocalDialogues.cs` :
+
+```csharp
+(9, 5, 130) => (0x1c, ImmediateMenuMode, FaceHero: false),
+```
+
+```powershell
+$native = @(Measure-Map9Panel5 1)
+if ($legacy.Count -ne 2 -or $native.Count -ne 2 -or ($legacy -join "`n") -cne ($native -join "`n")) {
+    throw 'Empreintes du panneau 5 différentes ou manquantes'
+}
+```
+
+Empreintes identiques mesurées dans les deux builds :
+
+```text
+map9-panel5-first=AD4B54583E2686BE591EE74826C45042A9D14C8B6CBE5F5F72E3DCD2DC2C38FA
+map9-panel5-revisit=AE7494A98B7EE978F41CDFA2EFB1F1EF3D2AA7E5AFA2447150094F5F14DC375D
+```
+
+Retirer le tuple même en cas d'échec, reconstruire et relancer le filtre
+T2.2.57 complété par `Overworld9SignQualificationTests`, sans variable
+d'attente. Après retrait, demander le natif échoue bien sur les deux
+instructions legacy aux PC 156/159. Le build et les **400 tests ciblés**
+passent sans la variable. Aucun crochet de production n'est ajouté ;
+le port du seul F du panneau 5 est proposé séparément.
+
+**Recette en jeu en attente (🧪).** Les déplacements au pad partent de
+poses fournies ; ni le trajet continu, ni la transition réelle, la collecte,
+la persistance ou le rendu ne sont qualifiés. La retraite ouest seule
+reste non qualifiée, sans bug confirmé en jeu. Si le cœur reste suspendu,
+reprendre la [capture de T2.2.64](#t2264--différentiel-natiflegacy-du-panneau-4-de-la-carte-9)
+et comparer à la retraite nord de **30 ticks** du panneau 5 sans
+repositionnement pendant le relais. Aucun jeu ni éditeur lancé.
+
 ## Reproduire sans publier le rapport brut
 
 Dans PowerShell, depuis le dépôt, désigner l’export autorisé. Les

@@ -691,6 +691,13 @@ Faire du `.yarn` la seule source d'auteur des dialogues et remplacer les événe
 - Aucun port ; le panneau 4 reste natif avec son différentiel. Build et régressions ciblées, recette en jeu distincte.
 - Validation : build et 400 tests ciblés réussis. Trois prises de `F:130` après contact au pad, dont après la retombée et la fin de C au tick 394 avec 30 ticks au nord, un PV perdu et un témoin à 403 prédicats faux. [Mesures, écart à 28 ticks et procédure](../../docs/event-entry-census.md#t2266--qualification-au-pad-du-panneau-5-de-la-carte-9). Différentiel temporaire distinct proposé, recette en jeu en attente.
 
+#### 🧪 T2.2.67 — Comparer les dispatchs du panneau 5 de la carte 9 sans activation livrée
+
+- Départ `7c919357`. Comparer les deux builds du vrai dispatch pour le seul `9/Entities/5/F:130 → Shared_S028` (`0x1C`, mode 0 sans rotation). Retirer le tuple temporaire avant commit.
+- Rejouer les trois prises et le relais `C:150` avec 30 ticks au nord, la perte d'un PV, le cœur encore présent après lecture et le témoin sans naissance. Vérifier la présence legacy aux PC 156/159 et l'absence native avant d'exclure ce seul F aux prises ; garder `B:129`.
+- Conserver la régression distincte du panneau 4 natif à 28 ticks. Build et régressions ciblées après retrait ; recette en jeu en attente. Aucun autre panneau ni carte n'est modifié et la retraite ouest seule reste non qualifiée.
+- Validation : les deux visites ont les mêmes empreintes hors du seul F aux trois prises. `B:129`, `C:150`, le cœur après lecture, la perte d'un PV et les 403 prédicats faux du témoin concordent. Build et 400 tests ciblés après retrait ; l'attente native échoue sur les instructions legacy aux PC 156/159. [Procédure et limites](../../docs/event-entry-census.md#t2267--différentiel-natiflegacy-du-panneau-5-de-la-carte-9). Port du seul F proposé séparément.
+
 ### ⏳ T2.3 — Porter les comportements IA restants par famille
 
 - Objectif : remplacer la part d'IA qui dépend encore des programmes PSX, sans réécrire les handlers natifs qui conviennent.
