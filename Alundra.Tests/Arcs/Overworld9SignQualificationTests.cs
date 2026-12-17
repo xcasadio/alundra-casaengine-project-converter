@@ -1,6 +1,10 @@
 #nullable enable
+using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Security.Cryptography;
+using System.Text.Json;
 using Alundra.Ai.Items;
 using Alundra.Cameras;
 using Alundra.Combat;
@@ -31,8 +35,14 @@ public sealed class Overworld9SignQualificationTests(ITestOutputHelper output)
     private const int LaunchX = 794, LaunchY = 584, LaunchZ = 48;
 
     [Fact]
-    public void Map9SelectsTheInterpretedSignAroundTheHeartRelayAndOnRevisit()
+    public void Map9SignMatchesTheExpectedDispatchAroundTheHeartRelayAndOnRevisit()
     {
+        bool expectNative = Environment.GetEnvironmentVariable("ALUNDRA_MAP9_SIGN_EXPECT_NATIVE") switch
+        {
+            null or "0" => false,
+            "1" => true,
+            var value => throw new InvalidOperationException($"ALUNDRA_MAP9_SIGN_EXPECT_NATIVE must be 0 or 1, not '{value}'."),
+        };
         var export = DialogueTestAssets.FindExportRoot();
         var (document, _) = DialogueTestAssets.LoadExportedMap(export, 9);
         Assert.Equal(MapB, document.EventCodesBTable[SignProgram & 0x7f]);
@@ -49,20 +59,22 @@ public sealed class Overworld9SignQualificationTests(ITestOutputHelper output)
         Assert.True(asset.TryGetLineText("line:Shared_S029_p0", out var rawPage));
         var page = DialogueCapturePresenter.ToFont3Text(YarnLineTextParser.Parse(rawPage));
 
-        using (var arc = Enter(export))
+        string firstDigest;
+        using (var arc = Enter(export, out var frames))
         {
             var sign = FindSign(arc);
-            OpenSign(arc, sign, page);
+            var before = OpenSign(arc, sign, page, expectNative);
             AssertWaiting(arc);
-            var child = ReplayBomb(arc);
+            var relay = new List<RelayObservation>();
+            var child = ReplayBomb(arc, relay);
             Assert.Same(sign, FindSign(arc));
-            OpenSign(arc, sign, page);
+            var after = OpenSign(arc, sign, page, expectNative);
             Assert.Same(child, arc.EntityByRecord(Heart));
-            AssertVisitTrace(arc, takes: 2);
+            firstDigest = VisitDigest(arc, [before, after], frames, relay, falseChecks: 0, expectNative);
         }
 
-        using var revisit = Enter(export);
-        OpenSign(revisit, FindSign(revisit), page);
+        using var revisit = Enter(export, out var revisitFrames);
+        var reopened = OpenSign(revisit, FindSign(revisit), page, expectNative);
         AssertWaiting(revisit);
         var rock = Assert.IsType<EntityScriptProxy>(revisit.EntityByRecord(Rock));
         int checks = 0;
@@ -83,11 +95,12 @@ public sealed class Overworld9SignQualificationTests(ITestOutputHelper output)
         Assert.True(checks > 0);
         AssertWaiting(revisit);
         Assert.DoesNotContain(revisit.Entities, e => e.SpriteType == 2);
-        AssertVisitTrace(revisit, takes: 1);
         output.WriteLine($"Negative visit: {checks} false checks and no birth.");
+        output.WriteLine($"map9-sign-first={firstDigest}");
+        output.WriteLine($"map9-sign-revisit={VisitDigest(revisit, [reopened], revisitFrames, [], checks, expectNative)}");
     }
 
-    private EntityScriptProxy ReplayBomb(ArcRun arc)
+    private EntityScriptProxy ReplayBomb(ArcRun arc, List<RelayObservation> observations)
     {
         var rock = Assert.IsType<EntityScriptProxy>(arc.EntityByRecord(Rock));
         Assert.Equal(25, rock.SpriteType);
@@ -97,6 +110,10 @@ public sealed class Overworld9SignQualificationTests(ITestOutputHelper output)
         EntityScriptProxy? child = null;
         int detected = -1;
         int landed = -1;
+        void Observe(string step, int frame) =>
+            observations.Add(new RelayObservation(step, frame, Pose(arc.Hero)!, Pose(bomb), Pose(child),
+                rock.EventProgramState.Result, CameraSway.Instance.Flag, ArcRun.State.PlayerStats.Hp));
+
         arc.OnInstruction = t =>
         {
             if (t is not { Slot: C, ProgramStart: RockC })
@@ -115,6 +132,7 @@ public sealed class Overworld9SignQualificationTests(ITestOutputHelper output)
                     .Select(step => step.Opcode));
                 Assert.True(HitOpcodes.AnyAttackerInRectangle([bomb], null, 0x808, 3,
                     816 << 16, 576 << 16, 48 << 16, 72 << 16, 48 << 16));
+                Observe("detection", t.Frame);
                 output.WriteLine($"Detection at frame {detected}: bomb {Position(bomb)}, hit box {HitBox(bomb)}.");
             }
             else if (t is { Pc: Birth, Opcode: 0x8b })
@@ -128,6 +146,7 @@ public sealed class Overworld9SignQualificationTests(ITestOutputHelper output)
                 Assert.NotNull(child.RenderProjection);
                 Assert.Equal(Position(rock), Position(child));
                 Assert.Equal(0, child.ProgramIndexes[F]);
+                Observe("birth", t.Frame);
                 output.WriteLine($"Birth at frame {t.Frame}: record {Heart} at {Position(child)}.");
             }
             else if (t is { Pc: Land, Opcode: 0x8d } && rock.EventProgramState.Result != 0)
@@ -135,7 +154,12 @@ public sealed class Overworld9SignQualificationTests(ITestOutputHelper output)
                 Assert.NotNull(child);
                 Assert.True(child.PosZ <= child.TerrainHeight + 1);
                 landed = t.Frame;
+                Observe("landing", t.Frame);
                 output.WriteLine($"Ground check succeeds at frame {landed}: record {Heart} at {Position(child)}.");
+            }
+            else if (t.Opcode is 0x8e or 0x8f or 0x5b or 0x5e or 0x59 or 0xff)
+            {
+                Observe($"C@{t.Pc}", t.Frame);
             }
         };
 
@@ -143,8 +167,10 @@ public sealed class Overworld9SignQualificationTests(ITestOutputHelper output)
         {
             bomb = held;
             Assert.Equal(LaunchZ, Position(arc.Hero).Z);
+            Observe("held", arc.Frame);
         });
         bomb = launched.Bomb;
+        Observe("release", arc.Frame);
         var release = Position(bomb);
         var startRetreat = Position(arc.Hero);
         var flags = arc.Trace.First(t => t is { Slot: C, ProgramStart: RockC, Pc: SetFlags, Opcode: 0x62 });
@@ -155,16 +181,19 @@ public sealed class Overworld9SignQualificationTests(ITestOutputHelper output)
         var west = Position(arc.Hero);
         Assert.True(west.X < startRetreat.X, $"The west retreat was blocked from {startRetreat} to {west}.");
         Assert.Equal((LaunchY, LaunchZ), (west.Y, west.Z));
+        Observe("west retreat", arc.Frame);
         BombRelayPad.Walk(arc, PadState.Up, 28);
         var retreated = Position(arc.Hero);
         Assert.True(retreated.Y < west.Y, $"The north retreat was blocked from {west} to {retreated}.");
         Assert.Equal(LaunchZ, retreated.Z);
+        Observe("north retreat", arc.Frame);
         output.WriteLine($"Hero retreats from {startRetreat} through {west} to {retreated} before the explosion.");
         arc.RunUntil(() => bomb.Status != EntityStatus.Normal, "the natural fuse expires");
         Assert.Equal(EntityStatus.Deactivated, bomb.Status);
         Assert.Equal(-1, BombAi.Fuse(bomb));
         var explosion = Position(bomb);
         Assert.True(explosion.X > release.X);
+        Observe("fuse", arc.Frame);
         output.WriteLine($"Bomb fuse expired at {explosion}, frame {arc.Frame}.");
         arc.RunUntil(() => child != null || !arc.Entities.Contains(bomb), "birth or end of the explosion");
         Assert.True(detected >= 0, $"C:150 did not detect the bomb released at {release} and exploded at {explosion}.");
@@ -181,6 +210,7 @@ public sealed class Overworld9SignQualificationTests(ITestOutputHelper output)
         Assert.Same(child, Assert.Single(arc.Entities, e => e.EntityRefId == Heart));
         Assert.Equal(EntityStatus.Normal, child.Status);
         Assert.Equal(0u, child.TargetAnimationId);
+        Assert.Equal(health - 1, ArcRun.State.PlayerStats.Hp);
         output.WriteLine($"C:150 ends at frame {arc.Trace.Last(t => t is { Slot: C, ProgramStart: RockC, Pc: End }).Frame}; "
             + $"hero {Position(arc.Hero)}, HP {health} -> {ArcRun.State.PlayerStats.Hp}.");
         Assert.DoesNotContain(arc.Trace, t => t.Slot == F && t.Frame >= launched.ThrowFrame);
@@ -196,7 +226,7 @@ public sealed class Overworld9SignQualificationTests(ITestOutputHelper output)
         Assert.Null(arc.EntityByRecord(Heart));
     }
 
-    private void OpenSign(ArcRun arc, EntityScriptProxy sign, string page)
+    private SignTake OpenSign(ArcRun arc, EntityScriptProxy sign, string page, bool expectNative)
     {
         Assert.Equal(0u, ArcRun.State.PlayerControlFlags);
         arc.PlaceHero(724, 490, 48);
@@ -219,16 +249,20 @@ public sealed class Overworld9SignQualificationTests(ITestOutputHelper output)
         long serial = director.OpenSerial;
         uint direction = sign.TargetDirection;
         int frame = arc.Frame;
+        var contactPose = Pose(arc.Hero)!;
         arc.Press(PadState.Square);
         Assert.Same(sign, ArcRun.State.InteractLatchEntity);
         Assert.Equal(F, sign.MapEventProgramId);
         Assert.Null(sign.LogicEntity);
-        Assert.Equal(new[] { (SignF, SignF, 0x0d), (SignF, SignF + 3, 0xff) },
+        Assert.Equal(expectNative ? [] : [(SignF, SignF, 0x0d), (SignF, SignF + 3, 0xff)],
             arc.Trace.Where(t => t.Frame == frame && t.Slot == F).Select(t => (t.ProgramStart, t.Pc, t.Opcode)));
         Assert.Equal(direction, sign.TargetDirection);
         Assert.Equal(serial + 1, director.OpenSerial);
-        Assert.Equal(Control.MenuOpen, ArcRun.State.PlayerControlFlags);
-        Assert.Equal(page, director.CurrentLineForTests?.Text);
+        uint menuControl = ArcRun.State.PlayerControlFlags;
+        Assert.Equal(Control.MenuOpen, menuControl);
+        var openedPage = director.CurrentLineForTests?.Text;
+        Assert.NotNull(openedPage);
+        Assert.Equal(page, openedPage);
         arc.RunUntilPressingTheButtonOnEveryDialogueFrame(() => !director.IsOpen, "the sign closes from the pad");
         int closed = arc.Frame;
         arc.OneFrame();
@@ -238,6 +272,7 @@ public sealed class Overworld9SignQualificationTests(ITestOutputHelper output)
         Assert.Equal(0u, ArcRun.State.PlayerControlFlags);
         output.WriteLine($"Sign {Sign}: contact {contact}, selected at frame {frame} after {frame - start} north ticks, "
             + $"closed by {closed}, control checked at {arc.Frame}, direction {direction}.");
+        return new SignTake(frame, closed, frame - start, sign.EntityRefId, contactPose, Pose(sign)!, direction, menuControl, openedPage);
     }
 
     private static EntityScriptProxy FindSign(ArcRun arc)
@@ -250,12 +285,36 @@ public sealed class Overworld9SignQualificationTests(ITestOutputHelper output)
         return sign;
     }
 
-    private static void AssertVisitTrace(ArcRun arc, int takes)
+    private static string VisitDigest(ArcRun arc, SignTake[] takes, List<FrameState> frames, List<RelayObservation> relay,
+        int falseChecks, bool expectNative)
     {
         Assert.Empty(arc.SkippedOrExceeded);
         Assert.Contains(arc.Trace, t => t is { Slot: B, ProgramStart: MapB, Pc: MapB, Opcode: 0x55 });
-        Assert.Equal(2 * takes, arc.Trace.Count(t => t.Slot == F));
+        Assert.Equal(expectNative ? 0 : 2 * takes.Length, arc.Trace.Count(t => t.Slot == F));
+        bool IsSignTake(ArcInstruction t) => t is { Slot: F, ProgramStart: SignF } && takes.Any(take => take.Frame == t.Frame);
+        var visit = new
+        {
+            Trace = arc.Trace.Where(t => !IsSignTake(t)).ToArray(),
+            Takes = takes,
+            Frames = frames,
+            Relay = relay,
+            FalseChecks = falseChecks,
+        };
+        var bytes = JsonSerializer.SerializeToUtf8Bytes(visit, new JsonSerializerOptions { IncludeFields = true });
+        return Convert.ToHexString(SHA256.HashData(bytes));
     }
+
+    private sealed record SignTake(int Frame, int Closed, int ApproachTicks, int Owner, ActorPose Contact, ActorPose Sign,
+        uint DirectionAtContact, uint MenuControl, string Page);
+    private sealed record FrameState(int Frame, uint Control, bool DialogueOpen, int Health);
+    private sealed record RelayObservation(string Step, int Frame, ActorPose Hero, ActorPose? Bomb, ActorPose? Heart,
+        int Result, int Sway, int Health);
+    private sealed record ActorPose(int X, int Y, int Z, uint Direction, uint Animation, EntityStatus Status,
+        uint Flags, int ForceZ, int Terrain, (int X, int Y, int Z) HitBox);
+
+    private static ActorPose? Pose(EntityScriptProxy? actor) => actor == null ? null : new ActorPose(
+        actor.PosX, actor.PosY, actor.PosZ, actor.TargetDirection, actor.TargetAnimationId, actor.Status,
+        actor.Flags, actor.ForceZ, actor.TerrainHeight, (actor.HitBoxX, actor.HitBoxY, actor.HitBoxZ));
 
     private static (int X, int Y, int Z) Position(EntityScriptProxy entity) =>
         (entity.PosX >> 16, entity.PosY >> 16, entity.PosZ >> 16);
@@ -263,14 +322,20 @@ public sealed class Overworld9SignQualificationTests(ITestOutputHelper output)
     private static (int X, int Y, int Z) HitBox(EntityScriptProxy entity) =>
         (entity.HitBoxX >> 16, entity.HitBoxY >> 16, entity.HitBoxZ >> 16);
 
-    private static ArcRun Enter(string export)
+    private static ArcRun Enter(string export, out List<FrameState> frames)
     {
         CameraSway.Instance.ResetForTests();
-        return new ArcRun(new ArcSpec("Overworld9-Sign", "Overworld", "Overworld 2,0-9", [],
+        var arc = new ArcRun(new ArcSpec("Overworld9-Sign", "Overworld", "Overworld 2,0-9", [],
             0, 0, 0, 1800, RealController: true, Prefabs: true,
             Arrival: new ArcArrival(LaunchX << 16, LaunchY << 16, LaunchZ << 16, GameState.ResetAnimationId, 0)),
             beforeInitialize: world =>
                 world.Game!.AssetContentManager.RegisterAssetLoader(typeof(TileSetData), new AssetLoader<TileSetData>()),
             exportRoot: export);
+        Assert.True(arc.Runner.ImmediateLocalDialoguesEnabled);
+        var captured = new List<FrameState>();
+        arc.OnFrame = () => captured.Add(new FrameState(arc.Frame, ArcRun.State.PlayerControlFlags,
+            DialogueDirector.Instance.IsOpen, ArcRun.State.PlayerStats.Hp));
+        frames = captured;
+        return arc;
     }
 }

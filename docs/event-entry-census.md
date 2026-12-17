@@ -3135,6 +3135,103 @@ revisite du harnais ne prouve ni transition, ni persistance, ni
 rendu. Aucun déclenchement, cœur ou F injecté ; aucun jeu ni
 éditeur lancé.
 
+## T2.2.64 : différentiel natif/legacy du panneau 4 de la carte 9
+
+Deux builds du vrai dispatch rejouent T2.2.63 sur le même export
+en lecture seule. La famille est activée par défaut des deux
+côtés. Seul `9/Entities/4/F:129 → Shared_S029` (opérande partagé
+`0x1D`, mode 0 sans rotation) est activé dans le second build,
+puis retiré. Les autres panneaux de 9, les cartes 20, 242 et 407
+et leurs sélections ne changent pas.
+
+Les trois prises du record 4 concordent : trois ticks de Haut
+pour le contact à `(724,487,48)`, Carré aux ticks 3, 395 et 3,
+même page `Shared_S029`, `MenuOpen` plutôt que `MessageBox` et
+direction inchangée (0). Le pad ferme le dialogue aux ticks
+75, 467 et 75 ; le contrôle est libre au tick suivant. Le test
+exige exactement `0x0D @152` et `0xFF @155` aux prises legacy,
+aucune trace F aux prises natives et aucun F en dehors des
+prises. Il ne retire de la comparaison que le slot F de racine
+152 à ces ticks. `MapEvents/0/B:129`, qui partage l'octet `0x81`
+mais pas le slot, garde `0x55 @64` dans les deux visites et dans
+les deux builds.
+
+Avec la même retraite de 60 ticks à l'ouest puis 28 ticks au
+nord, les poses, `0x62 @98`, puis `0x95 @102` vrai au tick
+338, la naissance du record 23 au tick 363 et sa retombée et
+la fin de `C:150` au tick 391 concordent. Les deux builds
+perdent exactement un PV (10 → 9) dans le relais. Les empreintes
+comparent les traces ordonnées avec leurs ticks, les prises et
+poses, les états du relais, le contrôle, l'ouverture du dialogue
+et les PV à chaque tick, ainsi que les 403 évaluations fausses
+du témoin sans naissance.
+
+### Rejouer les deux builds sans livrer le tuple
+
+Reprendre `$export` de T2.2.57. La variable d'attente 0 ou 1
+ne change que les assertions du test. Mesurer d'abord le legacy
+avec le tuple absent :
+
+```powershell
+function Measure-Map9SignVisit([int]$expectNative) {
+    dotnet build .\alundra-casaengine-project-converter.slnx --nologo -v:q --no-restore -clp:ErrorsOnly | Out-Host
+    if ($LASTEXITCODE) { throw 'Compilation échouée' }
+    $run = dotnet test .\Alundra.Tests --no-build -e "ALUNDRA_DIALOGUE_TEST_EXPORT=$export" `
+        -e "ALUNDRA_MAP9_SIGN_EXPECT_NATIVE=$expectNative" `
+        --filter 'FullyQualifiedName~Overworld9SignQualificationTests' --logger 'console;verbosity=detailed'
+    $code = $LASTEXITCODE
+    $run | Out-Host
+    if ($code) { throw 'Replay de la carte 9 échoué' }
+    $run | ForEach-Object {
+        if ($_ -match '^\s*(map9-sign-(?:first|revisit)=[0-9A-F]{64})\s*$') { $Matches[1] }
+    }
+}
+$legacy = @(Measure-Map9SignVisit 0)
+```
+
+Ajouter temporairement cette ligne au sélecteur partagé de
+`Alundra\Events\EventProgramRunner.ImmediateLocalDialogues.cs`,
+après le tuple de la carte 4 :
+
+```csharp
+(9, 4, 129) => (0x1d, ImmediateMenuMode, FaceHero: false),
+```
+
+```powershell
+$native = @(Measure-Map9SignVisit 1)
+if ($legacy.Count -ne 2 -or $native.Count -ne 2 -or ($legacy -join "`n") -cne ($native -join "`n")) {
+    throw 'Empreintes du panneau de la carte 9 différentes ou manquantes'
+}
+```
+
+Empreintes identiques mesurées dans les deux builds :
+
+```text
+map9-sign-first=5A5D86B7F95E40B0109891928B705E5F0E433231D59662CD871C99D8AA44A705
+map9-sign-revisit=129C5A43923FA6B6BE68F33C527E20FFF44B4764B85787F8DC03BF760DF7724D
+```
+
+Retirer la ligne même si la comparaison échoue, puis reconstruire
+et relancer le filtre de T2.2.57 complété par
+`Overworld9SignQualificationTests`, sans variable d'attente.
+Après retrait, demander le natif sur le test de la carte 9
+échoue bien sur `0x0D @152` et `0xFF @155`. Le build et les
+**400 tests ciblés** passent ; aucun crochet de production
+n'est ajouté. Le port du seul F du panneau 4 est proposé
+séparément avec un différentiel permanent.
+
+**Recette en jeu en attente (🧪).** Les poses sont fournies, la
+revisite est reconstruite et le trajet continu, les transitions,
+la collecte, la persistance et le rendu restent à vérifier.
+La retraite ouest seule n'est pas qualifiée et son blocage en
+harnais n'est pas un bug confirmé en jeu. Si le cœur reste
+suspendu, capturer dès la naissance les entrées de retraite et
+les positions du héros et du cœur, la hauteur du terrain et
+du sol de collision, l'état et la vitesse verticale du cœur
+et, si disponible, le résultat de `0x8D @140` et le retour à
+`0x00 @139`. Comparer au parcours avec retraite nord, sans
+déplacer artificiellement le héros ni le cœur.
+
 ## Reproduire sans publier le rapport brut
 
 Dans PowerShell, depuis le dépôt, désigner l’export autorisé. Les

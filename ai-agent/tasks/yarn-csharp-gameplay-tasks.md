@@ -670,6 +670,13 @@ Faire du `.yarn` la seule source d'auteur des dialogues et remplacer les événe
 - Sans port ni injection. Documenter le premier écart s'il bloque ; build et tests ciblés, recette en jeu distincte.
 - Validation : build et 400 tests ciblés réussis. Retraite ouest seule bloquée au prédicat de sol ; le prolongement au nord au pad permet la retombée et la fin de `C:150`. Trois prises interprétées du panneau 4 et témoin à 403 prédicats faux. [Mesures, capture utile et procédure](../../docs/event-entry-census.md#t2263--relais-du-cœur-et-prise-du-panneau-4-de-la-carte-9). Différentiel du seul F proposé séparément, recette en jeu en attente.
 
+#### 🧪 T2.2.64 — Comparer les dispatchs du panneau 4 de la carte 9 sans activation livrée
+
+- Départ `52b8c010`. Comparer les deux builds du vrai dispatch pour le seul `9/Entities/4/F:129 → Shared_S029` (`0x1D`, mode 0 sans rotation). Retirer le tuple temporaire avant commit.
+- Rejouer les trois prises, `C:150`, la retraite nord et la perte d'un PV, le cycle du cœur et le témoin. Exclure seulement le F cible aux prises après vérification de sa présence legacy et de son absence native. Conserver `B:129`.
+- Build et régressions ciblées après retrait ; recette en jeu en attente. La retraite ouest seule n'est pas qualifiée. Aucun autre panneau ni carte n'est modifié.
+- Validation : deux empreintes concordantes hors du seul F aux trois prises. `B:129`, `C:150`, les 403 prédicats faux du témoin et la perte d'un PV sont identiques. Build et 400 tests ciblés après retrait ; l'attente native échoue sur les deux instructions legacy. [Procédure et capture utile](../../docs/event-entry-census.md#t2264--différentiel-natiflegacy-du-panneau-4-de-la-carte-9). Port du seul F proposé séparément.
+
 ### ⏳ T2.3 — Porter les comportements IA restants par famille
 
 - Objectif : remplacer la part d'IA qui dépend encore des programmes PSX, sans réécrire les handlers natifs qui conviennent.
