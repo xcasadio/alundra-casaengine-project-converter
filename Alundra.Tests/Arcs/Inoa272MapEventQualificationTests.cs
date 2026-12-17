@@ -3,6 +3,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using Alundra.Dialogues;
+using Alundra.Dialogues.Yarn;
 using Alundra.Entities;
 using Alundra.Events;
 using Alundra.Hero;
@@ -12,6 +13,8 @@ using Alundra.Tests.Support;
 using Alundra.Transitions;
 using CasaEngine.Framework.Assets;
 using CasaEngine.Framework.Assets.TileMap;
+using CasaEngine.Framework.Dialogue.Assets;
+using CasaEngine.Framework.Dialogue.Yarn;
 using CasaEngine.Framework.Scene.Entities.Components;
 using Xunit;
 using Xunit.Abstractions;
@@ -26,6 +29,7 @@ public sealed class Inoa272MapEventQualificationTests(ITestOutputHelper output)
     private const int C = ScriptHelper.ProgramCTick, F = ScriptHelper.ProgramFInteract;
     private const int ProducerPc = 28, Child0Pc = 136, Child1Pc = 188, Chest = 11;
     private const int EntryBudget = 12, SceneBudget = 2400;
+    private const int RampBudget = 32, AisleBudget = 140, TraverseBudget = 80, ChestApproachBudget = 48;
     private const uint Complete = 75, StartChild0 = 0x8000, StartChild1 = 0x8002;
 
     [Fact]
@@ -35,32 +39,17 @@ public sealed class Inoa272MapEventQualificationTests(ITestOutputHelper output)
     [Fact]
     public void Map272ReconstructedPortalArrivalStopsAtTheFirstWestWingObstacle()
     {
-        var export = DialogueTestAssets.FindExportRoot();
-        var (arrival, observedComplete) = ReplayLegacyVisit(export);
-
-        using var arc = new ArcRun(new ArcSpec("Inoa272-PortalChest", "Inoa", "Inoa (inner)-272",
-            observedComplete ? [(int)Complete] : [], 0, 0, 0, 32 + 140 + 80, RealController: true, Prefabs: true,
-            Arrival: arrival),
-            beforeInitialize: world =>
-                world.Game!.AssetContentManager.RegisterAssetLoader(typeof(TileSetData), new AssetLoader<TileSetData>()),
-            exportRoot: export);
-        Assert.Equal((arrival.PosX, arrival.PosY), (arc.Hero.PosX, arc.Hero.PosY));
-        Assert.Equal((11, 21), arc.HeroTileAtLoad);
-        Assert.Equal((276, 344, 47), Position(arc.Hero));
-        Assert.False(WarpDirector.Instance.HasPendingArrival);
-        AssertReconstructedState(arc);
-        arc.OnFrame = () => AssertReconstructedState(arc);
+        var (reconstructed, arrival) = ReconstructPortalArrival("Inoa272-PortalChest", RampBudget + AisleBudget + TraverseBudget);
+        using var arc = reconstructed;
+        ObserveReconstructedArrival(arc, arrival);
         var controller = Assert.IsType<CharacterControllerComponent>(arc.Hero.Controller);
         var chest = Assert.IsType<EntityScriptProxy>(arc.EntityByRecord(Chest));
         var director = DialogueDirector.Instance;
         var serial = director.OpenSerial;
-        output.WriteLine($"Reconstructed arrival: {State(arc)}.");
 
-        Assert.True(Walk(arc, controller, PadState.Right, 32, () => arc.Hero.PosX >= 324 << 16));
-        Assert.Equal((21, 13, 21), (arc.Frame, arc.Hero.TileX, arc.Hero.TileY));
-        Assert.True(Walk(arc, controller, PadState.Up, 140, () => arc.Hero.PosY <= 168 << 16));
+        WalkToWestWingRow(arc, controller, 168);
         Assert.Equal((130, 13, 10), (arc.Frame, arc.Hero.TileX, arc.Hero.TileY));
-        Assert.False(Walk(arc, controller, PadState.Left, 80, () => arc.Hero.PosX <= 171 << 16));
+        Assert.False(Walk(arc, controller, PadState.Left, TraverseBudget, () => arc.Hero.PosX <= 171 << 16));
 
         Assert.Equal(173, arc.Frame);
         Assert.Equal((226, 166.875, 16), Position(arc.Hero));
@@ -82,6 +71,109 @@ public sealed class Inoa272MapEventQualificationTests(ITestOutputHelper output)
         Assert.Equal(new[] { (0, 24), (0, 26) }, Visits(arc, A, 24, [24, 26]));
         Assert.DoesNotContain(arc.Trace, t => t.Slot is B or C or F);
         Assert.Empty(arc.SkippedOrExceeded);
+    }
+
+    [Fact]
+    public void Map272ReconstructedPortalArrivalTakesTheLegacyChestViaRow11()
+    {
+        var (reconstructed, arrival) = ReconstructPortalArrival("Inoa272-PortalChest-Row11", 600);
+        using var arc = reconstructed;
+        ObserveReconstructedArrival(arc, arrival);
+        var controller = Assert.IsType<CharacterControllerComponent>(arc.Hero.Controller);
+        var chest = Assert.IsType<EntityScriptProxy>(arc.EntityByRecord(Chest));
+        var director = DialogueDirector.Instance;
+        long serial = director.OpenSerial;
+
+        WalkToWestWingRow(arc, controller, 184);
+        Assert.Equal((120, 13, 11), (arc.Frame, arc.Hero.TileX, arc.Hero.TileY));
+        Assert.True(Walk(arc, controller, PadState.Left, TraverseBudget, () => arc.Hero.PosX <= 171 << 16));
+        Assert.Equal((185, 7, 11), (arc.Frame, arc.Hero.TileX, arc.Hero.TileY));
+        int blocksBefore = arc.Hero.EntityBlockCount;
+        Assert.True(Walk(arc, controller, PadState.Up, ChestApproachBudget, () => ReferenceEquals(chest, arc.Hero.XCollisionEntity)));
+
+        Assert.Equal(216, arc.Frame);
+        Assert.Equal((168.75, 135, 16), Position(arc.Hero));
+        Assert.Equal((180, 120, 16), Position(chest));
+        Assert.Same(chest, arc.Hero.XCollisionEntity);
+        Assert.Same(chest.OwnerEntity, controller.LastContact.H2Obstacle);
+        Assert.Equal(blocksBefore + 1, arc.Hero.EntityBlockCount);
+        Assert.True(controller.LastContact.H2Curtailed);
+        Assert.Null(controller.LastContact.H1Obstacle);
+        Assert.Equal(EntityStatus.Normal, chest.Status);
+        Assert.Equal(2u, chest.TargetAnimationId);
+        Assert.Null(ArcRun.State.InteractLatchEntity);
+        Assert.Equal(0u, ArcRun.State.PlayerControlFlags);
+        Assert.False(director.IsOpen);
+        Assert.Equal(serial, director.OpenSerial);
+        Assert.DoesNotContain(arc.Trace, t => t.Slot == F);
+        uint direction = chest.TargetDirection;
+        uint towardHero = ScriptHelper.GetDirectionToTarget(arc.Hero.PosX - chest.PosX, arc.Hero.PosY - chest.PosY);
+        int take = arc.Frame;
+        output.WriteLine($"Contact at {take}: hero {Position(arc.Hero)}, chest {Position(chest)}, direction {direction}, toward hero {towardHero}.");
+        Assert.Equal((0u, 3u), (direction, towardHero));
+
+        var shared = Assert.IsType<DialogueAsset>(arc.Runner.SharedDialogueAsset);
+        Assert.True(shared.TryGetLineText("line:Shared_S009_p0", out var rawPage));
+        var page = DialogueCapturePresenter.ToFont3Text(YarnLineTextParser.Parse(rawPage));
+        Assert.False(string.IsNullOrEmpty(page));
+        arc.Press(PadState.Square);
+        Assert.Same(chest, ArcRun.State.InteractLatchEntity);
+        Assert.Equal(F, chest.MapEventProgramId);
+        Assert.True(director.IsOpen);
+        Assert.Equal(serial + 1, director.OpenSerial);
+        Assert.Equal(page, director.CurrentLineForTests?.Text);
+        Assert.Equal(Control.MenuOpen, ArcRun.State.PlayerControlFlags);
+        Assert.Equal(0u, ArcRun.State.PlayerControlFlags & Control.MessageBox);
+        Assert.Equal(direction, chest.TargetDirection);
+
+        arc.RunUntilPressingTheButtonOnEveryDialogueFrame(() => !director.IsOpen, "the chest menu closes from the pad");
+        int closed = arc.Frame;
+        Assert.Equal(364, closed);
+        arc.OneFrame();
+        Assert.Equal(0u, ArcRun.State.PlayerControlFlags);
+        int yBeforeRetreat = arc.Hero.PosY;
+        arc.Press(PadState.Down);
+        Assert.True(arc.Hero.PosY > yBeforeRetreat, "Down must move the hero after the menu closes.");
+        Assert.Equal(direction, chest.TargetDirection);
+        Assert.Equal(serial + 1, director.OpenSerial);
+        Assert.False(director.IsOpen);
+        Assert.False(WarpDirector.Instance.HasPendingArrival);
+        Assert.Equal(new[] { (0, 24), (0, 26) }, Visits(arc, A, 24, [24, 26]));
+        Assert.Equal(new[] { (take, 224, 224, 0x0d), (take, 224, 227, 0xff) },
+            arc.Trace.Where(t => t.Slot == F).Select(t => (t.Frame, t.ProgramStart, t.Pc, t.Opcode)));
+        Assert.DoesNotContain(arc.Trace, t => t.Slot is B or C);
+        Assert.Empty(arc.SkippedOrExceeded);
+        output.WriteLine($"Opened at tick {take}, closed at sample {closed}, moved Down at sample {arc.Frame}.");
+    }
+
+    private (ArcRun Run, ArcArrival Arrival) ReconstructPortalArrival(string name, int frameLimit)
+    {
+        var export = DialogueTestAssets.FindExportRoot();
+        var (arrival, observedComplete) = ReplayLegacyVisit(export);
+        var arc = new ArcRun(new ArcSpec(name, "Inoa", "Inoa (inner)-272", observedComplete ? [(int)Complete] : [],
+            0, 0, 0, frameLimit, RealController: true, Prefabs: true, Arrival: arrival),
+            beforeInitialize: world =>
+                world.Game!.AssetContentManager.RegisterAssetLoader(typeof(TileSetData), new AssetLoader<TileSetData>()),
+            exportRoot: export);
+        return (arc, arrival);
+    }
+
+    private void ObserveReconstructedArrival(ArcRun arc, ArcArrival arrival)
+    {
+        Assert.Equal((arrival.PosX, arrival.PosY), (arc.Hero.PosX, arc.Hero.PosY));
+        Assert.Equal((11, 21), arc.HeroTileAtLoad);
+        Assert.Equal((276, 344, 47), Position(arc.Hero));
+        Assert.False(WarpDirector.Instance.HasPendingArrival);
+        AssertReconstructedState(arc);
+        arc.OnFrame = () => AssertReconstructedState(arc);
+        output.WriteLine($"Reconstructed arrival: {State(arc)}.");
+    }
+
+    private void WalkToWestWingRow(ArcRun arc, CharacterControllerComponent controller, int targetY)
+    {
+        Assert.True(Walk(arc, controller, PadState.Right, RampBudget, () => arc.Hero.PosX >= 324 << 16));
+        Assert.Equal((21, 13, 21), (arc.Frame, arc.Hero.TileX, arc.Hero.TileY));
+        Assert.True(Walk(arc, controller, PadState.Up, AisleBudget, () => arc.Hero.PosY <= targetY << 16));
     }
 
     private (ArcArrival Arrival, bool HasG75) ReplayLegacyVisit(string export)

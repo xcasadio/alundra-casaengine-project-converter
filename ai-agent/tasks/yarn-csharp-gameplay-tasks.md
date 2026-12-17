@@ -873,6 +873,13 @@ Faire du `.yarn` la seule source d'auteur des dialogues et remplacer les événe
 - Build et régressions ciblées, tests et documentation seulement. Distinguer la reconstruction du chargement réel et de la sauvegarde ; recette en jeu séparée.
 - Validation : arrivée réelle relevée, puis reconstruite avec le seul `G75` ; rampe et colonne 13 franchies, premier arrêt terrain à l'échantillon 173 en `(226,166.875,16)`. `A @24/26` et animation 2 confirmés ; ni renaissance, ni B/C/F tracés, ni prise ou orientation hors axe démontrées. Build et 415 tests ciblés réussis, avec les bancs B et sud. [Procédure et limites](../../docs/event-entry-census.md#t2292--trajet-depuis-larrivée-reconstruite-du-portail-3) ; variante par la rangée 11 et recette en jeu non exercées.
 
+#### 🧪 T2.2.93 — Essayer la variante par la rangée 11 vers le coffre de la carte 272
+
+- Départ `ddfc94a6`. Reprendre le vrai `G75` et l'arrivée du portail 3 dans un nouvel `ArcRun`, sans repositionnement, via la variante bornée de T2.2.92.
+- Traverser la rampe et la colonne 13 jusqu'à Y≈184, viser X≈171 et borner le dernier Haut à 48 ticks. Arrêter au premier obstacle ou au contact exclusif. Si accessible, vérifier la direction et la prise legacy au pad ; sinon relever le premier obstacle sans autre trajet.
+- Préserver les trois preuves existantes. Build et sélection ciblée, recette en jeu séparée ; aucun changement de production.
+- Validation : rangée 11 franchie, contact exclusif après 31 ticks Haut à l'échantillon 216. Direction du coffre inchangée à 0 (3 vers le héros), animation 2, `F` legacy `224/227`, `Shared_S009_p0` avec `MenuOpen` sans `MessageBox`, fermeture à 364 et recul à 366. `G75` seul, ni renaissance ni trace B/C. Build et 416 tests ciblés réussis, avec les trois bancs existants. [Procédure et limites](../../docs/event-entry-census.md#t2293--prise-legacy-du-coffre-de-la-carte-272-par-la-rangée-11) ; recette en jeu en attente.
+
 ### ⏳ T2.3 — Porter les comportements IA restants par famille
 
 - Objectif : remplacer la part d'IA qui dépend encore des programmes PSX, sans réécrire les handlers natifs qui conviennent.

@@ -5211,8 +5211,8 @@ Reproduire d'abord l'obstacle de la rangée 10. Pour un essai
 distinct, repartir du portail sans repositionnement, garder
 la colonne 13 et viser la rangée 11 (Y≈184) avant de tourner
 à gauche : les rangées 10 à 12 y forment un sol à Z=16 vers
-X≈171. Cette variante n'est pas testée ; si elle passe, borner
-la remontée finale à 48 ticks Haut, arrêter au premier
+X≈171. Cette variante est [testée en T2.2.93](#t2293--prise-legacy-du-coffre-de-la-carte-272-par-la-rangée-11).
+Borner la remontée finale à 48 ticks Haut, arrêter au premier
 obstacle ou au contact exclusif et vérifier la prise hors axe
 selon la recette de T2.2.91. La reconstruction ne valide ni le chargement
 effectif du `GameManager`, ni la sauvegarde. Aucun jeu ni
@@ -5221,6 +5221,74 @@ effectif du `GameManager`, ni la sauvegarde. Aucun jeu ni
 Build et **415 tests ciblés** réussis en ajoutant ce parcours
 à la sélection de T2.2.91 ; les 17 bancs à ancien résolveur
 restent hors lot.
+
+## T2.2.93 : prise legacy du coffre de la carte 272 par la rangée 11
+
+Seule la variante bornée de T2.2.92 est ajoutée. Le banc sud,
+la visite B et l'arrêt terrain de la rangée 10 restent trois
+preuves séparées. La même visite B fournit le `G75` observé et
+l'arrivée du portail 3 `(276,344,0)`. Un nouvel `ArcRun` les
+reprend comme en T2.2.92 : adoption sur la rampe à
+`(276,344,47)`, sans repositionnement ensuite ni reprise des
+temporaires.
+
+Sur l'export, la rangée 11 et les rangées adjacentes 10 et 12
+sont plates à Z=16 entre les colonnes 7 et 13. En tournant
+plus au sud, le trajet s'écarte de la bordure haute de la
+rangée 9 et évite l'arrêt mesuré par le banc de la rangée 10. Les trois
+premiers plafonds restent ceux de T2.2.92 : environ 48 px de
+rampe, 160 px de montée en colonne 13 et 156 px de traversée,
+aux vitesses observées de 2,44 px/tick horizontalement et
+1,63 verticalement, avec marge pour les changements d'axe.
+Le dernier Haut est borné à 48 ticks et s'arrête au premier
+contact ou obstacle.
+
+| Pad, borne | Résultat dans le nouvel `ArcRun` |
+|---|---|
+| Droite vers X=324, 32 ticks | Rampe franchie, `(325.96875,344,16)` à l'échantillon 21. |
+| Haut vers Y=184, 140 ticks | Rangée 11 atteinte par la colonne 13, `(327.1875,183.9375,16)` à 120. |
+| Gauche vers X=171, 80 ticks | Colonne 7 atteinte sur la rangée 11, `(169.96875,183.125,16)` à 185. |
+| Haut, 48 ticks | En 31 ticks, premier contact, exclusif au coffre 11, à `(168.75,135,16)` à 216. Le contrôleur désigne le coffre sur l'axe nord ; latch vide et contrôle libre avant Carré. |
+
+`A @24/26` s'exécute au tick 0 et le coffre, en
+`(180,120,16)`, a l'animation 2. À cette position de contact
+hors axe, `GetDirectionToTarget` donnerait **3** vers le héros ;
+le coffre est en direction **0** avant Carré et y reste à
+l'ouverture et après fermeture. Contrairement au banc sud
+aligné, cette pose distingue une rotation vers le héros.
+
+Carré pose le latch sur le seul coffre et exécute le F legacy
+`0x0D @224` puis `0xFF @227` au tick 216. La page rendue correspond
+à `Shared_S009_p0` ; `MenuOpen` est actif et `MessageBox` absent.
+Carré ferme le menu à l'échantillon 364, le contrôle est libre
+à 365 et Bas fait reculer le héros à 366, sans réouverture.
+`G75` reste posé, `T0..T6` restent clairs et les deux enfants
+absents à chaque échantillon. Le trajet reste hors de la zone
+B : aucune trace B/C, donc aucune preuve du saut sur `G75`.
+
+### Rejouer le banc et recette en jeu
+
+Sur `$export` de T2.2.57 en lecture seule :
+
+```powershell
+dotnet build .\alundra-casaengine-project-converter.slnx --nologo -v:q --no-restore -clp:ErrorsOnly
+if ($LASTEXITCODE) { throw 'Compilation échouée' }
+dotnet test .\Alundra.Tests --no-build -e "ALUNDRA_DIALOGUE_TEST_EXPORT=$export" `
+    --filter 'FullyQualifiedName~Inoa272MapEventQualificationTests|FullyQualifiedName~InoaChestApproachTests' `
+    --logger 'console;verbosity=detailed'
+```
+
+Le build et les **416 tests ciblés** passent, avec la
+variante ajoutée à la sélection de T2.2.92. Les 17 bancs à
+ancien résolveur restent hors lot.
+
+**Recette en jeu en attente (🧪).** Refaire la scène B, prendre
+le portail 3 et vérifier que le chargement effectif mène à
+l'aile ouest. Suivre la rampe et la rangée 11, puis vérifier le
+contact hors axe, le menu et l'orientation inchangée, fermer
+avec Carré et reculer. La reconstruction ne valide ni le
+chargement du `GameManager`, ni la sauvegarde. Aucun jeu
+ni éditeur lancé.
 
 ## Reproduire sans publier le rapport brut
 
