@@ -18,7 +18,7 @@ using Xunit;
 
 namespace Alundra.Tests.Arcs;
 
-public sealed class ShipIntroTests
+public sealed partial class ShipIntroTests
 {
     private const int Map = 389;
     private const int A = ScriptHelper.ProgramALoad;
@@ -66,9 +66,14 @@ public sealed class ShipIntroTests
     [InlineData(1749, true)]
     public void IntroRelaysMatchLegacy_FromCameraTravelToCabinAndControlReturn(int landingTick, bool interruptWalksWithCollision)
     {
-        var pair = new Comparison();
+        var pair = new Comparison(useBlocks: true);
         foreach (var scene in pair.Scenes)
         {
+            for (var id = 0; id <= 5; id++)
+            {
+                scene.AddStaticBlock(id);
+            }
+
             scene.CabinLandingTick = landingTick;
             scene.InterruptWalksWithCollision = interruptWalksWithCollision;
             (scene.CameraTravelLimitTick, scene.CameraLowerDeckTick) =
@@ -83,10 +88,16 @@ public sealed class ShipIntroTests
             var sailor = pair.Native.Find(11);
             switch (tick)
             {
+                case 1:
+                    Assert.Equal(6, pair.Legacy.Trace.Count(step => step == (A, 132)));
+                    Assert.All(pair.Native.SpawnedEntities.Skip(1).Where(block => block.EntityRefId is >= 0 and <= 5),
+                        block => Assert.Equal(EntityFlags.Collidable, block.Flags));
+                    break;
                 case 370:
                     Assert.Equal((370, 10, 0), Assert.Single(pair.Native.Spawns));
                     Assert.Equal(6, pair.Native.CameraChanges[^1].Target);
-                    Assert.Contains((A, 228), pair.Native.Trace);
+                    Assert.Contains((A, 228), pair.Legacy.Trace);
+                    Assert.Equal(EntityFlags.Collidable, pair.Native.Find(10).Flags);
                     break;
                 case 371:
                     Assert.Equal(10, pair.Native.CameraChanges[^1].Target);
@@ -143,6 +154,7 @@ public sealed class ShipIntroTests
         Assert.Equal(birth.Tick + 2, Assert.Single(pair.Native.CameraChanges, change => change.Target == 18).Tick);
         Assert.Equal((true, EntityStatus.Normal, true, 0), Assert.Single(pair.Native.CabinExit));
         Assert.Equal(new[] { 61 }, pair.Native.Sound.Requests);
+        Assert.Empty(pair.Native.BlockCellChanges); // The fixture hero stays outside the C:133 volume.
         Assert.Equal(new[] { 23, 26, 26, 23, 20 }, pair.Native.TileCopies);
         Assert.Equal(new[] { 15, 18 }, pair.Native.Destroyed);
         var hatchOpening = interruptWalksWithCollision ? 744 : 747;
@@ -665,10 +677,10 @@ public sealed class ShipIntroTests
     private static (int X, int Y, int Z) Position(EntityScriptProxy entity) =>
         (entity.PosX >> 16, entity.PosY >> 16, entity.PosZ >> 16);
 
-    private sealed class Comparison
+    private sealed class Comparison(bool useBlocks = false)
     {
-        public Fixture Legacy { get; } = new(false);
-        public Fixture Native { get; } = new(true);
+        public Fixture Legacy { get; } = new(false, useBlocks: useBlocks);
+        public Fixture Native { get; } = new(true, useBlocks: useBlocks);
         public Fixture[] Scenes => [Legacy, Native];
 
         public void Step(bool runEntities = false, uint freeze = 0, int x = 18, int y = 57)
@@ -695,7 +707,14 @@ public sealed class ShipIntroTests
             Assert.DoesNotContain(Native.Trace, step => step.Slot == C && step.Pc is >= 1356 and <= 1503);
             Assert.DoesNotContain(Native.Trace, step => step.Slot == C && step.Pc is (>= 1168 and <= 1353) or (>= 1520 and <= 1605));
             Assert.DoesNotContain(Native.Trace, step => step.Slot == C && step.Pc is >= 1124 and <= 1164);
-            Assert.Equal(Legacy.Trace.Where(step => step.Slot == A), Native.Trace.Where(step => step.Slot == A));
+            Assert.Equal(Legacy.Trace.Where(step => step.Slot == A && (!useBlocks || step.Pc is not (132 or 133 or 228 or 229))),
+                Native.Trace.Where(step => step.Slot == A));
+            if (useBlocks)
+            {
+                Assert.DoesNotContain(Native.Trace, step => step.Slot == C && step.Pc is >= 772 and <= 865);
+                Assert.Equal(Legacy.BlockCellChanges, Native.BlockCellChanges);
+                Assert.Equal(Legacy.HasFlag(BlockZoneFlag), Native.HasFlag(BlockZoneFlag));
+            }
             Assert.Equal(Legacy.Runner.ScriptRunCount, Native.Runner.ScriptRunCount);
             Assert.Equal(Legacy.CameraBlockRemovals, Native.CameraBlockRemovals);
             Assert.Equal(Legacy.CameraPoseOnTakeover, Native.CameraPoseOnTakeover);
@@ -748,13 +767,14 @@ public sealed class ShipIntroTests
         private (bool Flag, EntityStatus Status) _cabinCameraReturn;
         private int _tick;
 
-        public Fixture(bool native, int map = Map)
+        public Fixture(bool native, int map = Map, bool useBlocks = false)
         {
             Runner = new EventProgramRunner(ShipIntroPrograms.Create(map), State, this)
             {
                 ShipIntroEnabled = native,
                 ShipCabinArrivalEnabled = native,
                 ShipCameraEnabled = native,
+                ShipBlocksEnabled = native && useBlocks,
                 ShipCrewRelaysEnabled = native,
                 ShipProgressionEnabled = native,
                 Sailor12Enabled = native,
@@ -781,6 +801,13 @@ public sealed class ShipIntroTests
             CellMutator = cells!;
             cells!.CellsMutated += affected =>
             {
+                if (affected.Count == 1)
+                {
+                    var index = affected[0];
+                    BlockCellChanges.Add((index % 52, index / 52, _cells.Walkability[index], HasFlag(BlockZoneFlag)));
+                    return;
+                }
+
                 const int top = 37 * 52 + 18;
                 const int bottom = top + 52;
                 Assert.Equal(new[] { top, bottom }, affected);
@@ -804,6 +831,7 @@ public sealed class ShipIntroTests
         public List<(int Tick, int Target, uint Control, bool Released)> CameraChanges { get; } = new();
         public List<(int Tick, int Record, int Parent)> Spawns { get; } = new();
         public List<int> TileCopies { get; } = new();
+        public List<(int X, int Y, int Walkability, bool ZoneFlag)> BlockCellChanges { get; } = new();
         public List<int> Destroyed { get; } = new();
         public List<uint> FlagOrder { get; } = new();
         public List<(bool FlagAtCamera, EntityStatus StatusAtCamera, bool FlagAtDestroy, int CameraAtDestroy)> CabinExit { get; } = new();
@@ -855,6 +883,32 @@ public sealed class ShipIntroTests
             return entity;
         }
 
+        public EntityScriptProxy AddStaticBlock(int id)
+        {
+            var block = AddEntity(id, id == 5 ? 133 : 0);
+            block.Status = EntityStatus.Loaded;
+            block.ProgramIndexes[A] = 133;
+            block.Flags = EntityFlags.Gravity | EntityFlags.Collidable;
+            return block;
+        }
+
+        public void SeedBlockCells()
+        {
+            foreach (var (x, y) in BlockCells)
+            {
+                var index = y * 52 + x;
+                _cells.Walkability[index] = y == 37 ? 5 : 4;
+                _cells.GroundProperty[index] = 0xA4;
+                _cells.TileId[index] = 42;
+            }
+        }
+
+        public (int Walkability, int Ground, int Tile) ReadBlockCell(int x, int y)
+        {
+            var index = y * 52 + x;
+            return (_cells.Walkability[index], _cells.GroundProperty[index], _cells.TileId[index]);
+        }
+
         public EntityScriptProxy SpawnEntityByRecordId(EntityScriptProxy logicEntity, int entityRecordId)
         {
             Spawns.Add((_tick, entityRecordId, logicEntity.EntityRefId));
@@ -867,6 +921,7 @@ public sealed class ShipIntroTests
             if (entityRecordId == 10)
             {
                 spawned.ProgramIndexes[A] = 138;
+                spawned.Flags = EntityFlags.Gravity | EntityFlags.Collidable;
             }
 
             return spawned;
@@ -908,7 +963,7 @@ public sealed class ShipIntroTests
             for (var i = 1; i < count; i++)
             {
                 var entity = _entities[i];
-                if (entity.ProgramIndexes[C] == 0
+                if ((entity.ProgramIndexes[C] == 0 && entity.Status != EntityStatus.Loaded)
                     || (entity.Status is not (EntityStatus.Loaded or EntityStatus.Normal)
                         && !(entity.EntityRefId == 10 && entity.Status == EntityStatus.Deactivated)))
                 {

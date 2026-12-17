@@ -23,7 +23,18 @@ internal static class ShipIntroPrograms
         ];
         mapIntro.CopyTo(codes, 300);
         codes[400] = codes[401] = 0x00;
-        codes[228] = 0x17; // A:138 clears gravity; the following byte is End.
+        codes[132] = codes[228] = 0x17; // A:133 and A:138 both clear gravity before End.
+
+        int[] blockZone =
+        [
+            0x00, 0x3B, 15, 21, 32, 40, 25, 30, 0x03, 8, 0, 0x02, 43, 0, 0x00, 0x00,
+            0x30, 5, 128, 240, 255, 0x55, 17, 37, 1, 0, 0x55, 18, 37, 1, 0, 0x00,
+            0x54, 17, 38, 1, 0, 0x54, 18, 38, 1, 0, 0x54, 19, 38, 1, 0, 0x05, 5, 128, 0x49,
+            0x00, 0x00, 0x00, 0x31, 5, 128, 202, 255, 0x54, 17, 37, 1, 0, 0x54, 18, 37, 1, 0,
+            0x00, 0x55, 17, 38, 1, 0, 0x55, 18, 38, 1, 0, 0x55, 19, 38, 1, 0, 0x06, 5, 128, 0x49,
+            0x00, 0x00, 0x00, 0x00, 0xFF,
+        ];
+        blockZone.CopyTo(codes, 772);
 
         int[] cameraBlock =
         [
@@ -80,6 +91,7 @@ internal static class ShipIntroPrograms
 
         var tickTable = new int[19];
         tickTable[1] = 400;
+        tickTable[5] = 772;
         tickTable[10] = 1124;
         tickTable[11] = 1168;
         tickTable[12] = 1356;
@@ -88,9 +100,10 @@ internal static class ShipIntroPrograms
         tickTable[18] = 1608;
         var loadTable = new int[16];
         loadTable[11] = loadTable[15] = 400;
+        loadTable[5] = 132;
         loadTable[10] = 228;
         var interactTable = new int[19];
-        interactTable[1] = interactTable[10] = interactTable[11] = interactTable[15] = interactTable[18] = 400;
+        interactTable[1] = interactTable[5] = interactTable[10] = interactTable[11] = interactTable[15] = interactTable[18] = 400;
         return new EventProgramDocument
         {
             MapIndex = map,

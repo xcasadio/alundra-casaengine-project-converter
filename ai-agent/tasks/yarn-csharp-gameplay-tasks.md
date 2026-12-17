@@ -174,6 +174,14 @@ Faire du `.yarn` la seule source d'auteur des dialogues et remplacer les événe
 - Commit : `feat(gameplay): port the ship intro camera travel`
 - Note de validation : [contrat, preuves et recette](../../docs/ship-intro-389.md#travelling-du-bloc-caméra--c138) et [inventaire restant](../../docs/ship-intro-389.md#programmes-encore-interprétés-sur-la-carte-389). Huit nouveaux cas portent l'intro à 41 ; les deux scénarios intégrés comparent la chaîne des relais natifs à la chaîne interprétée jusqu'au retour du contrôle, avec désactivation avant ou après la reprise caméra de B. Solution compilée ; 131 tests runtime ciblés, 20 du convertisseur et 114 du générateur passent sans asset original. Le trajet réel du bloc caméra, la collision, le rendu et la recette en jeu restent à valider.
 
+#### 🧪 T2.2.8 — Porter la famille des blocs de la carte 389
+
+- Entrées : A:133 des records `0–5`, A:138 du record dynamique `10` et C:133 du seul record `5`, octets locaux sur la carte `389`. Sources : [désassemblage, offsets 132–133, 228–229 et 772–865](../../docs/intro-programs-389.txt), [trace](../../docs/intro-trace-389.txt), [inventaire de la carte](../../docs/intro-roadmap.md#c-entités-et-map-events-de-la-map-389) et runtime.
+- Dépendances : garder l'initialisation A séparée de C ; C lit le héros dans la boîte inclusive `(15..21,32..40,25..30)`, bascule les deux rangées sur deux passes et utilise le flag temporaire `0x8005`. Conserver l'ordre, les `Break` et la fin d'une bascule même si le héros change de zone. B:133, C:138, physique, formats et autres familles inchangés.
+- Validation : comparer les entrées et sorties de zone, les reprises et le rechargement dans des fixtures natives/legacy ; vérifier les propriétaires et raccorder les initialisations à la fixture d'introduction sans modifier l'oracle legacy.
+- Commit : `feat(gameplay): port the ship block programs`
+- Note de validation : [contrat et recette](../../docs/ship-intro-389.md#initialisation-et-zone-des-blocs--a133-a138-et-c133). 23 nouveaux cas couvrent la gravité des sept propriétaires, les deux bornes et les six refus, les deux bascules même après inversion de présence, la reprise après F, le rechargement et l'exclusivité. Les initialisations sont comparées à l'interpréteur dans la fixture d'intro jusqu'au retour du contrôle ; B:133 et C:138 gardent leurs chemins. Solution compilée ; 161 tests runtime ciblés, 20 du convertisseur et 114 du générateur passent sans asset original. La franchissabilité réelle et la recette en jeu restent à valider.
+
 ### ⏳ T2.3 — Porter les comportements IA restants par famille
 
 - Objectif : remplacer la part d'IA qui dépend encore des programmes PSX, sans réécrire les handlers natifs qui conviennent.

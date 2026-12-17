@@ -191,6 +191,9 @@ public sealed partial class EventProgramRunner : IEventProgramRunner
             && entity.ProgramIndexes[programSlot] == Sailor12LocalProgram;
         var nativeCabin = IsShipCabinArrival(entity, programSlot);
         var nativeCamera = IsShipCameraTravel(entity, programSlot);
+        var shipBlocks = ShipBlocksEnabled && _document.MapIndex == ShipMap;
+        var nativeBlockLoad = shipBlocks && IsShipBlockLoad(entity, programSlot);
+        var nativeBlockZone = shipBlocks && IsShipBlockZone(entity, programSlot);
         var shipCrewRelay = FindShipCrewRelay(entity, programSlot);
         var shipInteraction = FindShipSailorInteraction(entity, programSlot);
         EventProgramState state;
@@ -214,6 +217,7 @@ public sealed partial class EventProgramRunner : IEventProgramRunner
                 resumed = nativeSailor ? state.Sailor12.Stage != Sailor12Stage.Start
                     : nativeCabin ? state.ShipCabin.Phase != ShipCabinPhase.Start
                     : nativeCamera ? state.ShipCamera != ShipCameraStage.Start
+                    : nativeBlockZone ? state.ShipBlockZone != ShipBlockZonePhase.Start
                     : shipCrewRelay.HasValue ? state.ShipCrew.Started
                     : state.Codes != null;
                 if (resumed && entity.MapEventProgramId != ScriptHelper.ProgramCTick)
@@ -249,7 +253,8 @@ public sealed partial class EventProgramRunner : IEventProgramRunner
                 break;
         }
 
-        if (!nativeSailor && !nativeCabin && !nativeCamera && shipCrewRelay == null && shipInteraction == null && !resumed)
+        if (!nativeSailor && !nativeCabin && !nativeCamera && !nativeBlockLoad && !nativeBlockZone
+            && shipCrewRelay == null && shipInteraction == null && !resumed)
         {
             InitializeEventData(entity, programSlot, state);
         }
@@ -257,6 +262,20 @@ public sealed partial class EventProgramRunner : IEventProgramRunner
         // EntityEventHandlers.cs:297 (SET_LOGIC_MODE) - both the resumed and re-initialized paths reach
         // this same assignment next, in the original.
         entity.MapEventProgramId = programSlot;
+
+        if (nativeBlockLoad)
+        {
+            ClearProgramStateRequested = false;
+            SetScriptedGravity(entity.LogicEntity ?? entity, enabled: false);
+            return;
+        }
+
+        if (nativeBlockZone)
+        {
+            ClearProgramStateRequested = false;
+            RunShipBlockZone(state);
+            return;
+        }
 
         if (nativeCamera)
         {
@@ -544,6 +563,7 @@ public sealed partial class EventProgramRunner : IEventProgramRunner
         state.Sailor12 = default;
         state.ShipCabin = default;
         state.ShipCamera = default;
+        state.ShipBlockZone = default;
         state.ShipCrew = default;
     }
 

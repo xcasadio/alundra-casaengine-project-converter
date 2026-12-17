@@ -28,7 +28,7 @@ L'état C# est attaché au record chargé, pas à la sauvegarde JSON v1.
 
 T2.2.7 porte uniquement le **slot C local `138` du record dynamique `10`**
 sur la carte `389`. Le bloc naît dans B:129 (`@349`) en état `Loaded` ;
-son A:138 (`228–229`) reste interprété et retire la gravité. Le runtime
+son A:138 (`228–229`, porté dans T2.2.8) retire la gravité. Le runtime
 admet une naissance de B dans la passe des entités du même tick : A est
 éligible à la naissance, C au tick suivant. La trace versionnée, elle,
 enregistre la naissance à **370**, A à **371** et la première passe C à
@@ -46,6 +46,32 @@ pas la cible caméra ; le passage au slot E reste celui du runtime. B:129
 reprend la caméra à son passage **554** sans attendre le bloc. Dans la
 trace, la première boîte est acceptée à **553**, B reprend la caméra avant
 la mise en descente à **554**, et le bloc est désactivé à **1023**.
+
+## Initialisation et zone des blocs : A:133, A:138 et C:133
+
+T2.2.8 porte uniquement les **slots A locaux `133` des records `0–5`
+et `138` du record `10`**, ainsi que le **slot C local `133` du record
+`5`**, sur la carte `389`. A retire le bit de gravité et resynchronise le
+contrôleur existant, puis termine sans lancer C. La trace versionnée
+montre cette initialisation à la première passe des blocs `0–5` et à la
+première passe du bloc caméra après sa naissance.
+
+Le tick du bloc `5` commence par un `Break @772`. À partir de la passe
+suivante, il teste les coordonnées du **héros** dans la boîte inclusive
+`X=15..21, Y=32..40, Z=25..30`. Le flag temporaire `0x8005` représente
+le dernier état fini ; le programme ne touche aux cellules que si cet
+état diffère du résultat du test.
+
+| Bascule | Première passe, avant `Break` | Passe suivante, sans relire la zone |
+| --- | --- | --- |
+| Entrée | Retirer le bit de franchissabilité `1` à `(17,37)` et `(18,37)` ; `Break @803`. | Poser le bit `1` à `(17,38)`, `(18,38)`, `(19,38)`, puis poser `0x8005`. |
+| Sortie | Poser le bit `1` à `(17,37)` et `(18,37)` ; `Break @841`. | Retirer le bit `1` à `(17,38)`, `(18,38)`, `(19,38)`, puis effacer `0x8005`. |
+
+La seconde passe finit sur le `Break @772` via `Restart` ; le test
+suivant a lieu une passe plus tard. Les autres bits et propriétés des
+cellules, B:133 et C:138 ne changent pas. Le flag et la bascule en cours
+ne sont pas sauvegardés : une nouvelle entrée de carte utilise les
+cellules de la carte chargée et un bloc neuf.
 
 ## Passage de relais et arrivée C:146
 
@@ -110,9 +136,10 @@ Les cas utilisent des fixtures synthétiques et le vrai dispatch B pour
 comparer les deux exécutions, passage par passage : positions et remaps, caméra,
 naissances, ordre des flags, contrôle, blocage et réarmement. La fixture
 intégrée relie B:129, C:138, C:139, C:143, la marche C:140 et C:146 jusqu'au
-contrôle rendu, sans bytecode pour ces relais du côté natif. Elle garde
-A:138 interprété des deux côtés et observe la prise de caméra du bloc au
-tick `371`. Les arrivées du travelling sont injectées aux ticks `390/450`
+contrôle rendu, sans bytecode pour ces relais du côté natif. Elle compare
+aussi les initialisations A:133/A:138 à l'interpréteur et observe la prise
+de caméra du bloc au tick `371`. Son héros reste hors du volume C:133.
+Les arrivées du travelling sont injectées aux ticks `390/450`
 ou `553/1023` : B reprend la caméra à `554` dans les deux cas, avant ou
 après la désactivation. Les deux chemins reçoivent aussi les mêmes
 déplacements et cases d'arrivée des marins, un scénario avec
@@ -133,6 +160,13 @@ la préservation des autres records, cartes, octets et slots ; les cas
 JSON v1 rechargent une séquence terminée et une interrompue sans conserver
 l'avancement B ni le flag temporaire. Aucun export du jeu n'a été lu.
 
+La trace versionnée de l'intro passe par la branche C:133 hors zone
+avec le flag éteint ; elle ne montre aucune mutation de ces cellules par
+C:133. La fixture dédiée compare donc les deux bascules au désassemblage
+exécuté avec les mêmes coordonnées injectées : bornes, refus, inversion
+pendant l'attente, ordre des écritures et du flag, reprise après un autre
+slot et rechargement JSON v1 pendant une bascule.
+
 Sur un projet local autorisé, lancer une nouvelle partie : vérifier les
 plans caméra et le placement du héros, le trajet réel du bloc caméra
 (arrêt, descente, reprise du plan par B), la naissance des trois mouettes,
@@ -141,6 +175,10 @@ retour de la caméra sur le héros et du contrôle après l'arrivée du bloc
 au sol. Mettre en pause pendant l'intro et reprendre sans saut de séquence.
 Après la séquence, sauvegarder et recharger ou revenir sur la carte :
 le héros doit rester jouable, sans nouveau travelling, placement ou envol.
+Pour le bloc `5`, entrer dans le volume, en sortir puis y retourner :
+vérifier la franchissabilité réelle des deux rangées, la géométrie et
+l'absence de fuite du flag temporaire au rechargement. La fixture
+confirme les écritures dans `CellStore`, pas le passage réel du héros.
 
 ## Programmes encore interprétés sur la carte 389
 
@@ -149,14 +187,13 @@ et du [désassemblage](intro-programs-389.txt), pas l'ensemble du corpus.
 
 | Famille | Entrées encore interprétées |
 | --- | --- |
-| Initialisation des blocs | A:133 (records `0–5`, gravité) ; A:138 (record `10`, gravité avant le travelling). |
 | Initialisation et mouvement des mouettes | A:134–137 et C:134–137 (records `6–9` ; initialisation avec ombres et branches de revisite selon le record, vols/atterrissages et sons). |
 | Initialisation et patrouille des marins | A:139–145 (records `11–17` ; animation et, selon `860`, repositionnement ou destruction) ; C:141–142 (records `13–14`, patrouilles). |
-| Zone et cellules | C:133 (record `5` ; zone du joueur, flag temporaire et bascule de cellules franchissables). |
 | Ambiance | B:135 (`MapEvents` record `6` ; boucle de son temporisée). |
 
-Les autres références B (`129–134`), C (`138/139/140/143/146`) et F
-(`139–145`) ont des ports C# pour leurs propriétaires. Un slot à zéro
+Les autres références A (`133/138`), B (`129–134`),
+C (`133/138/139/140/143/146`) et F (`139–145`) ont des ports C# pour
+leurs propriétaires. Un slot à zéro
 n'est pas un programme PSX à porter ; le slot E du bloc caméra relève
 du runtime existant. La fixture de relais ne couvre pas les programmes
 restants ni les autres cartes.

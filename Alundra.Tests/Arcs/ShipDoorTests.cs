@@ -257,9 +257,14 @@ public sealed class ShipDoorTests
         Assert.Empty(native.Trace); // Four native doors and the existing native B:134.
         Assert.Contains((5, B, 719), legacy.Trace);
         var blocker = new EntityScriptProxy { EntityRefId = 5 };
-        blocker.ProgramIndexes[C] = 133;
+        blocker.ProgramIndexes[C] = 5; // Global byte remains legacy.
         native.Runner.RunScript(blocker, C);
         Assert.Equal((0, C, 772), Assert.Single(native.Trace));
+        native.Trace.Clear();
+        blocker = new EntityScriptProxy { EntityRefId = 5 };
+        blocker.ProgramIndexes[C] = 133;
+        native.Runner.RunScript(blocker, C);
+        Assert.Empty(native.Trace); // Local C:133 is native without affecting the native B:133 door.
     }
 
     private readonly record struct DoorCase(int Record, int Program, int Pc, int X, int Y, int Z, int Closed, int Middle, int Open);
@@ -344,6 +349,7 @@ public sealed class ShipDoorTests
             }, State, this)
             {
                 ShipDoorsEnabled = native,
+                ShipBlocksEnabled = native,
                 ShipProgressionEnabled = native,
             };
             Runner.TraceSink = step => Trace.Add((step.ProgramSlot == B ? PlayerEntity.EventTrigger : 0, step.ProgramSlot, step.CodeIndex));
