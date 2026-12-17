@@ -1280,6 +1280,13 @@ Faire du `.yarn` la seule source d'auteur des dialogues et remplacer les événe
 - Retirer le tuple et reconstruire ; vérifier l'échec de la seule garde native 7/8, puis la sélection ciblée, dont le différentiel permanent 7/7, les bancs 8/12/15/16 et les 17 exclusions dont 358/12. Recette en jeu séparée et un commit tests/docs sans port ni push.
 - Validation : les deux builds concordent sur 169 états et 213 instructions ordonnées après retrait de la seule paire F au tick 1. Après restauration, seule la garde native 7/8 échoue sur cette paire ; avec l'attente legacy, 333 tests ciblés passent, dont les 17 exclusions exactes. [Différentiel et recette en jeu en attente](../../docs/event-entry-census.md#t22150--différentiel-natiflegacy-du-panneau-8-de-la-carte-7).
 
+#### 🧪 T2.2.151 — Activer seulement le panneau 8 de la carte 7
+
+- Départ `c656a07f`. Activer uniquement `7/Entities/8/F:133 @1800 → Shared_S024` (`0x18`, mode 0 sans rotation), supprimer sa seule exclusion et recompter les 56 entrées résolues sur l'export en lecture seule.
+- Comparer les 169 états et 213 instructions ordonnées dans le même build, natif par défaut et contretémoin interprété. Masquer seulement les deux F du tick 1 après preuve de leur présence exacte en legacy et de leur absence en natif.
+- Préserver le différentiel 7/7 et les bancs 8/12/15/16. Build et tests ciblés, recette en jeu séparée et un commit sans push ; au plus une prochaine prise statique, sans rejeu ni autre port.
+- Validation : 169 états et 213 instructions ordonnées concordent après le seul masque `F @1800/@1803` au tick 1. Build et 332 tests ciblés réussis ; 483 cartes, 40/56 natifs et 16 exclusions exactes dont 358/12. Seule une prise sud de 6/34 est bornée statiquement, sans rejeu. [Recette en jeu en attente](../../docs/event-entry-census.md#t22151--seul-le-f-du-panneau-8-de-la-carte-7-devient-natif).
+
 ### ⏳ T2.3 — Porter les comportements IA restants par famille
 
 - Objectif : remplacer la part d'IA qui dépend encore des programmes PSX, sans réécrire les handlers natifs qui conviennent.
