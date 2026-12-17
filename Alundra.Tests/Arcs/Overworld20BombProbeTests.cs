@@ -3,6 +3,8 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Security.Cryptography;
+using System.Text.Json;
 using Alundra.Ai.Items;
 using Alundra.Cameras;
 using Alundra.Combat;
@@ -34,6 +36,7 @@ public sealed class Overworld20BombProbeTests(ITestOutputHelper output)
     private const int BombItem = 0x23, GrassItem = 0x24;
     private const int F = ScriptHelper.ProgramFInteract;
     private const int B = ScriptHelper.ProgramBMap, MapProgram = 129, MapPc = 28;
+    private const string Panel7DispatchExpectation = "ALUNDRA_MAP20_PANEL7_EXPECT_NATIVE";
     private static readonly PanelSite Panel5 = new(5, 129, 664, 0x2d, (636, 856, 32), (636, 878, 32), (636, 871, 32));
     private static readonly PanelSite Panel6 = new(6, 130, 668, 0x2e, (1068, 792, 32), (1068, 814, 32), (1068, 807, 32));
     private static readonly PanelSite Panel7 = new(7, 131, 672, 0x2f, (564, 552, 400), (588, 552, 400), (584, 552, 400), PadState.Left);
@@ -55,19 +58,37 @@ public sealed class Overworld20BombProbeTests(ITestOutputHelper output)
         AssertPanelMatchesLegacy(Panel6);
 
     [Fact]
-    public void Map20LegacyRecord7OpensAroundTheNorthRetreatRelayAndOnRevisit()
+    public void Map20Record7MatchesExpectedDispatchAroundTheNorthRetreatRelayAndOnRevisit()
     {
+        bool expectNative = Environment.GetEnvironmentVariable(Panel7DispatchExpectation) switch
+        {
+            null or "0" => false,
+            "1" => true,
+            var value => throw new InvalidOperationException($"{Panel7DispatchExpectation} must be 0 or 1, not '{value}'."),
+        };
         var export = DialogueTestAssets.FindExportRoot();
         var (document, page) = ReadPanel(export, Panel7);
-        RunPanelVisits(export, document, page, Panel7);
+        var (first, revisit) = RunPanelVisits(export, document, page, Panel7, expectNative, useDefaultDispatch: true);
+        WritePanel7Digest("first", first);
+        WritePanel7Digest("revisit", revisit);
+    }
+
+    private void WritePanel7Digest(string name, Visit visit)
+    {
+        var roots = visit.Trace.Where(step => step.Slot is B or C).Select(step => (step.Slot, step.ProgramStart)).Distinct().ToArray();
+        Assert.Equal(new[] { (B, MapPc), (B, 168), (B, 548), (B, 576), (C, RockPc) }, roots);
+        output.WriteLine($"Map 20 panel 7 {name}, traced (slot, root): {string.Join(", ", roots)}.");
+        var digest = Convert.ToHexString(SHA256.HashData(JsonSerializer.SerializeToUtf8Bytes(visit,
+            new JsonSerializerOptions { IncludeFields = true })));
+        output.WriteLine($"map20-panel7-{name}={digest}");
     }
 
     private void AssertPanelMatchesLegacy(PanelSite site)
     {
         var export = DialogueTestAssets.FindExportRoot();
         var (document, page) = ReadPanel(export, site);
-        var legacy = RunPanelVisits(export, document, page, site, native: false);
-        var native = RunPanelVisits(export, document, page, site, native: true);
+        var legacy = RunPanelVisits(export, document, page, site, expectNative: false);
+        var native = RunPanelVisits(export, document, page, site, expectNative: true);
         AssertSameVisit(legacy.First, native.First);
         AssertSameVisit(legacy.Revisit, native.Revisit);
     }
@@ -88,10 +109,10 @@ public sealed class Overworld20BombProbeTests(ITestOutputHelper output)
     }
 
     private (Visit First, Visit Revisit) RunPanelVisits(string export, EventProgramDocument document, string page,
-        PanelSite site, bool? native = null)
+        PanelSite site, bool expectNative, bool useDefaultDispatch = false)
     {
-        bool expectNative = native is true;
         output.WriteLine($"Map 20 panel {site.Record}: {(expectNative ? "native" : "legacy")} dispatch.");
+        bool? dispatchOverride = useDefaultDispatch ? null : expectNative;
         var (x, y, z) = site.Approach;
         var (firstTake, relayTiming, secondTake, revisitChecks) = site.Record switch
         {
@@ -101,7 +122,7 @@ public sealed class Overworld20BombProbeTests(ITestOutputHelper output)
             _ => throw new ArgumentOutOfRangeException(nameof(site)),
         };
         Visit first;
-        using (var arc = Enter(export, x, y, z, native))
+        using (var arc = Enter(export, x, y, z, dispatchOverride))
         {
             var frames = CaptureFrames(arc, site);
             var before = OpenPanel(arc, page, site, expectNative);
@@ -124,7 +145,7 @@ public sealed class Overworld20BombProbeTests(ITestOutputHelper output)
             first = CaptureVisit(arc, frames, [before, after], falseChecks: 0, site, expectNative);
         }
 
-        using var revisit = Enter(export, x, y, z, native);
+        using var revisit = Enter(export, x, y, z, dispatchOverride);
         var revisitFrames = CaptureFrames(revisit, site);
         var rock = Assert.IsType<EntityScriptProxy>(revisit.EntityByRecord(Rock));
         int falseChecks = 0;

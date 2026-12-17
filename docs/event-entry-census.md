@@ -4398,6 +4398,98 @@ du contrôle, les volumes, la collecte ou la retombée, les
 PV et la trace de `C:129` si disponible lors de la recette.
 Aucun jeu ni éditeur lancé.
 
+## T2.2.82 : différentiel natif/legacy du record 7 de la carte 20
+
+Deux builds du vrai dispatch par défaut comparent le seul
+`20/Entities/7/F:131 → Shared_S047` (`0x2F`, mode 0 sans
+rotation). Le tuple est absent du build legacy et ajouté
+seul dans le build natif. La variable d'attente ne change
+que les assertions du test ; le runner du record 7 n'est
+pas reconfiguré.
+
+Les trois prises depuis l'est conservent les observations de
+[T2.2.81](#t2281--qualification-au-pad-du-record-7-de-la-carte-20) :
+contact et latch du seul record 7, page, direction 0,
+`MenuOpen` sans `MessageBox`, fermeture au pad et contrôle
+rendu. La trace contient `0x0D @672` et `0xFF @675` aux
+ticks 3/384/3 en legacy, et aucun F en natif. Seuls ces PC
+du F cible aux trois prises sont retirés de la comparaison.
+Les empreintes couvrent le reste de la trace dans l'ordre avec
+ses ticks, les échantillons par tick, les prises et le compte
+des prédicats faux à la revisite. Les racines `B:129 @28`,
+`B:130 @168`, `B:131 @548`, `B:132 @576` et `C:129 @608`
+restent tracées dans les deux visites des deux builds.
+
+Le lancer est relâché à 117 et les 30 ticks nord se
+terminent à 147. Le seul prédicat vrai à 338 engendre le
+record 2 à 363 ; `0x8D @652` et `0xFF @660` terminent
+`C:129` à 380. L'herbe est au sol à l'échantillon 381 et
+encore présente après la seconde lecture, sans collecte ni
+perte de PV. Les **404 prédicats de la revisite** sans
+bombe restent faux jusqu'à l'échantillon 473.
+
+### Rejouer les deux builds puis retirer le tuple du record 7
+
+Sur le commit de T2.2.82, reprendre `$export` de T2.2.57 en
+lecture seule. Mesurer d'abord le legacy :
+
+```powershell
+function Measure-Map20Panel7([int]$expectNative) {
+    dotnet build .\alundra-casaengine-project-converter.slnx --nologo -v:q --no-restore -clp:ErrorsOnly | Out-Host
+    if ($LASTEXITCODE) { throw 'Compilation échouée' }
+    $run = dotnet test .\Alundra.Tests --no-build -e "ALUNDRA_DIALOGUE_TEST_EXPORT=$export" `
+        -e "ALUNDRA_MAP20_PANEL7_EXPECT_NATIVE=$expectNative" `
+        --filter 'FullyQualifiedName~Map20Record7MatchesExpectedDispatchAroundTheNorthRetreatRelayAndOnRevisit' `
+        --logger 'console;verbosity=detailed'
+    $code = $LASTEXITCODE
+    $run | Out-Host
+    if ($code) { throw 'Replay du record 7 échoué' }
+    $run | ForEach-Object {
+        if ($_ -cmatch '^\s*(map20-panel7-(?:first|revisit)=[0-9A-F]{64})\s*$') { $Matches[1] }
+    }
+}
+$legacy = @(Measure-Map20Panel7 0)
+```
+
+Ajouter temporairement cette ligne juste après le tuple du record 6
+de la carte 20 dans `Alundra\Events\EventProgramRunner.ImmediateLocalDialogues.cs` :
+
+```csharp
+(20, 7, 131) => (0x2f, ImmediateMenuMode, FaceHero: false),
+```
+
+```powershell
+$native = @(Measure-Map20Panel7 1)
+if ($legacy.Count -ne 2 -or $native.Count -ne 2 -or ($legacy -join "`n") -cne ($native -join "`n")) {
+    throw 'Empreintes du record 7 différentes ou manquantes'
+}
+```
+
+Empreintes identiques mesurées :
+
+```text
+map20-panel7-first=EFF22238D77F68E9C474451458F401F66BA98AE8A03B6FB8B002ECE1D28FA811
+map20-panel7-revisit=8108245CC3872A7F7025945B69F6FF9EEA7F901D40D70FBF892948DC5A743FD9
+```
+
+Retirer le tuple même en cas d'échec et reconstruire. Après
+retrait, `Measure-Map20Panel7 1` échoue sur les instructions
+legacy aux PC 672/675. Sans la variable d'attente, le build et
+les **402 tests ciblés** du même filtre que T2.2.81 passent,
+dont les deux différentiels permanents des records 5 et 6 et
+les deux régressions autonomes. Aucun changement de production
+livré ; le recensement de T2.2.80 reste inchangé. Le résultat
+justifie un **port distinct du seul F du record 7**, non livré ici.
+
+**Recette en jeu en attente (🧪).** Les poses d'approche et
+de lancer sont fournies, la revisite est reconstruite et le
+trajet continu depuis l'entrée n'est pas établi. Le témoin
+autonome sans retraite reproduit la collecte en vol et un C
+non terminé ; celui avec retraite montre la retombée sans
+collecte. La collecte anticipée du premier témoin n'est pas
+un bug confirmé en jeu. Garder la capture de T2.2.81 pour la
+recette. Aucun jeu ni éditeur lancé.
+
 ## Reproduire sans publier le rapport brut
 
 Dans PowerShell, depuis le dépôt, désigner l’export autorisé. Les
