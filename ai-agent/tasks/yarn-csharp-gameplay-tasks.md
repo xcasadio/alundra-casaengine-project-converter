@@ -775,6 +775,13 @@ Faire du `.yarn` la seule source d'auteur des dialogues et remplacer les événe
 - Garder le différentiel natif du record 5 et les deux régressions autonomes. Aucun port, changement de production ou autre panneau exercé en plus du record 6. Documenter le premier écart s'il survient et ne proposer un différentiel distinct que si le replay le justifie.
 - Validation : build et 402 tests ciblés réussis ; contact et latch du seul record 6, PC 668/671 aux ticks 5/450/5, page identique et contrôle rendu. Après 30 ticks nord, naissance à 427, `0x8D=1` et fin de C à 444, retombée à l'échantillon 445 sans collecte ni perte de PV ; 406 prédicats faux à la revisite sans bombe. [Mesures, limites et capture](../../docs/event-entry-census.md#t2278--qualification-au-pad-du-record-6-de-la-carte-20). Différentiel distinct proposé, aucun port ; trajet continu et recette en jeu non confirmés.
 
+#### 🧪 T2.2.79 — Comparer les dispatchs du record 6 de la carte 20
+
+- Départ `330dff90`. Comparer les deux builds du vrai dispatch pour le seul `20/Entities/6/F:130 → Shared_S046` (`0x2E`, mode 0 sans rotation). Retirer le tuple temporaire avant commit.
+- Rejouer les trois prises au pad et le relais nord aux ticks mesurés pour le record 6. Comparer les prises, la retombée sans collecte ni perte de PV et les 406 prédicats faux à la revisite ; retirer seulement les PC 668/671 du F cible aux prises dans la comparaison des traces.
+- Garder le différentiel permanent du record 5 et les deux régressions autonomes. Build et régressions ciblées après retrait ; procédure reproductible, recette en jeu en attente. Proposer le port seul uniquement si le différentiel est concluant.
+- Validation : les empreintes des deux visites concordent hors du seul F aux trois prises ; les quatre racines B, dont `B:130 @168`, et `C:129` restent tracées. Naissance à 427, fin de C à 444, herbe retombée sans collecte ni perte de PV, 406 prédicats faux à la revisite. Après retrait, l'attente native échoue sur 668/671 ; build et 402 tests ciblés réussis sans elle. [Procédure et limites](../../docs/event-entry-census.md#t2279--différentiel-natiflegacy-du-record-6-de-la-carte-20). Port du seul F proposé séparément ; recette en jeu en attente.
+
 ### ⏳ T2.3 — Porter les comportements IA restants par famille
 
 - Objectif : remplacer la part d'IA qui dépend encore des programmes PSX, sans réécrire les handlers natifs qui conviennent.

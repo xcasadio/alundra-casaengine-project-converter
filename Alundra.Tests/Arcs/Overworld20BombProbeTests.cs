@@ -3,6 +3,8 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Security.Cryptography;
+using System.Text.Json;
 using Alundra.Ai.Items;
 using Alundra.Cameras;
 using Alundra.Combat;
@@ -34,6 +36,7 @@ public sealed class Overworld20BombProbeTests(ITestOutputHelper output)
     private const int BombItem = 0x23, GrassItem = 0x24;
     private const int F = ScriptHelper.ProgramFInteract;
     private const int B = ScriptHelper.ProgramBMap, MapProgram = 129, MapPc = 28;
+    private const string Panel6DispatchExpectation = "ALUNDRA_MAP20_PANEL6_EXPECT_NATIVE";
     private static readonly PanelSite Panel5 = new(5, 129, 664, 0x2d, (636, 856, 32), (636, 878, 32), (636, 871, 32));
     private static readonly PanelSite Panel6 = new(6, 130, 668, 0x2e, (1068, 792, 32), (1068, 814, 32), (1068, 807, 32));
 
@@ -57,11 +60,29 @@ public sealed class Overworld20BombProbeTests(ITestOutputHelper output)
     }
 
     [Fact]
-    public void Map20Record6OpensFromThePadAroundTheNorthRetreatRelayAndOnRevisit()
+    public void Map20Record6MatchesExpectedDispatchAroundTheNorthRetreatRelayAndOnRevisit()
     {
+        bool expectNative = Environment.GetEnvironmentVariable(Panel6DispatchExpectation) switch
+        {
+            null or "0" => false,
+            "1" => true,
+            var value => throw new InvalidOperationException($"{Panel6DispatchExpectation} must be 0 or 1, not '{value}'."),
+        };
         var export = DialogueTestAssets.FindExportRoot();
         var (document, page) = ReadPanel(export, Panel6);
-        RunPanelVisits(export, document, page, Panel6, native: false);
+        var (first, revisit) = RunPanelVisits(export, document, page, Panel6, native: expectNative);
+        WritePanel6Digest("first", first);
+        WritePanel6Digest("revisit", revisit);
+    }
+
+    private void WritePanel6Digest(string name, Visit visit)
+    {
+        var roots = visit.Trace.Where(step => step.Slot is B or C).Select(step => (step.Slot, step.ProgramStart)).Distinct().ToArray();
+        Assert.Equal(new[] { (B, MapPc), (B, 168), (B, 548), (B, 576), (C, RockPc) }, roots);
+        output.WriteLine($"Map 20 panel 6 {name}, traced (slot, root): {string.Join(", ", roots)}.");
+        var digest = Convert.ToHexString(SHA256.HashData(JsonSerializer.SerializeToUtf8Bytes(visit,
+            new JsonSerializerOptions { IncludeFields = true })));
+        output.WriteLine($"map20-panel6-{name}={digest}");
     }
 
     private static (EventProgramDocument Document, string Page) ReadPanel(string export, PanelSite site)

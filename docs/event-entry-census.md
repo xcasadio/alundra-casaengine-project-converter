@@ -4166,6 +4166,96 @@ garder les entrées, les poses, la page et la reprise du
 contrôle, les volumes, la collecte ou la retombée, les PV et
 la trace de `C:129` si disponible. Aucun jeu ni éditeur lancé.
 
+## T2.2.79 : différentiel natif/legacy du record 6 de la carte 20
+
+Deux builds du vrai dispatch sur export autorisé en lecture seule :
+sans tuple pour le record 6 (legacy), puis avec le seul ajout
+temporaire `20/Entities/6/F:130 → Shared_S046` (`0x2E`, mode 0
+sans rotation). La famille de dialogues immédiats reste active
+dans les deux builds pour ce parcours ; la variable d'attente
+ne change que les assertions. Le record 5 demeure natif dans
+le sélecteur et garde son propre différentiel permanent.
+
+Le contact et le latch au vrai pad donnent les mêmes prises
+aux ticks 5/450/5, avec la page `Shared_S046_p0`, la direction
+0, `MenuOpen` distinct de `MessageBox`, les fermetures à
+136/581/136 et le contrôle vérifié à 137/582/137. Aux prises,
+le legacy trace `0x0D @668` et `0xFF @671` ; le natif ne trace
+aucune instruction F. Aucun contact ni latch des records 5
+et 7 dans le parcours du record 6. Les deux visites tracent
+toujours `B:129 @28`, `B:130 @168`, `B:131 @548`, `B:132 @576`
+et `C:129 @608`. `B:130` partage l'octet du F cible et reste
+dans la comparaison.
+
+Le lancer est libéré à 181 ; les 30 ticks nord se terminent à
+211 et la mèche expire à 385. `0x95 @614` réussit à 402 et le
+record 2 naît à 427. `0x8D @652` réussit et `0xFF @660` termine
+C à 444. À l'échantillon 445, l'herbe est au sol et reste
+présente après lecture, sans collecte ni perte de PV. Les 406
+prédicats faux à la revisite sans bombe ne produisent aucune
+naissance. Les empreintes des visites couvrent les prises, les
+états par tick du héros, du contrôle, du dialogue, de la bombe
+et de l'herbe, ainsi que les traces ordonnées avec leurs ticks
+hors des seules instructions F cibles aux prises.
+
+### Rejouer les deux builds sans livrer le tuple du record 6
+
+Reprendre `$export` de T2.2.57. Mesurer d'abord le legacy :
+
+```powershell
+function Measure-Map20Panel6([int]$expectNative) {
+    dotnet build .\alundra-casaengine-project-converter.slnx --nologo -v:q --no-restore -clp:ErrorsOnly | Out-Host
+    if ($LASTEXITCODE) { throw 'Compilation échouée' }
+    $run = dotnet test .\Alundra.Tests --no-build -e "ALUNDRA_DIALOGUE_TEST_EXPORT=$export" `
+        -e "ALUNDRA_MAP20_PANEL6_EXPECT_NATIVE=$expectNative" `
+        --filter 'FullyQualifiedName~Overworld20BombProbeTests' --logger 'console;verbosity=detailed'
+    $code = $LASTEXITCODE
+    $run | Out-Host
+    if ($code) { throw 'Replay de la carte 20 échoué' }
+    $run | ForEach-Object {
+        if ($_ -cmatch '^\s*(map20-panel6-(?:first|revisit)=[0-9A-F]{64})\s*$') { $Matches[1] }
+    }
+}
+$legacy = @(Measure-Map20Panel6 0)
+```
+
+Ajouter temporairement cette ligne juste après le tuple du record 5
+de la carte 20 dans `Alundra\Events\EventProgramRunner.ImmediateLocalDialogues.cs` :
+
+```csharp
+(20, 6, 130) => (0x2e, ImmediateMenuMode, FaceHero: false),
+```
+
+```powershell
+$native = @(Measure-Map20Panel6 1)
+if ($legacy.Count -ne 2 -or $native.Count -ne 2 -or ($legacy -join "`n") -cne ($native -join "`n")) {
+    throw 'Empreintes du record 6 différentes ou manquantes'
+}
+```
+
+Empreintes identiques mesurées :
+
+```text
+map20-panel6-first=509D6712B6B583028F7F4DE05154B74302A878D352683456FF2D9D05055E2265
+map20-panel6-revisit=7BA09C144744577F4BD00DA2F9CFD937B139FC579FC8508D6D01437872A79125
+```
+
+Retirer le tuple même en cas d'échec et reconstruire. Après retrait,
+demander le natif échoue sur les instructions legacy aux PC 668/671 ;
+le build et les **402 tests ciblés** du filtre T2.2.78 passent sans
+variable d'attente. Le différentiel du record 5 et les deux
+régressions autonomes passent séparément. Aucun crochet ou changement
+de production livré. Seul un port distinct du F du record 6 est
+proposé.
+
+**Recette en jeu en attente (🧪).** Les prises partent de poses
+fournies, la revisite est reconstruite et le trajet continu depuis
+l'entrée n'est pas établi. La collecte anticipée du passif sans
+retraite n'est pas un bug confirmé en jeu. Garder la capture de
+T2.2.73–78 : trajets et entrées, volume et état de l'herbe,
+collecte ou retombée, contrôle et trace de C. Aucun jeu ni éditeur
+lancé.
+
 ## Reproduire sans publier le rapport brut
 
 Dans PowerShell, depuis le dépôt, désigner l’export autorisé. Les
