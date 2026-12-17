@@ -1073,6 +1073,43 @@ l’orientation, sans transformer le refus en reprise de C. Les
 autres programmes de ces cartes et la recette manuelle restent
 distincts.
 
+## T2.2.31 : treize ouvertures locales immédiates sur 198 et 205
+
+Seuls les [treize tuples F de T2.2.30](#t2230--différentiels-natif-et-legacy-sur-export)
+sont portés : **6 références natives sur 15 en 198**, **7 sur 14 en 205**.
+Le recensement en lecture seule reconfirme les propriétaires, les
+octets et l’absence de sites dynamiques ; le graphe `0x27 → 0x0D → 0xFF`
+et chaque nœud local ont été vérifiés en Yarn source et compilé.
+Les 16 références A/B restent interprétées et le compagnon reste requis.
+
+F oriente le locuteur, puis tente l’ouverture en mode 1 dans le même
+appel. En cas de refus, l’orientation a déjà eu lieu mais aucune reprise
+n’est planifiée : il faut une nouvelle prise F. Quand la boîte s’ouvre,
+seul son propre bit de contrôle est posé ; F ne pose aucun flag,
+ne verrouille pas le script et n’attend pas la fermeture. Sans
+présentateur, le chemin commun exécute le nœud sans ouvrir de boîte ;
+les 13 nœuds de l’export ne portent ni marqueur de flag ni commande.
+
+Le [différentiel](../Alundra.Tests/Arcs/ImmediateLocalDialogueTests.cs)
+compare chaque tuple au legacy sur une fixture puis avec le compagnon
+et le dialogue exportés via `ALUNDRA_DIALOGUE_TEST_EXPORT`. Il observe
+l’orientation avant le locuteur et l’ouverture, le refus, la nouvelle
+prise, la préservation du contexte C et l’exécution sans présentateur.
+Un marqueur Yarn synthétique distingue cette dernière d’un simple saut
+de l’ouverture. Aucun opcode F cible n’est tracé en natif ; autres
+cartes, records, octets locaux/globaux et slots restent exclus. Build
+réussi : **448 tests sans export et 22 sur export**. Aucun fichier
+d’export n’a été modifié. Pour rejouer les 13 cas sur export, reprendre
+la commande de T2.2.29 avec le filtre
+`FullyQualifiedName~ImmediateLocalDialogueTests.ExportedEntry`.
+
+**Recette en jeu non exécutée (🧪).** Pour chacun des locuteurs de 198
+et 205, confirmer l’orientation, le bon dialogue et la fermeture par
+le joueur. Si une boîte concurrente peut être provoquée, vérifier
+qu’aucun dialogue ne se déclenche après sa fermeture sans une nouvelle
+interaction, puis réinteragir pour confirmer l’ouverture. La fixture
+force la contention ; elle n’en prouve pas l’accessibilité en jeu.
+
 ## Reproduire sans publier le rapport brut
 
 Dans PowerShell, depuis le dépôt, désigner l’export autorisé. Les

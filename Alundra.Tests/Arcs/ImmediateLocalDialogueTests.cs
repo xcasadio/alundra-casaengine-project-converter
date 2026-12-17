@@ -1,0 +1,284 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using Alundra.Dialogues;
+using Alundra.Entities;
+using Alundra.Events;
+using Alundra.Hero;
+using Alundra.Maps;
+using Alundra.Session;
+using Alundra.Tests.Support;
+using CasaEngine.Framework.AI.Navigation;
+using CasaEngine.Framework.Dialogue.Assets;
+using Xunit;
+
+namespace Alundra.Tests.Arcs;
+
+public sealed class ImmediateLocalDialogueTests
+{
+    private const int C = ScriptHelper.ProgramCTick, F = ScriptHelper.ProgramFInteract;
+    private const int TickPc = 1, InteractPc = 8;
+    private const uint Marker = 0x8006, MarkerMask = 1 << 6, OtherControl = GameState.PlayerControlBits.ForcedWeapon;
+    private const uint Box = GameState.PlayerControlBits.MessageBox;
+
+    public static TheoryData<int, int, int, int> Entries => new()
+    {
+        { 198, 0, 129, 0 }, { 198, 1, 130, 1 }, { 198, 2, 131, 2 },
+        { 198, 3, 132, 3 }, { 198, 4, 133, 4 }, { 198, 5, 134, 5 },
+        { 205, 0, 129, 5 }, { 205, 1, 130, 0 }, { 205, 2, 131, 1 },
+        { 205, 3, 132, 2 }, { 205, 4, 133, 3 }, { 205, 5, 134, 4 }, { 205, 6, 135, 6 },
+    };
+
+    [Theory]
+    [MemberData(nameof(Entries))]
+    public void SyntheticEntryMatchesLegacy(int map, int record, int program, int node)
+    {
+        string title = $"M{map}_S{node:000}";
+        var fixture = (SyntheticDocument(map, node),
+            DialogueTestAssets.BuildMultiNode("Fixture", (title, ["Synthetic[flag id=6/]"])));
+        Compare(() => fixture, record, program, title, synthetic: true);
+    }
+
+    [Theory]
+    [MemberData(nameof(Entries))]
+    public void ExportedEntryMatchesLegacy(int map, int record, int program, int node)
+    {
+        var root = DialogueTestAssets.FindExportRoot();
+        Compare(() => DialogueTestAssets.LoadExportedMap(root, map),
+            record, program, $"M{map}_S{node:000}", synthetic: false);
+    }
+
+    private static void Compare(Func<(EventProgramDocument Document, DialogueAsset Asset)> load, int record, int program,
+        string title, bool synthetic)
+    {
+        Assert.Equal(Run(native: false), Run(native: true));
+
+        Snapshot[] Run(bool native)
+        {
+            var (document, asset) = load();
+            Assert.True(global::Yarn.Program.Parser.ParseFrom(asset.ProgramBytes).Nodes.ContainsKey(title));
+            Assert.True(asset.TryGetLineText($"line:{title}_p0", out _));
+            var scene = new Scene(native, record, program, document, asset);
+            int fStart = document.EventCodesFTable[program & 0x7f];
+            var expectedFlags = (uint[])scene.GameState.GameFlags.Clone();
+            var temporary = (uint[])scene.GameState.TemporaryFlags.Clone();
+            if (synthetic)
+            {
+                scene.Actor.ProgramIndexes[C] = program;
+                scene.Step();
+                Assert.Equal(TickPc, scene.Actor.EventProgramState.Parameters[1]);
+            }
+
+            scene.Dialogue.IsOpen = true;
+            scene.GameState.PlayerControlFlags |= Box;
+            Interact(busy: true);
+            Assert.Equal(OtherControl | Box, scene.GameState.PlayerControlFlags);
+            Assert.Empty(scene.Opens);
+            Assert.Equal(temporary, scene.GameState.TemporaryFlags);
+            var refused = scene.Observe();
+
+            scene.Close();
+            scene.Step();
+            Assert.Single(scene.Attempts);
+            Assert.Empty(scene.Opens);
+            Assert.Equal(OtherControl, scene.GameState.PlayerControlFlags);
+            if (synthetic)
+            {
+                Assert.Equal(C, Assert.Single(scene.Trace).ProgramSlot);
+                Assert.Equal(TickPc, scene.Actor.EventProgramState.Parameters[1]);
+                Assert.Equal(15u, scene.Actor.TargetDirection);
+            }
+
+            var afterClose = scene.Observe();
+            scene.Player.PosY = -scene.Player.PosY;
+            Interact(busy: false);
+            Assert.NotEqual(scene.Attempts[0], scene.Attempts[1]);
+            Assert.Equal((title, 1, scene.Attempts[1], OtherControl), Assert.Single(scene.Opens));
+            Assert.Equal(OtherControl | Box, scene.GameState.PlayerControlFlags);
+            Assert.Equal(temporary, scene.GameState.TemporaryFlags);
+            var opened = scene.Observe();
+
+            scene.Step();
+            Assert.Equal(2, scene.Attempts.Count);
+            Assert.Single(scene.Opens);
+            Assert.Equal(OtherControl | Box, scene.GameState.PlayerControlFlags);
+            if (synthetic)
+            {
+                Assert.All(scene.Trace, step => Assert.Equal(C, step.ProgramSlot));
+                Assert.Contains(scene.Trace, step => step.CodeIndex == TickPc + 2);
+            }
+
+            scene.Close();
+            scene.Director = null;
+            Interact(busy: false);
+            Assert.Equal(2, scene.Attempts.Count);
+            Assert.Single(scene.Opens);
+            Assert.Equal(OtherControl, scene.GameState.PlayerControlFlags);
+            if (synthetic)
+            {
+                temporary[0] |= MarkerMask;
+            }
+
+            Assert.Equal(temporary, scene.GameState.TemporaryFlags);
+            Assert.Equal(expectedFlags, scene.GameState.GameFlags);
+            return [refused, afterClose, opened, scene.Observe()];
+
+            void Interact(bool busy)
+            {
+                scene.Runner.SharedProgramStateForTests.Parameters[1] = 71;
+                scene.Runner.SharedProgramStateForTests.Result = 42;
+                scene.Interact();
+                Assert.Equal((0, 0, 0, 0, 5), (scene.Player.ForceX, scene.Player.ForceY, scene.Player.ForceStepX,
+                    scene.Player.ForceStepY, scene.Player.ForceZ));
+                Assert.Equal(0, scene.Runner.SharedProgramStateForTests.Parameters[1]);
+                Assert.Equal(42, scene.Runner.SharedProgramStateForTests.Result);
+                uint facing = ScriptHelper.GetDirectionToTarget(scene.Player.PosX, scene.Player.PosY);
+                Assert.Equal(facing, scene.Actor.TargetDirection);
+                if (scene.Director != null)
+                {
+                    Assert.Equal(facing, scene.Attempts[^1]);
+                }
+
+                if (native)
+                {
+                    Assert.Empty(scene.Trace);
+                }
+                else
+                {
+                    Assert.Equal(busy ? [fStart, fStart + 1] : new[] { fStart, fStart + 1, fStart + 4 },
+                        scene.Trace.Select(step => step.CodeIndex));
+                    Assert.All(scene.Trace, step => Assert.Equal(F, step.ProgramSlot));
+                    Assert.Equal(busy ? 0 : 3, scene.Trace[1].Size);
+                }
+            }
+        }
+    }
+
+    [Theory]
+    [InlineData(197, 0, F, 129)]
+    [InlineData(198, 0, F, 1)]
+    [InlineData(198, 0, F, 130)]
+    [InlineData(198, 6, F, 135)]
+    [InlineData(205, 7, F, 136)]
+    [InlineData(205, 11, F, 129)]
+    [InlineData(198, 6, ScriptHelper.ProgramALoad, 129)]
+    [InlineData(205, 11, ScriptHelper.ProgramALoad, 129)]
+    [InlineData(198, 0, ScriptHelper.ProgramBMap, 129)]
+    [InlineData(205, 4, ScriptHelper.ProgramBMap, 133)]
+    [InlineData(198, 0, C, 129)]
+    [InlineData(198, 0, ScriptHelper.ProgramDTouch, 129)]
+    [InlineData(205, 6, ScriptHelper.ProgramEDeactivate, 135)]
+    public void OtherTuplesStayInterpreted(int map, int record, int slot, int program)
+    {
+        var scene = new Scene(true, record, program, SyntheticDocument(map, 0), null);
+        scene.Actor.ProgramIndexes[slot] = program;
+        scene.Runner.RunScript(scene.Actor, slot);
+        Assert.NotEmpty(scene.Trace);
+        Assert.All(scene.Trace, step => Assert.Equal(slot, step.ProgramSlot));
+    }
+
+    private static EventProgramDocument SyntheticDocument(int map, int node)
+    {
+        var end = Enumerable.Repeat(0, 9).ToArray();
+        return new EventProgramDocument
+        {
+            MapIndex = map,
+            EventCodesATable = end,
+            EventCodesBTable = end,
+            EventCodesCTable = Enumerable.Repeat(TickPc, 9).ToArray(),
+            EventCodesDTable = end,
+            EventCodesETable = end,
+            EventCodesFTable = Enumerable.Repeat(InteractPc, 9).ToArray(),
+            Codes = [0xff, 0x37, 1, 0xff, 0xff, 0xff, 0xff, 0xff, 0x27, 0x0d, 0x80 | node, 1, 0xff],
+        };
+    }
+
+    private sealed record Snapshot(uint Direction, uint Control, bool Open, int Attempts, int Opens, uint Marker, int TickPc);
+
+    private sealed class Scene : IScriptHost, IEntityWorldContext
+    {
+        public Scene(bool native, int record, int program, EventProgramDocument document, DialogueAsset? asset)
+        {
+            Runner = new EventProgramRunner(document, GameState, this)
+            {
+                ImmediateLocalDialoguesEnabled = native,
+                MapDialogueAsset = asset,
+                TraceSink = Trace.Add,
+            };
+            Actor = new EntityScriptProxy { ScriptHost = this, Status = EntityStatus.Normal, EntityRefId = record, TargetDirection = 15 };
+            Actor.ProgramIndexes[F] = program;
+            GameState.PlayerControlFlags = OtherControl;
+            GameState.AddFlag(5, 1 << 5);
+            GameState.AddFlag(0x8008, 1 << 8);
+            Dialogue = new FakeDialogueDirector
+            {
+                OnOpenSpeaker = speaker =>
+                {
+                    Assert.Same(Actor, speaker);
+                    Attempts.Add(Actor.TargetDirection);
+                },
+                OnOpen = (openedAsset, title, mode) =>
+                {
+                    Assert.Same(asset, openedAsset);
+                    Opens.Add((title, mode, Actor.TargetDirection, GameState.PlayerControlFlags));
+                    Dialogue.IsOpen = true;
+                    GameState.PlayerControlFlags |= Box;
+                },
+            };
+            Director = Dialogue;
+        }
+
+        public EventProgramRunner Runner { get; }
+        IEventProgramRunner IScriptHost.Runner => Runner;
+        public GameState GameState { get; } = new();
+        public EntityScriptProxy Actor { get; }
+        public EntityScriptProxy Player { get; } = new() { IsPlayer = true, PosY = 16 << 16 };
+        public EntityScriptProxy PlayerEntity => Player;
+        public EntityScriptProxy? ActiveCollisionEntity { get; set; }
+        public EntityScriptProxy? EntityFollowedByCamera { get; set; }
+        public HeroController? PlayerController => null;
+        public NavigationGrid2D? NavigationGrid => null;
+        public IReadOnlyList<EntityScriptProxy> SpawnedEntities => [Player, Actor];
+        public IReadOnlyList<EntityScriptProxy> Collidables => [];
+        public FakeDialogueDirector Dialogue { get; }
+        public IDialogueDirector? Director { get; set; }
+        IDialogueDirector? IEntityWorldContext.DialogueDirector => Director;
+        public List<uint> Attempts { get; } = [];
+        public List<(string? Node, int Mode, uint Direction, uint Control)> Opens { get; } = [];
+        public List<EventTraceRecord> Trace { get; } = [];
+
+        public Snapshot Observe() => new(Actor.TargetDirection, GameState.PlayerControlFlags, Dialogue.IsOpen,
+            Attempts.Count, Opens.Count, GameState.GetFlag(Marker), Actor.EventProgramState.CodeIndex);
+
+        public void Close()
+        {
+            Dialogue.IsOpen = false;
+            GameState.PlayerControlFlags &= ~Box;
+        }
+
+        public void Interact()
+        {
+            Player.ForceX = 1;
+            Player.ForceY = 2;
+            Player.ForceStepX = 3;
+            Player.ForceStepY = 4;
+            Player.ForceZ = 5;
+            ActiveCollisionEntity = Actor;
+            Step();
+            Assert.Null(ActiveCollisionEntity);
+            Assert.Equal(F, Actor.MapEventProgramId);
+        }
+
+        public void Step()
+        {
+            Trace.Clear();
+            Actor.TickPrograms();
+        }
+
+        public int LogicTicksThisFrame(float elapsedTime) => 1;
+        public EntityScriptProxy? SpawnEntityByRecordId(EntityScriptProxy entity, int record) => throw new NotSupportedException();
+        public void SetForcedCameraLookAt(int x, int y, int z) => throw new NotSupportedException();
+        public void DestroyEntity(EntityScriptProxy entity) => throw new NotSupportedException();
+        public void DestroyEntity(EntityScriptProxy entity, int effectId) => throw new NotSupportedException();
+    }
+}

@@ -365,6 +365,14 @@ Faire du `.yarn` la seule source d'auteur des dialogues et remplacer les événe
 - Résultat : build, 422 tests sans export et neuf cas en lecture seule réussis, dont OUI/NON pour 389 et le dialogue court de 168 en natif et legacy. [Preuves, recette visuelle restante et lot groupé 198/205](../../docs/event-entry-census.md#t2230--différentiels-natif-et-legacy-sur-export).
 - Commit : `test(gameplay): compare native and legacy dialogues on export`
 
+#### 🧪 T2.2.31 — Porter les treize ouvertures locales immédiates de 198 et 205
+
+- Périmètre exact : `198/Entities/0–5/F:129–134` et `205/Entities/0–6/F:129–135`, dans l’ordre des records ; aucun autre slot. Reconfirmer le graphe, les propriétaires et les nœuds de T2.2.30 sur l’export autorisé en lecture seule.
+- Comparer chaque tuple au legacy : orientation avant ouverture, mode 1, refus sans reprise de C, nouvelle prise F, absence de présentateur et refus des alias. Exercer l’export via le harnais de dialogue si possible.
+- Aucun changement moteur, sauvegarde, compagnon, export ni début de T2.3.
+- Commit : `feat(gameplay): port thirteen immediate local dialogues`
+- Résultat : build, 448 tests sans export et 22 sur export réussis ; [preuves des 13 ports et recette en jeu restante](../../docs/event-entry-census.md#t2231--treize-ouvertures-locales-immédiates-sur-198-et-205).
+
 ### ⏳ T2.3 — Porter les comportements IA restants par famille
 
 - Objectif : remplacer la part d'IA qui dépend encore des programmes PSX, sans réécrire les handlers natifs qui conviennent.

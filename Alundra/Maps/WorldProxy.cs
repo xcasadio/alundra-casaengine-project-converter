@@ -964,6 +964,7 @@ public class WorldProxy : GameplayProxy, IEntityWorldContext, IScriptHost
             Map168InteractionEnabled = true,
             CloseGatedDialoguesEnabled = true,
             TemporaryInteractionDialoguesEnabled = true,
+            ImmediateLocalDialoguesEnabled = true,
         };
         InstallDialogueAssets(world, eventProgramRunner);
         EventProgramRunner = eventProgramRunner;
