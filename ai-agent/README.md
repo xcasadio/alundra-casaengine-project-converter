@@ -73,6 +73,7 @@ T2.2.113 : [premier contact sur le trajet sud de 358](../docs/event-entry-census
 T2.2.114 : [de Jess au bord du portail interne de 358](../docs/event-entry-census.md#t22114--de-jess-au-bord-du-portail-interne-de-358) ; le pad dégage le record 0, puis rencontre le bord du portail 2 en `(949,367.875,0)`. Bit trou visible, aucune demande au premier arrêt ; suite non qualifiée (🧪).
 T2.2.115 : [demande interne et portail ouest de 358](../docs/event-entry-census.md#t22115--demande-interne-et-portail-ouest-de-358) ; le tick suivant arme le portail 2 et, après reconstruction distincte, le pad arme la demande du portail 0 vers 357 sans le charger (🧪).
 T2.2.116 : [premier verrou sur 357 depuis le portail ouest de 358](../docs/event-entry-census.md#t22116--premier-verrou-sur-357-depuis-le-portail-ouest-de-358) ; le record 11 verrouille le contrôle au deuxième échantillon sous Gauche ; la route bornée vers le portail 1 n'est pas qualifiée au-delà du verrou (🧪).
+T2.2.117 : [restitution du contrôle par le record 11 sur 357](../docs/event-entry-census.md#t22117--restitution-du-contrôle-par-le-record-11-sur-357) ; les quatre dialogues mènent à `G0x05FC` et au retour du contrôle. La reprise est bornée, mais le bit de sol du portail 1 a été effacé ; aucune demande vers 359 (🧪).
 
 | Fichier | Sujet | Reste à faire |
 |---|---|---|

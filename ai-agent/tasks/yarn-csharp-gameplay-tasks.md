@@ -1041,6 +1041,13 @@ Faire du `.yarn` la seule source d'auteur des dialogues et remplacer les événe
 - Tests ciblés si le trajet est exercé ; recette en jeu séparée et un commit sans push ni changement de production.
 - Validation : l'arrivée reconstruite de 358 est adoptée à Z160. Au deuxième échantillon sous Gauche, `357/Entities/11/C @1513` verrouille le contrôle ; c'est le premier obstacle, sans collision ni demande. Le record 0 s'est désactivé au tick précédent (`G0x0022/0038` clairs), et les cinq persistants sont préservés. Build et 20 tests ciblés réussis. [Recette en jeu en attente](../../docs/event-entry-census.md#t22116--premier-verrou-sur-357-depuis-le-portail-ouest-de-358).
 
+#### 🧪 T2.2.117 — Qualifier le relais du record 11 sur 357
+
+- Départ `bb369d95`. Garder le banc du premier verrou et rejouer la demande de `358/Portals/0`, l'arrivée reconstruite sur 357 et le verrou de `357/Entities/11/C @1513`.
+- Décoder les attentes, dialogues et relais du C. Exercer seulement leurs entrées légitimes avec des budgets bornés, jusqu'au premier prérequis bloquant ou jusqu'à l'écriture `G0x05FC @1682` et la restitution du contrôle `@1685`.
+- Si le contrôle revient, mesurer la pose et les persistants et borner géométriquement la reprise vers `357/Portals/1`, sans jouer ce trajet. Tests ciblés, recette en jeu séparée et un commit sans push ni changement de production.
+- Validation : quatre dialogues fermés au pad, `G0x05FC @1682` puis contrôle rendu `@1685` au tick 1427, héros en `(730.171875,432.125,160)` et six persistants exacts. La reprise géométrique est bornée, mais `B @909` a effacé le bit sol du portail 1 : aucune prise de portail exercée. Build et 21 tests ciblés réussis. [Recette en jeu en attente](../../docs/event-entry-census.md#t22117--restitution-du-contrôle-par-le-record-11-sur-357).
+
 ### ⏳ T2.3 — Porter les comportements IA restants par famille
 
 - Objectif : remplacer la part d'IA qui dépend encore des programmes PSX, sans réécrire les handlers natifs qui conviennent.

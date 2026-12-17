@@ -6735,6 +6735,62 @@ portail après le relais. Build et 20 tests ciblés réussis
 `Inoa358ChestApproachTests`). Aucun chargement de 359,
 preuve `GameManager`, coffre ou sauvegarde.
 
+## T2.2.117 : restitution du contrôle par le record 11 sur 357
+
+Le banc du premier verrou reste autonome. Le nouveau rejoue la
+demande réelle de `358/Portals/0`, reconstruit 357 à partir du
+record `(732,424,0)`, animation `0x36`, direction/effet 0, et
+retrouve `C:136 @1513` au tick 1. Après le verrou, le pad ne
+donne aucune direction : seulement Carré lorsque le dialogue
+est ouvert, avec relâchement pour les appuis attendus. Ni choix
+ni temporaires importés. Budget de 2 752 ticks : les deux ticks
+d'approche, 450 pour les 18 temporisations (`0x37`, entrées
+comprises), 1 900 pour les quatre boîtes et sept pages sous
+Carré, 400 pour les distances scriptées (328 px demandés) et
+l'attente d'animation.
+
+| PC du C du record 11 | Comportement et preuve |
+|---|---|
+| `1518 → 1524` | Après l'attente de 4, animation de marche du record 11 (`0x0B`, rayon de 24 px), sans entrée de déplacement. De `(684,432,160)` à `(659.25,432,160)`. |
+| `1533 / 1539 / 1575` | Ouvertures locales `M357_S101`, `M357_S102`, `M357_S104` aux ticks 24, 304, 652 ; `0x39` attend chaque fermeture. Les attentes et rotations intercalées commandent le record 11 (`0x80`) et le héros (`0x81`). |
+| `1642 / 1656` | Attente d'un cycle du record 11 (`0x1C`) pendant les animations du héros ; `M357_S105` s'ouvre au tick 1068 et se ferme aussi par Carré. |
+| `1665 / 1671 / 1678` | Marche avec collision (`0x1F`, 200 px demandés) écourtée par le terrain à `(586,432,160)` : c'est une sortie prévue de l'opcode, pas un blocage du relais. Les rayons suivants (32 px au sud, 72 à l'ouest) sont atteints sans contact d'entité. |
+| `1682 / 1685` | Au tick 1427, seul `G0x05FC` est ajouté, pendant que le contrôle est encore verrouillé ; `0x11` rend ensuite la main dans le même tick. Le banc s'arrête avant la destruction du record 11 par `@1687`. |
+
+À l'échantillon **1428**, héros en `(730.171875,432.125,160)`,
+tuile `(30,27,10)`, animation cible 0, direction `0x08`, contrôle
+libre et warp non désactivé. Le record 11 est en
+`(511.75,465.4375,160)`. Les persistants exacts sont
+`G0x0036/0037/0039/003A/003B/05FC`. Le record 0, désactivé par A
+avec `G0x0022` et `G0x0038` clairs, est détruit par son E natif à
+l'échantillon 3 ; son C ne tourne pas. B `@112` attend toujours
+`T0x8064` ; aucune écriture temporaire, naissance, interaction F,
+ni demande armée.
+
+**Reprise bornée, non jouée.** Depuis cette pose, le champ de
+collision accepte l'empreinte `21×15×32` vers l'ouest du point
+d'arrivée, puis au sud par la rangée 28 : passer à l'est du
+record 11 par la colonne 29 avant de rejoindre le couloir des
+colonnes 24–25.
+Le retour au nord par la rangée 23 rejoint l'escalier de la
+colonne 13, puis la terrasse Z208 par la colonne 10. À l'approche
+de `357/Portals/1`, les quatre coins doivent tenir dans `(2,22)`
+(centre `58 ≤ X < 61`, `359 ≤ Y < 360`), orienté Haut et Haut
+maintenu. **Le sol du portail n'est toutefois pas armé** :
+`B @909` efface au tick 2 le bit de sol (`GroundProperty`
+`0x80 → 0`) après les tests des trois persistants de relais
+`G0x0039/003A/003B`. Il reste clair à la restitution du contrôle.
+`C @938` du record 0 peut le rétablir d'après l'export, mais son
+chemin exige le relais `G0x0038` non exercé ici. La géométrie
+ne prouve donc ni accès fonctionnel au portail ni demande de 359.
+
+Build et 21 tests ciblés réussis (`Inoa221GateQualificationTests`,
+`SharedMenuSpawnQualificationTests`, `Inoa358ChestApproachTests`).
+**Recette en jeu en attente (🧪)** : rejouer le relais puis
+vérifier une activation légitime du portail 1 avant de chercher
+une demande. Aucun chargement de 359, `GameManager`, coffre ou
+sauvegarde.
+
 ## Reproduire sans publier le rapport brut
 
 Dans PowerShell, depuis le dépôt, désigner l’export autorisé. Les
