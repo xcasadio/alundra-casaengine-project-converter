@@ -71,6 +71,7 @@ T2.2.111 : [demande du portail interne de 220](../docs/event-entry-census.md#t22
 T2.2.112 : [demande de 358 depuis le portail interne de 220](../docs/event-entry-census.md#t22112--demande-de-358-depuis-le-portail-interne-de-220) ; l'arrivée reconstruite déclenche la naissance, le pad prend le F automatique, et B demande 358 avec `G0x0036/0037/0039/003A/003B` seuls. Aucun chargement de 358 ni coffre (🧪).
 T2.2.113 : [premier contact sur le trajet sud de 358](../docs/event-entry-census.md#t22113--premier-contact-sur-le-trajet-sud-de-358) ; après l'arrivée reconstruite de 220, le record 0 bloque le pad à l'échantillon 22. Aucun portail atteint, `G0x0038` clair (🧪).
 T2.2.114 : [de Jess au bord du portail interne de 358](../docs/event-entry-census.md#t22114--de-jess-au-bord-du-portail-interne-de-358) ; le pad dégage le record 0, puis rencontre le bord du portail 2 en `(949,367.875,0)`. Bit trou visible, aucune demande au premier arrêt ; suite non qualifiée (🧪).
+T2.2.115 : [demande interne et portail ouest de 358](../docs/event-entry-census.md#t22115--demande-interne-et-portail-ouest-de-358) ; le tick suivant arme le portail 2 et, après reconstruction distincte, le pad arme la demande du portail 0 vers 357 sans le charger (🧪).
 
 | Fichier | Sujet | Reste à faire |
 |---|---|---|

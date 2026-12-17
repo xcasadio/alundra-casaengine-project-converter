@@ -1027,6 +1027,13 @@ Faire du `.yarn` la seule source d'auteur des dialogues et remplacer les événe
 - Tests ciblés si le trajet est exercé ; recette en jeu séparée et un commit sans push ni changement de production. Le coffre 358/12 reste exclu.
 - Validation : le décalage en rangée 11 contourne le record 0 sans contact. Arrêt au premier pas écourté sur le bord du portail 2 à l'échantillon 199, `(949,367.875,0)` ; le bit trou apparaît à cet arrêt, sans demande ni changement de persistants. Accès par cette route non qualifié au-delà de cet échantillon. Build et 17 tests ciblés réussis. [Recette en jeu en attente](../../docs/event-entry-census.md#t22114--de-jess-au-bord-du-portail-interne-de-358).
 
+#### 🧪 T2.2.115 — Vérifier la demande interne puis le portail ouest de 358
+
+- Départ `ab7266c2`. Garder le banc du bord autonome. Rejouer le contournement jusqu'à l'échantillon 199, puis observer exactement un tick de plus avec Droite maintenue.
+- Si le portail 2 arme une demande, mesurer tous ses paramètres et reprendre uniquement cette arrivée et ses persistants dans un `ArcRun` distinct si une seule route bornée vers le portail 0 est justifiée. Arrêter à la première demande ou au premier obstacle.
+- Aucun coffre, ni chargement de 357, injection, port ou changement de production. Tests ciblés, recette en jeu séparée et un commit sans push.
+- Validation : Droite maintenue arme le portail 2 à l'échantillon 200 vers 358 `(276,344,0)`. Dans l'`ArcRun` distinct, l'adoption relève Z à 47 et le pad atteint le portail 0 à l'échantillon 180 : première demande vers 357 `(732,424,0)` avant l'écourtement du pas du même tick. Les cinq persistants mesurés restent inchangés, sans `G0x0038`. Build et 19 tests ciblés réussis. [Recette en jeu en attente](../../docs/event-entry-census.md#t22115--demande-interne-et-portail-ouest-de-358).
+
 ### ⏳ T2.3 — Porter les comportements IA restants par famille
 
 - Objectif : remplacer la part d'IA qui dépend encore des programmes PSX, sans réécrire les handlers natifs qui conviennent.

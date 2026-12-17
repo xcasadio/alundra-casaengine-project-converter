@@ -6627,6 +6627,55 @@ persistants restent inchangés. Build et 17 tests ciblés réussis
 aucun transport interne, chargement `GameManager`, trajet
 357/359, sauvegarde ni coffre 358/12 qualifié.
 
+## T2.2.115 : demande interne et portail ouest de 358
+
+**Demande interne mesurée.** Le banc T2.2.114 reste autonome
+et s'arrête à l'échantillon 199. Un banc distinct rejoue la même
+progression depuis 221 jusqu'au bord, puis avance exactement un
+tick avec Droite toujours maintenue. Le détecteur lit le bit trou
+`0x4` déjà présent sur `(39,22)` avant le déplacement. À
+l'échantillon 200 (tick 199), le héros reste en `(949,367.875,0)`
+et `358/Portals/2` arme la demande vers 358 `(276,344,0)`,
+animation `0x36`, direction `0x18`, effet 0. La demande reste
+en attente ; le banc ne consomme pas la transition.
+
+**Arrivée reconstruite, preuve distincte.** Un autre `ArcRun`
+reprend cette demande mesurée, avec seulement les cinq persistants
+`G0x0036/0037/0039/003A/003B` présents au départ. L'adoption
+relève normalement le héros à `(276,344,47)` sur la pente ; le Z
+de la demande reste 0. Avant le pad, le champ de collision confirme
+la descente de toute l'empreinte vers Z16, puis le sol plat sous
+le couloir de la colonne 13, la traversée ouest et la bouche du
+portail. La boîte du héros (`21×15×32`, décalage `(0.5,0.5,16)`)
+et la dérive au changement de direction laissent passer la
+colonne 5 sans imposer de pose ni de mouvement.
+
+| Pad | Échantillon et pose mesurés |
+|---|---|
+| Droite | 25, `(333.28125,344,16)`, pied de la rampe |
+| Haut | 75, `(334.5,263.5625,16)`, rangée 16 |
+| Gauche | 158, `(133.40625,262.75,16)`, axe de la colonne 5 |
+| Bas | 178, `(132.1875,294.4375,16)`, bit portail encore clair |
+| Neutre, un tick | 179, `(132.1875,295.25,16)`, tuile `(5,18,1)`, bit sol `0x8000` et orientation Bas |
+| Bas, un tick | 180, `(132.1875,296,16)`, première demande |
+
+Au tick 179, le détecteur arme `358/Portals/0` avant la
+résolution du déplacement : le même tick réduit le pas H2
+de `1.21875` à `0.75` pixel sur le terrain, sans contact
+d'entité. La demande vise 357 `(732,424,0)`, animation `0x36`,
+direction 0, effet 0. Le B local ne s'exécute pas à l'ouest ;
+le B global prend `@168 → @175 → @306` puis réitère sa fin.
+Ni verrou préalable, C/F, dialogue, latch, naissance, ni
+temporaire `T0x8003` ; le même ensemble de cinq persistants
+reste inchangé sur les deux bancs, sans `G0x0038`.
+
+Build et 19 tests ciblés réussis (`Inoa221GateQualificationTests`,
+`SharedMenuSpawnQualificationTests`, `Inoa358ChestApproachTests`).
+**Recette en jeu en attente (🧪)** : rejouer les deux franchissements
+sans la couture de reconstruction. Aucun transport `GameManager`,
+chargement de 357, passage vers 359, coffre ou sauvegarde n'est
+qualifié ici.
+
 ## Reproduire sans publier le rapport brut
 
 Dans PowerShell, depuis le dépôt, désigner l’export autorisé. Les

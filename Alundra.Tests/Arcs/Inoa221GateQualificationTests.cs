@@ -175,10 +175,126 @@ public sealed class Inoa221GateQualificationTests(ITestOutputHelper output)
     [Fact]
     public void Map358ReconstructedArrivalFrom220SkirtsJessAndStopsAtTheInternalPortalRim()
     {
+        using var arc = StartMap358JessBypass("Inoa358-From220-ActorBypass");
+        ReachMap358InternalPortalRim(arc);
+    }
+
+    [Fact]
+    public void Map358ReconstructedArrivalFrom220RequestsTheInternalPortalOnTheNextTick()
+        => RunMap358InternalDeparture();
+
+    [Fact]
+    public void Map358ReconstructedInternalArrivalRequests357ThroughTheWestPortal()
+    {
+        const int rampBudget = 30, northBudget = 58, crossBudget = 90, southBudget = 27;
+        using var arc = CreateInoaArc(RunMap358InternalDeparture(), "Inoa358-FromInternal", "Inoa (night, inner, Kline Event)-358",
+            1 + rampBudget + northBudget + crossBudget + southBudget + 2);
+        int[] persistentFlags = [0x0036, (int)Gate, 0x0039, 0x003a, 0x003b];
+        Assert.Equal((276d, 344d, 47d), Position(arc.Hero));
+        Assert.Equal((11, 21), arc.HeroTileAtLoad);
+        Assert.Equal(0x18u, arc.Hero.TargetDirection);
+        Assert.Equal(persistentFlags, ReadPersistentFlags());
+        Assert.False(HasFlag(0x8003));
+
+        var warp = WarpDirector.Instance;
+        var controller = Assert.IsType<CharacterControllerComponent>(arc.Hero.Controller);
+        var field = arc.Proxy.CollisionField;
+        Assert.NotNull(field);
+        uint mask = controller.Settings.WalkabilityMask;
+        var portal = Assert.Single(((IScriptHost)arc.Proxy).Portals, portal => portal.Index == 0);
+        Assert.Equal((5, 18, 5, 18), (portal.X1, portal.Y1, portal.X2, portal.Y2));
+        Assert.Equal((357, 30, 26, 0, 1), (portal.DestMapId, portal.DestTileX, portal.DestTileY, portal.ZLevel, portal.Flags));
+
+        var fixture = Assert.Single(Assert.IsType<CollisionComponent>(arc.HeroEntity.GetComponent<CollisionComponent>()).Fixtures);
+        Assert.Equal(new Vector3(21, 15, 32), Assert.IsType<Box>(fixture.Shape).Size);
+        Assert.Equal(new Vector3(0.5f, 0.5f, 16), fixture.LocalPosition);
+
+        // Cover the swept footprint, including turn drift, down the ramp and through the flat corridor.
+        for (int y = 337; y <= 352; y++)
+        {
+            float? previousHeight = null;
+            for (int x = 266; x <= 346; x++)
+            {
+                Assert.True(field.TrySampleGround(new Vector3(x, y, 48), 32, mask, out var sample));
+                Assert.True(sample.IsWalkable);
+                if (previousHeight is { } height)
+                {
+                    Assert.InRange(height - sample.GroundHeight, 0f, 1f);
+                }
+                previousHeight = sample.GroundHeight;
+            }
+            Assert.Equal(16f, previousHeight);
+        }
+
+        foreach (var (left, right, top, bottom) in new[] { (323, 346, 254, 352), (120, 346, 254, 272), (120, 143, 254, 303) })
+        {
+            for (int x = left; x <= right; x++)
+            for (int y = top; y <= bottom; y++)
+            {
+                Assert.True(field.TrySampleGround(new Vector3(x, y, 19), 4, mask, out var sample));
+                Assert.True(sample.IsWalkable);
+                Assert.Equal(16f, sample.GroundHeight);
+            }
+        }
+
+        int serial = DialogueDirector.Instance.OpenSerial;
+        var initialEntities = arc.Entities.ToArray();
+        arc.OnFrame = () => Assert.Equal(persistentFlags, ReadPersistentFlags());
+        arc.OneFrame();
+        Assert.Equal(new[] { (168, 0x3b), (175, 0x04), (306, 0xff) },
+            arc.Trace.Where(step => step.Slot == B).Select(step => (step.Pc, step.Opcode)));
+        Assert.False(Stop());
+        Move(arc, PadState.Right, () => arc.Hero.PosX >= (333 << 16) || Stop(), rampBudget, "east down the west-room ramp");
+        Assert.False(Stop());
+        Assert.Equal((25, (333.28125d, 344d, 16d)), (arc.Frame, Position(arc.Hero)));
+        Move(arc, PadState.Up, () => arc.Hero.PosY <= (264 << 16) || Stop(), northBudget, "north through column 13");
+        Assert.False(Stop());
+        Assert.Equal((75, (334.5d, 263.5625d, 16d)), (arc.Frame, Position(arc.Hero)));
+        Move(arc, PadState.Left, () => arc.Hero.PosX <= (134 << 16) || Stop(), crossBudget, "west to the portal axis");
+        Assert.False(Stop());
+        Assert.Equal((158, (133.40625d, 262.75d, 16d)), (arc.Frame, Position(arc.Hero)));
+        Move(arc, PadState.Down, () => arc.Hero.PosY >= (294 << 16) || Stop(), southBudget, "south to the portal mouth");
+        Assert.False(Stop());
+        Assert.Equal((178, (132.1875d, 294.4375d, 16d)), (arc.Frame, Position(arc.Hero)));
+        Assert.Equal(0u, arc.Hero.CombinedVramFlagsAND & 0x8004u);
+
+        // Let the footprint enter the portal floor without taking a full step into the far wall.
+        arc.OneFrame();
+        Assert.False(Stop());
+        Assert.Equal(179, arc.Frame);
+        Assert.Equal((132.1875d, 295.25d, 16d), Position(arc.Hero));
+        Assert.Equal((5, 18, 1), (arc.Hero.TileX, arc.Hero.TileY, arc.Hero.TileZ));
+        Assert.Equal(0x8000u, arc.Hero.CombinedVramFlagsAND & 0x8004u);
+        Assert.Equal(portal.RequiredFacingDirection, (uint)arc.Hero.AnimationDirection);
+
+        arc.HoldDirections(PadState.Down);
+        arc.OneFrame();
+        arc.ReleaseDirections();
+        Assert.Equal(180, arc.Frame);
+        Assert.Equal((132.1875d, 296d, 16d), Position(arc.Hero));
+        Assert.True(warp.HasPendingArrival);
+        Assert.True(warp.IsTransitionInProgress);
+        Assert.Equal((357u, 732 << 16, 424 << 16, 0, 0x36u, 0u, 0), warp.ArrivalRecordForTests);
+        var motion = controller.LastContact;
+        Assert.False(motion.H1Curtailed);
+        Assert.True(motion.H2Curtailed);
+        Assert.Equal((1.21875f, 0.75f), (motion.RequestedH2Amount, motion.ActualH2Amount));
+        Assert.Null(motion.H2Obstacle);
+        Assert.Null(arc.Hero.XCollisionEntity);
+        Assert.Equal(initialEntities, arc.Entities);
+        Assert.DoesNotContain(arc.Trace, step => step is { Slot: B, ProgramStart: 52 });
+        AssertMap358SceneInactive(arc, serial, localBTicks: 0);
+
+        bool Stop() => PadMovementStopped(arc, controller);
+    }
+
+    private ArcRun StartMap358JessBypass(string name)
+        => StartMap358From220(name, frameLimit: 200);
+
+    private void ReachMap358InternalPortalRim(ArcRun arc)
+    {
         const int alignBudget = 18, turnBudget = 14, skirtBudget = 12, southBudget = 76;
         const int crossBudget = 34, rampBudget = 54, portalBudget = 43;
-        using var arc = StartMap358From220("Inoa358-From220-ActorBypass",
-            1 + alignBudget + turnBudget + skirtBudget + southBudget + crossBudget + rampBudget + portalBudget);
         var warp = WarpDirector.Instance;
         int serial = DialogueDirector.Instance.OpenSerial;
         var controller = Assert.IsType<CharacterControllerComponent>(arc.Hero.Controller);
@@ -232,6 +348,27 @@ public sealed class Inoa221GateQualificationTests(ITestOutputHelper output)
         AssertMap358SceneInactive(arc, serial, localBTicks: 159);
 
         bool Stop() => PadMovementStopped(arc, controller);
+    }
+
+    private MeasuredDeparture RunMap358InternalDeparture()
+    {
+        using var arc = StartMap358JessBypass("Inoa358-From220-InternalPortal");
+        int serial = DialogueDirector.Instance.OpenSerial;
+        ReachMap358InternalPortalRim(arc);
+        // Move released Right without advancing a frame: holding it here is continuous pad input.
+        arc.HoldDirections(PadState.Right);
+        arc.OneFrame();
+        arc.ReleaseDirections();
+        Assert.Equal(200, arc.Frame);
+        var warp = WarpDirector.Instance;
+        var arrival = warp.ArrivalRecordForTests;
+        Assert.Equal((949d, 367.875d, 0d), Position(arc.Hero));
+        Assert.True(warp.HasPendingArrival);
+        Assert.True(warp.IsTransitionInProgress);
+        Assert.Equal((358u, 276 << 16, 344 << 16, 0, 0x36u, 0x18u, 0), arrival);
+        AssertMap358SceneInactive(arc, serial, localBTicks: 159);
+        return new MeasuredDeparture(new ArcArrival(arrival.PosX, arrival.PosY, arrival.PosZ, arrival.AnimationId, arrival.DirectionId),
+            ReadPersistentFlags());
     }
 
     private ArcRun StartMap358From220(string name, int frameLimit)
