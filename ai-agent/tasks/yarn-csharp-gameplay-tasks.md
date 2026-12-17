@@ -950,6 +950,13 @@ Faire du `.yarn` la seule source d'auteur des dialogues et remplacer les événe
 - Reproduire le relevé sans publier l'export ni le rapport brut. Documents seulement, un commit sans push ; recette en jeu séparée.
 - Validation : quatre mises à 1 reliées sur 357/359, aucune sur 220/358 dans les chemins décodés. Les dix sites, dont deux pour `T0x8038` sur 93, sont reproduits sur 483 cartes. Le retour 359→357 peut consommer `G0x0038` ; son arrivée posé sur 358 n'est pas prouvée. [Relevé et recette en jeu en attente](../../docs/event-entry-census.md#t22103--producteurs-et-consommateurs-de-g0x0038).
 
+#### 🧪 T2.2.104 — Qualifier le producteur de G0x0037 sur la carte 221
+
+- Départ `56677482`. Décoder `221/Entities/2/C:129 @324`, son accès, le propriétaire et les relais, en distinguant le départ `@307`.
+- Rejouer au pad depuis une arrivée justifiée seulement si les préconditions suffisent. Mesurer l'écriture et la sortie, ou documenter le premier prérequis manquant, sans substitution ni autre scène.
+- Préserver les bancs 220/358, sans départ vers 357/359 ni essai de G0x0038. Tests et documents si le parcours est exerçable, sinon documents seuls ; recette en jeu séparée et commit sans push.
+- Validation : arrivée est reconstruite d'après `219/Portals/8`, sans déclencher le portail. Contact 2 au pad, Carré, puis Oui/Non aux deux choix ; `C @324` écrit le bit jusque-là clair au tick 913, `@334` rend le contrôle au tick 914 et Bas déplace le héros. Ni départ `@307` ni transfert éprouvé. Build et 7 tests ciblés réussis. [Recette en jeu en attente](../../docs/event-entry-census.md#t22104--écriture-de-g0x0037-sur-la-carte-221).
+
 ### ⏳ T2.3 — Porter les comportements IA restants par famille
 
 - Objectif : remplacer la part d'IA qui dépend encore des programmes PSX, sans réécrire les handlers natifs qui conviennent.

@@ -1,0 +1,172 @@
+#nullable enable
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using Alundra.Dialogues;
+using Alundra.Entities;
+using Alundra.Events;
+using Alundra.Hero;
+using Alundra.Maps;
+using Alundra.Session;
+using Alundra.Tests.Audio;
+using Alundra.Tests.Support;
+using Alundra.Transitions;
+using CasaEngine.Framework.Assets;
+using CasaEngine.Framework.Assets.TileMap;
+using Newtonsoft.Json.Linq;
+using Xunit;
+using Xunit.Abstractions;
+using Control = Alundra.Session.GameState.PlayerControlBits;
+
+namespace Alundra.Tests.Arcs;
+
+[Collection(MusicPlayerSingletonCollection.Name)]
+public sealed class Inoa221GateQualificationTests(ITestOutputHelper output)
+{
+    private const int A = ScriptHelper.ProgramALoad, B = ScriptHelper.ProgramBMap;
+    private const int C = ScriptHelper.ProgramCTick, F = ScriptHelper.ProgramFInteract;
+    private const uint Gate = 0x0037, Interact = 0x8002, TextCue = 0x83E7, Scene = 0x83E8, FacingCue = 0x83E9;
+
+    [Fact]
+    public void Map221LegacyRefusalWritesTheGateAndReturnsControl()
+    {
+        var export = DialogueTestAssets.FindExportRoot();
+        var (document, _) = DialogueTestAssets.LoadExportedMap(export, 221);
+        Assert.Equal(new[] { 0x05, 0x37, 0 }, document.Codes[324..327]);
+        using var arc = new ArcRun(new ArcSpec("Inoa221-Gate", "Inoa", "Inoa (inner)-221", [],
+            0, 0, 0, 3200, RealController: true, Prefabs: true,
+            Arrival: EastEntrance(export)),
+            beforeInitialize: world =>
+                world.Game!.AssetContentManager.RegisterAssetLoader(typeof(TileSetData), new AssetLoader<TileSetData>()),
+            exportRoot: export);
+        arc.ConfigureImmediateDialogueDispatch(native: false);
+        Assert.Equal((924d, 408d, 16d), Position(arc.Hero));
+        Assert.Equal(0x10u, arc.Hero.TargetDirection);
+        Assert.Equal((38, 25), arc.HeroTileAtLoad);
+        Assert.Equal((ushort)221, ArcRun.State.MapIdToInternalMapIndexTable[221]);
+        var owner = Assert.IsType<EntityScriptProxy>(arc.EntityByRecord(2));
+        Assert.Equal((1116d, 280d, 16d), Position(owner));
+        Assert.Equal((129, 129, 130), (owner.ProgramIndexes[A], owner.ProgramIndexes[C], owner.ProgramIndexes[F]));
+        var director = DialogueDirector.Instance;
+        var choices = new List<(int Selection, int Sample)>();
+        Assert.False(HasFlag(Gate));
+        Assert.False(HasFlag(Interact));
+        Assert.False(HasFlag(Scene));
+        Assert.False(HasFlag(TextCue));
+        Assert.False(HasFlag(FacingCue));
+        arc.OnFrame = () => Assert.False(WarpDirector.Instance.HasPendingArrival);
+
+        Move(arc, PadState.Up, () => Position(arc.Hero).Y <= 328, 70, "entrance aisle");
+        Move(arc, PadState.Right, () => arc.Hero.PosX >= owner.PosX, 130, "east approach");
+        Move(arc, PadState.Up, () => arc.Hero.XCollisionEntity is not null, 130, "north approach");
+        Assert.Equal((1116.75d, 293d, 16d), Position(arc.Hero));
+        Assert.Same(owner, arc.Hero.XCollisionEntity);
+        Assert.Null(ArcRun.State.InteractLatchEntity);
+        Assert.Equal(0u, ArcRun.State.PlayerControlFlags);
+        Assert.False(HasFlag(Gate));
+
+        arc.Press(PadState.Square);
+        Assert.Same(owner, ArcRun.State.InteractLatchEntity);
+        Assert.NotEqual(0u, ArcRun.State.PlayerControlFlags & Control.ControlLocked);
+        Assert.False(HasFlag(Gate));
+        int written = 0;
+        while (!arc.Has(C, 334, 0x11))
+        {
+            if (arc.Frame >= arc.Spec.FrameLimit)
+            {
+                Assert.Fail(arc.StuckMessage("refusal returns control"));
+            }
+
+            var choice = director.ChoiceBoxForTests;
+            if (choice.AcceptsInputThisPass)
+            {
+                int wanted = choices.Count == 0 ? 0 : 1;
+                arc.LetGoOfTheDialogueButton();
+                if (choice.Selection != wanted)
+                {
+                    arc.Press(wanted == 1 ? PadState.Right : PadState.Left);
+                    arc.RunUntil(() => choice.Selection == wanted, "the pad moves the choice cursor");
+                }
+
+                arc.Press(PadState.Cross);
+                arc.RunUntil(() => !choice.AcceptsInputThisPass, "Cross confirms the choice");
+                Assert.Equal(wanted + 1, choice.ResultAtPress);
+                choices.Add((wanted, arc.Frame));
+                continue;
+            }
+
+            arc.OneFrameWithTheDialogueButton();
+            if (written == 0 && HasFlag(Gate))
+            {
+                written = arc.Frame;
+                Assert.True(arc.Has(C, 324, 0x05));
+                Assert.Equal(2, choices.Count);
+                Assert.NotEqual(0u, ArcRun.State.PlayerControlFlags & Control.ControlLocked);
+            }
+        }
+
+        arc.LetGoOfTheDialogueButton();
+        Assert.Equal(new[] { (0, 213), (1, 796) }, choices);
+        Assert.Equal(arc.Trace.Single(step => step.Slot == C && step.Pc == 324).Frame + 1, written);
+        Assert.Equal((914, 915), (written, arc.Frame));
+        Assert.True(HasFlag(Gate));
+        Assert.True(HasFlag(Scene));
+        Assert.False(HasFlag(Interact));
+        Assert.False(HasFlag(TextCue));
+        Assert.False(HasFlag(FacingCue));
+        Assert.False(HasFlag(0x0022));
+        Assert.False(HasFlag(0x0038));
+        Assert.False(director.IsOpen);
+        Assert.Equal(0u, ArcRun.State.PlayerControlFlags);
+        Assert.Same(arc.Hero, arc.Proxy.EntityFollowedByCamera);
+        Assert.Equal(new[] { 348, 351, 352 }, arc.Trace.Where(step => step.Slot == F).Select(step => step.Pc));
+        Assert.Equal(new[] { (C, 87), (C, 109), (C, 122), (C, 126), (C, 193), (B, 53), (C, 212),
+                (C, 216), (C, 218), (C, 221), (C, 320), (C, 324), (C, 327), (C, 334) },
+            arc.Trace.Where(step => step is { Slot: B, Pc: 53 }
+                    or { Slot: C, Pc: 87 or 109 or 122 or 126 or 193 or 212 or 216 or 218 or 221 or 320 or 324 or 327 or 334 })
+                .Select(step => (step.Slot, step.Pc)));
+        Assert.DoesNotContain(arc.Trace, step => step.Slot == C && step.Pc is 234 or 254 or 256 or 258 or 304 or 307);
+        Assert.Empty(arc.SkippedOrExceeded);
+        int beforeRetreat = arc.Hero.PosY;
+        arc.Press(PadState.Down);
+        Assert.True(arc.Hero.PosY > beforeRetreat);
+        Assert.Null(ArcRun.State.InteractLatchEntity);
+        Assert.True(HasFlag(Gate));
+        output.WriteLine($"Gate written at sample {written}; control at 915; retreat at {arc.Frame}: {Position(arc.Hero)}.");
+    }
+
+    private static ArcArrival EastEntrance(string export)
+    {
+        const string source = "Inoa-219";
+        var tileMap = new TileMapData();
+        tileMap.Load(JObject.Parse(File.ReadAllText(Path.Combine(export, "Maps", "Inoa", source, "tilemap", source + ".tileMap"))));
+        var sourceMap = new WorldProxy();
+        sourceMap.BuildPortals(Assert.Single(tileMap.ObjectLayers, layer => layer.Name == "Portals"));
+        var portal = Assert.Single(((IScriptHost)sourceMap).Portals, portal => portal.Index == 8);
+        Assert.Equal((2, 22, 2, 22), (portal.X1, portal.Y1, portal.X2, portal.Y2));
+        Assert.Equal((221, 38, 25, 0, 1), (portal.DestMapId, portal.DestTileX, portal.DestTileY, portal.ZLevel, portal.ArrivalDirectionIndex));
+
+        // BeginDeparture snaps a one-cell portal's arrival to the destination tile center.
+        return new ArcArrival((portal.DestTileX * 24 + 12) << 16, (portal.DestTileY * 16 + 8) << 16,
+            portal.ZLevel << 20, GameState.ResetAnimationId, AnimationTables.CardinalDirectionTable[portal.ArrivalDirectionIndex]);
+    }
+
+    private void Move(ArcRun arc, uint pad, System.Func<bool> done, int budget, string phase)
+    {
+        int end = arc.Frame + budget;
+        arc.HoldDirections(pad);
+        while (!done() && arc.Frame < end)
+        {
+            arc.OneFrame();
+        }
+        arc.ReleaseDirections();
+        output.WriteLine($"{phase} at {arc.Frame}: pose {Position(arc.Hero)}, contact {arc.Hero.XCollisionEntity?.EntityRefId}, "
+            + $"control 0x{ArcRun.State.PlayerControlFlags:X}, pending warp {WarpDirector.Instance.HasPendingArrival}.");
+        Assert.True(done(), arc.StuckMessage(phase));
+    }
+
+    private static bool HasFlag(uint flag) => (ArcRun.State.GetFlag(flag) & (1u << (int)(flag & 31))) != 0;
+
+    private static (double X, double Y, double Z) Position(EntityScriptProxy entity)
+        => (entity.PosX / 65536d, entity.PosY / 65536d, entity.PosZ / 65536d);
+}

@@ -5953,7 +5953,8 @@ cellule de destination a hauteur 1 et `walkability=0` et
 est déjà dans la zone B de 359. Le premier banc à borner
 suivrait la prise effective de ce portail avec `G0x0037`
 légitimement obtenu (`221/Entities/2/C:129 @324`, non
-rejoué). Le départ vers 357 dans ce même C (`@307`,
+rejoué dans ce lot ; voir [T2.2.104](#t22104--écriture-de-g0x0037-sur-la-carte-221)).
+Le départ vers 357 dans ce même C (`@307`,
 après `G0x0022 @304`) relève d'une autre branche, pas
 d'une preuve de transport de `G0x0037`. Sur 359, observer le
 verrou puis suivre les relais sans les forcer jusqu'au
@@ -6071,6 +6072,67 @@ brut n'est publié.
 chargement supplémentaire n'a été joué, et aucune
 continuation avec `G0x0038` déjà posé sur 358 n'est démontrée.
 Aucun test de gameplay ou changement de production.
+
+## T2.2.104 : écriture de G0x0037 sur la carte 221
+
+**Entrées et conditions décodées.** Le census de 221, sans anomalie
+de parcours, relie le record `Entities/2` (Septimus, chargé par
+`IsEnabled=1`) à `A:129 @28`, `C:129 @60` et `F:130 @348`.
+`A @28` rend le contrôle au chargement ; sans interaction, `C @81/82`
+attend `T0x8002`. Le F de ce record pose ce temporaire à `@348` et
+verrouille à `@351` ; C l'efface à `@87`. Si `G0x0037` est déjà posé,
+`C @90` prend la réponse locale `@100/101`, rend le contrôle et
+redémarre. Le repositionnement `@70` est également réservé au bit
+déjà posé avec `T0x83E8` clair. Aucun de ces deux chemins ne produit
+le bit persistant.
+
+| Accès avec `G0x0037` clair | Condition et relais |
+|---|---|
+| `C @109–127` | Pose `T0x83E8`, garde le verrou et ouvre `M221_S002` (`@114`). Le marqueur de page d'identifiant 999 pose le temporaire `T0x83E7` (`999 \| 0x8000`) via `YarnBindings.SetTextFlag`. `@119/122` l'attend puis l'efface. `0x44 @125` lit le premier choix et `0x51 @126` demande la fermeture ; ce résultat ne branche pas la suite. |
+| `C @136–199`, `MapEvents/1/B:130 @48` | La caméra suit le propriétaire et `@138` sélectionne sa marche selon sa direction. Avec `M221_S003`, `C @193` pose `T0x83E9` et `@196` attend qu'il soit effacé. Dans la zone `(32,5)..(50,27)`, B attend ce bit, tourne le héros à `@51`, l'efface à `@53` et redémarre. `MapEvents/0/B:129 @32` attend un autre temporaire, `T0x8065`, et n'intervient pas dans la prise. |
+| `C @204–221` | `M221_S004` porte le second marqueur 999, sur sa deuxième page ; `@209/212` attend puis efface `T0x83E7`. `0x44 @215` donne 1 pour la première option (Oui), 0 pour la seconde (Non) ; `@216` demande la fermeture sans changer le résultat. Après fermeture, `0x03 @218` saute à `@234` pour Oui ; Non passe par `@221` vers `@320`. |
+| `C @320–335` | Non ouvre `M221_S007` et attend sa fermeture à `@323`, puis `0x05 @324` pose `G0x0037` (`+264` depuis `@60`). `@327` rend la caméra au héros, `@334` le contrôle, et `@335` redémarre C. |
+
+La branche Oui mène aux activations des records 4/5/6 (`@254/256/258`)
+et au départ `0x53 @307` vers 357, cellule `(2,23,13)`, après
+`G0x0022 @304` ; ce n'est pas le site d'écriture de `G0x0037`.
+Cette branche n'a pas été jouée.
+
+**Banc legacy distinct.** Le portail 8 de 219 occupe une seule
+cellule `(2,22)` ; l'export désigne 221, tuile `(38,25)`, Z 0.
+La règle de `WarpDirector.BeginDeparture` donne le centre
+`(924,408,0)`, animation `0x36`, direction `0x10` (index 1 des
+flags `0x5001`). Le banc utilise la table de remappage identité
+et reconstruit cet enregistrement dans `ArcRun` : l'adoption
+relève le héros au sol à `(924,408,16)` ; le harnais passe ensuite
+l'animation de chargement à Idle. Le portail lui-même, le trajet
+dans 219 et le chargement via `GameManager` ne sont pas exercés.
+L'autre arrivée de 219 (portail 7) n'est pas substituée à celle-ci.
+
+- Sans état injecté, Haut jusqu'à l'allée, Droite puis Haut
+  donnent le contact avec le seul record 2 à l'échantillon 156,
+  pose `(1116.75,293,16)`, sans verrou ni latch avant Carré.
+  Le trajet produit trois seconds pas le long d'un mur.
+- Carré prend le F legacy `@348/351/352` au tick 156 ; C
+  consomme le relais au tick 157. Droite/Croix (et Carré pour
+  avancer le texte) passent par la vraie manette : Oui au premier
+  choix et Non au second. Les attentes du marqueur se lèvent aux
+  ticks 192 et 773 ; `C @193` et `B @53` posent puis effacent
+  `T0x83E9` aux ticks 417/418. L'autre B reste à `@32`.
+- Le refus bifurque au tick 832. Le bit, clair au départ et
+  jusqu'à l'écriture, est posé à `@324` au tick 913, constaté à
+  l'échantillon 914 encore verrouillé. La caméra suit de nouveau
+  le héros ; le contrôle est rendu au tick 914 (échantillon 915).
+  À l'échantillon 916, Bas déplace le héros à `(1116.75,293.8125,16)`
+  sans latch, le bit restant posé. Aucune demande de warp.
+
+Build de la solution et 7 tests réussis, sélectionnés par classes
+`Inoa221GateQualificationTests`, `SharedMenuSpawnQualificationTests`
+et `Inoa358ChestApproachTests`. Les deux bancs 358 et le banc 220
+ne sont pas modifiés ; ce dernier reçoit toujours `G0x0037` en
+précondition. **Recette en jeu en attente (🧪)** : ce lot ne démontre
+ni transport du bit vers 220/357/359, ni sauvegarde, ni parcours de
+`G0x0038`.
 
 ## Reproduire sans publier le rapport brut
 
