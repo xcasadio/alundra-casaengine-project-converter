@@ -13,25 +13,43 @@ public sealed partial class EventProgramRunner
 
     private TemporaryInteractionDialogue? FindTemporaryInteractionDialogue(EntityScriptProxy owner, int slot)
     {
-        if (!TemporaryInteractionDialoguesEnabled || slot is not (ScriptHelper.ProgramCTick or ScriptHelper.ProgramFInteract))
+        const int Tick = ScriptHelper.ProgramCTick, Interact = ScriptHelper.ProgramFInteract;
+        if (!TemporaryInteractionDialoguesEnabled || slot is not (Tick or Interact))
         {
             return null;
         }
 
-        return (_document?.MapIndex, owner.EntityRefId, owner.ProgramIndexes[slot]) switch
+        return (_document?.MapIndex, owner.EntityRefId, slot, owner.ProgramIndexes[slot]) switch
         {
-            (373, 0, 129) => new(0x8000, 0),
-            (373, 1, 130) => new(0x8001, 1),
-            (373, 2, 131) => new(0x8002, 2),
-            (374, 0, 129) => new(0x8000, 0),
-            (374, 1, 130) => new(0x8001, 1),
-            (374, 2, 131) => new(0x8002, 3),
-            (374, 3, 132) => new(0x8003, 4),
-            (374, 4, 133) => new(0x8004, 2),
-            (376, 0, 129) => new(0x8000, 0),
-            (376, 1, 130) => new(0x8001, 1),
-            (376, 2, 131) => new(0x8002, 2),
-            (376, 3, 132) => new(0x8003, 3),
+            (169, 0, Tick, 131) or (169, 0, Interact, 129) => new(0x8000, 4),
+            (170, 3, Tick, 131) or (170, 3, Interact, 132) => new(0x8000, 0),
+            (175, 1, Tick, 131) or (175, 1, Interact, 130) => new(0x8001, 2),
+            (183, 3, Tick, 135) or (183, 3, Interact, 132) => new(0x8008, 0),
+            (183, 13, Tick or Interact, 136) => new(0x800D, 7),
+            (194, 0, Tick or Interact, 129) => new(0x8000, 0),
+            (194, 2, Tick or Interact, 131) => new(0x8002, 1),
+            (195, 0, Tick or Interact, 129) => new(0x8000, 0),
+            (195, 1, Tick or Interact, 130) => new(0x8001, 1),
+            (195, 2, Tick or Interact, 131) => new(0x8002, 2),
+            (364, 0, Tick, 129) or (364, 0, Interact, 130) => new(0x8000, 0),
+            (373, 0, Tick or Interact, 129) => new(0x8000, 0),
+            (373, 1, Tick or Interact, 130) => new(0x8001, 1),
+            (373, 2, Tick or Interact, 131) => new(0x8002, 2),
+            (374, 0, Tick or Interact, 129) => new(0x8000, 0),
+            (374, 1, Tick or Interact, 130) => new(0x8001, 1),
+            (374, 2, Tick or Interact, 131) => new(0x8002, 3),
+            (374, 3, Tick or Interact, 132) => new(0x8003, 4),
+            (374, 4, Tick or Interact, 133) => new(0x8004, 2),
+            (375, 0, Tick or Interact, 129) => new(0x8000, 0),
+            (375, 2, Tick or Interact, 131) => new(0x8002, 2),
+            (375, 3, Tick or Interact, 132) => new(0x8003, 3),
+            (376, 0, Tick or Interact, 129) => new(0x8000, 0),
+            (376, 1, Tick or Interact, 130) => new(0x8001, 1),
+            (376, 2, Tick or Interact, 131) => new(0x8002, 2),
+            (376, 3, Tick or Interact, 132) => new(0x8003, 3),
+            (377, 0, Tick or Interact, 129) => new(0x8000, 0),
+            (377, 1, Tick or Interact, 131) => new(0x8002, 2),
+            (377, 2, Tick or Interact, 130) => new(0x8001, 1),
             _ => null,
         };
     }

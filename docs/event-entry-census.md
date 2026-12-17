@@ -432,7 +432,59 @@ que la pause précède les effets de C (par pas logique si nécessaire)
 et que seul le dialogue fermé rend le contrôle. Si une autre boîte est
 déjà ouverte, vérifier que le nœud attendu ne s’ouvre qu’après sa fermeture.
 Après revisite, vérifier l’absence d’ouverture automatique et refaire
-l’interaction. La fixture ne reproduit ni le rendu ni le chargement complet.
+l’interaction. la fixture ne reproduit ni le rendu ni le chargement complet.
+
+## T2.2.22 : audit des dix-huit paires restantes
+
+Le rapprochement du recensement et des graphes complets retrouve **66**
+correspondances C/F, dont **36** sur des cartes écartées par le filtre
+de résolution statique (8, 10, 135, 162, 176, 331 et 372).
+Elles restent legacy : le graphe seul ne résout pas les naissances et
+réaffectations. Sur les **30** correspondances restantes, 12 étaient
+déjà natives, 17 passent dans ce lot et une reste exclue.
+
+Les 18 couples relus ont un propriétaire déclaré chargé, des C/F
+locaux et un graphe identique à T2.2.21. La vérification a suivi toutes
+les entrées de record des cartes candidates : pas d’autre entrée dans
+les corps retenus, ni d’autre lecture ou écriture du bit par ces
+scripts ou les dialogues recensés. Les deux affectations de programme
+sprite en 169 concernent les seuls records 11 et 12, sans changement
+de contexte, et leur slot sprite C:101 n’a pas de handler enregistré ;
+elles ne réaffectent pas les C/F de l’acteur retenu. Le traducteur T2.1
+a généré les 18 F : chacun écrit exactement le bit prévu puis
+retourne, sans attente ni verrou. Les brouillons n’ont pas été conservés.
+
+| Carte / calque `Entities` | Record : C/F → bit / nœud local (indices) | Références couvertes / recensées |
+| --- | --- | --- |
+| 169 | `0:131/129 → 0/4` | 2 / 10 |
+| 170 | `3:131/132 → 0/0` | 2 / 3 |
+| 175 | `1:131/130 → 1/2` | 2 / 3 |
+| 183 | `3:135/132 → 8/0`, `13:136/136 → 13/7` | 4 / 31 |
+| 194 | `0:129/129 → 0/0`, `2:131/131 → 2/1` | 4 / 7 |
+| 195 | `0:129/129 → 0/0`, `1:130/130 → 1/1`, `2:131/131 → 2/2` | 6 / 8 |
+| 364 | `0:129/130 → 0/0` | 2 / 23 |
+| 375 | `0:129/129 → 0/0`, `2:131/131 → 2/2`, `3:132/132 → 3/3` | 6 / 10 |
+| 377 | `0:129/129 → 0/0`, `1:131/131 → 2/2`, `2:130/130 → 1/1` | **6 / 6** |
+
+**Exclusion :** `194/Entities/1/C:130 F:130` possède le graphe et le
+bit 1 attendus, mais le nœud `M194_S002` manque dans la source Yarn
+et l’asset compilé. Les deux slots restent interprétés ; aucun nœud
+de remplacement n’est choisi. Les autres références hors tableau
+restent inchangées, notamment les voisins 195/3, 375/1 et 375/4,
+qui ne suivent pas ce graphe C/F complet.
+
+Le delta est de **+34 références natives** (17 C et 17 F) ; 377 est
+la seule carte supplémentaire à atteindre le dispatch natif de toutes
+ses références recensées. Les 17 nouveaux différentiels C/F utilisent
+les mêmes reprises, refus, boîte occupée, verrou et revisite que
+T2.2.21. Les gardes exercent les octets C/F échangés, le record exclu,
+les voisins, les octets globaux et les autres slots. Aucun des deux
+comportements natifs ni le moteur n’a changé.
+
+**Recette en jeu non exécutée (🧪).** Appliquer la recette T2.2.21
+aux 17 propriétaires avec les nœuds du tableau ; distinguer en
+particulier les records 1 et 2 de 377. Ne pas assimiler le recensement
+à une preuve de comportement en jeu, ni au retrait du compagnon.
 
 ## Reproduire sans publier le rapport brut
 

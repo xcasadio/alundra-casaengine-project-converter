@@ -280,6 +280,27 @@ Faire du `.yarn` la seule source d'auteur des dialogues et remplacer les événe
 - Commit : `feat(gameplay): port deferred temporary signal consumers`
 - Note de validation : [reprises, dispatch, candidat 377 et recette](../../docs/event-entry-census.md#t2221--fermeture-du-dispatch-connu-sur-373-374-et-376). Build réussi ; 612 tests ciblés passent. Toutes les références recensées de 373 (6), 374 (10) et 376 (8) sélectionnent le natif. Recette en jeu en attente, export inchangé et compagnon conservé ; 377 non activée et T2.3 non commencé.
 
+#### 🧪 T2.2.22 — Porter les paires restantes confirmées du dialogue à signal temporaire
+
+- Tuples exacts du calque `Entities` :
+
+  | Carte | Record / octets locaux C et F |
+  | --- | --- |
+  | 169 | `0/C:131 F:129` |
+  | 170 | `3/C:131 F:132` |
+  | 175 | `1/C:131 F:130` |
+  | 183 | `3/C:135 F:132`, `13/C:136 F:136` |
+  | 194 | `0/C:129 F:129`, `2/C:131 F:131` |
+  | 195 | `0/C:129 F:129`, `1/C:130 F:130`, `2/C:131 F:131` |
+  | 364 | `0/C:129 F:130` |
+  | 375 | `0/C:129 F:129`, `2/C:131 F:131`, `3/C:132 F:132` |
+  | 377 | `0/C:129 F:129`, `1/C:131 F:131`, `2/C:130 F:130` |
+
+- Les 18 correspondances restantes ont été relues : graphe C de T2.2.21 et traduction F à écriture unique. Sur les 17 couples retenus, propriétaires chargés, nœuds locaux du catalogue et absence d’autre accès recensé au même bit ou de site dynamique non résolu sont confirmés. Exclure `194/Entities/1/C:130 F:130` : nœud local `M194_S002` absent des deux artefacts Yarn.
+- Validation : réutiliser l’action F, l’automate C et les différentiels des deux lots précédents ; distinguer les octets C/F différents, les mauvais slots et les voisins restés legacy. Décompter le dispatch sans changer l’export, les formats, le moteur ou le compagnon.
+- Commit : `feat(gameplay): port remaining verified temporary dialogue pairs`
+- Note de validation : [preuves, exclusions, décompte et recette](../../docs/event-entry-census.md#t2222--audit-des-dix-huit-paires-restantes). Les 18 F ont été traduits et relus ; 17 paires sont activées, 194/1 reste legacy et 377 atteint 6/6 références natives. Build réussi ; 637 tests ciblés passent. Recette en jeu restante, export inchangé et compagnon conservé ; T2.3 non commencé.
+
 ### ⏳ T2.3 — Porter les comportements IA restants par famille
 
 - Objectif : remplacer la part d'IA qui dépend encore des programmes PSX, sans réécrire les handlers natifs qui conviennent.

@@ -20,22 +20,40 @@ public sealed class TemporaryInteractionSignalTests
     private const uint Neighbor = 1u << 7;
 
     [Theory]
-    [InlineData(373, 0, 129, 0, 0)]
-    [InlineData(373, 1, 130, 1, 1)]
-    [InlineData(373, 2, 131, 2, 2)]
-    [InlineData(374, 0, 129, 0, 0)]
-    [InlineData(374, 1, 130, 1, 1)]
-    [InlineData(374, 2, 131, 2, 3)]
-    [InlineData(374, 3, 132, 3, 4)]
-    [InlineData(374, 4, 133, 4, 2)]
-    [InlineData(376, 0, 129, 0, 0)]
-    [InlineData(376, 1, 130, 1, 1)]
-    [InlineData(376, 2, 131, 2, 2)]
-    [InlineData(376, 3, 132, 3, 3)]
-    public void NativePairMatchesLegacyThroughCloseAndMapReentry(int map, int record, int program, int flag, int node)
+    [InlineData(169, 0, 131, 129, 0, 4)]
+    [InlineData(170, 3, 131, 132, 0, 0)]
+    [InlineData(175, 1, 131, 130, 1, 2)]
+    [InlineData(183, 3, 135, 132, 8, 0)]
+    [InlineData(183, 13, 136, 136, 13, 7)]
+    [InlineData(194, 0, 129, 129, 0, 0)]
+    [InlineData(194, 2, 131, 131, 2, 1)]
+    [InlineData(195, 0, 129, 129, 0, 0)]
+    [InlineData(195, 1, 130, 130, 1, 1)]
+    [InlineData(195, 2, 131, 131, 2, 2)]
+    [InlineData(364, 0, 129, 130, 0, 0)]
+    [InlineData(373, 0, 129, 129, 0, 0)]
+    [InlineData(373, 1, 130, 130, 1, 1)]
+    [InlineData(373, 2, 131, 131, 2, 2)]
+    [InlineData(374, 0, 129, 129, 0, 0)]
+    [InlineData(374, 1, 130, 130, 1, 1)]
+    [InlineData(374, 2, 131, 131, 2, 3)]
+    [InlineData(374, 3, 132, 132, 3, 4)]
+    [InlineData(374, 4, 133, 133, 4, 2)]
+    [InlineData(375, 0, 129, 129, 0, 0)]
+    [InlineData(375, 2, 131, 131, 2, 2)]
+    [InlineData(375, 3, 132, 132, 3, 3)]
+    [InlineData(376, 0, 129, 129, 0, 0)]
+    [InlineData(376, 1, 130, 130, 1, 1)]
+    [InlineData(376, 2, 131, 131, 2, 2)]
+    [InlineData(376, 3, 132, 132, 3, 3)]
+    [InlineData(377, 0, 129, 129, 0, 0)]
+    [InlineData(377, 1, 131, 131, 2, 2)]
+    [InlineData(377, 2, 130, 130, 1, 1)]
+    public void NativePairMatchesLegacyThroughCloseAndMapReentry(
+        int map, int record, int tickProgram, int interactProgram, int flag, int node)
     {
-        var legacy = new Scene(false, map, record, program, flag, node);
-        var native = new Scene(true, map, record, program, flag, node);
+        var legacy = new Scene(false, map, record, tickProgram, interactProgram, flag, node);
+        var native = new Scene(true, map, record, tickProgram, interactProgram, flag, node);
         Scene[] scenes = [legacy, native];
         OnBoth(s =>
         {
@@ -137,8 +155,8 @@ public sealed class TemporaryInteractionSignalTests
         Assert.Equal(OtherControl, native.GameState.PlayerControlFlags);
 
         OnBoth(s => s.GameState.InstallForMapEntry());
-        legacy = new Scene(false, map, record, program, flag, node, legacy.GameState);
-        native = new Scene(true, map, record, program, flag, node, native.GameState);
+        legacy = new Scene(false, map, record, tickProgram, interactProgram, flag, node, legacy.GameState);
+        native = new Scene(true, map, record, tickProgram, interactProgram, flag, node, native.GameState);
         scenes = [legacy, native];
         Step(C);
         Assert.Equal(new[] { (C, 0), (C, WaitPc) }, legacy.Trace);
@@ -192,9 +210,8 @@ public sealed class TemporaryInteractionSignalTests
     [InlineData(374, 5, 133, F)]
     [InlineData(374, 4, 5, F)]
     [InlineData(376, 3, 133, F)]
-    [InlineData(377, 0, 129, F)]
-    [InlineData(377, 1, 131, F)]
-    [InlineData(377, 2, 130, F)]
+    [InlineData(377, 1, 130, F)]
+    [InlineData(377, 2, 131, F)]
     [InlineData(168, 2, 131, F)]
     [InlineData(389, 12, 140, F)]
     [InlineData(299, 3, 132, F)]
@@ -202,9 +219,8 @@ public sealed class TemporaryInteractionSignalTests
     [InlineData(374, 5, 133, C)]
     [InlineData(374, 4, 5, C)]
     [InlineData(376, 3, 133, C)]
-    [InlineData(377, 0, 129, C)]
-    [InlineData(377, 1, 131, C)]
-    [InlineData(377, 2, 130, C)]
+    [InlineData(377, 1, 130, C)]
+    [InlineData(377, 2, 131, C)]
     [InlineData(168, 2, 131, C)]
     [InlineData(389, 12, 140, C)]
     [InlineData(299, 3, 132, C)]
@@ -214,25 +230,47 @@ public sealed class TemporaryInteractionSignalTests
     [InlineData(374, 4, 133, ScriptHelper.ProgramEDeactivate)]
     public void NewSelectorDoesNotCaptureOtherMapsRecordsSlotsOrBytes(int map, int record, int program, int slot)
     {
-        var scene = new Scene(true, map, record, program, 0, 0);
+        var scene = new Scene(true, map, record, program, program, 0, 0);
         scene.Actor.ProgramIndexes[slot] = program;
         scene.Runner.RunScript(scene.Actor, slot);
         Assert.Equal((slot, slot == C ? 0 : slot == F ? TriggerPc : EndPc), scene.Trace[0]);
+    }
+
+    [Theory]
+    [InlineData(169, 0, 129, 131)]
+    [InlineData(170, 3, 132, 131)]
+    [InlineData(175, 1, 130, 131)]
+    [InlineData(183, 3, 132, 135)]
+    [InlineData(194, 1, 130, 130)]
+    [InlineData(195, 3, 132, 132)]
+    [InlineData(364, 0, 130, 129)]
+    [InlineData(375, 1, 130, 130)]
+    [InlineData(375, 4, 133, 130)]
+    [InlineData(377, 0, 1, 1)]
+    public void SwappedOctetsAndUnportedPairsStayInterpreted(int map, int record, int tickProgram, int interactProgram)
+    {
+        var scene = new Scene(true, map, record, tickProgram, interactProgram, 0, 0);
+        scene.Step();
+        Assert.Equal((C, 0), scene.Trace[0]);
+        scene.OfferInteraction();
+        scene.Step();
+        Assert.Equal((F, TriggerPc), scene.Trace[0]);
     }
 
     private sealed class Scene : IScriptHost
     {
         private readonly uint _temporaryFlag;
 
-        public Scene(bool native, int map, int record, int program, int flag, int node, GameState? gameState = null)
+        public Scene(bool native, int map, int record, int tickProgram, int interactProgram, int flag, int node, GameState? gameState = null)
         {
             GameState = gameState ?? new GameState();
             _temporaryFlag = 0x8000u | (uint)flag;
             Actor = new EntityScriptProxy { ScriptHost = this, Status = EntityStatus.Normal, EntityRefId = record, ForceX = 91, TargetDirection = 15 };
-            Actor.ProgramIndexes[C] = Actor.ProgramIndexes[F] = program;
+            Actor.ProgramIndexes[C] = tickProgram;
+            Actor.ProgramIndexes[F] = interactProgram;
             var world = new SpeakerRig.Context { PlayerEntity = Player };
             world.Spawned.AddRange([Player, Actor]);
-            int count = (program & 0x7f) + 1;
+            int count = Math.Max(tickProgram & 0x7f, interactProgram & 0x7f) + 1;
             var ends = new int[count];
             var triggers = new int[count];
             Array.Fill(ends, EndPc);
