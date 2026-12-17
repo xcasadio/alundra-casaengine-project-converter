@@ -102,6 +102,7 @@ T2.2.142 : [prise sud bornée du panneau 21 de la carte 8](../docs/event-entry-c
 T2.2.143 : [premier contact sud avec le panneau 21 de la carte 8](../docs/event-entry-census.md#t22143--cinq-pas-de-plus-atteignent-le-panneau-21-de-la-carte-8) ; contact exclusif à `Y=695`, lecture legacy, fermeture et recul. Témoin à sept pas, bancs natifs et 19 exclusions préservés ; recette en jeu en attente (🧪).
 T2.2.144 : [différentiel du panneau 21 de la carte 8](../docs/event-entry-census.md#t22144--différentiel-natiflegacy-du-panneau-21-de-la-carte-8) ; 115 états et 401 instructions concordent, échec natif vérifié après retrait du tuple. Témoin à sept pas, bancs natifs et 19 exclusions préservés ; recette en jeu en attente (🧪).
 T2.2.145 : [seul le F du panneau 21 de la carte 8 devient natif](../docs/event-entry-census.md#t22145--seul-le-f-du-panneau-21-de-la-carte-8-devient-natif) ; différentiel permanent, 38 natifs sur 56 et 18 exclusions dont 358/12. Prise sud de 7/7 bornée, non exercée ; recette en jeu en attente (🧪).
+T2.2.146 : [prise sud legacy du panneau 7 de la carte 7](../docs/event-entry-census.md#t22146--la-prise-sud-du-panneau-7-de-la-carte-7-atteint-le-contact) ; contact exclusif à `Y=135`, lecture, fermeture et recul. Bancs natifs et 18 exclusions préservés ; recette en jeu en attente (🧪).
 
 | Fichier | Sujet | Reste à faire |
 |---|---|---|

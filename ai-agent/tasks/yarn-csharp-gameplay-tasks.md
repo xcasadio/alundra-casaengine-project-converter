@@ -1245,6 +1245,13 @@ Faire du `.yarn` la seule source d'auteur des dialogues et remplacer les événe
 - Préserver le témoin à sept pas, le différentiel 8/20 et les bancs natifs 12, 15 et 16. Build et tests ciblés, recette en jeu séparée et un commit sans push ; une seule prochaine prise statique si justifiée, sans la rejouer.
 - Validation : 115 états et traces ordonnées concordent dans le même build après le seul masque `F @1432/@1435` au tick 12, avec effet de carte, deux flags et 22 demandes audio dégradées. Build et 332 tests ciblés réussis ; 483 cartes, 38/56 natifs et 18 exclusions exactes dont 358/12. Seule une prise sud de 7/7 est bornée statiquement, sans rejeu. [Recette en jeu en attente](../../docs/event-entry-census.md#t22145--seul-le-f-du-panneau-21-de-la-carte-8-devient-natif).
 
+#### 🧪 T2.2.146 — Qualifier la prise sud du panneau 7 de la carte 7
+
+- Départ `11d5feb3`. Rejouer uniquement `(138,144,48)`. Avant le pad, mesurer les volumes, le masque live, le terrain, la vitesse et l'empreinte complète jusque dans le dernier pas entier. Arrêter Haut au premier contact exclusif, obstacle, verrou ou à la borne, sans modifier la pose.
+- Si contact, relever F legacy, direction, latch, menu, fermeture et recul. Distinguer les traces A/B/C et les effets observés des branches non exercées, sans injection.
+- Tests/docs uniquement. Préserver les bancs natifs 8/20, 8/21 et 12, 15, 16, ainsi que les 18 exclusions dont 358/12 ; recette en jeu séparée et un commit sans port ni push.
+- Validation : balayage entier vérifié jusqu'à `Y=132.625`, contact exclusif au septième pas à `Y=135`. F legacy `@1796/@1799`, direction `0` contre `0x1E`, fermeture à 89 et recul à 91. Un A, dix B, deux C, quatre effets au chargement, deux écritures de cellule, `G0x0583/T0x85E7` et 13 demandes dégradées observés, sans naissance ni transition. Build et 333 tests ciblés réussis. [Recette en jeu en attente](../../docs/event-entry-census.md#t22146--la-prise-sud-du-panneau-7-de-la-carte-7-atteint-le-contact).
+
 ### ⏳ T2.3 — Porter les comportements IA restants par famille
 
 - Objectif : remplacer la part d'IA qui dépend encore des programmes PSX, sans réécrire les handlers natifs qui conviennent.

@@ -8679,6 +8679,81 @@ au plus tard au septième pas. Ce relevé ne prouve ni l'accès
 runtime ni l'absence de branches actives. Aucun rejeu ni port
 de 7/7.
 
+## T2.2.146 : la prise sud du panneau 7 de la carte 7 atteint le contact
+
+[`Map7SignQualificationTests`](../Alundra.Tests/Arcs/Map7SignQualificationTests.cs)
+adopte la seule pose `(138,144,48)`. Avant le pad, le panneau en
+`(132,120,48)` est chargé et collidable : décalage `(-10,-6,0)`,
+dimensions `20×14×28`, boîte semi-ouverte
+`[122,142) × [114,128) × [48,76)`. Le héros a le décalage
+`(-10,-7,0)` et les dimensions `21×15×32` ; sa fixture a le
+centre décalé de `(0.5,0.5,16)`. L'affleurement est à `Y=135`,
+à 9 px de l'arrivée. La sonde est libre à `135` et ne donne que
+le panneau au premier flottant inférieur ainsi qu'à `Y=132.625`.
+Le record 25 est chargé en `(108,152,48)` mais ne figure pas
+parmi les collidables ; aucun autre volume ne croise le balayage.
+
+La vitesse maximale calculée sur l'animation et le vecteur Haut
+est `1.625 px` par tick, sans plateforme ni poussée. Sept pas
+entiers donnent la borne conservatrice `Y=132.625`. Avant le
+premier appui, le banc vérifie toute l'empreinte
+`X=128..149`, `Y=125.625..152` (colonnes 5–6, rangées 7–9).
+Le sol est plat à Z48 et praticable sous le masque live
+`0x10041` (hauteur de pas 3), avec walkability et propriété
+de sol nulles.
+
+Le premier pas avance de `0.8125 px`, puis cinq pas de
+`1.625 px` mènent à `Y=135.0625`. Le septième pas entier
+pourrait mener à `Y=133.4375`, dans le balayage validé ; le
+contrôleur n'applique que `-0.0625` des `-1.625` demandés.
+Premier contact exclusif H2 à `(138,135,48)`, sans obstacle
+H1 ni verrou. Aucune autre pose ni injection après l'arrivée.
+
+Au chargement, la direction courante du panneau est la sentinelle
+`0xFFFFFFFF`, la cible est `0`. Au contact puis pendant la lecture,
+les deux valent `0`, contre `0x1E` vers le héros. Avant Carré,
+aucun F ni latch. Carré pose le latch de 7/7 et ouvre
+`Shared_S023_p0` avec `F 0x0D @1796` puis `0xFF @1799` au
+tick 7 (échantillon 8) : `MenuOpen` sans `MessageBox`. Le F
+voisin `@1800/@1803` reste absent. Le menu ferme à 89 avec
+contrôle rendu et latch encore présent. Après un tick neutre,
+Bas recule le héros à `(138,135.8125,48)` à 91 et libère le
+latch sans réouverture.
+
+Le banc observe le A du record 11 (`@92 → @97 → @102`), dix
+racines B (`@112/@300/@340/@604/@636/@820/@912/@1016/@1228/@1268`)
+et les C des records 6 (`@1712 → @1719`) et 15
+(`@1728/@1729/@1730/@1734/@1744`). Les sites `B @1411/@1483`
+vers le record 31 et `C @1753` vers le record 26 ne sont pas
+atteints. Ces records restent absents et aucune naissance
+d'entité n'est observée.
+
+Quatre effets de carte sont observés dans le réservoir dès
+l'échantillon 1 : records 0, 1, 2 et 6, effets 0, 0, 1 et 3.
+Ce sont des records de zone au chargement ; aucune instruction
+de création d'effet n'est tracée et leur rendu n'est pas mesuré.
+Les `0x55` de `B @604` et `A @97` au tick 0 modifient hors
+du balayage les cellules `(6,47)` et `(35,45)` : les couples
+walkability/propriété passent respectivement de `(0x04,0x80)`
+et `(0,0x80)` à `(0,0)`. Les seuls changements nets de banques
+sont `G0x0583` et `T0x85E7`, passés de clair à posé, avec des
+écritures tracées à `B @871` et `B @973`. Pas de changement
+net des flags de portail ni de transition.
+
+Les **13 demandes audio** dégradées ne prouvent aucun rendu :
+`BD/BF @820/@823` (`0x00E9`) et `@912/@915` (`0x0093`) au
+tick 0, puis `BF @638/@1018/@1038` au tick 2, `@638/@658`
+au tick 4, `@1045` au tick 5, `@665` au tick 7, `@1052`
+au tick 88 et `@672` au tick 90. Aucune branche active forcée.
+
+Build solution et **333 tests ciblés** : ajouter
+`FullyQualifiedName~Map7SignQualificationTests` à la sélection
+de T2.2.145. Les bancs natifs 8/20, 8/21 et 12, 15, 16, et les
+18 exclusions, dont 7/7 et 358/12, restent inchangés.
+**Recette en jeu en attente (🧪)** : accès depuis une vraie entrée,
+lecture et recul, rendus audio et visuel, branches actives,
+revisite et sauvegarde. Aucun port livré.
+
 ## Reproduire sans publier le rapport brut
 
 Dans PowerShell, depuis le dépôt, désigner l’export autorisé. Les
