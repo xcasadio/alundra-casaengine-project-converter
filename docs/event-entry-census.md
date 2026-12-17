@@ -4430,6 +4430,9 @@ bombe restent faux jusqu'à l'échantillon 473.
 
 ### Rejouer les deux builds puis retirer le tuple du record 7
 
+Cette procédure historique s'applique à `ccf0774e`. Sur la
+branche actuelle, utiliser le
+[différentiel permanent de T2.2.83](#t2283--seul-le-f-du-record-7-de-la-carte-20-devient-natif).
 Sur le commit de T2.2.82, reprendre `$export` de T2.2.57 en
 lecture seule. Mesurer d'abord le legacy :
 
@@ -4489,6 +4492,79 @@ non terminé ; celui avec retraite montre la retombée sans
 collecte. La collecte anticipée du premier témoin n'est pas
 un bug confirmé en jeu. Garder la capture de T2.2.81 pour la
 recette. Aucun jeu ni éditeur lancé.
+
+## T2.2.83 : seul le F du record 7 de la carte 20 devient natif
+
+Seul `20/Entities/7/F:131 → Shared_S047` rejoint le sélecteur
+(`0x2F`, mode 0 sans rotation). Le rapprochement de
+[T2.2.56](#t2256--seul-le-f-du-panneau-de-la-carte-4-devient-natif)
+sur les 483 cartes confirme **27 natifs sur 56 et 29
+exclusions exactes**, tuples et opérandes compris. Seule
+l'exclusion du record 7 est retirée. Les records 5 et 6
+demeurent natifs, avec leurs différentiels distincts ; les
+autres cartes gardent leur dispatch.
+
+### Rejouer le différentiel permanent dans un seul build
+
+Avec `$export` de T2.2.57 en lecture seule :
+
+```powershell
+dotnet build .\alundra-casaengine-project-converter.slnx --nologo -v:q --no-restore -clp:ErrorsOnly
+if ($LASTEXITCODE) { throw 'Compilation échouée' }
+dotnet test .\Alundra.Tests --no-build -e "ALUNDRA_DIALOGUE_TEST_EXPORT=$export" `
+    --filter 'FullyQualifiedName~Overworld20BombProbeTests' --logger 'console;verbosity=detailed'
+```
+
+Le natif utilise le vrai dispatch par défaut ; le banc
+désactive la famille avant le premier tick des seules
+visites legacy avec `ArcRun.ConfigureImmediateDialogueDispatch`,
+sans nouveau crochet ni variable d'attente. La trace exige
+`0x0D @672` et `0xFF @675` aux trois prises legacy, et aucun
+F aux prises natives. La comparaison directe des traces et
+de leurs ticks retire uniquement ces deux instructions aux
+prises. `B:129 @28`, `B:130 @168`, `B:131 @548`,
+`B:132 @576` et `C:129 @608` restent tracés et comparés.
+Le parcours du record 7 ne provoque aucun contact, latch
+ni F des records 5 et 6.
+
+Les trois prises depuis l'est à 3/384/3 conservent le contact,
+le latch, la page, la direction 0, `MenuOpen` plutôt que
+`MessageBox`, les fermetures à 72/453/72 et le contrôle
+libre au tick suivant. Après libération à 117 puis 30 ticks
+nord, la détection, la naissance et la fin de C restent à
+338/363/380. L'herbe est au sol à l'échantillon 381 et reste
+présente après la seconde lecture, sans collecte ni perte de
+PV dans les deux modes. Les 404 prédicats sont faux à la
+revisite sans bombe. Le build et les **401 tests ciblés**
+du même filtre que T2.2.82 passent. Les deux régressions
+autonomes restent distinctes : collecte en vol et C non
+terminé sans retraite, retombée sans collecte et fin de C
+avec la retraite nord.
+
+**Recette en jeu en attente (🧪).** Rejoindre à pied le record
+7 depuis une vraie entrée, le lire et le fermer au pad.
+Rejoindre la bande du relais, lancer vers l'est et reculer
+au nord ; relever la séparation des volumes, la retombée ou
+la collecte, les PV et la trace de C si disponible. Relire le
+record 7 puis revenir après une vraie transition sans autre
+bombe. Le banc fournit les poses et reconstruit la revisite :
+trajet continu, transition et rendu restent à vérifier.
+La collecte anticipée sans retraite n'est pas un bug confirmé
+en jeu. Aucun jeu ni éditeur lancé.
+
+**Qualification candidate, non exercée :** la carte 13
+(`Overworld 3,0`) ne recense qu'un seul F :
+`13/Entities/21/F:129 @720`, corps `0D 24 00 FF` vers
+`Shared_S036` (titre présent dans `Shared.yarn`). Ce record
+de type 254 est à `(852,808,32)` et n'a pas d'entrée A à E.
+Les cellules `(34,50)` et `(35,50)` ont un sol plat à Z=32,
+sans blocage ni propriété de sol. Une pose candidate à
+`(828,808,32)` permet de borner un premier essai au vrai pad
+depuis l'ouest : mesurer le contact, le latch, la trace et
+la fermeture du seul F, sans modifier les deux A, deux B et
+six C recensés ailleurs sur la carte. Ni ce trajet, ni ses
+dépendances dynamiques, ni l'accès depuis une vraie entrée
+ne sont établis. La carte et l'exclusion restent inchangées.
 
 ## Reproduire sans publier le rapport brut
 

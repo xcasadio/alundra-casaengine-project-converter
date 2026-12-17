@@ -803,6 +803,13 @@ Faire du `.yarn` la seule source d'auteur des dialogues et remplacer les événe
 - Garder les différentiels permanents des records 5 et 6 et les deux régressions autonomes. Build et régressions ciblées après retrait ; procédure reproductible, recette en jeu en attente. Proposer le port seul uniquement si le différentiel est concluant.
 - Validation : empreintes concordantes hors du seul F aux trois prises, avec les quatre B (`B:131 @548` compris) et `C:129` toujours tracés ; naissance à 363, fin de C à 380, retombée à 381 sans collecte ni perte de PV, 404 prédicats faux à la revisite. L'attente native échoue sur 672/675 après retrait ; build et 402 tests ciblés réussis sans elle. [Procédure et limites](../../docs/event-entry-census.md#t2282--différentiel-natiflegacy-du-record-7-de-la-carte-20). Port du seul F proposé séparément ; recette en jeu en attente.
 
+#### 🧪 T2.2.83 — Porter uniquement le F du record 7 de la carte 20
+
+- Départ `ccf0774e`. Activer seulement `20/Entities/7/F:131 → Shared_S047` (`0x2F`, mode 0 sans rotation).
+- Comparer les visites dans un build avec `ArcRun`, sans variable d'attente ni nouveau crochet. Exclure seulement le F cible aux trois prises, garder les quatre B et `C:129`, le relais nord et la revisite sans bombe. Vérifier l'absence de contact/latch des records 5 et 6 dans ce parcours et conserver les autres régressions.
+- Build et régressions ciblées, recomptage des exclusions, procédure et recette en jeu en attente. Identifier seulement une qualification candidate parmi les exclusions, sans l'exercer ni l'activer.
+- Validation : build et 401 tests ciblés réussis. Comparaison concordante hors du seul F aux trois prises ; quatre B et `C:129` tracés, retombée à 381 sans collecte ni perte de PV, 404 prédicats faux à la revisite. Aucun contact/latch des records 5 et 6 dans le parcours du 7. 27 natifs sur 56, 29 exclusions exactes. [Procédure et limites](../../docs/event-entry-census.md#t2283--seul-le-f-du-record-7-de-la-carte-20-devient-natif). Une approche du record 21 de la carte 13 depuis l'ouest est bornée statiquement, sans essai ni activation ; recette en jeu en attente.
+
 ### ⏳ T2.3 — Porter les comportements IA restants par famille
 
 - Objectif : remplacer la part d'IA qui dépend encore des programmes PSX, sans réécrire les handlers natifs qui conviennent.
