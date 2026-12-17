@@ -235,6 +235,14 @@ Faire du `.yarn` la seule source d'auteur des dialogues et remplacer les événe
 - Commit : `feat(gameplay): port map 168 interaction tick`
 - Note de validation : [contrat, couverture et recette](../../docs/event-entry-census.md#carte-168--fermeture-du-dispatch-connu). Build réussi ; 262 tests synthétiques ciblés réussis, dont les régressions de la 389. Trois cas hors lot des suites dialogue demandent un export à un emplacement absent du harnais. Les deux seules références recensées de la 168 sélectionnent le natif ; la recette en jeu reste à faire, le compagnon est conservé. Aucun changement dans l'export, T2.2 reste ouvert et T2.3 non commencé.
 
+#### 🧪 T2.2.16 — Porter la famille de dialogues avec verrou jusqu'à fermeture
+
+- Aucun autre propriétaire certain de la famille 168. Lot de repli prouvé : `252/Entities/1/C:130` et `F:130`, `254/Entities/0/C:129` et `F:129`, `257/Entities/0/C:129` et `F:129` (octets locaux complets).
+- F verrouille puis pose le flag temporaire ; C consomme le flag, oriente l'acteur, retente l'ouverture si occupée, attend la fermeture et libère le verrou avant de boucler. Seuls les flags et les nœuds locaux vérifiés sont paramétrés.
+- Validation : comparer C/F natifs et legacy sur chaque variante, y compris refus, reprises distinctes et sélection exclusive. Aucun autre tuple porté ; garder le compagnon et ne pas commencer T2.3.
+- Commit : `feat(gameplay): port close-gated dialogue family`
+- Note de validation : [preuves, variantes et recette](../../docs/event-entry-census.md#t2216--dialogues-verrouillés-jusquà-la-fermeture). Build réussi ; 279 tests synthétiques ciblés réussis, dont les trois différentiels et les régressions 168/389. Six tuples seulement portés ; restent la recette en jeu et l'examen des autres candidats. Export et compagnon conservés, T2.2 ouvert et T2.3 non commencé.
+
 ### ⏳ T2.3 — Porter les comportements IA restants par famille
 
 - Objectif : remplacer la part d'IA qui dépend encore des programmes PSX, sans réécrire les handlers natifs qui conviennent.

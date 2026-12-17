@@ -158,6 +158,52 @@ suite d’opérations sans les pauses ne suffisent pas à former une famille.
 Laisser à part les références globales, réaffectées ou dynamiques non
 résolues, et toute différence de contrôle ou de reprise non expliquée.
 
+## T2.2.16 : dialogues verrouillés jusqu’à la fermeture
+
+Parmi les 748 propriétaires avec un corps local en C et en F, le
+graphe déterministe de la 168 n’a donné qu’une correspondance certaine :
+la 168 elle-même. La comparaison suit les sauts signés vers leurs cibles
+et distingue les instructions de suspension des simples sauts et no-ops.
+Le lot de repli ci-dessous appartient à une autre famille : F verrouille
+le contrôle **avant** de poser le flag ; C attend puis efface ce flag
+**avant** de s’orienter et de tenter l’ouverture. Sur boîte occupée, C
+reprend uniquement l’ouverture. Après ouverture, il attend la fermeture,
+libère le verrou du script puis reboucle sur le flag dans le même tick.
+Une demande déjà posée peut donc être consommée dans ce tick.
+
+| Carte / calque / record | Octets locaux C / F | Offsets d’entrée C / F | Flag temporaire / nœud local | Références sélectionnant le natif dans ce lot |
+| --- | --- | --- | --- | --- |
+| 252 / `Entities` / 1 | 130 / 130 | 564 / 652 | 1 / 1 | 2 sur 18 recensées |
+| 254 / `Entities` / 0 | 129 / 129 | 28 / 92 | 0 / 0 | 2 sur 8 recensées |
+| 257 / `Entities` / 0 | 129 / 129 | 16 / 32 | 0 / 2 | 2 sur 2 recensées |
+
+La forme stricte de cette famille fournit 20 propriétaires candidats
+dans l’export. Seuls les trois ci-dessus ont été retenus : ils exercent
+un changement de flag et un changement de nœud indépendant du flag.
+Le recensement ne remonte pour ces cartes ni corps manquant ou global,
+ni site de réaffectation ou de naissance non prouvé, ni erreur de
+lecture du corps ; chaque paire a un seul propriétaire déclaré. Les
+sauts rebouclent dans leur propre C et les trois accès au flag (pose,
+attente, effacement) visent le même bit temporaire dans chaque paire.
+Les cibles sont des nœuds locaux du catalogue existant, vérifiés dans
+les sources Yarn converties ; ces nœuds n’ajoutent ni commande, ni
+marqueur de flag, ni choix. Aucun contenu de dialogue n’est reproduit ici.
+
+Les [différentiels synthétiques](../Alundra.Tests/Arcs/CloseGatedDialogueTests.cs)
+exercent chaque paire : refus si l’acteur est bloqué, consommation
+précoce du flag, nouvelle tentative sans rejouer l’orientation, attente
+sur une boîte ouverte, libération et relecture d’une demande en file
+dans le même tick, revisite et repli des tuples voisins. La seconde
+demande est injectée au niveau du scheduler ; ce n’est pas la preuve
+qu’un joueur peut interagir pendant le verrou.
+
+**Recette en jeu non exécutée (🧪).** Sur chaque carte, confirmer le
+spawn, l’absence d’effet sans interaction, le bon dialogue à l’interaction
+et le retour du contrôle seulement après fermeture. Vérifier si possible
+une boîte déjà occupée, puis répéter après revisite. Le port ne ferme
+pas le dispatch des 252 et 254, ne valide pas le gameplay de la 257,
+et ne retire pas le compagnon `.events.json`.
+
 ## Reproduire sans publier le rapport brut
 
 Dans PowerShell, depuis le dépôt, désigner l’export autorisé. Les
@@ -242,8 +288,14 @@ try {
 } finally {
     if (Test-Path -LiteralPath $draft) { Remove-Item -LiteralPath $draft }
 }
-dotnet test .\Alundra.Tests\Alundra.Tests.csproj --no-build --filter '(FullyQualifiedName~Map168InteractionTests|FullyQualifiedName~ShipIntroTests|FullyQualifiedName~ShipSailorInteractionTests|FullyQualifiedName~Sailor12PilotTests|FullyQualifiedName~EventTranslatorTests|FullyQualifiedName~DialogueOpcodeDispatchTests|FullyQualifiedName~DialogueSpeakerOpcodeTests)&FullyQualifiedName!~Corpus_The31Sites&FullyQualifiedName!~Choice_0x44_First'
+dotnet test .\Alundra.Tests\Alundra.Tests.csproj --no-build --filter '(FullyQualifiedName~CloseGatedDialogueTests|FullyQualifiedName~Map168InteractionTests|FullyQualifiedName~ShipIntroTests|FullyQualifiedName~ShipSailorInteractionTests|FullyQualifiedName~Sailor12PilotTests|FullyQualifiedName~EventTranslatorTests|FullyQualifiedName~DialogueOpcodeDispatchTests|FullyQualifiedName~DialogueSpeakerOpcodeTests)&FullyQualifiedName!~Corpus_The31Sites&FullyQualifiedName!~Choice_0x44_First'
 ```
+
+Pour contrôler les propriétaires du lot T2.2.16, relancer `--census` avec
+les ID `252`, `254` et `257` comme avec `168` ci-dessus. Comparer les
+entrées C/F de ces records au tableau ; suivre séparément chaque corps
+avec les tailles d’instructions du dépôt, jusqu’à la fin de F et au
+saut arrière de C, sans afficher les données source.
 
 Les trois cas exclus des suites dialogue requièrent un export réel à un
 emplacement recherché par le harnais ; ils n’ont pas été exécutés avec

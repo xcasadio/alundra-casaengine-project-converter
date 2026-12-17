@@ -201,6 +201,7 @@ public sealed partial class EventProgramRunner : IEventProgramRunner
         var shipCrewRelay = FindShipCrewRelay(entity, programSlot);
         var shipInteraction = FindShipSailorInteraction(entity, programSlot);
         var map168Interaction = IsMap168Interaction(entity, programSlot);
+        var closeGatedDialogue = FindCloseGatedDialogue(entity, programSlot);
         EventProgramState state;
         var resumed = false;
 
@@ -227,6 +228,7 @@ public sealed partial class EventProgramRunner : IEventProgramRunner
                     : shipGull.HasValue ? state.ShipGull.Stage != ShipGullStage.Start
                     : shipCrewRelay.HasValue ? state.ShipCrew.Started
                     : map168Interaction ? state.Map168Interaction != Map168InteractionStage.Start
+                    : closeGatedDialogue.HasValue ? state.CloseGatedDialogue != CloseGatedDialogueStage.Start
                     : state.Codes != null;
                 if (resumed && entity.MapEventProgramId != ScriptHelper.ProgramCTick)
                 {
@@ -263,7 +265,7 @@ public sealed partial class EventProgramRunner : IEventProgramRunner
 
         if (!nativeSailor && !nativeCabin && !nativeCamera && !nativeBlockLoad && !nativeBlockZone
             && !nativeSailorLoad && patrolDistance == 0 && shipGull == null && shipCrewRelay == null && shipInteraction == null
-            && !map168Interaction && !resumed)
+            && !map168Interaction && !closeGatedDialogue.HasValue && !resumed)
         {
             InitializeEventData(entity, programSlot, state);
         }
@@ -370,6 +372,20 @@ public sealed partial class EventProgramRunner : IEventProgramRunner
             else
             {
                 RunMap168Interaction(state);
+            }
+
+            return;
+        }
+
+        if (closeGatedDialogue is { } dialogue)
+        {
+            if (programSlot == ScriptHelper.ProgramCTick)
+            {
+                RunCloseGatedDialogueTick(entity.LogicEntity ?? entity, state, dialogue);
+            }
+            else
+            {
+                RunCloseGatedDialogueTrigger(state, dialogue);
             }
 
             return;
@@ -621,6 +637,7 @@ public sealed partial class EventProgramRunner : IEventProgramRunner
         state.ShipGull = default;
         state.ShipCrew = default;
         state.Map168Interaction = default;
+        state.CloseGatedDialogue = default;
     }
 
     private void SetPlayerControlLocked(bool locked)
