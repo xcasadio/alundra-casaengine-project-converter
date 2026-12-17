@@ -5460,6 +5460,61 @@ la pose. `MapEvents/0/B:129 @68` couvre toute la carte et teste
 à `Entities/0/C:129 @294/@323` sans forcer le flag ni supprimer
 les A/C. Le voisin `Entities/2/F:129 @456` reste distinct.
 Ni contact, ni prise, ni activation ne sont exercés pour 365.
+Voir [T2.2.96](#t2296--première-prise-legacy-du-coffre-6-de-la-carte-365)
+pour l'essai de cette pose.
+
+## T2.2.96 : première prise legacy du coffre 6 de la carte 365
+
+Sur l'export en lecture seule, `ArcRun` fournit l'arrivée sud
+`(180,136,16)` puis n'utilise que le vrai pad. Pas de flag
+`G240`, de contact, de latch ni de position forcés après
+l'arrivée. La limite était de 18 ticks Haut ; le test relâche
+Haut au premier arrêt, après deux ticks.
+
+| Échantillon | Observation |
+|---|---|
+| 0–1 | Coffre 6 de type 227 à la pose **runtime** `(180,120,16)`, distinct du rectangle exporté. Au premier tick Haut, le héros atteint `(180,135.1875,16)` sans contact. |
+| 2 | À `(180,135,16)`, seul le coffre 6 raccourcit le pas nord de `-1.625` à `-0.1875` : son entité est l'obstacle du contrôleur, pas le terrain. Le latch est vide et le contrôle libre. |
+| 3 | Carré seul : latch sur 6, `F:130` legacy exécute `0x0D @460` puis `0xFF @463` au tick 2. Page `Shared_S009_p0`, `MenuOpen` sans `MessageBox`. Direction du coffre 0 avant et après ; vers le héros sur cet axe, ce serait aussi 0, donc ce contact ne départage pas une éventuelle rotation. |
+| 150–152 | Fermeture à 150, contrôle libre à 151, un tick Bas à 152 recule à `(180,135.8125,16)` sans rouvrir le dialogue. |
+
+**Le B global tourne sans prendre le contrôle.** `B:129 @68`
+teste `G240` au tick 0. Le chemin avec flag clair arrive à
+l'attente `@73`. Aux ticks 2 et 150, `0x3B @75` et `0x04 @82`
+ramènent à cette attente : les opérandes bornent le test du
+runner à la cellule `(5,18,1)`, pas à toute la zone couverte par
+le record B. `0x10 @87` est le site statique du verrou ;
+il ne s'exécute pas et `ControlLocked` n'est jamais actif.
+`G240` reste clair : ni son écriture `@169` ni la libération
+du contrôle de la scène `@172` ne sont tracées. Le contrôle
+à 151 vient de la fermeture du menu, pas de ce B.
+
+Les A des records 0 et 2 s'exécutent au tick 0 (`@60` et `@28`) ;
+leurs C `@176` et `@372` s'exécutent à partir du tick 1. Le
+record 0 reste présent, type 260, animation 11 ; le record 2
+reste présent, type 65, animation 0. Son F `@456` ne s'exécute
+pas. Les `0x2D` statiques `B @135` et `C @294/@323` ne sont pas
+atteints ; leurs records 1/3/4 restent absents. L'opcode
+sonore `C @178` est tracé en mode dégradé dans le banc, pas
+qualifié à l'écoute. Aucun différentiel ni port sur 365.
+
+```powershell
+dotnet build .\alundra-casaengine-project-converter.slnx --nologo -v:q --no-restore -clp:ErrorsOnly
+if ($LASTEXITCODE) { throw 'Compilation échouée' }
+dotnet test .\Alundra.Tests --no-build -e "ALUNDRA_DIALOGUE_TEST_EXPORT=$export" `
+    --filter 'FullyQualifiedName~Inoa365ChestApproachTests|FullyQualifiedName~InoaChestApproachTests|FullyQualifiedName~Inoa272MapEventQualificationTests' `
+    --logger 'console;verbosity=detailed'
+```
+
+Le build solution et les **417 tests ciblés** passent (périmètre
+de T2.2.95 plus la prise 365). Les tests 272 sont inchangés et les
+17 anciens bancs à résolveur incompatible restent hors lot.
+
+**Recette en jeu en attente (🧪).** Vérifier qu'une arrivée
+réelle permet cette approche sud et que le coffre est
+sélectionnable avant le verrou. La pose fournie ne constitue
+ni un trajet depuis une entrée réelle ni une qualification de
+la branche B qui verrouille la scène.
 
 ## Reproduire sans publier le rapport brut
 

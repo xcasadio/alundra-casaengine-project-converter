@@ -894,6 +894,13 @@ Faire du `.yarn` la seule source d'auteur des dialogues et remplacer les événe
 - Garder B et l'obstacle de rangée 10 autonomes ; valider le census et retirer la seule exclusion `272/11`. Build et tests ciblés, recette en jeu séparée ; commit sans push.
 - Validation : build et 416 tests ciblés réussis. Traces ordonnées et échantillons concordants, hors `F @224/227` aux ticks 2 et 216 ; toute la visite avant portail concorde. Sur 483 cartes, 29 natifs sur 56 et 27 exclusions exactes. Seule la première approche de la carte 365 est bornée statiquement, sans essai ni activation. [Procédure et limites](../../docs/event-entry-census.md#t2295--seul-le-f-du-coffre-11-de-la-carte-272-devient-natif) ; recette en jeu en attente.
 
+#### 🧪 T2.2.96 — Qualifier la première approche legacy du coffre 6 de la carte 365
+
+- Départ `2c09a126`. Depuis `(180,136,16)`, jouer au plus 18 ticks Haut, jusqu'au premier contact exclusif, verrou ou obstacle. Aucun état forcé après arrivée.
+- Observer `B @68`, les A/C et, uniquement s'ils s'exécutent, les sites `0x2D @135/@294/@323`. Ne prendre le coffre qu'en cas de contact exclusif et libre ; ne pas poursuivre la scène si elle bloque.
+- Tests et documents seulement, conserver les bancs de la carte 272. Build et tests ciblés, recette en jeu séparée ; commit sans push.
+- Validation : contact exclusif au deuxième tick Haut, prise `F @460/463` au tick 2, `Shared_S009_p0` avec `MenuOpen` sans `MessageBox`. Direction 0 sur l'axe ; fermeture, contrôle libre et recul aux échantillons 150/151/152. B reste en attente sans verrou, `G240` clair, A/C observés sans naissance et F voisin non exécuté. Build et 417 tests ciblés réussis. [Recette en jeu en attente](../../docs/event-entry-census.md#t2296--première-prise-legacy-du-coffre-6-de-la-carte-365).
+
 ### ⏳ T2.3 — Porter les comportements IA restants par famille
 
 - Objectif : remplacer la part d'IA qui dépend encore des programmes PSX, sans réécrire les handlers natifs qui conviennent.
