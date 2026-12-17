@@ -110,6 +110,7 @@ T2.2.150 : [différentiel du panneau 8 de la carte 7](../docs/event-entry-census
 T2.2.151 : [seul le F du panneau 8 de la carte 7 devient natif](../docs/event-entry-census.md#t22151--seul-le-f-du-panneau-8-de-la-carte-7-devient-natif) ; différentiel permanent, 40 natifs sur 56 et 16 exclusions dont 358/12. Seule une prise sud de 6/34 est bornée, sans rejeu ; recette en jeu en attente (🧪).
 T2.2.152 : [prise sud legacy du panneau 34 de la carte 6](../docs/event-entry-census.md#t22152--la-prise-sud-du-panneau-34-de-la-carte-6-atteint-le-contact) ; une naissance distante, contact à `Y=839`, lecture, fermeture et recul. Bancs natifs et 16 exclusions préservés ; recette en jeu en attente (🧪).
 T2.2.153 : [différentiel du panneau 34 de la carte 6](../docs/event-entry-census.md#t22153--différentiel-natiflegacy-du-panneau-34-de-la-carte-6) ; 82 états et 477 instructions concordent, seule la garde native 6/34 échoue après retrait du tuple. Aucun port livré, 16 exclusions préservées ; recette en jeu en attente (🧪).
+T2.2.154 : [seul le F du panneau 34 de la carte 6 devient natif](../docs/event-entry-census.md#t22154--seul-le-f-du-panneau-34-de-la-carte-6-devient-natif) ; différentiel permanent, 41 natifs sur 56 et 15 exclusions dont 358/12. Seule une prise sud de 6/35 est bornée, sans rejeu ; recette en jeu en attente (🧪).
 
 | Fichier | Sujet | Reste à faire |
 |---|---|---|

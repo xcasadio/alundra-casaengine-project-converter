@@ -9174,7 +9174,10 @@ cellule ni transition.
 
 ### Rejouer le différentiel de 6/34
 
-Avec l'export autorisé en lecture seule, lancer d'abord
+Cette procédure historique s'applique à `e99ebe61`. Sur la branche
+actuelle, utiliser le [différentiel permanent de T2.2.154](#t22154--seul-le-f-du-panneau-34-de-la-carte-6-devient-natif).
+
+Sur `e99ebe61`, avec l'export autorisé en lecture seule, lancer d'abord
 `Replay-Map6Sign34 0 $arcs`. Ajouter uniquement
 `(6, 34, 133) => (0x15, ImmediateMenuMode, FaceHero: false),`
 au sélecteur partagé de `EventProgramRunner.ImmediateLocalDialogues.cs`,
@@ -9204,6 +9207,62 @@ Aucun changement de production, crochet de dispatch ou port livré.
 
 **Recette en jeu en attente (🧪)** : accès depuis une vraie entrée,
 rendus audio et visuel, branches actives, revisite et sauvegarde.
+
+## T2.2.154 : seul le F du panneau 34 de la carte 6 devient natif
+
+Seul `6/Entities/34/F:133 @2424 → Shared_S021` rejoint le sélecteur
+(`0x15`, mode 0 sans rotation). Le [recensement de T2.2.56](#t2256--seul-le-f-du-panneau-de-la-carte-4-devient-natif)
+confirme **483 cartes lisibles**, sans diagnostic de compagnon ou de
+balayage, et **41 natifs sur 56**. Les **15 exclusions** correspondent
+exactement aux tuples et opérandes de `ExportedEntryOutsideSharedMenuPortStaysInterpreted`.
+Seul 6/34 en sort ; 6/35 et 358/12 restent interprétés.
+
+[`Map6SignQualificationTests`](../Alundra.Tests/Arcs/Map6SignQualificationTests.cs)
+rejoue la même prise sud depuis `(150,848,32)` dans un seul build :
+natif par défaut, puis legacy via `ArcRun.ConfigureImmediateDialogueDispatch(native: false)`
+avant le premier tick. Le banc compare directement les **82 états**
+(0–81) et les **477 instructions ordonnées**, sans variable ni empreinte.
+Il vérifie d'abord que le seul F du legacy est `0x0D @2424` et
+`0xFF @2427` au tick 7 et que la trace native ne contient aucun F.
+Seule cette paire legacy est masquée ; les gardes de collision, latch,
+acteur actif et ouverture excluent toute autre interaction F.
+
+Dans les deux modes, le record 31 naît à l'échantillon 1 en
+`(840,376,272)` après `B @1497` au tick 0, sans verrou. Sept pas
+mènent au contact exclusif à `Y=839`, puis Carré pose le latch
+et ouvre `Shared_S021_p0` avec `MenuOpen` sans `MessageBox`.
+Direction `0` contre `0x02` vers le héros, contrôle rendu à 79
+et recul à 81 avec latch libéré. Aucun A, dix-huit B, trois C,
+`G0x0128/G0x02BE/G0x0583` et treize demandes audio dégradées
+concordent, sans autre naissance, effet, écriture de cellule ni
+transition.
+
+Build solution et **332 tests ciblés** avec la sélection de T2.2.152,
+dont les différentiels permanents 7/7 et 7/8, les bancs 8/12/15/16
+et les 15 exclusions exactes.
+
+**Recette en jeu en attente (🧪)** : accès depuis une vraie entrée,
+rendus audio et visuel, branches actives, revisite, sauvegarde et
+rechargement.
+
+**Seul candidat suivant, borné statiquement et non rejoué :**
+`6/Entities/35/F:134 @2428 → Shared_S020` (`0D 14 00 FF`).
+Le record est activé au chargement, de même préfabriqué que 6/34,
+avec F pour seule racine. Ses coordonnées issues du record sont
+`(972,584,176)` avant ajustement runtime. Aucun des 30 sites de
+naissance recensés sur la carte ne cible le record 35 ; les
+naissances et verrous de cette prise restent à observer.
+
+Depuis `(978,608,176)`, les volumes de 6/34 reportés à cette pose
+donnent un affleurement à `Y=599`. Si la vitesse max de `1.625 px`
+par tick se confirme, sept pas entiers couvriraient jusqu'à
+`Y=596.625`. L'empreinte `X=968..989`, `Y=589.625..616` reste
+dans les colonnes 40–41, rangées 36–38 : hauteur 11 (Z176), pente
+brute `0x04`, walkability et propriété de sol nulles. Avant le
+pad, vérifier ces volumes à froid, le champ et le masque live,
+la vitesse et tout le dernier pas. Arrêter au premier contact,
+obstacle, verrou ou après sept ticks Haut. Aucun accès, contact
+ni branche n'est établi par ce relevé ; ni rejeu ni port de 6/35.
 
 ## Reproduire sans publier le rapport brut
 
