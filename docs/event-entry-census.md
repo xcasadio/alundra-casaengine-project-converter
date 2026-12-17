@@ -275,9 +275,9 @@ ces cartes ne sont pas résolus. Leur traitement demanderait une preuve
 des cibles et de l’éligibilité réelle au chargement et à la naissance,
 pas une garde élargie. Les tests exercent les deux slots de chacun de
 ces dix propriétaires, les mauvais records et octets, ainsi que le
-différentiel des deux slots de chaque nouvelle paire. La carte 299
-compte **10 références natives sur 14 recensées**, pas une fermeture
-complète ni une preuve de couverture gameplay. Le compagnon reste requis.
+différentiel des deux slots de chaque nouvelle paire. À la fin de ce lot,
+la carte 299 comptait **10 références natives sur 14 recensées**, pas
+une fermeture complète ni une preuve de couverture gameplay.
 
 **Recette en jeu non exécutée (🧪).** Pour chacun des cinq records,
 vérifier le spawn et l’absence de dialogue sans interaction. Interagir :
@@ -287,20 +287,44 @@ la nouvelle tentative après sa libération, sans rejouer l’orientation.
 Répéter après fermeture, puis après sortie et retour sur la carte :
 aucune demande antérieure ne doit déclencher le dialogue.
 
-### Prochain lot indépendant proposé
+## T2.2.19 : fermeture du dispatch connu de la carte 299
 
 Le même relevé dans les 748 paires locales trouve deux correspondances au
 graphe avec **pause d’un tick à la place de l’orientation** : carte 299,
 `Entities/3/C:132` et `F:132`, puis `Entities/5/C:134` et `F:134`. Leurs
-corps, flags temporaires distincts (3 et 5) et nœuds locaux ont été
-reconfirmés, sans site dynamique recensé sur la carte. F verrouille
+corps, flags temporaires distincts (3 et 5) et nœuds locaux ont été relus
+en lecture seule, sans site dynamique ni diagnostic de décodage recensé.
+
+| Record / octet C et F | Entrées C / F | Pause C | Reprise à l’ouverture | Attente de fermeture |
+| --- | --- | --- | --- | --- |
+| `3:132` | 88 / 176 | 94 | 95 | 98 |
+| `5:134` | 120 / 192 | 126 | 127 | 130 |
+
+La garde des deux tuples sélectionne explicitement cette variante. F verrouille
 puis pose le flag ; C le consomme et rend la main **avant** la première
-tentative d’ouverture. Au prochain tick C éligible, il reprend
-directement à l’ouverture (respectivement offsets 95 et 127), sans
-retenter le flag ni changer la direction. Ensuite, les deux reprises
-sur boîte occupée puis sur fermeture sont distinctes. Ce lot pourrait
-traiter les quatre références restantes de la 299 sans dépendre de la
-résolution des naissances sur les autres cartes. Il n’est pas commencé.
+tentative d’ouverture, sans changer la direction. Au prochain tick C
+éligible, il reprend directement à l’ouverture, sans retester le flag
+ni rejouer le verrou. Si la boîte est occupée, il reprend au même site ;
+une fois ouverte, seule la fermeture est attendue. Après fermeture,
+il libère le verrou et revient au test du flag dans le même tick. Une
+demande en file peut être consommée alors, mais la pause s’applique de
+nouveau avant l’ouverture. Les 20 propriétaires avec orientation
+conservent leur configuration et leur parcours.
+
+Les [différentiels](../Alundra.Tests/Arcs/CloseGatedDialogueTests.cs)
+exercent les deux slots de chaque variante, l’absence d’ouverture au
+tick de pause, les reprises, le refus sur acteur bloqué, les mauvais
+octets/records et les exclusions précédentes. La comparaison à
+`--census` donne **14 références sur 14** en dispatch natif : records
+0, 1, 2, 4 et 6 avec orientation ; 3 et 5 avec pause. Cela ne prouve pas
+le gameplay réel et ne permet pas de retirer le compagnon `.events.json`,
+toujours requis au chargement et pour le legacy ailleurs.
+
+**Recette en jeu non exécutée (🧪).** Pour les records 3 et 5, vérifier
+l’absence de dialogue sans interaction, le maintien de la direction et
+du verrou pendant la pause, puis le dialogue attendu et la restitution
+du contrôle après fermeture. Vérifier si possible une boîte déjà
+occupée, puis répéter après fermeture et après revisite.
 
 ## Reproduire sans publier le rapport brut
 
@@ -389,7 +413,7 @@ try {
 dotnet test .\Alundra.Tests\Alundra.Tests.csproj --no-build --filter '(FullyQualifiedName~CloseGatedDialogueTests|FullyQualifiedName~Map168InteractionTests|FullyQualifiedName~ShipIntroTests|FullyQualifiedName~ShipSailorInteractionTests|FullyQualifiedName~Sailor12PilotTests|FullyQualifiedName~EventTranslatorTests|FullyQualifiedName~DialogueOpcodeDispatchTests|FullyQualifiedName~DialogueSpeakerOpcodeTests)&FullyQualifiedName!~Corpus_The31Sites&FullyQualifiedName!~Choice_0x44_First'
 ```
 
-Pour contrôler les propriétaires T2.2.16–T2.2.18, relancer `--census` avec
+Pour contrôler les propriétaires T2.2.16–T2.2.19, relancer `--census` avec
 les ID du tableau comme avec `168` ci-dessus. Comparer les références C/F
 puis suivre séparément chaque corps avec les tailles d’instructions du
 dépôt, jusqu’à la fin de F et au saut arrière de C. Vérifier les deux

@@ -257,6 +257,13 @@ Faire du `.yarn` la seule source d'auteur des dialogues et remplacer les événe
 - Commit : `feat(gameplay): complete eligible close-gated dialogue coverage`
 - Note de validation : [bilan, recette et lot distinct proposé](../../docs/event-entry-census.md#t2218--bilan-de-la-famille). Build réussi ; 324 tests synthétiques ciblés réussis, dont les deux slots des dix propriétaires exclus. 20 propriétaires admissibles natifs, dix exclus toujours legacy ; 10 références sur 14 natives en 299. Recette en jeu en attente ; compagnon conservé, T2.2 ouvert et T2.3 non commencé.
 
+#### 🧪 T2.2.19 — Porter les dialogues à pause d'un tick de la carte 299
+
+- Tuples exacts : `299/Entities/3/C:132` et `F:132`, `299/Entities/5/C:134` et `F:134`. Contrat relu dans l'export autorisé en lecture seule : C cède un tick après avoir consommé le flag, sans changer la direction, puis reprend à l'ouverture.
+- Validation : comparer C/F aux slots legacy à chaque reprise, y compris boîte occupée, fermeture, refus et voisins. Prouver les 14 références du dispatch connu sans retirer le compagnon ni modifier les 20 propriétaires de la variante avec orientation.
+- Commit : `feat(gameplay): port deferred dialogue on map 299`
+- Note de validation : [contrat relu, dispatch et recette](../../docs/event-entry-census.md#t2219--fermeture-du-dispatch-connu-de-la-carte-299). Build réussi ; 326 tests synthétiques ciblés réussis. Les 14 références recensées de la carte 299 correspondent aux gardes natives ; ni la recette en jeu ni l'indépendance du compagnon ne sont acquises. Export inchangé, T2.2 ouvert et T2.3 non commencé.
+
 ### ⏳ T2.3 — Porter les comportements IA restants par famille
 
 - Objectif : remplacer la part d'IA qui dépend encore des programmes PSX, sans réécrire les handlers natifs qui conviennent.

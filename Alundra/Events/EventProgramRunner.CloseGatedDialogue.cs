@@ -9,7 +9,7 @@ public sealed partial class EventProgramRunner
 
     internal enum CloseGatedDialogueStage { Start, AwaitRequest, OpenDialogue, AwaitClose }
 
-    private readonly record struct CloseGatedDialogue(uint RequestFlag, int LocalNode);
+    private readonly record struct CloseGatedDialogue(uint RequestFlag, int LocalNode, bool YieldBeforeOpening = false);
 
     private CloseGatedDialogue? FindCloseGatedDialogue(EntityScriptProxy entity, int slot)
     {
@@ -38,7 +38,9 @@ public sealed partial class EventProgramRunner
             (299, 0, 129) => new(0x8000, 0),
             (299, 1, 130) => new(0x8001, 1),
             (299, 2, 131) => new(0x8002, 2),
+            (299, 3, 132) => new(0x8003, 3, YieldBeforeOpening: true),
             (299, 4, 133) => new(0x8004, 4),
+            (299, 5, 134) => new(0x8005, 5, YieldBeforeOpening: true),
             (299, 6, 135) => new(0x8006, 6),
             _ => null,
         };
@@ -62,9 +64,18 @@ public sealed partial class EventProgramRunner
                     }
 
                     SetScenarioFlag(dialogue.RequestFlag, false);
-                    FacePlayer(logic);
+                    if (!dialogue.YieldBeforeOpening)
+                    {
+                        FacePlayer(logic);
+                    }
+
                     state.Parameters[1] = 0;
                     state.CloseGatedDialogue = CloseGatedDialogueStage.OpenDialogue;
+                    if (dialogue.YieldBeforeOpening)
+                    {
+                        return;
+                    }
+
                     break;
 
                 case CloseGatedDialogueStage.OpenDialogue:

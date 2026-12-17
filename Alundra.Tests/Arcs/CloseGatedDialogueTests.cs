@@ -17,7 +17,7 @@ public sealed class CloseGatedDialogueTests
     private const int C = ScriptHelper.ProgramCTick, F = ScriptHelper.ProgramFInteract;
     private const uint Lock = GameState.PlayerControlBits.ControlLocked, Box = GameState.PlayerControlBits.MessageBox;
     private const uint OtherControl = GameState.PlayerControlBits.ForcedWeapon;
-    private const int WaitPc = 1, OpenPc = 9, ClosePc = 12, TriggerPc = 24, EndPc = 30;
+    private const int WaitPc = 1, YieldPc = 8, OpenPc = 9, ClosePc = 12, TriggerPc = 24, EndPc = 30;
 
     [Theory]
     [InlineData(252, 1, 130, 1, 1)]
@@ -159,6 +159,119 @@ public sealed class CloseGatedDialogueTests
     }
 
     [Theory]
+    [InlineData(3, 132, 3)]
+    [InlineData(5, 134, 5)]
+    public void DeferredVariantConsumesRequestThenResumesAtOpenAndClose(int record, int program, int flag)
+    {
+        var legacy = new Scene(false, 299, record, program, flag, flag, yieldBeforeOpening: true);
+        var native = new Scene(true, 299, record, program, flag, flag, yieldBeforeOpening: true);
+        Scene[] scenes = [legacy, native];
+        OnBoth(s => s.GameState.PlayerControlFlags = OtherControl);
+        Step(C);
+        Assert.Equal((C, WaitPc), legacy.Trace[^1]);
+        OnBoth(s =>
+        {
+            s.Actor.BlockedByEntity = new Entity();
+            s.OfferInteraction();
+        });
+        Step(C);
+        Assert.Empty(legacy.Trace);
+        Assert.False(native.Requested);
+        Assert.Equal(OtherControl, native.GameState.PlayerControlFlags);
+
+        OnBoth(s =>
+        {
+            s.Actor.BlockedByEntity = null;
+            s.Dialogue.IsOpen = true;
+            s.OfferInteraction();
+        });
+        Step(F);
+        Assert.Equal((F, TriggerPc), legacy.Trace[0]);
+        Assert.True(native.Requested);
+        Assert.Null(native.ActiveCollisionEntity);
+        Assert.Equal(OtherControl | Lock, native.GameState.PlayerControlFlags);
+        Step(C);
+        Assert.Equal((C, YieldPc), legacy.Trace[^1]);
+        Assert.Equal(OpenPc, legacy.Actor.EventProgramState.CodeIndex);
+        Assert.False(native.Requested);
+        Assert.Equal(0, native.SpeakerAttempts);
+        Assert.Equal(OtherControl | Lock, native.GameState.PlayerControlFlags);
+
+        OnBoth(s => s.Actor.BlockedByEntity = new Entity());
+        Step(C);
+        Assert.Empty(legacy.Trace);
+        Assert.Equal(0, native.SpeakerAttempts);
+        OnBoth(s => s.Actor.BlockedByEntity = null);
+
+        Step(C);
+        Assert.Equal((C, OpenPc), Assert.Single(legacy.Trace));
+        Assert.Equal(1, native.SpeakerAttempts);
+        Assert.Empty(native.Opens);
+        Assert.False(native.Requested);
+        Assert.Equal(OtherControl | Lock, native.GameState.PlayerControlFlags);
+
+        OnBoth(s =>
+        {
+            s.Player.PosY = -s.Player.PosY;
+            s.OfferInteraction();
+        });
+        Step(F);
+        Step(C);
+        Assert.Equal((C, OpenPc), Assert.Single(legacy.Trace));
+        Assert.Equal(2, native.SpeakerAttempts);
+        Assert.True(native.Requested);
+        Assert.Equal(OtherControl | Lock, native.GameState.PlayerControlFlags);
+
+        OnBoth(s => s.SetBoxClosed());
+        Step(C);
+        Assert.Equal(new[] { (C, OpenPc), (C, ClosePc) }, legacy.Trace);
+        string node = $"M299_S{flag:000}";
+        Assert.Equal((node, 1, OtherControl | Lock, true), Assert.Single(native.Opens));
+        Step(C);
+        Assert.Equal((C, ClosePc), Assert.Single(legacy.Trace));
+        Assert.Equal(OtherControl | Lock | Box, native.GameState.PlayerControlFlags);
+        Assert.Equal(3, native.SpeakerAttempts);
+
+        OnBoth(s => s.SetBoxClosed());
+        Step(C);
+        Assert.Equal((C, ClosePc), legacy.Trace[0]);
+        Assert.Equal((C, YieldPc), legacy.Trace[^1]);
+        Assert.False(native.Requested);
+        Assert.Equal(OtherControl, native.GameState.PlayerControlFlags);
+        Assert.Single(native.Opens);
+        Step(C);
+        Assert.Equal(new[] { (C, OpenPc), (C, ClosePc) }, legacy.Trace);
+        Assert.Equal((node, 1, OtherControl, false), native.Opens[1]);
+        Assert.Equal(OtherControl | Box, native.GameState.PlayerControlFlags);
+        OnBoth(s => s.SetBoxClosed());
+        Step(C);
+        Assert.Equal((C, WaitPc), legacy.Trace[^1]);
+        Assert.Equal(OtherControl, native.GameState.PlayerControlFlags);
+        Assert.Equal(2, native.Opens.Count);
+
+        void OnBoth(Action<Scene> action)
+        {
+            foreach (var s in scenes)
+            {
+                action(s);
+            }
+        }
+
+        void Step(int slot)
+        {
+            OnBoth(s =>
+            {
+                s.Step();
+                Assert.Equal(slot, s.Actor.MapEventProgramId);
+                Assert.Equal(8u, s.Actor.TargetDirection);
+            });
+            Assert.Equal(legacy.Observe(), native.Observe());
+            Assert.Equal(legacy.Opens, native.Opens);
+            Assert.Empty(native.Trace);
+        }
+    }
+
+    [Theory]
     [InlineData(252, 6, 134, C)]
     [InlineData(252, 6, 134, F)]
     [InlineData(252, 1, 131, C)]
@@ -187,10 +300,10 @@ public sealed class CloseGatedDialogueTests
     [InlineData(295, 16, 145, F)]
     [InlineData(295, 17, 146, C)]
     [InlineData(295, 17, 146, F)]
-    [InlineData(299, 3, 132, C)]
-    [InlineData(299, 3, 132, F)]
-    [InlineData(299, 5, 134, C)]
-    [InlineData(299, 5, 134, F)]
+    [InlineData(299, 3, 134, C)]
+    [InlineData(299, 3, 134, F)]
+    [InlineData(299, 5, 132, C)]
+    [InlineData(299, 5, 132, F)]
     [InlineData(299, 0, 130, C)]
     [InlineData(299, 0, 130, F)]
     [InlineData(299, 3, 131, C)]
@@ -213,7 +326,8 @@ public sealed class CloseGatedDialogueTests
     {
         private readonly uint _flag;
 
-        public Scene(bool native, int map, int record, int program, int flag, int node, GameState? gameState = null)
+        public Scene(bool native, int map, int record, int program, int flag, int node, GameState? gameState = null,
+            bool yieldBeforeOpening = false)
         {
             GameState = gameState ?? new GameState();
             _flag = 0x8000u | (uint)flag;
@@ -240,7 +354,8 @@ public sealed class CloseGatedDialogueTests
                 // Synthetic bodies: extra no-ops, a jump to the wait after the initial no-op, and padded slots.
                 Codes =
                 [
-                    0x01, 0x36, flag, 0x80, 0x06, flag, 0x80, 0x27, 0x01, 0x0D, 0x80 | node, 1,
+                    0x01, 0x36, flag, 0x80, 0x06, flag, 0x80, yieldBeforeOpening ? 0x01 : 0x27,
+                    yieldBeforeOpening ? 0x00 : 0x01, 0x0D, 0x80 | node, 1,
                     0x39, 0x11, 0x02, 243, 255, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF,
                     0x10, 0x01, 0x05, flag, 0x80, 0xFF, 0xFF,
                 ],
