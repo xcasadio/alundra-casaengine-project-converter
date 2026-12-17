@@ -3166,11 +3166,13 @@ poses, les états du relais, le contrôle, l'ouverture du dialogue
 et les PV à chaque tick, ainsi que les 403 évaluations fausses
 du témoin sans naissance.
 
-### Rejouer les deux builds sans livrer le tuple
+### Rejouer les deux builds historiques sans livrer le tuple
 
-Reprendre `$export` de T2.2.57. La variable d'attente 0 ou 1
-ne change que les assertions du test. Mesurer d'abord le legacy
-avec le tuple absent :
+Cette procédure s'applique au commit `7aa4f5f4`, où le tuple
+est absent. Sur la branche actuelle, utiliser le différentiel
+permanent de [T2.2.65](#t2265--seul-le-f-du-panneau-4-de-la-carte-9-devient-natif).
+Reprendre `$export` de T2.2.57. La variable d'attente 0 ou 1 ne
+change que les assertions du test. Mesurer d'abord le legacy :
 
 ```powershell
 function Measure-Map9SignVisit([int]$expectNative) {
@@ -3231,6 +3233,70 @@ du sol de collision, l'état et la vitesse verticale du cœur
 et, si disponible, le résultat de `0x8D @140` et le retour à
 `0x00 @139`. Comparer au parcours avec retraite nord, sans
 déplacer artificiellement le héros ni le cœur.
+
+## T2.2.65 : seul le F du panneau 4 de la carte 9 devient natif
+
+Seul `9/Entities/4/F:129 → Shared_S029` rejoint le sélecteur
+(opérande partagé `0x1D`, mode 0 sans rotation).
+Sur les 483 cartes de l'export, le rapprochement décrit en
+T2.2.56 confirme **22 natifs sur 56 et 34 exclusions exactes**,
+tuples et opérandes compris. Aucun B/C ni autre F n'est porté ;
+les panneaux 5 et 6 de la carte 9 et les références des cartes
+20, 242 et 407 sont inchangés.
+
+### Rejouer le différentiel permanent dans un seul build
+
+Reprendre `$export` de T2.2.57, en lecture seule :
+
+```powershell
+dotnet build .\alundra-casaengine-project-converter.slnx --nologo -v:q --no-restore -clp:ErrorsOnly
+if ($LASTEXITCODE) { throw 'Compilation échouée' }
+dotnet test .\Alundra.Tests --no-build -e "ALUNDRA_DIALOGUE_TEST_EXPORT=$export" `
+    --filter 'FullyQualifiedName~Overworld9SignQualificationTests.Map9NativeSignMatchesLegacyAroundTheHeartRelayAndOnRevisit' `
+    --logger 'console;verbosity=detailed'
+```
+
+Le banc utilise le vrai dispatch par défaut et, pour le cas
+legacy, désactive la famille via
+`ArcRun.ConfigureImmediateDialogueDispatch` avant le premier
+tick. Aucun autre F n'est sollicité. Pas de variable d'attente
+ni de nouveau crochet de production. La comparaison directe ne
+retire que le F de racine 152 aux ticks 3, 395 et 3 : `0x0D @152`
+et `0xFF @155` sont exigés en legacy et toute trace F est
+interdite en natif. `B:129 @64` reste tracé et comparé, même
+s'il partage l'octet `0x81`.
+
+Les trois prises du record 4 conservent la page, `MenuOpen`
+plutôt que `MessageBox`, la direction et la fermeture au pad,
+avec contrôle libre aux ticks 76, 468 et 76. Les traces
+ordonnées et leurs ticks, le lancer, les 60 ticks de retraite à
+l'ouest puis 28 au nord, `0x62 @98`, la détection au tick 338, la
+naissance du cœur au tick 363 et sa retombée et la fin de
+`C:150` au tick 391 concordent. Les PV passent de 10 à 9 dans
+les deux modes ; à la revisite, le témoin garde 403 évaluations
+fausses sans naissance. Le build et les **399 tests ciblés**
+du filtre T2.2.57 complété par le banc de la carte 9 passent.
+
+**Recette en jeu en attente (🧪).** Les poses sont fournies et
+la revisite reconstruite ; la marche continue, les transitions,
+la collecte, la persistance et le rendu restent à contrôler.
+La retraite ouest seule n'est pas qualifiée et son écart en
+harnais n'est pas un bug confirmé en jeu. Si le cœur reste
+suspendu, reprendre la capture de T2.2.64 : entrées de retraite,
+poses du héros et du cœur, terrain et sol de collision, état et
+vitesse verticale du cœur et, si disponibles, résultat de
+`0x8D @140` et retour à `0x00 @139`.
+
+**Un seul candidat statique pour un prochain lot :** le panneau
+`9/Entities/5/F:130 @156 → Shared_S028` a son centre logique
+à `(300,760,48)` et le corps `0D 1C 00 FF`. Une pose fournie
+à `(304,778,48)` permet de tenter Haut dans la colonne 12, des
+rangées 48 à 47 : les deux cellules sont à Z=48, sans blocage
+ni propriété de sol. La cellule voisine en colonne 11, rangée
+47, est bloquante à Z=112 ; l'approche proposée reste à l'est.
+Le contact, le latch du record 5 et la trace `F @156/159`
+restent à mesurer avant tout replay du relais avec ce panneau.
+Ni le record 5 ni le record 6 n'a été exercé ou activé.
 
 ## Reproduire sans publier le rapport brut
 

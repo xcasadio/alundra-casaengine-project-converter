@@ -677,6 +677,13 @@ Faire du `.yarn` la seule source d'auteur des dialogues et remplacer les événe
 - Build et régressions ciblées après retrait ; recette en jeu en attente. La retraite ouest seule n'est pas qualifiée. Aucun autre panneau ni carte n'est modifié.
 - Validation : deux empreintes concordantes hors du seul F aux trois prises. `B:129`, `C:150`, les 403 prédicats faux du témoin et la perte d'un PV sont identiques. Build et 400 tests ciblés après retrait ; l'attente native échoue sur les deux instructions legacy. [Procédure et capture utile](../../docs/event-entry-census.md#t2264--différentiel-natiflegacy-du-panneau-4-de-la-carte-9). Port du seul F proposé séparément.
 
+#### 🧪 T2.2.65 — Porter uniquement le F du panneau 4 de la carte 9
+
+- Départ `7aa4f5f4`. Activer `9/Entities/4/F:129 → Shared_S029` (`0x1D`, mode 0 sans rotation).
+- Comparer les visites dans un seul build : vrai dispatch par défaut contre famille désactivée par `ArcRun`. Préserver le C, la retraite nord, la perte d'un PV, le cœur et le témoin ; laisser `B:129` dans les traces et exclure seulement le F cible aux prises.
+- Build, régressions ciblées et recomptage des exclusions. Recette en jeu en attente ; conserver la limite de la retraite ouest seule. Identifier au plus un autre panneau de 9 pour une qualification future, sans l'exercer ni l'activer.
+- Validation : build et 399 tests ciblés réussis, différentiel permanent et 22 natifs sur 56 avec 34 exclusions exactes. [Procédure et limites](../../docs/event-entry-census.md#t2265--seul-le-f-du-panneau-4-de-la-carte-9-devient-natif). Le panneau 5 offre une approche sud mesurable sur export ; ni 5 ni 6 n'ont été exercés.
+
 ### ⏳ T2.3 — Porter les comportements IA restants par famille
 
 - Objectif : remplacer la part d'IA qui dépend encore des programmes PSX, sans réécrire les handlers natifs qui conviennent.
