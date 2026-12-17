@@ -557,6 +557,13 @@ Faire du `.yarn` la seule source d'auteur des dialogues et remplacer les événe
 - Aucun port ni changement de production, moteur, compagnon, sauvegarde ou export. 242 reste en attente ; pas de T2.3 ni de push.
 - Validation : 18 racines résolues, naissance unique de Jess et cycle du coffre vérifiés par A8 avant/après la pose de `G0` et à la revisite reconstruite (prise seulement après déverrouillage). Build et 232 tests ciblés réussis. [Preuves et limites](../../docs/event-entry-census.md#t2247--coffre-du-record-9-de-163-sans-activation) : seul un différentiel isolé du `F:135` est proposé ; recette en jeu en attente.
 
+#### 🧪 T2.2.48 — Comparer les dispatchs du coffre de 163
+
+- Départ `460682b3`. Rejouer A8 sur export en lecture seule avec le vrai dispatch legacy puis le vrai dispatch natif de `163/Entities/9/F:135`, activé temporairement (`Shared_S009`, mode 0 sans rotation).
+- Vérifier la disparition du seul F cible lors des deux prises physiques et comparer toutes les autres traces ainsi que les observations du réveil et de la revisite reconstruite. Ne pas injecter de contact sous verrou.
+- Retirer l'activation avant le commit tests/docs. Aucun changement de production, moteur, compagnon, sauvegarde ou export ; 242 inchangée, pas de T2.3.
+- Validation : A8 réussi dans les deux builds, empreintes égales hors `F:135`, témoin natif négatif sans activation. Après retrait : build solution et 232 tests ciblés réussis. [Procédure et limites](../../docs/event-entry-census.md#t2248--différentiel-natiflegacy-du-coffre-de-163) : seul le port de `163/Entities/9/F:135` est proposé séparément ; recette en jeu en attente.
+
 ### ⏳ T2.3 — Porter les comportements IA restants par famille
 
 - Objectif : remplacer la part d'IA qui dépend encore des programmes PSX, sans réécrire les handlers natifs qui conviennent.

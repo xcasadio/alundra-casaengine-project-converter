@@ -2094,6 +2094,93 @@ activation livrée. B, Jess et les autres slots doivent rester
 inchangés ; aucune prise n'est à simuler avant le déverrouillage.
 La qualification de 242 reste en attente après la marche à `+86`.
 
+## T2.2.48 : différentiel natif/legacy du coffre de 163
+
+Seul `163/Entities/9/F:135` est essayé en natif, vers `Shared_S009`
+en mode 0 sans rotation. Le [replay A8](../Alundra.Tests/Arcs/InoaAwakeningArcTests.cs)
+repart avec `G0` clair : naissance et déplacements de Jess, cinq
+dialogues du réveil, destruction de Jess, pose de `G0` et restitution du
+contrôle. Carré est essayé depuis la position de la scène sous verrou :
+ni nouvelle prise ni trace F, sans prétendre avoir atteint le coffre.
+À la revisite reconstruite, le B saute directement la séquence avec
+`G0` observé et Jess reste absente.
+
+Dans les deux visites, seul un vrai contact suivi de Carré sélectionne
+le coffre du record 9. L'ouverture pose `MenuOpen` plutôt que
+`MessageBox`, garde la direction et affiche la même première page. La
+fermeture passe par le pad et le contrôle revient sans réouverture au
+tick suivant. À chacune des deux prises, le test exige `0x0D, 0xFF`
+en legacy et aucune trace du F en natif. Il refuse toute trace du
+programme cible hors du tick de prise. Les empreintes couvrent ensuite
+la trace ordonnée complète hors ce seul F, les observations A8 (dont
+les positions de Jess, les ouvertures du réveil et l'essai sous verrou),
+les ticks, le nombre d'appels de scripts, les persistants et les données
+des prises physiques. Rien n'est exclu des B ni des autres slots.
+
+### Rejouer le différentiel de 163
+
+Dans un worktree isolé et propre, reprendre `$export` de T2.2.46.
+`ALUNDRA_MAP163_EXPECT_NATIVE` change seulement l'assertion du test :
+le runner utilise toujours le sélecteur de production par défaut.
+
+```powershell
+function Get-Map163Digests([int]$expectNative) {
+    dotnet build .\Alundra.Tests --nologo -v:q --no-restore | Out-Host
+    if ($LASTEXITCODE) { throw 'Compilation échouée' }
+    $result = dotnet test .\Alundra.Tests --no-build `
+        -e "ALUNDRA_DIALOGUE_TEST_EXPORT=$export" `
+        -e "ALUNDRA_MAP163_EXPECT_NATIVE=$expectNative" `
+        --filter 'FullyQualifiedName~InoaAwakeningArcTests' `
+        --logger 'console;verbosity=detailed'
+    if ($LASTEXITCODE) { $result | Out-Host; throw 'Différentiel échoué' }
+    $digests = @($result | ForEach-Object { $_.Trim() } |
+        Where-Object { $_ -match '^map163-(awakening|revisit)=[A-F0-9]{64}$' })
+    if ($digests.Count -ne 2 -or @($digests | Where-Object { $_ -like 'map163-awakening=*' }).Count -ne 1) {
+        throw 'Empreintes des deux visites manquantes'
+    }
+    $digests
+}
+
+$legacy = Get-Map163Digests 0
+```
+
+Ajouter temporairement `or (163, 9, 135)` au groupe qui retourne
+`(SharedMenuOperand, ImmediateMenuMode, FaceHero: false)` dans
+`Alundra/Events/EventProgramRunner.ImmediateLocalDialogues.cs`, sans
+modifier aucun autre tuple. Puis, dans la même session PowerShell :
+
+```powershell
+$native = Get-Map163Digests 1
+if (Compare-Object $legacy $native) { throw 'Différence hors du F cible' }
+```
+
+Retirer uniquement le tuple temporaire, vérifier le diff du sélecteur
+et rebâtir. Aucun crochet de production n'est nécessaire.
+
+**Résultat :** A8 passe dans les deux builds. Sur le binaire legacy,
+demander l'attente native seule échoue sur `0x0D` et `0xFF` aux
+PC 776 et 779. Avec le vrai tuple temporairement activé, les deux
+prises ont le même résultat et les empreintes concordent hors du F
+cible :
+
+```text
+map163-awakening=F073120144092DF4D5B459D00BB210C6BFC74A373BEC20781653B5849A833A07
+map163-revisit=53A77DE52BA9F0C86ACF914B06F8C87ADDCBDFA773B6895496C9E7C64E080B5C
+```
+
+Après retrait du tuple : sélecteur inchangé, build solution réussi et
+**232 tests ciblés** (222 sur export en lecture seule et 10 synthétiques).
+
+Le différentiel justifie de proposer séparément le port du seul
+`163/Entities/9/F:135` avec le sélecteur existant, et de rendre le
+différentiel permanent. Cette proposition ne concerne ni Jess, ni B,
+ni les autres slots. Aucune activation n'est livrée ici.
+
+**Recette en jeu en attente (🧪)** : le harnais repositionne le héros
+après le réveil et la revisite est reconstruite. Il ne valide ni le
+trajet continu, ni un contact sous verrou, ni le vrai aller-retour,
+le rendu ou l'audio. 242 reste inchangée.
+
 ## Reproduire sans publier le rapport brut
 
 Dans PowerShell, depuis le dépôt, désigner l’export autorisé. Les
