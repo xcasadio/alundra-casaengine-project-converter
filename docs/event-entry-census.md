@@ -3979,6 +3979,9 @@ de C. Les deux empreintes concordent.
 
 ### Rejouer les deux builds sans livrer le tuple
 
+Cette procédure historique de la carte 20 s'applique à `bbcd7fdb`.
+Sur la branche actuelle, utiliser le
+[différentiel permanent de T2.2.77](#t2277--seul-le-f-du-record-5-de-la-carte-20-devient-natif).
 Reprendre `$export` de T2.2.57. Mesurer d'abord le legacy :
 
 ```powershell
@@ -4035,6 +4038,69 @@ passif n'est pas un bug confirmé en jeu. Conserver les captures
 de T2.2.73–75 : entrées et poses, séparation des volumes,
 collecte ou retombée, état du record et trace de C. Aucun jeu
 ni éditeur lancé.
+
+## T2.2.77 : seul le F du record 5 de la carte 20 devient natif
+
+Seul `20/Entities/5/F:129 → Shared_S045` rejoint le sélecteur
+(`0x2D`, mode 0 sans rotation). Le rapprochement de
+[T2.2.56](#t2256--seul-le-f-du-panneau-de-la-carte-4-devient-natif)
+sur les 483 cartes confirme **25 natifs sur 56 et 31 exclusions
+exactes**, tuples et opérandes compris. Seule l'exclusion du
+record 5 est retirée ; les records 6 et 7, les autres cartes et
+les autres slots conservent leur dispatch.
+
+### Rejouer le différentiel permanent dans un seul build
+
+Avec `$export` de T2.2.57, en lecture seule :
+
+```powershell
+dotnet build .\alundra-casaengine-project-converter.slnx --nologo -v:q --no-restore -clp:ErrorsOnly
+if ($LASTEXITCODE) { throw 'Compilation échouée' }
+dotnet test .\Alundra.Tests --no-build -e "ALUNDRA_DIALOGUE_TEST_EXPORT=$export" `
+    --filter 'FullyQualifiedName~Overworld20BombProbeTests' --logger 'console;verbosity=detailed'
+```
+
+Le test part du vrai dispatch par défaut et désactive la famille
+avant le premier tick des seules visites legacy via
+`ArcRun.ConfigureImmediateDialogueDispatch`, sans nouveau crochet
+ni variable d'attente. Il exige `0x0D @664` et `0xFF @667` aux
+trois prises legacy et aucune trace F aux prises natives. La
+comparaison directe des traces et de leurs ticks retire seulement
+ces deux instructions aux prises ; `B:129 @28` et `C:129 @608`
+restent tracés et comparés. Les prises à 5/426/5 conservent la
+page, le contact et le latch, la direction 0, `MenuOpen` distinct
+de `MessageBox`, les fermetures à 112/533/112 et le contrôle libre
+au tick suivant. Ni contact ni latch des records 6 et 7.
+
+Après libération à 157 et 30 ticks nord, la détection, la
+naissance et la fin de C restent à 378/403/420 ; l'herbe est au
+sol à l'échantillon 421 et encore présente après la lecture.
+Dans les deux modes, aucun PV perdu ni herbe collectée ; 406
+prédicats faux à la revisite sans bombe. Le build et les **401
+tests ciblés** du même filtre que T2.2.76 passent. Les deux
+régressions autonomes restent distinctes : le passif collecte
+en vol et n'atteint pas la fin de C, tandis que le témoin nord
+retombe sans collecte. Le constat passif ne prouve pas un bug en
+jeu.
+
+**Recette en jeu en attente (🧪).** Rejoindre à pied le record 5
+depuis une vraie entrée, lire puis fermer le panneau au pad.
+Rejoindre la bande de lancer, lancer vers l'est et reculer au
+nord ; relever le contact ou la séparation des volumes, l'état
+de l'herbe, les PV et la trace de C si disponible. Relire le
+panneau puis revenir après une vraie transition sans autre
+bombe. Le banc fournit les poses et reconstruit la revisite :
+trajet continu, transition, collecte et rendu restent à
+vérifier. Conserver la capture de T2.2.73–75 en cas d'écart.
+
+**Approche candidate non exercée :** le record 6
+(`20/Entities/6/F:130 @668`, `0D 2E 00 FF`) est exporté à
+`(1068,792,32)`. Les rangées 49 et 50 de la colonne 44
+d'`AlundraCells` ont un sol plat à Z=32, sans blocage ni
+propriété de sol. La pose `(1068,814,32)` offre donc une approche
+sud mesurable vers le panneau. Le contact, le latch et l'accès
+depuis une vraie entrée ne sont pas prouvés. Aucun panneau
+supplémentaire exercé ou activé, aucun jeu ni éditeur lancé.
 
 ## Reproduire sans publier le rapport brut
 
