@@ -522,6 +522,13 @@ Faire du `.yarn` la seule source d'auteur des dialogues et remplacer les événe
 - Aucun changement de sélection livré ni nouveau crochet de production ; distinguer la preuve persistante du montage temporaire, s'il est nécessaire. Aucun changement export, moteur, compagnon ou sauvegarde ; aucun début de T2.3.
 - Validation : 12 cas legacy et 12 cas natifs avec sélection temporaire ; les quatre empreintes normalisées concordent. Sélecteur rétabli, build solution réussi, 623 tests sans export et 219 sur export en lecture seule. [Procédure et limites](../../docs/event-entry-census.md#t2242--différentiel-natiflegacy-des-deux-shared_s009) : le port des seuls F est proposé séparément, la recette en jeu reste à faire.
 
+#### 🧪 T2.2.43 — Porter les deux menus `Shared_S009` des records 4
+
+- Activer uniquement `199/Entities/4/F:131` et `231/Entities/4/F:132` avec le sélecteur existant, mode 0 sans rotation ; départ `b3d83a50`.
+- Comparer durablement le dispatch par défaut au runner avec la famille désactivée. Conserver les preuves du bon contact, de la non-prise sous verrou, du refus isolé et de la nouvelle prise, du relais et de la revisite.
+- Recompter les 56 entrées de la famille et vérifier les exclusions sur export en lecture seule. Pas de nouveau crochet de production, de changement moteur, sauvegarde, compagnon ou export, ni de début de T2.3.
+- Validation : 15 natifs sur 56, 41 exclus vérifiés ; build, 623 tests sans export et 217 sur export réussis. [Différentiel permanent et prochaine qualification](../../docs/event-entry-census.md#t2243--deux-f-natifs-pour-les-locuteurs-de-199-et-231) : naissances en 220 et 242 à qualifier, sans activation ; recette en jeu en attente.
+
 ### ⏳ T2.3 — Porter les comportements IA restants par famille
 
 - Objectif : remplacer la part d'IA qui dépend encore des programmes PSX, sans réécrire les handlers natifs qui conviennent.

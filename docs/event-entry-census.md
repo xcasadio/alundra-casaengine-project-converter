@@ -1747,56 +1747,73 @@ voisin et le B du relais restent interprétés.
   d'appels de scripts et la première page. Cela ne compare pas
   chaque champ interne du scratch.
 
-**Reproduire dans un worktree de validation.** Depuis le dépôt,
-utiliser la fonction ci-dessous avec `$export` pointant vers l'export
-autorisé en lecture seule. La variable `ALUNDRA_SHARED_MENU_EXPECT_NATIVE`
-ne modifie que les assertions des tests, pas le moteur.
+Cet essai de qualification utilisait un build témoin et un build avec
+les deux tuples insérés temporairement. Les tuples ont été retirés
+avant le commit. Sans eux, les attentes natives échouaient sur les deux
+cartes, comme prévu. Le build après retrait, **623 tests sans export**
+et **219 sur export** sont passés. La procédure à deux builds est
+remplacée par le test apparié ci-dessous à partir de T2.2.43.
+
+## T2.2.43 : deux F natifs pour les locuteurs de 199 et 231
+
+Seuls `199/Entities/4/F:131` et `231/Entities/4/F:132` rejoignent le
+sélecteur de `Shared_S009` en mode 0 sans rotation. Le relevé du corpus,
+en lecture seule, confirme **15 natifs sur 56** et **41 exclus**. Les
+41 tuples exclus correspondent exactement aux régressions sur export :
+chacun commence toujours son F par l'ouverture interprétée. Les
+A/C/F des voisins, les B producteurs et les B de relais de 199/231
+gardent leurs traces legacy. Aucun autre slot n'est porté.
+
+Le [différentiel permanent](../Alundra.Tests/Arcs/SharedMenuNeighborQualificationTests.cs)
+crée deux mondes par scénario : le premier conserve le vrai dispatch
+par défaut, le second désactive la seule famille des dialogues immédiats
+via la propriété interne existante (`ImmediateLocalDialoguesEnabled`).
+Le test règle cette propriété init-only par réflexion uniquement sur
+le runner legacy, avant son premier tick. Le harnais isolé la règle à
+la construction. Aucun crochet de production, variable d'attente,
+patch du sélecteur ou second build n'est nécessaire.
+
+Les deux parcours vérifient le contact réel et la sélection du record 4
+avant/après relais et à la revisite, la non-prise sous verrou, la première
+page, la direction inchangée et la restitution du contrôle. Le refus
+isolé conserve le marqueur sans reprise ; il faut une nouvelle
+interaction. `MenuOpen` reste distinct du `MessageBox` du relais.
+Le test compare directement les traces ordonnées, les ticks, la page
+et le nombre d'appels de scripts. Seules les instructions des F cibles
+disparaissent dans le dispatch natif ; les absences de trace sont
+contrôlées avant la comparaison.
 
 ```powershell
-function Invoke-SharedMenuComparison($expectNative) {
-    dotnet build .\Alundra.Tests --nologo -v:q --no-restore -clp:ErrorsOnly | Out-Host
-    if ($LASTEXITCODE) { throw 'Compilation échouée' }
-    $run = dotnet test .\Alundra.Tests --no-build `
-        -e "ALUNDRA_DIALOGUE_TEST_EXPORT=$export" `
-        -e "ALUNDRA_SHARED_MENU_EXPECT_NATIVE=$expectNative" `
-        --filter 'FullyQualifiedName~SharedMenuNeighborQualificationTests' `
-        --logger 'console;verbosity=detailed'
-    if ($LASTEXITCODE) { $run | Out-Host; throw 'Essai échoué' }
-    $digests = @($run | ForEach-Object {
-        if ($_ -match '^\s*SHARED_MENU_DIFF (.+)$') { $Matches[1] }
-    })
-    if ($digests.Count -ne 4) { throw 'Quatre empreintes attendues' }
-    $digests
-}
-$legacy = Invoke-SharedMenuComparison 0
+$export = 'D:\development\repo\alundra-casaengine-project-converter\alundra-project'
+dotnet build .\alundra-casaengine-project-converter.slnx --nologo -v:q --no-restore
+if ($LASTEXITCODE) { throw 'Compilation échouée' }
+dotnet test .\Alundra.Tests --no-build -e "ALUNDRA_DIALOGUE_TEST_EXPORT=$export" `
+    --filter 'FullyQualifiedName~SharedMenuNeighborQualificationTests|FullyQualifiedName~ImmediateLocalDialogueTests.ExportedEntry|FullyQualifiedName~DialogueExportDifferentialTests|FullyQualifiedName~DialogueOpcodesProductionTests|FullyQualifiedName~DialogueOpcodeDispatchTests.Choice_0x44_First'
 ```
 
-Ajouter **temporairement** ces deux tuples dans le dernier
-`return entry switch` de `FindImmediateLocalDialogue`, dans
-`Alundra\Events\EventProgramRunner.ImmediateLocalDialogues.cs` :
+Build réussi, **623 tests ciblés sans export** et **217 sur export en
+lecture seule**. **Recette en jeu non exécutée (🧪)** : le harnais
+repositionne le héros entre les étapes ; le trajet continu, le rendu et
+l'audio restent hors preuve. Moteur, compagnon, sauvegarde et export
+inchangés.
 
-```csharp
-(199, 4, 131) or (231, 4, 132)
-    => (SharedMenuOperand, ImmediateMenuMode, FaceHero: false),
-```
+**Suite mesurée : qualification des naissances en 220 et 242, sans
+port.** Les 41 exclus ont tous au moins un site dynamique accessible
+depuis les racines du recensement. Deux candidats F seuls de
+`Shared_S009` ont exactement un tel site chacun et aucune racine non
+résolue :
 
-```powershell
-$native = Invoke-SharedMenuComparison 1
-$delta = Compare-Object $legacy $native
-if ($delta) { $delta; throw 'Écart natif/legacy' }
-```
+| F à qualifier | Racines | Site `0x2D` et record engendré |
+|---|---:|---|
+| `220/Entities/5/F:133` | 9 | `MapEvents/1/B:130` à `+4`, record 3 (`F:132`) |
+| `242/Entities/4/F:131` | 5 | `MapEvents/0/B:129` à `+38`, record 2 (aucun script de carte recensé) |
 
-Retirer seulement les deux tuples ajoutés, vérifier que le diff de
-production est vide et reconstruire. Les tests persistants vérifient
-par défaut le chemin legacy et l'exclusion des deux tuples ; l'essai
-natif n'est pas activé dans le commit. Avec le sélecteur d'origine,
-une attente native seule échoue sur les deux cartes, comme prévu.
-Build solution réussi après retrait, **623 tests ciblés sans export**
-et **219 sur export autorisé**. Recette en jeu **non exécutée (🧪)** :
-le harnais place le héros entre les étapes et ne mesure ni la route
-continue, ni le rendu et l'audio. **Port séparé proposé** pour ces
-deux seuls F, sans changement des voisins ni des B/C ; le bilan du
-corpus ne change pas dans cette tâche.
+Le record engendré n'est pas le locuteur dans les deux cas, mais cette
+séparation statique ne prouve ni son cycle de vie, ni ses effets sur le
+contact. Rejouer le B et la naissance avec le vrai moteur, qualifier
+les dépendances sprite du nouveau venu, puis vérifier par contact le
+bon propriétaire avant/après la naissance et à la revisite. Les deux
+F restent legacy tant que cette preuve manque.
 
 ## Reproduire sans publier le rapport brut
 
