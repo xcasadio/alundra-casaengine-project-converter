@@ -4,16 +4,20 @@ namespace Alundra.Events;
 
 public sealed partial class EventProgramRunner
 {
+    private const int ImmediateMenuMode = 0;
+    private const int ImmediateMessageMode = 1;
+
     internal bool ImmediateLocalDialoguesEnabled { get; init; }
 
-    private int? FindImmediateLocalDialogue(EntityScriptProxy entity, int slot)
+    private (int Node, int ControlMode)? FindImmediateLocalDialogue(EntityScriptProxy entity, int slot)
     {
         if (!ImmediateLocalDialoguesEnabled || slot != ScriptHelper.ProgramFInteract)
         {
             return null;
         }
 
-        return (_document?.MapIndex, entity.EntityRefId, entity.ProgramIndexes[slot]) switch
+        var entry = (_document?.MapIndex, entity.EntityRefId, entity.ProgramIndexes[slot]);
+        int? messageNode = entry switch
         {
             (198, 0, 129) => 0,
             (198, 1, 130) => 1,
@@ -94,13 +98,33 @@ public sealed partial class EventProgramRunner
             (273, 0, 129) => 0,
             _ => null,
         };
+
+        if (messageNode is { } node)
+        {
+            return (node, ImmediateMessageMode);
+        }
+
+        return entry switch
+        {
+            (171, 0, 129) => (1, ImmediateMenuMode),
+            (171, 1, 130) => (2, ImmediateMenuMode),
+            (173, 0, 129) => (1, ImmediateMenuMode),
+            (173, 1, 130) => (2, ImmediateMenuMode),
+            (173, 2, 131) => (3, ImmediateMenuMode),
+            (174, 0, 129) => (1, ImmediateMenuMode),
+            (175, 0, 129) => (1, ImmediateMenuMode),
+            (228, 1, 130) => (2, ImmediateMenuMode),
+            (239, 0, 129) => (0, ImmediateMenuMode),
+            (243, 2, 131) => (2, ImmediateMenuMode),
+            _ => null,
+        };
     }
 
-    private void RunImmediateLocalDialogue(EntityScriptProxy logic, EventProgramState scratch, int node)
+    private void RunImmediateLocalDialogue(EntityScriptProxy logic, EventProgramState scratch, int node, int controlMode)
     {
         ClearProgramStateRequested = false;
         FacePlayer(logic);
         scratch.Parameters[1] = 0;
-        TryOpenDialog(0x80 | node, controlMode: 1, opcode: 0x0D, opcodeName: "Dialog", logic);
+        TryOpenDialog(0x80 | node, controlMode, opcode: 0x0D, opcodeName: "Dialog", logic);
     }
 }

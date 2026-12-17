@@ -1232,6 +1232,67 @@ du navire.
 | 239 | `(0,129,0)` | 1 |
 | 243 | `(2,131,2)` | 6 |
 
+## T2.2.34 : dix ouvertures immédiates F en mode 0
+
+Sur **25 correspondances graphiques**, les **10 admissibles** de
+[T2.2.33](#t2233--fin-des-ouvertures-locales-immédiates-f-admissibles)
+sont portées telles quelles sur 171, 173, 174, 175, 228, 239 et 243.
+Le contrôle en lecture seule reconfirme le record F seul, activé sur
+toute la grille, le préfab et son proxy sans programme sprite actif,
+le corps exact et la première page du nœud local en Yarn source et
+compilé. Les racines de carte recensées sont résolues, sans site de
+naissance par record ni réaffectation `0x40`/`0x41` accessibles. Sur 239,
+la seule référence de bytecode de carte recensée est désormais native.
+
+F oriente le locuteur puis tente l'ouverture via la même action que
+pour les 77 dialogues en mode 1. Le directeur pose **MenuOpen** pour
+le mode 0 et **MessageBox** pour le mode 1, seulement à l'ouverture.
+Si la boîte est déjà occupée, le locuteur est déjà orienté mais
+l'ouverture et le contrôle de la boîte existante restent inchangés.
+F n'ajoute pas de continuation : après la fermeture, une nouvelle
+interaction est nécessaire. Le scheduler existant suspend les mises
+à jour de la carte tant que le menu est ouvert ; le directeur restitue
+les bits à la fermeture.
+
+Les **15 non qualifiés** ne sont pas capturés par la nouvelle sélection.
+Les motifs ci-dessous peuvent se cumuler. `389/15/F:143` garde
+notamment son dispatch préexistant de marin, distinct de ce groupe.
+
+| Motif non levé | Carte et records concernés |
+| --- | --- |
+| Programmes sprite voisins non qualifiés (11) | 169/1–2, 176/2–3, 177/0, 184/0, 199/1, 213/1, 227/1, 238/0–1 |
+| Naissance ou réaffectation non qualifiée sur la carte (8) | 169/1–2, 176/2–3, 178/3, 181/0–1, 389/15 |
+| Nœud ou première page non résolus (4) | 181/1, 213/1, 227/1, 238/0 |
+| Autre slot du record (1) | 389/15 |
+
+Build réussi : **537 tests sans export et 140 sur export en lecture
+seule**. Le [harnais](../Alundra.Tests/Arcs/ImmediateLocalDialogueTests.cs)
+rejoue les 87 tuples portés avec le directeur réel pour le cycle de
+contrôle et un observateur de l'orientation et de la tentative. Il
+compare l'ouverture, le refus sur une boîte de l'autre mode, la
+fermeture sans relance, une nouvelle prise F, l'absence de trace
+native et la préservation des flags hors dialogue. Les fixtures
+exercent la reprise du C indépendant, le parcours sans présentateur
+et les alias refusés. Les 15 exclusions de mode 0 tracent leur
+bytecode quand seule cette famille est activée. Reprendre le filtre
+`FullyQualifiedName~ImmediateLocalDialogueTests.ExportedEntry` pour
+les différentiels et les exclusions sur export.
+
+**Recette en jeu non exécutée (🧪).** Vérifier l'accès aux sept cartes,
+la bonne orientation, la pause du monde pendant la boîte en mode 0 et
+sa reprise à la fermeture. Aucun moteur, format, compagnon, export
+ou sauvegarde n'a changé.
+
+**Prochain groupe proposé, non activé : ouverture locale immédiate
+en mode 1, sans orientation.** Sur 12 correspondances `0x0D (local,
+mode 1) → 0xFF`, trois passent les mêmes contrôles de propriétaire,
+préfab, dialogue et sites : `202/Entities/4/F:131 → M202_S004`,
+`225/Entities/1/F:130 → M225_S001` et `262/Entities/2/F:131 → M262_S002`.
+Ce groupe fermerait les deux références de carte connues de 225.
+Le différentiel devra notamment vérifier que la direction est
+préservée même en cas de boîte occupée, sans réutiliser l'orientation
+des ports de ce lot.
+
 ## Reproduire sans publier le rapport brut
 
 Dans PowerShell, depuis le dépôt, désigner l’export autorisé. Les

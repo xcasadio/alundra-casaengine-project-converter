@@ -427,6 +427,26 @@ Faire du `.yarn` la seule source d'auteur des dialogues et remplacer les événe
 - Résultat : 77/77 admissibles natifs et 27 exclusions conservées ; build réussi, 523 tests sans export et 116 sur export. [Bilan, recette restante et proposition mode 0](../../docs/event-entry-census.md#t2233--fin-des-ouvertures-locales-immédiates-f-admissibles).
 - Commit : `feat(gameplay): finish the qualified immediate local dialogues`
 
+#### 🧪 T2.2.34 — Porter les dix ouvertures immédiates F en mode 0
+
+- Préconditions : base `2e5edc3e`, export déjà autorisé en lecture seule et groupe proposé en T2.2.33. Aucun lancement du jeu ou de l’éditeur, aucune copie d’asset ni publication de rapport brut.
+- Périmètre reconfirmé avant activation : couche `Entities`, slot F uniquement. Chaque triplet donne `(record, octet F, suffixe du nœud local)`. Maintenir les 15 exclusions et les autres familles.
+
+| Carte | Triplets retenus |
+| --- | --- |
+| 171 | `(0,129,1)`, `(1,130,2)` |
+| 173 | `(0,129,1)`, `(1,130,2)`, `(2,131,3)` |
+| 174 | `(0,129,1)` |
+| 175 | `(0,129,1)` |
+| 228 | `(1,130,2)` |
+| 239 | `(0,129,0)` |
+| 243 | `(2,131,2)` |
+
+- Comparer les bits de contrôle, le refus et la nouvelle interaction au legacy sur fixture et sur export.
+- Aucun changement moteur, sauvegarde, format, compagnon ou export ni début de T2.3. Proposer le prochain groupe sans l’activer.
+- Résultat : 10/10 admissibles natifs, 15 non qualifiés non capturés ; build réussi, 537 tests sans export et 140 sur export. [Preuves, recette et proposition sans orientation](../../docs/event-entry-census.md#t2234--dix-ouvertures-immédiates-f-en-mode-0).
+- Commit : `feat(gameplay): port ten immediate menu dialogues`
+
 ### ⏳ T2.3 — Porter les comportements IA restants par famille
 
 - Objectif : remplacer la part d'IA qui dépend encore des programmes PSX, sans réécrire les handlers natifs qui conviennent.
