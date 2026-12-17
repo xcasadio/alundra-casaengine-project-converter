@@ -852,6 +852,13 @@ Faire du `.yarn` la seule source d'auteur des dialogues et remplacer les événe
 - Build et régressions ciblées, recomptage des exclusions, procédure et recette en jeu en attente. Identifier seulement une qualification candidate si le census le permet, sans l'exercer ni l'activer ; aucun changement des autres cartes.
 - Validation : build et 412 tests ciblés réussis. Comparaison directe concordante hors du seul F aux ticks 388 et 2, avec `B:129`, les cycles 27/20, les drapeaux et la revisite préservés. 28 natifs sur 56, 28 exclusions exactes. [Procédure et limites](../../docs/event-entry-census.md#t2289--seul-le-f-du-panneau-21-de-la-carte-13-devient-natif). Une première approche du coffre 11 de la carte 272 est bornée statiquement, sans essai ni activation ; recette en jeu en attente.
 
+#### 🧪 T2.2.90 — Qualifier la première approche du coffre 11 de la carte 272
+
+- Départ `69e411c4`. Sur l'export autorisé en lecture seule, prendre la pose sud `(180,136,16)` et tenir Haut au vrai pad jusqu'au premier contact ou obstacle, avec un maximum de 12 ticks. Ne pas replacer le héros, ni injecter le latch ou les producteurs.
+- Si le coffre est accessible, mesurer la première prise legacy `224/227`, la page, les bits de contrôle, la direction et la fermeture au pad. Sinon, conserver la capture et borner le prérequis sans forcer la prise. Distinguer les traces de `A:129`, `B:129`, des sites `@71/@83` et des C des records 0 et 1 de ce qui reste non exercé.
+- Build et régressions ciblées, tests et documentation seulement. Aucun port, aucun tuple temporaire, aucun jeu ni éditeur lancé.
+- Validation : contact exclusif en 2 ticks Haut, `F` legacy `224/227` au tick 2, page `Shared_S009_p0` avec `MenuOpen` sans `MessageBox`. Direction du coffre inchangée, fermeture à l'échantillon 150, contrôle libre à 151 et recul au pad à 152. `A @24/26` exécuté au tick 0 ; `B @28`, naissances `@71/@83` et `C @136/@188` non exécutés. Build et 413 tests ciblés réussis, dont les régressions précédentes, sans les 17 bancs à ancien résolveur. [Procédure et limites](../../docs/event-entry-census.md#t2290--premier-contact-au-pad-avec-le-coffre-11-de-la-carte-272) ; recette en jeu en attente.
+
 ### ⏳ T2.3 — Porter les comportements IA restants par famille
 
 - Objectif : remplacer la part d'IA qui dépend encore des programmes PSX, sans réécrire les handlers natifs qui conviennent.

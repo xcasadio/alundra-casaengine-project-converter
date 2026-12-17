@@ -4992,7 +4992,66 @@ les deux sites de `B:129 @28` (`0x2D @71` et `@83`, records
 0 et 1, avec leurs C à 136 et 188). Mesurer ces traces
 et l'accès au coffre avant de proposer un différentiel.
 Ni la pose, ni le contact, ni les branches n'ont été
-rejoués ; le record reste interprété.
+rejoués dans ce lot ; le record reste interprété. Voir
+[T2.2.90](#t2290--premier-contact-au-pad-avec-le-coffre-11-de-la-carte-272)
+pour l'essai de cette pose.
+
+## T2.2.90 : premier contact au pad avec le coffre 11 de la carte 272
+
+Sur `Inoa (inner)-272`, le banc charge l'export autorisé en lecture
+seule dans `ArcRun` avec le vrai contrôleur. La pose sud
+`(180,136,16)` est fournie à l'arrivée, face au coffre dont la
+position **runtime** est `(180,120,16)`. Aucun déplacement n'est
+injecté après l'arrivée ; aucun flag, producteur ni latch n'est forcé.
+Les numéros d'échantillon sont lus après la mise à jour ; les
+instructions sont comptées au tick pendant la mise à jour.
+
+| Échantillon | Observation |
+|---|---|
+| 0 | Coffre 11 chargé ; aucun contact ni latch, contrôle libre. |
+| 1 | Haut : `(180,135.1875,16)`, sol et terrain à 16, pas de contact ni de déplacement raccourci. |
+| 2 | Haut : `(180,135,16)`, premier et seul contact avec le coffre 11, confirmé par le contrôleur. Le pas nord est raccourci de `-1.625` à `-0.1875` par le coffre, pas par le terrain ; latch encore vide et contrôle libre. Haut est relâché (2 ticks sur 12 permis). |
+| 3 | Carré seul : latch sur le coffre, ouverture de la page `Shared_S009_p0` (texte comparé à la page compilée rendue en police 3). La trace legacy exécute `0x0D @224` puis `0xFF @227` au tick 2. `MenuOpen` est actif et `MessageBox` est absent. |
+| 150–152 | Fermeture à 150 avec Carré, contrôle libre à 151, un tick Bas fait reculer le héros à 152 sans rouvrir le dialogue. |
+
+Le coffre reste en direction 0 pendant la prise et après la
+fermeture ; le héros est en direction 16 au contact. Le corps
+`0D 09 00 FF` indique le mode 0 sans rotation. Depuis cet axe
+sud, le coffre est déjà tourné vers le héros : l'orientation
+mesurée ne distingue pas, à elle seule, une rotation vers lui.
+
+| Entrée et dépendance | Exécution observée |
+|---|---|
+| `Entities/11/A:129 @24` | `0x1A @24` demande l'animation 2, suivi de `0xFF @26` au tick 0. Le coffre passe de `Loaded` à `Normal` et reste prenable. |
+| `MapEvents/0/B:129 @28` | Non exécuté. La pose et le trajet restent à l'ouest du déclencheur (tuiles X 25–42, Y 7–30). La lecture de `G75` à 28 et les créations `0x2D @71` (record 0, puis pose de `T0` à 74) et `0x2D @83` (record 1, puis pose de `T2` à 86) sont confirmées dans l'export, pas dans la trace de cette visite. |
+| `Entities/0/C:129 @136` et `Entities/1/C:130 @188` | Les attentes de `T0` et `T2` sont confirmées dans l'export. Ni C ne s'exécute ; les records 0 et 1 restent absents et `G75`, `T0`, `T2` restent clairs à tous les échantillons. |
+| `Entities/11/F:129 @224` | Première prise par le vrai pad, seul F exécuté. Le dispatch reste interprété ; ni activation temporaire ni différentiel natif. |
+
+### Rejouer le banc
+
+Avec `$export` de T2.2.57 en lecture seule :
+
+```powershell
+dotnet build .\alundra-casaengine-project-converter.slnx --nologo -v:q --no-restore -clp:ErrorsOnly
+if ($LASTEXITCODE) { throw 'Compilation échouée' }
+dotnet test .\Alundra.Tests --no-build -e "ALUNDRA_DIALOGUE_TEST_EXPORT=$export" `
+    --filter 'FullyQualifiedName~InoaChestApproachTests' --logger 'console;verbosity=detailed'
+```
+
+Le build et les **413 tests ciblés** passent, en ajoutant
+ce banc à la sélection de T2.2.89. Les 17 essais `BallProductionTests` et
+`FireSwitchRegressionTests` restent hors lot : leur ancien
+résolveur n'accepte pas l'export explicite et en exige un
+dans un ancêtre des binaires.
+
+**Recette en jeu en attente (🧪).** Partir d'une première visite
+où le déclencheur du B n'a pas été franchi, rejoindre le coffre
+par le sud sans passer par sa zone à l'est, puis vérifier le
+contact, la première prise avec Carré, la page, l'orientation,
+la fermeture avec Carré et la possibilité de reculer. Le banc
+ne rejoue ni le trajet depuis l'entrée naturelle, ni l'approche
+hors axe, ni une prise avec les producteurs actifs, ni la
+transition ou la sauvegarde. Aucun jeu ni éditeur lancé.
 
 ## Reproduire sans publier le rapport brut
 
