@@ -1,6 +1,8 @@
 #nullable enable
+using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Security.Cryptography;
 using System.Text.Json;
 using Alundra.Cells;
 using Alundra.Dialogues;
@@ -40,6 +42,13 @@ public sealed class Map16SignQualificationTests(ITestOutputHelper output)
         const int approachBudget = 18, dialogueBudget = 600, maxNeutralWait = 15;
         const int A = ScriptHelper.ProgramALoad, B = ScriptHelper.ProgramBMap, F = ScriptHelper.ProgramFInteract;
         const uint switchFlag = 0x80b5, switchMask = 1u << (int)(switchFlag & 31);
+        const string expectation = "ALUNDRA_MAP16_SIGN3_EXPECT_NATIVE";
+        bool expectNative = Environment.GetEnvironmentVariable(expectation) switch
+        {
+            null or "0" => false,
+            "1" => true,
+            _ => throw new InvalidOperationException($"{expectation} must be 0 (legacy) or 1 (native).")
+        };
         var export = DialogueTestAssets.FindExportRoot();
         var (document, _) = DialogueTestAssets.LoadExportedMap(export, 16);
         Assert.Equal(signPc, document.EventCodesFTable[signProgram & 0x7f]);
@@ -72,6 +81,17 @@ public sealed class Map16SignQualificationTests(ITestOutputHelper output)
         Assert.False(director.IsOpen);
         Assert.Equal(0u, state.PlayerControlFlags);
 
+        var frames = new List<byte[]> { SampleFrame(arc, sign, cells, controller, serial) };
+        arc.OnFrame = () =>
+        {
+            Assert.Equal(0u, state.PlayerControlFlags & ~Control.MenuOpen);
+            Assert.False(WarpDirector.Instance.HasPendingArrival);
+            Assert.False(WarpDirector.Instance.IsTransitionInProgress);
+            Assert.Null(arc.EntityByRecord(0));
+            Assert.Same(sign, arc.EntityByRecord(signRecord));
+            Assert.Equal((0u, 0u), (sign.CurrentDirection, sign.TargetDirection));
+            frames.Add(SampleFrame(arc, sign, cells, controller, serial));
+        };
         arc.HoldDirections(PadState.Up);
         for (int tick = 0; tick < approachBudget; tick++)
         {
@@ -114,13 +134,6 @@ public sealed class Map16SignQualificationTests(ITestOutputHelper output)
         Assert.True(shared.TryGetLineText("line:Shared_S040_p0", out var rawPage));
         var page = DialogueCapturePresenter.ToFont3Text(YarnLineTextParser.Parse(rawPage));
         Assert.False(string.IsNullOrEmpty(page));
-        arc.OnFrame = () =>
-        {
-            Assert.Equal(0u, state.PlayerControlFlags & ~Control.MenuOpen);
-            Assert.False(WarpDirector.Instance.HasPendingArrival);
-            Assert.Same(sign, arc.EntityByRecord(signRecord));
-            Assert.Equal((0u, 0u), (sign.CurrentDirection, sign.TargetDirection));
-        };
         arc.Press(PadState.Square);
         Assert.Same(sign, state.InteractLatchEntity);
         Assert.Equal(F, sign.MapEventProgramId);
@@ -185,10 +198,21 @@ public sealed class Map16SignQualificationTests(ITestOutputHelper output)
             Assert.Equal(serial + 1, director.OpenSerial);
         }
 
-        Assert.Equal(
-            [new ArcInstruction(contact, F, signPc, signPc, 0x0d, EventTraceKind.Implemented),
-                new ArcInstruction(contact, F, signPc, signPc + 3, 0xff, EventTraceKind.End)],
-            arc.Trace.Where(step => step.Slot == F));
+        ArcInstruction[] legacyTake =
+        [
+            new(contact, F, signPc, signPc, 0x0d, EventTraceKind.Implemented),
+            new(contact, F, signPc, signPc + 3, 0xff, EventTraceKind.End)
+        ];
+        var executedF = arc.Trace.Where(step => step.Slot == F);
+        if (expectNative)
+        {
+            Assert.Empty(executedF);
+        }
+        else
+        {
+            Assert.Equal(legacyTake, executedF);
+        }
+
         Assert.DoesNotContain(arc.Trace, step => step.Opcode is 0x2d or 0x53);
         Assert.Null(arc.EntityByRecord(0));
         Assert.False(WarpDirector.Instance.HasPendingArrival);
@@ -196,6 +220,9 @@ public sealed class Map16SignQualificationTests(ITestOutputHelper output)
         Assert.Equal(temporaryFlags.Select((word, i) => i == ((switchFlag & 0x7fff) >> 5) ? word | switchMask : word),
             state.TemporaryFlags);
         Assert.Empty(arc.SkippedOrExceeded);
+        Assert.Equal(observeNeutralWait ? 113 : 98, frames.Count);
+        output.WriteLine($"map16-sign3-{arrivalX}-trace={Digest(arc.Trace.Where(step => !legacyTake.Contains(step)).ToArray())}");
+        output.WriteLine($"map16-sign3-{arrivalX}-frames={Digest(frames)}");
     }
 
     [Fact]
@@ -252,8 +279,7 @@ public sealed class Map16SignQualificationTests(ITestOutputHelper output)
         var state = ArcRun.State;
         var gameFlags = state.GameFlags.ToArray();
         var temporaryFlags = state.TemporaryFlags.ToArray();
-        var frames = new List<byte[]>();
-        SampleFrame();
+        var frames = new List<byte[]> { SampleFrame(arc, sign, cells, controller, serial) };
 
         Assert.Null(state.InteractLatchEntity);
         Assert.False(director.IsOpen);
@@ -268,7 +294,7 @@ public sealed class Map16SignQualificationTests(ITestOutputHelper output)
             Assert.Equal((0u, 0u), (sign.CurrentDirection, sign.TargetDirection));
             Assert.Equal(switchMask, state.TemporaryFlags[switchFlag >> 5] & switchMask);
             Assert.Equal(0x10, cells.GetGroundProperty(45, 11));
-            SampleFrame();
+            frames.Add(SampleFrame(arc, sign, cells, controller, serial));
         };
         arc.HoldDirections(PadState.Right);
         for (int tick = 0; tick < approachBudget; tick++)
@@ -382,39 +408,45 @@ public sealed class Map16SignQualificationTests(ITestOutputHelper output)
         Assert.Empty(arc.SkippedOrExceeded);
         Assert.Equal(arc.Frame + 1, frames.Count);
         return new Replay(arc.Trace.Where(step => !legacyTake.Contains(step)).ToArray(), frames);
-
-        void SampleFrame()
-        {
-            var motion = controller.LastContact;
-            frames.Add(JsonSerializer.SerializeToUtf8Bytes(new
-            {
-                arc.Frame,
-                Hero = SampleActor(arc.Hero),
-                state.PlayerStats.Hp,
-                Latch = state.InteractLatchEntity?.EntityRefId,
-                state.PlayerControlFlags,
-                director.IsOpen,
-                Opens = director.OpenSerial - serial,
-                Page = director.CurrentLineForTests?.Text,
-                director.Box.IsWaitingForPress,
-                director.Box.IsSliding,
-                GameFlags = state.GameFlags.ToArray(),
-                TemporaryFlags = state.TemporaryFlags.ToArray(),
-                Ground = cells.GetGroundProperty(45, 11),
-                WarpDirector.Instance.HasPendingArrival,
-                WarpDirector.Instance.IsTransitionInProgress,
-                Actors = arc.Entities.Select(SampleActor).ToArray(),
-                motion.RequestedH1Amount,
-                motion.RequestedH2Amount,
-                motion.ActualH1Amount,
-                motion.ActualH2Amount,
-                motion.H1Curtailed,
-                motion.H2Curtailed,
-                H1Sign = ReferenceEquals(sign.OwnerEntity, motion.H1Obstacle),
-                H2Sign = ReferenceEquals(sign.OwnerEntity, motion.H2Obstacle)
-            }));
-        }
     }
+
+    private static byte[] SampleFrame(ArcRun arc, EntityScriptProxy sign, CellStore cells,
+        CharacterControllerComponent controller, long serial)
+    {
+        var state = ArcRun.State;
+        var director = DialogueDirector.Instance;
+        var motion = controller.LastContact;
+        return JsonSerializer.SerializeToUtf8Bytes(new
+        {
+            arc.Frame,
+            Hero = SampleActor(arc.Hero),
+            state.PlayerStats.Hp,
+            Latch = state.InteractLatchEntity?.EntityRefId,
+            state.PlayerControlFlags,
+            director.IsOpen,
+            Opens = director.OpenSerial - serial,
+            Page = director.CurrentLineForTests?.Text,
+            director.Box.IsWaitingForPress,
+            director.Box.IsSliding,
+            GameFlags = state.GameFlags.ToArray(),
+            TemporaryFlags = state.TemporaryFlags.ToArray(),
+            Ground = cells.GetGroundProperty(45, 11),
+            WarpDirector.Instance.HasPendingArrival,
+            WarpDirector.Instance.IsTransitionInProgress,
+            Actors = arc.Entities.Select(SampleActor).ToArray(),
+            motion.RequestedH1Amount,
+            motion.RequestedH2Amount,
+            motion.ActualH1Amount,
+            motion.ActualH2Amount,
+            motion.H1Curtailed,
+            motion.H2Curtailed,
+            H1Sign = ReferenceEquals(sign.OwnerEntity, motion.H1Obstacle),
+            H2Sign = ReferenceEquals(sign.OwnerEntity, motion.H2Obstacle)
+        });
+    }
+
+    private static string Digest<T>(T value) =>
+        Convert.ToHexString(SHA256.HashData(JsonSerializer.SerializeToUtf8Bytes(value)));
 
     private static object SampleActor(EntityScriptProxy actor) => new
     {

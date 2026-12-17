@@ -7225,6 +7225,83 @@ hors axe depuis une vraie entrée, vérifier lecture,
 fermeture et reprise ; les branches actives, la revisite
 et la sauvegarde restent non exercées. Aucun port livré.
 
+## T2.2.124 : différentiel natif/legacy du panneau 3 de la carte 16
+
+Deux builds à partir de `b506cffd` rejouent les prises sud alignée
+`(276,287,64)` et hors axe `(282,287,64)` au vrai pad. Le second
+ajoute uniquement `16/Entities/3/F:130 @572 → Shared_S040` au
+sélecteur (`0x28`, mode 0 sans rotation). Les deux tests exigent
+en legacy exactement `F 0x0D @572` et `F 0xFF @575` au tick 6,
+et en natif **aucune** instruction F. Après ces preuves, seuls
+ces deux événements exacts sont masqués dans la comparaison ;
+les F voisins `@576/@580` restent absents.
+
+| Prise sud | États identiques | Fin du rejeu |
+|---|---:|---|
+| Alignée | 98 (0–97) | Recul à `(276,279.8125,64)` ; `B @220` attend toujours. |
+| Hors axe | 113 (0–112) | Après recul, `B @220` atteint la pause `@222` au tick 108. Au tick 111, chien absent : `@233` saute à l'effacement `@252` de `G0x01C6` déjà clair, sans atteindre `@236/@246`. |
+
+Dans les deux prises, contact H2 exclusif à 6, latch sous Carré,
+`Shared_S040_p0` en `MenuOpen` sans `MessageBox`, fermeture à 95
+avec contrôle libre et recul au pad à 97. La direction reste
+à `0` dans les deux builds : elle est déjà alignée dans la
+première prise et diffère de `0x1E` vers le héros dans la
+seconde. Les traces ordonnées restantes concordent, dont
+`A:130 @74` du record 2 qui pose uniquement `T0x80B5` et
+`B @320` qui modifie le sol distant `(45,11)` de `0x90` à
+`0x10`. Aucun autre changement de banque, aucune naissance
+ni transition.
+
+### Rejouer le différentiel
+
+`$export` désigne l'export local en lecture seule. La variable
+de test ne règle que l'attente de trace des deux prises sud ;
+le différentiel permanent de 16/4 reste indépendant et passe
+dans les deux builds.
+
+```powershell
+function Measure-Map16Sign3([int]$expectNative) {
+    dotnet build .\alundra-casaengine-project-converter.slnx --nologo -v:q --no-restore -clp:ErrorsOnly | Out-Host
+    if ($LASTEXITCODE) { throw 'Compilation échouée' }
+    $run = dotnet test .\Alundra.Tests --no-build -e "ALUNDRA_DIALOGUE_TEST_EXPORT=$export" `
+        -e "ALUNDRA_MAP16_SIGN3_EXPECT_NATIVE=$expectNative" `
+        --filter 'FullyQualifiedName~Map16SignQualificationTests' --logger 'console;verbosity=detailed'
+    if ($LASTEXITCODE) { $run | Out-Host; throw 'Rejeu des panneaux échoué' }
+    $run | ForEach-Object {
+        if ($_ -cmatch '^\s*(map16-sign3-(?:276|282)-(?:trace|frames)=[0-9A-F]{64})\s*$') { $Matches[1] }
+    } | Sort-Object
+}
+$legacy = @(Measure-Map16Sign3 0)
+# Ajouter (16, 3, 130) => (0x28, ImmediateMenuMode, FaceHero: false)
+# au sélecteur d'EventProgramRunner.ImmediateLocalDialogues.cs.
+$native = @(Measure-Map16Sign3 1)
+if ($legacy.Count -ne 4 -or $native.Count -ne 4 -or ($legacy -join "`n") -cne ($native -join "`n")) {
+    throw 'Empreintes différentes ou manquantes'
+}
+# Retirer le tuple et relancer Measure-Map16Sign3 1 (échec attendu).
+```
+
+```text
+map16-sign3-276-frames=555F47537A502F141D6E0095334D047CC66B7B6D55A6669A50D6382F878BD0FC
+map16-sign3-276-trace=AD1D1392B56A931EDACA5B0A391D39BC703ADB718D9078BE79E5D2B9862AC01E
+map16-sign3-282-frames=856D123B95622601894E24AD922AE71A34D5E29E764A64B5F6852235AE86DB7B
+map16-sign3-282-trace=9C523AFABE379026B81AEEE5540A4C5695D2EFC12BAC02FDFEFC24FDA4324EEB
+```
+
+Après retrait et reconstruction, les deux attentes natives
+échouent sur `Assert.Empty` avec exactement les deux F du tick 6 ;
+le banc ouest réussit encore. Sans le tuple, les **28 tests
+ciblés** passent avec l'attente legacy, dont les 25 cas
+`ExportedEntryOutsideSharedMenuPortStaysInterpreted`. Le census
+de T2.2.121 ne change pas : 31/56 natifs, 25 exclusions dont
+16/3 et 358/12.
+
+**Recette en jeu en attente (🧪)** : rejoindre le panneau depuis
+une vraie entrée, vérifier les branches actives avec leurs
+prérequis gagnés en jeu, puis la revisite, la sauvegarde et le
+rechargement. Le différentiel ne couvre que les deux prises
+mesurées ; aucun port livré.
+
 ## Reproduire sans publier le rapport brut
 
 Dans PowerShell, depuis le dépôt, désigner l’export autorisé. Les

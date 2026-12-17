@@ -1091,6 +1091,13 @@ Faire du `.yarn` la seule source d'auteur des dialogues et remplacer les événe
 - Tests/docs uniquement ; garder les 25 exclusions dont 358/12. Recette en jeu séparée et un commit sans port ni push.
 - Validation : contact exclusif à 6, direction 0 face à une direction calculée `0x1E`, F `@572/@575` et `Shared_S040_p0` en `MenuOpen` seul ; contrôle libre à la fermeture 95. L'attente neutre atteint `@222` au tick 108 et l'effacement de `G0x01C6` déjà clair au tick 111. Build et 28 tests ciblés réussis. [Recette en jeu en attente](../../docs/event-entry-census.md#t22123--lecture-legacy-hors-axe-du-panneau-3-de-la-carte-16).
 
+#### 🧪 T2.2.124 — Comparer les deux dispatchs du panneau 3 de la carte 16
+
+- Départ `b506cffd`. Comparer les prises sud alignée et hors axe dans deux vrais builds ; n'ajouter que temporairement `16/Entities/3/F:130 → Shared_S040` (`0x28`, mode 0 sans rotation).
+- Comparer les états à chaque échantillon et les traces ordonnées ; ne masquer que F `@572/@575` au tick 6 après preuve de leur présence exacte en legacy et de leur absence en natif. Garder le différentiel permanent du panneau 4 indépendant de l'attente de test.
+- Retirer le tuple, reconstruire et vérifier les deux échecs de l'attente native puis la sélection ciblée avec les 25 exclusions dont 358/12. Recette en jeu séparée ; un commit tests/docs sans port ni push.
+- Validation : traces ordonnées et 98 états alignés / 113 hors axe concordent après le seul masque F du tick 6 ; `B @222` puis l'effacement idempotent de `G0x01C6` concordent hors axe. Les deux attentes natives échouent comme prévu après retrait et le banc ouest passe toujours. Build final et 28 tests ciblés réussis. [Recette en jeu en attente](../../docs/event-entry-census.md#t22124--différentiel-natiflegacy-du-panneau-3-de-la-carte-16).
+
 ### ⏳ T2.3 — Porter les comportements IA restants par famille
 
 - Objectif : remplacer la part d'IA qui dépend encore des programmes PSX, sans réécrire les handlers natifs qui conviennent.

@@ -80,6 +80,7 @@ T2.2.120 : [différentiel du panneau 4 de la carte 16](../docs/event-entry-censu
 T2.2.121 : [seul le F du panneau 4 de la carte 16 devient natif](../docs/event-entry-census.md#t22121--seul-le-f-du-panneau-4-de-la-carte-16-devient-natif) ; différentiel permanent jusqu'à l'effacement de `G0x01C6` déjà clair, 31 natifs sur 56 et 25 exclusions. Approche sud de 16/3 bornée, non exercée ; recette en jeu en attente (🧪).
 T2.2.122 : [première lecture legacy du panneau 3 de la carte 16](../docs/event-entry-census.md#t22122--première-lecture-legacy-du-panneau-3-de-la-carte-16) ; contact sud exclusif et contrôle rendu à la fermeture. Direction déjà alignée ; une approche hors axe est bornée, non exercée. Différentiel 16/4 et exclusion 358/12 conservés (🧪).
 T2.2.123 : [lecture legacy hors axe du panneau 3 de la carte 16](../docs/event-entry-census.md#t22123--lecture-legacy-hors-axe-du-panneau-3-de-la-carte-16) ; direction 0 conservée malgré `0x1E` vers le héros, et attente B sortie sans branche active. Bancs précédents et exclusion 358/12 conservés ; recette en jeu en attente (🧪).
+T2.2.124 : [différentiel du panneau 3 de la carte 16](../docs/event-entry-census.md#t22124--différentiel-natiflegacy-du-panneau-3-de-la-carte-16) ; traces et états concordants pour les deux prises sud. Deux échecs natifs vérifiés après retrait du tuple ; différentiel 16/4 et 25 exclusions conservés. Recette en jeu en attente (🧪).
 
 | Fichier | Sujet | Reste à faire |
 |---|---|---|
