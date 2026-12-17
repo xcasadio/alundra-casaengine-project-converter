@@ -602,6 +602,47 @@ corps C et F correspondent au graphe. Pour 8, 162 et 372, suivre
 aussi les branches des sources et des entrées des nouveaux acteurs,
 puis résoudre les nœuds dans le catalogue, la source et l’asset.
 
+## T2.2.24 : deux paires natives sur la carte 162
+
+Seuls `162/Entities/4/C:131 F:130` (bit temporaire 3, `M162_S002`)
+et `162/Entities/13/C:135 F:134` (bit 13, `M162_S007`) passent en
+C#. Les 23 entrées locales ont été relues : aucun autre chemin
+ne rejoint les corps retenus ni n’accède à leurs bits dans les
+scripts ou dialogues recensés. Les naissances de B:130 visent
+0, 1 et 2, et le changement de contexte de B:135 vise 2 ; ni les
+slots de 4 et 13 ni leurs nœuds ne sont réaffectés. Les deux nœuds
+sont présents dans la source et l’asset Yarn compilé. La CLI T2.1
+a bien généré deux F à écriture unique suivie d’un retour ; les
+brouillons ont été supprimés et les comportements C/F n’ont pas
+été modifiés.
+
+Le différentiel passe par le vrai `RunMapEventsPass` sur un B
+synthétique : trois appels de naissance créent les records 0, 1
+et 2 dans le faux monde, avec leur marqueur de tick de naissance,
+puis B ouvre une autre boîte. Les deux paires C/F sont comparées
+avec le legacy : le signal reste présent pendant la pause, C
+efface et verrouille avant la tentative, retente l’ouverture
+seule pendant la contention, puis attend sa propre fermeture
+avant de rendre le contrôle. Les gardes laissent les six couples
+bloqués en legacy, y compris ceux des voisins créés en 162, et
+refusent les octets C/F échangés. La fixture injecte les
+naissances et l’occupation de la boîte ; elle ne rejoue pas les
+préconditions ni l’ordre complet du B réel.
+
+Le delta est de **+4 références natives sur 23** en 162 ;
+19 restent interprétées. Sur les 36 couples du relevé dynamique,
+seuls les deux qualifiés sont portés. Les six blocages et les
+28 couples seulement inventoriés restent inchangés, tout comme
+le compagnon et l’exclusion distincte de 194/1.
+
+**Recette en jeu non exécutée (🧪).** En 162, confirmer le
+chargement et le nœud attendu des records 4 et 13. Avec et sans
+la séquence voisine, valider la pause avant effacement, la
+reprise à l’ouverture dès que la boîte est libre et la
+restitution du contrôle après fermeture ; refaire après
+revisite. Observer les naissances 0, 1 et 2 sans supposer
+qu’elles ont lieu à chaque passage ni qu’elles sont portées.
+
 ## Reproduire sans publier le rapport brut
 
 Dans PowerShell, depuis le dépôt, désigner l’export autorisé. Les

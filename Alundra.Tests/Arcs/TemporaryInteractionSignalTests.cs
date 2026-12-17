@@ -1,12 +1,14 @@
 #nullable enable
 using System;
 using System.Collections.Generic;
+using Alundra.Dialogues;
 using Alundra.Entities;
 using Alundra.Events;
 using Alundra.Hero;
 using Alundra.Maps;
 using Alundra.Session;
 using Alundra.Tests.Support;
+using CasaEngine.Framework.AI.Navigation;
 using CasaEngine.Framework.Scene.Entities;
 using Xunit;
 
@@ -14,12 +16,16 @@ namespace Alundra.Tests.Arcs;
 
 public sealed class TemporaryInteractionSignalTests
 {
-    private const int C = ScriptHelper.ProgramCTick, F = ScriptHelper.ProgramFInteract;
+    private const int B = ScriptHelper.ProgramBMap, C = ScriptHelper.ProgramCTick, F = ScriptHelper.ProgramFInteract;
     private const int WaitPc = 1, PausePc = 4, ClearPc = 5, OpenPc = 14, ClosePc = 17, TriggerPc = 24, EndPc = 29;
+    private const int BirthPc = EndPc + 1, NeighborEventProgram = 130;
+    private const string NeighborDialogue = "Shared_S000";
     private const uint OtherControl = GameState.PlayerControlBits.ForcedWeapon, Lock = GameState.PlayerControlBits.ControlLocked;
     private const uint Neighbor = 1u << 7;
 
     [Theory]
+    [InlineData(162, 4, 131, 130, 3, 2)]
+    [InlineData(162, 13, 135, 134, 13, 7)]
     [InlineData(169, 0, 131, 129, 0, 4)]
     [InlineData(170, 3, 131, 132, 0, 0)]
     [InlineData(175, 1, 131, 130, 1, 2)]
@@ -106,9 +112,18 @@ public sealed class TemporaryInteractionSignalTests
 
         OnBoth(s =>
         {
-            s.Dialogue.IsOpen = true;
+            if (map == 162)
+            {
+                s.RunNeighborBirthEvent();
+            }
+            else
+            {
+                s.Dialogue.IsOpen = true;
+            }
+
             s.OfferInteraction();
         });
+        Assert.Equal(legacy.Observe(), native.Observe());
         Step(F);
         Assert.Equal(ClearPc, legacy.Actor.EventProgramState.CodeIndex);
         Step(C);
@@ -237,6 +252,12 @@ public sealed class TemporaryInteractionSignalTests
     }
 
     [Theory]
+    [InlineData(8, 9, 130, 131)]
+    [InlineData(162, 0, 132, 131)]
+    [InlineData(162, 1, 133, 132)]
+    [InlineData(162, 2, 134, 133)]
+    [InlineData(162, 4, 130, 131)]
+    [InlineData(162, 13, 134, 135)]
     [InlineData(169, 0, 129, 131)]
     [InlineData(170, 3, 132, 131)]
     [InlineData(175, 1, 130, 131)]
@@ -244,6 +265,8 @@ public sealed class TemporaryInteractionSignalTests
     [InlineData(194, 1, 130, 130)]
     [InlineData(195, 3, 132, 132)]
     [InlineData(364, 0, 130, 129)]
+    [InlineData(372, 1, 130, 129)]
+    [InlineData(372, 2, 131, 130)]
     [InlineData(375, 1, 130, 130)]
     [InlineData(375, 4, 133, 130)]
     [InlineData(377, 0, 1, 1)]
@@ -257,9 +280,11 @@ public sealed class TemporaryInteractionSignalTests
         Assert.Equal((F, TriggerPc), scene.Trace[0]);
     }
 
-    private sealed class Scene : IScriptHost
+    private sealed class Scene : IScriptHost, IEntityWorldContext
     {
         private readonly uint _temporaryFlag;
+        private readonly List<EntityScriptProxy> _spawned;
+        private int _neighborDialogueOpens;
 
         public Scene(bool native, int map, int record, int tickProgram, int interactProgram, int flag, int node, GameState? gameState = null)
         {
@@ -268,19 +293,24 @@ public sealed class TemporaryInteractionSignalTests
             Actor = new EntityScriptProxy { ScriptHost = this, Status = EntityStatus.Normal, EntityRefId = record, ForceX = 91, TargetDirection = 15 };
             Actor.ProgramIndexes[C] = tickProgram;
             Actor.ProgramIndexes[F] = interactProgram;
-            var world = new SpeakerRig.Context { PlayerEntity = Player };
-            world.Spawned.AddRange([Player, Actor]);
-            int count = Math.Max(tickProgram & 0x7f, interactProgram & 0x7f) + 1;
+            _spawned = [Player, Actor];
+            int count = Math.Max(Math.Max(tickProgram & 0x7f, interactProgram & 0x7f), NeighborEventProgram & 0x7f) + 1;
             var ends = new int[count];
             var triggers = new int[count];
             Array.Fill(ends, EndPc);
             Array.Fill(triggers, TriggerPc);
+            var mapEvents = (int[])ends.Clone();
+            if (map == 162)
+            {
+                mapEvents[NeighborEventProgram & 0x7f] = BirthPc;
+            }
+
             string localNode = $"M{map}_S{node:000}";
             Runner = new EventProgramRunner(new EventProgramDocument
             {
                 MapIndex = map,
                 EventCodesATable = ends,
-                EventCodesBTable = ends,
+                EventCodesBTable = mapEvents,
                 EventCodesCTable = new int[count],
                 EventCodesDTable = ends,
                 EventCodesETable = ends,
@@ -291,28 +321,42 @@ public sealed class TemporaryInteractionSignalTests
                     0x01, 0x36, flag, 0x80, 0x00, 0x06, flag, 0x80, 0x10, 0x27, 0x59, 0x81, 0, 0x01,
                     0x0D, 0x80 | node, 1, 0x39, 0x11, 0x02, 238, 255, 0xFF, 0xFF,
                     0x05, flag, 0x80, 0x01, 0xFF, 0xFF,
+                    0x01, 0x2D, 0, 0x2D, 1, 0x2D, 2, 0x0D, 0, 1, 0xFF,
                 ],
-            }, GameState, world)
+            }, GameState, this)
             {
                 TemporaryInteractionDialoguesEnabled = native,
                 MapDialogueAsset = DialogueTestAssets.SinglePage("Fixture", "Synthetic", localNode),
+                SharedDialogueAsset = map == 162 ? DialogueTestAssets.SinglePage("Neighbor", "Synthetic", NeighborDialogue) : null,
             };
             Runner.TraceSink = step => Trace.Add((step.ProgramSlot, step.CodeIndex));
             Dialogue = new FakeDialogueDirector
             {
                 OnOpenSpeaker = speaker =>
                 {
-                    Assert.Same(Actor, speaker);
-                    Attempts.Add((Requested, GameState.PlayerControlFlags, Actor.TargetDirection, Player.TargetAnimationId));
+                    if (!ReferenceEquals(Player, speaker))
+                    {
+                        Assert.Same(Actor, speaker);
+                        Attempts.Add((Requested, GameState.PlayerControlFlags, Actor.TargetDirection, Player.TargetAnimationId));
+                    }
                 },
                 OnOpen = (asset, title, mode) =>
                 {
-                    Assert.Same(Runner.MapDialogueAsset, asset);
-                    Opens.Add((title, mode, Requested, GameState.PlayerControlFlags));
+                    if (title == NeighborDialogue)
+                    {
+                        Assert.Same(Runner.SharedDialogueAsset, asset);
+                        Assert.Equal(1, mode);
+                        _neighborDialogueOpens++;
+                    }
+                    else
+                    {
+                        Assert.Same(Runner.MapDialogueAsset, asset);
+                        Opens.Add((title, mode, Requested, GameState.PlayerControlFlags));
+                    }
+
                     Dialogue.IsOpen = true;
                 },
             };
-            world.DialogueDirector = Dialogue;
         }
 
         public EventProgramRunner Runner { get; }
@@ -327,6 +371,11 @@ public sealed class TemporaryInteractionSignalTests
         public EntityScriptProxy? ActiveCollisionEntity { get; set; }
         public HeroController? PlayerController => null;
         public IReadOnlyList<EntityScriptProxy> Collidables => Array.Empty<EntityScriptProxy>();
+        IReadOnlyList<EntityScriptProxy> IEntityWorldContext.SpawnedEntities => _spawned;
+        EntityScriptProxy IEntityWorldContext.PlayerEntity => Player;
+        EntityScriptProxy? IEntityWorldContext.EntityFollowedByCamera { get; set; }
+        NavigationGrid2D? IEntityWorldContext.NavigationGrid => null;
+        IDialogueDirector IEntityWorldContext.DialogueDirector => Dialogue;
         public bool Requested => (GameState.GetFlag(_temporaryFlag) & (1u << (int)(_temporaryFlag & 31))) != 0;
         public (int, int, int, int, int) PlayerForces => (Player.ForceStepY, Player.ForceStepX, Player.ForceY, Player.ForceX, Player.ForceZ);
 
@@ -351,6 +400,39 @@ public sealed class TemporaryInteractionSignalTests
             Actor.TickPrograms();
         }
 
+        public void RunNeighborBirthEvent()
+        {
+            var mapEvent = new MapEvent
+            {
+                Id = 1, X2 = int.MaxValue, Y2 = int.MaxValue,
+                ProgramBMap = NeighborEventProgram, OriginalProgramBMap = NeighborEventProgram,
+            };
+            Trace.Clear();
+            WorldProxy.RunMapEventsPass(Player, [mapEvent], Runner, GameState.PlayerControlFlags);
+            Assert.All(Trace, step => Assert.Equal(B, step.Slot));
+            Assert.Equal(5, _spawned.Count);
+            for (var i = 0; i < 3; i++)
+            {
+                var newborn = _spawned[i + 2];
+                Assert.Equal(i, newborn.EntityRefId);
+                Assert.Equal(EntityStatus.Loaded, newborn.Status);
+                Assert.True(newborn.JoinsBirthTick);
+            }
+
+            Assert.Equal(1, _neighborDialogueOpens);
+            Assert.True(Dialogue.IsOpen);
+        }
+
+        EntityScriptProxy IEntityWorldContext.SpawnEntityByRecordId(EntityScriptProxy logicEntity, int entityRecordId)
+        {
+            Assert.Same(Player, logicEntity);
+            var newborn = new EntityScriptProxy { EntityRefId = entityRecordId, Status = EntityStatus.Loaded };
+            _spawned.Add(newborn);
+            return newborn;
+        }
+
+        void IEntityWorldContext.SetForcedCameraLookAt(int x, int y, int z) => throw new NotSupportedException();
+        void IEntityWorldContext.DestroyEntity(EntityScriptProxy entity) => throw new NotSupportedException();
         public int LogicTicksThisFrame(float elapsedTime) => 1;
         public void DestroyEntity(EntityScriptProxy entity, int effectId) => throw new NotSupportedException();
     }

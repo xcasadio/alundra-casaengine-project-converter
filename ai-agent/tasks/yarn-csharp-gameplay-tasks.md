@@ -309,6 +309,14 @@ Faire du `.yarn` la seule source d'auteur des dialogues et remplacer les événe
 - Commit : `docs(gameplay): qualify dynamic sites for temporary dialogue migration`
 - Note de validation : [inventaire, trois cas et limites](../../docs/event-entry-census.md#t2223--qualification-des-naissances-de-la-famille). 36 couples, 259 sites et 31 cibles directes reconfirmés ; 162/4 et 162/13 sont admissibles statiquement pour un prochain lot, six autres couples examinés restent bloqués et 28 sont inventoriés sans qualification. Les deux F admissibles passent le traducteur et 172 tests synthétiques passent. Aucun port, changement de l’export ou recette en jeu ; 194/1 et les références non résolues restent inchangés, T2.3 non commencé.
 
+#### 🧪 T2.2.24 — Porter les deux paires qualifiées de la carte 162
+
+- Seuls tuples du calque `Entities` : `162/4/C:131 F:130` (bit temporaire 3, `M162_S002`) et `162/13/C:135 F:134` (bit temporaire 13, `M162_S007`).
+- Relecture des 23 entrées : `MapEvents/1/B:130` ne crée que 0, 1 et 2 ; aucun autre chemin dans les corps retenus, accès recensé à leurs bits ou réaffectation de leurs slots. Nœuds Yarn et graphe T2.2.21 reconfirmés ; les deux F ont été traduits et relus.
+- Validation : garder l’action F, l’automate C et les gardes exactes ; exercer naissance des voisins par B, boîte occupée, reprise locale et non-capture en différentiel. Les autres cas bloqués ou non qualifiés restent legacy.
+- Commit : `feat(gameplay): port two qualified map 162 dialogue pairs`
+- Note de validation : [preuves, différentiel avec naissances et recette](../../docs/event-entry-census.md#t2224--deux-paires-natives-sur-la-carte-162). Les deux F ont passé le vrai traducteur ; build réussi et 647 tests ciblés passent. 4 références sur 23 passent au natif ; les six cas bloqués et les 28 non qualifiés restent legacy. Recette en jeu restante, export inchangé, compagnon conservé et T2.3 non commencé.
+
 ### ⏳ T2.3 — Porter les comportements IA restants par famille
 
 - Objectif : remplacer la part d'IA qui dépend encore des programmes PSX, sans réécrire les handlers natifs qui conviennent.
