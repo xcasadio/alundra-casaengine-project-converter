@@ -1,7 +1,10 @@
 #nullable enable
+using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Security.Cryptography;
+using System.Text.Json;
 using Alundra.Ai.Items;
 using Alundra.Cameras;
 using Alundra.Combat;
@@ -45,13 +48,21 @@ public sealed class CoastSignQualificationTests(ITestOutputHelper output)
     }
 
     [Fact]
-    public void Map407SelectsTheInterpretedEastSignAroundTheBombRelayAndOnRevisit()
+    public void Map407EastSignMatchesTheExpectedDispatchAroundTheBombRelayAndOnRevisit()
     {
+        bool expectNative = Environment.GetEnvironmentVariable("ALUNDRA_MAP407_EAST_EXPECT_NATIVE") switch
+        {
+            null or "0" => false,
+            "1" => true,
+            var value => throw new InvalidOperationException($"ALUNDRA_MAP407_EAST_EXPECT_NATIVE must be 0 or 1, not '{value}'."),
+        };
         var export = DialogueTestAssets.FindExportRoot();
         var page = ReadSignPage(export, East);
-        var visits = RunVisits(export, East, page, dispatchEnabled: true);
+        var visits = RunVisits(export, East with { Native = expectNative }, page, dispatchEnabled: true);
         var direction = visits.First.Takes[0].DirectionAtContact;
         Assert.All(visits.First.Takes.Concat(visits.Revisit.Takes), take => Assert.Equal(direction, take.DirectionAtContact));
+        output.WriteLine($"map407-east-first={VisitDigest(visits.First)}");
+        output.WriteLine($"map407-east-revisit={VisitDigest(visits.Revisit)}");
     }
 
     private static string ReadSignPage(string export, SignSite site)
@@ -279,7 +290,7 @@ public sealed class CoastSignQualificationTests(ITestOutputHelper output)
         output.WriteLine($"Sign {site.Record} at {Position(sign)}: contact {contactPosition} from {start}, "
             + $"selected at frame {frame} after {frame - startFrame} north ticks, closed by frame {closed}, "
             + $"control checked at {arc.Frame}, direction {direction}.");
-        return new SignTake(frame, closed, sign.EntityRefId, contact, Pose(sign)!, direction, menuControl, page);
+        return new SignTake(frame, closed, frame - startFrame, sign.EntityRefId, contact, Pose(sign)!, direction, menuControl, page);
     }
 
     private static Visit CaptureVisit(ArcRun arc, SignSite site, SignTake[] takes, List<FrameState> frames,
@@ -290,9 +301,14 @@ public sealed class CoastSignQualificationTests(ITestOutputHelper output)
         bool IsSignF(ArcInstruction t) => t.Slot == F && t.ProgramStart == site.Pc;
         bool IsTakeFrame(ArcInstruction t) => takes.Any(take => take.Frame == t.Frame);
         Assert.DoesNotContain(arc.Trace, t => IsSignF(t) && !IsTakeFrame(t));
-        var trace = site.Native ? arc.Trace.Where(t => !(IsSignF(t) && IsTakeFrame(t))) : arc.Trace;
-        return new Visit(trace.ToArray(),
+        return new Visit(arc.Trace.Where(t => !(IsSignF(t) && IsTakeFrame(t))).ToArray(),
             takes, frames.ToArray(), relay.ToArray(), falseChecks);
+    }
+
+    private static string VisitDigest(Visit visit)
+    {
+        var bytes = JsonSerializer.SerializeToUtf8Bytes(visit, new JsonSerializerOptions { IncludeFields = true });
+        return Convert.ToHexString(SHA256.HashData(bytes));
     }
 
     private static void AssertSameVisit(Visit legacy, Visit native)
@@ -306,7 +322,7 @@ public sealed class CoastSignQualificationTests(ITestOutputHelper output)
 
     private sealed record SignSite(int Record, int Program, int Pc, int Operand, int ApproachX, int ApproachY, bool Native);
     private sealed record Visit(ArcInstruction[] Trace, SignTake[] Takes, FrameState[] Frames, RelayObservation[] Relay, int FalseChecks);
-    private sealed record SignTake(int Frame, int Closed, int Owner, ActorPose Contact, ActorPose Sign,
+    private sealed record SignTake(int Frame, int Closed, int ApproachTicks, int Owner, ActorPose Contact, ActorPose Sign,
         uint DirectionAtContact, uint MenuControl, string Page);
     private sealed record FrameState(int Frame, uint Control, bool DialogueOpen);
     private sealed record RelayObservation(string Step, int Frame, ActorPose Hero, ActorPose? Bomb, ActorPose? Child,

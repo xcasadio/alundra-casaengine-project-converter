@@ -17,6 +17,7 @@ T2.2.57 : [relevé de 9, 20 et 407 ; seul le panneau ouest de 407 est rejoué](.
 T2.2.58 : [différentiel du panneau ouest de 407](../docs/event-entry-census.md#t2258--différentiel-natiflegacy-du-panneau-ouest-de-407) concluant ; activation retirée, recette en jeu en attente (🧪).
 T2.2.59 : [seul le F du panneau ouest de 407 devient natif](../docs/event-entry-census.md#t2259--seul-le-f-du-panneau-ouest-de-407-devient-natif) ; différentiel permanent, 20 natifs sur 56 et 36 exclusions. Panneau est non activé ; recette en jeu en attente (🧪).
 T2.2.60 : [panneau est de 407 qualifié au pad autour du relais](../docs/event-entry-census.md#t2260--qualification-au-pad-du-panneau-est-de-407) ; toujours interprété, différentiel temporaire proposé séparément, recette en jeu en attente (🧪).
+T2.2.61 : [différentiel du panneau est de 407](../docs/event-entry-census.md#t2261--différentiel-natiflegacy-du-panneau-est-de-407) concluant ; activation retirée, port proposé séparément, recette en jeu en attente (🧪).
 
 | Fichier | Sujet | Reste à faire |
 |---|---|---|

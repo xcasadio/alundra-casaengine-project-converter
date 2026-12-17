@@ -2896,6 +2896,99 @@ après le lancer, puis la collecte et l'état après une vraie
 sortie et un retour. Le harnais ne prouve ni la collecte, ni
 la persistance, ni le rendu. Aucun jeu ou éditeur n'a été lancé.
 
+## T2.2.61 : différentiel natif/legacy du panneau est de 407
+
+Deux builds du dispatch réel rejouent le scénario de T2.2.60
+sur le même export en lecture seule. La famille est activée par
+défaut dans les deux builds : seul `407/Entities/1/F:130 →
+Shared_S019` (`0x13`, mode 0 sans rotation) change de dispatch.
+Le panneau ouest reste natif et son différentiel permanent passe
+dans les deux builds.
+
+Les trois approches depuis `(928,570,96)` atteignent le record 1
+en trois ticks de Haut. Carré sélectionne ce record aux ticks
+3, 442 et 3 (revisite). La page est identique, la direction
+reste à 0, `MenuOpen` est distinct de `MessageBox` et le pad
+ferme le dialogue aux ticks 122, 561 et 122, avec le contrôle
+libre vérifié au tick suivant. L'interpréteur trace `0x0D @216`
+et `0xFF @219` à chacune de ces prises. Le natif ne trace aucun
+F à ces ticks. Le test refuse aussi toute trace du F cible
+hors des prises.
+
+Les empreintes SHA-256 couvrent les traces ordonnées avec leurs
+ticks, les prises (poses, record, durée d'approche, page,
+direction et fermeture), le contrôle et l'ouverture du dialogue
+à chaque tick, ainsi que les observations du relais et le témoin.
+Seul le slot F du PC de départ 216, aux trois ticks de prise
+vérifiés, est retiré de ces empreintes pour le panneau est.
+`B:129` (`0x37 @36`), `C:136` et les autres instructions
+restent dans la comparaison. Le vrai lancer au pad et la
+retraite concordent ; `0x95 @162` détecte l'explosion au
+tick 385, `0x8B @181` crée le record 9 au tick 410 et
+`0x8D @200` valide sa retombée au tick 438. Sans lancer,
+les 403 prédicats du témoin restent faux, sans naissance.
+
+### Rejouer les deux builds en isolant le seul tuple est
+
+Reprendre `$export` de T2.2.57. Le paramètre d'attente 0 ou 1
+ne change que les assertions du test, pas le dispatch du monde.
+Sur le code livré (tuple est absent), mesurer le legacy :
+
+```powershell
+function Measure-EastCoastVisit([int]$expectNative) {
+    dotnet build .\alundra-casaengine-project-converter.slnx --nologo -v:q --no-restore -clp:ErrorsOnly | Out-Host
+    if ($LASTEXITCODE) { throw 'Compilation échouée' }
+    $run = dotnet test .\Alundra.Tests --no-build -e "ALUNDRA_DIALOGUE_TEST_EXPORT=$export" `
+        -e "ALUNDRA_MAP407_EAST_EXPECT_NATIVE=$expectNative" `
+        --filter 'FullyQualifiedName~CoastSignQualificationTests' --logger 'console;verbosity=detailed'
+    $code = $LASTEXITCODE
+    $run | Out-Host
+    if ($code) { throw 'Replay Coast échoué' }
+    $run | ForEach-Object {
+        if ($_ -match '^\s*(map407-east-(?:first|revisit)=[0-9A-F]{64})\s*$') { $Matches[1] }
+    }
+}
+$legacy = @(Measure-EastCoastVisit 0)
+```
+
+Ajouter temporairement cette ligne au sélecteur partagé de
+`Alundra\Events\EventProgramRunner.ImmediateLocalDialogues.cs`,
+après le tuple ouest, sans autre modification :
+
+```csharp
+(407, 1, 130) => (0x13, ImmediateMenuMode, FaceHero: false),
+```
+
+```powershell
+$native = @(Measure-EastCoastVisit 1)
+if ($legacy.Count -ne 2 -or $native.Count -ne 2 -or ($legacy -join "`n") -cne ($native -join "`n")) {
+    throw 'Empreintes Coast est différentes ou manquantes'
+}
+```
+
+Les deux builds ont produit les mêmes empreintes :
+
+```text
+map407-east-first=1B8487DB92FA2EA324F3D79B0A0ADAA2B543A7FBBAF4E6ED2334A8F1CA77399F
+map407-east-revisit=A138E1978EFA763D44F2CFFB3AF461C6C0DFCCB1B867FCE9C59C9DB8EA86A145
+```
+
+Retirer la ligne même si la comparaison échoue, puis reconstruire
+et relancer le filtre de régression de T2.2.57, sans variable
+d'attente. Après retrait, demander le natif sur le test est seul
+échoue sur `0x0D @216` et `0xFF @219`, ce qui confirme le retour
+au legacy. Le build et les **400 tests ciblés** passent.
+Les 20 natifs sur 56 et les 36 exclusions restent inchangés,
+comme 9, 20 et 242. Aucun crochet de production n'est ajouté.
+
+**Limites et suite.** Les positions de départ et de lancer sont
+fournies ; le contact, le lancer et la retraite sont exercés au
+pad. La revisite est une scène reconstruite, pas une transition
+ni un rechargement de sauvegarde. Le trajet continu, la collecte,
+la persistance et le rendu restent à vérifier en jeu (🧪).
+Le résultat justifie de proposer séparément le port du seul
+`407/Entities/1/F:130` avec un différentiel permanent.
+
 ## Reproduire sans publier le rapport brut
 
 Dans PowerShell, depuis le dépôt, désigner l’export autorisé. Les

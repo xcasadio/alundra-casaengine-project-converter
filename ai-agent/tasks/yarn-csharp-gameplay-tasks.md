@@ -647,6 +647,13 @@ Faire du `.yarn` la seule source d'auteur des dialogues et remplacer les événe
 - Build et régressions ciblées. Distinguer déplacements fournis, chemin réellement parcouru et recette en jeu. 9, 20 et 242 restent inchangées.
 - Validation : build et 400 tests ciblés réussis. L'approche sud au pad atteint le record 1 en trois ticks ; les trois prises interprétées conservent la page, `MenuOpen`, la direction et la restitution du contrôle. Le record 9 naît et retombe ; le témoin ne le crée pas. [Mesures, procédure et limites](../../docs/event-entry-census.md#t2260--qualification-au-pad-du-panneau-est-de-407). Différentiel temporaire proposé dans un lot distinct ; recette en jeu en attente.
 
+#### 🧪 T2.2.61 — Comparer les dispatchs du panneau est de 407 sans activation livrée
+
+- Départ `55924fe5`. Comparer les deux builds du vrai dispatch pour le seul `407/Entities/1/F:130`, `Shared_S019` (`0x13`, mode 0 sans rotation). Retirer le tuple temporaire avant commit.
+- Rejouer les trois approches et lectures, le lancer, le cycle du record 9 et le témoin. Exclure seulement le F est aux prises, après vérification de sa présence legacy et de son absence native. Le différentiel permanent ouest et les slots B/C restent couverts.
+- Build et régressions ciblées après retrait ; recette en jeu en attente. Aucun port livré, aucun changement sur 9, 20 ou 242.
+- Validation : deux empreintes concordantes hors du seul F est aux trois prises. Panneau ouest, B/C, cycle du record 9 et témoin inchangés. Build et 400 tests ciblés réussis après retrait ; l'attente native échoue sur les deux instructions legacy. [Procédure et limites](../../docs/event-entry-census.md#t2261--différentiel-natiflegacy-du-panneau-est-de-407). Port du seul F est proposé séparément.
+
 ### ⏳ T2.3 — Porter les comportements IA restants par famille
 
 - Objectif : remplacer la part d'IA qui dépend encore des programmes PSX, sans réécrire les handlers natifs qui conviennent.
