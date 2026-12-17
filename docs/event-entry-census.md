@@ -8270,6 +8270,77 @@ en jeu en attente (🧪)** : accès depuis une vraie entrée,
 lecture et recul, rendus audio et visuel, branches actives,
 revisite et sauvegarde. Aucun port livré.
 
+## T2.2.140 : différentiel natif/legacy du panneau 20 de la carte 8
+
+Deux vrais builds reprennent le [même trajet au pad](#t22139--la-prise-sud-du-panneau-20-de-la-carte-8-atteint-le-contact)
+depuis `(870,448,96)`. Le second ajoute uniquement
+`8/Entities/20/F:129 @1428 → Shared_S026` (`0x1A`, mode 0 sans
+rotation). Le banc exige exactement `F 0x0D @1428` puis `F 0xFF @1431`
+au tick 7 en legacy et **aucune** instruction F en natif. Seules ces
+deux instructions exactes sont ensuite masquées ; le F voisin
+`@1432/@1435` reste absent dans les deux builds.
+
+Les **92 états** (0–91) et les **296 instructions ordonnées** restantes
+concordent. Même direction initiale `0xFFFFFFFF` (cible `0`), contact
+exclusif H2 à `Y=439` au septième pas, direction `0` contre `0x02`
+vers le héros, latch sous Carré et page `Shared_S026_p0` en `MenuOpen`
+sans `MessageBox`. Le contrôle revient à la fermeture (89), puis Bas
+recule le héros à `Y=439.8125` (91) et libère le latch sans réouverture.
+
+Les dix racines B et le seul C suivent les mêmes chemins, sans A,
+sans passage par `B @665`, `B @1285` ni `C @1397`, sans naissance
+des records 19, 9 ou 24 ni autre naissance d'entité. `B @710` crée
+l'effet de carte du record 0 à l'échantillon 1 ; c'est l'état du
+réservoir qui est comparé, pas le rendu. `G0x02BC` et `G0x0582`
+passent réellement de clair à posé, sans autre changement net de
+banque, sans écriture de cellule ni transition. Les 18 demandes
+audio dégradées concordent, sans preuve de restitution audio.
+
+### Rejouer le différentiel
+
+`$export` désigne l'export local en lecture seule. La variable ne règle
+que l'attente de trace de 8/20, sans effet sur le dispatch ni sur les
+bancs 12, 15 et 16. Les exclusions se testent sans le tuple temporaire.
+
+```powershell
+$benches = 'FullyQualifiedName~Map8SignQualificationTests|FullyQualifiedName~Map12SignQualificationTests|FullyQualifiedName~Map15SignQualificationTests|FullyQualifiedName~Map16SignQualificationTests'
+function Measure-Map8Sign20([int]$expectNative, [string]$filter = $benches) {
+    dotnet build .\alundra-casaengine-project-converter.slnx --nologo -v:q --no-restore -clp:ErrorsOnly | Out-Host
+    if ($LASTEXITCODE) { throw 'Compilation échouée' }
+    $run = dotnet test .\Alundra.Tests --no-build -e "ALUNDRA_DIALOGUE_TEST_EXPORT=$export" `
+        -e "ALUNDRA_MAP8_SIGN20_EXPECT_NATIVE=$expectNative" --filter $filter `
+        --logger 'console;verbosity=detailed'
+    if ($LASTEXITCODE) { $run | Out-Host; throw 'Rejeu des panneaux échoué' }
+    $run | ForEach-Object {
+        if ($_ -cmatch '^\s*(map8-sign20-(?:trace|frames)=[0-9A-F]{64})\s*$') { $Matches[1] }
+    } | Sort-Object
+}
+$legacy = @(Measure-Map8Sign20 0)
+# Ajouter (8, 20, 129) => (0x1a, ImmediateMenuMode, FaceHero: false)
+# au sélecteur d'EventProgramRunner.ImmediateLocalDialogues.cs.
+$native = @(Measure-Map8Sign20 1)
+if ($legacy.Count -ne 2 -or $native.Count -ne 2 -or ($legacy -join "`n") -cne ($native -join "`n")) {
+    throw 'Empreintes différentes ou manquantes'
+}
+# Retirer le tuple. Measure-Map8Sign20 1 (échec attendu), puis :
+Measure-Map8Sign20 0 "$benches|FullyQualifiedName~ImmediateLocalDialogueTests"
+```
+
+```text
+map8-sign20-frames=2E2BEBCA277250E42F670184C81055BB2D18ADEF6C70C532A3A5F8835F24EA39
+map8-sign20-trace=2172306B3F02B05ECB32D8B5807AFBF73303C98D7907955677E07A02BBD27016
+```
+
+Après retrait et reconstruction, seule l'attente native de 8/20
+échoue (`Assert.Empty`) sur les deux F du tick 7 : 331 réussites sur
+332. Avec l'attente legacy, les **332 tests ciblés** passent, dont
+les bancs 12, 15 et 16 et les 20 exclusions exactes, 8/20 et 358/12
+inclus. Aucun port livré.
+
+**Recette en jeu en attente (🧪)** : accès depuis une vraie entrée,
+rendu audio et visuel, branches actives avec leurs prérequis, revisite,
+sauvegarde et rechargement.
+
 ## Reproduire sans publier le rapport brut
 
 Dans PowerShell, depuis le dépôt, désigner l’export autorisé. Les

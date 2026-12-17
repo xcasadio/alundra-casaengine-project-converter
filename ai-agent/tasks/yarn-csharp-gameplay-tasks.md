@@ -1203,6 +1203,13 @@ Faire du `.yarn` la seule source d'auteur des dialogues et remplacer les événe
 - Tests/docs uniquement. Préserver les bancs natifs 12, 15 et 16 et les 20 exclusions dont 358/12 ; recette en jeu séparée et un commit sans port ni push.
 - Validation : balayage entier vérifié jusqu'à `Y=436.625`, contact exclusif au septième pas à `Y=439`, F legacy `@1428/@1431`, direction 0 contre `0x02`, fermeture à 89 et recul à 91. Effet de carte et changements `G0x02BC/G0x0582` observés, mais aucune naissance ni transition. Build et 332 tests ciblés réussis. [Recette en jeu en attente](../../docs/event-entry-census.md#t22139--la-prise-sud-du-panneau-20-de-la-carte-8-atteint-le-contact).
 
+#### 🧪 T2.2.140 — Comparer les deux dispatchs du panneau 20 de la carte 8
+
+- Départ `b736ffd9`. Rejouer la prise sud dans deux vrais builds ; ajouter temporairement le seul tuple `8/Entities/20/F:129 → Shared_S026` (`0x1A`, mode 0 sans rotation).
+- Comparer les états et les traces ordonnées en ne masquant que `F @1428/@1431` au tick 7, après preuve de leur présence exacte en legacy et de leur absence en natif.
+- Retirer le tuple, reconstruire et vérifier l'échec de l'attente native puis la sélection ciblée, dont les bancs natifs 12, 15 et 16 et les 20 exclusions dont 358/12. Recette en jeu séparée et un commit tests/docs sans port ni push.
+- Validation : 92 états et 296 instructions ordonnées concordent après le seul masque `F @1428/@1431` au tick 7. Effet de carte, deux flags persistants et 18 demandes audio dégradées concordent, sans naissance ni transition. Après retrait, seul le garde natif de 8/20 échoue sur la paire ; build final et 332 tests ciblés réussis, dont les 20 exclusions. [Recette en jeu en attente](../../docs/event-entry-census.md#t22140--différentiel-natiflegacy-du-panneau-20-de-la-carte-8).
+
 ### ⏳ T2.3 — Porter les comportements IA restants par famille
 
 - Objectif : remplacer la part d'IA qui dépend encore des programmes PSX, sans réécrire les handlers natifs qui conviennent.
