@@ -6578,6 +6578,55 @@ Build et 16 tests ciblés réussis (`Inoa221GateQualificationTests`,
 de 357, trajet vers 359, sauvegarde, écriture de `G0x0038`,
 chargement via `GameManager` ou port du coffre 358/12.
 
+## T2.2.114 : de Jess au bord du portail interne de 358
+
+**Une seule variante, en amont du contact.** Le banc T2.2.113
+reste autonome. Le nouveau rejoue la même demande `220/B @105`
+et reconstruit 358 à `(900,168,32)`, animation/direction/effet 0,
+avec `G0x0036/0037/0039/003A/003B` seuls. Avant le pad, le banc
+mesure les volumes réels : la boîte du héros fait `21×15×32`
+avec un décalage local `(0.5,0.5,16)` ; celle de Jess fait
+`20×14×32`, décalage `(0,0,16)`, en `(912,200,32)`.
+À Y183.4375, le bord nord du héros est déjà dans la rangée 11.
+En tournant à droite, la dérive au sud porte son bord à Y192.25,
+à 0.75 pixel de Jess. Une fois X938 atteint, le bord ouest du
+héros est au moins à X928, à 6 pixels du bord est de Jess.
+Ces marges dépassent celle du contrôleur ; le champ de collision
+confirme le sol à Z32 sous les enveloppes. Le retour par la rangée
+18 rejoint la colonne 36 et la rampe déjà bornée.
+
+| Pad | Budget | Échantillon et pose mesurés |
+|---|---:|---|
+| Droite | 18 | 11, `(923.15625,168,32)` |
+| Bas | 14 | 21, `(924.375,183.4375,32)`, avant contact |
+| Droite | 12 | 28, `(940.21875,184.25,32)` |
+| Bas | 76 | 95, `(941.4375,292.3125,32)`, Jess dégagé |
+| Gauche | 34 | 122, `(876.84375,293.125,32)` |
+| Bas | 54 | 168, `(875.625,367.0625,32)` |
+| Droite | 43 | 199, `(949,367.875,0)`, tuile `(39,22,0)` |
+
+**Premier obstacle et limite.** Le dernier pas est réduit de
+`2.4375` à `1.46875` pixels sans contact d'entité, au bord
+de la colonne 40 (hauteur 6 et masque bloquant sur les rangées
+22–23). À l'échantillon 199, les attributs du héros valent
+`0x8004` sur la tuile de `358/Portals/2` ; le bit trou était
+clair à l'échantillon précédent. Le détecteur lit les attributs
+avant le déplacement du tick, et les sondes du sol les mettent
+à jour ensuite. **Aucune demande n'est en attente à l'arrêt** ;
+aucun tick supplémentaire n'est joué. La recette manuelle doit
+vérifier le tick suivant depuis cette pose, sans imposer de
+déplacement. La continuité de la route reste non qualifiée,
+sans preuve que le portail soit inaccessible.
+
+`B @53` attend `G0x0038` jusqu'au tick 158 puis sort de sa zone ;
+le B global réitère sa fin. Aucun C, F, latch, contact de Jess,
+spawn ni verrou ; le warp n'est pas désactivé et les cinq
+persistants restent inchangés. Build et 17 tests ciblés réussis
+(`Inoa221GateQualificationTests`, `SharedMenuSpawnQualificationTests`,
+`Inoa358ChestApproachTests`). **Recette en jeu en attente (🧪)** :
+aucun transport interne, chargement `GameManager`, trajet
+357/359, sauvegarde ni coffre 358/12 qualifié.
+
 ## Reproduire sans publier le rapport brut
 
 Dans PowerShell, depuis le dépôt, désigner l’export autorisé. Les

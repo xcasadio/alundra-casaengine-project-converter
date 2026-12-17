@@ -1020,6 +1020,13 @@ Faire du `.yarn` la seule source d'auteur des dialogues et remplacer les événe
 - Aucun coffre, chargement de 357, injection ou changement de production. Tests ciblés si le trajet est exercé ; recette en jeu séparée et un commit sans push.
 - Validation : arrivée reconstruite avec `G0x0036/0037/0039/003A/003B` seuls. La route sud bornée par le terrain s'arrête au contact du record 0 à l'échantillon 22, sans demande de portail. B local attend toujours `G0x0038`, B global a terminé hors zone. Build et 16 tests ciblés réussis. [Recette en jeu en attente](../../docs/event-entry-census.md#t22113--premier-contact-sur-le-trajet-sud-de-358).
 
+#### 🧪 T2.2.114 — Borner le dégagement de Jess sur 358
+
+- Départ `4d2b6b7c`. Garder le banc du premier contact et borner une seule variante avant le pad avec les deux volumes et le champ de collision.
+- Rejouer la vraie demande de 220 et l'arrivée exacte sur 358. Si la variante est justifiée, l'exercer sans injection ni interaction jusqu'au premier obstacle ou à la demande du portail interne, sans charger l'arrivée.
+- Tests ciblés si le trajet est exercé ; recette en jeu séparée et un commit sans push ni changement de production. Le coffre 358/12 reste exclu.
+- Validation : le décalage en rangée 11 contourne le record 0 sans contact. Arrêt au premier pas écourté sur le bord du portail 2 à l'échantillon 199, `(949,367.875,0)` ; le bit trou apparaît à cet arrêt, sans demande ni changement de persistants. Accès par cette route non qualifié au-delà de cet échantillon. Build et 17 tests ciblés réussis. [Recette en jeu en attente](../../docs/event-entry-census.md#t22114--de-jess-au-bord-du-portail-interne-de-358).
+
 ### ⏳ T2.3 — Porter les comportements IA restants par famille
 
 - Objectif : remplacer la part d'IA qui dépend encore des programmes PSX, sans réécrire les handlers natifs qui conviennent.

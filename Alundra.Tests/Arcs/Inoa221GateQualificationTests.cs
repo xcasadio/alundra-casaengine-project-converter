@@ -11,6 +11,7 @@ using Alundra.Session;
 using Alundra.Tests.Audio;
 using Alundra.Tests.Support;
 using Alundra.Transitions;
+using CasaEngine.Engine.Geometry;
 using CasaEngine.Framework.Assets;
 using CasaEngine.Framework.Assets.TileMap;
 using CasaEngine.Framework.Scene.Entities.Components;
@@ -143,9 +144,102 @@ public sealed class Inoa221GateQualificationTests(ITestOutputHelper output)
     public void Map358ReconstructedArrivalFrom220StopsAtTheSouthAisleActor()
     {
         const int toEastAisle = 18, toCrossAisle = 86;
+        using var arc = StartMap358From220("Inoa358-From220-South", 1 + toEastAisle + toCrossAisle);
+        var warp = WarpDirector.Instance;
+        var director = DialogueDirector.Instance;
+        int serial = director.OpenSerial;
+        var controller = Assert.IsType<CharacterControllerComponent>(arc.Hero.Controller);
+        ObserveMap358Arrival(arc);
+        AssertMap358Terrain(arc, (890, 935, 161, 176), (913, 935, 160, 303), (865, 935, 285, 302), (865, 887, 285, 377));
+
+        Move(arc, PadState.Right, () => arc.Hero.PosX >= (923 << 16) || Stop(), toEastAisle, "align with the southbound aisle");
+        Assert.False(Stop());
+        Move(arc, PadState.Down, () => arc.Hero.PosY >= (292 << 16) || Stop(), toCrossAisle, "south to row 18");
+        var actor = Assert.IsType<EntityScriptProxy>(arc.EntityByRecord(0));
+        var motion = controller.LastContact;
+        Assert.Equal(22, arc.Frame);
+        Assert.Equal((924.375d, 185d, 32d), Position(arc.Hero));
+        Assert.Equal((38, 11, 2), (arc.Hero.TileX, arc.Hero.TileY, arc.Hero.TileZ));
+        Assert.Equal((912d, 200d, 32d), Position(actor));
+        Assert.Same(actor, arc.Hero.XCollisionEntity);
+        Assert.Same(actor.OwnerEntity, motion.H2Obstacle);
+        Assert.False(motion.H1Curtailed);
+        Assert.True(motion.H2Curtailed);
+        Assert.Equal((1.625f, 1.5625f), (motion.RequestedH2Amount, motion.ActualH2Amount));
+        Assert.False(warp.HasPendingArrival);
+        AssertMap358SceneInactive(arc, serial, localBTicks: 22);
+
+        bool Stop() => PadMovementStopped(arc, controller);
+    }
+
+    [Fact]
+    public void Map358ReconstructedArrivalFrom220SkirtsJessAndStopsAtTheInternalPortalRim()
+    {
+        const int alignBudget = 18, turnBudget = 14, skirtBudget = 12, southBudget = 76;
+        const int crossBudget = 34, rampBudget = 54, portalBudget = 43;
+        using var arc = StartMap358From220("Inoa358-From220-ActorBypass",
+            1 + alignBudget + turnBudget + skirtBudget + southBudget + crossBudget + rampBudget + portalBudget);
+        var warp = WarpDirector.Instance;
+        int serial = DialogueDirector.Instance.OpenSerial;
+        var controller = Assert.IsType<CharacterControllerComponent>(arc.Hero.Controller);
+        ObserveMap358Arrival(arc);
+
+        var actor = Assert.IsType<EntityScriptProxy>(arc.EntityByRecord(0));
+        var actorFixture = Assert.Single(Assert.IsType<CollisionComponent>(actor.OwnerEntity.GetComponent<CollisionComponent>()).Fixtures);
+        var heroFixture = Assert.Single(Assert.IsType<CollisionComponent>(arc.HeroEntity.GetComponent<CollisionComponent>()).Fixtures);
+        var actorHalf = Assert.IsType<Box>(actorFixture.Shape).Size / 2f;
+        var heroHalf = Assert.IsType<Box>(heroFixture.Shape).Size / 2f;
+        double actorNorth = Position(actor).Y + actorFixture.LocalPosition.Y - actorHalf.Y;
+        double actorEast = Position(actor).X + actorFixture.LocalPosition.X + actorHalf.X;
+        const double turnY = 183.4375d, turnWithDriftY = 184.25d, clearX = 938d;
+        Assert.True(turnY + heroFixture.LocalPosition.Y - heroHalf.Y >= 176d);
+        Assert.True(actorNorth - (turnWithDriftY + heroFixture.LocalPosition.Y + heroHalf.Y) > controller.Settings.SkinWidth);
+        Assert.True(clearX + heroFixture.LocalPosition.X - heroHalf.X - actorEast > controller.Settings.SkinWidth);
+        AssertMap358Terrain(arc, (890, 935, 161, 176), (913, 935, 161, 192), (913, 952, 176, 192),
+            (928, 952, 176, 303), (865, 952, 285, 302), (865, 887, 285, 377));
+
+        Move(arc, PadState.Right, () => arc.Hero.PosX >= (923 << 16) || Stop(), alignBudget, "align with the southbound aisle");
+        Assert.False(Stop());
+        Move(arc, PadState.Down, () => arc.Hero.PosY >= (183 << 16) || Stop(), turnBudget, "reach row 11 before Jess");
+        Assert.False(Stop());
+        Assert.Equal(turnY, Position(arc.Hero).Y);
+        Move(arc, PadState.Right, () => Position(arc.Hero).X >= clearX || Stop(), skirtBudget, "skirt Jess along row 11");
+        Assert.False(Stop());
+        Assert.Equal(turnWithDriftY, Position(arc.Hero).Y);
+        Move(arc, PadState.Down, () => arc.Hero.PosY >= (292 << 16) || Stop(), southBudget, "south past Jess to row 18");
+        Assert.False(Stop());
+        Move(arc, PadState.Left, () => arc.Hero.PosX <= (878 << 16) || Stop(), crossBudget, "align with column 36");
+        Assert.False(Stop());
+        Move(arc, PadState.Down, () => arc.Hero.PosY >= (367 << 16) || Stop(), rampBudget, "south to the internal portal ramp");
+        Assert.False(Stop());
+        uint previousVramFlags = arc.Hero.CombinedVramFlagsAND, lastVramFlags = previousVramFlags;
+        arc.OnFrame += () => (previousVramFlags, lastVramFlags) = (lastVramFlags, arc.Hero.CombinedVramFlagsAND);
+        Move(arc, PadState.Right, () => arc.Hero.PosX >= (950 << 16) || Stop(), portalBudget, "east down the internal portal ramp");
+
+        var motion = controller.LastContact;
+        Assert.Equal(199, arc.Frame);
+        Assert.Equal((949d, 367.875d, 0d), Position(arc.Hero));
+        Assert.Equal((39, 22, 0), (arc.Hero.TileX, arc.Hero.TileY, arc.Hero.TileZ));
+        Assert.Equal((2.4375f, 1.46875f), (motion.RequestedH1Amount, motion.ActualH1Amount));
+        Assert.True(motion.H1Curtailed);
+        Assert.False(motion.H2Curtailed);
+        Assert.Null(motion.H1Obstacle);
+        Assert.Null(arc.Hero.XCollisionEntity);
+        Assert.Equal((912d, 200d, 32d), Position(actor));
+        Assert.Equal((0u, 0x8004u), (previousVramFlags & 0x4u, lastVramFlags));
+        Assert.False(warp.HasPendingArrival);
+        Assert.False(warp.IsTransitionInProgress);
+        AssertMap358SceneInactive(arc, serial, localBTicks: 159);
+
+        bool Stop() => PadMovementStopped(arc, controller);
+    }
+
+    private ArcRun StartMap358From220(string name, int frameLimit)
+        => CreateInoaArc(RunMap220EastDeparture(), name, "Inoa (night, inner, Kline Event)-358", frameLimit);
+
+    private static void ObserveMap358Arrival(ArcRun arc)
+    {
         const int localB = 52, globalB = 168;
-        using var arc = CreateInoaArc(RunMap220EastDeparture(), "Inoa358-From220-South", "Inoa (night, inner, Kline Event)-358",
-            1 + toEastAisle + toCrossAisle);
         int[] persistentFlags = [0x0036, (int)Gate, 0x0039, 0x003a, 0x003b];
         Assert.Equal((900d, 168d, 32d), Position(arc.Hero));
         Assert.Equal((37, 10, 2), (arc.Hero.TileX, arc.Hero.TileY, arc.Hero.TileZ));
@@ -167,22 +261,21 @@ public sealed class Inoa221GateQualificationTests(ITestOutputHelper output)
         Assert.Equal((358, 11, 21, 0, 0xf007),
             (intermediate.DestMapId, intermediate.DestTileX, intermediate.DestTileY, intermediate.ZLevel, intermediate.Flags));
 
-        var warp = WarpDirector.Instance;
-        var director = DialogueDirector.Instance;
-        int serial = director.OpenSerial;
         var controller = Assert.IsType<CharacterControllerComponent>(arc.Hero.Controller);
-        var field = arc.Proxy.CollisionField;
-        Assert.NotNull(field);
-        uint mask = controller.Settings.WalkabilityMask;
-        Assert.False(warp.HasPendingArrival);
+        Assert.False(WarpDirector.Instance.HasPendingArrival);
         arc.OnFrame = () => Assert.Equal(persistentFlags, ReadPersistentFlags());
         arc.OneFrame();
         Assert.Equal(new[] { (localB, 0x11), (53, 0x36), (globalB, 0x3b), (175, 0x04), (306, 0xff) },
             arc.Trace.Where(step => step is { Frame: 0, Slot: B }).Select(step => (step.Pc, step.Opcode)));
-        Assert.False(Stop());
+        Assert.False(PadMovementStopped(arc, controller));
+    }
 
-        foreach (var (left, right, top, bottom) in new[] { (890, 935, 161, 176), (913, 935, 160, 303),
-                     (865, 935, 285, 302), (865, 887, 285, 377) })
+    private static void AssertMap358Terrain(ArcRun arc, params (int Left, int Right, int Top, int Bottom)[] envelopes)
+    {
+        var field = arc.Proxy.CollisionField;
+        Assert.NotNull(field);
+        uint mask = Assert.IsType<CharacterControllerComponent>(arc.Hero.Controller).Settings.WalkabilityMask;
+        foreach (var (left, right, top, bottom) in envelopes)
         {
             for (int x = left; x <= right; x++)
             for (int y = top; y <= bottom; y++)
@@ -205,31 +298,26 @@ public sealed class Inoa221GateQualificationTests(ITestOutputHelper output)
             }
             Assert.Equal(0f, previousHeight);
         }
+        foreach (int row in new[] { 22, 23 })
+        {
+            Assert.True(field.TryReadBinaryCell(40, row, out int height, out int walkability));
+            Assert.Equal(6, height);
+            Assert.NotEqual(0u, (uint)walkability & mask);
+        }
+    }
 
-        Move(arc, PadState.Right, () => arc.Hero.PosX >= (923 << 16) || Stop(), toEastAisle, "align with the southbound aisle");
-        Assert.False(Stop());
-        Move(arc, PadState.Down, () => arc.Hero.PosY >= (292 << 16) || Stop(), toCrossAisle, "south to row 18");
-        var actor = Assert.IsType<EntityScriptProxy>(arc.EntityByRecord(0));
-        var motion = controller.LastContact;
-        Assert.Equal(22, arc.Frame);
-        Assert.Equal((924.375d, 185d, 32d), Position(arc.Hero));
-        Assert.Equal((38, 11, 2), (arc.Hero.TileX, arc.Hero.TileY, arc.Hero.TileZ));
-        Assert.Equal((912d, 200d, 32d), Position(actor));
-        Assert.Same(actor, arc.Hero.XCollisionEntity);
-        Assert.Same(actor.OwnerEntity, motion.H2Obstacle);
-        Assert.False(motion.H1Curtailed);
-        Assert.True(motion.H2Curtailed);
-        Assert.Equal((1.625f, 1.5625f), (motion.RequestedH2Amount, motion.ActualH2Amount));
-        Assert.False(warp.HasPendingArrival);
+    private static void AssertMap358SceneInactive(ArcRun arc, int dialogueSerial, int localBTicks)
+    {
+        const int localB = 52, globalB = 168;
         Assert.False(ArcRun.State.IsWarpDisabled);
         Assert.Equal(0u, ArcRun.State.PlayerControlFlags);
-        Assert.False(director.IsOpen);
-        Assert.Equal(serial, director.OpenSerial);
+        Assert.False(DialogueDirector.Instance.IsOpen);
+        Assert.Equal(dialogueSerial, DialogueDirector.Instance.OpenSerial);
         Assert.Null(ArcRun.State.InteractLatchEntity);
         Assert.False(HasFlag(0x8003));
         Assert.Null(arc.EntityByRecord(1));
         Assert.Null(arc.EntityByRecord(2));
-        Assert.Equal(Enumerable.Range(0, arc.Frame).Select(tick => (tick, 53, 0x36)),
+        Assert.Equal(Enumerable.Range(0, localBTicks).Select(tick => (tick, 53, 0x36)),
             arc.Trace.Where(step => step is { Slot: B, ProgramStart: localB, Pc: not 52 })
                 .Select(step => (step.Frame, step.Pc, step.Opcode)));
         Assert.Equal(Enumerable.Range(0, arc.Frame).Select(tick => (tick, 306, 0xff)),
@@ -237,8 +325,6 @@ public sealed class Inoa221GateQualificationTests(ITestOutputHelper output)
                 .Select(step => (step.Frame, step.Pc, step.Opcode)));
         Assert.DoesNotContain(arc.Trace, step => step.Slot is C or F || step.Opcode == 0x2d);
         Assert.Empty(arc.SkippedOrExceeded);
-
-        bool Stop() => PadMovementStopped(arc, controller);
     }
 
     private MeasuredDeparture RunMap220EastDeparture()
