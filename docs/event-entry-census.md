@@ -3298,6 +3298,77 @@ Le contact, le latch du record 5 et la trace `F @156/159`
 restent à mesurer avant tout replay du relais avec ce panneau.
 Ni le record 5 ni le record 6 n'a été exercé ou activé.
 
+## T2.2.66 : qualification au pad du panneau 5 de la carte 9
+
+Sur l'export autorisé, le panneau de type 254 est au centre
+logique `(300,760,48)`. Sa racine `9/Entities/5/F:130 @156`
+a le corps `0D 1C 00 FF` (opérande partagé `0x1C`, mode 0 sans
+rotation). Le test vérifie `Shared_S028` dans la source et le
+programme Yarn compilé, puis lit `line:Shared_S028_p0` pour
+comparer la page affichée. Dans le monde par défaut, le panneau 4
+reste natif et le panneau 5 reste interprété.
+
+Le premier essai, isolé du relais, part de la pose **fournie**
+`(304,778,48)`. Trois ticks de Haut au vrai pad atteignent
+`(304,775,48)` : le compteur de blocage augmente et la
+collision est attribuée au record 5. Le front de Carré verrouille
+le même record sans redirection logique ; le slot F exécute
+`0x0D @156` puis `0xFF @159`, sans injection. Les prises du replay
+répètent cette approche, affichent la même page en `MenuOpen`
+plutôt qu'en `MessageBox`, conservent la direction (0), et
+rendent le contrôle sans réouverture au tick suivant la fermeture.
+
+| Prise du panneau 5 | Tick de Carré et de F | Dialogue fermé | Contrôle libre vérifié |
+|---|---:|---:|---:|
+| Avant le lancer | 3 | 78 | 79 |
+| Après la fin de `C:150` | 398 | 473 | 474 |
+| Revisite reconstruite, sans lancer | 3 | 78 | 79 |
+
+Le replay réutilise la pose de lancer `(794,584,48)`, la bombe
+virtuelle `0x23`, le vrai lancer et les 60 ticks de retraite à
+l'ouest. Après la prise du panneau 5, il faut distinguer les
+deux montages : avec les 28 ticks au nord du panneau 4, le
+héros est encore à 10 PV à l'expiration de la mèche au tick 324,
+et le cœur passe à `FlagToDestroy` à la fin de `C:150`, au
+tick 870 près du héros. Ce parcours ne sert pas de preuve du
+cycle du cœur conservé. La variante retenue garde les mêmes
+poses et le même lancer mais utilise **30 ticks au nord**,
+jusqu'à `(778,536,48)`, sans repositionnement pendant le relais.
+Le panneau 4 garde ses 28 ticks et son différentiel permanent.
+
+La bombe est relâchée à `(801,584,84)` et sa mèche expire au
+tick 324 à `(835,584,48)`. `C:150` passe `0x62 @98` avant
+`0x95 @102`, y compris au tick 341 où la boîte `(827,580,48)`
+touche le volume. Le cœur record 23 naît par `0x8B @121` au
+tick 366 à `(852,600,112)`. L'impulsion précède la retombée à
+`(794,561,48)` et la fin de C au tick 394. Le cœur reste au
+repos et présent après la seconde lecture ; le héros perd un
+PV (10 → 9). `B:129 @64` reste tracé et aucun autre F n'est
+sollicité. À la revisite, la pose de lancer est reprise mais
+sans bombe : 403 évaluations fausses de `0x95` et aucune naissance.
+
+Reprendre `$export` de T2.2.57 en lecture seule :
+
+```powershell
+dotnet build .\alundra-casaengine-project-converter.slnx --nologo -v:q --no-restore -clp:ErrorsOnly
+if ($LASTEXITCODE) { throw 'Compilation échouée' }
+dotnet test .\Alundra.Tests --no-build -e "ALUNDRA_DIALOGUE_TEST_EXPORT=$export" `
+    --filter 'FullyQualifiedName~Overworld9SignQualificationTests' --logger 'console;verbosity=detailed'
+```
+
+Le build et les **400 tests ciblés** du filtre T2.2.57 complété
+par le banc de la carte 9 passent. Un **différentiel distinct**
+du seul F du panneau 5 est justifié avec la retraite de 30 ticks.
+Aucun port ici ; panneau 6 et cartes 20, 242 et 407 inchangés.
+
+**Recette en jeu en attente (🧪).** Les déplacements au pad sont
+mesurés localement, pas le trajet continu entre l'entrée, le
+panneau et le relais. La revisite est une scène reconstruite :
+transition, collecte, persistance et rendu restent à vérifier.
+La retraite ouest seule reste non qualifiée ; si le cœur reste
+suspendu, reprendre la capture de T2.2.64. Aucun jeu ou
+éditeur n'a été lancé.
+
 ## Reproduire sans publier le rapport brut
 
 Dans PowerShell, depuis le dépôt, désigner l’export autorisé. Les

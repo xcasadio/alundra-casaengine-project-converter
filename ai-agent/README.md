@@ -22,6 +22,7 @@ T2.2.62 : [seul le F du panneau est de 407 devient natif](../docs/event-entry-ce
 T2.2.63 : [relais du cœur et panneau 4 de la carte 9 qualifiés au pad](../docs/event-entry-census.md#t2263--relais-du-cœur-et-prise-du-panneau-4-de-la-carte-9) ; aucun port, différentiel distinct proposé, recette en jeu en attente (🧪).
 T2.2.64 : [différentiel du panneau 4 de la carte 9](../docs/event-entry-census.md#t2264--différentiel-natiflegacy-du-panneau-4-de-la-carte-9) concluant ; activation retirée, port proposé séparément, recette en jeu en attente (🧪).
 T2.2.65 : [seul le F du panneau 4 de la carte 9 devient natif](../docs/event-entry-census.md#t2265--seul-le-f-du-panneau-4-de-la-carte-9-devient-natif) ; différentiel permanent, 22 natifs sur 56 et 34 exclusions. Recette en jeu en attente (🧪) ; panneau 5 candidat au pad, non exercé.
+T2.2.66 : [panneau 5 de la carte 9 qualifié au pad autour du relais](../docs/event-entry-census.md#t2266--qualification-au-pad-du-panneau-5-de-la-carte-9) ; toujours interprété, différentiel distinct proposé, recette en jeu en attente (🧪).
 
 | Fichier | Sujet | Reste à faire |
 |---|---|---|

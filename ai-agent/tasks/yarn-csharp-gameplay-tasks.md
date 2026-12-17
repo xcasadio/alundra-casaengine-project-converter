@@ -684,6 +684,13 @@ Faire du `.yarn` la seule source d'auteur des dialogues et remplacer les événe
 - Build, régressions ciblées et recomptage des exclusions. Recette en jeu en attente ; conserver la limite de la retraite ouest seule. Identifier au plus un autre panneau de 9 pour une qualification future, sans l'exercer ni l'activer.
 - Validation : build et 399 tests ciblés réussis, différentiel permanent et 22 natifs sur 56 avec 34 exclusions exactes. [Procédure et limites](../../docs/event-entry-census.md#t2265--seul-le-f-du-panneau-4-de-la-carte-9-devient-natif). Le panneau 5 offre une approche sud mesurable sur export ; ni 5 ni 6 n'ont été exercés.
 
+#### 🧪 T2.2.66 — Qualifier le panneau 5 de la carte 9 sans activation
+
+- Départ `59084e90`. Vérifier `9/Entities/5/F:130 @156 → Shared_S028` puis essayer au pad le contact depuis `(304,778,48)` et la prise du record 5.
+- Si le contact fonctionne, rejouer les prises avant et après `C:150` et à la revisite, avec la retraite nord, le cycle du cœur, la perte d'un PV et le témoin sans naissance.
+- Aucun port ; le panneau 4 reste natif avec son différentiel. Build et régressions ciblées, recette en jeu distincte.
+- Validation : build et 400 tests ciblés réussis. Trois prises de `F:130` après contact au pad, dont après la retombée et la fin de C au tick 394 avec 30 ticks au nord, un PV perdu et un témoin à 403 prédicats faux. [Mesures, écart à 28 ticks et procédure](../../docs/event-entry-census.md#t2266--qualification-au-pad-du-panneau-5-de-la-carte-9). Différentiel temporaire distinct proposé, recette en jeu en attente.
+
 ### ⏳ T2.3 — Porter les comportements IA restants par famille
 
 - Objectif : remplacer la part d'IA qui dépend encore des programmes PSX, sans réécrire les handlers natifs qui conviennent.
