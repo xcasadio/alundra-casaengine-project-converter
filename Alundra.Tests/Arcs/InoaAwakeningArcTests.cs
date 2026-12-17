@@ -3,10 +3,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
-using System.Security.Cryptography;
-using System.Text.Json;
 using Xunit;
-using Xunit.Abstractions;
 using static Alundra.Tests.Arcs.ArcChecks;
 using Alundra.Entities;
 using Alundra.Events;
@@ -33,7 +30,7 @@ namespace Alundra.Tests.Arcs;
 /// </para>
 /// </summary>
 [Collection(MusicPlayerSingletonCollection.Name)]
-public sealed class InoaAwakeningArcTests(ITestOutputHelper output)
+public sealed class InoaAwakeningArcTests
 {
     private const int B = ScriptHelper.ProgramBMap;
     private const int C = ScriptHelper.ProgramCTick;
@@ -197,7 +194,7 @@ public sealed class InoaAwakeningArcTests(ITestOutputHelper output)
     }
 
     [Fact]
-    public void A8_TheAwakeningOnMap163_JessWalksToTheWall_TheHeroTakesBackTheHand()
+    public void A8_NativeChestMatchesLegacyAfterAwakeningAndOnRevisit()
     {
         var export = DialogueTestAssets.FindExportRoot();
         var (document, _) = DialogueTestAssets.LoadExportedMap(export, 163);
@@ -206,22 +203,34 @@ public sealed class InoaAwakeningArcTests(ITestOutputHelper output)
         var shared = DialogueTestAssets.LoadFromDisk(Path.Combine(export, "Dialogues", "Shared.dialogue"));
         Assert.True(global::Yarn.Program.Parser.ParseFrom(shared.ProgramBytes).Nodes.ContainsKey("Shared_S009"));
         Assert.True(shared.TryGetLineText("line:Shared_S009_p0", out _));
-        bool expectNative = Environment.GetEnvironmentVariable("ALUNDRA_MAP163_EXPECT_NATIVE") == "1";
+        var legacy = RunVisits(export, chestF, native: false);
+        var native = RunVisits(export, chestF, native: true);
+        Assert.Equivalent(legacy.Awakening, native.Awakening, strict: true);
+        Assert.Equal(legacy.Awakening.AwakeningBoxes, native.Awakening.AwakeningBoxes);
+        Assert.Equal(legacy.PersistentFlags, native.PersistentFlags);
+        AssertSameVisit(legacy.First, native.First);
+        AssertSameVisit(legacy.Revisit, native.Revisit);
+    }
 
-        ChestTake first;
+    private static (Visit First, Visit Revisit, Samples Awakening, int[] PersistentFlags) RunVisits(
+        string export, int chestF, bool native)
+    {
+        Visit first;
+        Samples awakening;
         int[] carriedFlags;
-        string firstDigest;
         using (var arc = new ArcRun(A8Spec with { Name = "A8-Chest" }, exportRoot: export))
         {
+            arc.ConfigureImmediateDialogueDispatch(native);
             var chest = FindChest(arc);
-            var awakening = ReplayAwakening(arc, chest);
-            first = OpenChest(arc, chest, chestF, expectNative);
+            awakening = ReplayAwakening(arc, chest);
+            var take = OpenChest(arc, chest, chestF, native);
             carriedFlags = new[] { 0, 201, 1662 }.Where(flag => IsSet((uint)flag)).ToArray();
             Assert.Equal(new[] { 0, 201, 1662 }, carriedFlags);
-            firstDigest = VisitDigest(arc, chestF, first, carriedFlags, awakening);
+            first = CaptureVisit(arc, chestF, take);
         }
 
         using var revisit = new ArcRun(A8Spec with { Name = "A8-Chest-Revisit", Flags = carriedFlags }, exportRoot: export);
+        revisit.ConfigureImmediateDialogueDispatch(native);
         Assert.True(IsSet(0));
         Assert.Null(revisit.EntityByRecord(0));
         revisit.OnFrame = () => Assert.Null(revisit.EntityByRecord(0));
@@ -229,12 +238,10 @@ public sealed class InoaAwakeningArcTests(ITestOutputHelper output)
         int skipFrame = FrameOf(revisit, B, 212);
         Assert.Contains(revisit.Trace, t => t.Slot == B && t.Pc == 60 && t.Opcode == 0x30
             && t.Frame == skipFrame);
-        var second = OpenChest(revisit, FindChest(revisit), chestF, expectNative);
-        Assert.Equal(first.Page, second.Page);
+        var second = OpenChest(revisit, FindChest(revisit), chestF, native);
+        Assert.Equal(first.Take.Page, second.Page);
         Assert.DoesNotContain(revisit.Trace, t => t.Slot == B && t.ProgramStart == 60 && t.Pc is not (60 or 212));
-        Assert.Empty(revisit.SkippedOrExceeded);
-        output.WriteLine($"map163-awakening={firstDigest}");
-        output.WriteLine($"map163-revisit={VisitDigest(revisit, chestF, second, carriedFlags)}");
+        return (first, CaptureVisit(revisit, chestF, second), awakening, carriedFlags);
     }
 
     private static Samples ReplayAwakening(ArcRun arc, EntityScriptProxy chest)
@@ -398,23 +405,22 @@ public sealed class InoaAwakeningArcTests(ITestOutputHelper output)
         return samples;
     }
 
-    private static string VisitDigest(ArcRun arc, int chestF, ChestTake take, int[] persistentFlags, Samples? awakening = null)
+    private static Visit CaptureVisit(ArcRun arc, int chestF, ChestTake take)
     {
         bool IsChestF(ArcInstruction t) => t.Slot == F && t.ProgramStart == chestF;
         Assert.DoesNotContain(arc.Trace, t => IsChestF(t) && t.Frame != take.Frame);
         Assert.Empty(arc.SkippedOrExceeded);
-        var comparison = new
-        {
-            Trace = arc.Trace.Where(t => !(IsChestF(t) && t.Frame == take.Frame)).ToArray(),
-            arc.Frame,
-            arc.Runner.ScriptRunCount,
-            Take = take,
-            PersistentFlags = persistentFlags,
-            Awakening = awakening,
-        };
-        var bytes = JsonSerializer.SerializeToUtf8Bytes(comparison, new JsonSerializerOptions { IncludeFields = true });
-        return Convert.ToHexString(SHA256.HashData(bytes));
+        return new Visit(take, arc.Frame, arc.Runner.ScriptRunCount,
+            arc.Trace.Where(t => !(IsChestF(t) && t.Frame == take.Frame)).ToArray());
     }
+
+    private static void AssertSameVisit(Visit legacy, Visit native)
+    {
+        Assert.Equal((legacy.Take, legacy.Frame, legacy.ScriptRuns), (native.Take, native.Frame, native.ScriptRuns));
+        Assert.Equal(legacy.RemainingTrace, native.RemainingTrace);
+    }
+
+    private sealed record Visit(ChestTake Take, int Frame, int ScriptRuns, ArcInstruction[] RemainingTrace);
 
     private static EntityScriptProxy FindChest(ArcRun arc)
     {
@@ -427,9 +433,8 @@ public sealed class InoaAwakeningArcTests(ITestOutputHelper output)
         return chest;
     }
 
-    private static ChestTake OpenChest(ArcRun arc, EntityScriptProxy chest, int chestF, bool expectNative)
+    private static ChestTake OpenChest(ArcRun arc, EntityScriptProxy chest, int chestF, bool native)
     {
-        Assert.True(arc.Runner.ImmediateLocalDialoguesEnabled);
         Assert.Equal(0u, ArcRun.State.PlayerControlFlags);
         arc.PlaceHero((chest.PosX >> 16) - 11, (chest.PosY >> 16) + 30, chest.PosZ >> 16);
         int blockedSteps = arc.Hero.EntityBlockCount;
@@ -455,7 +460,7 @@ public sealed class InoaAwakeningArcTests(ITestOutputHelper output)
         Assert.Same(chest, ArcRun.State.InteractLatchEntity);
         Assert.Equal(F, chest.MapEventProgramId);
         Assert.Null(chest.LogicEntity);
-        Assert.Equal(expectNative ? [] : [(chestF, chestF, 0x0d), (chestF, chestF + 3, 0xff)],
+        Assert.Equal(native ? [] : [(chestF, chestF, 0x0d), (chestF, chestF + 3, 0xff)],
             arc.Trace.Where(t => t.Frame == frame && t.Slot == F).Select(t => (t.ProgramStart, t.Pc, t.Opcode)));
         Assert.Equal(direction, chest.TargetDirection);
         Assert.Equal(serial + 1, director.OpenSerial);

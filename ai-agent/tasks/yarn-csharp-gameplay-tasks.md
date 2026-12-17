@@ -564,6 +564,13 @@ Faire du `.yarn` la seule source d'auteur des dialogues et remplacer les événe
 - Retirer l'activation avant le commit tests/docs. Aucun changement de production, moteur, compagnon, sauvegarde ou export ; 242 inchangée, pas de T2.3.
 - Validation : A8 réussi dans les deux builds, empreintes égales hors `F:135`, témoin natif négatif sans activation. Après retrait : build solution et 232 tests ciblés réussis. [Procédure et limites](../../docs/event-entry-census.md#t2248--différentiel-natiflegacy-du-coffre-de-163) : seul le port de `163/Entities/9/F:135` est proposé séparément ; recette en jeu en attente.
 
+#### 🧪 T2.2.49 — Porter le menu du coffre du record 9 de 163
+
+- Départ `f0f52164`. Activer seulement `163/Entities/9/F:135` pour `Shared_S009` en mode 0 sans rotation ; garder Jess, les autres slots et 242 inchangés.
+- Rejouer A8 et la revisite reconstruite dans le même build, dispatch par défaut contre famille désactivée par le harnais existant. Comparer les observations et les traces hors du seul F cible ; recompter la famille sur export en lecture seule.
+- Aucun changement moteur, compagnon, sauvegarde ou export ; pas de T2.3 ni de push. Recette en jeu en attente.
+- Validation : build solution et 233 tests ciblés réussis ; 17 natifs sur 56 et 39 exclusions exactes. [Procédure et limites](../../docs/event-entry-census.md#t2249--seul-le-f-du-coffre-de-163-devient-natif). Aucun port suivant proposé : sur 242, il manque notamment la fin de la marche sous verrou à `B +86`, la reprise du contrôle et la prise physique du record 4.
+
 ### ⏳ T2.3 — Porter les comportements IA restants par famille
 
 - Objectif : remplacer la part d'IA qui dépend encore des programmes PSX, sans réécrire les handlers natifs qui conviennent.

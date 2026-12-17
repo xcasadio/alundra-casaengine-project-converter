@@ -80,7 +80,7 @@ public sealed class ImmediateLocalDialogueTests
 
     public static TheoryData<int, int, int> SharedMenuEntries => new()
     {
-        { 170, 0, 133 }, { 177, 2, 130 }, { 184, 2, 130 },
+        { 163, 9, 135 }, { 170, 0, 133 }, { 177, 2, 130 }, { 184, 2, 130 },
         { 187, 3, 131 }, { 194, 4, 132 }, { 206, 3, 131 },
         { 213, 3, 131 }, { 220, 5, 133 }, { 227, 3, 131 }, { 238, 3, 131 },
     };
@@ -320,7 +320,6 @@ public sealed class ImmediateLocalDialogueTests
     [InlineData(20, 5, 129, 45)]
     [InlineData(20, 6, 130, 46)]
     [InlineData(20, 7, 131, 47)]
-    [InlineData(163, 9, 135, 9)]
     [InlineData(242, 4, 131, 9)]
     [InlineData(249, 6, 131, 9)]
     [InlineData(253, 7, 131, 9)]

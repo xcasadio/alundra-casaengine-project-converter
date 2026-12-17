@@ -126,7 +126,7 @@ public sealed partial class EventProgramRunner
             (210, 1, 130) or (224, 1, 130) or (235, 1, 130) or (246, 1, 130)
                 => (MapDialogueOperandBit | 4, ImmediateMessageMode, FaceHero: false),
 
-            (170, 0, 133) or (177, 2, 130) or (184, 2, 130) or (187, 3, 131)
+            (163, 9, 135) or (170, 0, 133) or (177, 2, 130) or (184, 2, 130) or (187, 3, 131)
                 or (194, 4, 132) or (199, 4, 131) or (206, 3, 131) or (213, 3, 131)
                 or (220, 5, 133) or (227, 3, 131) or (231, 4, 132) or (238, 3, 131)
                 => (SharedMenuOperand, ImmediateMenuMode, FaceHero: false),

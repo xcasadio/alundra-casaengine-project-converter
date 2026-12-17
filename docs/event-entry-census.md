@@ -2117,45 +2117,10 @@ les positions de Jess, les ouvertures du réveil et l'essai sous verrou),
 les ticks, le nombre d'appels de scripts, les persistants et les données
 des prises physiques. Rien n'est exclu des B ni des autres slots.
 
-### Rejouer le différentiel de 163
-
-Dans un worktree isolé et propre, reprendre `$export` de T2.2.46.
-`ALUNDRA_MAP163_EXPECT_NATIVE` change seulement l'assertion du test :
-le runner utilise toujours le sélecteur de production par défaut.
-
-```powershell
-function Get-Map163Digests([int]$expectNative) {
-    dotnet build .\Alundra.Tests --nologo -v:q --no-restore | Out-Host
-    if ($LASTEXITCODE) { throw 'Compilation échouée' }
-    $result = dotnet test .\Alundra.Tests --no-build `
-        -e "ALUNDRA_DIALOGUE_TEST_EXPORT=$export" `
-        -e "ALUNDRA_MAP163_EXPECT_NATIVE=$expectNative" `
-        --filter 'FullyQualifiedName~InoaAwakeningArcTests' `
-        --logger 'console;verbosity=detailed'
-    if ($LASTEXITCODE) { $result | Out-Host; throw 'Différentiel échoué' }
-    $digests = @($result | ForEach-Object { $_.Trim() } |
-        Where-Object { $_ -match '^map163-(awakening|revisit)=[A-F0-9]{64}$' })
-    if ($digests.Count -ne 2 -or @($digests | Where-Object { $_ -like 'map163-awakening=*' }).Count -ne 1) {
-        throw 'Empreintes des deux visites manquantes'
-    }
-    $digests
-}
-
-$legacy = Get-Map163Digests 0
-```
-
-Ajouter temporairement `or (163, 9, 135)` au groupe qui retourne
-`(SharedMenuOperand, ImmediateMenuMode, FaceHero: false)` dans
-`Alundra/Events/EventProgramRunner.ImmediateLocalDialogues.cs`, sans
-modifier aucun autre tuple. Puis, dans la même session PowerShell :
-
-```powershell
-$native = Get-Map163Digests 1
-if (Compare-Object $legacy $native) { throw 'Différence hors du F cible' }
-```
-
-Retirer uniquement le tuple temporaire, vérifier le diff du sélecteur
-et rebâtir. Aucun crochet de production n'est nécessaire.
+La comparaison historique utilisait deux builds, avec puis sans le tuple
+temporaire. Pour la reproduire sur la branche actuelle, utiliser le
+[différentiel permanent de T2.2.49](#t2249--seul-le-f-du-coffre-de-163-devient-natif)
+sans éditer le sélecteur ni fixer de variable d'attente.
 
 **Résultat :** A8 passe dans les deux builds. Sur le binaire legacy,
 demander l'attente native seule échoue sur `0x0D` et `0xFF` aux
@@ -2180,6 +2145,58 @@ ni les autres slots. Aucune activation n'est livrée ici.
 après le réveil et la revisite est reconstruite. Il ne valide ni le
 trajet continu, ni un contact sous verrou, ni le vrai aller-retour,
 le rendu ou l'audio. 242 reste inchangée.
+
+## T2.2.49 : seul le F du coffre de 163 devient natif
+
+Seul `163/Entities/9/F:135` rejoint l'autorisation `Shared_S009` en
+mode 0 sans rotation. Aucun B/C, F voisin ou programme de Jess n'est
+porté. `242/Entities/4/F:131` reste interprété. Le rapprochement de
+`--census` sur l'export complet avec les racines `Entities/F` résolues
+de corps `0x0D, opérande partagé, 0x00, 0xFF` et le sélecteur confirme
+**17 natifs sur 56** et **39 exclus**, couverts par les cas exportés
+`ExportedEntryOutsideSharedMenuPortStaysInterpreted` (mêmes tuples et
+opérandes). Le test unitaire du corps local couvre également le nouveau
+tuple en synthétique et sur export.
+
+### Rejouer le différentiel de 163 dans un seul build
+
+Reprendre `$export` de T2.2.46, sans modifier l'export :
+
+```powershell
+dotnet build .\alundra-casaengine-project-converter.slnx --nologo -v:q --no-restore -clp:ErrorsOnly
+if ($LASTEXITCODE) { throw 'Compilation échouée' }
+dotnet test .\Alundra.Tests --no-build -e "ALUNDRA_DIALOGUE_TEST_EXPORT=$export" `
+    --filter 'FullyQualifiedName~InoaAwakeningArcTests.A8_NativeChestMatchesLegacyAfterAwakeningAndOnRevisit'
+```
+
+Le test fait les deux visites avec la famille désactivée avant le
+premier tick par `ArcRun.ConfigureImmediateDialogueDispatch`, puis
+avec le dispatch de production par défaut. Il exige les deux
+instructions legacy et leur absence native aux deux prises physiques.
+Il compare directement la trace ordonnée hors du seul F cible, les
+observations du réveil (Jess, cinq dialogues, pose de `G0` sous verrou
+et non-prise à la position de scène), les flags reportés, les ticks
+et les prises (contact du record 9, page, `MenuOpen` plutôt que
+`MessageBox`, direction, fermeture au pad et retour au contrôle sans
+réouverture). La revisite relit `G0` et vérifie que Jess ne renaît pas.
+Le build solution et **233 tests ciblés** passent.
+
+**Recette en jeu en attente (🧪)** : après le réveil, le harnais
+repositionne le héros, puis l'amène au contact avec le pad. Il ne prouve
+ni un contact sous verrou, ni le trajet continu, ni un véritable
+aller-retour, ni le rendu ou l'audio. En jeu, vérifier le trajet jusqu'au
+coffre après le réveil, ouvrir et refermer le menu, quitter puis revenir
+et vérifier le saut du réveil et la nouvelle ouverture.
+
+**Aucun lot suivant proposé.** Il reste sept `Shared_S009` exclus.
+242 est le seul à n'avoir qu'un site dynamique ; les six autres en ont
+deux à cinq. Le harnais n'a pas franchi la marche de Septimus à `B +86`
+sur 242 : il faut une preuve de fin de marche, de destruction, de
+pose des flags et de reprise du contrôle avant de qualifier le contact
+puis la prise du record 4. Le census seul ne démontre aucun de ces
+parcours. Pour les autres opérandes, y compris le `F:132` du record 3 de
+290 à un seul site, il manque un replay du producteur puis de la
+sélection physique.
 
 ## Reproduire sans publier le rapport brut
 
