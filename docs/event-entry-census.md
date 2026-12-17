@@ -3400,8 +3400,10 @@ l'ouverture du dialogue et les PV à chaque tick, et le témoin.
 
 ### Rejouer les deux builds sans livrer le tuple
 
-Sur le commit de T2.2.67, reprendre `$export` de T2.2.57. La variable
-d'attente ne change que les assertions de test. Mesurer d'abord le legacy :
+Cette procédure historique s'applique à `dbc1c94a`. Sur la branche
+actuelle, utiliser le [différentiel permanent de T2.2.68](#t2268--seul-le-f-du-panneau-5-de-la-carte-9-devient-natif).
+Reprendre `$export` de T2.2.57. La variable d'attente ne change que les
+assertions de test. Mesurer d'abord le legacy :
 
 ```powershell
 function Measure-Map9Panel5([int]$expectNative) {
@@ -3455,6 +3457,71 @@ reste non qualifiée, sans bug confirmé en jeu. Si le cœur reste suspendu,
 reprendre la [capture de T2.2.64](#t2264--différentiel-natiflegacy-du-panneau-4-de-la-carte-9)
 et comparer à la retraite nord de **30 ticks** du panneau 5 sans
 repositionnement pendant le relais. Aucun jeu ni éditeur lancé.
+
+## T2.2.68 : seul le F du panneau 5 de la carte 9 devient natif
+
+Seul `9/Entities/5/F:130 → Shared_S028` rejoint le sélecteur
+(opérande `0x1C`, mode 0 sans rotation). Le rapprochement de
+T2.2.56 sur les 483 cartes confirme **23 natifs sur 56 et 33
+exclusions exactes**, tuples et opérandes compris. Aucun B/C ni
+autre F n'est porté. Le panneau 6 et les cartes 20, 242 et 407
+gardent leur dispatch.
+
+### Rejouer les différentiels permanents dans un seul build
+
+Reprendre `$export` de T2.2.57, en lecture seule :
+
+```powershell
+dotnet build .\alundra-casaengine-project-converter.slnx --nologo -v:q --no-restore -clp:ErrorsOnly
+if ($LASTEXITCODE) { throw 'Compilation échouée' }
+dotnet test .\Alundra.Tests --no-build -e "ALUNDRA_DIALOGUE_TEST_EXPORT=$export" `
+    --filter 'FullyQualifiedName~Overworld9SignQualificationTests' --logger 'console;verbosity=detailed'
+```
+
+Le test utilise le vrai dispatch par défaut et désactive la famille
+avant le premier tick des seules visites legacy, via
+`ArcRun.ConfigureImmediateDialogueDispatch`. Il n'ajoute ni crochet
+de production, ni variable d'attente. Il exige `0x0D @156` et
+`0xFF @159` aux trois prises legacy, et l'absence de toute trace F
+en natif. La comparaison directe ne retire que le F de racine 156
+aux prises ; `B:129 @64` reste tracé et comparé. À chaque tick
+du parcours du panneau 5, le test exclut tout contact et tout latch
+du panneau 4. Le différentiel du panneau 4 reste distinct, avec
+ses 28 ticks au nord.
+
+Les prises du panneau 5 concordent aux ticks 3, 398 et 3 : même page,
+`MenuOpen` plutôt que `MessageBox`, direction inchangée, fermeture au
+pad aux ticks 78, 473 et 78 et contrôle libre au tick suivant. Après
+60 ticks à l'ouest puis **30 au nord**, `C:150` détecte au tick 341 ;
+le cœur naît au tick 366, retombe au tick 394 et reste normal après
+la seconde lecture. C se termine au tick 394, le héros perd un seul
+PV (10 → 9) et le témoin conserve ses 403 prédicats faux sans
+naissance. Le build et les **399 tests ciblés** du filtre T2.2.57
+complété par le banc de la carte 9 passent.
+
+**Recette en jeu en attente (🧪).** Rejoindre à pied le panneau 5
+depuis l'entrée de la carte, le lire et le fermer au pad. Rejoindre
+le relais, lancer vers l'est, reculer à l'ouest puis au nord et vérifier
+la retombée du cœur et la perte d'un PV. Relire le panneau avant de
+collecter le cœur, puis vérifier le panneau et le témoin sans bombe à
+la revisite après une vraie transition. Le banc fournit des poses et
+reconstruit la revisite : trajet continu, transition, collecte,
+persistance et rendu restent à vérifier. La retraite ouest seule reste
+non qualifiée et l'écart du harnais n'est pas un bug confirmé en jeu.
+Si le cœur reste suspendu, relever les entrées, les poses, la hauteur
+du terrain et du sol de collision, l'état et la vitesse verticale du
+cœur et, si disponibles, `0x8D @140` et le retour à `0x00 @139` ;
+comparer à la retraite nord de 30 ticks sans repositionnement pendant
+le relais.
+
+**Panneau 6 : candidat statique, non exercé.** Le corps de
+`9/Entities/6/F:131 @160` est `0D 1E 00 FF` (`Shared_S030`) ;
+le centre déduit du record est `(924,232,48)`. Depuis une pose fournie
+à `(924,250,48)`, Haut traverserait les rangées 15 et 14 de la colonne
+38. Dans `AlundraCells`, les deux cellules sont à Z=48, sans blocage
+ni propriété de sol ; le bord à l'est est à Z=64 et la rangée 13 au
+nord atteint Z=80. Le contact, le latch et la prise restent à mesurer
+au pad. Aucun jeu ni éditeur n'a été lancé.
 
 ## Reproduire sans publier le rapport brut
 

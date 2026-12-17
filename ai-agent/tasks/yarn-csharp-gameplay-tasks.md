@@ -698,6 +698,13 @@ Faire du `.yarn` la seule source d'auteur des dialogues et remplacer les événe
 - Conserver la régression distincte du panneau 4 natif à 28 ticks. Build et régressions ciblées après retrait ; recette en jeu en attente. Aucun autre panneau ni carte n'est modifié et la retraite ouest seule reste non qualifiée.
 - Validation : les deux visites ont les mêmes empreintes hors du seul F aux trois prises. `B:129`, `C:150`, le cœur après lecture, la perte d'un PV et les 403 prédicats faux du témoin concordent. Build et 400 tests ciblés après retrait ; l'attente native échoue sur les instructions legacy aux PC 156/159. [Procédure et limites](../../docs/event-entry-census.md#t2267--différentiel-natiflegacy-du-panneau-5-de-la-carte-9). Port du seul F proposé séparément.
 
+#### 🧪 T2.2.68 — Porter uniquement le F du panneau 5 de la carte 9
+
+- Départ `dbc1c94a`. Activer seulement `9/Entities/5/F:130 → Shared_S028` (`0x1C`, mode 0 sans rotation).
+- Comparer les visites dans un build avec `ArcRun`, sans variable d'attente ni nouveau crochet. Garder `B:129`, exclure seulement le F cible aux prises et préserver le relais à 30 ticks au nord, le cœur après lecture, la perte d'un PV et le témoin. Le parcours du panneau 5 ne sollicite pas le panneau 4, dont la régression reste distincte à 28 ticks.
+- Build et régressions ciblées, recomptage des exclusions. Recette en jeu en attente ; conserver les limites et la capture de la retraite ouest seule. Vérifier statiquement si le panneau 6 offre une approche mesurable, sans l'exercer ni l'activer.
+- Validation : build et 399 tests ciblés réussis. Les deux modes concordent hors du seul F aux trois prises, avec `B:129`, `C:150`, le cœur après lecture, un PV perdu et 403 prédicats faux. Aucun contact ni latch du panneau 4 pendant ce parcours ; sa régression à 28 ticks passe séparément. 23 natifs sur 56, 33 exclusions exactes. [Procédure et limites](../../docs/event-entry-census.md#t2268--seul-le-f-du-panneau-5-de-la-carte-9-devient-natif). Le panneau 6 offre une approche sud statique depuis `(924,250,48)`, non exercée.
+
 ### ⏳ T2.3 — Porter les comportements IA restants par famille
 
 - Objectif : remplacer la part d'IA qui dépend encore des programmes PSX, sans réécrire les handlers natifs qui conviennent.
