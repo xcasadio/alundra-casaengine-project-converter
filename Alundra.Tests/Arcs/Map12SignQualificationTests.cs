@@ -2,7 +2,6 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Security.Cryptography;
 using System.Text.Json;
 using Alundra.Cells;
 using Alundra.Dialogues;
@@ -140,7 +139,10 @@ public sealed class Map12SignQualificationTests(ITestOutputHelper output)
     }
 
     [Fact]
-    public void Map12EastPadOneBoundedStepReadsSign2()
+    public void Map12Sign2OffAxisEastPadApproachMatchesLegacyThroughTheRetreat() =>
+        AssertReplaysMatch(ReplaySign2EastApproach(native: true), ReplaySign2EastApproach(native: false));
+
+    private Replay ReplaySign2EastApproach(bool native)
     {
         const int signRecord = 2, signProgram = 130, signPc = 836;
         const int approachBudget = 6, dialogueBudget = 600;
@@ -148,13 +150,6 @@ public sealed class Map12SignQualificationTests(ITestOutputHelper output)
             F = ScriptHelper.ProgramFInteract;
         const float corridorEnd = 944.03125f, westStep = 2.4375f, fullStepEnd = corridorEnd - westStep;
         const uint ambientFlag = 0x0585, ambientMask = 1u << (int)(ambientFlag & 31);
-        const string expectation = "ALUNDRA_MAP12_SIGN2_EXPECT_NATIVE";
-        bool expectNative = Environment.GetEnvironmentVariable(expectation) switch
-        {
-            null or "0" => false,
-            "1" => true,
-            _ => throw new InvalidOperationException($"{expectation} must be 0 (legacy) or 1 (native).")
-        };
         var export = DialogueTestAssets.FindExportRoot();
         var (document, _) = DialogueTestAssets.LoadExportedMap(export, 12);
         Assert.Equal(signPc, document.EventCodesFTable[signProgram & 0x7f]);
@@ -166,6 +161,11 @@ public sealed class Map12SignQualificationTests(ITestOutputHelper output)
             beforeInitialize: world =>
                 world.Game!.AssetContentManager.RegisterAssetLoader(typeof(TileSetData), new AssetLoader<TileSetData>()),
             exportRoot: export);
+        if (!native)
+        {
+            arc.ConfigureImmediateDialogueDispatch(native: false);
+        }
+
         var sign = Assert.IsType<EntityScriptProxy>(arc.EntityByRecord(signRecord));
         var controller = Assert.IsType<CharacterControllerComponent>(arc.Hero.Controller);
         var host = (IScriptHost)arc.Proxy;
@@ -272,7 +272,7 @@ public sealed class Map12SignQualificationTests(ITestOutputHelper output)
             new(approachBudget, F, signPc, signPc + 3, 0xff, EventTraceKind.End)
         ];
         var executedF = arc.Trace.Where(step => step.Slot == F);
-        if (expectNative)
+        if (native)
         {
             Assert.Empty(executedF);
         }
@@ -303,8 +303,7 @@ public sealed class Map12SignQualificationTests(ITestOutputHelper output)
                 .Select(step => (step.Frame, step.Pc, (int)step.Opcode)));
         Assert.Empty(arc.SkippedOrExceeded);
         Assert.Equal(89, frames.Count);
-        output.WriteLine($"map12-sign2-trace={Digest(arc.Trace.Where(step => !legacyTake.Contains(step)).ToArray())}");
-        output.WriteLine($"map12-sign2-frames={Digest(frames)}");
+        return new Replay(arc.Trace.Where(step => !legacyTake.Contains(step)).ToArray(), frames);
 
         void AssertPath(int slot, int start, params int[] pcs) =>
             Assert.Equal(pcs, arc.Trace.Where(step => step.Slot == slot && step.ProgramStart == start)
@@ -360,18 +359,8 @@ public sealed class Map12SignQualificationTests(ITestOutputHelper output)
     }
 
     [Fact]
-    public void Map12Sign1OffAxisSouthPadApproachMatchesLegacyThroughTheNeutralWait()
-    {
-        var native = ReplaySign1SouthApproach(native: true);
-        var legacy = ReplaySign1SouthApproach(native: false);
-        Assert.Equal(legacy.Trace, native.Trace);
-        Assert.Equal(legacy.Frames.Count, native.Frames.Count);
-        for (int sample = 0; sample < legacy.Frames.Count; sample++)
-        {
-            Assert.True(legacy.Frames[sample].SequenceEqual(native.Frames[sample]),
-                $"Native and legacy state diverged at sample {sample}.");
-        }
-    }
+    public void Map12Sign1OffAxisSouthPadApproachMatchesLegacyThroughTheNeutralWait() =>
+        AssertReplaysMatch(ReplaySign1SouthApproach(native: true), ReplaySign1SouthApproach(native: false));
 
     private Replay ReplaySign1SouthApproach(bool native)
     {
@@ -601,8 +590,16 @@ public sealed class Map12SignQualificationTests(ITestOutputHelper output)
         });
     }
 
-    private static string Digest<T>(T value) =>
-        Convert.ToHexString(SHA256.HashData(JsonSerializer.SerializeToUtf8Bytes(value)));
+    private static void AssertReplaysMatch(Replay native, Replay legacy)
+    {
+        Assert.Equal(legacy.Trace, native.Trace);
+        Assert.Equal(legacy.Frames.Count, native.Frames.Count);
+        for (int sample = 0; sample < legacy.Frames.Count; sample++)
+        {
+            Assert.True(legacy.Frames[sample].SequenceEqual(native.Frames[sample]),
+                $"Native and legacy state diverged at sample {sample}.");
+        }
+    }
 
     private static (double X, double Y, double Z) Position(EntityScriptProxy entity) =>
         (entity.PosX / 65536d, entity.PosY / 65536d, entity.PosZ / 65536d);

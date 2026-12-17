@@ -7880,6 +7880,9 @@ des records 0/19 ni transition.
 
 ### Rejouer le différentiel
 
+Cette procédure est historique (`d4ab9422`). Sur la branche
+actuelle, utiliser le [différentiel permanent de T2.2.135](#t22135--seul-le-f-du-panneau-2-de-la-carte-12-devient-natif).
+
 `$export` désigne l'export local en lecture seule. La variable ne règle
 que l'attente de trace de 12/2 ; elle n'a aucun effet sur le dispatch.
 Le banc de la borne `X=944` et les différentiels de 12/1 et 16 n'en
@@ -7922,6 +7925,70 @@ Les **29 tests ciblés** passent avec l'attente legacy, dont les
 **Recette en jeu en attente (🧪)** : accès depuis une vraie entrée,
 rendu audio, branches actives avec leurs prérequis, revisite,
 sauvegarde et rechargement. Aucun port livré.
+
+## T2.2.135 : seul le F du panneau 2 de la carte 12 devient natif
+
+Seul `12/Entities/2/F:130 @836 → Shared_S035` rejoint le sélecteur
+(`0x23`, mode 0 sans rotation). Le [recensement de T2.2.56](#t2256--seul-le-f-du-panneau-de-la-carte-4-devient-natif)
+confirme **483 cartes lisibles**, sans diagnostic de compagnon ni
+de décodage, et **35 natifs sur 56**. Les **21 exclusions**
+correspondent exactement aux tuples et opérandes de
+`ExportedEntryOutsideSharedMenuPortStaysInterpreted` : seul 12/2
+en sort ; 358/12 reste interprété.
+
+[`Map12SignQualificationTests`](../Alundra.Tests/Arcs/Map12SignQualificationTests.cs)
+rejoue la prise est hors axe dans un seul build : natif par défaut
+et contretémoin interprété via `ArcRun.ConfigureImmediateDialogueDispatch(native: false)`
+avant le premier tick. Les traces ordonnées et les **89 états**
+(0–88) sont comparés directement, sans variable ni empreinte.
+Seuls `F 0x0D @836` et `F 0xFF @839` au tick 6 sont masqués après
+preuve de leur présence exacte en legacy et de leur absence en
+natif. Le F voisin `@832/@835` reste absent. Le banc de la borne
+`X=944` et les différentiels de 12/1 et 16 sont préservés.
+
+Les deux modes conservent le contact H1 exclusif à `X=944` à
+l'échantillon 6, le latch sous Carré, `Shared_S035_p0` en `MenuOpen`
+sans `MessageBox`, la direction 0 malgré `0x19` vers le héros, la
+fermeture avec contrôle libre à 86 et le recul à 88. Sept B, dont
+les bandes `@132/@468`, et le C `@780` sont tracés, sans A ;
+`B @536` efface `G0x0585` déjà clair. Six demandes audio dégradées
+sont comparées, sans mesure du rendu. Aucune mutation des banques,
+des cellules ou des flags de portail, aucune naissance des records
+0/19 ni transition. La sortie du délai `B @328` reste non exercée.
+
+Build solution et **331 tests ciblés** :
+
+```powershell
+dotnet build .\alundra-casaengine-project-converter.slnx --nologo -v:q --no-restore -clp:ErrorsOnly
+if ($LASTEXITCODE) { throw 'Compilation échouée' }
+dotnet test .\Alundra.Tests --no-build -e "ALUNDRA_DIALOGUE_TEST_EXPORT=$export" `
+    --filter 'FullyQualifiedName~Map12SignQualificationTests|FullyQualifiedName~Map16SignQualificationTests|FullyQualifiedName~ImmediateLocalDialogueTests'
+```
+
+**Recette en jeu en attente (🧪)** : accès depuis une vraie entrée,
+rendu audio, branches actives avec leurs prérequis, revisite,
+sauvegarde et rechargement.
+
+**Prochaine qualification bornée, non exercée :**
+`15/Entities/3/F:132 @1056 → Shared_S038` (`0D 26 00 FF`).
+Le panneau générique est activé dans l'export à `(840,360,112)`,
+avec F pour seule racine et sans site de naissance le ciblant.
+Pour une seule prise sud légèrement hors axe, depuis `(834,384,112)`,
+tenir Haut au vrai pad, sans injection après l'arrivée ; arrêter
+au premier contact, obstacle ou verrou, à la limite `Y=373` ou
+après sept ticks au plus. Ne pas engager un pas entier qui franchirait
+la limite. Le balayage de l'empreinte `21×15×32` dans cette bande
+couvre les colonnes 34–35 et les rangées 22–24, plates à Z112,
+`walkability=0` et `ground_property=0`. Mesurer les volumes runtime
+et le pas maximal avant de prolonger l'approche : le terrain seul
+ne prouve pas le contact.
+
+La trajectoire garde le héros en colonne 34, hors de la zone
+`X=26..27` du test B `@78` qui garde les sites `@93/@95/@97/@99`.
+Les autres dépendances restent à observer, notamment la naissance
+conditionnelle du record 8 (`B @129`) et celle du record 10
+(`C @921`). Ne forcer aucune branche ni déduire leur absence du
+corridor. Aucun rejeu ni activation de 15/3.
 
 ## Reproduire sans publier le rapport brut
 

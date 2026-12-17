@@ -1168,6 +1168,13 @@ Faire du `.yarn` la seule source d'auteur des dialogues et remplacer les événe
 - Retirer le tuple, reconstruire et vérifier l'échec de l'attente native puis la sélection ciblée, dont le banc `X=944`, les différentiels de 12/1 et 16 et les 22 exclusions. Recette en jeu séparée ; un commit tests/docs sans port ni push.
 - Validation : 89 états et traces ordonnées concordent après le seul masque `F @836/@839` au tick 6. Après retrait, seul le garde natif de 12/2 échoue sur cette paire ; build final et 29 tests ciblés réussis en legacy, dont les 22 exclusions. [Recette en jeu en attente](../../docs/event-entry-census.md#t22134--différentiel-natiflegacy-du-panneau-2-de-la-carte-12).
 
+#### 🧪 T2.2.135 — Activer seulement le panneau 2 de la carte 12
+
+- Départ `d4ab9422`. Activer uniquement `12/Entities/2/F:130 → Shared_S035` (`0x23`, mode 0 sans rotation), supprimer sa seule exclusion et recompter les 56 entrées résolues sur l'export en lecture seule.
+- Comparer les traces ordonnées et tous les états de la prise est hors axe dans un seul build : natif par défaut et contretémoin interprété. Masquer seulement les deux F du tick 6 après preuve de leur présence exacte en legacy et de leur absence en natif.
+- Préserver le banc `X=944` et les différentiels de 12/1 et 16. Build et tests ciblés, recette en jeu séparée et un commit sans push ; borner une prochaine qualification à faible dépendance si justifié, sans l'exercer.
+- Validation : 89 états et traces ordonnées concordent dans le même build après le seul masque `F @836/@839` au tick 6. Build et 331 tests ciblés réussis ; 483 cartes, 35/56 natifs et 21 exclusions exactes dont 358/12. Seule une prise sud de 15/3 est bornée statiquement, sans rejeu. [Recette en jeu en attente](../../docs/event-entry-census.md#t22135--seul-le-f-du-panneau-2-de-la-carte-12-devient-natif).
+
 ### ⏳ T2.3 — Porter les comportements IA restants par famille
 
 - Objectif : remplacer la part d'IA qui dépend encore des programmes PSX, sans réécrire les handlers natifs qui conviennent.

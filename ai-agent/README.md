@@ -91,6 +91,7 @@ T2.2.131 : [seul le F du panneau 1 de la carte 12 devient natif](../docs/event-e
 T2.2.132 : [approche est de 12/2 arrêtée à la limite sans contact](../docs/event-entry-census.md#t22132--lapproche-est-du-panneau-2-de-la-carte-12-atteint-sa-limite-sans-contact) ; cinq pas libres, bandes B différentes de 12/1, aucune prise ni nouvelle pose. Bancs natifs et 22 exclusions préservés ; recette en jeu en attente (🧪).
 T2.2.133 : [un pas borné atteint 12/2 et qualifie sa lecture legacy](../docs/event-entry-census.md#t22133--un-pas-borné-atteint-le-panneau-2-de-la-carte-12) ; géométrie runtime vérifiée, contact exclusif à `X=944`, fermeture et recul. Bancs natifs et 22 exclusions préservés ; recette en jeu en attente (🧪).
 T2.2.134 : [différentiel du panneau 2 de la carte 12](../docs/event-entry-census.md#t22134--différentiel-natiflegacy-du-panneau-2-de-la-carte-12) ; traces et 89 états concordants, échec natif vérifié après retrait du tuple. Banc `X=944`, différentiels natifs et 22 exclusions préservés ; recette en jeu en attente (🧪).
+T2.2.135 : [seul le F du panneau 2 de la carte 12 devient natif](../docs/event-entry-census.md#t22135--seul-le-f-du-panneau-2-de-la-carte-12-devient-natif) ; différentiel hors axe permanent, 35 natifs sur 56 et 21 exclusions dont 358/12. Prise sud de 15/3 bornée, non exercée ; recette en jeu en attente (🧪).
 
 | Fichier | Sujet | Reste à faire |
 |---|---|---|
