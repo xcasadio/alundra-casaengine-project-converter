@@ -1,29 +1,32 @@
 #nullable enable
-using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Security.Cryptography;
-using System.Text.Json;
 using Alundra.Dialogues;
 using Alundra.Entities;
 using Alundra.Events;
 using Alundra.Tests.Support;
 using Alundra.Transitions;
 using Xunit;
-using Xunit.Abstractions;
 
 namespace Alundra.Tests.Arcs;
 
 internal sealed class Inoa272DispatchComparison
 {
-    private const string Expectation = "ALUNDRA_MAP272_CHEST_EXPECT_NATIVE";
-
-    private sealed record EntitySample(int X, int Y, int Z, EntityStatus Status, int Type, uint Animation,
+    public sealed record EntitySample(int X, int Y, int Z, EntityStatus Status, int Type, uint Animation,
         uint Direction, int ForceAdjusted, int ProgramSlot);
 
-    private sealed record FrameSample(int Frame, EntitySample Hero, int Hp, int Floor, int? Contact, int? Latch,
+    public sealed record FrameSample(int Frame, EntitySample Hero, int Hp, int Floor, int? Contact, int? Latch,
         int EntityBlocks, uint Control, bool DialogueOpen, long Opens, string? Page, bool G75, uint Relays,
         EntitySample? Chest, EntitySample? Child0, EntitySample? Child1, bool PendingArrival);
+
+    public sealed record Visit(ArcInstruction[] Trace, FrameSample[] Frames)
+    {
+        public void AssertMatches(Visit other)
+        {
+            Assert.Equal(Trace, other.Trace);
+            Assert.Equal(Frames, other.Frames);
+        }
+    }
 
     private readonly ArcRun _arc;
     private readonly List<FrameSample> _frames = [];
@@ -37,33 +40,27 @@ internal sealed class Inoa272DispatchComparison
         arc.OnFrame += SampleFrame;
     }
 
-    public void WriteDigest(ITestOutputHelper output, string route, int? take = null)
-    {
-        IEnumerable<ArcInstruction> trace = _arc.Trace;
-        if (take is int tick)
-        {
-            const int f = ScriptHelper.ProgramFInteract;
-            ArcInstruction[] legacyTake =
-            [
-                new(tick, f, 224, 224, 0x0d, EventTraceKind.Implemented),
-                new(tick, f, 224, 227, 0xff, EventTraceKind.End),
-            ];
-            var actual = trace.Where(step => step.Slot == f);
-            if (ExpectNative())
-            {
-                Assert.Empty(actual);
-            }
-            else
-            {
-                Assert.Equal(legacyTake, actual);
-            }
+    public Visit Capture() => new(_arc.Trace.ToArray(), _frames.ToArray());
 
-            trace = trace.Where(step => !legacyTake.Contains(step));
+    public Visit CaptureTake(int tick, bool native)
+    {
+        const int f = ScriptHelper.ProgramFInteract;
+        ArcInstruction[] legacyTake =
+        [
+            new(tick, f, 224, 224, 0x0d, EventTraceKind.Implemented),
+            new(tick, f, 224, 227, 0xff, EventTraceKind.End),
+        ];
+        var actual = _arc.Trace.Where(step => step.Slot == f);
+        if (native)
+        {
+            Assert.Empty(actual);
+        }
+        else
+        {
+            Assert.Equal(legacyTake, actual);
         }
 
-        var digest = Convert.ToHexString(SHA256.HashData(JsonSerializer.SerializeToUtf8Bytes(
-            new { Trace = trace, Frames = _frames })));
-        output.WriteLine($"map272-chest-{route}={digest}");
+        return new(_arc.Trace.Where(step => !legacyTake.Contains(step)).ToArray(), _frames.ToArray());
     }
 
     private void SampleFrame()
@@ -84,11 +81,4 @@ internal sealed class Inoa272DispatchComparison
     private static EntitySample Sample(EntityScriptProxy entity) =>
         new(entity.PosX, entity.PosY, entity.PosZ, entity.Status, entity.SpriteType, entity.TargetAnimationId,
             entity.TargetDirection, entity.ForceAdjusted, entity.MapEventProgramId);
-
-    private static bool ExpectNative() => Environment.GetEnvironmentVariable(Expectation) switch
-    {
-        null or "0" => false,
-        "1" => true,
-        _ => throw new InvalidOperationException($"{Expectation} must be 0 (legacy) or 1 (native)."),
-    };
 }

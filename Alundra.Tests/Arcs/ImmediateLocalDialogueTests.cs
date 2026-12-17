@@ -138,6 +138,10 @@ public sealed class ImmediateLocalDialogueTests
     public void ExportedEntryMap13SharedMenuMatchesLegacy()
         => CompareExported(13, 21, 129, node: 36, mode: 0, faceHero: false, shared: true);
 
+    [Fact]
+    public void ExportedEntryMap272ChestSharedMenuMatchesLegacy()
+        => CompareExported(272, 11, 129, node: 9, mode: 0, faceHero: false, shared: true, onLoad: (129, 2));
+
     [Theory]
     [InlineData(267, 2, 129, 130)]
     [InlineData(276, 3, 129, 131)]
@@ -320,7 +324,6 @@ public sealed class ImmediateLocalDialogueTests
     [InlineData(242, 4, 131, 9)]
     [InlineData(249, 6, 131, 9)]
     [InlineData(253, 7, 131, 9)]
-    [InlineData(272, 11, 129, 9)]
     [InlineData(298, 9, 136, 2)]
     [InlineData(302, 9, 136, 2)]
     [InlineData(331, 99, 141, 31)]

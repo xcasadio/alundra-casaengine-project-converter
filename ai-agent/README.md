@@ -51,6 +51,7 @@ T2.2.91 : [visite legacy du producteur B de la carte 272](../docs/event-entry-ce
 T2.2.92 : [trajet depuis l'arrivée reconstruite du portail 3](../docs/event-entry-census.md#t2292--trajet-depuis-larrivée-reconstruite-du-portail-3) : `G75` seul repris, obstacle terrain à la rangée 10 avant le coffre. Prise et recette en jeu en attente (🧪).
 T2.2.93 : [prise legacy du coffre de la carte 272 par la rangée 11](../docs/event-entry-census.md#t2293--prise-legacy-du-coffre-de-la-carte-272-par-la-rangée-11) : contact hors axe après arrivée reconstruite, coffre sans rotation et retour du contrôle. Chargement réel, sauvegarde et recette en jeu non exercés (🧪).
 T2.2.94 : [différentiel du coffre 11 de la carte 272](../docs/event-entry-census.md#t2294--différentiel-natiflegacy-du-coffre-11-de-la-carte-272) : trois empreintes concordantes hors du seul F aux deux prises, tuple temporaire retiré. Aucun port livré, recette en jeu en attente (🧪).
+T2.2.95 : [seul le F du coffre 11 de la carte 272 devient natif](../docs/event-entry-census.md#t2295--seul-le-f-du-coffre-11-de-la-carte-272-devient-natif) ; différentiels permanents sud et rangée 11, 29 natifs sur 56 et 27 exclusions. Première approche de la carte 365 seulement bornée sur l'export ; recette en jeu en attente (🧪).
 
 | Fichier | Sujet | Reste à faire |
 |---|---|---|

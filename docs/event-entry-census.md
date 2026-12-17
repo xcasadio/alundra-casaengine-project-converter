@@ -5326,8 +5326,9 @@ visite B précédant le portail.
 
 ### Rejouer les deux builds
 
-Avec `$export` de T2.2.57 en lecture seule et sans le tuple
-temporaire dans l'arbre :
+Procédure historique à partir de `a8f0c900`, avec `$export` de
+T2.2.57 en lecture seule et sans le tuple temporaire dans
+l'arbre :
 
 ```powershell
 function Measure-Map272Chest([int]$expectNative) {
@@ -5393,6 +5394,72 @@ de T2.2.93, et comparer notamment le contact hors axe et la
 fermeture avec retour du contrôle. Le chargement effectif du
 `GameManager`, la sauvegarde et le saut B sur `G75` ne sont pas
 démontrés ; aucun jeu ni éditeur lancé.
+
+## T2.2.95 : seul le F du coffre 11 de la carte 272 devient natif
+
+Seul `272/Entities/11/F:129 @224 → Shared_S009` entre dans
+le sélecteur (`0x09`, mode 0 sans rotation). Le test exporté
+vérifie aussi `A:129`, l'ouverture et le refus lorsque la
+fenêtre est occupée. Aucun autre slot ni tuple n'est porté.
+Le rapprochement de [T2.2.56](#t2256--seul-le-f-du-panneau-de-la-carte-4-devient-natif)
+confirme **483 cartes lisibles sur 483, 29 natifs sur 56 et
+27 exclusions exactes**, tuples et opérandes compris. Seule
+l'exclusion `272/11` est retirée.
+
+### Rejouer le différentiel permanent dans un seul build
+
+Avec `$export` de T2.2.57 en lecture seule :
+
+```powershell
+dotnet build .\alundra-casaengine-project-converter.slnx --nologo -v:q --no-restore -clp:ErrorsOnly
+if ($LASTEXITCODE) { throw 'Compilation échouée' }
+dotnet test .\Alundra.Tests --no-build -e "ALUNDRA_DIALOGUE_TEST_EXPORT=$export" `
+    --filter 'FullyQualifiedName~InoaChestApproachTests|FullyQualifiedName~Inoa272MapEventQualificationTests|FullyQualifiedName~ImmediateLocalDialogueTests.ExportedEntryMap272ChestSharedMenuMatchesLegacy'
+```
+
+Le natif utilise le dispatch par défaut ; le contretémoin le
+désactive avant le premier tick avec
+`ArcRun.ConfigureImmediateDialogueDispatch`, sans variable
+d'attente ni crochet de production. Les bancs comparent
+directement chaque échantillon et la trace ordonnée. Seuls
+`F 0x0D @224` et `F 0xFF @227` sont masqués aux ticks 2 (sud)
+et 216 (rangée 11), après preuve de leur présence en legacy et
+de leur absence en natif. `A @24/26` et l'animation 2 restent
+vérifiés, ainsi que l'intégralité des traces et échantillons de
+la visite avant le portail (naissances B, cycles C et `G75`).
+Le banc B autonome et l'arrêt terrain de la rangée 10 restent
+des tests distincts.
+
+Même contact exclusif, latch et page `Shared_S009_p0` avec
+`MenuOpen` sans `MessageBox`. Direction du coffre inchangée à
+0, alors que se tourner vers le héros hors axe donnerait 3 sur
+la rangée 11. Fermeture, contrôle libéré et recul à 150/151/152
+au sud, à 364/365/366 sur la rangée 11. `G75` demeure clair au
+sud et seul présent après reconstruction ; `T0..T6` restent
+clairs et aucun des deux enfants ne renaît.
+
+Le build solution et les **416 tests ciblés** du périmètre de
+T2.2.94 passent. Les 17 anciens bancs à résolveur incompatible
+restent hors lot.
+
+**Recette en jeu en attente (🧪).** Reprendre les deux approches
+de T2.2.94 ; la seconde arrivée est reconstruite par le banc.
+Le chargement effectif du `GameManager`, la sauvegarde et le
+saut B sur `G75` ne sont pas démontrés.
+
+**Première qualification candidate, non exercée :** sur la
+carte 365, le coffre 6 a pour seule racine `F:130 @460`
+(`0D 09 00 FF`), au rectangle exporté `(168,96,24,16)`.
+Depuis le centre `(180,136,16)` de la cellule `(7,8)`, borner
+une approche Haut à 18 ticks ou au premier contact, verrou ou
+obstacle. Les cellules `(7,8)` et `(7,7)` ont hauteur 16 et
+`walkability=0` ; `(7,6)`, cellule du coffre, a hauteur 80 et
+`walkability=65`, donc le contact ne peut pas être déduit de
+la pose. `MapEvents/0/B:129 @68` couvre toute la carte et teste
+`G240` ; observer le verrou et les sites `0x2D` à `B @135` et
+à `Entities/0/C:129 @294/@323` sans forcer le flag ni supprimer
+les A/C. Le voisin `Entities/2/F:129 @456` reste distinct.
+Ni contact, ni prise, ni activation ne sont exercés pour 365.
 
 ## Reproduire sans publier le rapport brut
 

@@ -34,12 +34,12 @@ public sealed class Inoa272MapEventQualificationTests(ITestOutputHelper output)
 
     [Fact]
     public void Map272FirstVisitEntersTheLegacyMapEventFromTheWestPadRoute() =>
-        ReplayLegacyVisit(DialogueTestAssets.FindExportRoot());
+        ReplayMapEvent(DialogueTestAssets.FindExportRoot());
 
     [Fact]
     public void Map272ReconstructedPortalArrivalStopsAtTheFirstWestWingObstacle()
     {
-        var (reconstructed, arrival) = ReconstructPortalArrival("Inoa272-PortalChest", RampBudget + AisleBudget + TraverseBudget);
+        var (reconstructed, arrival, _) = ReconstructPortalArrival("Inoa272-PortalChest", RampBudget + AisleBudget + TraverseBudget);
         using var arc = reconstructed;
         ObserveReconstructedArrival(arc, arrival);
         var controller = Assert.IsType<CharacterControllerComponent>(arc.Hero.Controller);
@@ -74,10 +74,19 @@ public sealed class Inoa272MapEventQualificationTests(ITestOutputHelper output)
     }
 
     [Fact]
-    public void Map272ReconstructedPortalArrivalTakesTheLegacyChestViaRow11()
+    public void Map272ChestNativeMatchesLegacyViaRow11AfterTheMapEvent()
     {
-        var (reconstructed, arrival) = ReconstructPortalArrival("Inoa272-PortalChest-Row11", 600, compareB: true);
+        var legacy = ReplayRow11(native: false);
+        var native = ReplayRow11(native: true);
+        legacy.BeforePortal.AssertMatches(native.BeforePortal);
+        legacy.Chest.AssertMatches(native.Chest);
+    }
+
+    private (Inoa272DispatchComparison.Visit BeforePortal, Inoa272DispatchComparison.Visit Chest) ReplayRow11(bool native)
+    {
+        var (reconstructed, arrival, beforePortal) = ReconstructPortalArrival("Inoa272-PortalChest-Row11", 600, native, compareB: true);
         using var arc = reconstructed;
+        arc.ConfigureImmediateDialogueDispatch(native);
         ObserveReconstructedArrival(arc, arrival);
         var controller = Assert.IsType<CharacterControllerComponent>(arc.Hero.Controller);
         var chest = Assert.IsType<EntityScriptProxy>(arc.EntityByRecord(Chest));
@@ -135,6 +144,8 @@ public sealed class Inoa272MapEventQualificationTests(ITestOutputHelper output)
         int yBeforeRetreat = arc.Hero.PosY;
         arc.Press(PadState.Down);
         Assert.True(arc.Hero.PosY > yBeforeRetreat, "Down must move the hero after the menu closes.");
+        Assert.Equal(366, arc.Frame);
+        Assert.Equal(0u, ArcRun.State.PlayerControlFlags);
         Assert.Equal(direction, chest.TargetDirection);
         Assert.Equal(serial + 1, director.OpenSerial);
         Assert.False(director.IsOpen);
@@ -142,20 +153,21 @@ public sealed class Inoa272MapEventQualificationTests(ITestOutputHelper output)
         Assert.Equal(new[] { (0, 24), (0, 26) }, Visits(arc, A, 24, [24, 26]));
         Assert.DoesNotContain(arc.Trace, t => t.Slot is B or C);
         Assert.Empty(arc.SkippedOrExceeded);
-        comparison.WriteDigest(output, "row11", take);
         output.WriteLine($"Opened at tick {take}, closed at sample {closed}, moved Down at sample {arc.Frame}.");
+        return (Assert.IsType<Inoa272DispatchComparison.Visit>(beforePortal), comparison.CaptureTake(take, native));
     }
 
-    private (ArcRun Run, ArcArrival Arrival) ReconstructPortalArrival(string name, int frameLimit, bool compareB = false)
+    private (ArcRun Run, ArcArrival Arrival, Inoa272DispatchComparison.Visit? BeforePortal) ReconstructPortalArrival(
+        string name, int frameLimit, bool native = true, bool compareB = false)
     {
         var export = DialogueTestAssets.FindExportRoot();
-        var (arrival, observedComplete) = ReplayLegacyVisit(export, compareB);
+        var (arrival, observedComplete, beforePortal) = ReplayMapEvent(export, native, compareB);
         var arc = new ArcRun(new ArcSpec(name, "Inoa", "Inoa (inner)-272", observedComplete ? [(int)Complete] : [],
             0, 0, 0, frameLimit, RealController: true, Prefabs: true, Arrival: arrival),
             beforeInitialize: world =>
                 world.Game!.AssetContentManager.RegisterAssetLoader(typeof(TileSetData), new AssetLoader<TileSetData>()),
             exportRoot: export);
-        return (arc, arrival);
+        return (arc, arrival, beforePortal);
     }
 
     private void ObserveReconstructedArrival(ArcRun arc, ArcArrival arrival)
@@ -176,7 +188,8 @@ public sealed class Inoa272MapEventQualificationTests(ITestOutputHelper output)
         Assert.True(Walk(arc, controller, PadState.Up, AisleBudget, () => arc.Hero.PosY <= targetY << 16));
     }
 
-    private (ArcArrival Arrival, bool HasG75) ReplayLegacyVisit(string export, bool compare = false)
+    private (ArcArrival Arrival, bool HasG75, Inoa272DispatchComparison.Visit? BeforePortal) ReplayMapEvent(
+        string export, bool native = true, bool compare = false)
     {
         var (document, _) = DialogueTestAssets.LoadExportedMap(export, 272);
         Assert.Equal(ProducerPc, document.EventCodesBTable[1]);
@@ -188,6 +201,7 @@ public sealed class Inoa272MapEventQualificationTests(ITestOutputHelper output)
             beforeInitialize: world =>
                 world.Game!.AssetContentManager.RegisterAssetLoader(typeof(TileSetData), new AssetLoader<TileSetData>()),
             exportRoot: export);
+        arc.ConfigureImmediateDialogueDispatch(native);
         Assert.Equal((588, 248, 96), Position(arc.Hero));
         Assert.Equal((24, 15), (arc.Hero.TileX, arc.Hero.TileY));
         Assert.False(HasFlag(Complete));
@@ -324,8 +338,7 @@ public sealed class Inoa272MapEventQualificationTests(ITestOutputHelper output)
             Assert.Equal(serial, director.OpenSerial);
             Assert.False(director.IsOpen);
             Assert.Empty(arc.SkippedOrExceeded);
-            comparison?.WriteDigest(output, "b");
-            return (arrival, observedComplete);
+            return (arrival, observedComplete, comparison?.Capture());
         }
         finally
         {

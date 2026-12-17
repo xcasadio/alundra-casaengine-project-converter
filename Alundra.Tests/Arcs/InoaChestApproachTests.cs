@@ -28,7 +28,13 @@ public sealed class InoaChestApproachTests(ITestOutputHelper output)
     private const int X = 180, Y = 136, Z = 16, ApproachBudget = 12;
 
     [Fact]
-    public void Map272ChestFirstApproachUsesOnlyTheSouthPadRoute()
+    public void Map272ChestNativeMatchesLegacyOnTheSouthPadRoute()
+    {
+        var legacy = ReplaySouth(native: false);
+        legacy.AssertMatches(ReplaySouth(native: true));
+    }
+
+    private Inoa272DispatchComparison.Visit ReplaySouth(bool native)
     {
         var export = DialogueTestAssets.FindExportRoot();
         var (document, _) = DialogueTestAssets.LoadExportedMap(export, 272);
@@ -57,6 +63,7 @@ public sealed class InoaChestApproachTests(ITestOutputHelper output)
             beforeInitialize: world =>
                 world.Game!.AssetContentManager.RegisterAssetLoader(typeof(TileSetData), new AssetLoader<TileSetData>()),
             exportRoot: export);
+        arc.ConfigureImmediateDialogueDispatch(native);
         var chest = Assert.IsType<EntityScriptProxy>(arc.EntityByRecord(Chest));
         Assert.Equal((129, 129), (chest.ProgramIndexes[A], chest.ProgramIndexes[F]));
         Assert.Equal(227, chest.SpriteType);
@@ -134,6 +141,7 @@ public sealed class InoaChestApproachTests(ITestOutputHelper output)
             arc.OneFrame();
             arc.ReleaseDirections();
             Assert.True(arc.Hero.PosY > yBeforeRetreat, "Down must move the hero away after the menu closes.");
+            Assert.Equal(152, arc.Frame);
             Assert.False(director.IsOpen);
             Assert.Equal(serial + 1, director.OpenSerial);
             Assert.Equal(direction, chest.TargetDirection);
@@ -143,9 +151,9 @@ public sealed class InoaChestApproachTests(ITestOutputHelper output)
             Assert.DoesNotContain(arc.Trace, t => t is { Slot: B, ProgramStart: ProducerPc }
                 or { Slot: C, ProgramStart: 136 or 188 });
             Assert.Empty(arc.SkippedOrExceeded);
-            comparison.WriteDigest(output, "south", opened);
             output.WriteLine($"Chest opened at tick {opened}, direction {direction}, closed at sample {closed}, "
                 + $"Down moves the hero to {Position(arc.Hero)} at sample {arc.Frame}.");
+            return comparison.CaptureTake(opened, native);
         }
         finally
         {

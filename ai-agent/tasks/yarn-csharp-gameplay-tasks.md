@@ -887,6 +887,13 @@ Faire du `.yarn` la seule source d'auteur des dialogues et remplacer les événe
 - Retirer le tuple, reconstruire et vérifier l'échec attendu si le banc exige le natif. Aucun changement de production livré ; recette en jeu séparée.
 - Validation : trois empreintes identiques (sud, B, rangée 11) hors des PC `224/227` aux deux prises, aux ticks 2 et 216. Orientation hors axe, cycles B/C, flags et absences préservés. Tuple retiré, build repris et échec natif vérifié sur les deux prises ; 416 tests ciblés réussis en legacy, B et obstacle autonomes préservés. [Procédure et limites](../../docs/event-entry-census.md#t2294--différentiel-natiflegacy-du-coffre-11-de-la-carte-272) ; recette en jeu en attente.
 
+#### 🧪 T2.2.95 — Porter le seul F du coffre 11 de la carte 272
+
+- Départ `a8f0c900`. Activer seulement `272/Entities/11/F:129 → Shared_S009` (`0x09`, mode 0 sans rotation).
+- Comparer les bancs sud et rangée 11 dans un build via `ArcRun.ConfigureImmediateDialogueDispatch` ; exclure seulement les deux instructions F de chaque prise après preuve de leur présence en legacy et de leur absence en natif.
+- Garder B et l'obstacle de rangée 10 autonomes ; valider le census et retirer la seule exclusion `272/11`. Build et tests ciblés, recette en jeu séparée ; commit sans push.
+- Validation : build et 416 tests ciblés réussis. Traces ordonnées et échantillons concordants, hors `F @224/227` aux ticks 2 et 216 ; toute la visite avant portail concorde. Sur 483 cartes, 29 natifs sur 56 et 27 exclusions exactes. Seule la première approche de la carte 365 est bornée statiquement, sans essai ni activation. [Procédure et limites](../../docs/event-entry-census.md#t2295--seul-le-f-du-coffre-11-de-la-carte-272-devient-natif) ; recette en jeu en attente.
+
 ### ⏳ T2.3 — Porter les comportements IA restants par famille
 
 - Objectif : remplacer la part d'IA qui dépend encore des programmes PSX, sans réécrire les handlers natifs qui conviennent.
