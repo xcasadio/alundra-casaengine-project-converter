@@ -4763,10 +4763,9 @@ est encore au sol et la ronce reste présente.
 
 Ce parcours ne pose pas `G1714` : pas de revisite
 reconstruite supplémentaire avec ce drapeau clair, la
-première prise couvrant déjà cet état initial. La
-revisite avec `G1714` de T2.2.85 reste une
-régression distincte. Les deux branches positives n'ont
-pas été combinées sur une même visite.
+première prise couvrant déjà cet état initial. La revisite
+avec `G1714` de T2.2.85 reste une régression distincte.
+Les deux branches positives ne sont pas combinées dans ce banc.
 
 Reprendre le build et la commande `Overworld13SignQualificationTests`
 de [T2.2.84](#t2284--première-prise-au-pad-du-record-21-de-la-carte-13)
@@ -4776,11 +4775,64 @@ réussis**, dont les deux régressions précédentes. Les 17 essais complémenta
 sont pas relancés ; leur ancien résolveur n'accepte pas
 l'export explicite, comme constaté en T2.2.85.
 
-**Suite bornée, non exercée :** rejouer les deux producteurs
-au pad sur une même instance, vérifier que les deux cycles
-et la prise du panneau coexistent avec `G1714` produit par
-le feu. Aucun port, aucun changement de production, aucune
-autre carte modifiée. **Recette en jeu en attente (🧪).**
+**Suite traitée dans [T2.2.87](#t2287--parcours-combiné-feu-puis-bombe-de-la-carte-13) :**
+rejouer les deux producteurs au pad sur une même instance.
+Aucun port, aucun changement de production, aucune autre
+carte modifiée. **Recette en jeu en attente (🧪).**
+
+## T2.2.87 : parcours combiné feu puis bombe de la carte 13
+
+Une seule instance `ArcRun` sur export autorisé en lecture
+seule, avec `G1714` et `T0` clairs au départ. Le seul ordre
+rejoué est **feu, bombe, panneau**. Le banc fournit la pose
+sud `(192,768,32)` et la baguette item 16 (slot 5), puis
+la pose de lancer `(84,584,96)` et la bombe item `0x23`,
+et enfin la pose ouest `(828,808,32)`. Les déplacements
+entre ces trois poses sont fournis, pas parcourus à pied.
+Aucun contact d'attaque, résultat, drapeau, naissance ni F
+n'est injecté dans cette visite.
+
+| Étape | Mesure sur la visite combinée |
+|---|---|
+| Ronce | `B:130` crée le record 27 à 0. Trois ticks Haut puis Carré à 4 ; boule de feu observée à l'échantillon 16. `0x87 @132` passe au tick 21 et `0x05 @138` pose `G1714` au même tick. `B:129` pose séparément `T0` à 2 (`0x05 @92`), sans effacement observé dans la visite. |
+| Passage à la bombe | À l'échantillon 65, héros au repos, boule disparue, ronce encore `Normal` en animation 1, record 20 absent. À la nouvelle pose, la ronce passe `FlagToDestroy` à 68 puis disparaît à 69. Dans le banc isolé, le panneau est déjà ouvert à 67 et la disparition est observée à 182 ; les calendriers ne sont donc pas interchangeables. |
+| Lancer | Trois ticks neutres et trois Droite, Rond à 71, Carré+Droite à 108, libération à l'échantillon 109. Retrait Haut (48 ticks) puis Droite (55 ticks), comme dans le banc isolé. Explosion à 313 à `(125,34375 ; 584 ; 96)`. `C:147` voit cette bombe par `0x95 @670` à 330 : un vrai sur 266 contrôles observés à partir de la pose bombe (264 contrôles dans le banc isolé). |
+| Cœur | `0x8B @689` crée le record 20 à 355. Impulsion à 356, puis Gauche au tick suivant pour éviter l'interception. Sommet Z=178 à l'échantillon 364. À 383, contact au sol (Z=96), seul `0x8D @708` vrai sur 27, suivi de `0x59 @713` et `0xFF @716`. Le cœur reste à `(163,550,96)` sans collecte ; le héros a 9 PV. `G1714` et `T0` restent posés. |
+| Panneau | Pose ouest fournie à l'échantillon 386 après retour au repos. Deux Droite puis Carré sélectionnent seulement le record 21, au contact `(831,808,32)`. `0x0D @720` et `0xFF @723` au tick 388 ; page `Shared_S036_p0`, direction 0, `MenuOpen` distinct de `MessageBox`. Fermeture au pad à 503, contrôle libre à 504. La ronce reste absente et le cœur reste au sol. |
+
+### Revisite reconstruite
+
+Seul `G1714`, lu à la fin de la visite, est repris dans
+une nouvelle instance à la pose ouest. `T0` n'est pas
+repris : `B:129 @92` le pose de nouveau à 2. Ni inventaire,
+ni PV, ni entité de la première visite ne sont recopiés.
+À 0, `B:130` va de `0x30 @124` à `0xFF @141` sans recréer
+la ronce. Les trois contrôles `0x95 @670` sont faux et le
+cœur ne renaît pas. Même page, même panneau et mêmes
+traces legacy à 2 ; fermeture à 117 et contrôle à 118.
+Le banc ne rejoue ni transition réelle ni sauvegarde.
+
+Reprendre le build et la commande `Overworld13SignQualificationTests`
+de [T2.2.84](#t2284--première-prise-au-pad-du-record-21-de-la-carte-13)
+avec le logger détaillé. **Build et 412 tests ciblés réussis**.
+La première prise, le feu isolé et la bombe isolée gardent
+leurs propres assertions. Les 17
+cas `BallProductionTests` et `FireSwitchRegressionTests`
+restent hors lot : leur ancien résolveur n'accepte pas
+l'export explicite, comme constaté en T2.2.85.
+
+**Suite distincte proposée, non exercée :** comparer le
+vrai dispatch legacy au natif temporaire pour le seul
+`13/Entities/21/F:129 → Shared_S036`, mode 0 sans rotation.
+Rejouer les mêmes prises et la revisite ; comparer l'état,
+les ticks et les traces hors des seules instructions F
+attendues. Aucun port sur la seule preuve legacy de ce lot.
+
+**Recette en jeu séparée (🧪) :** depuis une vraie entrée
+avec `G1714` clair et les objets obtenus en jeu, relier
+les poses à pied, vérifier le feu puis la bombe, le panneau
+et la vraie sortie/rentrée. L'ordre inverse, le trajet
+continu et la recette manuelle ne sont pas couverts ici.
 
 ## Reproduire sans publier le rapport brut
 

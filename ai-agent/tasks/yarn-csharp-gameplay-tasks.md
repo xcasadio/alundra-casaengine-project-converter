@@ -831,6 +831,13 @@ Faire du `.yarn` la seule source d'auteur des dialogues et remplacer les événe
 - Garder les deux régressions précédentes et la limite du résolveur des anciens bancs. Build et tests ciblés ; aucun port, changement de production ni lancement de jeu ou d'éditeur.
 - Validation : build et 411 tests ciblés réussis. Depuis `(84,584,96)`, le lancer au pad satisfait `0x95 @670` à 265, crée le record 20 à 290 et termine `C:147` après retombée à 318. Prise legacy 720/723 à 323 avec le cœur au sol, `T0` posé par `B:129`, ronce présente et `G1714` clair. [Trajet, mesures et limites](../../docs/event-entry-census.md#t2286--naissance-et-retombée-du-record-20-sous-c147-de-la-carte-13). Branches isolées ; seule leur combinaison au pad est proposée comme suite, sans port. Recette en jeu en attente.
 
+#### 🧪 T2.2.87 — Rejouer les branches feu puis bombe et le panneau 21 sur une même visite
+
+- Départ `b3d38840`. Sur l'export autorisé en lecture seule, prendre l'ordre feu puis bombe dans une seule instance `ArcRun`. Observer les deux cycles, `T0` et `G1714` écrits par leurs vrais producteurs, sans injecter de résultat ni de naissance ; distinguer les poses et objets fournis du trajet au pad.
+- Vérifier ensuite le seul panneau 21 et reconstruire une revisite à partir du drapeau persistant observé si possible. Mesurer les ticks de cette visite, sans transposer les résultats des branches isolées.
+- Conserver les régressions isolées et la limite des 17 bancs à ancien résolveur. Build et tests ciblés, aucun port, changement de production ni lancement de jeu ou d'éditeur.
+- Validation : build et 412 tests ciblés réussis. `B:130` pose `G1714` à 21, la ronce disparaît à 69 ; `C:147` crée le cœur à 355 et se termine après la retombée à 383. `B:129` pose `T0` à 2. Panneau legacy 720/723 à 388 puis à 2 sur revisite reconstruite avec seul `G1714` repris, sans renaissances. [Mesures, limites et recette séparée](../../docs/event-entry-census.md#t2287--parcours-combiné-feu-puis-bombe-de-la-carte-13). Différentiel temporaire distinct proposé, aucun port ; recette en jeu en attente.
+
 ### ⏳ T2.3 — Porter les comportements IA restants par famille
 
 - Objectif : remplacer la part d'IA qui dépend encore des programmes PSX, sans réécrire les handlers natifs qui conviennent.
