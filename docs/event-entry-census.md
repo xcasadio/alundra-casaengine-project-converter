@@ -486,6 +486,122 @@ aux 17 propriétaires avec les nœuds du tableau ; distinguer en
 particulier les records 1 et 2 de 377. Ne pas assimiler le recensement
 à une preuve de comportement en jeu, ni au retrait du compagnon.
 
+## T2.2.23 : qualification des naissances de la famille
+
+Le rapprochement de `--census` avec les corps locaux retrouve les
+**36** couples écartés en T2.2.22. Le tableau compte les PC distincts
+des sites de naissance par carte. Aucun `0x40` de réaffectation de
+programme de record n’est remonté dans ces parcours ; cela ne
+prouve ni l’unicité de l’instance, ni l’absence d’effet indirect.
+
+| Carte | Couples | Naissances `0x2D` / `0x8A` / `0x8B` | Records candidats visés directement | Qualification |
+| --- | ---: | ---: | --- | --- |
+| 8 | 1 | 1 / 1 / 1 | 9 | Naissance et réarmement ; bloqué. |
+| 10 | 10 | 60 / 44 / 1 | 24–31, 111, 113 | Inventaire seul ; une naissance directe par candidat, effets et coexistence non qualifiés. |
+| 135 | 7 | 32 / 2 / 1 | 1, 3–6, 28 ; pas de site direct pour 2 | Inventaire seul ; origine non établie pour 2 et `Entities/7/C:128` non résolu. |
+| 162 | 5 | 3 / 0 / 0 | 0, 1, 2 ; pas de site direct pour 4 et 13 | Deux couples qualifiés statiquement, trois bloqués. |
+| 176 | 1 | 4 / 0 / 0 | 13 | Inventaire seul ; naissance directe, effets non qualifiés. |
+| 331 | 10 | 60 / 44 / 1 | 24–31, 111, 113 | Inventaire seul ; même distribution qu’en 10, pas de preuve de séparation par analogie. |
+| 372 | 2 | 4 / 0 / 0 | Aucun | Deux nœuds Yarn absents ; bloqué malgré la disjonction des cibles directes. |
+| **Total** | **36** | **164 / 91 / 4** | **31 couples visés** | **2 qualifiés, 6 bloqués après examen, 28 inventoriés seulement.** |
+
+**Lecture du runtime.** Les trois opcodes transmettent un numéro de
+record à [`SpawnEntityByRecordId`](../Alundra/Maps/WorldProxy.cs).
+Ils ignorent le bit de présence
+initiale et la zone de naissance, pas `IsEnabled` ni la capacité de la
+table. Ils instancient un nouvel acteur sans dédupliquer par numéro de
+record ; le mappeur reprend `EntityRefId` et les octets C/F du record.
+La naissance en B entre dans le tick en cours, celle créée pendant le
+programme d’un acteur dans le suivant. `0x8A` place le nouveau venu
+en absolu ; `0x8B` prend le premier résultat de sa recherche comme
+référence de position, sans modifier le record de cette référence.
+`0x43` change le contexte logique de l’appelant, pas son `EntityRefId`
+ni le dispatch C/F de la cible. Un `0x40` qui suit pourrait en
+revanche modifier les octets de la cible et réinitialiser son état.
+
+**Carte 8 — naissance directe, multiplicité non levée.**
+`8/Entities/9/C:130 F:131` consomme le bit temporaire 0 et utilise
+`M8_S001`, présent dans la source et l’asset compilé. Le record est
+activé mais n’a pas le bit de naissance initiale. `MapEvents/9/B:138`
+appelle `0x2D` sur 9 si le flag persistant 202 est posé ; si le flag
+est absent, il termine. Aucun saut ne reboucle après la naissance
+dans cet appel. En revanche, `RunMapEventsPass` réarme B hors zone :
+un retour en zone avec le flag toujours posé peut donner une
+seconde instance si la première existe et qu’un slot est libre.
+Les instances auraient alors le même tuple et le même bit, avec
+deux états C. Ce risque suffit à maintenir le blocage ; ni le
+second spawn en jeu ni son ordre n’ont été observés.
+
+`MapEvents/3/B:132` crée 19 par `0x8A` ; son C ouvre un autre
+dialogue et agit sur le contrôle du héros. `Entities/23/C:151`
+crée 24 par `0x8B` relativement à son propre contexte ; ses
+écritures d’animation et de force ciblent ses enfants, et ses
+écritures de flags d’entité ciblent son propre contexte. Le record
+9 a le héros pour parent via B:138, pas 23. Aucun accès distinct
+au bit temporaire 0, ni alias de corps C/F, ne ressort des graphes
+locaux inspectés ; cela n’exclut pas une boîte occupée ou un effet
+de collision dû aux autres acteurs.
+
+**Carte 162 — séparer les tuples, pas tout le déroulement.**
+`MapEvents/1/B:130` crée 0, 1 et 2, tous activés et éligibles aussi
+au chargement (sous réserve de leur zone). Le chemin dynamique
+n’est donc pas une simple preuve de séparation ; les couples
+`0/C:132 F:131`, `1/C:133 F:132` et `2/C:134 F:133` restent
+legacy tant que la coexistence n’est pas qualifiée. Le même B
+déplace le héros et ouvre une boîte. `MapEvents/6/B:135` peut
+chercher le record 2 pour contexte, sans modifier ses C/F ni
+ceux de 4 ou de 13. Les écritures du slot C **sprite** par les A
+de 14 et 15 concernent ces deux seuls acteurs ; C:101 n’a pas de
+handler enregistré et n’est pas un octet C de record.
+
+Les 23 références sont locales et lisibles. Les deux tuples
+suivants ont un propriétaire déclaré chargé, aucun site de
+naissance directe et aucun alias d’entrée ni accès au bit par un
+autre script ou un nœud recensé. Les nœuds sont présents dans la
+source et l’asset compilé, sans commande, flag ni choix. Le
+traducteur T2.1 confirme pour chaque F l’écriture unique du bit
+avant retour ; C correspond au graphe et aux reprises T2.2.21.
+
+| Tuple admissible pour un prochain lot, non activé | Bit temporaire | Nœud |
+| --- | ---: | --- |
+| `162/Entities/4/C:131 F:130` | 3 | `M162_S002` |
+| `162/Entities/13/C:135 F:134` | 13 | `M162_S007` |
+
+Les naissances voisines peuvent encore influencer le contexte du
+monde, le contrôle ou la disponibilité de la boîte. La future
+fixture différentielle devra vérifier les reprises avec une boîte
+occupée et la non-capture de 0, 1 et 2 ; la qualification ne
+promet pas un ordre de sélection ou de collisions en jeu.
+
+**Carte 372 — disjonction des records, pas des dépendances.**
+`MapEvents/0/B:129` crée 3, 4 et 6 ; `Entities/0/C:129` crée 5.
+Les destructions recensées ciblent ces mêmes voisins, pas les
+records 1 ou 2. Le B possède son propre dialogue, choix et effets
+sur le contrôle ; l’absence de naissance directe ne prouve pas
+que le C candidat ne rencontrera pas une boîte occupée. Les
+graphes recensés ne montrent ni alias des corps ni accès par un
+autre script aux bits 4 ou 5. En revanche les nœuds `M372_S003`
+pour `1/C:130 F:129` et `M372_S004` pour `2/C:131 F:130` sont
+absents à la fois de la source et de l’asset compilé. Les deux
+couples restent bloqués, sans substituer un nœud ni dégrader cette
+absence en autorisation de port.
+
+**Validation.** 172 cas synthétiques existants vérifient les portes
+de naissance, le parent et la position, la naissance répétée,
+le réarmement B, les recherches, la réaffectation et les paires
+C/F déjà portées. Les 17 cas d’intégration de naissance/réarmement
+qui exigent un export à un emplacement fixe au-dessus des binaires
+ne sont pas une preuve de ce lot ; aucun export n’a été copié ou
+relié. Le relevé n’est pas une recette en jeu. Aucun port, garde
+ou format ne change et le compagnon reste requis.
+
+Pour reproduire, passer successivement les sept cartes à `--census`
+en gardant le JSON en mémoire ; dédupliquer les sites par `Pc` sur
+chaque carte et croiser leur `Record` avec les couples dont les
+corps C et F correspondent au graphe. Pour 8, 162 et 372, suivre
+aussi les branches des sources et des entrées des nouveaux acteurs,
+puis résoudre les nœuds dans le catalogue, la source et l’asset.
+
 ## Reproduire sans publier le rapport brut
 
 Dans PowerShell, depuis le dépôt, désigner l’export autorisé. Les

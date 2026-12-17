@@ -301,6 +301,14 @@ Faire du `.yarn` la seule source d'auteur des dialogues et remplacer les événe
 - Commit : `feat(gameplay): port remaining verified temporary dialogue pairs`
 - Note de validation : [preuves, exclusions, décompte et recette](../../docs/event-entry-census.md#t2222--audit-des-dix-huit-paires-restantes). Les 18 F ont été traduits et relus ; 17 paires sont activées, 194/1 reste legacy et 377 atteint 6/6 références natives. Build réussi ; 637 tests ciblés passent. Recette en jeu restante, export inchangé et compagnon conservé ; T2.3 non commencé.
 
+#### ✅ T2.2.23 — Qualifier les sites dynamiques du dialogue à signal temporaire
+
+- Recenser les 36 correspondances écartées en T2.2.22 par carte et type de site. Séparer les cibles directes des effets indirects ; ne pas déduire une indépendance d’un silence du recensement.
+- Approfondir au plus trois cartes : 8 (naissance directe et placement relatif d’un voisin), 162 (naissances directes et propriétaires chargés voisins) et 372 (naissances sans cible directe parmi les deux candidats). Croiser les graphes des corps, les métadonnées de record et les effets du runtime, y compris le premier tick et la résolution des dialogues.
+- Validation : lister les tuples qualifiés pour un futur lot et les blocages prouvés ou non levés ; utiliser les fixtures synthétiques de naissance et d’événements si nécessaire. Ne modifier ni dispatch ni export ; ne pas résoudre les références manquantes ou le nœud 194/1 dans ce lot.
+- Commit : `docs(gameplay): qualify dynamic sites for temporary dialogue migration`
+- Note de validation : [inventaire, trois cas et limites](../../docs/event-entry-census.md#t2223--qualification-des-naissances-de-la-famille). 36 couples, 259 sites et 31 cibles directes reconfirmés ; 162/4 et 162/13 sont admissibles statiquement pour un prochain lot, six autres couples examinés restent bloqués et 28 sont inventoriés sans qualification. Les deux F admissibles passent le traducteur et 172 tests synthétiques passent. Aucun port, changement de l’export ou recette en jeu ; 194/1 et les références non résolues restent inchangés, T2.3 non commencé.
+
 ### ⏳ T2.3 — Porter les comportements IA restants par famille
 
 - Objectif : remplacer la part d'IA qui dépend encore des programmes PSX, sans réécrire les handlers natifs qui conviennent.
