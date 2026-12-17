@@ -1419,6 +1419,63 @@ quatre cartes**, en laissant les quatre A interprétés. Comparer
 l'initialisation au chargement puis F et une revisite avant de valider
 ce lot. Aucun de ces tuples n'est activé ici.
 
+## T2.2.37 : quatre F partagés avec initialisation A interprétée
+
+Le relevé des `Entities` reconfirme **56 F locaux** dont le corps ouvre
+immédiatement un nœud partagé en mode 0 sans orientation. Le lot fait passer
+la couverture de **9 à 13 natifs sur 56** ; les **43 autres restent legacy**.
+Le sélecteur n'ajoute que les quatre F du tableau ; chaque A reste
+interprété et fixe l'animation 2 au chargement.
+
+| Carte | Record `Entities` | A (legacy) | F (natif) |
+| --- | ---: | --- | --- |
+| 267 | 2 | `A:129` | `F:130` |
+| 276 | 3 | `A:129` | `F:131` |
+| 283 | 2 | `A:129` | `F:130` |
+| 294 | 1 | `A:130` | `F:130` |
+
+Sur l'export en lecture seule, les quatre propriétaires sont activés au
+chargement sur toute la grille, portent exactement A et F, et leur
+préfab `EntityScriptProxy` n'a pas de programme sprite actif. Leurs
+voisins avec programmes sprite sont les objets portables et le livre
+déjà qualifiés. Les A ont le corps `SetAnim(2) → fin` et les F
+`Dialog(Shared_S002, mode 0) → fin`. La première page de `Shared_S002`
+est présente en Yarn source et compilé. Toutes les racines recensées
+des quatre cartes sont résolues et le parcours ne trouve aucun site
+accessible `0x40`, `0x41`, `0x2D`, `0x8A` ni `0x8B`.
+
+Le [différentiel](../Alundra.Tests/Arcs/ImmediateLocalDialogueTests.cs)
+fait passer chaque acteur de `Loaded` à `Normal` par le vrai slot A :
+trace de deux instructions, animation 2, aucune ouverture. Il compare
+ensuite le refus sans continuation, la nouvelle prise F, l'asset partagé,
+la direction et l'animation inchangées, et `MenuOpen` distinct de
+`MessageBox`. Il recrée l'acteur et le runner en gardant l'état de jeu
+du harnais, avec le premier menu encore ouvert : l'installation de la
+carte le ferme, puis A et F sont rejoués. En 294, A et F partagent le
+même octet brut : seule la trace de F disparaît en natif. Les neuf
+entrées précédentes sont toujours comparées au legacy ; les tests
+vérifient la non-capture des 43 exclus et des voisins.
+
+Build réussi, **610 tests sans export** et **206 sur export en lecture
+seule**. Le filtre synthétique écarte le cas 445 hors lot, qui exige
+un export adjacent et n'utilise pas le résolveur configuré.
+
+**Recette en jeu non exécutée (🧪).** Sur les quatre cartes, vérifier
+l'animation au chargement puis à la revisite, le locuteur sans rotation,
+l'ouverture/fermeture de `Shared_S002` et la reprise du contrôle.
+Le moteur, l'export, le compagnon et la sauvegarde restent inchangés.
+
+**Prochain groupe mesuré, non activé : quatre F locaux en mode 1
+avec initialisation A.** Parmi les neuf exclus de T2.2.35, les records
+`210/Entities/1`, `224/Entities/1`, `235/Entities/1` et `246/Entities/1`
+partagent `A:130` (animation 13, puis fin) et `F:130` (ouverture locale
+de `M{carte}_S004` en mode 1, sans orientation, puis fin). Les
+propriétaires au chargement, les préfab sans programme sprite actif,
+la première page source/compilée et l'absence de sites dynamiques
+accessibles sont confirmés. Rendement proposé : **quatre F sur quatre
+cartes**, avec A conservé en legacy. Ne pas inclure `202/Entities/2`,
+dont le A a un autre graphe.
+
 ## Reproduire sans publier le rapport brut
 
 Dans PowerShell, depuis le dépôt, désigner l’export autorisé. Les

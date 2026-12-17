@@ -18,7 +18,7 @@ namespace Alundra.Tests.Arcs;
 
 public sealed class ImmediateLocalDialogueTests
 {
-    private const int C = ScriptHelper.ProgramCTick, F = ScriptHelper.ProgramFInteract;
+    private const int A = ScriptHelper.ProgramALoad, C = ScriptHelper.ProgramCTick, F = ScriptHelper.ProgramFInteract;
     private const int TickPc = 1, InteractPc = 8;
     private const int PendingScratchMarker = 71;
     private const uint Marker = 0x8006, MarkerMask = 1 << 6, OtherControl = GameState.PlayerControlBits.ForcedWeapon;
@@ -130,7 +130,16 @@ public sealed class ImmediateLocalDialogueTests
     public void ExportedEntrySharedMenuMatchesLegacy(int map, int record, int program)
         => CompareExported(map, record, program, node: 9, mode: 0, faceHero: false, shared: true);
 
-    private static void CompareExported(int map, int record, int program, int node, int mode, bool faceHero = true, bool shared = false)
+    [Theory]
+    [InlineData(267, 2, 129, 130)]
+    [InlineData(276, 3, 129, 131)]
+    [InlineData(283, 2, 129, 130)]
+    [InlineData(294, 1, 130, 130)]
+    public void ExportedEntrySharedMenuMatchesLegacyAfterLoadAndOnRevisit(int map, int record, int loadProgram, int program)
+        => CompareExported(map, record, program, node: 2, mode: 0, faceHero: false, shared: true, loadProgram);
+
+    private static void CompareExported(int map, int record, int program, int node, int mode, bool faceHero = true,
+        bool shared = false, int? loadProgram = null)
     {
         var root = DialogueTestAssets.FindExportRoot();
         Compare(() =>
@@ -141,7 +150,7 @@ public sealed class ImmediateLocalDialogueTests
             Assert.Equal(body, document.Codes[entry..(entry + body.Length)]);
             var sharedAsset = shared ? DialogueTestAssets.LoadFromDisk(Path.Combine(root, "Dialogues", "Shared.dialogue")) : null;
             return (document, asset, sharedAsset);
-        }, record, program, shared ? $"Shared_S{node:000}" : $"M{map}_S{node:000}", mode, faceHero, synthetic: false, shared);
+        }, record, program, shared ? $"Shared_S{node:000}" : $"M{map}_S{node:000}", mode, faceHero, synthetic: false, shared, loadProgram);
     }
 
     [Theory]
@@ -242,12 +251,8 @@ public sealed class ImmediateLocalDialogueTests
     [InlineData(242, 4, 131, 9)]
     [InlineData(249, 6, 131, 9)]
     [InlineData(253, 7, 131, 9)]
-    [InlineData(267, 2, 130, 2)]
     [InlineData(272, 11, 129, 9)]
-    [InlineData(276, 3, 131, 2)]
-    [InlineData(283, 2, 130, 2)]
     [InlineData(290, 3, 132, 2)]
-    [InlineData(294, 1, 130, 2)]
     [InlineData(298, 9, 136, 2)]
     [InlineData(302, 9, 136, 2)]
     [InlineData(331, 99, 141, 31)]
@@ -275,7 +280,7 @@ public sealed class ImmediateLocalDialogueTests
     }
 
     private static void Compare(Func<(EventProgramDocument Document, DialogueAsset MapAsset, DialogueAsset? SharedAsset)> load,
-        int record, int program, string title, int mode, bool faceHero, bool synthetic, bool shared)
+        int record, int program, string title, int mode, bool faceHero, bool synthetic, bool shared, int? loadProgram = null)
     {
         var director = DialogueDirector.Instance;
         uint openedBit = mode == 0 ? Menu : Box;
@@ -296,9 +301,46 @@ public sealed class ImmediateLocalDialogueTests
             Assert.True(global::Yarn.Program.Parser.ParseFrom(asset.ProgramBytes).Nodes.ContainsKey(title));
             Assert.True(asset.TryGetLineText($"line:{title}_p0", out _));
             director.ResetForTests();
+
             var scene = new Scene(native, record, program, document, mapAsset, director, sharedAsset);
+            if (loadProgram is null)
+            {
+                return Visit(scene, document, native, leaveOpen: false);
+            }
+
+            var firstVisit = Visit(scene, document, native, leaveOpen: true);
+            Assert.True(director.IsOpen);
+            Assert.Equal(OtherControl | openedBit, scene.GameState.PlayerControlFlags);
+            var revisit = new Scene(native, record, program, document, mapAsset, director, sharedAsset, scene.GameState);
+            return [.. firstVisit, .. Visit(revisit, document, native, leaveOpen: false)];
+        }
+
+        Snapshot[] Visit(Scene scene, EventProgramDocument document, bool native, bool leaveOpen)
+        {
             director.AttachToWorld(new DialogueService(), scene.GameState);
             director.InstallForMapEntry();
+            Assert.False(director.IsOpen);
+            Assert.Equal(OtherControl, scene.GameState.PlayerControlFlags);
+
+            if (loadProgram is int loadIndex)
+            {
+                int aStart = document.EventCodesATable[loadIndex & 0x7f];
+                Assert.Equal(new[] { 0x1a, 2, 0xff }, document.Codes[aStart..(aStart + 3)]);
+                scene.Actor.ProgramIndexes[A] = loadIndex;
+                scene.Actor.TargetAnimationId = 7;
+                scene.Actor.Status = EntityStatus.Loaded;
+                scene.Step();
+                Assert.Equal(EntityStatus.Normal, scene.Actor.Status);
+                Assert.Equal(2u, scene.Actor.TargetAnimationId);
+                Assert.Equal(15u, scene.Actor.TargetDirection);
+                Assert.Equal(new[] { (A, aStart), (A, aStart + 2) }, scene.Trace.Select(step => (step.ProgramSlot, step.CodeIndex)));
+                scene.Step();
+                Assert.Empty(scene.Trace);
+                Assert.Empty(scene.Attempts);
+                Assert.Empty(scene.Opens);
+                Assert.Equal(OtherControl, scene.GameState.PlayerControlFlags);
+            }
+
             int fStart = document.EventCodesFTable[program & 0x7f];
             int dialoguePc = faceHero ? fStart + 1 : fStart;
             var expectedFlags = (uint[])scene.GameState.GameFlags.Clone();
@@ -343,6 +385,11 @@ public sealed class ImmediateLocalDialogueTests
             Assert.Equal(temporary, scene.GameState.TemporaryFlags);
             var opened = scene.Observe();
 
+            if (leaveOpen)
+            {
+                return [refused, afterClose, opened];
+            }
+
             if (mode == 0)
             {
                 if (synthetic)
@@ -384,6 +431,7 @@ public sealed class ImmediateLocalDialogueTests
             {
                 var previousControl = scene.GameState.PlayerControlFlags;
                 var previousDirection = scene.Actor.TargetDirection;
+                var previousAnimation = scene.Actor.TargetAnimationId;
                 scene.Runner.SharedProgramStateForTests.Parameters[1] = PendingScratchMarker;
                 scene.Runner.SharedProgramStateForTests.Result = 42;
                 scene.Interact();
@@ -393,6 +441,7 @@ public sealed class ImmediateLocalDialogueTests
                 Assert.Equal(42, scene.Runner.SharedProgramStateForTests.Result);
                 uint facing = ScriptHelper.GetDirectionToTarget(scene.Player.PosX, scene.Player.PosY);
                 Assert.Equal(faceHero ? facing : previousDirection, scene.Actor.TargetDirection);
+                Assert.Equal(previousAnimation, scene.Actor.TargetAnimationId);
                 if (scene.Director != null)
                 {
                     Assert.Equal((scene.Actor.TargetDirection, previousControl, faceHero ? 0 : PendingScratchMarker), scene.Attempts[^1]);
@@ -447,6 +496,9 @@ public sealed class ImmediateLocalDialogueTests
     [InlineData(170, 1, F, 133)]
     [InlineData(170, 0, C, 133)]
     [InlineData(194, 1, F, 130)]
+    [InlineData(267, 1, F, 130)]
+    [InlineData(276, 3, F, 130)]
+    [InlineData(294, 1, F, 2)]
     public void OtherTuplesStayInterpreted(int map, int record, int slot, int program)
     {
         var scene = new Scene(true, record, program, SyntheticDocument(map, 0), null);
@@ -478,16 +530,24 @@ public sealed class ImmediateLocalDialogueTests
         };
     }
 
-    private sealed record Snapshot(uint Direction, uint Control, bool Open, int Attempts, int Opens, uint Marker, int TickPc);
+    private sealed record Snapshot(uint Direction, uint Animation, uint Control, bool Open, int Attempts, int Opens, uint Marker, int TickPc);
 
     private sealed class Scene : IScriptHost, IEntityWorldContext
     {
         private readonly DialogueDirector? _productionDialogue;
 
         public Scene(bool native, int record, int program, EventProgramDocument document, DialogueAsset? asset,
-            DialogueDirector? productionDialogue = null, DialogueAsset? sharedAsset = null)
+            DialogueDirector? productionDialogue = null, DialogueAsset? sharedAsset = null, GameState? gameState = null)
         {
             _productionDialogue = productionDialogue;
+            GameState = gameState ?? new GameState();
+            if (gameState is null)
+            {
+                GameState.PlayerControlFlags = OtherControl;
+                GameState.AddFlag(5, 1 << 5);
+                GameState.AddFlag(0x8008, 1 << 8);
+            }
+
             Runner = new EventProgramRunner(document, GameState, this)
             {
                 ImmediateLocalDialoguesEnabled = native,
@@ -497,9 +557,6 @@ public sealed class ImmediateLocalDialogueTests
             };
             Actor = new EntityScriptProxy { ScriptHost = this, Status = EntityStatus.Normal, EntityRefId = record, TargetDirection = 15 };
             Actor.ProgramIndexes[F] = program;
-            GameState.PlayerControlFlags = OtherControl;
-            GameState.AddFlag(5, 1 << 5);
-            GameState.AddFlag(0x8008, 1 << 8);
             Dialogue = new FakeDialogueDirector
             {
                 OnOpenSpeaker = speaker =>
@@ -523,7 +580,7 @@ public sealed class ImmediateLocalDialogueTests
 
         public EventProgramRunner Runner { get; }
         IEventProgramRunner IScriptHost.Runner => Runner;
-        public GameState GameState { get; } = new();
+        public GameState GameState { get; }
         public EntityScriptProxy Actor { get; }
         public EntityScriptProxy Player { get; } = new() { IsPlayer = true, PosY = 16 << 16 };
         public EntityScriptProxy PlayerEntity => Player;
@@ -540,7 +597,7 @@ public sealed class ImmediateLocalDialogueTests
         public List<(string? Node, int Mode, uint Direction, uint Control)> Opens { get; } = [];
         public List<EventTraceRecord> Trace { get; } = [];
 
-        public Snapshot Observe() => new(Actor.TargetDirection, GameState.PlayerControlFlags, Dialogue.IsOpen,
+        public Snapshot Observe() => new(Actor.TargetDirection, Actor.TargetAnimationId, GameState.PlayerControlFlags, Dialogue.IsOpen,
             Attempts.Count, Opens.Count, GameState.GetFlag(Marker), Actor.EventProgramState.CodeIndex);
 
         public void Close()

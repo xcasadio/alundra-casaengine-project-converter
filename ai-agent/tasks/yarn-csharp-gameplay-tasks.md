@@ -467,6 +467,16 @@ Faire du `.yarn` la seule source d'auteur des dialogues et remplacer les événe
 - Résultat : neuf admissibles portés, 47 exclus toujours interprétés ; livre de sauvegarde et `194/1` inchangés. Build réussi, 572 tests sans export et 206 sur export. [Preuves, recette manuelle restante et quatre F avec initialisation A proposés](../../docs/event-entry-census.md#t2236--neuf-ouvertures-f-immédiates-vers-le-nœud-partagé).
 - Commit : `feat(gameplay): port nine shared immediate menu dialogues`
 
+#### 🧪 T2.2.37 — Porter quatre F partagés avec initialisation A interprétée
+
+- Préconditions : base `3f525a8a`, worktree `yarn-csharp-gameplay` et export autorisé en lecture seule. Aucun lancement du jeu ou de l’éditeur, aucune copie d’asset ni publication de rapport brut.
+- Reconfirmer le corps, le propriétaire, le nœud `Shared_S002` et l’absence de sites dynamiques ; inscrire les tuples avant activation.
+- Périmètre reconfirmé : `267/Entities/2` (`A:129`, `F:130`), `276/Entities/3` (`A:129`, `F:131`), `283/Entities/2` (`A:129`, `F:130`) et `294/Entities/1` (`A:130`, `F:130`). Seuls ces quatre F sont activés ; les A fixent toujours l’animation 2 en legacy.
+- Laisser A et son animation 2 au legacy ; comparer le chargement, l’interaction, la fermeture, le refus et la revisite au legacy. Ne porter que les F prouvés.
+- Recompter la famille, conserver les exclusions et proposer le prochain groupe sans l’activer. Aucun changement moteur, sauvegarde, compagnon ou export ni début de T2.3.
+- Résultat : 13 natifs sur 56 (contre neuf), 43 exclus interprétés. Build réussi, 610 tests sans export et 206 sur export. [Preuves, recette manuelle et prochain groupe local mode 1](../../docs/event-entry-census.md#t2237--quatre-f-partagés-avec-initialisation-a-interprétée).
+- Commit : `feat(gameplay): port four shared menus after legacy load`
+
 ### ⏳ T2.3 — Porter les comportements IA restants par famille
 
 - Objectif : remplacer la part d'IA qui dépend encore des programmes PSX, sans réécrire les handlers natifs qui conviennent.
