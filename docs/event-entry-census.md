@@ -3738,6 +3738,53 @@ de `0x95 @614` après `0x62 @610`. Ne pas déduire une naissance ni
 reprendre la retraite de la carte 9 par hypothèse. La carte 20 n'a été
 ni exercée ni activée ; aucun jeu ni éditeur lancé.
 
+## T2.2.72 : un seul lancer au pad sur la carte 20
+
+Sur l'export autorisé en lecture seule, `ArcRun` fournit l'arrivée
+`(1080,680,256)` dans `Overworld 4,3-20`. La pose reste fixe et au sol
+à Z=256 pendant trois ticks neutres. Après trois ticks de Droite, le
+héros est à `(1086,09375 ; 680 ; 256)`, orienté à l'est et libre de
+bouger. Le banc fournit l'objet virtuel `0x23`, puis utilise Cercle
+et Carré au vrai pad. Il ne repositionne aucun acteur et ne fait
+qu'un lancer, observé jusqu'au tick 291 sur une borne de 400 ticks.
+
+- **Libération, tick 44 du banc :** `(1087,59375 ; 680 ; 292)`.
+- **Mèche expirée naturellement, tick 248 du banc :**
+  `(1121,34375 ; 680 ; 256)`. La bombe est désactivée, sans boîte
+  d'attaque à ce tick.
+- **Détection, tick 265 de la trace :** la bombe est à la même pose
+  et sa boîte active commence à `(1113,34375 ; 676 ; 256)`, de
+  dimensions proches de `(16 ; 8 ; 11)` pixels, à un quantum
+  fixe `1/65536` près sur chaque axe. Le type 3 et le masque
+  `0x0808` satisfont le vrai `0x95 @614`. La trace de `C:129` exécute
+  `0x62 @610` avant son premier `0x95 @614` au tick 2. Sur 264
+  évaluations, seul le tick 265 donne `1` ; les 263 autres donnent `0`.
+- **Naissance, tick 290 de la trace :** `0x8B @633` engendre le
+  record 2, sprite 66, à `(1140,696,272)`, parenté au bloc record 1.
+  Le statut est `Loaded` au moment de la naissance. Le banc s'arrête
+  à la fin de ce tick, sans qualifier la retombée, la collecte ni la fin
+  de C.
+
+Aucun signal ni record n'est injecté et aucun F n'est sollicité.
+L'accès depuis une entrée réelle, le trajet continu et la recette
+en jeu ne sont pas établis. Aucun jeu ni éditeur lancé, aucun
+changement de production ; les cartes 9, 242 et 407 sont inchangées.
+La mesure justifie uniquement de prolonger, dans un autre lot, le
+suivi du record 2 jusqu'à sa retombée ou au premier écart de `C:129`,
+sans changer la pose ni essayer un panneau.
+
+Reprendre `$export` de T2.2.57 :
+
+```powershell
+dotnet build .\alundra-casaengine-project-converter.slnx --nologo -v:q --no-restore -clp:ErrorsOnly
+if ($LASTEXITCODE) { throw 'Compilation échouée' }
+dotnet test .\Alundra.Tests --no-build -e "ALUNDRA_DIALOGUE_TEST_EXPORT=$export" `
+    --filter 'FullyQualifiedName~Overworld20BombProbeTests' --logger 'console;verbosity=detailed'
+```
+
+Le build et les **400 tests ciblés** du filtre T2.2.57 complété
+par les bancs des cartes 9 et 20 passent.
+
 ## Reproduire sans publier le rapport brut
 
 Dans PowerShell, depuis le dépôt, désigner l’export autorisé. Les

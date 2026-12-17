@@ -726,6 +726,13 @@ Faire du `.yarn` la seule source d'auteur des dialogues et remplacer les événe
 - Build et régressions ciblées, recomptage des exclusions. Recette en jeu en attente ; conserver les limites et la capture de la retraite ouest seule. Identifier sur l'export une pose et un essai au pad borné pour la carte 20, sans l'exercer ni l'activer.
 - Validation : build et 399 tests ciblés réussis. Les deux modes concordent hors du seul F aux trois prises ; `B:129`, les ticks 318/343/371 de `C:150`, le cœur après lecture, le PV perdu et les 403 prédicats faux sont préservés. Aucun contact ni latch des panneaux 4 et 5 dans ce parcours ; leurs différentiels passent séparément. 24 natifs sur 56, 32 exclusions exactes. [Procédure et limites](../../docs/event-entry-census.md#t2271--seul-le-f-du-panneau-6-de-la-carte-9-devient-natif). Pose candidate `(1080,680,256)` pour un lancer est borné sur 20, non exercée.
 
+#### 🧪 T2.2.72 — Mesurer un seul lancer au pad sur la carte 20
+
+- Départ `acb23ffd`. Sur export en lecture seule, vérifier la tenue de la pose fournie `(1080,680,256)` dans `ArcRun`, puis tenter un seul lancer est au vrai pad, sans repositionnement, dans une borne de 400 ticks.
+- Relever le premier écart ou les poses de libération, d'explosion et sa boîte, `0x62 @610` puis le vrai résultat de `0x95 @614`. Si `0x8B @633` et le record 2 sont vus, arrêter la caractérisation à ce qui est observé.
+- Aucun panneau exercé, aucun signal ou record injecté, aucun port. Build et régressions ciblées ; distinguer la pose fournie de l'accès depuis une vraie entrée.
+- Validation : build et 400 tests ciblés réussis. Pose tenue, libération au tick 44, mèche expirée au tick 248 ; `0x62 @610` avant le premier prédicat et seul `0x95 @614` vrai au tick 265. `0x8B @633` engendre le record 2 au tick 290, puis arrêt à 291. [Mesures, procédure et limites](../../docs/event-entry-census.md#t2272--un-seul-lancer-au-pad-sur-la-carte-20). Seul le suivi du record 2 après naissance est proposé ; accès depuis l'entrée et recette en jeu non exercés.
+
 ### ⏳ T2.3 — Porter les comportements IA restants par famille
 
 - Objectif : remplacer la part d'IA qui dépend encore des programmes PSX, sans réécrire les handlers natifs qui conviennent.
