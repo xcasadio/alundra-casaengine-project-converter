@@ -243,6 +243,13 @@ Faire du `.yarn` la seule source d'auteur des dialogues et remplacer les événe
 - Commit : `feat(gameplay): port close-gated dialogue family`
 - Note de validation : [preuves, variantes et recette](../../docs/event-entry-census.md#t2216--dialogues-verrouillés-jusquà-la-fermeture). Build réussi ; 279 tests synthétiques ciblés réussis, dont les trois différentiels et les régressions 168/389. Six tuples seulement portés ; restent la recette en jeu et l'examen des autres candidats. Export et compagnon conservés, T2.2 ouvert et T2.3 non commencé.
 
+#### 🧪 T2.2.17 — Étendre le dispatch de la famille à verrou jusqu'à fermeture
+
+- Tuples exacts (calque `Entities`, octets locaux complets, C et F pour chaque record) : `252/2 C:131 F:131`, `252/3 C:132 F:132`, `252/4 C:133 F:133`, `252/5 C:134 F:134` ; `254/1 C:130 F:130`, `254/2 C:131 F:131`, `254/3 C:132 F:132` ; `255/0 C:129 F:129`, `255/1 C:130 F:130` ; `256/3 C:132 F:132` ; `297/0 C:129 F:129`, `297/1 C:130 F:130`.
+- Réutiliser le script T2.2.16 sans élargir la garde ; comparer chaque nouveau propriétaire aux slots legacy avec la fixture paramétrée. Documenter le recensement de la famille et les exclusions : cinq candidats validés en 299 restent hors lot, dix propriétaires sur des cartes à naissances non résolues restent en legacy.
+- Commit : `feat(gameplay): extend close-gated dialogue coverage`
+- Note de validation : [recensement complet, delta et exclusions](../../docs/event-entry-census.md#t2217--extension-bornée-et-reste-de-la-famille). Build réussi ; 293 tests synthétiques ciblés réussis, dont un différentiel par propriétaire. 15 des 20 propriétaires admissibles sont natifs ; restent cinq admissibles hors lot et dix correspondances exclues par le critère dynamique. Recette en jeu en attente ; compagnon conservé, T2.2 ouvert et T2.3 non commencé.
+
 ### ⏳ T2.3 — Porter les comportements IA restants par famille
 
 - Objectif : remplacer la part d'IA qui dépend encore des programmes PSX, sans réécrire les handlers natifs qui conviennent.

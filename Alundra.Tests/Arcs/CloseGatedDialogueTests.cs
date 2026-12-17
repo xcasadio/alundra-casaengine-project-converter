@@ -21,8 +21,20 @@ public sealed class CloseGatedDialogueTests
 
     [Theory]
     [InlineData(252, 1, 130, 1, 1)]
+    [InlineData(252, 2, 131, 2, 2)]
+    [InlineData(252, 3, 132, 3, 3)]
+    [InlineData(252, 4, 133, 4, 4)]
+    [InlineData(252, 5, 134, 5, 5)]
     [InlineData(254, 0, 129, 0, 0)]
+    [InlineData(254, 1, 130, 1, 1)]
+    [InlineData(254, 2, 131, 2, 2)]
+    [InlineData(254, 3, 132, 3, 3)]
+    [InlineData(255, 0, 129, 0, 0)]
+    [InlineData(255, 1, 130, 1, 1)]
+    [InlineData(256, 3, 132, 3, 3)]
     [InlineData(257, 0, 129, 0, 2)]
+    [InlineData(297, 0, 129, 0, 0)]
+    [InlineData(297, 1, 130, 1, 1)]
     public void NativeAndLegacyRefuseAndResumeAtTheSamePoints(int map, int record, int program, int flag, int node)
     {
         var legacy = new Scene(false, map, record, program, flag, node);
@@ -142,16 +154,18 @@ public sealed class CloseGatedDialogueTests
     }
 
     [Theory]
-    [InlineData(252, 2, 131, C)]
-    [InlineData(252, 2, 131, F)]
+    [InlineData(252, 6, 134, C)]
+    [InlineData(252, 6, 134, F)]
     [InlineData(252, 1, 131, C)]
     [InlineData(252, 1, 131, F)]
+    [InlineData(253, 1, 130, C)]
+    [InlineData(253, 1, 130, F)]
     [InlineData(254, 1, 129, C)]
     [InlineData(254, 1, 129, F)]
     [InlineData(257, 0, 1, C)]
     [InlineData(257, 0, 1, F)]
-    [InlineData(255, 0, 129, C)]
-    [InlineData(255, 0, 129, F)]
+    [InlineData(299, 0, 129, C)]
+    [InlineData(299, 0, 129, F)]
     [InlineData(254, 0, 129, ScriptHelper.ProgramALoad)]
     [InlineData(254, 0, 129, ScriptHelper.ProgramBMap)]
     [InlineData(254, 0, 129, ScriptHelper.ProgramDTouch)]
@@ -178,16 +192,20 @@ public sealed class CloseGatedDialogueTests
             var world = new SpeakerRig.Context { PlayerEntity = Player };
             world.Spawned.AddRange([Player, Actor]);
             string localNode = $"M{map}_S{node:000}";
-            var sentinel = new[] { EndPc, EndPc, EndPc, EndPc };
+            int programCount = (program & 0x7f) + 1;
+            var sentinel = new int[programCount];
+            var interactions = new int[programCount];
+            Array.Fill(sentinel, EndPc);
+            Array.Fill(interactions, TriggerPc);
             Runner = new EventProgramRunner(new EventProgramDocument
             {
                 MapIndex = map,
                 EventCodesATable = sentinel,
                 EventCodesBTable = sentinel,
-                EventCodesCTable = [0, 0, 0, 0],
+                EventCodesCTable = new int[programCount],
                 EventCodesDTable = sentinel,
                 EventCodesETable = sentinel,
-                EventCodesFTable = [TriggerPc, TriggerPc, TriggerPc, TriggerPc],
+                EventCodesFTable = interactions,
                 // Synthetic bodies: extra no-ops, a jump to the wait after the initial no-op, and padded slots.
                 Codes =
                 [

@@ -21,8 +21,20 @@ public sealed partial class EventProgramRunner
         return (_document?.MapIndex, entity.EntityRefId, entity.ProgramIndexes[slot]) switch
         {
             (252, 1, 130) => new(0x8001, 1),
+            (252, 2, 131) => new(0x8002, 2),
+            (252, 3, 132) => new(0x8003, 3),
+            (252, 4, 133) => new(0x8004, 4),
+            (252, 5, 134) => new(0x8005, 5),
             (254, 0, 129) => new(0x8000, 0),
+            (254, 1, 130) => new(0x8001, 1),
+            (254, 2, 131) => new(0x8002, 2),
+            (254, 3, 132) => new(0x8003, 3),
+            (255, 0, 129) => new(0x8000, 0),
+            (255, 1, 130) => new(0x8001, 1),
+            (256, 3, 132) => new(0x8003, 3),
             (257, 0, 129) => new(0x8000, 2),
+            (297, 0, 129) => new(0x8000, 0),
+            (297, 1, 130) => new(0x8001, 1),
             _ => null,
         };
     }

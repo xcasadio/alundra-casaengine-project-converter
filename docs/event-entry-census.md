@@ -177,8 +177,8 @@ Une demande déjà posée peut donc être consommée dans ce tick.
 | 254 / `Entities` / 0 | 129 / 129 | 28 / 92 | 0 / 0 | 2 sur 8 recensées |
 | 257 / `Entities` / 0 | 129 / 129 | 16 / 32 | 0 / 2 | 2 sur 2 recensées |
 
-La forme stricte de cette famille fournit 20 propriétaires candidats
-dans l’export. Seuls les trois ci-dessus ont été retenus : ils exercent
+La forme stricte de cette famille fournit 20 propriétaires admissibles
+dans l’export. En T2.2.16, seuls les trois ci-dessus ont été retenus : ils exercent
 un changement de flag et un changement de nœud indépendant du flag.
 Le recensement ne remonte pour ces cartes ni corps manquant ou global,
 ni site de réaffectation ou de naissance non prouvé, ni erreur de
@@ -200,9 +200,53 @@ qu’un joueur peut interagir pendant le verrou.
 **Recette en jeu non exécutée (🧪).** Sur chaque carte, confirmer le
 spawn, l’absence d’effet sans interaction, le bon dialogue à l’interaction
 et le retour du contrôle seulement après fermeture. Vérifier si possible
-une boîte déjà occupée, puis répéter après revisite. Le port ne ferme
-pas le dispatch des 252 et 254, ne valide pas le gameplay de la 257,
-et ne retire pas le compagnon `.events.json`.
+une boîte déjà occupée, puis répéter après revisite. Ce premier lot
+n’a fermé que le dispatch connu de la 257, sans valider le gameplay
+ni retirer le compagnon `.events.json`.
+
+## T2.2.17 : extension bornée et reste de la famille
+
+Sur les **748 propriétaires ayant un corps local en C et en F**, **30**
+correspondent au même graphe et au même contrat d’opérandes. Le contrôle
+suit les cibles des sauts signés dans les bornes des entrées, vérifie
+la boucle vers l’attente du flag, la reprise au dialogue puis la reprise
+à l’attente de fermeture, et la terminaison de F sans suspension. Les
+trois accès au flag doivent désigner le même bit temporaire dans une
+paire et le dialogue doit viser un nœud local en mode boîte de message.
+
+Pour **20 propriétaires**, le chargement est déclaré, les deux corps ont
+un propriétaire non ambigu, les cartes n’ont ni entrée non résolue ni
+site dynamique recensé, et les nœuds locaux du catalogue ont été vérifiés
+dans l’export converti, sans commande, marqueur de flag ni choix dans le
+nœud. Le lot ajoute **12 propriétaires / 24 références** au dispatch
+natif, soit **15 propriétaires / 30 références** au total pour cette
+famille. Le comportement C# n’a pas changé : seules les gardes exactes
+et leurs opérandes vérifiés ont été ajoutés.
+
+Chaque paire ci-dessous concerne le calque `Entities` ; `record:octet`
+indique l’octet local complet, identique dans les deux slots C et F.
+
+| Carte | Natif avant | Nouveau en T2.2.17 | Reste en legacy dans la famille | Références natives de la famille / toutes références sur la carte |
+| --- | --- | --- | --- | --- |
+| 252 | `1:130` | `2:131`, `3:132`, `4:133`, `5:134` | — | 10 / 18 |
+| 253 | — | — | `1:130` (naissance non résolue sur la carte) | 0 / 8 |
+| 254 | `0:129` | `1:130`, `2:131`, `3:132` | — | 8 / 8 |
+| 255 | — | `0:129`, `1:130` | — | 4 / 6 |
+| 256 | — | `3:132` | — | 2 / 9 |
+| 257 | `0:129` | — | — | 2 / 2 |
+| 259 | — | — | `0:129`, `1:130`, `4:133` (naissance non résolue sur la carte) | 0 / 23 |
+| 260 | — | — | `1:130` (naissance non résolue sur la carte) | 0 / 19 |
+| 295 | — | — | `13:142`, `14:143`, `15:144`, `16:145`, `17:146` (naissance non résolue sur la carte) | 0 / 34 |
+| 297 | — | `0:129`, `1:130` | — | 4 / 14 |
+| 299 | — | — | `0:129`, `1:130`, `2:131`, `4:133`, `6:135` (admissibles, hors lot) | 0 / 14 |
+
+La fixture paramétrée rejoue refus, reprise et revisite pour chacun
+des nouveaux propriétaires. Les tests de repli couvrent les voisins,
+un tuple admissible hors lot et un tuple sur une carte à naissance
+non résolue. Reste donc **5 admissibles et 10 exclus** dans cette famille.
+La famille 168 et les ports 389 sont inchangés. Les décomptes sont
+statiques, pas des taux de couverture gameplay. La recette en jeu reste
+à faire pour chaque nouveau propriétaire et le compagnon reste requis.
 
 ## Reproduire sans publier le rapport brut
 
@@ -291,11 +335,12 @@ try {
 dotnet test .\Alundra.Tests\Alundra.Tests.csproj --no-build --filter '(FullyQualifiedName~CloseGatedDialogueTests|FullyQualifiedName~Map168InteractionTests|FullyQualifiedName~ShipIntroTests|FullyQualifiedName~ShipSailorInteractionTests|FullyQualifiedName~Sailor12PilotTests|FullyQualifiedName~EventTranslatorTests|FullyQualifiedName~DialogueOpcodeDispatchTests|FullyQualifiedName~DialogueSpeakerOpcodeTests)&FullyQualifiedName!~Corpus_The31Sites&FullyQualifiedName!~Choice_0x44_First'
 ```
 
-Pour contrôler les propriétaires du lot T2.2.16, relancer `--census` avec
-les ID `252`, `254` et `257` comme avec `168` ci-dessus. Comparer les
-entrées C/F de ces records au tableau ; suivre séparément chaque corps
-avec les tailles d’instructions du dépôt, jusqu’à la fin de F et au
-saut arrière de C, sans afficher les données source.
+Pour contrôler les propriétaires T2.2.16–T2.2.17, relancer `--census` avec
+les ID du tableau comme avec `168` ci-dessus. Comparer les références C/F
+puis suivre séparément chaque corps avec les tailles d’instructions du
+dépôt, jusqu’à la fin de F et au saut arrière de C. Vérifier les deux
+points de reprise, le flag et le nœud à partir du catalogue et de la
+source Yarn, sans afficher les données source.
 
 Les trois cas exclus des suites dialogue requièrent un export réel à un
 emplacement recherché par le harnais ; ils n’ont pas été exécutés avec
