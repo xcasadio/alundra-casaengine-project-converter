@@ -1,7 +1,10 @@
 #nullable enable
+using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Security.Cryptography;
+using System.Text.Json;
 using Alundra.Ai.Items;
 using Alundra.Cameras;
 using Alundra.Combat;
@@ -30,6 +33,7 @@ public sealed class Overworld9SignQualificationTests(ITestOutputHelper output)
     private const int MapB = 64, RockC = 96, SetFlags = 98, Predicate = 102, Birth = 121, Impulse = 135, Land = 140, End = 148;
     private const int MapProgram = 129;
     private const int LaunchX = 794, LaunchY = 584, LaunchZ = 48;
+    private const string Panel6DispatchExpectation = "ALUNDRA_MAP9_PANEL6_EXPECT_NATIVE";
     private static readonly SignSite Panel4 = new(4, 129, 152, 0x1d, (732, 472, 48), (724, 490, 48), NorthRetreatTicks: 28);
     private static readonly SignSite Panel5 = new(5, 130, 156, 0x1c, (300, 760, 48), (304, 778, 48), NorthRetreatTicks: 30);
     private static readonly SignSite Panel6 = new(6, 131, 160, 0x1e, (924, 232, 48), (924, 250, 48), NorthRetreatTicks: 30);
@@ -43,11 +47,23 @@ public sealed class Overworld9SignQualificationTests(ITestOutputHelper output)
         AssertDispatchMatchesLegacy(Panel5);
 
     [Fact]
-    public void Map9SelectsTheInterpretedPanel6AroundTheHeartRelayAndOnRevisit()
+    public void Map9Panel6MatchesTheExpectedDispatchAroundTheHeartRelayAndOnRevisit()
     {
+        bool expectNative = Environment.GetEnvironmentVariable(Panel6DispatchExpectation) switch
+        {
+            null or "0" => false,
+            "1" => true,
+            var value => throw new InvalidOperationException($"{Panel6DispatchExpectation} must be 0 or 1, not '{value}'."),
+        };
         var export = DialogueTestAssets.FindExportRoot();
         var page = ReadSignPage(export, Panel6);
-        RunVisits(export, Panel6, page, expectNative: false);
+        var visits = RunVisits(export, Panel6, page, expectNative);
+        Assert.Equal(new[] { ("detection", 318), ("birth", 343), ("landing", 371) }, visits.First.Relay
+            .Where(step => step.Step is "detection" or "birth" or "landing")
+            .Select(step => (step.Step, step.Frame)));
+        Assert.Equal(371, visits.First.Trace.First(step => step is { Slot: C, ProgramStart: RockC, Pc: End, Opcode: 0xff }).Frame);
+        output.WriteLine($"map9-panel6-first={VisitDigest(visits.First)}");
+        output.WriteLine($"map9-panel6-revisit={VisitDigest(visits.Revisit)}");
     }
 
     private void AssertDispatchMatchesLegacy(SignSite site)
@@ -328,6 +344,9 @@ public sealed class Overworld9SignQualificationTests(ITestOutputHelper output)
         Assert.Equal(legacy.Relay, native.Relay);
         Assert.Equal(legacy.FalseChecks, native.FalseChecks);
     }
+
+    private static string VisitDigest(Visit visit) =>
+        Convert.ToHexString(SHA256.HashData(JsonSerializer.SerializeToUtf8Bytes(visit, new JsonSerializerOptions { IncludeFields = true })));
 
     private sealed record SignSite(int Record, int Program, int Pc, int Operand, (int X, int Y, int Z) Position,
         (int X, int Y, int Z) Approach, int NorthRetreatTicks);

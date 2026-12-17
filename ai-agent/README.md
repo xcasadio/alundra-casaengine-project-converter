@@ -26,6 +26,7 @@ T2.2.66 : [panneau 5 de la carte 9 qualifié au pad autour du relais](../docs/ev
 T2.2.67 : [différentiel du panneau 5 de la carte 9](../docs/event-entry-census.md#t2267--différentiel-natiflegacy-du-panneau-5-de-la-carte-9) concluant avec 30 ticks au nord ; activation retirée, port proposé séparément, recette en jeu en attente (🧪).
 T2.2.68 : [seul le F du panneau 5 de la carte 9 devient natif](../docs/event-entry-census.md#t2268--seul-le-f-du-panneau-5-de-la-carte-9-devient-natif) ; différentiel permanent, 23 natifs sur 56 et 33 exclusions. Recette en jeu en attente (🧪) ; approche sud du panneau 6 identifiée, non exercée.
 T2.2.69 : [panneau 6 de la carte 9 qualifié au pad autour du relais](../docs/event-entry-census.md#t2269--qualification-au-pad-du-panneau-6-de-la-carte-9) ; toujours interprété, différentiel distinct proposé, recette en jeu en attente (🧪).
+T2.2.70 : [différentiel du panneau 6 de la carte 9](../docs/event-entry-census.md#t2270--différentiel-natiflegacy-du-panneau-6-de-la-carte-9) concluant avec 30 ticks au nord ; activation retirée, port proposé séparément, recette en jeu en attente (🧪).
 
 | Fichier | Sujet | Reste à faire |
 |---|---|---|
