@@ -3832,6 +3832,52 @@ le logger détaillé. Build et **400 tests ciblés** réussis avec
 le filtre T2.2.57 complété par `Overworld9SignQualificationTests`
 et `Overworld20BombProbeTests`.
 
+## T2.2.74 : une retraite nord laisse le record 2 retomber
+
+Un seul témoin est ajouté à `Overworld20BombProbeTests`, sans
+modifier les entrées du parcours passif de T2.2.73. La pose fournie
+`(1080,680,256)` et les entrées sont identiques jusqu'à la libération
+au tick 44. En lecture seule, `AlundraCells` donne pour les colonnes
+44 et 45 des rangées 41 et 42 un sol plat à Z=256, sans blocage ni
+propriété de sol. Après la libération, le banc maintient Haut au vrai
+pad pendant **30 ticks**, puis relâche sans autre entrée. Le héros
+reste au sol : `(1086,09375 ; 662,9375 ; 256)` au tick 74, dans la
+cellule `(45,41)`, puis se stabilise à Y=662,125. Aucune autre
+trajectoire de retraite n'est essayée.
+
+| Mesure | Parcours passif | Témoin nord |
+|---|---|---|
+| Bombe et naissance | Une seule bombe : libération à 44, mèche expirée à 248, boîte active et seul `0x95 @614` vrai à 265 sur 264 contrôles. | Mêmes mesures et même boîte ; `0x62 @610` précède le premier `0x95 @614` et `0x8B @633` engendre à 290 le record 2 `Loaded`, sprite 66, parent bloc record 1, à `(1140,696,272)`. |
+| Ramassage | Chevauchement à l'échantillon 303, inventaire 0 → 1 et message à 304 ; retrait à 754. | Volumes séparés sur Y de la naissance à l'arrêt, écart minimal `1,125 + 1/65536` pixel. Pas de contact, portage, collecte ni message ; record présent, toujours enfant du bloc. PV à 10 dans les deux parcours. |
+| Retombée et C:129 | Pas de retombée observée ; 14 résultats `0` à `0x8D @652`, sans fin de C. | À l'échantillon 308, record `Normal`, au sol à `(1100,0625 ; 678,25 ; 272)` ; terrain et sol de collision à 272, vitesse verticale nulle. Au tick de trace 307, `0x8D @652` trouve un enfant et renvoie `1` après 15 résultats faux. `0x04 @654` laisse passer `0x59 @657`, puis `0xFF @660` termine C avec `Result=1`. Arrêt à 308, avant la borne de 1800. |
+
+Ce témoin prouve la retombée et la fin de C dans le banc, pas un
+bug en jeu. La retraite change aussi la trajectoire de l'herbe :
+`0x5B @643` avec direction `0x60` vise le héros au moment où le
+script prépare le saut. Ce n'est donc pas une comparaison à
+trajectoire identique qui isolerait le seul volume de ramassage.
+L'accès depuis une entrée réelle et le résultat en jeu restent
+non confirmés. Pour une capture ultérieure, reprendre les mesures
+de T2.2.73 et comparer les entrées après la libération, la direction
+à `0x5B`, les poses des deux acteurs, le plus petit écart des volumes,
+la retombée ou la collecte et les résultats de `0x8D` jusqu'à la fin
+de C ou au premier écart.
+
+**Suite distincte proposée, non exercée :** tenter de qualifier
+au pad seulement `20/Entities/5/F:129`, repéré par `--census` à
+l'offset 664 (`0x0D`, opérande `0x2D`, mode 0). Dans un autre lot,
+mesurer d'abord une approche valide du record ; puis vérifier
+l'ouverture et la fermeture du message et le retour du contrôle,
+en gardant le relais nord comme référence. Arrêter au premier
+obstacle ou à 1800 ticks, sans extrapoler aux autres panneaux ni
+activer un port. Ici, aucun F n'est exécuté, aucun panneau exercé
+ou activé, aucun jeu ni éditeur lancé et aucune production modifiée.
+
+Reprendre la commande `Overworld20BombProbeTests` de
+[T2.2.72](#t2272--un-seul-lancer-au-pad-sur-la-carte-20) en mode
+détaillé : elle rejoue le passif et le témoin. Build et **401 tests
+ciblés** réussis avec le même filtre que T2.2.73.
+
 ## Reproduire sans publier le rapport brut
 
 Dans PowerShell, depuis le dépôt, désigner l’export autorisé. Les

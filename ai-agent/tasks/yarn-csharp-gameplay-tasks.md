@@ -740,6 +740,13 @@ Faire du `.yarn` la seule source d'auteur des dialogues et remplacer les événe
 - Aucun panneau exercé, changement de production ou lancement de jeu. Build et régressions ciblées ; proposer seulement la suite que le résultat permet.
 - Validation : build et 400 tests ciblés réussis, mesures de T2.2.72 préservées. Collecte en vol à l'échantillon 304, PV inchangés ; record retiré à 754. Les 14 contrôles `0x8D @652` restent faux, le dernier sans enfant correspondant, et la fin de `C:129` n'est pas atteinte. [Mesures, cause dans le banc et capture utile](../../docs/event-entry-census.md#t2273--le-record-2-est-ramassé-avant-de-toucher-le-sol). Accès depuis l'entrée et comportement en jeu non confirmés ; pas de qualification de panneau proposée.
 
+#### 🧪 T2.2.74 — Comparer une seule retraite après le lancer sur la carte 20
+
+- Départ `f88c11a2`. Conserver le parcours passif de T2.2.73. Rejouer le même lancer jusqu'à sa libération, puis suivre une seule retraite au vrai pad vers une cellule mesurée à l'ouest ou au nord.
+- Vérifier la mèche, le vrai `C:129` et la naissance du même record. Mesurer la séparation des volumes, la retombée, `0x8D` et la fin de C, ou arrêter au premier obstacle, au plus tard au tick 1800.
+- Export en lecture seule, sans repositionnement, nouvelle bombe, injection, panneau ni lancement de jeu ou d'éditeur. Build et régressions ciblées. Distinguer les résultats du banc de la recette en jeu et préserver la capture utile.
+- Validation : build et 401 tests ciblés réussis ; le passif reste inchangé. Après 30 ticks nord, mêmes explosion, prédicat et naissance, sans chevauchement ni collecte. Le témoin atteint `0x8D=1` et `0xFF` au tick de trace 307 et retombe à l'échantillon 308 ; les PV restent à 10. [Mesures, capture et proposition bornée distincte](../../docs/event-entry-census.md#t2274--une-retraite-nord-laisse-le-record-2-retomber). Accès depuis l'entrée et comportement en jeu non confirmés ; aucun panneau exercé ou activé.
+
 ### ⏳ T2.3 — Porter les comportements IA restants par famille
 
 - Objectif : remplacer la part d'IA qui dépend encore des programmes PSX, sans réécrire les handlers natifs qui conviennent.

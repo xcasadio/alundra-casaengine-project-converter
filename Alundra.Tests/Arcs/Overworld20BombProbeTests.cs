@@ -1,4 +1,5 @@
 #nullable enable
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using Alundra.Ai.Items;
@@ -13,6 +14,7 @@ using Alundra.Tests.Audio;
 using Alundra.Tests.Support;
 using CasaEngine.Framework.Assets;
 using CasaEngine.Framework.Assets.TileMap;
+using Microsoft.Xna.Framework;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -28,7 +30,14 @@ public sealed class Overworld20BombProbeTests(ITestOutputHelper output)
     private const int BombItem = 0x23, GrassItem = 0x24;
 
     [Fact]
-    public void OneEastwardPadThrowCollectsMap20sGrassBeforeTheGroundCheckSucceeds()
+    public void OneEastwardPadThrowCollectsMap20sGrassBeforeTheGroundCheckSucceeds() =>
+        ProbeGrass(retreatNorth: false);
+
+    [Fact]
+    public void OneNorthwardPadRetreatAfterReleaseLetsMap20sGrassLandAndFinishTheRelay() =>
+        ProbeGrass(retreatNorth: true);
+
+    private void ProbeGrass(bool retreatNorth)
     {
         var export = DialogueTestAssets.FindExportRoot();
         var (document, _) = DialogueTestAssets.LoadExportedMap(export, 20);
@@ -51,6 +60,7 @@ public sealed class Overworld20BombProbeTests(ITestOutputHelper output)
         Assert.Null(arc.EntityByRecord(Grass));
         var checks = new List<(int Frame, int Result)>();
         var relay = new List<(ArcInstruction Instruction, int Result, GrassState Grass, int? Matches)>();
+        EntityScriptProxy? bomb = null;
         EntityScriptProxy? grass = null;
         int birthFrame = -1;
         arc.OnInstruction = step =>
@@ -62,6 +72,7 @@ public sealed class Overworld20BombProbeTests(ITestOutputHelper output)
                 if (result != 0)
                 {
                     var attacker = Assert.Single(arc.Entities, e => e.SpriteType == 2);
+                    Assert.Same(bomb, attacker);
                     Assert.Equal(EntityStatus.Deactivated, attacker.Status);
                     Assert.Equal(-1, BombAi.Fuse(attacker));
                     Assert.True(HitOpcodes.AnyAttackerInRectangle([attacker], null, 0x808, 3,
@@ -108,7 +119,7 @@ public sealed class Overworld20BombProbeTests(ITestOutputHelper output)
         Assert.Equal((1086.09375, 680d, 256d), Position(hero));
         Assert.Equal(24u, hero.TargetDirection);
         arc.Press(PadState.Circle);
-        var bomb = Assert.Single(arc.Entities, e => e.SpriteType == 2);
+        bomb = Assert.Single(arc.Entities, e => e.SpriteType == 2);
         Assert.Same(bomb, hero.CarriedEntity?.GameplayProxy);
         arc.RunUntil(() => hero.TargetAnimationId == 12 || arc.Frame >= BirthLimit, "the hero readies the only bomb");
         Assert.True(arc.Frame < BirthLimit, "The hero did not ready the bomb within the birth probe.");
@@ -122,11 +133,16 @@ public sealed class Overworld20BombProbeTests(ITestOutputHelper output)
         output.WriteLine($"Released at frame {arc.Frame}: bomb {release}, hero {Position(hero)}.");
         Assert.Equal(44, arc.Frame);
         Assert.Equal((1087.59375, 680d, 292d), release);
+        if (retreatNorth)
+        {
+            RetreatNorth(arc);
+        }
 
         int explosionFrame = -1;
         while (arc.Frame < BirthLimit && birthFrame < 0)
         {
             arc.OneFrame();
+            Assert.DoesNotContain(arc.Entities, e => e.SpriteType == 2 && !ReferenceEquals(e, bomb));
             if (explosionFrame < 0 && bomb.Status == EntityStatus.Deactivated && BombAi.Fuse(bomb) == -1)
             {
                 explosionFrame = arc.Frame;
@@ -154,7 +170,7 @@ public sealed class Overworld20BombProbeTests(ITestOutputHelper output)
 
         var samples = new List<GrassState> { ReadGrass(arc, rock, grass) };
         while (arc.Frame < Limit && samples[^1] is { Present: true, ParentIsRock: true }
-            && !arc.Has(C, EndPc, 0xff))
+            && !arc.Has(C, EndPc, 0xff) && (!retreatNorth || !samples[^1].PickupOverlap))
         {
             arc.OneFrame();
             Assert.DoesNotContain(arc.Entities, e => e.SpriteType == 2 && !ReferenceEquals(e, bomb));
@@ -171,6 +187,30 @@ public sealed class Overworld20BombProbeTests(ITestOutputHelper output)
 
         output.WriteLine($"Record 2 after birth: {samples[0]}.");
         output.WriteLine($"Record 2 apex: {samples.MaxBy(sample => sample.Position.Z)}.");
+        var groundChecks = relay.Where(step => step.Matches.HasValue).ToArray();
+        Assert.Equal(291, Assert.Single(relay, step => step.Instruction.Pc == ImpulsePc).Instruction.Frame);
+        Assert.DoesNotContain(arc.Trace, t => t.Slot == ScriptHelper.ProgramFInteract);
+        if (retreatNorth)
+        {
+            output.WriteLine($"Hero after retreat: {Position(hero)}; smallest pickup Y gap: {samples.Min(sample => sample.PickupYGap)} px.");
+            output.WriteLine($"Record 2 last sample: {samples[^1]}.");
+            Assert.Equal((1086.09375, 662.125, 256d), Position(hero));
+            Assert.All(samples, sample => Assert.True(sample is
+                { Present: true, ParentIsRock: true, PickupYGap: > 0, PickupOverlap: false, HeroContact: false,
+                    Health: 10, Herbs: 0, DialogueOpen: false }, $"North retreat no longer keeps the relay clear: {sample}."));
+
+            var landed = Assert.Single(samples, sample => sample.OnGround == 1);
+            Assert.Equal((308, EntityStatus.Normal, (1100.0625, 678.25, 272d)), (landed.Frame, landed.Status, landed.Position));
+            Assert.Equal((272d, 272d, 0d), (landed.Terrain, landed.Floor, landed.Velocity.Z));
+            Assert.Equal(16, groundChecks.Length);
+            Assert.All(groundChecks[..^1], step => Assert.Equal(0, step.Result));
+            Assert.Equal((307, 1, 1), (groundChecks[^1].Instruction.Frame, groundChecks[^1].Result, groundChecks[^1].Matches));
+            Assert.Equal(new[] { 0x8d, 0x04, 0x59, 0xff },
+                relay.Where(step => step.Instruction.Frame == 307).Select(step => step.Instruction.Opcode));
+            Assert.Equal((EndPc, EventTraceKind.End, 1), (relay[^1].Instruction.Pc, relay[^1].Instruction.Kind, relay[^1].Result));
+            return;
+        }
+
         int collection = samples.FindIndex(sample => sample.Herbs > samples[0].Herbs);
         Assert.True(collection > 0, "The airborne herb did not enter the inventory.");
         var beforeCollection = samples[collection - 1];
@@ -182,11 +222,9 @@ public sealed class Overworld20BombProbeTests(ITestOutputHelper output)
             + $"PV range: {samples.Min(sample => sample.Health)} to {samples.Max(sample => sample.Health)}; "
             + $"herb count range: {samples.Min(sample => sample.Herbs)} to {samples.Max(sample => sample.Herbs)}.");
 
-        var groundChecks = relay.Where(step => step.Matches.HasValue).ToArray();
         Assert.Equal(14, groundChecks.Length);
         output.WriteLine($"Last ground check at frame {groundChecks[^1].Instruction.Frame}: "
             + $"{groundChecks[^1].Matches} matching children, {groundChecks[^1].Grass}.");
-        Assert.Equal(291, Assert.Single(relay, step => step.Instruction.Pc == ImpulsePc).Instruction.Frame);
         Assert.All(groundChecks, step => Assert.Equal(0, step.Result));
         Assert.Contains(groundChecks, step => step.Matches == 1 && step.Grass.Present && step.Grass.Position.Z > step.Grass.Terrain);
         Assert.Equal((753, 0), (groundChecks[^1].Instruction.Frame, groundChecks[^1].Matches));
@@ -208,12 +246,41 @@ public sealed class Overworld20BombProbeTests(ITestOutputHelper output)
         Assert.False(samples[^1].DialogueOpen);
         Assert.Null(arc.EntityByRecord(Grass));
         Assert.Empty(EntitySearchService.GetMatchingEntitiesBySearchType(rock, 0x89, arc.Entities));
-        Assert.DoesNotContain(arc.Trace, t => t.Slot == ScriptHelper.ProgramFInteract);
+    }
+
+    private void RetreatNorth(ArcRun arc)
+    {
+        var field = arc.Proxy.CollisionField;
+        Assert.NotNull(field);
+        foreach (int row in new[] { 41, 42 })
+        {
+            foreach (int column in new[] { 44, 45 })
+            {
+                var center = new Vector3(column * 24 + 12, row * 16 + 8, Z);
+                Assert.True(field.TryReadBinaryCell(column, row, out int height, out int walkability));
+                Assert.Equal((Z / 16, 0, 0), (height, walkability, field.SampleGroundProperty(center)));
+                Assert.True(field.TrySampleGround(center, 0, out var sample) && sample.IsWalkable && sample.GroundHeight == Z);
+            }
+        }
+
+        var hero = arc.Hero;
+        var start = Position(hero);
+        arc.HoldDirections(PadState.Up);
+        for (int tick = 0; tick < 30; tick++)
+        {
+            arc.OneFrame();
+            Assert.True(hero.IsOnGround == 1 && hero.TerrainHeight == Z << 16 && hero.PosZ == Z << 16,
+                $"North retreat left the flat strip at frame {arc.Frame}: hero {Position(hero)}, terrain {Pixels(hero.TerrainHeight)}.");
+        }
+
+        arc.ReleaseDirections();
+        output.WriteLine($"North retreat at frame {arc.Frame}: hero {start} -> {Position(hero)}, cell ({hero.PosX / (24 << 16)}, {hero.PosY / (16 << 16)}).");
+        Assert.Equal((1086.09375, 662.9375, 256d), Position(hero));
     }
 
     private sealed record GrassState(int Frame, EntityStatus Status, bool Present, bool ParentIsRock,
         (double X, double Y, double Z) Position, (double X, double Y, double Z) Velocity, double VerticalForce,
-        double Terrain, double Floor, double CollisionHeight, int OnGround, bool HeroContact, bool PickupOverlap,
+        double Terrain, double Floor, double CollisionHeight, int OnGround, bool HeroContact, bool PickupOverlap, double PickupYGap,
         bool DialogueOpen, int Health, int Herbs);
 
     private static GrassState ReadGrass(ArcRun arc, EntityScriptProxy rock, EntityScriptProxy grass) =>
@@ -226,6 +293,8 @@ public sealed class Overworld20BombProbeTests(ITestOutputHelper output)
             HitPass.AxisOverlaps(grass.ModdedPosX, grass.Width, arc.Hero.ModdedPosX, arc.Hero.Width)
             && HitPass.AxisOverlaps(grass.ModdedPosY, grass.Height, arc.Hero.ModdedPosY, arc.Hero.Height)
             && HitPass.AxisOverlaps(grass.ModdedPosZ, grass.Depth, arc.Hero.ModdedPosZ, arc.Hero.Depth),
+            Pixels(Math.Max(grass.ModdedPosY - (arc.Hero.ModdedPosY + arc.Hero.Height),
+                arc.Hero.ModdedPosY - (grass.ModdedPosY + grass.Height))),
             DialogueDirector.Instance.IsOpen, ArcRun.State.PlayerStats.Hp, PlayerManager.GetNumberOfItem(ArcRun.State, GrassItem));
 
     private static double Pixels(int fixedPoint) => fixedPoint / 65536d;
