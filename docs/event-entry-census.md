@@ -4858,8 +4858,11 @@ revisite. Les racines B à 80 et 124 et C à 144, 352, 664,
 
 ### Rejouer les deux builds et retirer le tuple
 
-Depuis le commit de T2.2.88, utiliser `$export` de
-T2.2.57 en lecture seule. Mesurer d'abord le legacy :
+Cette procédure historique s'applique à `e5752be4`. Sur la
+branche actuelle, utiliser le [différentiel permanent de
+T2.2.89](#t2289--seul-le-f-du-panneau-21-de-la-carte-13-devient-natif).
+Depuis le commit de T2.2.88, utiliser `$export` de T2.2.57
+en lecture seule. Mesurer d'abord le legacy :
 
 ```powershell
 function Measure-Map13Panel21([int]$expectNative) {
@@ -4909,12 +4912,87 @@ Les 17 anciens bancs à résolveur
 incompatible restent hors lot. Aucun changement de
 production livré, aucune autre carte modifiée.
 
-**Suite proposée :** porter séparément ce seul F ; le
-différentiel est concluant sur le parcours rejoué.
+**Suite livrée dans T2.2.89 :** port séparé de ce seul F,
+après le différentiel concluant sur le parcours rejoué.
 **Recette en jeu en attente (🧪)**, séparée comme en
 T2.2.87 : les trois poses et les objets sont fournis, et
 ni l'ordre inverse, ni le trajet à pied entre les poses,
 ni une vraie transition ou une sauvegarde ne sont rejoués.
+
+## T2.2.89 : seul le F du panneau 21 de la carte 13 devient natif
+
+Seul `13/Entities/21/F:129 @720 → Shared_S036` entre dans
+le sélecteur (`0x24`, mode 0 sans rotation). Le census de
+[T2.2.56](#t2256--seul-le-f-du-panneau-de-la-carte-4-devient-natif)
+sur les 483 cartes confirme **28 natifs sur 56 et 28
+exclusions exactes**, tuples et opérandes compris. Seule
+l'exclusion du panneau 21 est retirée. Le test exporté
+de ce panneau couvre maintenant aussi l'ouverture et le
+refus quand un autre dialogue est déjà ouvert. Les autres cartes
+gardent leur dispatch.
+
+### Rejouer le différentiel permanent dans un seul build
+
+Avec `$export` de T2.2.57 en lecture seule :
+
+```powershell
+dotnet build .\alundra-casaengine-project-converter.slnx --nologo -v:q --no-restore -clp:ErrorsOnly
+if ($LASTEXITCODE) { throw 'Compilation échouée' }
+dotnet test .\Alundra.Tests --no-build -e "ALUNDRA_DIALOGUE_TEST_EXPORT=$export" `
+    --filter 'FullyQualifiedName~Overworld13SignQualificationTests|FullyQualifiedName~ImmediateLocalDialogueTests.ExportedEntryMap13SharedMenuMatchesLegacy' `
+    --logger 'console;verbosity=detailed'
+```
+
+Le natif utilise le dispatch par défaut. Seuls les témoins
+legacy désactivent la famille avant le premier tick avec
+`ArcRun.ConfigureImmediateDialogueDispatch`, sans crochet
+de production ni variable d'attente. La comparaison directe
+porte sur les prises, les états échantillonnés et la trace
+ordonnée avec ses ticks. Elle retire uniquement `0x0D @720`
+et `0xFF @723` au tick 388 puis au tick 2, dont la présence
+legacy et l'absence native sont vérifiées. `B:129`, qui
+partage `0x81`, reste tracé et pose `T0` à 2 dans les deux
+visites.
+
+Même contact et latch du seul panneau 21, page
+`Shared_S036_p0`, direction 0, `MenuOpen` distinct de
+`MessageBox`, fermeture à 503/117 et contrôle à 504/118.
+Le tir réel produit `G1714` à 21 ; le record 27 disparaît
+à 69. Le lancer déclenche le prédicat de `C:147` à 330,
+le record 20 naît à 355 et se pose à 383 ; le cœur reste
+présent sans collecte, avec 9 PV contre 10 au départ.
+À la revisite, seul `G1714` est repris et `T0` est recalculé ;
+tous les contrôles de bombe (trois) sont faux, sans
+renaissance de la ronce ni du cœur.
+
+Le build et les **412 tests ciblés** du périmètre de
+T2.2.88 passent. La première prise, le feu isolé et la
+bombe isolée utilisent désormais le dispatch natif sans
+assouplir les autres assertions. Les 17 essais
+`BallProductionTests` et `FireSwitchRegressionTests` restent
+hors lot : leur ancien résolveur exige un export dans
+un ancêtre des binaires et n'accepte pas l'export explicite.
+
+**Recette en jeu en attente (🧪).** Reprendre la recette
+séparée de T2.2.87. Les poses et les objets sont fournis ;
+l'ordre inverse, le trajet continu, la vraie transition
+et la sauvegarde ne sont pas rejoués. Aucun jeu ni éditeur
+lancé.
+
+**Qualification candidate, non exercée :** le census de
+la carte 272 (`Inoa (inner)-272`) ne recense qu'un seul F,
+`272/Entities/11/F:129 @224`, corps `0D 09 00 FF` vers
+`Shared_S009`. Les cellules `(7,8)` et `(7,7)` ont un sol
+plat à Z=16 et `walkability=0` ; elles bornent un premier
+essai depuis le sud, du centre `(180,136,16)` vers le
+coffre, jusqu'au premier contact ou obstacle, avec un
+maximum de 12 ticks Haut avant toute prise. Ne pas
+neutraliser `A:129 @24` du coffre ni présumer innocents
+les deux sites de `B:129 @28` (`0x2D @71` et `@83`, records
+0 et 1, avec leurs C à 136 et 188). Mesurer ces traces
+et l'accès au coffre avant de proposer un différentiel.
+Ni la pose, ni le contact, ni les branches n'ont été
+rejoués ; le record reste interprété.
 
 ## Reproduire sans publier le rapport brut
 

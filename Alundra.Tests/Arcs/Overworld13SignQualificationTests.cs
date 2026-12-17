@@ -1,10 +1,7 @@
 #nullable enable
-using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
-using System.Security.Cryptography;
-using System.Text.Json;
 using Alundra.Ai.Items;
 using Alundra.Cameras;
 using Alundra.Combat;
@@ -40,7 +37,6 @@ public sealed class Overworld13SignQualificationTests(ITestOutputHelper output)
     private const int ShotX = 192, ShotY = 768, ShotZ = 32, ShotBudget = 60;
     private const int BombItem = 0x23, BombSprite = 2, BombX = 84, BombY = 584, BombZ = 96;
     private const int BombBudget = 380, RockBirthPc = 689, RockEndPc = 716;
-    private const string PanelDispatchExpectation = "ALUNDRA_MAP13_PANEL21_EXPECT_NATIVE";
 
     private sealed record BombCycle(int Circle, int Throw, int Release, int Explosion, int Hit, int Birth, int Apex,
         int Landed, int End, int VolumeChecks, int GroundChecks);
@@ -49,6 +45,7 @@ public sealed class Overworld13SignQualificationTests(ITestOutputHelper output)
         int? Contact, int? Latch, uint Control, bool DialogueOpen, bool T0, bool G1714, EntitySample? Bramble, EntitySample? Heart);
     private sealed record PanelTake((int Opened, int Closed, int ControlReturned) Timing, (double X, double Y, double Z) Contact,
         int? ContactRecord, int? LatchedRecord, uint Direction, uint Control, string? Page);
+    private sealed record Visit(ArcInstruction[] Trace, FrameSample[] Frames, PanelTake Take, (int Tick, int Result)[] Checks);
 
     [Fact]
     public void Map13BombSpawnsTheRockChildAndThePanelStillOpens()
@@ -247,21 +244,24 @@ public sealed class Overworld13SignQualificationTests(ITestOutputHelper output)
     }
 
     [Fact]
-    public void Map13FireThenBombOnOneVisitPreservesThePanelAndItsRevisit()
+    public void Map13NativePanelMatchesLegacyAfterFireThenBombAndOnRevisit()
     {
-        bool expectNative = Environment.GetEnvironmentVariable(PanelDispatchExpectation) switch
-        {
-            null or "0" => false,
-            "1" => true,
-            var value => throw new InvalidOperationException($"{PanelDispatchExpectation} must be 0 or 1, not '{value}'."),
-        };
-        output.WriteLine($"Expecting {(expectNative ? "native" : "legacy")} dispatch for the two takes of record {Sign}.");
         var export = DialogueTestAssets.FindExportRoot();
         var (document, _) = DialogueTestAssets.LoadExportedMap(export, 13);
         Assert.Equal(80, document.EventCodesBTable[129 & 0x7f]);
         var page = ReadPanel(export, document);
+        var (legacyFirst, legacyRevisit) = RunCombinedVisits(export, page, expectNative: false);
+        var (nativeFirst, nativeRevisit) = RunCombinedVisits(export, page, expectNative: true);
+        AssertSameVisit(legacyFirst, nativeFirst);
+        AssertSameVisit(legacyRevisit, nativeRevisit);
+    }
+
+    private (Visit First, Visit Revisit) RunCombinedVisits(string export, string page, bool expectNative)
+    {
+        output.WriteLine($"Map 13 record {Sign}: {(expectNative ? "native" : "legacy")} dispatch.");
+        Visit first;
         int[] observedFlags;
-        using (var arc = Enter(export, (ShotX, ShotY, ShotZ), []))
+        using (var arc = Enter(export, (ShotX, ShotY, ShotZ), [], expectNative))
         {
             var frames = CaptureFrames(arc);
             Assert.False(IsFlagSet(AreaFlag));
@@ -308,10 +308,10 @@ public sealed class Overworld13SignQualificationTests(ITestOutputHelper output)
             Assert.DoesNotContain(frames, sample => sample.Frame <= take.Timing.Opened && sample.DialogueOpen);
             Assert.All(frames.Where(sample => sample.Frame > cycle.Birth),
                 sample => Assert.NotNull(sample.Heart));
-            WriteDigest("first", arc, frames, take);
+            first = CaptureVisit(arc, frames, take, []);
         }
 
-        using var revisit = Enter(export, (X, Y, Z), observedFlags);
+        using var revisit = Enter(export, (X, Y, Z), observedFlags, expectNative);
         var revisitFrames = CaptureFrames(revisit);
         Assert.False(IsFlagSet(AreaFlag));
         Assert.Null(revisit.EntityByRecord(RockChild));
@@ -330,7 +330,7 @@ public sealed class Overworld13SignQualificationTests(ITestOutputHelper output)
         Assert.All(checks, check => Assert.Equal(0, check.Result));
         Assert.All(revisitFrames, sample => Assert.True(sample is { Bramble: null, Heart: null, G1714: true, Hp: 10 }));
         output.WriteLine($"Combined revisit: {checks.Count} C:147 checks, all false; {Dependencies(revisit)}.");
-        WriteDigest("revisit", revisit, revisitFrames, reopened, checks);
+        return (first, CaptureVisit(revisit, revisitFrames, reopened, checks));
     }
 
     private static List<FrameSample> CaptureFrames(ArcRun arc)
@@ -347,17 +347,22 @@ public sealed class Overworld13SignQualificationTests(ITestOutputHelper output)
         return frames;
     }
 
-    private void WriteDigest(string visit, ArcRun arc, List<FrameSample> frames, PanelTake take,
-        List<(int Tick, int Result)>? checks = null)
+    private static Visit CaptureVisit(ArcRun arc, List<FrameSample> frames, PanelTake take, List<(int Tick, int Result)> checks)
     {
         var trace = arc.Trace.Where(step => !(step is { Slot: F, ProgramStart: SignPc }
             && step.Frame == take.Timing.Opened
             && ((step.Pc, step.Opcode) == (SignPc, 0x0d) || (step.Pc, step.Opcode) == (SignPc + 3, 0xff)))).ToArray();
-        var roots = trace.Where(step => step.Slot is B or C).Select(step => (step.Slot, step.ProgramStart)).Distinct();
-        output.WriteLine($"Map 13 {visit}, traced (slot, root): {string.Join(", ", roots)}.");
-        var digest = Convert.ToHexString(SHA256.HashData(JsonSerializer.SerializeToUtf8Bytes(
-            new { Trace = trace, Frames = frames, Take = take, Checks = checks }, new JsonSerializerOptions { IncludeFields = true })));
-        output.WriteLine($"map13-panel21-{visit}={digest}");
+        Assert.Equal(new[] { (B, 80), (B, 124), (C, 144), (C, 352), (C, RockPc), (C, 252), (C, 452), (C, 552) },
+            trace.Where(step => step.Slot is B or C).Select(step => (step.Slot, step.ProgramStart)).Distinct());
+        return new Visit(trace, frames.ToArray(), take, checks.ToArray());
+    }
+
+    private static void AssertSameVisit(Visit legacy, Visit native)
+    {
+        Assert.Equal(legacy.Trace, native.Trace);
+        Assert.Equal(legacy.Frames, native.Frames);
+        Assert.Equal(legacy.Take, native.Take);
+        Assert.Equal(legacy.Checks, native.Checks);
     }
 
     private static bool HeroIsIdle(ArcRun arc) =>
@@ -416,7 +421,7 @@ public sealed class Overworld13SignQualificationTests(ITestOutputHelper output)
         return changes;
     }
 
-    private PanelTake AssertRevisitWithMapFlag(ArcRun revisit, string page, bool expectNative = false)
+    private PanelTake AssertRevisitWithMapFlag(ArcRun revisit, string page, bool expectNative = true)
     {
         Assert.True(IsFlagSet(MapFlag));
         Assert.Null(revisit.EntityByRecord(MapChild));
@@ -554,7 +559,7 @@ public sealed class Overworld13SignQualificationTests(ITestOutputHelper output)
         }
     }
 
-    private PanelTake TakePanel(ArcRun arc, string page, bool expectNative = false)
+    private PanelTake TakePanel(ArcRun arc, string page, bool expectNative = true)
     {
         var sign = Assert.IsType<EntityScriptProxy>(arc.EntityByRecord(Sign));
         Assert.Equal(254, sign.SpriteType);
@@ -651,14 +656,20 @@ public sealed class Overworld13SignQualificationTests(ITestOutputHelper output)
         (Pixels(entity.HitBoxX), Pixels(entity.HitBoxY), Pixels(entity.HitBoxZ),
             Pixels(entity.CollisionWidth), Pixels(entity.CollisionDepth), Pixels(entity.CollisionHeight));
 
-    private static ArcRun Enter(string export, (int X, int Y, int Z) pose, int[] flags)
+    private static ArcRun Enter(string export, (int X, int Y, int Z) pose, int[] flags, bool expectNative = true)
     {
         CameraSway.Instance.ResetForTests();
-        return new ArcRun(new ArcSpec("Overworld13-Sign", "Overworld", "Overworld 3,0-13", flags,
+        var arc = new ArcRun(new ArcSpec("Overworld13-Sign", "Overworld", "Overworld 3,0-13", flags,
             0, 0, 0, 600, RealController: true, Prefabs: true,
             Arrival: new ArcArrival(pose.X << 16, pose.Y << 16, pose.Z << 16, GameState.ResetAnimationId, 0)),
             beforeInitialize: world =>
                 world.Game!.AssetContentManager.RegisterAssetLoader(typeof(TileSetData), new AssetLoader<TileSetData>()),
             exportRoot: export);
+        if (!expectNative)
+        {
+            arc.ConfigureImmediateDialogueDispatch(native: false);
+        }
+
+        return arc;
     }
 }

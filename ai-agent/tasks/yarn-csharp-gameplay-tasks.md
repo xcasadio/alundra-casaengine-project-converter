@@ -845,6 +845,13 @@ Faire du `.yarn` la seule source d'auteur des dialogues et remplacer les événe
 - Build et régressions ciblées après retrait ; procédure reproductible et recette en jeu séparée. Aucun port livré, aucun autre changement de production ni lancement de jeu ou d'éditeur.
 - Validation : empreintes legacy/natif identiques hors des seuls PC F 720/723 aux ticks 388 et 2 ; `B:129`, les cycles 27/20, les drapeaux et la revisite concordent. Tuple retiré, retour des deux PC vérifié par l'échec attendu si le banc exige le natif. Build et 412 tests ciblés réussis après retrait. [Procédure et limites](../../docs/event-entry-census.md#t2288--différentiel-natiflegacy-du-panneau-21-de-la-carte-13). Port distinct proposé, aucun port livré ; recette en jeu en attente.
 
+#### 🧪 T2.2.89 — Porter uniquement le F du panneau 21 de la carte 13
+
+- Départ `e5752be4`. Activer seulement `13/Entities/21/F:129 → Shared_S036` (`0x24`, mode 0 sans rotation).
+- Comparer les visites legacy et natives dans un seul build avec `ArcRun`, sans variable d'attente ni nouveau crochet. Garder les prises, traces et ticks hors du seul F cible, `B:129`, les cycles 27/20, les drapeaux et la revisite ; conserver les régressions isolées.
+- Build et régressions ciblées, recomptage des exclusions, procédure et recette en jeu en attente. Identifier seulement une qualification candidate si le census le permet, sans l'exercer ni l'activer ; aucun changement des autres cartes.
+- Validation : build et 412 tests ciblés réussis. Comparaison directe concordante hors du seul F aux ticks 388 et 2, avec `B:129`, les cycles 27/20, les drapeaux et la revisite préservés. 28 natifs sur 56, 28 exclusions exactes. [Procédure et limites](../../docs/event-entry-census.md#t2289--seul-le-f-du-panneau-21-de-la-carte-13-devient-natif). Une première approche du coffre 11 de la carte 272 est bornée statiquement, sans essai ni activation ; recette en jeu en attente.
+
 ### ⏳ T2.3 — Porter les comportements IA restants par famille
 
 - Objectif : remplacer la part d'IA qui dépend encore des programmes PSX, sans réécrire les handlers natifs qui conviennent.
