@@ -2928,11 +2928,14 @@ tick 385, `0x8B @181` crée le record 9 au tick 410 et
 `0x8D @200` valide sa retombée au tick 438. Sans lancer,
 les 403 prédicats du témoin restent faux, sans naissance.
 
-### Rejouer les deux builds en isolant le seul tuple est
+### Rejouer les deux builds historiques en isolant le seul tuple est
 
-Reprendre `$export` de T2.2.57. Le paramètre d'attente 0 ou 1
-ne change que les assertions du test, pas le dispatch du monde.
-Sur le code livré (tuple est absent), mesurer le legacy :
+Cette procédure s'applique au commit `0443fbfc`, où le tuple est
+absent ; sur la branche actuelle, utiliser le différentiel
+permanent de [T2.2.62](#t2262--seul-le-f-du-panneau-est-de-407-devient-natif).
+Reprendre `$export` de T2.2.57. Le paramètre d'attente 0 ou 1 ne
+change que les assertions du test, pas le dispatch du monde.
+Mesurer d'abord le legacy :
 
 ```powershell
 function Measure-EastCoastVisit([int]$expectNative) {
@@ -2988,6 +2991,76 @@ ni un rechargement de sauvegarde. Le trajet continu, la collecte,
 la persistance et le rendu restent à vérifier en jeu (🧪).
 Le résultat justifie de proposer séparément le port du seul
 `407/Entities/1/F:130` avec un différentiel permanent.
+
+## T2.2.62 : seul le F du panneau est de 407 devient natif
+
+Seul `407/Entities/1/F:130 → Shared_S019` rejoint le sélecteur
+(opérande partagé `0x13`, mode 0 sans rotation).
+Sur les 483 cartes de l'export, le rapprochement décrit en
+T2.2.56 confirme **21 natifs sur 56 et 35 exclusions exactes**,
+tuples et opérandes compris. Aucun B/C ni autre F n'est porté ;
+les cartes 9, 20 et 242 restent interprétées pour les entrées
+recensées dans ce lot.
+
+### Rejouer les deux différentiels de 407 dans un seul build
+
+Reprendre `$export` de T2.2.57, en lecture seule :
+
+```powershell
+dotnet build .\alundra-casaengine-project-converter.slnx --nologo -v:q --no-restore -clp:ErrorsOnly
+if ($LASTEXITCODE) { throw 'Compilation échouée' }
+dotnet test .\Alundra.Tests --no-build -e "ALUNDRA_DIALOGUE_TEST_EXPORT=$export" `
+    --filter 'FullyQualifiedName~CoastSignQualificationTests' --logger 'console;verbosity=detailed'
+```
+
+Le banc utilise le vrai dispatch par défaut puis désactive
+**toute la famille d'ouvertures immédiates** via
+`ArcRun.ConfigureImmediateDialogueDispatch`, avant le premier
+tick du cas legacy. Il n'y a plus de variable d'attente ni de
+montage à deux builds. Les visites est ne sollicitent pas
+l'ouest : la trace brute est vérifiée sans `F @212` avant
+filtrage, y compris côté legacy. Le panneau ouest reste natif
+par défaut et son différentiel dédié passe.
+
+La comparaison directe conserve l'ordre et les ticks des traces,
+hors du seul `F:130 @216` aux prises est (ticks 3, 442 et 3) :
+`0x0D @216` et `0xFF @219` en legacy, aucune trace F en natif.
+`B:129 @36` et le `C:136` du record 8 restent comparés. Les
+prises au pad sélectionnent le record 1 après trois ticks de
+Haut, affichent la même page en `MenuOpen` plutôt qu'en
+`MessageBox`, conservent la direction et rendent le contrôle
+aux ticks 123, 562 et 123 après fermeture au pad. Le lancer et
+la retraite concordent, comme la détection au tick 385, la
+naissance du record 9 au tick 410 et sa retombée au tick 438.
+Le témoin sans lancer conserve 403 prédicats faux, sans naissance.
+Le build et les **399 tests ciblés** du filtre T2.2.57 passent.
+
+**Recette en jeu en attente (🧪).** Le harnais fournit les
+poses de départ et de lancer et reconstruit la revisite.
+Vérifier en jeu le trajet continu depuis une vraie entrée, les
+trois lectures et fermetures, la collecte après le relais,
+l'état après transition puis rechargement, et le rendu. Le
+harnais ne valide pas ces trajets, la collecte, la persistance
+ni le rendu. Aucun jeu ou éditeur n'a été lancé.
+
+### Suite possible sur 9 ou 20, d'après T2.2.57
+
+**9 est le meilleur candidat à une qualification bornée au pad,
+pas un parcours déjà qualifié.** Les paliers Z=48 et 64 offrent
+des hauteurs compatibles avec le volume d'attaque de
+`Entities/22/C:150` (Z=48 à 120). Premier obstacle : trouver une
+pose accessible puis un lancer et une retraite au pad qui
+évitent le bord sud à Z=112 tout en amenant la boîte d'explosion
+dans le volume. Mesurer d'abord le passage de `0x62` et le
+prédicat à `@102`, avant de suivre le cœur du record 23
+(`0x8B @121`) et d'essayer un seul des trois panneaux.
+
+**20 reste moins étayée.** Son volume démarre à Z=208 et des
+ruptures de hauteur et cellules bloquantes l'entourent. Le
+premier obstacle est d'établir une pose de lancer accessible et
+une trajectoire dont l'explosion atteint ce volume, avant de
+chercher le prédicat à `@614` et la naissance du record 2.
+Aucune approche au pad ni activation de 9 ou 20 dans ce lot.
 
 ## Reproduire sans publier le rapport brut
 

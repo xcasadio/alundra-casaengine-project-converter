@@ -331,7 +331,6 @@ public sealed class ImmediateLocalDialogueTests
     [InlineData(358, 12, 131, 9)]
     [InlineData(365, 6, 130, 9)]
     [InlineData(372, 8, 133, 9)]
-    [InlineData(407, 1, 130, 19)]
     public void ExportedEntryOutsideSharedMenuPortStaysInterpreted(int map, int record, int program, int operand)
     {
         var root = DialogueTestAssets.FindExportRoot();

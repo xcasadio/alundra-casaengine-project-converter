@@ -1,10 +1,7 @@
 #nullable enable
-using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
-using System.Security.Cryptography;
-using System.Text.Json;
 using Alundra.Ai.Items;
 using Alundra.Cameras;
 using Alundra.Combat;
@@ -32,8 +29,8 @@ public sealed class CoastSignQualificationTests(ITestOutputHelper output)
     private const int Rock = 8, Gildas = 9, RockProgram = 136, MapProgram = 129;
     private const int MapB = 36, RockC = 160, Predicate = 162, Birth = 181, Impulse = 195, Land = 200, End = 208;
     private const int LaunchX = 390, LaunchY = 520, LaunchZ = 96;
-    private static readonly SignSite West = new(0, 129, 212, 34, -11, 30, Native: true);
-    private static readonly SignSite East = new(1, 130, 216, 19, 4, 18, Native: false);
+    private static readonly SignSite West = new(0, 129, 212, 34, -11, 30);
+    private static readonly SignSite East = new(1, 130, 216, 19, 4, 18);
 
     [Fact]
     public void Map407NativeWestSignMatchesLegacyAroundTheBombRelayAndOnRevisit()
@@ -48,21 +45,17 @@ public sealed class CoastSignQualificationTests(ITestOutputHelper output)
     }
 
     [Fact]
-    public void Map407EastSignMatchesTheExpectedDispatchAroundTheBombRelayAndOnRevisit()
+    public void Map407NativeEastSignMatchesLegacyAroundTheBombRelayAndOnRevisit()
     {
-        bool expectNative = Environment.GetEnvironmentVariable("ALUNDRA_MAP407_EAST_EXPECT_NATIVE") switch
-        {
-            null or "0" => false,
-            "1" => true,
-            var value => throw new InvalidOperationException($"ALUNDRA_MAP407_EAST_EXPECT_NATIVE must be 0 or 1, not '{value}'."),
-        };
         var export = DialogueTestAssets.FindExportRoot();
         var page = ReadSignPage(export, East);
-        var visits = RunVisits(export, East with { Native = expectNative }, page, dispatchEnabled: true);
-        var direction = visits.First.Takes[0].DirectionAtContact;
-        Assert.All(visits.First.Takes.Concat(visits.Revisit.Takes), take => Assert.Equal(direction, take.DirectionAtContact));
-        output.WriteLine($"map407-east-first={VisitDigest(visits.First)}");
-        output.WriteLine($"map407-east-revisit={VisitDigest(visits.Revisit)}");
+
+        var legacy = RunVisits(export, East, page, dispatchEnabled: false);
+        var native = RunVisits(export, East, page, dispatchEnabled: true);
+        AssertSameVisit(legacy.First, native.First);
+        AssertSameVisit(legacy.Revisit, native.Revisit);
+        var direction = legacy.First.Takes[0].DirectionAtContact;
+        Assert.All(legacy.First.Takes.Concat(legacy.Revisit.Takes), take => Assert.Equal(direction, take.DirectionAtContact));
     }
 
     private static string ReadSignPage(string export, SignSite site)
@@ -85,25 +78,24 @@ public sealed class CoastSignQualificationTests(ITestOutputHelper output)
 
     private (Visit First, Visit Revisit) RunVisits(string export, SignSite site, string page, bool dispatchEnabled)
     {
-        bool expectNative = dispatchEnabled && site.Native;
         Visit first;
         using (var arc = Enter(export, dispatchEnabled, out var frames))
         {
             var sign = FindSign(arc, site);
-            var before = OpenSign(arc, sign, site, expectNative);
+            var before = OpenSign(arc, sign, site, expectNative: dispatchEnabled);
             Assert.Equal(page, before.Page);
             AssertWaiting(arc);
             var relay = new List<RelayObservation>();
             var child = ReplayBomb(arc, relay);
             Assert.Same(sign, FindSign(arc, site));
-            var after = OpenSign(arc, sign, site, expectNative);
+            var after = OpenSign(arc, sign, site, expectNative: dispatchEnabled);
             Assert.Equal(page, after.Page);
             Assert.Same(child, arc.EntityByRecord(Gildas));
             first = CaptureVisit(arc, site, [before, after], frames, relay, falseChecks: 0);
         }
 
         using var revisit = Enter(export, dispatchEnabled, out var revisitFrames);
-        var reopened = OpenSign(revisit, FindSign(revisit, site), site, expectNative);
+        var reopened = OpenSign(revisit, FindSign(revisit, site), site, expectNative: dispatchEnabled);
         Assert.Equal(page, reopened.Page);
         AssertWaiting(revisit);
         var waitingRock = Assert.IsType<EntityScriptProxy>(revisit.EntityByRecord(Rock));
@@ -298,17 +290,16 @@ public sealed class CoastSignQualificationTests(ITestOutputHelper output)
     {
         Assert.Empty(arc.SkippedOrExceeded);
         Assert.Contains(arc.Trace, t => t is { Slot: B, ProgramStart: MapB, Pc: MapB, Opcode: 0x37 });
+        if (site == East)
+        {
+            Assert.DoesNotContain(arc.Trace, t => t.Slot == F && t.ProgramStart == West.Pc);
+        }
+
         bool IsSignF(ArcInstruction t) => t.Slot == F && t.ProgramStart == site.Pc;
         bool IsTakeFrame(ArcInstruction t) => takes.Any(take => take.Frame == t.Frame);
         Assert.DoesNotContain(arc.Trace, t => IsSignF(t) && !IsTakeFrame(t));
         return new Visit(arc.Trace.Where(t => !(IsSignF(t) && IsTakeFrame(t))).ToArray(),
             takes, frames.ToArray(), relay.ToArray(), falseChecks);
-    }
-
-    private static string VisitDigest(Visit visit)
-    {
-        var bytes = JsonSerializer.SerializeToUtf8Bytes(visit, new JsonSerializerOptions { IncludeFields = true });
-        return Convert.ToHexString(SHA256.HashData(bytes));
     }
 
     private static void AssertSameVisit(Visit legacy, Visit native)
@@ -320,7 +311,7 @@ public sealed class CoastSignQualificationTests(ITestOutputHelper output)
         Assert.Equal(legacy.FalseChecks, native.FalseChecks);
     }
 
-    private sealed record SignSite(int Record, int Program, int Pc, int Operand, int ApproachX, int ApproachY, bool Native);
+    private sealed record SignSite(int Record, int Program, int Pc, int Operand, int ApproachX, int ApproachY);
     private sealed record Visit(ArcInstruction[] Trace, SignTake[] Takes, FrameState[] Frames, RelayObservation[] Relay, int FalseChecks);
     private sealed record SignTake(int Frame, int Closed, int ApproachTicks, int Owner, ActorPose Contact, ActorPose Sign,
         uint DirectionAtContact, uint MenuControl, string Page);

@@ -654,6 +654,13 @@ Faire du `.yarn` la seule source d'auteur des dialogues et remplacer les événe
 - Build et régressions ciblées après retrait ; recette en jeu en attente. Aucun port livré, aucun changement sur 9, 20 ou 242.
 - Validation : deux empreintes concordantes hors du seul F est aux trois prises. Panneau ouest, B/C, cycle du record 9 et témoin inchangés. Build et 400 tests ciblés réussis après retrait ; l'attente native échoue sur les deux instructions legacy. [Procédure et limites](../../docs/event-entry-census.md#t2261--différentiel-natiflegacy-du-panneau-est-de-407). Port du seul F est proposé séparément.
 
+#### 🧪 T2.2.62 — Porter uniquement le F du panneau est de 407
+
+- Départ `0443fbfc`. Activer `407/Entities/1/F:130 → Shared_S019` (`0x13`, mode 0 sans rotation).
+- Comparer les visites dans un seul build : vrai dispatch par défaut contre famille désactivée par `ArcRun`. Exclure seulement le F est aux prises ; prouver que le F ouest n'est pas sollicité dans ces visites et conserver son différentiel propre.
+- Build, régressions ciblées et recomptage des exclusions ; recette en jeu en attente. Évaluer les prérequis statiques de 9 et 20 sans les rejouer ni les activer ; 242 reste inchangée.
+- Validation : build et 399 tests ciblés réussis, deux différentiels permanents et 21 natifs sur 56 avec 35 exclusions exactes. [Procédure et limites](../../docs/event-entry-census.md#t2262--seul-le-f-du-panneau-est-de-407-devient-natif). La carte 9 offre les paliers les plus favorables ; la pose de lancer et la retraite restent à prouver face au bord sud, sans parcours commencé.
+
 ### ⏳ T2.3 — Porter les comportements IA restants par famille
 
 - Objectif : remplacer la part d'IA qui dépend encore des programmes PSX, sans réécrire les handlers natifs qui conviennent.

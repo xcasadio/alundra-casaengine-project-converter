@@ -134,6 +134,7 @@ public sealed partial class EventProgramRunner
                 => (2, ImmediateMenuMode, FaceHero: false),
             (4, 19, 129) => (0x47, ImmediateMenuMode, FaceHero: false),
             (407, 0, 129) => (0x22, ImmediateMenuMode, FaceHero: false),
+            (407, 1, 130) => (0x13, ImmediateMenuMode, FaceHero: false),
             _ => null,
         };
     }
