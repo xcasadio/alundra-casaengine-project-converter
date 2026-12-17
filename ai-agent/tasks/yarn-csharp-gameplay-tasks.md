@@ -357,6 +357,14 @@ Faire du `.yarn` la seule source d'auteur des dialogues et remplacer les événe
 - Résultat : build, 422 tests sans export, six cas de dialogue sur export et quatre recensements réussis ; [option, limites et reproduction](../../docs/event-entry-census.md#t2229--validation-ciblée-sur-export). Les recettes en jeu restent 🧪.
 - Commit : `test(gameplay): validate dialogue ports against a configured export`
 
+#### ✅ T2.2.30 — Comparer le legacy et le natif avec les dialogues exportés
+
+- Préconditions : base `24fde583` ; `ALUNDRA_DIALOGUE_TEST_EXPORT` désigne le projet déjà autorisé en lecture seule. Aucun asset copié, jeu ou éditeur lancé.
+- Comparer les deux choix du marin 12 et, si la fixture existante le permet, un dialogue court de 168 ou 299. Jouer les mêmes stimuli en mémoire et vérifier les nœuds, les effets, la reprise et l’absence de trace bytecode native.
+- Recenser un prochain lot groupé sans le porter. Aucun changement du runtime, du moteur ou de l’export ; aucun début de T2.3.
+- Résultat : build, 422 tests sans export et neuf cas en lecture seule réussis, dont OUI/NON pour 389 et le dialogue court de 168 en natif et legacy. [Preuves, recette visuelle restante et lot groupé 198/205](../../docs/event-entry-census.md#t2230--différentiels-natif-et-legacy-sur-export).
+- Commit : `test(gameplay): compare native and legacy dialogues on export`
+
 ### ⏳ T2.3 — Porter les comportements IA restants par famille
 
 - Objectif : remplacer la part d'IA qui dépend encore des programmes PSX, sans réécrire les handlers natifs qui conviennent.

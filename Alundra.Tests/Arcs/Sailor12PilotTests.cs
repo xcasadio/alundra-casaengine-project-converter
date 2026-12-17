@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using Alundra.Dialogues;
+using Alundra.Dialogues.Yarn;
 using Alundra.Entities;
 using Alundra.Events;
 using Alundra.Hero;
@@ -11,8 +12,11 @@ using Alundra.Maps;
 using Alundra.SaveGames;
 using Alundra.Session;
 using Alundra.Tests.Support;
+using CasaEngine.Engine.Environment;
 using CasaEngine.Framework.AI.Navigation;
+using CasaEngine.Framework.Dialogue.Assets;
 using CasaEngine.Framework.Dialogue.Runtime;
+using CasaEngine.Framework.Dialogue.Yarn;
 using CasaEngine.Framework.SaveGames;
 using CasaEngine.Framework.Scene.Entities;
 using Xunit;
@@ -23,6 +27,7 @@ public sealed class Sailor12PilotTests : IDisposable
 {
     private const int Map = 389;
     private const int SailorRecord = 12;
+    private const int LocalProgram = 140;
     private const uint IntroComplete = 860;
     private const uint VisitGuard = 871;
     private const uint CabinAnswer = 863;
@@ -204,6 +209,92 @@ public sealed class Sailor12PilotTests : IDisposable
         Assert.Equal<Observation>(legacy.Observations, native.Observations);
         Assert.Empty(native.Trace);
         Assert.Null(native.Sailor.EventProgramState.Codes);
+    }
+
+    internal void CompareExportedChoiceWithLegacy(string root, int choice, string replyNode, int replyOffset)
+    {
+        var previousProjectPath = EngineEnvironment.ProjectPath;
+        EngineEnvironment.ProjectPath = root;
+        try
+        {
+            var legacy = Run(native: false);
+            var native = Run(native: true);
+            Assert.Equal(legacy.Observations.Count, native.Observations.Count);
+            for (var i = 0; i < legacy.Observations.Count; i++)
+            {
+                Assert.True(legacy.Observations[i] == native.Observations[i],
+                    $"Native and legacy dialogue observations differ at logic step {i + 1}.");
+            }
+            Assert.Empty(native.Trace);
+            Assert.Null(native.Sailor.EventProgramState.Codes);
+        }
+        finally
+        {
+            EngineEnvironment.ProjectPath = previousProjectPath;
+        }
+
+        Pilot Run(bool native)
+        {
+            var (document, asset) = DialogueTestAssets.LoadExportedMap(root, Map);
+            var etc = DialogueTestAssets.LoadFromDisk(Path.Combine(root, "Dialogues", "Etc.dialogue"));
+            var pilot = PrepareInteraction(native, document: document, mapAsset: asset, etcAsset: etc);
+            var before = _dialogue.OpenSerial;
+            int cStart = document.EventCodesCTable[LocalProgram & 0x7f], fStart = document.EventCodesFTable[LocalProgram & 0x7f];
+
+            pilot.Step();
+            AssertLegacyPc(pilot, cStart + 9);
+            Assert.False(_dialogue.IsOpen);
+            pilot.RequestInteraction();
+            Assert.False(_dialogue.IsOpen);
+            Assert.True(HasFlag(pilot.GameState, InteractArmed));
+            pilot.Step();
+            Assert.Equal(before + 1, _dialogue.OpenSerial);
+            AssertFirstPage("M389_S001");
+            Assert.Equal(4, _dialogue.CloseMaskForTests);
+            AssertLegacyPc(pilot, cStart + 39);
+
+            var tick = DialogueTick(pilot);
+            AdvanceUntil(() => _dialogue.IsAwaitingChoice, tick, limit: 400);
+            AssertLegacyPc(pilot, cStart + 42);
+            Assert.True(HasFlag(pilot.GameState, QuestionDisplayed));
+            Assert.Equal(new[] { "OUI", "NON" }, _dialogue.ChoicesForTests);
+            pilot.RequestInteraction();
+            tick();
+            AssertLegacyPc(pilot, cStart + 42);
+            Assert.Equal(before + 1, _dialogue.OpenSerial);
+            Assert.True(_dialogue.SelectChoiceForTests(choice));
+
+            AdvanceUntil(() => _dialogue.OpenSerial == before + 2, tick, limit: 400);
+            AssertFirstPage(replyNode);
+            AssertLegacyPc(pilot, cStart + 61);
+            Assert.True(HasFlag(pilot.GameState, InteractArmed));
+            Assert.False(HasFlag(pilot.GameState, CabinAnswer));
+            Assert.NotEqual(0u, pilot.GameState.PlayerControlFlags & GameState.PlayerControlBits.ControlLocked);
+            AdvanceUntil(() => HasFlag(pilot.GameState, CabinAnswer), tick, limit: 400);
+            AssertLegacyPc(pilot, cStart + 9);
+            Assert.False(_dialogue.IsOpen);
+            Assert.False(HasFlag(pilot.GameState, QuestionDisplayed));
+            Assert.False(HasFlag(pilot.GameState, InteractArmed));
+            Assert.False(HasFlag(pilot.GameState, VisitGuard));
+            Assert.Equal(0u, pilot.GameState.PlayerControlFlags);
+            if (!native)
+            {
+                const int C = ScriptHelper.ProgramCTick, F = ScriptHelper.ProgramFInteract;
+                var checkpoints = new[] { (C, cStart + 9), (F, fStart), (C, cStart + 34), (C, cStart + 42),
+                    (C, cStart + 43), (C, cStart + replyOffset), (C, cStart + 61), (C, cStart + 68), (C, cStart + 71) };
+                Assert.Equal(checkpoints, pilot.Trace.Where(checkpoints.Contains).Distinct());
+            }
+
+            return pilot;
+
+            void AssertFirstPage(string node)
+            {
+                Assert.True(asset.TryGetLineText($"line:{node}_p0", out var raw), $"Missing first page of {node}.");
+                var expected = DialogueCapturePresenter.ToFont3Text(YarnLineTextParser.Parse(raw));
+                Assert.NotEmpty(expected);
+                Assert.True(expected == _dialogue.CurrentLineForTests?.Text, $"Did not present the first page of {node}.");
+            }
+        }
     }
 
     private Pilot RunInteraction(bool native, int choice, string answer, int answerPc)
@@ -413,11 +504,12 @@ public sealed class Sailor12PilotTests : IDisposable
         Assert.Null(pilot.EntityFollowedByCamera);
     }
 
-    private Pilot PrepareInteraction(bool native, bool withPresenter = true, bool withChoiceLabels = true)
+    private Pilot PrepareInteraction(bool native, bool withPresenter = true, bool withChoiceLabels = true,
+        EventProgramDocument? document = null, DialogueAsset? mapAsset = null, DialogueAsset? etcAsset = null)
     {
         _dialogue.ResetForTests();
         EtcStringTable.ResetForTests();
-        var pilot = new Pilot(native);
+        var pilot = new Pilot(native, document: document);
         SetFlag(pilot.GameState, IntroComplete);
         pilot.PlayerEntity.TargetAnimationId = 9;
         if (withPresenter)
@@ -429,10 +521,10 @@ public sealed class Sailor12PilotTests : IDisposable
 
         if (withChoiceLabels)
         {
-            EtcStringTable.SetEtcDialogueAssetForTests(DialogueTestAssets.BuildEtc((0x43, "Yes"), (0x44, "No")));
+            EtcStringTable.SetEtcDialogueAssetForTests(etcAsset ?? DialogueTestAssets.BuildEtc((0x43, "Yes"), (0x44, "No")));
         }
 
-        pilot.Runner.MapDialogueAsset = DialogueTestAssets.BuildMultiNode("Sailor12Pilot",
+        pilot.Runner.MapDialogueAsset = mapAsset ?? DialogueTestAssets.BuildMultiNode("Sailor12Pilot",
             ("M389_S001", new[] { "Question[flag id=999/]" }),
             ("M389_S002", new[] { "First answer" }),
             ("M389_S003", new[] { "Second answer" }),
@@ -490,19 +582,19 @@ public sealed class Sailor12PilotTests : IDisposable
         }
     }
 
-    private static void AdvanceUntil(Func<bool> reached, Action tick)
+    private static void AdvanceUntil(Func<bool> reached, Action tick, int limit = 180)
     {
-        for (var i = 0; i < 180 && !reached(); i++)
+        for (var i = 0; i < limit && !reached(); i++)
         {
             tick();
         }
 
-        Assert.True(reached(), "The dialogue did not reach the expected state within 180 logic ticks.");
+        Assert.True(reached(), $"The dialogue did not reach the expected state within {limit} logic ticks.");
     }
 
     private sealed class Pilot : IScriptHost, IEntityWorldContext
     {
-        public Pilot(bool native, int map = Map, int record = SailorRecord)
+        public Pilot(bool native, int map = Map, int record = SailorRecord, EventProgramDocument? document = null)
         {
             static int[] Table(int pilotPc, int otherPc = OtherProgramStart)
             {
@@ -512,7 +604,7 @@ public sealed class Sailor12PilotTests : IDisposable
                 return table;
             }
 
-            var document = new EventProgramDocument
+            document ??= new EventProgramDocument
             {
                 MapIndex = map,
                 EventCodesATable = Table(OtherProgramStart),
@@ -533,7 +625,7 @@ public sealed class Sailor12PilotTests : IDisposable
                 PosX = 256 * Pixel,
                 PosY = 256 * Pixel,
             };
-            Array.Fill(Sailor.ProgramIndexes, 140);
+            Array.Fill(Sailor.ProgramIndexes, LocalProgram);
             SpawnedEntities = new[] { Sailor };
         }
 

@@ -4,11 +4,13 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Text;
+using System.Text.Json;
 using CasaEngine.Compiler.Dialogue;
 using CasaEngine.Framework.Dialogue.Assets;
 using Xunit;
 using Alundra.Dialogues;
 using Alundra.Dialogues.Yarn;
+using Alundra.Events;
 
 namespace Alundra.Tests.Support;
 
@@ -49,6 +51,20 @@ internal static class DialogueTestAssets
 
         throw new InvalidOperationException(
             $"No alundra-project/Maps found above '{AppContext.BaseDirectory}'. Set {variable} to the absolute export root.");
+    }
+
+    internal static (EventProgramDocument Document, DialogueAsset Dialogue) LoadExportedMap(string root, int map)
+    {
+        var index = JsonSerializer.Deserialize<Dictionary<int, string>>(
+            File.ReadAllText(Path.Combine(root, "Maps", "world-index.json")));
+        Assert.NotNull(index);
+        Assert.True(index.TryGetValue(map, out var world), $"Map {map} is missing from the export index.");
+        var name = Path.GetFileNameWithoutExtension(world);
+        var document = MapEventProgramLoader.Load(root, name);
+        Assert.NotNull(document);
+        Assert.Equal(map, document.MapIndex);
+        var folder = Path.GetDirectoryName(Path.Combine(root, world))!;
+        return (document, LoadFromDisk(Path.Combine(folder, "dialogues", name + ".dialogue")));
     }
 
     /// <summary>A one-page node named <paramref name="node"/> (default <c>"Start"</c>, the asset's own

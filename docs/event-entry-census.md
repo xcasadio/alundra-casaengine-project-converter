@@ -1025,6 +1025,54 @@ et les recettes des ports précédents restent non exécutées (🧪).
 Aucun jeu ni éditeur lancé, aucun export copié, lié ou modifié, aucune
 image disque lue.
 
+## T2.2.30 : différentiels natif et legacy sur export
+
+Trois cas réutilisent les fixtures d’acteurs et de flags en mémoire,
+mais chargent le vrai compagnon et le dialogue compilé avec
+`ALUNDRA_DIALOGUE_TEST_EXPORT`. Chaque exécution recrée le document,
+les acteurs et l’état ; le directeur de dialogue utilisé pour la 389
+est réinitialisé entre les exécutions. Seule la garde du port change.
+
+| Chemin | Comparaison |
+| --- | --- |
+| `389/Entities/12/C:140 F:140` | La question `M389_S001` déroule son marqueur temporaire 999 et ouvre les vrais choix ETC. OUI et NON sélectionnent respectivement `M389_S002` et `M389_S003`. Une nouvelle interaction pendant le choix ne relance pas la question. Les observations concordent à chaque étape ; 863 n’est posé qu’après fermeture de la réponse, avec effacement des demandes temporaires et restitution du contrôle. |
+| `168/Entities/2/C:131 F:131` | F pose T2 ; une boîte occupée bloque C à l’ouverture. La reprise n’exécute ni l’animation ni l’orientation une deuxième fois. Le nœud compilé `M168_S002` est présenté au faux directeur en mode 1 avant l’effacement de T2 ; le verrou du script est libéré alors que la boîte reste ouverte. Une deuxième interaction fonctionne après fermeture. |
+
+Les traces legacy atteignent et reprennent les corps ciblés ; les
+exécutions natives ne tracent aucun opcode et n’installent pas de
+bytecode dans l’état C. Le test de 168 vérifie la résolution du nœud
+et l’interface d’ouverture, pas le déroulé Yarn de ses pages. Aucun
+chargement du jeu, écriture de sauvegarde ou recette visuelle dans
+ces différentiels ; la marche du marin reste couverte séparément
+par le synthétique.
+
+Build solution réussi : **422 tests sans export, 9 tests sur export**
+(les six de T2.2.29 et les trois différentiels), aucune divergence.
+Pour reproduire, reprendre la commande de T2.2.29 en ajoutant
+`|FullyQualifiedName~DialogueExportDifferentialTests` à `$checks`.
+La recette visuelle des ports reste en attente (🧪).
+
+**Prochain lot proposé : 13 interactions F sur 198 et 205.** Le
+recensement et les corps des deux cartes confirment un seul graphe
+pour ce groupe : orienter vers le héros → ouvrir le nœud local en
+mode 1 → retour, sans écriture de flag ni attente de fermeture.
+Les 13 propriétaires sont activés au chargement sur toute la grille,
+n’ont que F au niveau du record, et leurs programmes sprite sont à
+zéro. Les nœuds existent en Yarn source et compilé ; les deux cartes
+n’ont ni site dynamique recensé ni diagnostic de scan.
+
+| Carte | Groupe proposé | Nœuds, dans l’ordre des records | Autres références inchangées |
+| --- | --- | --- | --- |
+| 198 | `Entities/0–5/F:129–134` (6 sur 15) | `M198_S000` à `M198_S005` | 7 B, 2 A |
+| 205 | `Entities/0–6/F:129–135` (7 sur 14) | `M205_S005`, `M205_S000` à `M205_S004`, `M205_S006` | 5 B, 2 A |
+
+Ce groupe n’est pas encore porté. Avant un port groupé, comparer
+notamment le comportement d’un F sans état persistant lorsque la
+boîte refuse l’ouverture : une nouvelle prise F doit recommencer
+l’orientation, sans transformer le refus en reprise de C. Les
+autres programmes de ces cartes et la recette manuelle restent
+distincts.
+
 ## Reproduire sans publier le rapport brut
 
 Dans PowerShell, depuis le dépôt, désigner l’export autorisé. Les

@@ -1,6 +1,7 @@
 #nullable enable
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using Alundra.Dialogues;
 using Alundra.Entities;
 using Alundra.Events;
@@ -9,6 +10,7 @@ using Alundra.Maps;
 using Alundra.Session;
 using Alundra.Tests.Support;
 using CasaEngine.Framework.AI.Navigation;
+using CasaEngine.Framework.Dialogue.Assets;
 using CasaEngine.Framework.Scene.Entities;
 using Xunit;
 
@@ -141,6 +143,74 @@ public sealed class Map168InteractionTests
         }
     }
 
+    internal static void CompareExportedDialogueWithLegacy(string root)
+    {
+        Assert.Equal<Observation>(Run(native: false), Run(native: true));
+
+        List<Observation> Run(bool native)
+        {
+            var (document, asset) = DialogueTestAssets.LoadExportedMap(root, Map);
+            Assert.True(global::Yarn.Program.Parser.ParseFrom(asset.ProgramBytes).Nodes.ContainsKey(LocalNode));
+            Assert.True(asset.TryGetLineText($"line:{LocalNode}_p0", out _));
+            var scene = new Scene(native, document: document, mapAsset: asset);
+            scene.GameState.PlayerControlFlags = OtherControl;
+            int cStart = document.EventCodesCTable[Local & 0x7f], fStart = document.EventCodesFTable[Local & 0x7f];
+            var observations = new List<Observation>();
+
+            Step(C, cStart);
+            scene.Dialogue.IsOpen = true;
+            scene.RequestInteraction();
+            Step(F, fStart, fStart + 3);
+            Assert.True(scene.Requested);
+            Assert.Equal((0, 0, 0, 0, 5), scene.PlayerForces);
+            Step(C, cStart, cStart + 3, cStart + 4, cStart + 7, cStart + 8);
+            Assert.True(scene.Requested);
+            Assert.Equal(OtherControl | Locked, scene.GameState.PlayerControlFlags);
+            Assert.Equal(0u, scene.PlayerEntity.TargetAnimationId);
+            Assert.Equal(0, scene.OpenCalls);
+
+            scene.PlayerEntity.PosY = -scene.PlayerEntity.PosY;
+            scene.PlayerEntity.TargetAnimationId = 63;
+            Step(C, cStart + 8);
+            Assert.Equal(63u, scene.PlayerEntity.TargetAnimationId);
+            Assert.Equal((2, 0), (scene.SpeakerCalls, scene.OpenCalls));
+            scene.CloseDialogue();
+            Step(C, cStart + 8, cStart + 11, cStart + 14, cStart + 15, cStart);
+            Assert.Equal((LocalNode, 1, true, OtherControl | Locked), scene.LastOpen);
+            Assert.False(scene.Requested);
+            Assert.Equal(OtherControl | Box, scene.GameState.PlayerControlFlags);
+            Step(C, cStart);
+            scene.CloseDialogue();
+            Assert.Equal(OtherControl, scene.GameState.PlayerControlFlags);
+            scene.RequestInteraction();
+            Step(F, fStart, fStart + 3);
+            Step(C, cStart, cStart + 3, cStart + 4, cStart + 7, cStart + 8, cStart + 11, cStart + 14, cStart + 15, cStart);
+            Assert.Equal(2, scene.OpenCalls);
+            if (native)
+            {
+                Assert.Null(scene.Actor.EventProgramState.Codes);
+            }
+
+            return observations;
+
+            void Step(int slot, params int[] pcs)
+            {
+                scene.Step();
+                Assert.Equal(slot, scene.Actor.MapEventProgramId);
+                if (native)
+                {
+                    Assert.Empty(scene.Trace);
+                }
+                else
+                {
+                    Assert.Equal(pcs.Select(pc => (slot, pc)), scene.Trace);
+                }
+
+                observations.Add(scene.Observe());
+            }
+        }
+    }
+
     [Fact]
     public void AnIneligiblePickCannotSetTheLatchAndRevisitDoesNotResumeAPendingDialogue()
     {
@@ -210,9 +280,13 @@ public sealed class Map168InteractionTests
         Assert.Equal(slot == F && pc == InteractPc, scene.Requested);
     }
 
+    private readonly record struct Observation(bool Requested, int Calls, uint Control, uint Animation, uint Direction,
+        uint HeroAnimation, int Speakers, int Opens, (string? Node, int Mode, bool Requested, uint Control) LastOpen);
+
     private sealed class Scene : IScriptHost, IEntityWorldContext
     {
-        public Scene(bool native, int map = Map, int record = Record, GameState? gameState = null)
+        public Scene(bool native, int map = Map, int record = Record, GameState? gameState = null,
+            EventProgramDocument? document = null, DialogueAsset? mapAsset = null)
         {
             GameState = gameState ?? new GameState();
             const int low = (int)(Latch & 0xFF), high = (int)(Latch >> 8);
@@ -224,7 +298,7 @@ public sealed class Map168InteractionTests
                 0x05, low, high, 0x02, 4, 0, 0xFF, 0xFF, 0xFF,
             ];
             var sentinelTable = new[] { EndPc, EndPc, EndPc, EndPc };
-            Runner = new EventProgramRunner(new EventProgramDocument
+            Runner = new EventProgramRunner(document ?? new EventProgramDocument
             {
                 MapIndex = map,
                 EventCodesATable = sentinelTable,
@@ -239,7 +313,7 @@ public sealed class Map168InteractionTests
                 Map168InteractionEnabled = native,
                 ShipSailorsEnabled = native,
                 Sailor12Enabled = native,
-                MapDialogueAsset = DialogueTestAssets.BuildMultiNode("Synthetic", (LocalNode, ["Fixture"])),
+                MapDialogueAsset = mapAsset ?? DialogueTestAssets.BuildMultiNode("Synthetic", (LocalNode, ["Fixture"])),
             };
             Runner.TraceSink = step => Trace.Add((step.ProgramSlot, step.CodeIndex));
             Actor = new EntityScriptProxy
@@ -313,9 +387,8 @@ public sealed class Map168InteractionTests
             GameState.PlayerControlFlags &= ~Box;
         }
 
-        public (bool Requested, int Calls, uint Control, uint Animation, uint Direction, uint HeroAnimation,
-            int Speakers, int Opens, (string? Node, int Mode, bool Requested, uint Control) LastOpen) Observe() =>
-            (Requested, Runner.ScriptRunCount, GameState.PlayerControlFlags, Actor.TargetAnimationId,
+        public Observation Observe() =>
+            new(Requested, Runner.ScriptRunCount, GameState.PlayerControlFlags, Actor.TargetAnimationId,
                 Actor.TargetDirection, PlayerEntity.TargetAnimationId, SpeakerCalls, OpenCalls, LastOpen);
 
         public int LogicTicksThisFrame(float elapsedTime) => 1;
