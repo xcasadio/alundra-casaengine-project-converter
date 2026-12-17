@@ -1,0 +1,150 @@
+# Plan agent IA — Dialogues Yarn et gameplay C#
+
+Plan d'exécution du chantier décrit dans l'[audit des contrats de formats](../../docs/audit-contrats-formats.md).
+Les décisions D1 → D5 ont été arbitrées avec l'auteur le 2026-12-17 : **ce plan les applique, il ne les rediscute pas**.
+Les propositions P1 → P3 sont soumises à approbation avec le plan.
+
+Ce fichier doit être mis à jour pendant le travail : l'icône au début de chaque tâche indique son statut courant.
+
+> **Quand écrire un plan** : dès que le travail demande plus d'un commit.
+> **Avant d'écrire le plan** : poser toutes les questions en une seule fois ; ne rien inventer, ne rien supposer.
+> **Après approbation** : exécution autonome, tâche par tâche ; arrêt sur ⚠️ Blocked.
+
+## Objectif
+
+Faire du `.yarn` la seule source d'auteur des dialogues et remplacer les événements, la progression des quêtes et les comportements IA issus des programmes PSX par du C# lisible. Le jeu livré n'aura plus besoin de `.events.json` ni d'un interpréteur PSX. Pendant la migration, garder le comportement existant pour les scènes non portées et utiliser l'interpréteur comme oracle de comparaison, pas comme architecture finale.
+
+## État vérifié du dépôt (2026-12-17)
+
+- `git log -1 --oneline` : base `b7c4f7cb` ; `git submodule status` : CasaEngine épinglé à `99903019`, sous-modules non initialisés dans le worktree coordinateur.
+- `git show -s main` après intégration locale : `main` est sur `b7c4f7cb`. Rien n'a été poussé.
+- `git status --short --branch` : `README.md` modifié, `docs/audit-modernisation-assets.md` et `docs/audit-contrats-formats.md` non indexés. Ne pas les intégrer au chantier par inadvertance.
+- `alundra-project-generator/Writers/YarnDialogueWriter.cs:38,376` utilise déjà `YarnDialogueCompiler` ; le convertisseur historique a son propre writer homonyme. `alundra-casaengine-project-converter.Tests/Text/YarnTextEmitterTests.cs:25-52` compile déjà des sources synthétiques.
+- `Alundra/Maps/WorldProxy.cs:945-949` charge le programme d'événements par monde via `MapEventProgramLoader`. `Alundra/Events/IEventProgramRunner.cs:14` existe ; `Alundra/Ai/NativeSpriteRegistry.cs:33` enregistre des comportements natifs.
+- `Alundra/Session/GameState.cs:215-216,336` distingue flags persistants et temporaires ; `Alundra/SaveGames/SaveGame.cs:197-217,471-483` capture et restaure les mots persistants.
+- `docs/intro-programs-389.txt` : à l'offset 1356, le Tick 140 du marin 12 contient les marches `1442–1491`, le dialogue à choix `1390–1417` et l'écriture du flag `863` à `1424`. `docs/intro-roadmap.md:365-366,445-451` distingue la marche d'intro et l'interaction après reprise du contrôle. Ces preuves sont statiques ; elles ne constituent pas une trace complète du pilote.
+
+## Décisions verrouillées
+
+| Réf | Décision |
+|---|---|
+| D1 | Limiter le chantier aux dialogues Yarn et aux événements, quêtes et IA en C#. |
+| D2 | Maintenir et versionner le `.yarn` comme seule source des dialogues. Le `.dialogue` n'est qu'un artefact de publication si le runtime en a besoin. |
+| D3 | Repérer et soumettre un pilote court couvrant déplacement, dialogue et état persistant. |
+| D4 | Garder temporairement l'interpréteur pour les scènes non portées et la comparaison, puis retirer le format PSX du jeu livré. |
+| D5 | Inclure le traducteur automatique, confirmé par l'auteur après clarification : c'est un outil de migration hors jeu, qui produit du C# relisible pour les programmes dont les opcodes et le flux sont compris. |
+| D6 | Plan approuvé le 2026-12-17. Attendre que la migration CasaEngine soit intégrée dans `main` avant de créer la branche du chantier. |
+
+| Réf | Proposition à approuver |
+|---|---|
+| P1 | **Pilote : marin 12, carte 389.** Ne pas porter toute l'intro. Exercer deux parcours courts du même comportement : la marche scriptée depuis son déblocage, puis l'interaction après l'intro qui ouvre le choix et pose le flag persistant `863`. Vérifier les deux réponses et la persistance après chargement d'une sauvegarde. Caractériser d'abord les préconditions et les appels inter-programmes ; si ce pilote ne peut pas être reproduit, s'arrêter plutôt que lui substituer une scène non validée. |
+| P2 | Compiler le Yarn à la publication depuis l'arbre d'auteur ; l'extraction initialise cet arbre séparément et n'écrase jamais un fichier retouché. Garder les IDs et les signatures utilisés par le jeu. |
+| P3 | Le traducteur d'outillage émet du C# compilable à partir d'un sous-ensemble prouvé. Il refuse un programme entier dès qu'une instruction, une cible ou une dépendance n'est pas résolue. La sortie relue peut devenir une source versionnée : pas de génération au démarrage ni de réécriture automatique des scripts maintenus à la main. |
+
+## Règles d'exécution pour l'agent
+
+- **Branche dédiée du worktree Orca `yarn-csharp-gameplay`**, créée depuis `main`, après approbation. Vérifier que la base inclut `b7c4f7cb` ; sinon, arrêter pour arbitrer la base. Ne jamais committer sur `main`.
+- **Une seule tâche à la fois.** Passer de `⏳` à `🚧` avant de commencer. À la fin, valider, passer en `✅`, `🧪` ou `⚠️`, ajouter une note de validation, puis créer le commit dédié incluant le statut. Ne jamais laisser de tâche `🚧` en fin de session.
+- **Un commit par tâche**, atomique et compilable, message anglais `type(area): summary`. Ne jamais pousser. Indexer uniquement les fichiers du chantier, un à un.
+- **Orca natif** pour déléguer l'exécution aux workers `--agent copilot` dans un worktree de chantier. Le coordinateur relit les résultats et les preuves avant chaque validation ; ne pas substituer Claude silencieusement.
+- **Ne rien inventer.** Si une API, une règle métier ou une dépendance manque, noter le blocage dans « Points ouverts » et s'arrêter. Une recette manuelle indisponible laisse la tâche en `🧪`.
+- Build obligatoire dès que le code change : utiliser la solution Alundra et les projets ciblés ci-dessous. Si CasaEngine doit être modifié, utiliser aussi le build et les tests moteur applicables après approbation de cette extension.
+- Langue : plan en français ; code, messages de commit et nouvelles docs techniques en anglais. Ne pas ajouter d'allocations évitables aux chemins chauds ni de dépendance à l'éditeur dans le runtime.
+
+## Légende des statuts
+
+- ⏳ Todo : pas encore commencé.
+- 🚧 In progress : en cours de modification locale.
+- 🧪 Needs testing : code écrit, validation incomplète ou en attente.
+- ✅ Done : code validé, build/tests OK, commit effectué.
+- ⚠️ Blocked : bloqué par une erreur non résolue ou une décision manquante.
+
+## Validation globale
+
+- `dotnet build .\alundra-casaengine-project-converter.slnx` avec les sous-modules épinglés et initialisés.
+- Suites ciblées de `Alundra.Tests` et `alundra-casaengine-project-converter.Tests` ; suite sans disque de `alundra-project-generator.Tests` avec le filtre documenté `Category!=RealDisc&Category!=Generator`.
+- Comparer les traces sur les mêmes états initiaux et entrées : ordre des actions et des ticks, mouvement et collision, choix du dialogue, restitution du contrôle, flags persistants et temporaires, puis sauvegarde/rechargement.
+- Recette sur un projet local autorisé : lancer le pilote et une scène convertie de chaque famille, vérifier les transitions et la progression. Pour la livraison finale, vérifier le démarrage et le chargement de toutes les cartes sans dépendance au bytecode PSX. Ne pas distribuer les assets originaux.
+
+---
+
+## Phase 0 — Référence vérifiable
+
+### 🧪 T0.1 — Caractériser le pilote et recenser les points d'entrée
+
+- Objectif : fixer le périmètre du marin 12 et la mesure de couverture nécessaire à la bascule finale.
+- Sources : `docs/intro-programs-389.txt`, `docs/intro-roadmap.md`, `Alundra/Events`, `Alundra/Ai`, `Alundra.Tests`.
+- Étapes : recenser les déclencheurs par carte, slot et type de comportement ; relever les dépendances du pilote ; capturer une trace de référence ou produire une fixture synthétique correspondant aux préconditions établies ; séparer les résultats confirmés des cas à vérifier sur projet réel.
+- Validation : référence reproductible pour marche, dialogue, flag `863` et sauvegarde ; couverture initiale distinguant programmes référencés, compris et exercés. Un flag de test ne remplace pas le flag du scénario.
+- Commit : `test(gameplay): characterize the first migration scenario`
+- Note de validation (2026-12-17) : [recensement et preuve](../../docs/sailor-12-pilot.md), 39 programmes référencés sur la 389, 32 dispatchés dans la trace d'intro, aucun F. La solution compile et les 35 tests ciblés sans assets originaux passent, dont la fixture du pilote : huit seuils de marche, activation du bloc 18, deux réponses via F puis C, écriture de `863` (distinct de la garde `871`), retour du contrôle et aller-retour d'une sauvegarde JSON. La recette manuelle reste à faire (pas d'export local `alundra-project/Maps`) : collisions/navigation, déclenchement par le héros et chargement en jeu non exercés.
+
+## Phase 1 — Yarn et pilote natif
+
+### ⏳ T1.1 — Faire du Yarn la source de publication
+
+- Objectif : modifier un `.yarn`, republier et obtenir le nouveau dialogue sans réextraire le jeu.
+- Fichiers : les deux `Writers/YarnDialogueWriter.cs`, leurs tests et la documentation de publication.
+- Étapes : séparer initialisation et compilation ; faire compiler les deux chaînes depuis la source d'auteur avec le compilateur existant ; préserver les clés de nœuds, IDs catalogués et contrats de marqueurs ; rendre explicites les échecs de compilation.
+- Validation : une retouche survit à la régénération et est visible dans le `.dialogue` régénéré ; les deux chaînes préservent les mêmes références ; une erreur Yarn empêche une publication trompeuse.
+- Commit : `feat(dialogue): publish compiled dialogues from Yarn sources`
+
+### ⏳ T1.2 — Porter le pilote en C# avec des actions partagées
+
+- Objectif : jouer les deux parcours du pilote avec le chemin natif et conserver les scènes legacy intactes.
+- Fichiers : `Alundra/Events`, `Alundra/Maps/WorldProxy.cs`, `Alundra.Tests`.
+- Étapes : identifier le point de dispatch et les services existants ; extraire uniquement les actions utiles (mouvement, attente, dialogue, progression) ; porter le pilote en C# avec états et conditions nommés ; garantir un seul propriétaire par point d'entrée pendant la coexistence.
+- Validation : traces équivalentes selon T0.1, y compris les deux choix, sauvegarde/rechargement et non-exécution du chemin legacy pour le pilote. Une scène non portée continue de fonctionner comme avant.
+- Commit : `feat(gameplay): port the first scenario to native C#`
+
+## Phase 2 — Accélérer et étendre la couverture
+
+### ⏳ T2.1 — Construire le traducteur automatique hors runtime
+
+- Objectif : émettre du C# maintenable pour un premier sous-ensemble prouvé, sans produire de traduction partielle silencieuse.
+- Sources : `Alundra/Events/EventProgramRunner.cs`, `docs/formats/events.md`, `docs/intro-programs-389.txt` et traces T0.1.
+- Étapes : décoder les instructions et le graphe de contrôle du sous-ensemble ; mapper aux actions partagées ; générer de manière déterministe et conserver la provenance hors runtime ; produire les diagnostics de refus par programme et site.
+- Validation : compiler la sortie ; comparer ses traces à l'oracle sur branches, boucles et attentes prises en charge ; rejeter une cible invalide, une instruction tronquée ou inconnue, et un appel non résolu ; ne jamais écraser une source maintenue.
+- Commit : `feat(tooling): translate verified event programs to C#`
+
+### ⏳ T2.2 — Porter les événements et la progression des quêtes par lots
+
+- Objectif : couvrir les points d'entrée de scénario avec du C# natif et préserver la compatibilité des sauvegardes.
+- Fichiers : `Alundra/Events`, `Alundra/Session`, `Alundra/SaveGames`, `Alundra.Tests`.
+- Étapes : découper le recensement en lots de cartes et de dépendances ; utiliser la traduction relue quand elle est prouvée, porter manuellement le reste ; nommer conditions, étapes et effets de quête ; réutiliser l'état existant plutôt que dupliquer les flags.
+- Validation : aucun double déclenchement ; transitions, retours de carte et restaurations d'une sauvegarde historique concordent sur chaque lot. Avant l'exécution, inscrire un identifiant et un commit dédiés par lot confirmé dans le recensement.
+- Commit : `feat(gameplay): migrate a verified event and quest batch`
+
+### ⏳ T2.3 — Porter les comportements IA restants par famille
+
+- Objectif : remplacer la part d'IA qui dépend encore des programmes PSX, sans réécrire les handlers natifs qui conviennent.
+- Fichiers : `Alundra/Ai`, `Alundra/Events`, `Alundra.Tests`.
+- Étapes : inventorier les handlers natifs et les slots à porter ; traduire ou écrire des comportements nommés qui partagent mouvement, perception et actions lorsqu'ils ont la même sémantique ; valider famille par famille.
+- Validation : comparer spawn, transitions d'état, collisions, animations et arrêt sur destruction/changement de carte ; recenser explicitement tout comportement non exercé. Inscrire un identifiant et un commit par lot confirmé avant de l'exécuter.
+- Commit : `feat(ai): migrate a verified behavior family to C#`
+
+## Phase 3 — Retirer la dépendance au format PSX
+
+### ⏳ T3.1 — Publier sans bytecode d'événements
+
+- Objectif : retirer l'interpréteur et `.events.json` du jeu livré après couverture et validation des lots.
+- Fichiers : producteurs d'événements des deux chaînes, chargement de monde, projet gameplay et tests de publication.
+- Étapes : vérifier que les points d'entrée référencés ont tous un remplacement validé ou une exclusion approuvée ; couper l'export et la lecture runtime ; garder la référence legacy uniquement en outillage si elle est encore utile.
+- Validation : examiner le manifeste de publication : aucun `.events.json` ; charger et jouer avec les fichiers legacy absents ; prouver que le build du runtime ne dépend plus de l'interpréteur. Les scripts C# et le Yarn restent les sources à maintenir.
+- Commit : `build(gameplay): ship native scripts without legacy event data`
+
+---
+
+## Points ouverts
+
+| Réf | Sujet | Tâche concernée |
+|---|---|---|
+| O1 | Préconditions et frontières documentées pour les deux parcours du marin 12. La recette complète reste à jouer sur un projet local autorisé ; ne pas déduire la branche de revisite de la seule sauvegarde de `863`, car elle lit `871`. | T0.1, T1.2 |
+| O2 | Déduire le découpage des lots et le sous-ensemble traduisible du recensement, sans promettre un pourcentage avant mesure. | T0.1, T2.1–T2.3 |
+| O3 | Résolu le 2026-12-17 : intégration locale de `b7c4f7cb` dans `main`, sans push. | Avant T0.1 |
+
+## Hors périmètre
+
+- Réforme des cartes, surfaces, modèles de rendu, animations, UI et formats audio.
+- Nouveau format d'auteur pour dialogues, quêtes ou IA ; VM PSX déguisée en C#.
+- Refonte des sauvegardes, ajout de locales ou modification du moteur non nécessaire au chantier.
