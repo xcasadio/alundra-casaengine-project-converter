@@ -14,6 +14,7 @@ using Alundra.Tests.Support;
 using CasaEngine.Framework.AI.Navigation;
 using CasaEngine.Framework.Dialogue.Runtime;
 using CasaEngine.Framework.SaveGames;
+using CasaEngine.Framework.Scene.Entities;
 using Xunit;
 
 namespace Alundra.Tests.Arcs;
@@ -32,6 +33,7 @@ public sealed class Sailor12PilotTests : IDisposable
     private const int ChoiceWait = 40;
     private const int WalkWait = 68;
     private const int InteractStart = 139;
+    private const int OtherProgramStart = 143;
     private const int Pixel = 1 << 16;
 
     // Relocated control flow from docs/intro-programs-389.txt; not an exported event or dialogue asset.
@@ -55,6 +57,8 @@ public sealed class Sailor12PilotTests : IDisposable
         /* 122 */ 0x5B, 128, 1, 66, 0x1F, 72, 0,
         /* 129 */ 0x5B, 128, 0, 64, 0x2D, 18, 0x02, 0x81, 0xFF, 0xFF,
         /* 139 */ 0x05, 12, 128, 0xFF,
+        /* 143 */ 0x09, 15, 0xFF,
+        /* 146 */ 0x40, 2, 140, 0xFF,
     };
 
     private readonly DialogueDirector _dialogue = DialogueDirector.Instance;
@@ -74,10 +78,20 @@ public sealed class Sailor12PilotTests : IDisposable
     [Fact]
     public void Walk_WaitsForSailor11_ThenWalksEightLegsAndActivatesRecord18()
     {
-        var pilot = new Pilot();
+        var legacy = RunWalk(native: false);
+        var native = RunWalk(native: true);
+        Assert.Equal<Observation>(legacy.Observations, native.Observations);
+        Assert.DoesNotContain(native.Trace, entry => entry.Slot == ScriptHelper.ProgramCTick);
+        Assert.Contains(native.Trace, entry => entry.Slot == ScriptHelper.ProgramDTouch);
+        Assert.Null(native.Sailor.EventProgramState.Codes);
+    }
+
+    private static Pilot RunWalk(bool native)
+    {
+        var pilot = new Pilot(native);
         pilot.Step();
         pilot.Step();
-        Assert.Equal(WalkWait, pilot.Sailor.EventProgramState.CodeIndex);
+        AssertLegacyPc(pilot, WalkWait);
         Assert.Null(pilot.EntityFollowedByCamera);
         Assert.Empty(pilot.Activations);
 
@@ -93,16 +107,25 @@ public sealed class Sailor12PilotTests : IDisposable
         };
         foreach (var (pc, direction, dx, dy) in legs)
         {
-            Assert.Equal(pc, pilot.Sailor.EventProgramState.CodeIndex);
+            AssertLegacyPc(pilot, pc);
             Assert.Equal(direction, pilot.Sailor.TargetDirection);
             Assert.Equal(1u, pilot.Sailor.TargetAnimationId);
 
-            var stepX = Math.Sign(dx) * Pixel;
-            var stepY = Math.Sign(dy) * Pixel;
+            if (pc == 77)
+            {
+                pilot.Sailor.TouchingEntity = new Entity();
+                pilot.Step();
+                Assert.Equal(15u, pilot.Sailor.TargetDirection);
+                pilot.Sailor.TouchingEntity = null;
+            }
+
+            var stepX = Math.Sign(dx);
+            var stepY = Math.Sign(dy);
             pilot.Sailor.PosX += dx * Pixel - stepX;
             pilot.Sailor.PosY += dy * Pixel - stepY;
             pilot.Step();
-            Assert.Equal(pc, pilot.Sailor.EventProgramState.CodeIndex);
+            AssertLegacyPc(pilot, pc);
+            Assert.Equal(direction, pilot.Sailor.TargetDirection);
             Assert.Empty(pilot.Activations);
 
             pilot.Sailor.PosX += stepX;
@@ -110,13 +133,65 @@ public sealed class Sailor12PilotTests : IDisposable
             pilot.Step();
         }
 
-        Assert.Equal(InteractWait, pilot.Sailor.EventProgramState.CodeIndex);
+        AssertLegacyPc(pilot, InteractWait);
         Assert.Equal(0u, pilot.Sailor.TargetAnimationId);
         Assert.Equal(0u, pilot.Sailor.TargetDirection);
         Assert.Equal((160 * Pixel, 432 * Pixel), (pilot.Sailor.PosX, pilot.Sailor.PosY));
         Assert.Equal((pilot.Sailor, 18), Assert.Single(pilot.Activations));
+        Assert.True(pilot.LastSpawn?.JoinsBirthTick);
         Assert.False(HasFlag(pilot.GameState, IntroComplete));
         Assert.False(HasFlag(pilot.GameState, CabinAnswer));
+        return pilot;
+    }
+
+    [Fact]
+    public void Walk_ConsumesCollisionLegsInOneTick_ButOnlyDetoursOnCellContact()
+    {
+        var legacy = RunCollisionWalk(native: false);
+        var native = RunCollisionWalk(native: true);
+        Assert.Equal<Observation>(legacy.Observations, native.Observations);
+        Assert.Empty(native.Trace);
+    }
+
+    private static Pilot RunCollisionWalk(bool native)
+    {
+        var pilot = new Pilot(native) { NavigationGrid = new NavigationGrid2D(32, 32, 1f) };
+        for (var y = 0; y < pilot.NavigationGrid.Height; y++)
+        {
+            for (var x = 0; x < pilot.NavigationGrid.Width; x++)
+            {
+                pilot.NavigationGrid.SetCell(x, y, (x, y) == (11, 16)
+                    ? NavigationGridCell.Blocked
+                    : new NavigationGridCell(true, 1f, NavigationLayerMask.All));
+            }
+        }
+
+        SetFlag(pilot.GameState, Sailor11Release);
+        pilot.Sailor.ForceAdjusted = 1;
+        pilot.Step();
+        AssertLegacyPc(pilot, 112);
+        Assert.Equal(24u, pilot.Sailor.TargetDirection);
+        Assert.False(pilot.Sailor.WalkDetourAttempted);
+
+        pilot.Sailor.XCollisionEntity = pilot.PlayerEntity;
+        pilot.Step();
+        AssertLegacyPc(pilot, 112);
+        Assert.False(pilot.Sailor.WalkDetourAttempted);
+        Assert.Empty(pilot.Activations);
+
+        pilot.Sailor.XCollisionEntity = null;
+        pilot.Step();
+        AssertLegacyPc(pilot, 112);
+        Assert.True(pilot.Sailor.WalkDetourAttempted);
+        Assert.NotNull(pilot.Sailor.WalkDetourPath);
+
+        pilot.Sailor.PosX += 120 * Pixel;
+        pilot.Step();
+        AssertLegacyPc(pilot, InteractWait);
+        Assert.False(pilot.Sailor.WalkDetourAttempted);
+        Assert.Null(pilot.Sailor.WalkDetourPath);
+        Assert.Equal((pilot.Sailor, 18), Assert.Single(pilot.Activations));
+        return pilot;
     }
 
     [Theory]
@@ -124,74 +199,262 @@ public sealed class Sailor12PilotTests : IDisposable
     [InlineData(1, "Second answer", 45)]
     public void Interact_BothChoicesRestoreControlAndPersistFlag863(int choice, string answer, int answerPc)
     {
-        var pilot = new Pilot();
-        SetFlag(pilot.GameState, IntroComplete);
-        _dialogue.AttachToWorld(new DialogueService(), pilot.GameState);
-        _dialogue.InstallForMapEntry();
-        EtcStringTable.SetEtcDialogueAssetForTests(DialogueTestAssets.BuildEtc((0x43, "Yes"), (0x44, "No")));
-        pilot.DialogueDirector = _dialogue;
-        pilot.Runner.MapDialogueAsset = DialogueTestAssets.BuildMultiNode("Sailor12Pilot",
-            ("M389_S001", new[] { "Question[flag id=999/]" }),
-            ("M389_S002", new[] { "First answer" }),
-            ("M389_S003", new[] { "Second answer" }),
-            ("M389_S009", new[] { "Alternate greeting" }));
+        var legacy = RunInteraction(native: false, choice, answer, answerPc);
+        var native = RunInteraction(native: true, choice, answer, answerPc);
+        Assert.Equal<Observation>(legacy.Observations, native.Observations);
+        Assert.Empty(native.Trace);
+        Assert.Null(native.Sailor.EventProgramState.Codes);
+    }
 
-        var trace = new List<(int Slot, int Pc)>();
-        pilot.Runner.TraceSink = record => trace.Add((record.ProgramSlot, record.CodeIndex));
+    private Pilot RunInteraction(bool native, int choice, string answer, int answerPc)
+    {
+        var pilot = PrepareInteraction(native);
         pilot.Step();
-        Assert.Equal(InteractWait, pilot.Sailor.EventProgramState.CodeIndex);
+        AssertLegacyPc(pilot, InteractWait);
         Assert.False(_dialogue.IsOpen);
 
-        pilot.ActiveCollisionEntity = pilot.Sailor;
-        pilot.Step();
+        pilot.RequestInteraction();
         Assert.Null(pilot.ActiveCollisionEntity);
         Assert.True(HasFlag(pilot.GameState, InteractArmed));
         Assert.False(_dialogue.IsOpen);
         pilot.Step();
         Assert.True(_dialogue.IsOpen);
-        Assert.Equal(37, pilot.Sailor.EventProgramState.CodeIndex);
+        AssertLegacyPc(pilot, 37);
         Assert.False(HasFlag(pilot.GameState, QuestionDisplayed));
         Assert.Equal(4, _dialogue.CloseMaskForTests);
         Assert.NotEqual(0u, pilot.GameState.PlayerControlFlags & GameState.PlayerControlBits.ControlLocked);
 
-        var button = new DialogueHarnessButton();
-        void Tick()
-        {
-            _dialogue.Tick();
-            pilot.Step();
-            pilot.GameState.LastPadState = new PadState { ButtonsHold = button.HoldForThisFrame(_dialogue) };
-        }
-
-        AdvanceUntil(() => _dialogue.IsAwaitingChoice, Tick);
+        var tick = DialogueTick(pilot);
+        AdvanceUntil(() => _dialogue.IsAwaitingChoice, tick);
         Assert.True(HasFlag(pilot.GameState, QuestionDisplayed));
-        Assert.Equal(ChoiceWait, pilot.Sailor.EventProgramState.CodeIndex);
+        AssertLegacyPc(pilot, ChoiceWait);
         Assert.Equal(new[] { "Yes", "No" }, _dialogue.ChoicesForTests);
-        Tick();
-        Assert.Equal(ChoiceWait, pilot.Sailor.EventProgramState.CodeIndex);
+        pilot.RequestInteraction();
+        tick();
+        AssertLegacyPc(pilot, ChoiceWait);
         Assert.False(HasFlag(pilot.GameState, CabinAnswer));
         Assert.True(_dialogue.SelectChoiceForTests(choice));
 
-        AdvanceUntil(() => _dialogue.CurrentLineForTests?.Text == answer, Tick);
-        Assert.Equal(54, pilot.Sailor.EventProgramState.CodeIndex);
+        AdvanceUntil(() => _dialogue.CurrentLineForTests?.Text == answer, tick);
+        AssertLegacyPc(pilot, 54);
         Assert.False(HasFlag(pilot.GameState, CabinAnswer));
         Assert.NotEqual(0u, pilot.GameState.PlayerControlFlags & GameState.PlayerControlBits.ControlLocked);
-        AdvanceUntil(() => pilot.Sailor.EventProgramState.CodeIndex == InteractWait, Tick);
+        AdvanceUntil(() => HasFlag(pilot.GameState, CabinAnswer), tick);
+        AssertLegacyPc(pilot, InteractWait);
 
-        var tickSlot = ScriptHelper.ProgramCTick;
-        Assert.Equal(
-            new[] { (tickSlot, InteractWait), (ScriptHelper.ProgramFInteract, InteractStart),
-                (tickSlot, 32), (tickSlot, 35), (tickSlot, 37), (tickSlot, ChoiceWait),
-                (tickSlot, 41), (tickSlot, answerPc), (tickSlot, 54), (tickSlot, 55),
-                (tickSlot, 58), (tickSlot, 61), (tickSlot, 64) },
-            trace.Where(entry => entry.Pc is InteractWait or InteractStart or 32 or 35 or 37
-                or ChoiceWait or 41 or 45 or 51 or 54 or 55 or 58 or 61 or 64).Distinct());
+        if (!native)
+        {
+            var tickSlot = ScriptHelper.ProgramCTick;
+            Assert.Equal(
+                new[] { (tickSlot, InteractWait), (ScriptHelper.ProgramFInteract, InteractStart),
+                    (tickSlot, 32), (tickSlot, 35), (tickSlot, 37), (tickSlot, ChoiceWait),
+                    (tickSlot, 41), (tickSlot, answerPc), (tickSlot, 54), (tickSlot, 55),
+                    (tickSlot, 58), (tickSlot, 61), (tickSlot, 64) },
+                pilot.Trace.Where(entry => entry.Pc is InteractWait or InteractStart or 32 or 35 or 37
+                    or ChoiceWait or 41 or 45 or 51 or 54 or 55 or 58 or 61 or 64).Distinct());
+        }
+
         Assert.False(_dialogue.IsOpen);
         Assert.Equal(0u, pilot.GameState.PlayerControlFlags);
         Assert.False(HasFlag(pilot.GameState, InteractArmed));
         Assert.False(HasFlag(pilot.GameState, QuestionDisplayed));
         Assert.True(HasFlag(pilot.GameState, CabinAnswer));
         Assert.False(HasFlag(pilot.GameState, VisitGuard));
+        AssertSavePersistsAnswer(pilot);
 
+        // Having saved 863 does not select the alternate greeting; only 871 does.
+        pilot.RequestInteraction();
+        pilot.Step();
+        AssertLegacyPc(pilot, 37);
+        Assert.True(_dialogue.IsOpen);
+        Assert.Equal(4, _dialogue.CloseMaskForTests);
+        return pilot;
+    }
+
+    [Fact]
+    public void Interact_VisitGuardOpensGreetingAndDoesNotWrite863()
+    {
+        var legacy = RunGuardedInteraction(native: false);
+        var native = RunGuardedInteraction(native: true);
+        Assert.Equal<Observation>(legacy.Observations, native.Observations);
+        Assert.Empty(native.Trace);
+    }
+
+    private Pilot RunGuardedInteraction(bool native)
+    {
+        var pilot = PrepareInteraction(native);
+        SetFlag(pilot.GameState, VisitGuard);
+        SetFlag(pilot.GameState, QuestionDisplayed);
+        pilot.RequestInteraction();
+        pilot.Step();
+        var tick = DialogueTick(pilot);
+        AdvanceUntil(() => _dialogue.CurrentLineForTests?.Text == "Alternate greeting", tick);
+        AssertLegacyPc(pilot, 24);
+        Assert.NotEqual(0u, pilot.GameState.PlayerControlFlags & GameState.PlayerControlBits.ControlLocked);
+        AdvanceUntil(() => !HasFlag(pilot.GameState, InteractArmed), tick);
+        AssertLegacyPc(pilot, InteractWait);
+        Assert.False(_dialogue.IsAwaitingChoice);
+        Assert.False(HasFlag(pilot.GameState, CabinAnswer));
+        Assert.True(HasFlag(pilot.GameState, QuestionDisplayed));
+        Assert.True(HasFlag(pilot.GameState, VisitGuard));
+        Assert.Equal(0u, pilot.GameState.PlayerControlFlags);
+        return pilot;
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void Interact_UsesLegacyFirstAnswerFallbackWithoutPresenterOrChoiceLabels(bool withPresenter)
+    {
+        var legacy = RunDegradedInteraction(native: false, withPresenter);
+        var native = RunDegradedInteraction(native: true, withPresenter);
+        Assert.Equal<Observation>(legacy.Observations, native.Observations);
+        Assert.Empty(native.Trace);
+    }
+
+    private Pilot RunDegradedInteraction(bool native, bool withPresenter)
+    {
+        var pilot = PrepareInteraction(native, withPresenter, withChoiceLabels: false);
+        pilot.RequestInteraction();
+        pilot.Step();
+        if (withPresenter)
+        {
+            var tick = DialogueTick(pilot);
+            AdvanceUntil(() => _dialogue.CurrentLineForTests?.Text == "First answer", tick);
+            Assert.False(_dialogue.IsAwaitingChoice);
+            AdvanceUntil(() => HasFlag(pilot.GameState, CabinAnswer), tick);
+        }
+
+        AssertLegacyPc(pilot, InteractWait);
+        Assert.True(HasFlag(pilot.GameState, CabinAnswer));
+        Assert.False(HasFlag(pilot.GameState, QuestionDisplayed));
+        Assert.False(HasFlag(pilot.GameState, InteractArmed));
+        Assert.Equal(0u, pilot.GameState.PlayerControlFlags);
+        return pilot;
+    }
+
+    [Theory]
+    [InlineData(390, SailorRecord, ScriptHelper.ProgramCTick, 140, 0)]
+    [InlineData(390, SailorRecord, ScriptHelper.ProgramFInteract, 140, InteractStart)]
+    [InlineData(Map, 11, ScriptHelper.ProgramCTick, 140, 0)]
+    [InlineData(Map, 11, ScriptHelper.ProgramFInteract, 140, InteractStart)]
+    [InlineData(Map, SailorRecord, ScriptHelper.ProgramCTick, 12, 0)]
+    [InlineData(Map, SailorRecord, ScriptHelper.ProgramFInteract, 12, InteractStart)]
+    [InlineData(Map, SailorRecord, ScriptHelper.ProgramCTick, 141, OtherProgramStart)]
+    [InlineData(Map, SailorRecord, ScriptHelper.ProgramFInteract, 141, OtherProgramStart)]
+    [InlineData(Map, SailorRecord, ScriptHelper.ProgramALoad, 140, OtherProgramStart)]
+    [InlineData(Map, SailorRecord, ScriptHelper.ProgramBMap, 140, OtherProgramStart)]
+    [InlineData(Map, SailorRecord, ScriptHelper.ProgramDTouch, 140, OtherProgramStart)]
+    [InlineData(Map, SailorRecord, ScriptHelper.ProgramEDeactivate, 140, OtherProgramStart)]
+    public void OtherEntrypointsKeepTheirLegacyOwner(int map, int record, int slot, int program, int expectedPc)
+    {
+        var pilot = new Pilot(native: true, map, record);
+        pilot.Sailor.ProgramIndexes[slot] = program;
+        switch (slot)
+        {
+            case ScriptHelper.ProgramALoad:
+                pilot.Sailor.Status = EntityStatus.Loaded;
+                break;
+            case ScriptHelper.ProgramDTouch:
+                pilot.Sailor.TouchingEntity = new Entity();
+                pilot.ActiveCollisionEntity = pilot.Sailor;
+                break;
+            case ScriptHelper.ProgramEDeactivate:
+                pilot.Sailor.Status = EntityStatus.Deactivated;
+                pilot.ActiveCollisionEntity = pilot.Sailor;
+                break;
+        }
+
+        if (slot == ScriptHelper.ProgramBMap)
+        {
+            pilot.Runner.RunScript(pilot.Sailor, slot);
+        }
+        else if (slot == ScriptHelper.ProgramFInteract)
+        {
+            pilot.RequestInteraction();
+        }
+        else
+        {
+            pilot.Step();
+        }
+
+        Assert.NotEmpty(pilot.Trace);
+        Assert.All(pilot.Trace, entry => Assert.Equal(slot, entry.Slot));
+        Assert.Equal(expectedPc, pilot.Trace[0].Pc);
+        if (expectedPc == OtherProgramStart)
+        {
+            Assert.Equal(15u, pilot.Sailor.TargetDirection);
+        }
+
+        if (slot is ScriptHelper.ProgramDTouch or ScriptHelper.ProgramEDeactivate)
+        {
+            Assert.Same(pilot.Sailor, pilot.ActiveCollisionEntity);
+            Assert.False(HasFlag(pilot.GameState, InteractArmed));
+        }
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void Walk_LegacyProgramResetAlsoRestartsThePilot(bool native)
+    {
+        var pilot = new Pilot(native);
+        pilot.Step();
+        AssertLegacyPc(pilot, WalkWait);
+
+        // A legacy slot on another owner can clear the sailor's C state through its logic entity.
+        pilot.PlayerEntity.LogicEntity = pilot.Sailor;
+        pilot.PlayerEntity.ProgramIndexes[ScriptHelper.ProgramDTouch] = 141;
+        pilot.Runner.RunScript(pilot.PlayerEntity, ScriptHelper.ProgramDTouch);
+        SetFlag(pilot.GameState, IntroComplete);
+        SetFlag(pilot.GameState, Sailor11Release);
+        pilot.Step();
+        AssertLegacyPc(pilot, InteractWait);
+        Assert.Null(pilot.EntityFollowedByCamera);
+    }
+
+    private Pilot PrepareInteraction(bool native, bool withPresenter = true, bool withChoiceLabels = true)
+    {
+        _dialogue.ResetForTests();
+        EtcStringTable.ResetForTests();
+        var pilot = new Pilot(native);
+        SetFlag(pilot.GameState, IntroComplete);
+        pilot.PlayerEntity.TargetAnimationId = 9;
+        if (withPresenter)
+        {
+            _dialogue.AttachToWorld(new DialogueService(), pilot.GameState);
+            _dialogue.InstallForMapEntry();
+            pilot.DialogueDirector = _dialogue;
+        }
+
+        if (withChoiceLabels)
+        {
+            EtcStringTable.SetEtcDialogueAssetForTests(DialogueTestAssets.BuildEtc((0x43, "Yes"), (0x44, "No")));
+        }
+
+        pilot.Runner.MapDialogueAsset = DialogueTestAssets.BuildMultiNode("Sailor12Pilot",
+            ("M389_S001", new[] { "Question[flag id=999/]" }),
+            ("M389_S002", new[] { "First answer" }),
+            ("M389_S003", new[] { "Second answer" }),
+            ("M389_S009", new[] { "Alternate greeting" }));
+
+        return pilot;
+    }
+
+    private Action DialogueTick(Pilot pilot)
+    {
+        var button = new DialogueHarnessButton();
+        return () =>
+        {
+            _dialogue.Tick();
+            pilot.Step();
+            pilot.GameState.LastPadState = new PadState { ButtonsHold = button.HoldForThisFrame(_dialogue) };
+        };
+    }
+
+    private static void AssertSavePersistsAnswer(Pilot pilot)
+    {
+        SetFlag(pilot.GameState, Sailor11Release);
         var directory = Directory.CreateTempSubdirectory("sailor12-pilot-");
         try
         {
@@ -219,6 +482,14 @@ public sealed class Sailor12PilotTests : IDisposable
 
     private static void SetFlag(GameState state, uint flag) => state.AddFlag(flag, 1u << (int)(flag & 31));
 
+    private static void AssertLegacyPc(Pilot pilot, int pc)
+    {
+        if (!pilot.Runner.Sailor12Enabled)
+        {
+            Assert.Equal(pc, pilot.Sailor.EventProgramState.CodeIndex);
+        }
+    }
+
     private static void AdvanceUntil(Func<bool> reached, Action tick)
     {
         for (var i = 0; i < 180 && !reached(); i++)
@@ -231,27 +502,38 @@ public sealed class Sailor12PilotTests : IDisposable
 
     private sealed class Pilot : IScriptHost, IEntityWorldContext
     {
-        public Pilot()
+        public Pilot(bool native, int map = Map, int record = SailorRecord)
         {
+            static int[] Table(int pilotPc, int otherPc = OtherProgramStart)
+            {
+                var table = new int[SailorRecord + 2];
+                table[SailorRecord] = pilotPc;
+                table[SailorRecord + 1] = otherPc;
+                return table;
+            }
+
             var document = new EventProgramDocument
             {
-                MapIndex = Map,
-                EventCodesCTable = new int[SailorRecord + 1],
-                EventCodesFTable = new int[SailorRecord + 1],
+                MapIndex = map,
+                EventCodesATable = Table(OtherProgramStart),
+                EventCodesBTable = Table(OtherProgramStart),
+                EventCodesCTable = Table(0),
+                EventCodesDTable = Table(OtherProgramStart, OtherProgramStart + 3),
+                EventCodesETable = Table(OtherProgramStart),
+                EventCodesFTable = Table(InteractStart),
                 Codes = Codes,
             };
-            document.EventCodesFTable[SailorRecord] = InteractStart;
-            Runner = new EventProgramRunner(document, GameState, this);
+            Runner = new EventProgramRunner(document, GameState, this) { Sailor12Enabled = native };
+            Runner.TraceSink = entry => Trace.Add((entry.ProgramSlot, entry.CodeIndex));
             Sailor = new EntityScriptProxy
             {
                 ScriptHost = this,
-                EntityRefId = SailorRecord,
+                EntityRefId = record,
                 Status = EntityStatus.Normal,
                 PosX = 256 * Pixel,
                 PosY = 256 * Pixel,
             };
-            Sailor.ProgramIndexes[ScriptHelper.ProgramCTick] = 140;
-            Sailor.ProgramIndexes[ScriptHelper.ProgramFInteract] = 140;
+            Array.Fill(Sailor.ProgramIndexes, 140);
             SpawnedEntities = new[] { Sailor };
         }
 
@@ -263,22 +545,46 @@ public sealed class Sailor12PilotTests : IDisposable
         public EntityScriptProxy? EntityFollowedByCamera { get; set; }
         public EntityScriptProxy PlayerEntity { get; } = new() { PosX = 280 * Pixel, PosY = 256 * Pixel, IsPlayer = true };
         public IDialogueDirector? DialogueDirector { get; set; }
-        public NavigationGrid2D? NavigationGrid => null;
+        public NavigationGrid2D? NavigationGrid { get; init; }
         public HeroController? PlayerController => null;
         public IReadOnlyList<EntityScriptProxy> SpawnedEntities { get; }
         public IReadOnlyList<EntityScriptProxy> Collidables => Array.Empty<EntityScriptProxy>();
         public List<(EntityScriptProxy Owner, int RecordId)> Activations { get; } = new();
+        public EntityScriptProxy? LastSpawn { get; private set; }
+        public List<(int Slot, int Pc)> Trace { get; } = new();
+        public List<Observation> Observations { get; } = new();
+
+        public void RequestInteraction()
+        {
+            PlayerEntity.ForceStepY = 1;
+            PlayerEntity.ForceStepX = 2;
+            PlayerEntity.ForceY = 3;
+            PlayerEntity.ForceX = 4;
+            ActiveCollisionEntity = Sailor;
+            Step();
+            Assert.Equal((0, 0, 0, 0), (PlayerEntity.ForceStepY, PlayerEntity.ForceStepX, PlayerEntity.ForceY, PlayerEntity.ForceX));
+        }
 
         public void Step()
         {
             Sailor.PickEventTrigger();
             Sailor.RunPickedEvent(Runner);
+            var dialogue = DialogueDirector as DialogueDirector;
+            Observations.Add(new Observation(
+                Sailor.MapEventProgramId, (Sailor.PosX, Sailor.PosY), (Sailor.TargetAnimationId, Sailor.TargetDirection),
+                (Sailor.LastTargetAnimationId, Sailor.LastTargetDirection), PlayerEntity.TargetAnimationId,
+                EntityFollowedByCamera?.EntityRefId, Sailor.WalkDetourAttempted, Sailor.WalkDetourPath?.CurrentPointIndex,
+                Activations.Count, LastSpawn?.JoinsBirthTick ?? false, ActiveCollisionEntity?.EntityRefId,
+                GameState.PlayerControlFlags, HasFlag(GameState, IntroComplete), HasFlag(GameState, CabinAnswer),
+                HasFlag(GameState, VisitGuard), HasFlag(GameState, InteractArmed), HasFlag(GameState, QuestionDisplayed),
+                dialogue?.IsOpen ?? false, dialogue?.CloseMaskForTests, dialogue?.IsAwaitingChoice ?? false,
+                dialogue?.CurrentLineForTests?.Text));
         }
 
         public EntityScriptProxy SpawnEntityByRecordId(EntityScriptProxy logicEntity, int entityRecordId)
         {
             Activations.Add((logicEntity, entityRecordId));
-            return new EntityScriptProxy();
+            return LastSpawn = new EntityScriptProxy();
         }
 
         public void SetForcedCameraLookAt(int x, int y, int z) => throw new NotSupportedException();
@@ -286,4 +592,11 @@ public sealed class Sailor12PilotTests : IDisposable
         public void DestroyEntity(EntityScriptProxy entity) => throw new NotSupportedException();
         public void DestroyEntity(EntityScriptProxy entity, int effectId) => throw new NotSupportedException();
     }
+
+    private sealed record Observation(
+        int Slot, (int X, int Y) Position, (uint Animation, uint Direction) Target,
+        (uint Animation, uint Direction) SavedTarget, uint PlayerAnimation, int? CameraTarget,
+        bool DetourAttempted, int? DetourWaypoint, int ActivationCount, bool JoinsBirthTick, int? ActiveCollision,
+        uint ControlFlags, bool IntroComplete, bool CabinAnswer, bool VisitGuard, bool InteractionArmed,
+        bool QuestionDisplayed, bool DialogueOpen, int? CloseMask, bool AwaitingChoice, string? DialogueLine);
 }

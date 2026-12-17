@@ -42,10 +42,10 @@ picks A/C/D/E/F and sends a nonzero masked index to
 goes to sprite dispatch instead. This separate native path includes save-book
 and inline deactivation handling and the
 [slot/code/sprite-type registry](../Alundra/Ai/NativeSpriteRegistry.cs). The
-roadmap lists native header codes of zero for the banks referenced in map 389;
-neither pilot route is a native handler today. In a migration inventory, keep
-scripted record entries, native sprite entries, and inter-program flag or
-spawn dependencies separate.
+roadmap lists native header codes of zero for the banks referenced in map 389.
+The port below owns two scripted record entries, not sprite handlers. Keep
+those entry types separate from each other and from inter-program flag or
+spawn dependencies.
 
 ## Route 1 — scripted walk
 
@@ -83,8 +83,8 @@ spawn dependencies separate.
    control back at **1704**. `C:140` does not write `860` or return intro control.
 
 The fixture drives the real pick/run and event interpreter with injected
-fixed-point positions: each leg suspends one pixel short and advances at the
-threshold. It verifies the camera target, idle request, one activation request
+fixed-point positions: each leg suspends one fixed-point unit short and advances
+at the threshold. It verifies the camera target, idle request, one activation request
 for record `18`, and the return to the interaction wait. The trigger from
 `C:139` is injected; real bank 146 settings, map cells, collision/navigation,
 record 18's lifecycle, and exact frame timing are not replayed. The existing
@@ -132,15 +132,43 @@ position expectations.
 The checked-in intro trace ends before any F interaction or choice dispatch.
 The [earlier dialogue harness](../Alundra.Tests/Dialogues/DialogueOpcodesProductionTests.cs)
 needs the real map export, seeds both entry flags, and checks the first choice.
-The new fixture seeds only `860`, injects the interaction signal before the
+The main fixture seeds only `860`, injects the interaction signal before the
 real F pick, and runs both choices with an actual headless dialogue director,
 compiled synthetic Yarn/ETC nodes and the existing dialogue input harness.
 For each response it asserts the selected reply, control lock until closure,
 temporary flag cleanup, the real `863` write (not `871`), and restoration from
-a JSON slot using the engine save service and a fresh `GameState`. It does not
-exercise the 871-on branch, B:134's completed gate, on-map collision/player
-input, rendering, authored text, save-book UI, save validation/warp, or
-post-load interaction. Those outcomes must not be attributed to this fixture.
+a JSON slot using the engine save service and a fresh `GameState`.
+
+## Native ownership and differential evidence
+
+`WorldProxy` enables [the native pilot](../Alundra/Events/EventProgramRunner.Sailor12.cs)
+in the existing runner. Only map `389`, entity record `12`, and slot `C` or `F`
+with exact program byte `140` use it. `RunPickedEvent` still owns the choice of
+slot; A, B, D, E, the sprite path, other record owners, other maps and other
+program bytes (including global `12`) keep their previous dispatch. The legacy
+interpreter remains available to standalone runners and supplies the fixture's
+oracle. No exported event or dialogue format changes.
+
+C keeps named progress on the entity's own event state. F resets the hero's
+forces and raises the interaction latch without changing C's progress. The
+runner still snapshots and restores C's animation/direction when another slot
+interrupts it. The native path uses the same fixed-point walk and detour
+actions, dialogue waits, flag banks and activation path as the interpreter.
+The handoff to sailor 11, record 18 and the map's B programs stays legacy.
+
+The fixture compares both runners tick by tick: camera, movement requests,
+activation with birth-tick participation, dialogue/choice/close state,
+control and flags. It checks that `ForceAdjusted` can finish collision legs
+on their first tick, but the east leg detours only on cell contact and ends
+on distance. It covers both replies, the 871-on greeting, headless/no-ETC
+fallbacks, JSON save/load, legacy state reset, and the higher priority of
+touch/deactivate. The opcode trace stays empty for native C/F and remains
+active for nonpilot entries, including the same byte on another owner or slot.
+
+The tests do not replay actual ship movement/collision or controller input,
+record 18's lifecycle, B:134's completed gate, rendering, authored text,
+save-book UI, save validation/warp, or post-load interaction on the map. They
+do not establish a producer for 871 or validate the original frame timings.
 
 ## Reproduce and close the remaining gap
 

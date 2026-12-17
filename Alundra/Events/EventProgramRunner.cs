@@ -27,7 +27,7 @@ using Alundra.Dialogues.Yarn;
 
 namespace Alundra.Events;
 
-public sealed class EventProgramRunner : IEventProgramRunner
+public sealed partial class EventProgramRunner : IEventProgramRunner
 {
     public int ScriptRunCount { get; private set; }
     public int SpriteEventRunCount { get; private set; }
@@ -185,6 +185,10 @@ public sealed class EventProgramRunner : IEventProgramRunner
             return;
         }
 
+        var nativeSailor = Sailor12Enabled && _document.MapIndex == Sailor12Map
+            && entity.EntityRefId == Sailor12Record
+            && programSlot is ScriptHelper.ProgramCTick or ScriptHelper.ProgramFInteract
+            && entity.ProgramIndexes[programSlot] == Sailor12LocalProgram;
         EventProgramState state;
         var resumed = false;
 
@@ -203,7 +207,7 @@ public sealed class EventProgramRunner : IEventProgramRunner
             case ScriptHelper.ProgramCTick:
                 // EntityEventHandlers.cs:251-264.
                 state = entity.EventProgramState;
-                if (state.Codes != null)
+                if (nativeSailor ? state.Sailor12.Stage != Sailor12Stage.Start : state.Codes != null)
                 {
                     if (entity.MapEventProgramId != ScriptHelper.ProgramCTick)
                     {
@@ -241,7 +245,7 @@ public sealed class EventProgramRunner : IEventProgramRunner
                 break;
         }
 
-        if (!resumed)
+        if (!nativeSailor && !resumed)
         {
             InitializeEventData(entity, programSlot, state);
         }
@@ -249,6 +253,23 @@ public sealed class EventProgramRunner : IEventProgramRunner
         // EntityEventHandlers.cs:297 (SET_LOGIC_MODE) - both the resumed and re-initialized paths reach
         // this same assignment next, in the original.
         entity.MapEventProgramId = programSlot;
+
+        if (nativeSailor)
+        {
+            ClearProgramStateRequested = false;
+            if (programSlot == ScriptHelper.ProgramFInteract)
+            {
+                SetScenarioFlag(Sailor12InteractRequested, true);
+                // F leaves the shared result intact but, like any completed instruction, consumes the wait marker.
+                state.Parameters[1] = 0;
+            }
+            else
+            {
+                RunSailor12Tick(entity.LogicEntity ?? entity, ref state.Sailor12);
+            }
+
+            return;
+        }
 
         RunOneScriptCall(entity, state, programSlot);
     }
@@ -459,8 +480,7 @@ public sealed class EventProgramRunner : IEventProgramRunner
                 }
                 else
                 {
-                    logic.EventProgramState.Sp = 0;
-                    logic.EventProgramState.Codes = null;
+                    ClearProgramState(logic.EventProgramState);
                 }
             }
 
@@ -481,10 +501,44 @@ public sealed class EventProgramRunner : IEventProgramRunner
     {
         if (clearRunningState)
         {
-            state.Sp = 0;
-            state.Codes = null;
+            ClearProgramState(state);
         }
     }
+
+    private static void ClearProgramState(EventProgramState state)
+    {
+        state.Sp = 0;
+        state.Codes = null;
+        state.Sailor12 = default;
+    }
+
+    private void SetPlayerControlLocked(bool locked)
+    {
+        if (locked)
+        {
+            _gameState.PlayerControlFlags |= GameState.PlayerControlBits.ControlLocked;
+        }
+        else
+        {
+            _gameState.PlayerControlFlags &= ~GameState.PlayerControlBits.ControlLocked;
+        }
+    }
+
+    private bool IsScenarioFlagSet(uint flag) => (_gameState.GetFlag(flag) & ScenarioFlagMask(flag)) != 0;
+
+    private void SetScenarioFlag(uint flag, bool set)
+    {
+        if (set)
+        {
+            _gameState.AddFlag(flag, ScenarioFlagMask(flag));
+        }
+        else
+        {
+            _gameState.SetFlag(flag, ~ScenarioFlagMask(flag));
+        }
+    }
+
+    private static uint ScenarioFlagMask(uint flag) => 1u << (int)(flag & 31);
 
     private EventTraceKind _lastDispatchKind = EventTraceKind.Implemented;
 
@@ -587,16 +641,14 @@ public sealed class EventProgramRunner : IEventProgramRunner
             case 0x05: // Flag on - Script_5_005
             {
                 var flag = (uint)((v[2] << 8) | v[1]);
-                var mask = (uint)(1 << (v[1] & 0x1f));
-                _gameState.AddFlag(flag, mask);
+                SetScenarioFlag(flag, true);
                 return 3;
             }
 
             case 0x06: // Flag off - Script_6_006
             {
                 var flag = (uint)((v[2] << 8) | v[1]);
-                var mask = (uint)(1 << (v[1] & 0x1f));
-                _gameState.SetFlag(flag, ~mask);
+                SetScenarioFlag(flag, false);
                 return 3;
             }
 
@@ -636,11 +688,11 @@ public sealed class EventProgramRunner : IEventProgramRunner
                        // gate reads it, at the same site the original tests it (PlayerManager.cs:38).
                        // E6 decision E6-1 deliberately declines an engine-level input cut - see
                        // GameState.PlayerControlFlags' own doc.
-                _gameState.PlayerControlFlags |= GameState.PlayerControlBits.ControlLocked;
+                SetPlayerControlLocked(true);
                 return 1;
 
             case 0x11: // Player gain control - Script_17_011 (EntityEventHandlers.cs:686-690).
-                _gameState.PlayerControlFlags &= ~GameState.PlayerControlBits.ControlLocked;
+                SetPlayerControlLocked(false);
                 return 1;
 
             case 0xC0: // Set equipped weapon - Script_192_0C0 @ 0x80041CDC (E20.f0 T1), PER THE BINARY: SetPlayerWeaponId(v1 + 1) (0x8004E484, the operand is a byte so
@@ -911,11 +963,7 @@ public sealed class EventProgramRunner : IEventProgramRunner
                        // GetDirectionToTarget(player.Pos - entity.Pos). No player spawned this session
                        // (degraded mode) -> TargetDirection left unchanged, same "nothing to search"
                        // shape every other player-dependent path in this runner already falls back to.
-                if (_worldContext.PlayerEntity is { } faceTarget)
-                {
-                    entity.TargetDirection = ScriptHelper.GetDirectionToTarget(faceTarget.PosX - entity.PosX, faceTarget.PosY - entity.PosY);
-                }
-
+                FacePlayer(entity);
                 return 1;
 
             case 0x30: // If flag on - Script_48_030
@@ -951,7 +999,7 @@ public sealed class EventProgramRunner : IEventProgramRunner
                 return WaitUntilFlagOff(v);
 
             case 0x2D: // Activate entity - Script_45_02D
-                ActivateEntity(entity, v);
+                ActivateEntity(entity, v[1]);
                 return 2;
 
             case 0x2E: // Destroy entity - Script_46_02E
@@ -1045,20 +1093,7 @@ public sealed class EventProgramRunner : IEventProgramRunner
             case 0x39: // Wait for dialog - Script_59_039 (E12.a): blocking gate, NOT a predicate - writes
                        // no Result either way. Returns 0 while a dialogue is open, advances (1) once
                        // CLOSED.
-            {
-                var waitDirector = _worldContext.DialogueDirector;
-                if (waitDirector == null || !waitDirector.HasPresenter)
-                {
-                    LogDegradedOpcodeOnce(0x39, "WaitForDialog", "dialogue presenter");
-                    return 1;
-                }
-
-                // PURE POLL, like the original's Script_IsDialogInProgress_039 - the box's own
-                // advance/close pass runs once per logic tick from WorldProxy.Update (see the
-                // F1 comment there), NOT from this opcode: six of the seven sailors open their box
-                // from a program with no 0x39 at all.
-                return waitDirector.IsOpen ? 0 : 1;
-            }
+                return IsDialogueClosed() ? 1 : 0;
 
             case 0x44: // Wait dialog choice - Script_WaitDialogChoice_44 (E12.a): the CHOICE, WITH STATE.
                        // First entry (not yet awaiting a choice) opens OUI/NON (labels = GLOBAL strings
@@ -1070,34 +1105,12 @@ public sealed class EventProgramRunner : IEventProgramRunner
                        // now a real, documented degraded mode so this predicate can never deadlock a
                        // script with no dialogue system installed.
             {
-                var choiceDirector = _worldContext.DialogueDirector;
-                if (choiceDirector == null || !choiceDirector.HasPresenter)
-                {
-                    state.Result = 1;
-                    LogDegradedOpcodeOnce(0x44, "WaitDialogChoice", "dialogue presenter");
-                    return 1;
-                }
-
-                if (!choiceDirector.IsAwaitingChoice)
-                {
-                    if (!EtcStringTable.TryResolveYesNo(EngineEnvironment.ProjectPath, out var yesLabel, out var noLabel))
-                    {
-                        state.Result = 1;
-                        LogDegradedOpcodeOnce(0x44, "WaitDialogChoice", "dialogue_etc data");
-                        return 1;
-                    }
-
-                    choiceDirector.OpenChoice(new[] { yesLabel, noLabel });
-                    return 0;
-                }
-
-                var choiceResult = choiceDirector.TakeChoiceResult();
-                if (choiceResult == null)
+                if (PollDialogueChoice() is not { } choiceResult)
                 {
                     return 0;
                 }
 
-                state.Result = choiceResult.Value;
+                state.Result = choiceResult;
                 return 1;
             }
 
@@ -1196,15 +1209,8 @@ public sealed class EventProgramRunner : IEventProgramRunner
                        // for every entity matched by v1's search type (reference: the logic entity),
                        // TargetAnimationId = v2. Size 3. Covers the 669 "hero at rest" sites [0x81, 0]
                        // (390 @515, 389 @1369, ...).
-            {
-                var animMatches = EntitySearchService.GetMatchingEntitiesBySearchType(entity, v[1], _worldContext.SpawnedEntities, _worldContext.PlayerEntity);
-                foreach (var animMatch in animMatches)
-                {
-                    animMatch.TargetAnimationId = (uint)v[2];
-                }
-
+                AnimateMatchingEntities(entity, v[1], (uint)v[2]);
                 return 3;
-            }
 
             case 0x3A: // Set cardinal direction - Script_58_03A (E19.c1 T3): TargetDirection = cardinal table[v1 & 3]
                        // ({0, 0x10, 8, 0x18}). Size 2.
@@ -1277,7 +1283,7 @@ public sealed class EventProgramRunner : IEventProgramRunner
                 return 4;
 
             case 0x67: // Camera follow entity - Script_103_067 (E5.a, EntityEventHandlers.cs:2068-2074)
-                CameraFollowEntity(entity, v);
+                CameraFollowEntity(entity, v[1]);
                 return 2;
 
             case 0x68: // Camera stop follow entity - Script_104_068 (E5.a, EntityEventHandlers.cs:2077-2081)
@@ -2154,6 +2160,10 @@ public sealed class EventProgramRunner : IEventProgramRunner
         }
     }
 
+    private int OpenDialog(
+        int textIdParam, int controlMode, int instructionSize, int opcode, string opcodeName, EntityScriptProxy logicEntity, int? speakerSearch = null, int? nameOperand = null)
+        => TryOpenDialog(textIdParam, controlMode, opcode, opcodeName, logicEntity, speakerSearch, nameOperand) ? instructionSize : 0;
+
     /// <summary>
     /// Shared "open" half of opcodes 0x0D, 0x5C and 0xC4 (E12.a, docs/plan-e12-dialogues.md; E15.c
     /// docs/plan-e15-yarn.md contract items 1/2/8; 0xC4 since E19.b): resolves <paramref name="textIdParam"/> to a Yarn
@@ -2163,10 +2173,10 @@ public sealed class EventProgramRunner : IEventProgramRunner
     /// resolved node HEADLESS to its end on a runner carrying the same commands/functions, so every
     /// page's flag (and falcon_update) still runs in page order (D-E12-4's own P0 correction - "le mode
     /// dégradé pose AUSSI les drapeaux numériques", or a later <c>0x36</c> waiting on one of them would
-    /// suspend forever) - before advancing by <paramref name="instructionSize"/> regardless.
+    /// suspend forever).
     /// </summary>
-    private int OpenDialog(
-        int textIdParam, int controlMode, int instructionSize, int opcode, string opcodeName, EntityScriptProxy logicEntity, int? speakerSearch = null, int? nameOperand = null)
+    private bool TryOpenDialog(
+        int textIdParam, int controlMode, int opcode, string opcodeName, EntityScriptProxy logicEntity, int? speakerSearch = null, int? nameOperand = null)
     {
         var (asset, node) = ResolveDialogNode(textIdParam);
         var director = _worldContext.DialogueDirector;
@@ -2179,7 +2189,7 @@ public sealed class EventProgramRunner : IEventProgramRunner
             }
 
             LogDegradedOpcodeOnce(opcode, opcodeName, "dialogue presenter");
-            return instructionSize;
+            return true;
         }
 
         // E19.f4b (F4B-R1): the binary opens the portrait and the name at EVERY attempt, before TryOpenDialog's own "already open" test (@0x8003D578, 0x8003F01C, 0x80041DA8).
@@ -2196,11 +2206,48 @@ public sealed class EventProgramRunner : IEventProgramRunner
 
         if (director.IsOpen)
         {
-            return 0; // T2: a dialogue is already open - retry rather than opening a second one.
+            return false; // T2: a dialogue is already open - retry rather than opening a second one.
         }
 
         director.Open(asset, node, controlMode);
-        return instructionSize;
+        return true;
+    }
+
+    // The world ticks the dialogue; these waits only poll it.
+    private bool IsDialogueClosed()
+    {
+        var director = _worldContext.DialogueDirector;
+        if (director == null || !director.HasPresenter)
+        {
+            LogDegradedOpcodeOnce(0x39, "WaitForDialog", "dialogue presenter");
+            return true;
+        }
+
+        return !director.IsOpen;
+    }
+
+    private int? PollDialogueChoice()
+    {
+        var director = _worldContext.DialogueDirector;
+        if (director == null || !director.HasPresenter)
+        {
+            LogDegradedOpcodeOnce(0x44, "WaitDialogChoice", "dialogue presenter");
+            return 1;
+        }
+
+        if (director.IsAwaitingChoice)
+        {
+            return director.TakeChoiceResult();
+        }
+
+        if (!EtcStringTable.TryResolveYesNo(EngineEnvironment.ProjectPath, out var yesLabel, out var noLabel))
+        {
+            LogDegradedOpcodeOnce(0x44, "WaitDialogChoice", "dialogue_etc data");
+            return 1;
+        }
+
+        director.OpenChoice(new[] { yesLabel, noLabel });
+        return null;
     }
 
     /// <summary>
@@ -2290,9 +2337,7 @@ public sealed class EventProgramRunner : IEventProgramRunner
     private int FlagBranch(int[] v, bool wantSet)
     {
         var flag = (uint)(v[1] + v[2] * 0x100);
-        var mask = 1 << (v[1] & 0x1f);
-        var isSet = (_gameState.GetFlag(flag) & mask) != 0;
-        return isSet == wantSet ? SignExtend16((v[4] << 8) | v[3]) : 5;
+        return IsScenarioFlagSet(flag) == wantSet ? SignExtend16((v[4] << 8) | v[3]) : 5;
     }
 
     /// <summary>Shared shape of Script_123_07B (0x7B, "jump if flag set") / Script_124_07C (0x7C, "jump
@@ -2335,8 +2380,7 @@ public sealed class EventProgramRunner : IEventProgramRunner
     private int WaitUntilFlagOn(int[] v)
     {
         var flag = (uint)((v[2] << 8) | v[1]);
-        var mask = 1u << (v[1] & 0x1f);
-        return (_gameState.GetFlag(flag) & mask) != 0 ? 3 : 0;
+        return IsScenarioFlagSet(flag) ? 3 : 0;
     }
 
     /// <summary>Script_53_035 (0x35) - mirror image of <see cref="WaitUntilFlagOn"/> (0x36): returns 3
@@ -2401,14 +2445,14 @@ public sealed class EventProgramRunner : IEventProgramRunner
     /// <see cref="IEntityWorldContext.SpawnEntityByRecordId"/>; the original breakpoints (debug-only
     /// trap) when the spawn fails, this V1 port just logs once per failing record id instead.
     /// </summary>
-    private void ActivateEntity(EntityScriptProxy entity, int[] v)
+    private void ActivateEntity(EntityScriptProxy entity, int recordId)
     {
-        var spawned = _worldContext.SpawnEntityByRecordId(entity, v[1]);
+        var spawned = _worldContext.SpawnEntityByRecordId(entity, recordId);
 
-        if (spawned == null && _loggedFailedActivations.Add(v[1]))
+        if (spawned == null && _loggedFailedActivations.Add(recordId))
         {
             Logs.WriteDebug(
-                $"EventProgramRunner: opcode 0x2D ActivateEntity({v[1]}) - spawn failed (record "
+                $"EventProgramRunner: opcode 0x2D ActivateEntity({recordId}) - spawn failed (record "
                 + "disabled/missing, or the spawn path threw) - the original breakpoints here instead.");
         }
 
@@ -2657,9 +2701,9 @@ public sealed class EventProgramRunner : IEventProgramRunner
     /// to the FIRST entity matched by <c>v[1]</c>'s search type, or <c>null</c> when nothing matched
     /// (faithful - the original reads <c>g_matchingEntitiesBuffer[0]</c> unconditionally, which is
     /// <c>null</c>/unset on an empty search; no fallback to the player or to the previous target).</summary>
-    private void CameraFollowEntity(EntityScriptProxy entity, int[] v)
+    private void CameraFollowEntity(EntityScriptProxy entity, int searchType)
     {
-        var matches = EntitySearchService.GetMatchingEntitiesBySearchType(entity, v[1], _worldContext.SpawnedEntities, _worldContext.PlayerEntity);
+        var matches = EntitySearchService.GetMatchingEntitiesBySearchType(entity, searchType, _worldContext.SpawnedEntities, _worldContext.PlayerEntity);
         _worldContext.EntityFollowedByCamera = matches.Count != 0 ? matches[0] : null;
     }
 
@@ -2762,15 +2806,31 @@ public sealed class EventProgramRunner : IEventProgramRunner
         if (state.Parameters[1] != signature)
         {
             state.Parameters[1] = signature;
-            state.Parameters[2] = entity.PosX;
-            state.Parameters[3] = entity.PosY;
-            entity.WalkDetourPath = null;
-            entity.WalkDetourAttempted = false;
+            (state.Parameters[2], state.Parameters[3]) = BeginWalk(entity);
             return 0;
         }
 
-        var dx = state.Parameters[2] - entity.PosX;
-        var dy = state.Parameters[3] - entity.PosY;
+        var threshold = (v[2] << 8) | v[1];
+        return ReachedWalkDistance(entity, (state.Parameters[2], state.Parameters[3]), threshold, allowDetour) ? 3 : 0;
+    }
+
+    private static (int X, int Y) BeginWalk(EntityScriptProxy entity)
+    {
+        var start = (entity.PosX, entity.PosY);
+        ResetWalkDetour(entity);
+        return start;
+    }
+
+    private static void ResetWalkDetour(EntityScriptProxy entity)
+    {
+        entity.WalkDetourPath = null;
+        entity.WalkDetourAttempted = false;
+    }
+
+    private bool ReachedWalkDistance(EntityScriptProxy entity, (int X, int Y) start, int threshold, bool allowDetour)
+    {
+        var dx = start.X - entity.PosX;
+        var dy = start.Y - entity.PosY;
 
         if (dx < 0)
         {
@@ -2785,21 +2845,18 @@ public sealed class EventProgramRunner : IEventProgramRunner
         dx >>= 16;
         dy >>= 16;
 
-        var threshold = (v[2] << 8) | v[1];
-
         if (threshold <= dx || threshold <= dy)
         {
-            entity.WalkDetourPath = null;
-            entity.WalkDetourAttempted = false;
-            return 3;
+            ResetWalkDetour(entity);
+            return true;
         }
 
         if (allowDetour)
         {
-            UpdateWalkDetour(entity, state, threshold);
+            UpdateWalkDetour(entity, start, threshold);
         }
 
-        return 0;
+        return false;
     }
 
     /// <summary>
@@ -2973,7 +3030,7 @@ public sealed class EventProgramRunner : IEventProgramRunner
             return 4;
         }
 
-        UpdateWalkDetour(entity, state, radius);
+        UpdateWalkDetour(entity, (state.Parameters[2], state.Parameters[3]), radius);
         return 0;
     }
 
@@ -2994,7 +3051,7 @@ public sealed class EventProgramRunner : IEventProgramRunner
     /// <see cref="EntityScriptProxy.WalkDetourAttempted"/>'s own doc on why one attempt per
     /// occurrence is deliberate, not merely an optimization).
     /// </summary>
-    private void UpdateWalkDetour(EntityScriptProxy entity, EventProgramState state, int thresholdPx)
+    private void UpdateWalkDetour(EntityScriptProxy entity, (int X, int Y) startPosition, int thresholdPx)
     {
         var grid = _worldContext.NavigationGrid;
 
@@ -3003,7 +3060,7 @@ public sealed class EventProgramRunner : IEventProgramRunner
         if (entity.WalkDetourPath == null && !entity.WalkDetourAttempted && grid != null && entity.ForceAdjusted != 0
             && entity.XCollisionEntity == null)
         {
-            TryEngageDetour(entity, state, grid, thresholdPx);
+            TryEngageDetour(entity, startPosition, grid, thresholdPx);
         }
 
         if (entity.WalkDetourPath != null && !entity.WalkDetourPath.IsFinished)
@@ -3015,7 +3072,7 @@ public sealed class EventProgramRunner : IEventProgramRunner
     /// <summary>
     /// One-shot detour engagement (see <see cref="EntityScriptProxy.WalkDetourAttempted"/>'s own
     /// doc on why this never runs twice for the same 0x1E occurrence): destination = the walk's own
-    /// MEMORIZED start position (<c>state.Parameters[2..3]</c>, NOT the entity's current position) offset
+    /// MEMORIZED start position (NOT the entity's current position) offset
     /// by <c>(sign(OffsetXList[TargetDirection]), sign(OffsetYList[TargetDirection])) *
     /// (thresholdPx + WalkDetourMarginPx)</c> - i.e. projected past where the ORIGINAL walk was always
     /// heading anyway, exactly <see cref="WalkDetourMarginPx"/> beyond the distance that would have ended
@@ -3027,7 +3084,7 @@ public sealed class EventProgramRunner : IEventProgramRunner
     /// <see cref="EntityScriptProxy.WalkDetourAttempted"/> still latches true, so this occurrence
     /// never retries (matching "keep pushing" for its own remaining duration, not just this one tick).
     /// </summary>
-    private void TryEngageDetour(EntityScriptProxy entity, EventProgramState state, NavigationGrid2D grid, int thresholdPx)
+    private void TryEngageDetour(EntityScriptProxy entity, (int X, int Y) startPosition, NavigationGrid2D grid, int thresholdPx)
     {
         entity.WalkDetourAttempted = true;
 
@@ -3038,8 +3095,8 @@ public sealed class EventProgramRunner : IEventProgramRunner
         var signY = Math.Sign((int)offsetY);
 
         var reachPx = thresholdPx + WalkDetourMarginPx;
-        var destPxX = (state.Parameters[2] >> 16) + signX * reachPx;
-        var destPxY = (state.Parameters[3] >> 16) + signY * reachPx;
+        var destPxX = (startPosition.X >> 16) + signX * reachPx;
+        var destPxY = (startPosition.Y >> 16) + signY * reachPx;
 
         var (startCellX, startCellY) = ToCell(grid, entity.PosX >> 16, entity.PosY >> 16);
         var (destCellX, destCellY) = ToCell(grid, destPxX, destPxY);
@@ -3446,6 +3503,23 @@ public sealed class EventProgramRunner : IEventProgramRunner
             }
 
             match.TargetDirection = ResolveDirectionFromParam(match, directionParam);
+        }
+    }
+
+    private void AnimateMatchingEntities(EntityScriptProxy entity, int searchType, uint animationId)
+    {
+        var matches = EntitySearchService.GetMatchingEntitiesBySearchType(entity, searchType, _worldContext.SpawnedEntities, _worldContext.PlayerEntity);
+        foreach (var match in matches)
+        {
+            match.TargetAnimationId = animationId;
+        }
+    }
+
+    private void FacePlayer(EntityScriptProxy entity)
+    {
+        if (_worldContext.PlayerEntity is { } player)
+        {
+            entity.TargetDirection = ScriptHelper.GetDirectionToTarget(player.PosX - entity.PosX, player.PosY - entity.PosY);
         }
     }
 

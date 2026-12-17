@@ -90,13 +90,14 @@ Faire du `.yarn` la seule source d'auteur des dialogues et remplacer les événe
 - Commit : `feat(dialogue): publish compiled dialogues from Yarn sources`
 - Note de validation (2026-12-17) : [commandes et contrat](../../docs/formats/dialogues-yarn.md#initialiser-éditer-et-republier). Les fixtures des deux chaînes vérifient la retouche après régénération, les IDs du catalogue et les clés de nœuds/pages. Les deux exécutables republient sans disque ni extraction, renvoient `1` sur un Yarn invalide et laissent le dernier artefact valide inchangé. Solution compilée ; 131 tests ciblés du convertisseur, 114 tests du générateur sans disque et 38 tests runtime ciblés passent. Aucun asset original utilisé.
 
-### ⏳ T1.2 — Porter le pilote en C# avec des actions partagées
+### 🧪 T1.2 — Porter le pilote en C# avec des actions partagées
 
 - Objectif : jouer les deux parcours du pilote avec le chemin natif et conserver les scènes legacy intactes.
 - Fichiers : `Alundra/Events`, `Alundra/Maps/WorldProxy.cs`, `Alundra.Tests`.
 - Étapes : identifier le point de dispatch et les services existants ; extraire uniquement les actions utiles (mouvement, attente, dialogue, progression) ; porter le pilote en C# avec états et conditions nommés ; garantir un seul propriétaire par point d'entrée pendant la coexistence.
 - Validation : traces équivalentes selon T0.1, y compris les deux choix, sauvegarde/rechargement et non-exécution du chemin legacy pour le pilote. Une scène non portée continue de fonctionner comme avant.
 - Commit : `feat(gameplay): port the first scenario to native C#`
+- Note de validation (2026-12-17) : [périmètre et comparaison](../../docs/sailor-12-pilot.md#native-ownership-and-differential-evidence). La solution compile ; 172 tests runtime ciblés (dont 21 cas du pilote), 17 tests ciblés du convertisseur et 114 tests du générateur sans disque passent. À stimuli identiques, les traces concordent tick par tick (marche, collision/détour, deux choix, garde 871, contrôle, temporaires, sauvegarde de 863). C:140 et F:140 pour la seule entité 12 de la carte 389 ne lancent aucun opcode legacy ; les autres entrées testées restent interprétées. Aucun asset original utilisé ; la recette manuelle de la carte 389 reste à faire sur un projet local autorisé.
 
 ## Phase 2 — Accélérer et étendre la couverture
 

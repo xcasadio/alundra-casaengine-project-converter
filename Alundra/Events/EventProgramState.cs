@@ -44,6 +44,8 @@ public sealed class EventProgramState
 
     public int CodeIndex;
 
+    internal EventProgramRunner.Sailor12Progress Sailor12;
+
     public void CopyFrom(EventProgramState other)
     {
         Sp = other.Sp;
@@ -53,5 +55,6 @@ public sealed class EventProgramState
         Result = other.Result;
         _30 = other._30;
         _34 = other._34;
+        Sailor12 = other.Sailor12;
     }
 }

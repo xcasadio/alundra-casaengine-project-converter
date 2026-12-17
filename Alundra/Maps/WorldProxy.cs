@@ -947,7 +947,7 @@ public class WorldProxy : GameplayProxy, IEntityWorldContext, IScriptHost
         // failed to parse" and EventProgramRunner degrades to a counted no-op for slot A too, the
         // same shape as SpriteRecordCatalog's own degraded mode.
         var eventProgramDocument = MapEventProgramLoader.Load(EngineEnvironment.ProjectPath, world.Name);
-        var eventProgramRunner = new EventProgramRunner(eventProgramDocument, GameState, this);
+        var eventProgramRunner = new EventProgramRunner(eventProgramDocument, GameState, this) { Sailor12Enabled = true };
         InstallDialogueAssets(world, eventProgramRunner);
         EventProgramRunner = eventProgramRunner;
 
