@@ -182,6 +182,14 @@ Faire du `.yarn` la seule source d'auteur des dialogues et remplacer les événe
 - Commit : `feat(gameplay): port the ship block programs`
 - Note de validation : [contrat et recette](../../docs/ship-intro-389.md#initialisation-et-zone-des-blocs--a133-a138-et-c133). 23 nouveaux cas couvrent la gravité des sept propriétaires, les deux bornes et les six refus, les deux bascules même après inversion de présence, la reprise après F, le rechargement et l'exclusivité. Les initialisations sont comparées à l'interpréteur dans la fixture d'intro jusqu'au retour du contrôle ; B:133 et C:138 gardent leurs chemins. Solution compilée ; 161 tests runtime ciblés, 20 du convertisseur et 114 du générateur passent sans asset original. La franchissabilité réelle et la recette en jeu restent à valider.
 
+#### 🧪 T2.2.9 — Porter les initialisations et les patrouilles des marins
+
+- Entrées : A locaux `139–145` des records `11–17`, C locaux `141–142` des records `13–14`, sur la carte `389`. Sources : [désassemblage, offsets 232–298 et 1504–1518](../../docs/intro-programs-389.txt), [trace](../../docs/intro-trace-389.txt), [inventaire de la carte](../../docs/intro-roadmap.md#c-entités-et-map-events-de-la-map-389) et runtime.
+- Dépendances : garder l'ordre A puis C, l'animation initiale, les deux repositionnements et la destruction conditionnés par `860`. Les deux patrouilles partagent la marche avec détour du runtime, avec des seuils distincts (`180` et `192` pixels), inversion et `Break`. Préserver la reprise de C après F et les propriétaires voisins ; pas de modification de physique ou de sauvegarde.
+- Validation : comparer la nouvelle partie, la revisite, les seuils, les reprises et le rechargement à l'interpréteur sans assets ; raccorder le lot à la fixture d'intro si possible.
+- Commit : `feat(gameplay): port ship sailor loads and patrols`
+- Note de validation : [contrat et recette](../../docs/ship-intro-389.md#initialisations-et-patrouilles-des-marins). 21 nouveaux cas (85 pour `ShipIntroTests`) comparent les sept chargements avec et sans `860`, les deux seuils et la reprise après F, le détour sur grille synthétique, le rechargement et les sélections. Les deux scénarios d'intro conservent l'oracle legacy jusqu'au retour du contrôle. Solution compilée ; 183 tests runtime ciblés, 20 du convertisseur et 114 du générateur passent sans asset original. Le rendu des animations, les positions de revisite et les trajectoires réelles restent à vérifier.
+
 ### ⏳ T2.3 — Porter les comportements IA restants par famille
 
 - Objectif : remplacer la part d'IA qui dépend encore des programmes PSX, sans réécrire les handlers natifs qui conviennent.

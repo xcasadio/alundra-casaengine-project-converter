@@ -8,7 +8,7 @@ internal static class ShipIntroPrograms
     // Opcode fixtures from docs/intro-programs-389.txt; unrelated entries are test sentinels.
     internal static EventProgramDocument Create(int map)
     {
-        var codes = Enumerable.Repeat(0xFF, 1636).ToArray();
+        var codes = Enumerable.Repeat(0xFF, 1676).ToArray();
         int[] mapIntro =
         [
             0x30, 92, 3, 98, 0, 0x38, 17, 0, 183, 1, 0x38, 55, 0, 187, 1, 0x67, 6, 0x10,
@@ -24,6 +24,19 @@ internal static class ShipIntroPrograms
         mapIntro.CopyTo(codes, 300);
         codes[400] = codes[401] = 0x00;
         codes[132] = codes[228] = 0x17; // A:133 and A:138 both clear gravity before End.
+
+        new[] { 0x1A, 0, 0x31, 92, 3, 15, 0, 0x64, 128, 52, 2, 120, 1, 160, 0, 0x1A, 1, 0xFF }.CopyTo(codes, 232);
+        new[] { 0x1A, 0, 0x31, 92, 3, 15, 0, 0x64, 128, 212, 1, 64, 3, 128, 0, 0x09, 0, 0xFF }.CopyTo(codes, 252);
+        new[] { 0x1A, 1, 0xFF }.CopyTo(codes, 272);
+        new[] { 0x1A, 1, 0xFF }.CopyTo(codes, 276);
+        new[] { 0x1A, 5, 0x31, 92, 3, 7, 0, 0x2E, 128, 0xFF }.CopyTo(codes, 280);
+        new[] { 0x1A, 9, 0xFF }.CopyTo(codes, 292);
+        new[] { 0x1A, 9, 0xFF }.CopyTo(codes, 296);
+
+        new[] { 0x00, 0x1E, 180, 0, 0x0A, 0x49, 0xFF }.CopyTo(codes, 1504);
+        new[] { 0x00, 0x1E, 192, 0, 0x0A, 0x49, 0xFF }.CopyTo(codes, 1512);
+        new[] { 0x27, 0x0D, 133, 0, 0x05, 94, 3, 0xFF }.CopyTo(codes, 1660);
+        new[] { 0x27, 0x0D, 155, 0, 0x05, 96, 3, 0xFF }.CopyTo(codes, 1668);
 
         int[] blockZone =
         [
@@ -95,15 +108,19 @@ internal static class ShipIntroPrograms
         tickTable[10] = 1124;
         tickTable[11] = 1168;
         tickTable[12] = 1356;
+        tickTable[13] = 1504;
+        tickTable[14] = 1512;
         tickTable[15] = 1520;
         tickTable[17] = 400;
         tickTable[18] = 1608;
-        var loadTable = new int[16];
-        loadTable[11] = loadTable[15] = 400;
+        var loadTable = new int[19];
         loadTable[5] = 132;
         loadTable[10] = 228;
+        new[] { 232, 252, 272, 276, 280, 292, 296 }.CopyTo(loadTable, 11);
         var interactTable = new int[19];
         interactTable[1] = interactTable[5] = interactTable[10] = interactTable[11] = interactTable[15] = interactTable[18] = 400;
+        interactTable[13] = 1660;
+        interactTable[14] = 1668;
         return new EventProgramDocument
         {
             MapIndex = map,

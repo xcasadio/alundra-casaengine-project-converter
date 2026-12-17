@@ -126,6 +126,31 @@ mêmes records gardent leurs propres chemins.
   place le son à **1086** et la destruction à **1122**. Aucune nouvelle
   écriture de flag n'est ajoutée par C:143.
 
+## Initialisations et patrouilles des marins
+
+T2.2.9 porte les **A locaux `139–145` des records `11–17`** et les
+**C locaux `141–142` des records `13–14`** de la carte `389`. Le passage
+`Loaded` sélectionne A seul ; le prochain passage d'un marin encore actif
+sélectionne son C, s'il en a un.
+
+| A / record | Nouvelle partie (`860` absent) | Revisite (`860` posé) |
+| --- | --- | --- |
+| A:139 / `11` | Animation `0`. | Animation `0`, déplacement à `(564,376,160)` pixels, puis animation `1`. |
+| A:140 / `12` | Animation `0`. | Animation `0`, déplacement à `(468,832,128)` pixels, puis orientation sud (`0`). |
+| A:141–142 / `13–14` | Animation `1`. | Identique. |
+| A:143 / `15` | Animation `5`. | Animation `5`, puis destruction ; son C ne s'exécute pas. |
+| A:144–145 / `16–17` | Animation `9`. | Identique. |
+
+C:141 et C:142 débutent par un `Break`. La passe suivante mémorise la
+position du marin. Dès qu'un déplacement absolu sur **X ou Y** atteint
+respectivement `180` ou `192` pixels entiers, le marin fait demi-tour.
+Le `Restart` consomme le `Break` d'ouverture dans cette même passe ;
+le prochain passage arme une nouvelle marche. La marche autorise le
+détour existant et ne finit pas au seul signal de collision. F conserve
+son propre dispatch ; au retour vers C, le marin reprend sa marche et
+retrouve l'animation et l'orientation d'avant F. La phase de marche
+n'est pas sauvegardée.
+
 ## Preuves hors jeu et recette restante
 
 ```powershell
@@ -137,8 +162,9 @@ comparer les deux exécutions, passage par passage : positions et remaps, camér
 naissances, ordre des flags, contrôle, blocage et réarmement. La fixture
 intégrée relie B:129, C:138, C:139, C:143, la marche C:140 et C:146 jusqu'au
 contrôle rendu, sans bytecode pour ces relais du côté natif. Elle compare
-aussi les initialisations A:133/A:138 à l'interpréteur et observe la prise
-de caméra du bloc au tick `371`. Son héros reste hors du volume C:133.
+aussi les initialisations A:133/A:138 et A:139–145 ainsi que les patrouilles
+C:141–142 à l'interpréteur, et observe la prise de caméra du bloc au tick
+`371`. Son héros reste hors du volume C:133.
 Les arrivées du travelling sont injectées aux ticks `390/450`
 ou `553/1023` : B reprend la caméra à `554` dans les deux cas, avant ou
 après la désactivation. Les deux chemins reçoivent aussi les mêmes
@@ -167,6 +193,14 @@ exécuté avec les mêmes coordonnées injectées : bornes, refus, inversion
 pendant l'attente, ordre des écritures et du flag, reprise après un autre
 slot et rechargement JSON v1 pendant une bascule.
 
+Les fixtures des marins comparent les sept initialisations avec ou sans
+`860`, les seuils de patrouille à une unité brute près, le détour sur une
+grille synthétique et le retour de F:141/F:142. Un rechargement JSON v1
+choisit la branche de revisite mais repart d'un A et d'une patrouille
+neufs. La trace de nouvelle partie montre les premières inversions des
+records `13` et `14` aux ticks `99` et `157` ; ces durées dépendent du
+déplacement réel et ne sont pas des minuteries du script.
+
 Sur un projet local autorisé, lancer une nouvelle partie : vérifier les
 plans caméra et le placement du héros, le trajet réel du bloc caméra
 (arrêt, descente, reprise du plan par B), la naissance des trois mouettes,
@@ -175,6 +209,10 @@ retour de la caméra sur le héros et du contrôle après l'arrivée du bloc
 au sol. Mettre en pause pendant l'intro et reprendre sans saut de séquence.
 Après la séquence, sauvegarder et recharger ou revenir sur la carte :
 le héros doit rester jouable, sans nouveau travelling, placement ou envol.
+Vérifier les positions et animations de revisite des marins `11–12`,
+l'absence du marin `15`, les allers-retours des marins `13–14` et leur
+reprise après interaction. La fixture ne valide pas leurs trajectoires
+ou le rendu des animations en jeu.
 Pour le bloc `5`, entrer dans le volume, en sortir puis y retourner :
 vérifier la franchissabilité réelle des deux rangées, la géométrie et
 l'absence de fuite du flag temporaire au rechargement. La fixture
@@ -188,11 +226,10 @@ et du [désassemblage](intro-programs-389.txt), pas l'ensemble du corpus.
 | Famille | Entrées encore interprétées |
 | --- | --- |
 | Initialisation et mouvement des mouettes | A:134–137 et C:134–137 (records `6–9` ; initialisation avec ombres et branches de revisite selon le record, vols/atterrissages et sons). |
-| Initialisation et patrouille des marins | A:139–145 (records `11–17` ; animation et, selon `860`, repositionnement ou destruction) ; C:141–142 (records `13–14`, patrouilles). |
 | Ambiance | B:135 (`MapEvents` record `6` ; boucle de son temporisée). |
 
-Les autres références A (`133/138`), B (`129–134`),
-C (`133/138/139/140/143/146`) et F (`139–145`) ont des ports C# pour
+Les autres références A (`133`, `138–145`), B (`129–134`),
+C (`133`, `138–143`, `146`) et F (`139–145`) ont des ports C# pour
 leurs propriétaires. Un slot à zéro
 n'est pas un programme PSX à porter ; le slot E du bloc caméra relève
 du runtime existant. La fixture de relais ne couvre pas les programmes

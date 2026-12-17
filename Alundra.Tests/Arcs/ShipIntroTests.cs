@@ -66,12 +66,17 @@ public sealed partial class ShipIntroTests
     [InlineData(1749, true)]
     public void IntroRelaysMatchLegacy_FromCameraTravelToCabinAndControlReturn(int landingTick, bool interruptWalksWithCollision)
     {
-        var pair = new Comparison(useBlocks: true);
+        var pair = new Comparison(useBlocks: true, useSailorRoutines: true);
         foreach (var scene in pair.Scenes)
         {
             for (var id = 0; id <= 5; id++)
             {
                 scene.AddStaticBlock(id);
+            }
+
+            for (var id = 11; id <= 17; id++)
+            {
+                scene.PrepareSailorLoad(id);
             }
 
             scene.CabinLandingTick = landingTick;
@@ -92,6 +97,12 @@ public sealed partial class ShipIntroTests
                     Assert.Equal(6, pair.Legacy.Trace.Count(step => step == (A, 132)));
                     Assert.All(pair.Native.SpawnedEntities.Skip(1).Where(block => block.EntityRefId is >= 0 and <= 5),
                         block => Assert.Equal(EntityFlags.Collidable, block.Flags));
+                    Assert.Equal(new uint[] { 0, 0, 1, 1, 5, 9, 9 },
+                        Enumerable.Range(11, 7).Select(id => pair.Native.Find(id).TargetAnimationId));
+                    break;
+                case 2:
+                    Assert.Contains((C, 1504), pair.Legacy.Trace);
+                    Assert.Contains((C, 1512), pair.Legacy.Trace);
                     break;
                 case 370:
                     Assert.Equal((370, 10, 0), Assert.Single(pair.Native.Spawns));
@@ -385,12 +396,12 @@ public sealed partial class ShipIntroTests
     [InlineData(390, 11, C, 139, 1168)]
     [InlineData(Map, 17, C, 139, 1168)]
     [InlineData(Map, 15, C, 139, 1168)]
-    [InlineData(Map, 11, A, 139, 400)]
+    [InlineData(Map, 11, A, 139, 232)]
     [InlineData(Map, 11, F, 139, 400)]
     [InlineData(Map, 11, C, 11, 1168)]
     [InlineData(390, 15, C, 143, 1520)]
     [InlineData(Map, 11, C, 143, 1520)]
-    [InlineData(Map, 15, A, 143, 400)]
+    [InlineData(Map, 15, A, 143, 280)]
     [InlineData(Map, 15, F, 143, 400)]
     [InlineData(Map, 15, C, 15, 1520)]
     public void CrewDispatchDoesNotCaptureOtherMapsRecordsSlotsOrBytes(int map, int id, int slot, int program, int pc)
@@ -677,10 +688,10 @@ public sealed partial class ShipIntroTests
     private static (int X, int Y, int Z) Position(EntityScriptProxy entity) =>
         (entity.PosX >> 16, entity.PosY >> 16, entity.PosZ >> 16);
 
-    private sealed class Comparison(bool useBlocks = false)
+    private sealed class Comparison(bool useBlocks = false, bool useSailorRoutines = false)
     {
-        public Fixture Legacy { get; } = new(false, useBlocks: useBlocks);
-        public Fixture Native { get; } = new(true, useBlocks: useBlocks);
+        public Fixture Legacy { get; } = new(false, useBlocks: useBlocks, useSailorRoutines: useSailorRoutines);
+        public Fixture Native { get; } = new(true, useBlocks: useBlocks, useSailorRoutines: useSailorRoutines);
         public Fixture[] Scenes => [Legacy, Native];
 
         public void Step(bool runEntities = false, uint freeze = 0, int x = 18, int y = 57)
@@ -707,8 +718,14 @@ public sealed partial class ShipIntroTests
             Assert.DoesNotContain(Native.Trace, step => step.Slot == C && step.Pc is >= 1356 and <= 1503);
             Assert.DoesNotContain(Native.Trace, step => step.Slot == C && step.Pc is (>= 1168 and <= 1353) or (>= 1520 and <= 1605));
             Assert.DoesNotContain(Native.Trace, step => step.Slot == C && step.Pc is >= 1124 and <= 1164);
-            Assert.Equal(Legacy.Trace.Where(step => step.Slot == A && (!useBlocks || step.Pc is not (132 or 133 or 228 or 229))),
+            Assert.Equal(Legacy.Trace.Where(step => step.Slot == A
+                    && (!useBlocks || step.Pc is not (132 or 133 or 228 or 229))
+                    && (!useSailorRoutines || step.Pc is not (>= 232 and <= 298))),
                 Native.Trace.Where(step => step.Slot == A));
+            if (useSailorRoutines)
+            {
+                Assert.DoesNotContain(Native.Trace, step => step.Slot == C && step.Pc is >= 1504 and <= 1518);
+            }
             if (useBlocks)
             {
                 Assert.DoesNotContain(Native.Trace, step => step.Slot == C && step.Pc is >= 772 and <= 865);
@@ -767,7 +784,7 @@ public sealed partial class ShipIntroTests
         private (bool Flag, EntityStatus Status) _cabinCameraReturn;
         private int _tick;
 
-        public Fixture(bool native, int map = Map, bool useBlocks = false)
+        public Fixture(bool native, int map = Map, bool useBlocks = false, bool useSailorRoutines = false)
         {
             Runner = new EventProgramRunner(ShipIntroPrograms.Create(map), State, this)
             {
@@ -775,6 +792,8 @@ public sealed partial class ShipIntroTests
                 ShipCabinArrivalEnabled = native,
                 ShipCameraEnabled = native,
                 ShipBlocksEnabled = native && useBlocks,
+                ShipSailorRoutinesEnabled = native && useSailorRoutines,
+                ShipSailorsEnabled = native && useSailorRoutines,
                 ShipCrewRelaysEnabled = native,
                 ShipProgressionEnabled = native,
                 Sailor12Enabled = native,
@@ -824,7 +843,7 @@ public sealed partial class ShipIntroTests
         public ICellMutator CellMutator { get; }
         public RecordingSoundPlayer Sound { get; } = new();
         public ISoundPlayer SoundPlayer => Sound;
-        public NavigationGrid2D? NavigationGrid => null;
+        public NavigationGrid2D? NavigationGrid { get; set; }
         public MapEvent Record { get; }
         public EventProgramRunner Runner { get; }
         public List<(int Slot, int Pc)> Trace { get; } = new();
@@ -837,6 +856,7 @@ public sealed partial class ShipIntroTests
         public List<(bool FlagAtCamera, EntityStatus StatusAtCamera, bool FlagAtDestroy, int CameraAtDestroy)> CabinExit { get; } = new();
         public List<(int Tick, int SoundCount, (int X, int Y, int Z) Position, (int, int, int, int) Cells)> HatchTimeline { get; } = new();
         public int HatchDestroyedAt { get; private set; }
+        public uint HatchAnimationAtDestroy { get; private set; }
         public int CabinLandingTick { get; set; } = 1703;
         public int CameraTravelLimitTick { get; set; } = 553;
         public int CameraLowerDeckTick { get; set; } = 1023;
@@ -892,6 +912,14 @@ public sealed partial class ShipIntroTests
             return block;
         }
 
+        public EntityScriptProxy PrepareSailorLoad(int id)
+        {
+            var sailor = id is 11 or 12 or 15 ? Find(id) : AddEntity(id, id is 13 or 14 ? 128 + id : 0);
+            sailor.ProgramIndexes[A] = 128 + id;
+            sailor.Status = EntityStatus.Loaded;
+            return sailor;
+        }
+
         public void SeedBlockCells()
         {
             foreach (var (x, y) in BlockCells)
@@ -936,6 +964,7 @@ public sealed partial class ShipIntroTests
             else if (entity.EntityRefId == 15)
             {
                 HatchDestroyedAt = _tick;
+                HatchAnimationAtDestroy = entity.TargetAnimationId;
             }
 
             Destroyed.Add(entity.EntityRefId);
@@ -974,6 +1003,11 @@ public sealed partial class ShipIntroTests
                 if (entity.EntityRefId is 11 or 12 or 18 || (entity.EntityRefId == 15 && Sound.Requests.Count == 0))
                 {
                     entity.PosX += 256 << 16;
+                }
+
+                if (entity.EntityRefId is 13 or 14 && entity.Status == EntityStatus.Normal)
+                {
+                    entity.PosX += 1 << 16;
                 }
 
                 if (entity.EntityRefId == 11)
