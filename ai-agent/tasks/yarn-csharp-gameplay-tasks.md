@@ -397,6 +397,36 @@ Faire du `.yarn` la seule source d'auteur des dialogues et remplacer les événe
 - Résultat : 104 correspondances (dont 13 déjà portées), 64 nouvelles admissibles, 30 portées et 27 exclues. Build réussi, 489 tests sans export et 52 sur export. [Qualification, résultats et recette en jeu restante](../../docs/event-entry-census.md#t2232--trente-ouvertures-locales-immédiates-sur-douze-cartes).
 - Commit : `feat(gameplay): port thirty immediate local dialogues`
 
+#### 🧪 T2.2.33 — Fermer les ouvertures locales immédiates F admissibles
+
+- Préconditions : base `da5e2935` ; export déjà autorisé en lecture seule et harnais de T2.2.32. Aucun lancement du jeu ou de l’éditeur, aucune copie d’asset ni publication de rapport brut.
+- Périmètre reconfirmé avant activation : couche `Entities`, slot F uniquement. Chaque triplet donne `(record, octet F, suffixe du nœud local)`. Maintenir les 27 exclusions et les variantes voisines.
+
+| Carte | Triplets retenus |
+| --- | --- |
+| 200 | `(3,132,4)`, `(4,133,5)` |
+| 201 | `(0,129,0)`, `(1,130,1)` |
+| 207 | `(2,131,2)`, `(3,132,3)` |
+| 210 | `(0,129,2)`, `(2,131,3)` |
+| 211 | `(2,131,2)` |
+| 215 | `(4,133,4)` |
+| 219 | `(0,129,0)`, `(1,130,1)`, `(2,131,2)`, `(3,132,3)` |
+| 224 | `(0,129,2)`, `(2,131,3)`, `(3,132,5)` |
+| 225 | `(0,129,0)` |
+| 232 | `(2,131,2)`, `(3,132,3)` |
+| 233 | `(0,129,0)`, `(1,130,1)` |
+| 235 | `(0,129,2)`, `(2,131,3)`, `(3,132,5)` |
+| 236 | `(0,129,0)` |
+| 245 | `(2,131,2)`, `(3,132,3)` |
+| 246 | `(2,131,3)` |
+| 262 | `(0,129,0)`, `(1,130,1)` |
+| 263 | `(2,131,5)`, `(3,132,4)` |
+| 273 | `(0,129,0)` |
+
+- Comparer chaque nouveau tuple au legacy sur fixture et sur export. Proposer un prochain groupe prouvé sans l’activer. Aucun changement moteur, format, compagnon, export ni début de T2.3.
+- Résultat : 77/77 admissibles natifs et 27 exclusions conservées ; build réussi, 523 tests sans export et 116 sur export. [Bilan, recette restante et proposition mode 0](../../docs/event-entry-census.md#t2233--fin-des-ouvertures-locales-immédiates-f-admissibles).
+- Commit : `feat(gameplay): finish the qualified immediate local dialogues`
+
 ### ⏳ T2.3 — Porter les comportements IA restants par famille
 
 - Objectif : remplacer la part d'IA qui dépend encore des programmes PSX, sans réécrire les handlers natifs qui conviennent.

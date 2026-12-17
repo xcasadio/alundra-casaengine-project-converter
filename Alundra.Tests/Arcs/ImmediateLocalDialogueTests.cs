@@ -39,6 +39,22 @@ public sealed class ImmediateLocalDialogueTests
         { 250, 0, 129, 0 },
         { 264, 0, 129, 2 }, { 264, 1, 130, 4 }, { 264, 2, 131, 3 },
         { 268, 0, 129, 0 },
+        { 200, 3, 132, 4 }, { 200, 4, 133, 5 },
+        { 201, 0, 129, 0 }, { 201, 1, 130, 1 },
+        { 207, 2, 131, 2 }, { 207, 3, 132, 3 },
+        { 210, 0, 129, 2 }, { 210, 2, 131, 3 },
+        { 211, 2, 131, 2 }, { 215, 4, 133, 4 },
+        { 219, 0, 129, 0 }, { 219, 1, 130, 1 }, { 219, 2, 131, 2 }, { 219, 3, 132, 3 },
+        { 224, 0, 129, 2 }, { 224, 2, 131, 3 }, { 224, 3, 132, 5 },
+        { 225, 0, 129, 0 },
+        { 232, 2, 131, 2 }, { 232, 3, 132, 3 },
+        { 233, 0, 129, 0 }, { 233, 1, 130, 1 },
+        { 235, 0, 129, 2 }, { 235, 2, 131, 3 }, { 235, 3, 132, 5 },
+        { 236, 0, 129, 0 },
+        { 245, 2, 131, 2 }, { 245, 3, 132, 3 }, { 246, 2, 131, 3 },
+        { 262, 0, 129, 0 }, { 262, 1, 130, 1 },
+        { 263, 2, 131, 5 }, { 263, 3, 132, 4 },
+        { 273, 0, 129, 0 },
     };
 
     [Theory]
@@ -63,6 +79,50 @@ public sealed class ImmediateLocalDialogueTests
             Assert.Equal(new[] { 0x27, 0x0d, 0x80 | node, 1, 0xff }, fixture.Document.Codes[entry..(entry + 5)]);
             return fixture;
         }, record, program, $"M{map}_S{node:000}", synthetic: false);
+    }
+
+    [Theory]
+    [InlineData(206, 1, 130)]
+    [InlineData(220, 1, 130)]
+    [InlineData(220, 2, 131)]
+    [InlineData(221, 0, 132)]
+    [InlineData(221, 1, 129)]
+    [InlineData(221, 3, 131)]
+    [InlineData(227, 0, 129)]
+    [InlineData(229, 3, 132)]
+    [InlineData(230, 0, 129)]
+    [InlineData(230, 1, 130)]
+    [InlineData(230, 2, 131)]
+    [InlineData(230, 3, 132)]
+    [InlineData(230, 4, 133)]
+    [InlineData(230, 5, 134)]
+    [InlineData(231, 1, 130)]
+    [InlineData(236, 1, 130)]
+    [InlineData(241, 0, 129)]
+    [InlineData(241, 3, 132)]
+    [InlineData(241, 4, 133)]
+    [InlineData(242, 0, 129)]
+    [InlineData(242, 1, 130)]
+    [InlineData(249, 0, 129)]
+    [InlineData(249, 1, 130)]
+    [InlineData(261, 3, 132)]
+    [InlineData(265, 1, 130)]
+    [InlineData(267, 0, 129)]
+    [InlineData(358, 0, 130)]
+    [InlineData(173, 0, 129)]
+    [InlineData(225, 1, 130)]
+    [InlineData(262, 2, 131)]
+    public void ExportedEntryOutsidePortStaysInterpreted(int map, int record, int program)
+    {
+        var (document, asset) = DialogueTestAssets.LoadExportedMap(DialogueTestAssets.FindExportRoot(), map);
+        var scene = new Scene(true, record, program, document, asset);
+        scene.Dialogue.IsOpen = true;
+        scene.Interact();
+
+        Assert.NotEmpty(scene.Trace);
+        Assert.Equal(document.EventCodesFTable[program & 0x7f], scene.Trace[0].CodeIndex);
+        Assert.All(scene.Trace, step => Assert.Equal(F, step.ProgramSlot));
+        Assert.Empty(scene.Opens);
     }
 
     private static void Compare(Func<(EventProgramDocument Document, DialogueAsset Asset)> load, int record, int program,
@@ -185,14 +245,14 @@ public sealed class ImmediateLocalDialogueTests
     [InlineData(198, 0, C, 129)]
     [InlineData(198, 0, ScriptHelper.ProgramDTouch, 129)]
     [InlineData(205, 6, ScriptHelper.ProgramEDeactivate, 135)]
-    [InlineData(219, 0, F, 129)]
+    [InlineData(219, 0, F, 130)]
     [InlineData(223, 2, F, 132)]
     [InlineData(223, 4, F, 133)]
     [InlineData(223, 2, F, 3)]
     [InlineData(223, 2, C, 131)]
     [InlineData(230, 0, F, 129)]
     [InlineData(249, 1, F, 130)]
-    [InlineData(273, 0, F, 129)]
+    [InlineData(273, 1, F, 129)]
     public void OtherTuplesStayInterpreted(int map, int record, int slot, int program)
     {
         var scene = new Scene(true, record, program, SyntheticDocument(map, 0), null);

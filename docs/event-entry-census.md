@@ -1174,6 +1174,64 @@ en jeu l'accessibilité des locuteurs, leur orientation, le bon dialogue
 et sa fermeture. La contention forcée en fixture ne prouve pas qu'on
 peut la provoquer en jeu. Aucun fichier de l'export n'a été écrit.
 
+## T2.2.33 : fin des ouvertures locales immédiates F admissibles
+
+Sur les **104 correspondances graphiques**, les **77 admissibles sont
+maintenant natives** : 13 en T2.2.31, 30 en T2.2.32 et 34 dans ce lot.
+Il ne reste aucun admissible différé et les **27 exclus** restent en
+legacy. Les 34 [tuples inscrits au plan](../ai-agent/tasks/yarn-csharp-gameplay-tasks.md#-t2233--fermer-les-ouvertures-locales-immédiates-f-admissibles)
+couvrent 18 cartes supplémentaires. Sur ces nouvelles cartes, seule
+273 atteint le dispatch natif de toutes ses références de bytecode de
+carte recensées (1/1). Cela ne couvre ni les autres familles ni les
+programmes sprite.
+
+La requalification sur export a retrouvé pour chaque tuple un record
+activé sur toute la grille, F seul, un préfab résolu avec le proxy attendu
+et sans programme sprite porté par le locuteur, le corps F exact et la
+première page du nœud local dans le Yarn source et compilé. Aucun site
+de naissance par record ni de réaffectation `0x40`/`0x41` n'est
+accessible depuis les entrées recensées des cartes retenues ; les
+programmes sprite voisins qualifiés de T2.2.32 n'ajoutent pas de racine
+de bytecode de carte. Il n'y a pas de référence non résolue ni
+de diagnostic de scan sur ces cartes.
+
+Build réussi : **523 tests sans export et 116 sur export en lecture
+seule**. Le [harnais existant](../Alundra.Tests/Arcs/ImmediateLocalDialogueTests.cs)
+compare les 77 tuples portés au legacy sur le corps exact, l'orientation,
+le nœud, le refus sur boîte occupée, la nouvelle interaction et l'absence
+de trace bytecode native. Les fixtures vérifient aussi la préservation
+de C puis l'exécution sans présentateur. Sur export, les 27 cas exclus
+et trois variantes voisines (mode 0 en 173, ouverture sans orientation
+en 225/262) tracent toujours le F interprété. Le filtre export de
+T2.2.31 sélectionne aussi ces contrôles via `ImmediateLocalDialogueTests.ExportedEntry`.
+Le moteur, l'export, le format et le compagnon ne changent pas.
+
+**Recette en jeu non exécutée (🧪).** Reprendre la recette de T2.2.32
+sur les 18 cartes du lot, notamment l'accès aux locuteurs, le dialogue
+et sa fermeture. La contention forcée en fixture ne prouve pas sa
+reproduction en jeu.
+
+**Prochain lot proposé, non activé : orientation puis ouverture locale
+immédiate en mode 0.** Le recensement trouve 25 correspondances
+`0x27 → 0x0D (local, mode 0) → 0xFF`, dont **10 propriétaires
+qualifiés sur 7 cartes** en appliquant les mêmes contrôles de record,
+préfab, dialogue et sites dynamiques. Le groupe de départ de 171/173
+regroupe cinq entrées sans site dynamique ni référence non résolue.
+Le mode 0 pose le bit menu plutôt que le bit boîte de message : il
+faut le comparer séparément, sans assimiler sa fermeture ou sa
+restitution du contrôle au mode 1 ni aux dialogues conditionnels
+du navire.
+
+| Carte | Triplets F qualifiés `(record, octet, suffixe du nœud)` | Références de carte recensées |
+| --- | --- | ---: |
+| 171 | `(0,129,1)`, `(1,130,2)` | 5 |
+| 173 | `(0,129,1)`, `(1,130,2)`, `(2,131,3)` | 7 |
+| 174 | `(0,129,1)` | 8 |
+| 175 | `(0,129,1)` | 3 |
+| 228 | `(1,130,2)` | 4 |
+| 239 | `(0,129,0)` | 1 |
+| 243 | `(2,131,2)` | 6 |
+
 ## Reproduire sans publier le rapport brut
 
 Dans PowerShell, depuis le dépôt, désigner l’export autorisé. Les
