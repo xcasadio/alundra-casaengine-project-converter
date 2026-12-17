@@ -9330,6 +9330,68 @@ Aucun port ni changement de production.
 **Recette en jeu en attente (🧪)** : accès depuis une vraie entrée,
 rendus audio et visuel, branches actives, revisite et sauvegarde.
 
+## T2.2.156 : différentiel natif/legacy du panneau 35 de la carte 6
+
+Deux builds de la prise de T2.2.155, depuis `(978,608,176)` : le
+sélecteur de production inchangé, puis le même sélecteur avec le seul
+tuple `6/Entities/35/F:134 @2428 → Shared_S020` (`0x14`, mode 0 sans
+rotation). Le banc n'exécute aucune autre interaction F, n'injecte
+ni état ni opcode et ne change ni pose ni cadence.
+
+Avant le masque, le banc exige les deux seules instructions F en
+legacy, `0x0D Implemented @2428` et `0xFF End @2431`, au tick 7,
+et une trace F vide en natif. Seules ces deux instructions du legacy
+sont retirées, donnant **417 instructions ordonnées**, contre 419
+avant masque. Les captures sérialisées de la trace et des **98 états**
+(échantillons 0–97) produisent les mêmes SHA-256 dans les deux builds :
+
+| Capture | SHA-256 |
+|---|---|
+| États | `BF1F1151E76E960FDFDF6310E0B70CE93D9B01AA9B268B6065362A9D3F738E92` |
+| Instructions après masque | `6CE177814EE4032C534E78D49B63F7F073E5186180BF4006BAECCDBD787D7CC6` |
+
+Concordent notamment le premier contact exclusif à `Y=599`, le latch
+de 6/35, `Shared_S020_p0` sous `MenuOpen` sans `MessageBox`, la
+direction `0` (contre `0x1E` vers le héros), la fermeture à 95,
+le tick neutre et la reprise suivie du recul à 97. Le record 31
+naît à distance dès l'échantillon 1 sans verrou. Aucun A, dix-huit
+B, trois C, changements nets `G0x0128/G0x02BC/G0x0582` et quatorze
+demandes audio dégradées, sans autre naissance, effet, cellule
+modifiée ni transition.
+
+### Rejouer le différentiel de 6/35
+
+Avec l'export autorisé en lecture seule, lancer `Replay-Map6Sign35 0 $sign`.
+Ajouter la seule ligne `(6, 35, 134) => (0x14, ImmediateMenuMode, FaceHero: false),`
+dans `EventProgramRunner.ImmediateLocalDialogues.cs`, lancer
+`Replay-Map6Sign35 1 $sign` et comparer les deux empreintes imprimées.
+La variable ne règle que l'assertion du test, pas le dispatch.
+
+```powershell
+$export = 'D:\development\repo\alundra-casaengine-project-converter\alundra-project'
+$sign = 'FullyQualifiedName~Map6Sign35BoundedSouthApproach'
+$full = 'FullyQualifiedName~Map6SignQualificationTests|FullyQualifiedName~Map7SignQualificationTests|FullyQualifiedName~Map8SignQualificationTests|FullyQualifiedName~Map12SignQualificationTests|FullyQualifiedName~Map15SignQualificationTests|FullyQualifiedName~Map16SignQualificationTests|FullyQualifiedName~ImmediateLocalDialogueTests'
+function Replay-Map6Sign35($expected, $filter) {
+    dotnet build .\alundra-casaengine-project-converter.slnx --nologo -v:q
+    if ($LASTEXITCODE) { throw 'Compilation échouée' }
+    dotnet test .\Alundra.Tests --no-build --filter $filter `
+        -e "ALUNDRA_DIALOGUE_TEST_EXPORT=$export" `
+        -e "ALUNDRA_MAP6_SIGN35_EXPECT_NATIVE=$expected" `
+        --logger 'console;verbosity=detailed'
+}
+```
+
+Retirer cette seule ligne et vérifier `git diff --exit-code 74ca9779 -- Alundra`.
+`Replay-Map6Sign35 1 $full` reconstruit alors le build restauré :
+**332 réussites et un seul échec**, la garde `Assert.Empty` native
+de 6/35, sur les deux F du tick 7. `Replay-Map6Sign35 0 $full`
+repasse les **333 tests**, dont le différentiel permanent 6/34,
+les bancs 7/8/12/15/16 et les 15 exclusions exactes, 6/35 et 358/12
+compris. Aucun changement de production, crochet de dispatch ou port livré.
+
+**Recette en jeu en attente (🧪)** : accès depuis une vraie entrée,
+rendus audio et visuel, branches actives, revisite et sauvegarde.
+
 ## Reproduire sans publier le rapport brut
 
 Dans PowerShell, depuis le dépôt, désigner l’export autorisé. Les
