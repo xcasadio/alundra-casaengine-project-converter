@@ -1591,6 +1591,71 @@ ne sont pas interchangeables. Le différentiel à construire doit :
   et mesurer l'ouverture/refus, le contrôle et l'absence de reprise
   parasite. Aucune entrée ne doit être activée dans ce bilan.
 
+## T2.2.40 : qualification des voisins et relais de 199 et 231
+
+**Aucun port.** Les deux menus partagés restent **non qualifiés pour
+activation**. L'export autorisé, lu sans modification, reconfirme les
+propriétaires au chargement, les préfab, les corps A/C/F et B et la
+première page du nœud partagé `Shared_S009`. Les 12 références de
+199 et les 13 de 231 sont résolues ; le parcours depuis ces racines ne
+trouve aucun des sites de naissance ou de réaffectation `0x2D`,
+`0x40`, `0x41`, `0x8A` ou `0x8B`. Cette absence ne prouve pas l'ordre
+des producteurs de flags ni la possibilité d'atteindre les acteurs.
+
+| Carte | Voisin interprété | Relais interprété | Locuteur exclu |
+| --- | --- | --- | --- |
+| 199 | `Entities/2/A,C,F:230` | `MapEvents/2/B:131` | `Entities/4/F:131` |
+| 231 | `Entities/3/A,C,F:131` | `MapEvents/3/B:132` | `Entities/4/F:132` |
+
+Le [harnais](../Alundra.Tests/Arcs/SharedMenuNeighborQualificationTests.cs)
+instancie les records depuis le tilemap, utilise le vrai interpréteur,
+le directeur Yarn, les tables d'objets de l'export et
+`WorldProxy.RunMapEventsPass`. Il cadence boîte → B → retrait du
+voisin marqué → A/C/F, sans charger la scène complète.
+
+- **A/C.** Les huit combinaisons de flag de chargement et de possession
+  distinguent le placement de la destruction. En 199, A teste le flag
+  avant la possession de l'objet 9 ; en 231, la possession de l'objet 5
+  suffit à détruire le voisin, avec un yield plutôt qu'une fin immédiate.
+  Les C attendent réellement leurs flags et repartent sur les cycles
+  alimentés par le harnais : aller/maintien/retour en 231, retour en
+  199. Les déplacements prennent le record 0 comme référence ; ils
+  ne déplacent ni ce record ni le locuteur 4.
+- **F/B.** Le relais attend encore au début du tick de F. F pose
+  uniquement le signal temporaire, verrouille le héros, fixe son
+  animation à 0 et marque seulement le voisin pour destruction.
+  B ouvre sa boîte en mode 1 32 ticks après F en 199 (attente
+  incluse), au tick suivant en 231. Le directeur traite la fermeture
+  scriptée, l'interpréteur accorde une fois l'objet puis libère le
+  contrôle, sans réouverture. À la revisite, le signal temporaire et
+  l'état B sont réinitialisés, l'objet est conservé et A élimine le
+  voisin déjà acquis dans l'état exercé.
+- **Candidat.** L'ouverture, la direction et le seul bit `MenuOpen`
+  concordent avant et après le relais et à la revisite. Pendant la
+  boîte réelle de B, une prise F injectée au niveau du harnais est
+  refusée sans continuation ; l'interaction suivante doit être une
+  nouvelle prise. Les traces restent legacy, sans capture ni ouverture
+  parasite.
+
+Build réussi, **615 tests sans export** et **217 tests sur export en
+lecture seule**, dont les dix nouveaux essais. **Jeu réel non
+exécuté (🧪)** : ni collisions, ni sélection du héros dans le monde
+complet, ni audio, ni les autres producteurs de flags ne sont validés
+par ces essais. Le relais suit la branche actuelle `0xBA` (CD non
+occupé) et le harnais ne mesure pas la durée de rendu de la boîte.
+En particulier, l'entrée F refusée est injectée après
+la sélection d'interaction ; ce n'est pas une preuve qu'elle soit
+proposable lorsque le héros est verrouillé.
+
+**Suite : qualification intégrée seulement.** Rejouer les producteurs
+de `0x83E9`/`0x83EA`/`0x83EB` en cadence complète avec le record 0
+et leurs B de carte : `199/MapEvents/1/B` et `199/Entities/0/C`,
+`231/MapEvents/2/B` et `231/Entities/0/C`. Prouver l'ordre réel des
+écritures/effacements et des passes C, la position accessible des deux
+locuteurs et la sélection du candidat avant et après le relais, puis
+à la revisite. Tant que les flags sont pilotés et la prise injectée
+dans le harnais, ne proposer aucun des deux ports.
+
 ## Reproduire sans publier le rapport brut
 
 Dans PowerShell, depuis le dépôt, désigner l’export autorisé. Les

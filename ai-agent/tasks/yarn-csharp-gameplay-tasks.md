@@ -497,6 +497,15 @@ Faire du `.yarn` la seule source d'auteur des dialogues et remplacer les événe
 - Résultat : huit natifs sur douze, quatre exclus interprétés. Différentiel à deux locuteurs réussi avant et après activation ; build réussi, 615 tests sans export et 207 sur export. [Preuves, recette manuelle et périmètre de qualification 199/231](../../docs/event-entry-census.md#t2239--f-du-record-2-de-la-carte-202).
 - Commit : `feat(gameplay): port the second map 202 dialogue owner`
 
+#### 🧪 T2.2.40 — Qualifier les voisins des deux menus partagés de 199 et 231
+
+- Préconditions : base `21008014`, worktree `yarn-csharp-gameplay` et export autorisé en lecture seule. Aucun lancement du jeu ou de l’éditeur, aucune copie d’asset ni publication de rapport brut.
+- Périmètre : `199/Entities/2/A,C,F:230`, relais `199/MapEvents/2/B:131` et candidat `199/Entities/4/F:131` ; `231/Entities/3/A,C,F:131`, relais `231/MapEvents/3/B:132` et candidat `231/Entities/4/F:132`.
+- Rejouer avec l’interpréteur les branches de chargement, l’attente C, la prise F et le relais B dans l’ordre des passes, puis vérifier les candidats avec et sans cette séquence, et à la revisite. Distinguer preuve de harnais, limites et recette en jeu.
+- Tests et documents seulement ; aucune activation ni modification moteur, sauvegarde, compagnon ou export. Aucun début de T2.3.
+- Résultat : build réussi, 615 tests sans export et 217 sur export. A/C/F et B prouvés dans le harnais avec portes C et prise pilotées ; les deux candidats restent non qualifiés. [Limites et prérequis de qualification intégrée](../../docs/event-entry-census.md#t2240--qualification-des-voisins-et-relais-de-199-et-231).
+- Commit : `test(gameplay): qualify legacy pickup relays beside shared menus`
+
 ### ⏳ T2.3 — Porter les comportements IA restants par famille
 
 - Objectif : remplacer la part d'IA qui dépend encore des programmes PSX, sans réécrire les handlers natifs qui conviennent.

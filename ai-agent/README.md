@@ -4,6 +4,7 @@ Plans d'exécution des chantiers menés par les agents IA, selon le modèle [pla
 Les plans plus anciens de ce dépôt sont dans `docs/plan-*.md` et y restent.
 
 Derniers lots du chantier Yarn/C# : [T2.2.37, 13 F partagés natifs sur 56](../docs/event-entry-census.md#t2237--quatre-f-partagés-avec-initialisation-a-interprétée) ; [T2.2.39, 8 F locaux sans orientation natifs sur 12](../docs/event-entry-census.md#t2239--f-du-record-2-de-la-carte-202). Recettes en jeu en attente (🧪).
+T2.2.40 : [qualification des relais de 199 et 231](../docs/event-entry-census.md#t2240--qualification-des-voisins-et-relais-de-199-et-231) en harnais ; producteurs et accès à vérifier, aucun port (🧪).
 
 | Fichier | Sujet | Reste à faire |
 |---|---|---|
