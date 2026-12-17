@@ -42,6 +42,7 @@ T2.2.82 : [différentiel du record 7 de la carte 20](../docs/event-entry-census.
 T2.2.83 : [seul le F du record 7 de la carte 20 devient natif](../docs/event-entry-census.md#t2283--seul-le-f-du-record-7-de-la-carte-20-devient-natif) ; différentiel permanent, 27 natifs sur 56 et 29 exclusions. Recette en jeu en attente (🧪) ; qualification d'un panneau de la carte 13 bornée sur l'export, non exercée.
 T2.2.84 : [première prise du record 21 de la carte 13 au pad](../docs/event-entry-census.md#t2284--première-prise-au-pad-du-record-21-de-la-carte-13), avec naissance du record 27 et `T0` posé ; autres branches non qualifiées, aucun port proposé et recette en jeu en attente (🧪).
 T2.2.85 : [attaque du record 27 de la carte 13](../docs/event-entry-census.md#t2285--attaque-du-record-27-sous-b130-de-la-carte-13) au vrai pad, `G1714` posé par `B:130`, panneau relu et ronce non recréée à la revisite reconstruite. `C:147` reste à qualifier ; aucun port, recette en jeu en attente (🧪).
+T2.2.86 : [lancer de bombe et retombée du record 20 de la carte 13](../docs/event-entry-census.md#t2286--naissance-et-retombée-du-record-20-sous-c147-de-la-carte-13), puis prise du panneau avec `T0` posé et `G1714` clair. Combinaison des branches non rejouée, aucun port, recette en jeu en attente (🧪).
 
 | Fichier | Sujet | Reste à faire |
 |---|---|---|

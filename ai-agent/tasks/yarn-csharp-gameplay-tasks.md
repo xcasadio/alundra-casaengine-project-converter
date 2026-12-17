@@ -824,6 +824,13 @@ Faire du `.yarn` la seule source d'auteur des dialogues et remplacer les événe
 - Garder la première prise et les régressions ciblées. Ne pas qualifier `C:147` ni porter le F sur ce seul résultat. Aucun changement de production ni lancement du jeu ou de l'éditeur.
 - Validation : build et 410 tests ciblés réussis. Naissance du record 27 à 0, tir au pad à 4, `0x87=1` et mise de `G1714` à 21. Prise du panneau à 67 puis disparition de la ronce à 182 ; à la revisite reconstruite avec le drapeau observé, pas de naissance et prise à 2. [Mesures, limites et reproduction](../../docs/event-entry-census.md#t2285--attaque-du-record-27-sous-b130-de-la-carte-13). Seule la dépendance de `C:147` au record 20 reste proposée pour une qualification distincte, sans port ; recette en jeu en attente.
 
+#### 🧪 T2.2.86 — Qualifier la dépendance de C:147 au record 20 de la carte 13
+
+- Départ `aa793ce7`. Choisir une pose de lancer bornée à partir des cellules de l'export en lecture seule. Au vrai pad, vérifier le prédicat `0x95 @670` puis la naissance `0x8B @689` et le cycle du record 20, ou noter le premier écart dans la borne.
+- Si le cycle est rejoué, reprendre physiquement le seul panneau 21 et reconstruire une revisite seulement si les observations le justifient. Relever `T0` et `G1714` sans remplacer leurs producteurs ; ne pas assimiler les branches isolées à un parcours combiné.
+- Garder les deux régressions précédentes et la limite du résolveur des anciens bancs. Build et tests ciblés ; aucun port, changement de production ni lancement de jeu ou d'éditeur.
+- Validation : build et 411 tests ciblés réussis. Depuis `(84,584,96)`, le lancer au pad satisfait `0x95 @670` à 265, crée le record 20 à 290 et termine `C:147` après retombée à 318. Prise legacy 720/723 à 323 avec le cœur au sol, `T0` posé par `B:129`, ronce présente et `G1714` clair. [Trajet, mesures et limites](../../docs/event-entry-census.md#t2286--naissance-et-retombée-du-record-20-sous-c147-de-la-carte-13). Branches isolées ; seule leur combinaison au pad est proposée comme suite, sans port. Recette en jeu en attente.
+
 ### ⏳ T2.3 — Porter les comportements IA restants par famille
 
 - Objectif : remplacer la part d'IA qui dépend encore des programmes PSX, sans réécrire les handlers natifs qui conviennent.

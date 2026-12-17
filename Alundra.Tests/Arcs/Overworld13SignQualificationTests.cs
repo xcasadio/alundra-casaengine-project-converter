@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using Alundra.Ai.Items;
 using Alundra.Cameras;
 using Alundra.Combat;
 using Alundra.Dialogues;
@@ -17,6 +18,7 @@ using Alundra.Tests.Support;
 using CasaEngine.Framework.Assets;
 using CasaEngine.Framework.Assets.TileMap;
 using CasaEngine.Framework.Dialogue.Yarn;
+using Microsoft.Xna.Framework;
 using Xunit;
 using Xunit.Abstractions;
 using Control = Alundra.Session.GameState.PlayerControlBits;
@@ -33,6 +35,179 @@ public sealed class Overworld13SignQualificationTests(ITestOutputHelper output)
     private const int X = 828, Y = 808, Z = 32;
     private const int FireRod = 16, Fireball = 11;
     private const int ShotX = 192, ShotY = 768, ShotZ = 32, ShotBudget = 60;
+    private const int BombItem = 0x23, BombSprite = 2, BombX = 84, BombY = 584, BombZ = 96;
+    private const int BombDeadline = 380, RockBirthPc = 689, RockEndPc = 716;
+
+    [Fact]
+    public void Map13BombSpawnsTheRockChildAndThePanelStillOpens()
+    {
+        var export = DialogueTestAssets.FindExportRoot();
+        var (document, _) = DialogueTestAssets.LoadExportedMap(export, 13);
+        Assert.Equal(RockPc, document.EventCodesCTable[147 & 0x7f]);
+        Assert.Equal(new[] { 0x95, 4, 36, 6, 3, 3, 2, 8, 8, 3 }, document.Codes[PredicatePc..(PredicatePc + 10)]);
+        Assert.Equal(new[] { 0x8b, 0x80, RockChild, 0, 0, 0, 0, 0, 0 }, document.Codes[RockBirthPc..(RockBirthPc + 9)]);
+        var page = ReadPanel(export, document);
+        using var arc = Enter(export, (BombX, BombY, BombZ), []);
+        Assert.False(IsFlagSet(AreaFlag));
+        Assert.False(IsFlagSet(MapFlag));
+        Assert.Null(arc.EntityByRecord(RockChild));
+        Assert.Equal(10, ArcRun.State.PlayerStats.Hp);
+        var rock = Assert.IsType<EntityScriptProxy>(arc.EntityByRecord(Rock));
+        Assert.Equal(147, rock.ProgramIndexes[C]);
+        var field = arc.Proxy.CollisionField;
+        Assert.NotNull(field);
+        foreach (var (column, row) in new[] { (3, 34), (3, 35), (3, 36), (4, 36), (5, 36) })
+        {
+            var center = new Vector3(column * 24 + 12, row * 16 + 8, BombZ);
+            Assert.True(field.TryReadBinaryCell(column, row, out int height, out int walkability));
+            Assert.Equal((BombZ / 16, 0), (height, walkability));
+            Assert.True(field.TrySampleGround(center, 0, out var surface) && surface.IsWalkable && surface.GroundHeight == BombZ);
+        }
+
+        var checks = new List<(int Tick, int Result)>();
+        var landChecks = new List<(int Tick, int Result, int Matches, double Height, double Terrain)>();
+        EntityScriptProxy? bomb = null, child = null;
+        arc.OnInstruction = step =>
+        {
+            if (step is { Slot: C, ProgramStart: RockPc, Pc: PredicatePc, Opcode: 0x95 })
+            {
+                checks.Add((step.Frame, rock.EventProgramState.Result));
+                if (rock.EventProgramState.Result != 0)
+                {
+                    var attacker = Assert.Single(arc.Entities, e => e.SpriteType == BombSprite);
+                    Assert.Same(bomb, attacker);
+                    output.WriteLine($"C:147 @670 true at {step.Frame}: bomb {Position(attacker)}, box {Box(attacker)}, "
+                        + $"{attacker.Status}, fuse {BombAi.Fuse(attacker)}.");
+                    Assert.Equal(EntityStatus.Deactivated, attacker.Status);
+                    Assert.Equal(-1, BombAi.Fuse(attacker));
+                    Assert.Equal((125.34375, 584d, 96d), Position(attacker));
+                    Assert.True(HitOpcodes.AnyAttackerInRectangle([attacker], null, 0x808, 3,
+                        96 << 16, 576 << 16, 96 << 16, 72 << 16, 48 << 16));
+                }
+            }
+            else if (step is { Slot: C, ProgramStart: RockPc, Pc: RockBirthPc, Opcode: 0x8b })
+            {
+                Assert.Null(child);
+                child = Assert.IsType<EntityScriptProxy>(arc.EntityByRecord(RockChild));
+                output.WriteLine($"C:147 @689 at {step.Frame}: record {RockChild}, type {child.SpriteType}, "
+                    + $"{child.Status} at {Position(child)}, parent is rock: {ReferenceEquals(child.ParentEntity, rock.LogicContextEntity)}.");
+                Assert.Equal(EntityStatus.Loaded, child.Status);
+                Assert.Same(rock.LogicContextEntity, child.ParentEntity);
+            }
+            else if (child is not null && step is { Slot: C, ProgramStart: RockPc, Pc: 708, Opcode: 0x8d })
+            {
+                int matches = EntitySearchService.GetMatchingEntitiesBySearchType(rock, 0x89, arc.Entities).Count;
+                landChecks.Add((step.Frame, rock.EventProgramState.Result, matches, Position(child).Z, Pixels(child.TerrainHeight)));
+            }
+        };
+        for (int tick = 0; tick < 3; tick++)
+        {
+            arc.OneFrame();
+            Assert.True(Position(arc.Hero) == (BombX, BombY, BombZ)
+                && arc.Hero.IsOnGround == 1 && arc.Hero.TerrainHeight == BombZ << 16,
+                $"Sample {arc.Frame}: hero {Position(arc.Hero)}, terrain {Pixels(arc.Hero.TerrainHeight)}, ground {arc.Hero.IsOnGround}.");
+        }
+
+        arc.Give(BombItem);
+        arc.SetItem(BombItem);
+        BombRelayPad.Walk(arc, PadState.Right, 3);
+        Assert.Equal(24u, arc.Hero.TargetDirection);
+        Assert.Equal(6, arc.Frame);
+        output.WriteLine($"Circle at {arc.Frame}: hero {Position(arc.Hero)}, floor {Pixels(arc.Hero.FloorHeight)}.");
+        arc.Press(PadState.Circle);
+        bomb = Assert.Single(arc.Entities, e => e.SpriteType == BombSprite);
+        Assert.Same(bomb, arc.Hero.CarriedEntity?.GameplayProxy);
+        arc.RunUntil(() => arc.Hero.TargetAnimationId == 12 || arc.Frame >= 100, "hero is ready to throw the bomb");
+        Assert.Equal(12u, arc.Hero.TargetAnimationId);
+        Assert.Equal(43, arc.Frame);
+        output.WriteLine($"Square + Right at {arc.Frame}: hero {Position(arc.Hero)}.");
+        arc.HoldDirections(PadState.Right);
+        arc.Press(PadState.Square);
+        arc.ReleaseDirections();
+        arc.RunUntil(() => arc.Hero.CarriedEntity == null || arc.Frame >= 100, "pad releases the bomb");
+        Assert.Null(arc.Hero.CarriedEntity);
+        Assert.Same(arc.Hero, bomb.ThrownBy);
+        Assert.Equal((44, (91.59375, 584d, 132d)), (arc.Frame, Position(bomb)));
+        output.WriteLine($"Released at {arc.Frame}: bomb {Position(bomb)}.");
+        BombRelayPad.Walk(arc, PadState.Up, 48);
+        output.WriteLine($"North retreat at {arc.Frame}: hero {Position(arc.Hero)}.");
+        BombRelayPad.Walk(arc, PadState.Right, 55);
+        output.WriteLine($"East retreat at {arc.Frame}: hero {Position(arc.Hero)}.");
+
+        int explosion = -1;
+        var flight = new List<(int Sample, double Z, int Ground)>();
+        while (arc.Frame < BombDeadline && !arc.Has(C, RockEndPc, 0xff))
+        {
+            // The heart is aimed at the hero before the first Left tick.
+            if (arc.Frame == 292)
+            {
+                arc.HoldDirections(PadState.Left);
+            }
+            else if (arc.Frame == 322)
+            {
+                arc.ReleaseDirections();
+            }
+
+            arc.OneFrame();
+            if (explosion < 0 && bomb.Status == EntityStatus.Deactivated && BombAi.Fuse(bomb) == -1)
+            {
+                explosion = arc.Frame;
+                output.WriteLine($"Explosion at sample {explosion}: bomb {Position(bomb)}, box {Box(bomb)}.");
+            }
+
+            if (child is not null && ReferenceEquals(child, arc.EntityByRecord(RockChild)))
+            {
+                flight.Add((arc.Frame, Position(child).Z, child.IsOnGround));
+            }
+        }
+        arc.ReleaseDirections();
+
+        output.WriteLine($"At {arc.Frame}: hero {Position(arc.Hero)}, bomb {bomb.Status} at {Position(bomb)}, box {Box(bomb)}, "
+            + $"fuse {BombAi.Fuse(bomb)}; {checks.Count} C:147 checks, {checks.Count(c => c.Result == 1)} true; {Dependencies(arc)}.");
+        var positive = Assert.Single(checks, check => check.Result != 0);
+        Assert.Equal((248, 264, (265, 1)), (explosion, checks.Count, positive));
+        Assert.NotNull(child);
+        var relay = arc.Trace.Where(t => t is { Slot: C, ProgramStart: RockPc, Pc: >= RockBirthPc }).ToArray();
+        output.WriteLine("C:147 relay: " + string.Join("; ", relay.GroupBy(s => (s.Pc, s.Opcode))
+            .Select(g => $"{g.Key.Opcode:X2} @{g.Key.Pc}: {g.Count()} hit(s), ticks {g.First().Frame}..{g.Last().Frame}")));
+        output.WriteLine($"C:147 @708: first {landChecks.FirstOrDefault()}, last {landChecks.LastOrDefault()}; "
+            + $"dialogue {DialogueDirector.Instance.IsOpen}, control {ArcRun.State.PlayerControlFlags}, HP {ArcRun.State.PlayerStats.Hp}.");
+        output.WriteLine($"Child samples: first {flight.FirstOrDefault()}, apex {flight.MaxBy(s => s.Z)}, last {flight.LastOrDefault()}.");
+        Assert.Equal(new[] { (290, 0x8b), (291, 0x5b), (291, 0x5e), (318, 0x59), (318, 0xff) },
+            relay.Where(t => t.Pc is RockBirthPc or 699 or 703 or 713 or RockEndPc).Select(t => (t.Frame, t.Opcode)));
+        Assert.Equal((318, 1, 1, 96d, 96d), Assert.Single(landChecks, check => check.Result != 0));
+        Assert.Equal(27, landChecks.Count);
+        Assert.Same(child, arc.EntityByRecord(RockChild));
+        Assert.Equal(115, child.SpriteType);
+        Assert.Equal((299, 178d, 0), flight.MaxBy(sample => sample.Z));
+        Assert.Equal((318, 96d, 1), flight.First(sample => sample.Ground == 1));
+        Assert.Equal((319, 96d, 1), flight[^1]);
+        Assert.Equal((163d, 550d, 96d), Position(child));
+        Assert.False(DialogueDirector.Instance.IsOpen);
+        Assert.Equal(9, ArcRun.State.PlayerStats.Hp);
+        Assert.DoesNotContain(arc.Trace, step => step.Slot == F);
+        Assert.False(IsFlagSet(MapFlag));
+        Assert.Contains(arc.Trace, step => step is { Frame: 0, Slot: B, ProgramStart: 124, Pc: 129, Opcode: 0x2d });
+        var bramble = Assert.IsType<EntityScriptProxy>(arc.EntityByRecord(MapChild));
+        Assert.Equal((EntityStatus.Normal, (192d, 720d, 32d)), (bramble.Status, Position(bramble)));
+        Assert.True(IsFlagSet(AreaFlag));
+        var areaWrite = Assert.Single(arc.Trace, step => step is { Slot: B, ProgramStart: 80, Pc: 92, Opcode: 0x05 });
+        Assert.Equal(2, areaWrite.Frame);
+        output.WriteLine($"B:129 @92 sets T0 at tick {areaWrite.Frame}; G1714 remains clear.");
+        arc.OnInstruction = null;
+        bool IsIdle() => arc.Hero.TargetAnimationId == 0 && arc.Hero.FinalForceX == 0 && arc.Hero.FinalForceY == 0;
+        arc.RunUntil(() => IsIdle() || arc.Frame >= BombDeadline, "hero is idle before the supplied panel approach");
+        Assert.True(IsIdle());
+        output.WriteLine($"Supplied panel pose after the hero settles at sample {arc.Frame}.");
+        arc.PlaceHero(X, Y, Z);
+        Assert.Equal((323, 438, 439), TakePanel(arc, page));
+        Assert.Same(child, arc.EntityByRecord(RockChild));
+        Assert.Equal((EntityStatus.Normal, (163d, 550d, 96d), 1), (child.Status, Position(child), child.IsOnGround));
+        Assert.Same(bramble, arc.EntityByRecord(MapChild));
+        Assert.False(IsFlagSet(MapFlag));
+        Assert.DoesNotContain(arc.Trace, step => step is { Slot: B, ProgramStart: 124, Pc: 138, Opcode: 0x05 });
+        Assert.Empty(arc.SkippedOrExceeded);
+    }
 
     [Fact]
     public void Map13FireRodSetsTheMapFlagAndThePanelStillOpensOnThisVisitAndRevisit()

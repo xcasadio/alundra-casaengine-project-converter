@@ -4699,11 +4699,88 @@ ne prend pas l'export explicite de ce worktree.
 **Suite bornée, non exercée :** chercher séparément un vrai
 lancer de bombe dans le volume de `C:147 @670` et vérifier
 si `0x8B @689` crée le record 20 puis si ce nouvel état
-affecte la prise du panneau. Le parcours de feu ci-dessus
+affecte la prise du panneau ([T2.2.86](#t2286--naissance-et-retombée-du-record-20-sous-c147-de-la-carte-13)).
+Le parcours de feu ci-dessus
 ne déclenche pas ce site et ne le qualifie pas. Aucun port
 proposé sur la seule branche de `B:130`, aucun changement
 de production, aucun jeu ni éditeur lancé. **Recette en jeu
 en attente (🧪).**
+
+## T2.2.86 : naissance et retombée du record 20 sous C:147 de la carte 13
+
+Sur l'export en lecture seule, `13/Entities/19/C:147 @664`
+contient `95 04 24 06 03 03 02 08 08 03` à 670. Le volume
+part de `(96,576,96)` et mesure `(72,48,72)` ; le masque
+`0x808` et le type 3 sélectionnent l'attaque de bombe
+(nibble 4). Lues dans `AlundraCells`, les cellules `(3,36)`,
+`(4,36)` et `(5,36)` ont hauteur 6 (Z=96) et `walkability=0`
+sur la ligne de lancer. Le bloc est plus haut, à
+`(132,600,160)`. En retrait, les cellules `(3,35)` et `(3,34)`
+restent praticables à Z=96. Le banc vérifie ces cellules
+dans le champ de collision chargé et tient la pose
+`(84,584,96)` pendant trois ticks neutres avant le lancer.
+
+### Lancer et cycle au vrai pad
+
+Le banc fournit la pose et l'objet bombe `0x23`, puis le
+sélectionne. Trois ticks Droite, Rond au tick 6 et
+Carré+Droite au tick 43 suffisent ; la bombe est libérée à
+l'échantillon 44 à `(91,59375 ; 584 ; 132)`. Après 48 ticks
+Haut puis 55 Droite, le héros s'arrête au nord-est du jet.
+Il se décale à gauche à partir du tick 292, après que le
+script a orienté le cœur vers lui. Aucun résultat, contact,
+spawn, drapeau ni F n'est injecté. Attente du cycle bornée
+à l'échantillon 380.
+
+| Tick ou échantillon | Observation |
+|---|---|
+| 248 (échantillon) | La mèche passe à -1 ; la bombe se désactive à `(125,34375 ; 584 ; 96)`. |
+| 265 | Seul résultat vrai sur 264 contrôles `0x95 @670`. La boîte stockée de cette bombe part de `(117,34375 ; 580 ; 96)` et répond au volume. |
+| 290 | `0x8B @689` crée le record 20, cœur de type 115, `Loaded` à `(132,600,160)`, parenté au bloc. |
+| 291–318 | `0x5B @699` et `0x5E @703` lancent le vol à 291 ; sommet Z=178 à l'échantillon 299, premier sol Z=96 à 318. Sur les 27 lectures de `0x8D @708`, seule celle du tick 318 est vraie, puis `0x59 @713` et `0xFF @716` terminent le relais au même tick. |
+
+Sans le décalage après l'impulsion, l'essai avec le même
+lancer et le même retrait s'arrête à `0x00 @707` au tick
+314, après un contrôle de sol faux à Z=125,5. À la borne 380,
+le cœur est en l'air à Z=118, avec `MenuOpen` actif et sans
+trace des PC 713/716. Avec le décalage, le cœur reste
+non collecté à `(163,550,96)` et le héros a 9 PV (10 au
+départ), sans menu de collecte.
+
+### Panneau après la retombée
+
+`B:130 @129` crée normalement la ronce (record 27) au tick
+0. Elle reste présente et `G1714` reste clair (aucun
+`0x05 @138`). `B:129` pose `T0` par `0x05 @92` au tick 2.
+Le banc attend que le héros soit à l'arrêt, puis fournit
+la pose ouest `(828,808,32)` à l'échantillon 321 : pas de
+trajet continu entre le bloc et le panneau. Deux ticks
+Droite puis Carré sélectionnent seulement le record 21.
+La page `Shared_S036_p0` ouvre `MenuOpen` sans `MessageBox`,
+avec direction 0 et traces legacy 720/723 au tick 323 ;
+fermeture au pad à 438 et contrôle libre à 439. Le cœur
+est encore au sol et la ronce reste présente.
+
+Ce parcours ne pose pas `G1714` : pas de revisite
+reconstruite supplémentaire avec ce drapeau clair, la
+première prise couvrant déjà cet état initial. La
+revisite avec `G1714` de T2.2.85 reste une
+régression distincte. Les deux branches positives n'ont
+pas été combinées sur une même visite.
+
+Reprendre le build et la commande `Overworld13SignQualificationTests`
+de [T2.2.84](#t2284--première-prise-au-pad-du-record-21-de-la-carte-13)
+avec le logger détaillé. **Build et 411 tests ciblés
+réussis**, dont les deux régressions précédentes. Les 17 essais complémentaires
+`BallProductionTests` et `FireSwitchRegressionTests` ne
+sont pas relancés ; leur ancien résolveur n'accepte pas
+l'export explicite, comme constaté en T2.2.85.
+
+**Suite bornée, non exercée :** rejouer les deux producteurs
+au pad sur une même instance, vérifier que les deux cycles
+et la prise du panneau coexistent avec `G1714` produit par
+le feu. Aucun port, aucun changement de production, aucune
+autre carte modifiée. **Recette en jeu en attente (🧪).**
 
 ## Reproduire sans publier le rapport brut
 
