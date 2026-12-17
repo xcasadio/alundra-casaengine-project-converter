@@ -2830,6 +2830,72 @@ entre les deux zones et le contact à cette pose ne sont pas
 démontrés par les cellules exportées. Aucun test de parcours
 ni activation du panneau est dans ce lot.
 
+## T2.2.60 : qualification au pad du panneau est de 407
+
+Sur l'export autorisé, le record 1 est un panneau de type 254 à
+`(924,552,96)`. Sa racine `F:130` mène au PC 216 et au corps
+`0D 13 00 FF` (opérande partagé `0x13`, mode 0 sans rotation).
+Le test vérifie `Shared_S019` dans la source et le programme Yarn
+compilé, et tire la page attendue de `line:Shared_S019_p0`.
+Le dispatch du monde est celui par défaut : le panneau ouest
+reste natif et le panneau est reste interprété.
+
+Depuis la pose **fournie** `(928,570,96)`, le pad Haut déplace le
+héros jusqu'à `(928,567,96)` en trois ticks. Le compteur de blocage
+augmente et l'entité de collision est le **record 1**. Le front de
+Carré verrouille ce même record, sans redirection vers une autre
+entité logique, et déclenche précisément `0x0D @216` puis
+`0xFF @219` au slot F. Les trois prises donnent la même page et
+exactement `MenuOpen` (pas `MessageBox`), sans changement de
+direction du panneau (0). Le pad ferme le dialogue ; le tick
+suivant confirme le contrôle à zéro sans réouverture.
+
+| Prise au panneau est | Tick de Carré et de F | Dialogue fermé | Contrôle libre vérifié |
+|---|---:|---:|---:|
+| Avant le lancer | 3 | 122 | 123 |
+| Après la fin de `C:136` | 442 | 561 | 562 |
+| Revisite reconstruite, sans lancer | 3 | 122 | 123 |
+
+Entre les deux premières prises, le harnais place le héros à
+`(390,520,96)` et fournit la bombe virtuelle `0x23`. Le pad
+effectue la prise, le lancer à l'est et la retraite vers
+`(297,520,96)`. La bombe est relâchée à `(397,520,132)` et
+explose à `(431,520,96)`. Le `C:136` du record 8 détecte
+l'explosion avec `0x95 @162` au tick 385. Il crée le record 9
+avec `0x8B @181` au tick 410 à `(420,504,160)`. Après l'impulsion
+`0x5E @195`, `0x8D @200` valide la retombée au tick 438 à
+`(340,514,96)` et le script se termine au PC 208. Le même record est
+toujours présent après la deuxième lecture, sans hausse de la
+bourse au cours du relais. Aucune collision, instruction F ou
+naissance n'est injectée. Sur la revisite, le héros est aussi
+positionné au point de lancer, mais sans bombe : 403 évaluations
+fausses du prédicat, aucune naissance. `B:129` reste tracé et le
+différentiel permanent du panneau ouest reste couvert.
+
+Reprendre `$export` de T2.2.57 en lecture seule :
+
+```powershell
+dotnet build .\alundra-casaengine-project-converter.slnx --nologo -v:q --no-restore -clp:ErrorsOnly
+if ($LASTEXITCODE) { throw 'Compilation échouée' }
+dotnet test .\Alundra.Tests --no-build -e "ALUNDRA_DIALOGUE_TEST_EXPORT=$export" `
+    --filter 'FullyQualifiedName~CoastSignQualificationTests' --logger 'console;verbosity=detailed'
+```
+
+Le build et les **400 tests ciblés** du filtre T2.2.57 passent.
+Les 20 natifs sur 56 et les 36 exclusions de T2.2.59 ne
+changent pas ; aucun port et aucun changement sur 9, 20 ou 242.
+Le replay permet de proposer un **différentiel séparé**, avec
+activation temporaire du seul `407/Entities/1/F:130` puis retrait.
+
+**Recette en jeu en attente (🧪).** Les déplacements au pad sont
+mesurés localement, pas le trajet continu depuis l'entrée, entre
+le panneau et le relais, ni à travers une transition. La revisite
+recrée la scène sans sauvegarde. En jeu, relever le chemin depuis
+l'entrée, la lecture et la fermeture du panneau est avant et
+après le lancer, puis la collecte et l'état après une vraie
+sortie et un retour. Le harnais ne prouve ni la collecte, ni
+la persistance, ni le rendu. Aucun jeu ou éditeur n'a été lancé.
+
 ## Reproduire sans publier le rapport brut
 
 Dans PowerShell, depuis le dépôt, désigner l’export autorisé. Les

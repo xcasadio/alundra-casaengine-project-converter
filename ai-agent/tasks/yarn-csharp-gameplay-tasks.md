@@ -640,6 +640,13 @@ Faire du `.yarn` la seule source d'auteur des dialogues et remplacer les événe
 - Recompter la famille sur export en lecture seule. Build et régressions ciblées ; recette en jeu en attente. Évaluer statiquement un lot distinct pour le panneau est sans l'activer ni élargir le test ; 9, 20 et 242 restent inchangées.
 - Validation : build et 399 tests ciblés réussis, différentiel permanent et 20 natifs sur 56 avec 36 exclusions exactes. [Procédure et limites](../../docs/event-entry-census.md#t2259--seul-le-f-du-panneau-ouest-de-407-devient-natif). Le panneau est a une approche sud mesurée sur export ; sa qualification au pad reste un lot distinct sans port.
 
+#### 🧪 T2.2.60 — Qualifier le panneau est de 407 sans activation
+
+- Départ `0edd4ab9`. Reconfirmer `407/Entities/1/F:130 → Shared_S019` et éprouver d'abord l'approche sud depuis `(928,570,96)`, le contact avec le record 1 et `F @216/219` après Carré.
+- Si cette prise fonctionne, réutiliser le replay de Coast pour les prises avant/après `C:136` et à la revisite, et pour le témoin sans naissance. Conserver le différentiel permanent du panneau ouest ; n'activer aucun tuple.
+- Build et régressions ciblées. Distinguer déplacements fournis, chemin réellement parcouru et recette en jeu. 9, 20 et 242 restent inchangées.
+- Validation : build et 400 tests ciblés réussis. L'approche sud au pad atteint le record 1 en trois ticks ; les trois prises interprétées conservent la page, `MenuOpen`, la direction et la restitution du contrôle. Le record 9 naît et retombe ; le témoin ne le crée pas. [Mesures, procédure et limites](../../docs/event-entry-census.md#t2260--qualification-au-pad-du-panneau-est-de-407). Différentiel temporaire proposé dans un lot distinct ; recette en jeu en attente.
+
 ### ⏳ T2.3 — Porter les comportements IA restants par famille
 
 - Objectif : remplacer la part d'IA qui dépend encore des programmes PSX, sans réécrire les handlers natifs qui conviennent.
