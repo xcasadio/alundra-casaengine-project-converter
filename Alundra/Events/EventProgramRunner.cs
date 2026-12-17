@@ -532,6 +532,61 @@ public sealed partial class EventProgramRunner : IEventProgramRunner
         }
     }
 
+    private bool IsPlayerInArea(int minX, int maxX, int minY, int maxY, int minZ, int maxZ)
+    {
+        if (_worldContext.PlayerEntity is not { } player)
+        {
+            LogDegradedNoPlayerOpcodeOnce(0x3B, "CheckPlayerInArea");
+            return false;
+        }
+
+        return player.TileX >= minX && player.TileX <= maxX
+            && player.TileY >= minY && player.TileY <= maxY
+            && player.TileZ >= minZ && player.TileZ <= maxZ;
+    }
+
+    private void PlayScriptSound2(int soundId)
+    {
+        if (_worldContext.SoundPlayer is { } soundPlayer)
+        {
+            soundPlayer.PlaySfx(soundId);
+        }
+        else
+        {
+            LogDegradedOpcodeOnce(0xBD, "PlaySound2", "sound system");
+        }
+    }
+
+    private void SetScriptCellBits(int x, int y, int walkabilityMask, int groundPropertyMask, bool set)
+    {
+        if (_worldContext.CellMutator is not { } mutator)
+        {
+            LogDegradedCellOpcodeOnce(set ? 0x54 : 0x55, set ? "SetWalkable" : "SetUnwalkable");
+            return;
+        }
+
+        if (set)
+        {
+            mutator.SetCellBits(x, y, walkabilityMask, groundPropertyMask);
+        }
+        else
+        {
+            mutator.ClearCellBits(x, y, walkabilityMask, groundPropertyMask);
+        }
+    }
+
+    private void CopyScriptTiles(int srcX, int srcY, int width, int height, int dstX, int dstY)
+    {
+        if (_worldContext.CellMutator is { } mutator)
+        {
+            mutator.CopyCellRectangle(srcX, srcY, width, height, dstX, dstY);
+        }
+        else
+        {
+            LogDegradedCellOpcodeOnce(0x85, "ChangeAreaTileProperties");
+        }
+    }
+
     private bool IsScenarioFlagSet(uint flag) => (_gameState.GetFlag(flag) & ScenarioFlagMask(flag)) != 0;
 
     private void SetScenarioFlag(uint flag, bool set)
@@ -1307,15 +1362,7 @@ public sealed partial class EventProgramRunner : IEventProgramRunner
                        // own doc for the resolution/playback mechanics. SoundPlayer null (no
                        // AudioSystemComponent for this world, or the intro trace harness's own
                        // neutralization twin) -> degraded no-op, same shape as 0x54 below.
-                if (_worldContext.SoundPlayer is { } playSound2Player)
-                {
-                    playSound2Player.PlaySfx((v[2] << 8) | v[1]);
-                }
-                else
-                {
-                    LogDegradedOpcodeOnce(0xBD, "PlaySound2", "sound system");
-                }
-
+                PlayScriptSound2((v[2] << 8) | v[1]);
                 return 3;
 
             case 0xBE: // Stop sound 2 - Script_190_0BE (E20.g5c, D-G5C-1): the handler 0x80041C6C calls StopSoundEffect (0x80049634) with the same two-byte id as 0xBD's
@@ -1473,29 +1520,13 @@ public sealed partial class EventProgramRunner : IEventProgramRunner
                        // CellStore.SetCellBits's own doc for the exact clamp/index derivation.
                        // CellMutator null (no CellStore installed for this world) -> degraded
                        // no-op, same shape as 0xBD above.
-                if (_worldContext.CellMutator is { } setBitsMutator)
-                {
-                    setBitsMutator.SetCellBits(v[1], v[2], v[3], v[4]);
-                }
-                else
-                {
-                    LogDegradedCellOpcodeOnce(0x54, "SetWalkable");
-                }
-
+                SetScriptCellBits(v[1], v[2], v[3], v[4], set: true);
                 return 5;
 
             case 0x55: // Set unwalkable - Script_85_055 (EntityEventHandlers.cs:1623-1654): same clamp as
                        // 0x54 above, AND's the COMPLEMENT of v[3]/v[4] into (Walkability, GroundProperty)
                        // instead (bit clear).
-                if (_worldContext.CellMutator is { } clearBitsMutator)
-                {
-                    clearBitsMutator.ClearCellBits(v[1], v[2], v[3], v[4]);
-                }
-                else
-                {
-                    LogDegradedCellOpcodeOnce(0x55, "SetUnwalkable");
-                }
-
+                SetScriptCellBits(v[1], v[2], v[3], v[4], set: false);
                 return 5;
 
             case 0x85: // Set map tiles - Script_133_085 (EntityEventHandlers.cs:2440-2444): port of
@@ -1503,15 +1534,7 @@ public sealed partial class EventProgramRunner : IEventProgramRunner
                        // CellStore.CopyCellRectangle's own doc for the exact field list and the
                        // documented no-clamp deviation (the original's own bounds check is a debug-only
                        // trap, not a guard).
-                if (_worldContext.CellMutator is { } copyRectMutator)
-                {
-                    copyRectMutator.CopyCellRectangle(v[1], v[2], v[3], v[4], v[5], v[6]);
-                }
-                else
-                {
-                    LogDegradedCellOpcodeOnce(0x85, "ChangeAreaTileProperties");
-                }
-
+                CopyScriptTiles(v[1], v[2], v[3], v[4], v[5], v[6]);
                 return 7;
 
             case 0xAF: // Begin fade transition with color - Script_175_0AF (E10.b, docs/plan-e10-fondu.md):
@@ -1828,19 +1851,7 @@ public sealed partial class EventProgramRunner : IEventProgramRunner
                        // this world -> Result = 0, degraded no-op (once-logged warning) - the same
                        // "nothing to search" shape every other player-dependent path in this runner
                        // already falls back to (see case 0x27 above).
-                if (_worldContext.PlayerEntity is { } areaPlayer)
-                {
-                    state.Result = areaPlayer.TileX >= v[1] && areaPlayer.TileX <= v[2]
-                        && areaPlayer.TileY >= v[3] && areaPlayer.TileY <= v[4]
-                        && areaPlayer.TileZ >= v[5] && areaPlayer.TileZ <= v[6]
-                        ? 1 : 0;
-                }
-                else
-                {
-                    state.Result = 0;
-                    LogDegradedNoPlayerOpcodeOnce(0x3B, "CheckPlayerInArea");
-                }
-
+                state.Result = IsPlayerInArea(v[1], v[2], v[3], v[4], v[5], v[6]) ? 1 : 0;
                 return 7;
 
             case 0x2F: // Check pad buttons - Script_47_02F (EntityEventHandlers.cs:1047-1069): NOT a

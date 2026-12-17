@@ -187,7 +187,7 @@ Références dans `alundra-datas-analyser/AlundraTools/AlundraEngine/`.
   `Parameters[1] = 0`, `CodeIndex++`, fin (reprise à l'instruction suivante au prochain appel) ; handler
   renvoyant 0 ⇒ suspension (`:304-377`). `g_clearProgramState` remet `Codes = null` (`:345-363`,
   `:380-389`).
-- FAIT (annexe A, trace §0) : le programme B 129 est la cinématique ; B 130-133 sont les quatre portes
+- FAIT (annexe A, trace §0) : le programme B 129 est la cinématique ; [B 130-133 sont les quatre écoutilles](ship-doors-389.md)
   (0x3B zone joueur → 0x85 animation de tuiles → 0x11), [B 134 vérifie les flags 861–869](ship-progression-389.md)
   pour poser 870, B 135 est la boucle d'ambiance sonore (`0xBD` 44 + attentes + `0x49`).
 
@@ -461,7 +461,8 @@ programmes se limitent aux flags `861`, `862`, `864`, `867`, `868`.
 
 ### C. Entités et map-events de la map 389
 
-Map-events (calque `MapEvents`, 7 records, tous de zone (0,0)-(51,59)) : `EventCodesBIndex` 129..135.
+Map-events (calque `MapEvents`, 7 records, tous de zone (0,0)-(51,59)) : `EventCodesBIndex` 129..135,
+respectivement pour les records 0..6.
 
 Entités (calque `Entities`, 19 records) :
 

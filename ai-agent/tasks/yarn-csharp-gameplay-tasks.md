@@ -134,6 +134,14 @@ Faire du `.yarn` la seule source d'auteur des dialogues et remplacer les événe
 - Commit : `feat(gameplay): port the ship sailors' interactions`
 - Note de validation (2026-12-17) : [contrat et recette](../../docs/ship-sailor-interactions-389.md). Les 21 cas du lot confirment les nœuds, l'ordre des écritures, les variantes `870`, la boîte occupée, la reprise C et l'exclusivité. Le pilote et B:134 restent couverts par leurs suites. Solution compilée ; 187 tests runtime ciblés, 20 du convertisseur et 114 du générateur passent. Les sélections runtime élargies requièrent des exports réels absents et ne sont pas couvertes. Aucun asset original utilisé ; recette en jeu et reste du corpus non validés.
 
+#### 🧪 T2.2.3 — Porter les quatre écoutilles de la carte 389
+
+- Entrées : records MapEvents `1–4` et octets locaux B `130–133` respectivement, sur la seule carte `389`. Sources : [recensement des MapEvents et trace](../../docs/intro-roadmap.md#11-qui-pilote-la-cinématique--les-map-events-slot-b-sur-lentité-joueur), [désassemblage, offsets 400–686](../../docs/intro-programs-389.txt), `WorldProxy.BuildMapEvents`. B:129, B:134 et C:133 sont hors lot.
+- Dépendances : volume du joueur, sol de l'entité logique, Haut maintenu sur le pad du tick, contrôle, audio et mutations de cellules. Port manuel paramétré (le traducteur n'accepte pas B) : conserver les deux `Break`, les attentes `8` et `15`, les copies et masques dans l'ordre, le blocage de la passe et le réarmement existants. Aucun état de sauvegarde.
+- Validation : comparer les quatre configurations à l'interpréteur sur fixtures, dont chaque refus, le blocage, les retours de zone et les propriétaires voisins. La recette réelle reste hors fixture.
+- Commit : `feat(gameplay): port the four ship hatches`
+- Note de validation (2026-12-17) : [contrat et recette](../../docs/ship-doors-389.md). Les 14 cas du lot confirment les quatre configurations, les refus, les deux `Break`, les effets aux passages `t+1`, `t+10` et `t+26`, les réarmements, le rechargement JSON v1 et l'exclusivité avec B:134 et C:133. Solution compilée ; 225 tests runtime ciblés, 18 du convertisseur et 114 du générateur passent sans asset original. Recette manuelle et reste du corpus non validés.
+
 ### ⏳ T2.3 — Porter les comportements IA restants par famille
 
 - Objectif : remplacer la part d'IA qui dépend encore des programmes PSX, sans réécrire les handlers natifs qui conviennent.

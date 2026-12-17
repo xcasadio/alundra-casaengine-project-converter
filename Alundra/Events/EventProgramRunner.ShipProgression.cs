@@ -25,19 +25,35 @@ public sealed partial class EventProgramRunner
 
     internal bool TryRunNativeMapEvent(EntityScriptProxy player, MapEvent mapEvent)
     {
-        if (!ShipProgressionEnabled || _document?.MapIndex != ShipMap
-            || mapEvent.Id != ShipProgressionRecord
-            || mapEvent.OriginalProgramBMap != ShipProgressionLocalProgram
-            || mapEvent.ProgramBMap != ShipProgressionLocalProgram)
+        if (_document?.MapIndex != ShipMap)
         {
             return false;
         }
 
+        if (FindShipDoor(mapEvent) is { } door)
+        {
+            BeginNativeMapEvent(player);
+            RunShipDoor(player, door, ref mapEvent.ShipDoor);
+            return true;
+        }
+
+        if (ShipProgressionEnabled && mapEvent.Id == ShipProgressionRecord
+            && mapEvent.OriginalProgramBMap == ShipProgressionLocalProgram
+            && mapEvent.ProgramBMap == ShipProgressionLocalProgram)
+        {
+            BeginNativeMapEvent(player);
+            RunShipProgression(player.EventProgramState, mapEvent);
+            return true;
+        }
+
+        return false;
+    }
+
+    private void BeginNativeMapEvent(EntityScriptProxy player)
+    {
         ScriptRunCount++;
         ClearProgramStateRequested = false;
         player.MapEventProgramId = ScriptHelper.ProgramBMap;
-        RunShipProgression(player.EventProgramState, mapEvent);
-        return true;
     }
 
     private void RunShipProgression(EventProgramState state, MapEvent mapEvent)
