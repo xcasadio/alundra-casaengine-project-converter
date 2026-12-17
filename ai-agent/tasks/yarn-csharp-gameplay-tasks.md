@@ -866,6 +866,13 @@ Faire du `.yarn` la seule source d'auteur des dialogues et remplacer les événe
 - Build et régressions ciblées, tests et documentation seulement, recette en jeu séparée. Aucun port ni changement de production.
 - Validation : entrée au pad, B au tick 6, naissances aux ticks 430/1057, deux cycles C achevés ; `T0/T2` produits par B et `G75` posé au tick 2285, contrôle rendu. L'escalier 3 arme le départ à l'échantillon 2468, mais la boucle de chargement du monde n'est pas exercée par `ArcRun` : ni prise ni orientation hors axe démontrées après B. Build et 414 tests ciblés réussis, dont le banc sud intact ; 17 anciens bancs hors lot. [Procédure et recette en jeu en attente](../../docs/event-entry-census.md#t2291--visite-legacy-du-producteur-b-de-la-carte-272).
 
+#### 🧪 T2.2.92 — Approcher le coffre de la carte 272 depuis l'arrivée reconstruite
+
+- Départ `5481029e`. Rejouer T2.2.91 pour obtenir le vrai `G75` et l'arrivée du portail 3, puis les reprendre dans un second `ArcRun`, sans les temporaires.
+- Borner un trajet au pad à partir de cette seule arrivée, sans replacer le héros. Vérifier la première prise legacy hors axe si accessible ; sinon fixer la première obstruction et les prérequis. Préserver les preuves autonomes de la visite B et de l'approche sud.
+- Build et régressions ciblées, tests et documentation seulement. Distinguer la reconstruction du chargement réel et de la sauvegarde ; recette en jeu séparée.
+- Validation : arrivée réelle relevée, puis reconstruite avec le seul `G75` ; rampe et colonne 13 franchies, premier arrêt terrain à l'échantillon 173 en `(226,166.875,16)`. `A @24/26` et animation 2 confirmés ; ni renaissance, ni B/C/F tracés, ni prise ou orientation hors axe démontrées. Build et 415 tests ciblés réussis, avec les bancs B et sud. [Procédure et limites](../../docs/event-entry-census.md#t2292--trajet-depuis-larrivée-reconstruite-du-portail-3) ; variante par la rangée 11 et recette en jeu non exercées.
+
 ### ⏳ T2.3 — Porter les comportements IA restants par famille
 
 - Objectif : remplacer la part d'IA qui dépend encore des programmes PSX, sans réécrire les handlers natifs qui conviennent.

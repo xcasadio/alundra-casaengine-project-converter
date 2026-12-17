@@ -5148,6 +5148,80 @@ comparer la direction avant/après Carré et vérifier `MenuOpen`
 sans `MessageBox`, la fermeture et le recul. Sinon, relever le
 premier obstacle. Aucun jeu ni éditeur lancé dans ce lot.
 
+## T2.2.92 : trajet depuis l'arrivée reconstruite du portail 3
+
+Le banc rejoue d'abord la [visite legacy de T2.2.91](#t2291--visite-legacy-du-producteur-b-de-la-carte-272),
+avec ses assertions intactes. Il relève `G75` après son écriture
+par `B @123` et l'arrivée réellement demandée par le portail 3 :
+carte 272, `(276,344,0)`, animation `0x36`, direction `0x18`.
+Un second `ArcRun` reprend ces valeurs, et **seul `G75`** parmi
+les drapeaux de la visite précédente. L'adoption place le héros
+sur la tuile `(11,21)` et relève Z à 47 sur la rampe. Il n'y a
+aucun repositionnement après cette arrivée.
+
+### Trajet et premier obstacle
+
+Sur l'export, `(11,21)` et `(12,21)` sont des pentes 6 sans
+bit de blocage. Elles descendent vers la colonne 13 à Z=16,
+ouverte de la rangée 21 à la rangée 10. Les centres des
+cellules de la rangée 10 vers le coffre sont à Z=16, sans bit
+de blocage ; cela ne garantit pas le passage de l'empreinte
+du héros. Les plafonds des trois segments tiennent compte de
+leur longueur et des vitesses déjà mesurées (environ
+2,44 px/tick horizontalement et 1,63 verticalement), avec
+une marge pour le départ et les changements de direction.
+
+| Pad, borne | Résultat dans le second banc |
+|---|---|
+| Droite vers X=324, 32 ticks | Rampe franchie, `(325.96875,344,16)` à l'échantillon 21. |
+| Haut vers Y=168, 140 ticks | Colonne 13 franchie, `(327.1875,167.6875,16)` à l'échantillon 130. |
+| Gauche vers X=171, 80 ticks | Premier obstacle à l'échantillon 173 : `(226,166.875,16)`, tuile `(9,10)`. Le pas ouest demandé de `-2.4375` est réduit à `-0.03125`, sans obstacle d'entité sur H1 : le champ de collision du terrain raccourcit le déplacement. |
+
+La cellule adjacente `(8,9)` est à Z=32 alors que `(8,10)`
+est à Z=16 ; le rapport de contact ne désigne pas le coin
+ni la cellule qui a refusé le pas. On s'arrête sur le premier
+obstacle, sans nouvelle pose ni tentative depuis un autre axe.
+`G75` reste posé, `T0..T6` restent clairs et les records 0 et 1
+restent absents à tous les échantillons. Aucun B ni C n'est
+tracé : ce trajet ne traverse pas la zone B et ne démontre
+pas son saut sur `G75`.
+
+Le coffre reste en place et `A @24/26` demande bien l'animation
+2 au tick 0. Le banc n'atteint pas le coffre : pas de contact,
+de latch, de trace `F @224/227` ni de dialogue. La prise, la
+rotation hors axe, la page, `MenuOpen` distinct de `MessageBox`
+et la fermeture au pad ne sont donc pas caractérisées sur
+cette reconstruction. Le banc sud de T2.2.90 reste séparé.
+
+### Rejouer le banc et recette en jeu
+
+Sur `$export` de T2.2.57 en lecture seule :
+
+```powershell
+dotnet build .\alundra-casaengine-project-converter.slnx --nologo -v:q --no-restore -clp:ErrorsOnly
+if ($LASTEXITCODE) { throw 'Compilation échouée' }
+dotnet test .\Alundra.Tests --no-build -e "ALUNDRA_DIALOGUE_TEST_EXPORT=$export" `
+    --filter 'FullyQualifiedName~Inoa272MapEventQualificationTests|FullyQualifiedName~InoaChestApproachTests' `
+    --logger 'console;verbosity=detailed'
+```
+
+**Recette en jeu en attente (🧪).** Refaire la visite B, puis
+passer réellement l'escalier 3 et contrôler l'arrivée ouest.
+Reproduire d'abord l'obstacle de la rangée 10. Pour un essai
+distinct, repartir du portail sans repositionnement, garder
+la colonne 13 et viser la rangée 11 (Y≈184) avant de tourner
+à gauche : les rangées 10 à 12 y forment un sol à Z=16 vers
+X≈171. Cette variante n'est pas testée ; si elle passe, borner
+la remontée finale à 48 ticks Haut, arrêter au premier
+obstacle ou au contact exclusif et vérifier la prise hors axe
+selon la recette de T2.2.91. La reconstruction ne valide ni le chargement
+effectif du `GameManager`, ni la sauvegarde. Aucun jeu ni
+éditeur lancé.
+
+Build et **415 tests ciblés** réussis en ajoutant ce parcours
+à la sélection de T2.2.91 ; les 17 bancs à ancien résolveur
+restent hors lot.
+
 ## Reproduire sans publier le rapport brut
 
 Dans PowerShell, depuis le dépôt, désigner l’export autorisé. Les

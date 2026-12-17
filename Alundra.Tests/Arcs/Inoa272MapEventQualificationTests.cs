@@ -29,9 +29,63 @@ public sealed class Inoa272MapEventQualificationTests(ITestOutputHelper output)
     private const uint Complete = 75, StartChild0 = 0x8000, StartChild1 = 0x8002;
 
     [Fact]
-    public void Map272FirstVisitEntersTheLegacyMapEventFromTheWestPadRoute()
+    public void Map272FirstVisitEntersTheLegacyMapEventFromTheWestPadRoute() =>
+        ReplayLegacyVisit(DialogueTestAssets.FindExportRoot());
+
+    [Fact]
+    public void Map272ReconstructedPortalArrivalStopsAtTheFirstWestWingObstacle()
     {
         var export = DialogueTestAssets.FindExportRoot();
+        var (arrival, observedComplete) = ReplayLegacyVisit(export);
+
+        using var arc = new ArcRun(new ArcSpec("Inoa272-PortalChest", "Inoa", "Inoa (inner)-272",
+            observedComplete ? [(int)Complete] : [], 0, 0, 0, 32 + 140 + 80, RealController: true, Prefabs: true,
+            Arrival: arrival),
+            beforeInitialize: world =>
+                world.Game!.AssetContentManager.RegisterAssetLoader(typeof(TileSetData), new AssetLoader<TileSetData>()),
+            exportRoot: export);
+        Assert.Equal((arrival.PosX, arrival.PosY), (arc.Hero.PosX, arc.Hero.PosY));
+        Assert.Equal((11, 21), arc.HeroTileAtLoad);
+        Assert.Equal((276, 344, 47), Position(arc.Hero));
+        Assert.False(WarpDirector.Instance.HasPendingArrival);
+        AssertReconstructedState(arc);
+        arc.OnFrame = () => AssertReconstructedState(arc);
+        var controller = Assert.IsType<CharacterControllerComponent>(arc.Hero.Controller);
+        var chest = Assert.IsType<EntityScriptProxy>(arc.EntityByRecord(Chest));
+        var director = DialogueDirector.Instance;
+        var serial = director.OpenSerial;
+        output.WriteLine($"Reconstructed arrival: {State(arc)}.");
+
+        Assert.True(Walk(arc, controller, PadState.Right, 32, () => arc.Hero.PosX >= 324 << 16));
+        Assert.Equal((21, 13, 21), (arc.Frame, arc.Hero.TileX, arc.Hero.TileY));
+        Assert.True(Walk(arc, controller, PadState.Up, 140, () => arc.Hero.PosY <= 168 << 16));
+        Assert.Equal((130, 13, 10), (arc.Frame, arc.Hero.TileX, arc.Hero.TileY));
+        Assert.False(Walk(arc, controller, PadState.Left, 80, () => arc.Hero.PosX <= 171 << 16));
+
+        Assert.Equal(173, arc.Frame);
+        Assert.Equal((226, 166.875, 16), Position(arc.Hero));
+        Assert.Equal((9, 10), (arc.Hero.TileX, arc.Hero.TileY));
+        Assert.Equal(-2.4375f, controller.LastContact.RequestedH1Amount);
+        Assert.Equal(-0.03125f, controller.LastContact.ActualH1Amount);
+        Assert.True(controller.LastContact.H1Curtailed);
+        Assert.False(controller.LastContact.H2Curtailed);
+        Assert.Null(controller.LastContact.H1Obstacle);
+        Assert.Null(arc.Hero.XCollisionEntity);
+        Assert.Null(ArcRun.State.InteractLatchEntity);
+        Assert.Equal(0u, ArcRun.State.PlayerControlFlags);
+        Assert.False(director.IsOpen);
+        Assert.Equal(serial, director.OpenSerial);
+        Assert.False(WarpDirector.Instance.HasPendingArrival);
+        Assert.Equal(EntityStatus.Normal, chest.Status);
+        Assert.Equal((180, 120, 16), Position(chest));
+        Assert.Equal(2u, chest.TargetAnimationId);
+        Assert.Equal(new[] { (0, 24), (0, 26) }, Visits(arc, A, 24, [24, 26]));
+        Assert.DoesNotContain(arc.Trace, t => t.Slot is B or C or F);
+        Assert.Empty(arc.SkippedOrExceeded);
+    }
+
+    private (ArcArrival Arrival, bool HasG75) ReplayLegacyVisit(string export)
+    {
         var (document, _) = DialogueTestAssets.LoadExportedMap(export, 272);
         Assert.Equal(ProducerPc, document.EventCodesBTable[1]);
         Assert.Equal(new[] { 0x30, 75, 0, 104, 0 }, document.Codes[28..33]);
@@ -162,8 +216,9 @@ public sealed class Inoa272MapEventQualificationTests(ITestOutputHelper output)
             Assert.Equal(new int?[] { 2011, 2003 }, gone);
             output.WriteLine($"Children absent from samples {gone[0]} and {gone[1]}.");
 
-            ReachWestWingDeparture(arc, controller);
-            Assert.True(HasFlag(Complete));
+            var arrival = ReachWestWingDeparture(arc, controller);
+            bool observedComplete = HasFlag(Complete);
+            Assert.True(observedComplete);
             Assert.Equal(0x7fu, Relays());
             Assert.Null(arc.EntityByRecord(0));
             Assert.Null(arc.EntityByRecord(1));
@@ -176,6 +231,7 @@ public sealed class Inoa272MapEventQualificationTests(ITestOutputHelper output)
             Assert.Equal(serial, director.OpenSerial);
             Assert.False(director.IsOpen);
             Assert.Empty(arc.SkippedOrExceeded);
+            return (arrival, observedComplete);
         }
         finally
         {
@@ -189,7 +245,7 @@ public sealed class Inoa272MapEventQualificationTests(ITestOutputHelper output)
         }
     }
 
-    private void ReachWestWingDeparture(ArcRun arc, CharacterControllerComponent controller)
+    private ArcArrival ReachWestWingDeparture(ArcRun arc, CharacterControllerComponent controller)
     {
         Assert.True(Walk(arc, controller, PadState.Down, 90, () => arc.Hero.PosY >= 280 << 16));
         Assert.True(Walk(arc, controller, PadState.Left, 24, () => arc.Hero.PosX <= 875 << 16));
@@ -223,9 +279,11 @@ public sealed class Inoa272MapEventQualificationTests(ITestOutputHelper output)
         Assert.Null(warp.PendingWorldPathForTests);
         Assert.True(warp.IsTransitionInProgress);
         Assert.True(warp.HasPendingArrival);
-        Assert.Equal(arrival, warp.ArrivalRecordForTests);
+        var observed = warp.ArrivalRecordForTests;
+        Assert.Equal(arrival, observed);
         Assert.Equal((949, 361.625, 0), Position(arc.Hero));
         output.WriteLine($"Portal departure armed at sample 2468; the arrival is still pending at sample {arc.Frame}.");
+        return new ArcArrival(observed.PosX, observed.PosY, observed.PosZ, observed.AnimationId, observed.DirectionId);
     }
 
     private bool Walk(ArcRun arc, CharacterControllerComponent controller, uint direction, int budget, Func<bool> reached)
@@ -257,6 +315,14 @@ public sealed class Inoa272MapEventQualificationTests(ITestOutputHelper output)
     private static bool HasFlag(uint id) => (ArcRun.State.GetFlag(id) & (1u << (int)(id & 31))) != 0;
 
     private static uint Relays() => ArcRun.State.GetFlag(StartChild0) & 0x7f;
+
+    private static void AssertReconstructedState(ArcRun arc)
+    {
+        Assert.True(HasFlag(Complete));
+        Assert.Equal(0u, Relays());
+        Assert.Null(arc.EntityByRecord(0));
+        Assert.Null(arc.EntityByRecord(1));
+    }
 
     private static IEnumerable<(int Tick, int Pc)> Visits(ArcRun arc, int slot, int root, int[] sites) =>
         arc.Trace.Where(t => t.Slot == slot && t.ProgramStart == root && sites.Contains(t.Pc)).Select(t => (t.Frame, t.Pc));
