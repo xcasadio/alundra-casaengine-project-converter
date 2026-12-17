@@ -6274,6 +6274,58 @@ Build de la solution et 10 tests ciblés réussis
 `Inoa358ChestApproachTests`). **Recette en jeu en attente (🧪)** :
 aucun chargement réel, sauvegarde, `G0x0038` ni passage vers 357/359.
 
+## T2.2.108 : demande de 220 par le portail 0 de 219
+
+**Itinéraire retenu avant toute nouvelle entrée pad.** Le prérelevé
+relit le `.tileMap` de 219 et échantillonne `CellsCollisionField.TrySampleGround`
+au pied `160 + 3` (marches de 3 px) avec le masque du héros
+`0x10041`. L'empreinte horizontale du prefab mesure 21 × 15 px
+et est décalée de `(0.5,0.5)` ; les coins logiques du portail
+sont distincts du seul centre de tuile. Les enveloppes ci-dessous
+incluent le débordement de l'empreinte et la marge aux virages.
+Chacun des 5 602 échantillons, recouvrements compris, est
+marchable à hauteur 160, sur des cellules plates (pente `4`).
+Le test relit les mêmes bandes.
+
+| Segment retenu | Enveloppe au sol, pixels inclus | Budget pad |
+|---|---|---|
+| Gauche pour dégager l'angle `(28,24)`, hauteur 14 | `x=640..671`, `y=370..385` | 12 ticks, jusqu'à `x≤655` |
+| Bas à l'ouest du relief | `x=640..666`, `y=370..449` | 48 ticks, jusqu'à `y≥439` |
+| Droite au sud du relief, passé le front montant | `x=640..743`, `y=430..449` | 48 ticks, jusqu'à `x≥729` |
+| Haut dans l'axe du portail, sans mordre la cellule `(31,26)` de hauteur 11 | `x=719..743`, `y=416..449` | 20 ticks jusqu'à `y≤425`, puis un tick neutre et Haut |
+
+Sur `(30,26)`, le sol du portail (`0x80` en propriété de
+terrain) occupe `x=720..743, y=416..431`. La fenêtre en Y où
+les quatre coins logiques sont tous sur ce sol est d'environ
+un pixel autour de `y=423..424`, d'où le freinage avant le
+dernier appui. La montée au nord et l'épaule est ne sont pas
+présumées franchissables.
+
+**Demande observée.** Le test distinct rejoue la demande de 221
+et le détour de T2.2.107 jusqu'au second arrêt de 219 (échantillon
+260). Sans repositionnement ni injection, Gauche, Bas puis Droite
+atteignent leurs bornes aux échantillons 264, 303 et 335. Haut
+arrive devant le seuil à 346, `(730.46875,424.1171875,160)`.
+Un tick neutre amène à `y=423.3046875` sans déclencher le
+portail. L'appui Haut suivant donne à l'échantillon **348**
+la demande vers **220 `(132,296,0)`, animation `0x36`,
+direction `0x10`, effet 0**. À cet instant, le héros est sur
+`(30,26)` en `(730.46875,423,160)`, face au nord (animation
+directionnelle 1), les quatre coins portent le bit de sol
+`0x8000` et `G0x0037` est le seul persistant, encore posé.
+Le pas nord est écourté de `-1.21875` à `-0.3046875` au même
+échantillon que la demande, sans contact d'entité ni verrou
+préalable. Seuls les B d'ambiance déjà recensés s'exécutent ;
+aucun remappage, départ scripté ni changement de permission
+de warp n'est tracé.
+
+Le banc s'arrête sur la demande : aucun tick de chargement
+de 220, transport réel, sauvegarde, `G0x0038` ou passage vers
+357/359 n'est démontré. Le coffre 358/12 reste exclu du port.
+Build de la solution et 11 tests ciblés réussis
+(`Inoa221GateQualificationTests`, `SharedMenuSpawnQualificationTests`,
+`Inoa358ChestApproachTests`). **Recette en jeu en attente (🧪).**
+
 ## Reproduire sans publier le rapport brut
 
 Dans PowerShell, depuis le dépôt, désigner l’export autorisé. Les

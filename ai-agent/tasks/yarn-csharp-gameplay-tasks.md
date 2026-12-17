@@ -978,6 +978,13 @@ Faire du `.yarn` la seule source d'auteur des dialogues et remplacer les événe
 - Mesurer les permissions, les relais et `G0x0037`, sans autre carte. Tests par classes et documents seulement ; recette en jeu séparée et commit sans push.
 - Validation : Bas atteint la rangée 23 en 11 ticks, sans obstacle ; Droite rencontre son premier pas écourté 139 ticks plus tard à `(661,377.8046875,160)`. `G0x0037` reste seul posé, sans verrou ni demande de portail. Build et 10 tests ciblés réussis. [Recette en jeu en attente](../../docs/event-entry-census.md#t22107--détour-sud-et-second-obstacle-sur-219).
 
+#### 🧪 T2.2.108 — Qualifier la demande du portail de 219 après le second obstacle
+
+- Départ `66342a3f`. Vérifier d'abord l'empreinte, les hauteurs et les pentes au moyen du champ de collision et de l'export.
+- Si un trajet local complet est justifié, tenter une seule continuation au pad dans le même `ArcRun` et mesurer le premier arrêt. Sinon, documenter le prérequis manuel et garder 358/12 exclu.
+- Aucun chargement de 220, port ou changement de production. Tests ciblés si le trajet est exercé ; un commit sans push.
+- Validation : les quatre enveloppes sont plates et marchables selon le champ de collision. Gauche/Bas/Droite/Haut et un tick neutre donnent la demande réelle vers 220 à l'échantillon 348, `G0x0037` encore posé, sans chargement. Build et 11 tests ciblés réussis ; 358/12 reste exclu. [Recette en jeu en attente](../../docs/event-entry-census.md#t22108--demande-de-220-par-le-portail-0-de-219).
+
 ### ⏳ T2.3 — Porter les comportements IA restants par famille
 
 - Objectif : remplacer la part d'IA qui dépend encore des programmes PSX, sans réécrire les handlers natifs qui conviennent.

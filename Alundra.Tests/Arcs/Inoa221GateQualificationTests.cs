@@ -14,6 +14,7 @@ using Alundra.Transitions;
 using CasaEngine.Framework.Assets;
 using CasaEngine.Framework.Assets.TileMap;
 using CasaEngine.Framework.Scene.Entities.Components;
+using Microsoft.Xna.Framework;
 using Newtonsoft.Json.Linq;
 using Xunit;
 using Xunit.Abstractions;
@@ -27,6 +28,7 @@ public sealed class Inoa221GateQualificationTests(ITestOutputHelper output)
     private const int A = ScriptHelper.ProgramALoad, B = ScriptHelper.ProgramBMap;
     private const int C = ScriptHelper.ProgramCTick, F = ScriptHelper.ProgramFInteract;
     private const uint Gate = 0x0037, Interact = 0x8002, TextCue = 0x83E7, Scene = 0x83E8, FacingCue = 0x83E9;
+    private const int Map219DetourBudget = 140 + 14 + 170;
 
     [Fact]
     public void Map221LegacyRefusalWritesTheGateAndReturnsControl()
@@ -56,8 +58,76 @@ public sealed class Inoa221GateQualificationTests(ITestOutputHelper output)
     [Fact]
     public void Map219ReconstructedArrivalFrom221TakesTheSouthDetourAndStopsOnTheEastRoad()
     {
+        using var arc = StartMap219(Map219DetourBudget);
+        ReachMap219SouthRoadObstacle(arc);
+        AssertMap219Trace(arc);
+    }
+
+    [Fact]
+    public void Map219ReconstructedArrivalFrom221Requests220AroundTheSouthShoulder()
+    {
+        using var arc = StartMap219(Map219DetourBudget + 12 + 48 + 48 + 22);
+        ReachMap219SouthRoadObstacle(arc);
+
+        var field = arc.Proxy.CollisionField;
+        Assert.NotNull(field);
+        var controller = Assert.IsType<CharacterControllerComponent>(arc.Hero.Controller);
+        uint mask = controller.Settings.WalkabilityMask;
+        Assert.Equal(3f, controller.Settings.StepHeight);
+        foreach (var (left, right, top, bottom) in new[] { (640, 671, 370, 385), (640, 666, 370, 449),
+                     (640, 743, 430, 449), (719, 743, 416, 449) })
+        {
+            for (int x = left; x <= right; x++)
+            for (int y = top; y <= bottom; y++)
+            {
+                Assert.True(field.TrySampleGround(new Vector3(x, y, 163), 4, mask, out var sample));
+                Assert.True(sample.IsWalkable);
+                Assert.Equal(160f, sample.GroundHeight);
+            }
+        }
+
+        var warp = WarpDirector.Instance;
+        MoveBeforePortal(PadState.Left, () => arc.Hero.PosX <= (655 << 16), 12, "west away from the shoulder");
+        MoveBeforePortal(PadState.Down, () => arc.Hero.PosY >= (439 << 16), 48, "south past the shoulder");
+        MoveBeforePortal(PadState.Right, () => arc.Hero.PosX >= (729 << 16), 48, "east toward the portal axis");
+
+        MoveBeforePortal(PadState.Up, () => arc.Hero.PosY <= (425 << 16), 20, "north to the portal mouth");
+        Assert.Equal((730.46875d, 424.1171875d, 160d), Position(arc.Hero));
+        // Brake before the one-pixel-deep window where all four logical corners are on the portal.
+        arc.OneFrame();
+        Assert.False(Map219Stop(arc, controller));
+        Assert.Equal((730.46875d, 423.3046875d, 160d), Position(arc.Hero));
+        Assert.Equal(0x8000u, arc.Hero.CombinedVramFlagsAND);
+        arc.Press(PadState.Up);
+
+        Assert.True(warp.HasPendingArrival);
+        Assert.Equal(348, arc.Frame);
+        Assert.Equal((730.46875d, 423d, 160d), Position(arc.Hero));
+        Assert.Equal((30, 26), (arc.Hero.TileX, arc.Hero.TileY));
+        Assert.Equal((1, 0x10u), (arc.Hero.AnimationDirection, arc.Hero.TargetDirection));
+        Assert.Equal(0x8000u, arc.Hero.CombinedVramFlagsAND);
+        Assert.Equal((220u, 132 << 16, 296 << 16, 0, 0x36u, 0x10u, 0), warp.ArrivalRecordForTests);
+        Assert.False(ArcRun.State.IsWarpDisabled);
+        Assert.Equal(0u, ArcRun.State.PlayerControlFlags);
+        Assert.Null(arc.Hero.XCollisionEntity);
+        Assert.Null(ArcRun.State.InteractLatchEntity);
+        Assert.False(controller.LastContact.H1Curtailed);
+        Assert.True(controller.LastContact.H2Curtailed);
+        Assert.Equal((-1.21875f, -0.3046875f),
+            (controller.LastContact.RequestedH2Amount, controller.LastContact.ActualH2Amount));
+        AssertMap219Trace(arc);
+
+        void MoveBeforePortal(uint pad, System.Func<bool> target, int budget, string phase)
+        {
+            int begin = arc.Frame;
+            Move(arc, pad, () => target() || (arc.Frame > begin && Map219Stop(arc, controller)), budget, phase);
+            Assert.False(Map219Stop(arc, controller));
+        }
+    }
+
+    private void ReachMap219SouthRoadObstacle(ArcRun arc)
+    {
         const int southBudget = 14, eastBudget = 170;
-        using var arc = StartMap219(140 + southBudget + eastBudget);
         ReachMap219Obstacle(arc);
         var field = arc.Proxy.CollisionField;
         Assert.NotNull(field);
@@ -106,7 +176,6 @@ public sealed class Inoa221GateQualificationTests(ITestOutputHelper output)
         Assert.Equal(new[] { (28, 49), (28, 68), (128, 215), (128, 223) },
             arc.Trace.Where(step => step.Frame >= start && step.Slot == B && step.Pc is 49 or 68 or 215 or 223)
                 .Select(step => (step.ProgramStart, step.Pc)).Distinct().Order());
-        AssertMap219Trace(arc);
 
         void ReportMotion(string segment)
         {
