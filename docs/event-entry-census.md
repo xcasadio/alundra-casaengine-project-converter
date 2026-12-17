@@ -7027,8 +7027,10 @@ dans ce lot.
 
 ### Rejouer le différentiel
 
-`$export` désigne l'export local en lecture seule. La variable
-de test change l'attente de trace, jamais le sélecteur.
+Procédure historique sur `4490b0cd`, sans le tuple. `$export`
+désigne l'export local en lecture seule. La variable de test
+change l'attente de trace, jamais le sélecteur ; elle est
+retirée dans le différentiel permanent de T2.2.121.
 
 ```powershell
 function Measure-Map16Sign([int]$expectNative) {
@@ -7066,6 +7068,68 @@ Les 26 exclusions, dont 358/12, restent inchangées.
 **Recette en jeu en attente (🧪).** Rejoindre le panneau depuis
 une vraie entrée, le lire, puis vérifier la revisite, la
 sauvegarde et le rechargement. Ce lot ne livre aucun port.
+
+## T2.2.121 : seul le F du panneau 4 de la carte 16 devient natif
+
+Seul `16/Entities/4/F:131 @576 → Shared_S041` rejoint le
+sélecteur (`0x29`, mode 0 sans rotation). Le recensement de
+[T2.2.56](#t2256--seul-le-f-du-panneau-de-la-carte-4-devient-natif)
+confirme **483 cartes lisibles**, sans anomalie de décodage,
+**31 natifs sur 56 et 25 exclusions exactes** (tuples et
+opérandes). Seule l'exclusion 16/4 est retirée ; 358/12 reste
+exclu et sa recette reste ouverte.
+
+Dans un seul build,
+[`Map16SignQualificationTests`](../Alundra.Tests/Arcs/Map16SignQualificationTests.cs)
+rejoue la prise ouest en natif par défaut et avec
+`ArcRun.ConfigureImmediateDialogueDispatch(native: false)`
+avant le premier tick. Les traces ordonnées et les **120
+états** (échantillons 0 à 119) sont comparés directement,
+sans variable ni empreinte. Seules les instructions `F
+0x0D @576` et `F 0xFF @579` du tick 5 sont masquées, après
+preuve de leur présence exacte en legacy et de leur absence
+en natif. Aucun F voisin (`@572/@580`) ne s'exécute.
+Contact exclusif à 5 et latch sous Carré, `Shared_S041_p0`
+en `MenuOpen` sans `MessageBox`, direction 0 au lieu d'une
+rotation vers `0x08`, fermeture et contrôle libre à 101,
+recul à 103 : tous concordent. Les A/B/C restent dans la
+comparaison, dont `T0x80B5` posé par A au tick 0 (record 2)
+et le sol distant `(45,11)` effacé de `0x90` à `0x10`
+par `B @320`.
+
+**Sortie de l'attente B observée.** Après le recul
+`(253.78125,824,16)` à 103, un seul segment de 16 ticks
+neutres, sans repositionnement, laisse le héros s'arrêter
+en `(253.171875,824,16)`. Les deux modes passent de `@220`
+à `@222` au tick 115. Au tick 118, `@225` ne trouve pas
+le chien (record 0 absent), `@233` saute donc directement
+au `0x06 @252`. `G0x01C6` était déjà clair et le reste :
+l'effacement est tracé, sans changement de la banque
+persistante. `@255` reboucle à `@223` dans le même tick ;
+le banc s'arrête à l'échantillon 119, sans atteindre le
+test du héros `@236` ni l'écriture positive `@246`. Pas de
+nouveau dialogue, naissance, transition ou autre
+temporaire ; les branches actives de T2.2.120 restent hors
+du différentiel.
+
+Build solution et **329 tests ciblés** (`Map16SignQualificationTests`
+et `ImmediateLocalDialogueTests`). **Recette en jeu en
+attente (🧪)** : rejoindre le panneau depuis une vraie
+entrée, contrôler la revisite, la sauvegarde et le
+rechargement ; vérifier à part les branches actives
+seulement avec leurs prérequis gagnés en jeu.
+
+**Prochaine qualification bornée, non exercée :**
+`16/Entities/3/F:130 @572 → Shared_S040` est chargé
+normalement en `(276,264,64)`, sans A/C de record.
+Depuis la pose locale candidate `(276,287,64)`, l'empreinte
+sur la colonne 11 et les rangées 16–18 reste sur un sol
+plat à Z64, `walkability=0`, sans bit de portail ni
+autre volume sur l'axe. Un futur essai legacy peut tenir
+Haut au plus 18 ticks et s'arrêter au premier contact,
+verrou ou obstacle, sans postuler une arrivée légitime.
+Cette bande est hors des boîtes du héros des branches
+actives ; elle ne qualifie ni ces branches ni le F voisin.
 
 ## Reproduire sans publier le rapport brut
 

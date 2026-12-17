@@ -1,8 +1,6 @@
 #nullable enable
-using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Security.Cryptography;
 using System.Text.Json;
 using Alundra.Cells;
 using Alundra.Dialogues;
@@ -29,14 +27,27 @@ namespace Alundra.Tests.Arcs;
 public sealed class Map16SignQualificationTests(ITestOutputHelper output)
 {
     [Fact]
-    public void Map16WestPadApproachQualifiesTheSignDispatch()
+    public void Map16WestPadApproachMatchesLegacyThroughTheNeutralWait()
+    {
+        var native = ReplayWestApproach(native: true);
+        var legacy = ReplayWestApproach(native: false);
+        Assert.Equal(legacy.Trace, native.Trace);
+        Assert.Equal(legacy.Frames.Count, native.Frames.Count);
+        for (int sample = 0; sample < legacy.Frames.Count; sample++)
+        {
+            Assert.True(legacy.Frames[sample].SequenceEqual(native.Frames[sample]),
+                $"Native and legacy state diverged at sample {sample}.");
+        }
+    }
+
+    private Replay ReplayWestApproach(bool native)
     {
         const int signRecord = 4, signProgram = 131, signPc = 576;
-        const int approachBudget = 18, dialogueBudget = 600;
+        const int approachBudget = 18, dialogueBudget = 600, waitBudget = 16;
         const int A = ScriptHelper.ProgramALoad, B = ScriptHelper.ProgramBMap, F = ScriptHelper.ProgramFInteract;
         const int switchFlag = 0x00b5;
         const uint switchMask = 1u << (switchFlag & 31);
-        bool expectNative = Environment.GetEnvironmentVariable("ALUNDRA_MAP16_SIGN_EXPECT_NATIVE") == "1";
+        const uint dogRelay = 0x01c6, dogRelayMask = 1u << (int)(dogRelay & 31);
         var export = DialogueTestAssets.FindExportRoot();
         var (document, _) = DialogueTestAssets.LoadExportedMap(export, 16);
         Assert.Equal(signPc, document.EventCodesFTable[signProgram & 0x7f]);
@@ -44,11 +55,16 @@ public sealed class Map16SignQualificationTests(ITestOutputHelper output)
         Assert.Equal(new[] { 128, 220, 260, 320 }, document.EventCodesBTable[1..5]);
 
         using var arc = new ArcRun(new ArcSpec("Map16-WestSign", "Overworld", "Overworld 3,3-16", [],
-            0, 0, 0, approachBudget + 1 + dialogueBudget + 2, RealController: true, Prefabs: true,
+            0, 0, 0, approachBudget + 1 + dialogueBudget + 2 + waitBudget, RealController: true, Prefabs: true,
             Arrival: new ArcArrival(246 << 16, 824 << 16, 16 << 16, GameState.ResetAnimationId, 0)),
             beforeInitialize: world =>
                 world.Game!.AssetContentManager.RegisterAssetLoader(typeof(TileSetData), new AssetLoader<TileSetData>()),
             exportRoot: export);
+        if (!native)
+        {
+            arc.ConfigureImmediateDialogueDispatch(native: false);
+        }
+
         Assert.Equal((246d, 824d, 16d), Position(arc.Hero));
         var sign = Assert.IsType<EntityScriptProxy>(arc.EntityByRecord(signRecord));
         Assert.Equal((276d, 824d, 16d), Position(sign));
@@ -64,7 +80,7 @@ public sealed class Map16SignQualificationTests(ITestOutputHelper output)
         var state = ArcRun.State;
         var gameFlags = state.GameFlags.ToArray();
         var temporaryFlags = state.TemporaryFlags.ToArray();
-        var frames = new List<object>();
+        var frames = new List<byte[]>();
         SampleFrame();
 
         Assert.Null(state.InteractLatchEntity);
@@ -148,13 +164,35 @@ public sealed class Map16SignQualificationTests(ITestOutputHelper output)
         Assert.Equal(serial + 1, director.OpenSerial);
         Assert.Equal(0u, state.PlayerControlFlags);
 
+        Assert.DoesNotContain(arc.Trace, step => step is { Slot: B, ProgramStart: 220, Pc: not 220 });
+        Assert.Equal(0u, state.GetFlag(dogRelay) & dogRelayMask);
+        for (int tick = 0; tick < waitBudget && !arc.Has(B, 252, 0x06) && !arc.Has(B, 246, 0x05); tick++)
+        {
+            arc.OneFrame();
+            Assert.Null(state.InteractLatchEntity);
+            Assert.Equal(0u, state.PlayerControlFlags);
+            Assert.False(director.IsOpen);
+        }
+
+        var waitTail = arc.Trace.Where(step => step is { Slot: B, ProgramStart: 220, Frame: >= 103 }).ToArray();
+        output.WriteLine($"{(native ? "Native" : "Legacy")} wait through sample {arc.Frame}, hero {Position(arc.Hero)}: "
+            + string.Join("; ", waitTail.Select(step => $"{step.Frame}:{step.Pc}/{step.Opcode:X2}")));
+        Assert.True(arc.Has(B, 252, 0x06), arc.StuckMessage("the map 16 dog relay clears after the neutral wait"));
+        Assert.Contains(waitTail, step => step is { Frame: 115, Pc: 222, Opcode: 0x00 });
+        Assert.Equal(new[] { 223, 225, 233, 252, 255, 223 },
+            waitTail.Where(step => step.Frame == 118).Select(step => step.Pc));
+        Assert.DoesNotContain(waitTail, step => step.Pc is 236 or 246);
+        Assert.Equal(119, arc.Frame);
+        Assert.Equal((253.171875d, 824d, 16d), Position(arc.Hero));
+        Assert.Equal(0u, state.GetFlag(dogRelay) & dogRelayMask);
+
         ArcInstruction[] legacyTake =
         [
             new(5, F, signPc, signPc, 0x0d, EventTraceKind.Implemented),
             new(5, F, signPc, signPc + 3, 0xff, EventTraceKind.End)
         ];
         var executedF = arc.Trace.Where(step => step.Slot == F);
-        if (expectNative)
+        if (native)
         {
             Assert.Empty(executedF);
         }
@@ -166,26 +204,17 @@ public sealed class Map16SignQualificationTests(ITestOutputHelper output)
         Assert.DoesNotContain(arc.Trace, step => step.Opcode is 0x2d or 0x53);
         Assert.Contains(arc.Trace, step => step is { Frame: 0, Slot: A, ProgramStart: 72, Pc: 74, Opcode: 0x05 });
         Assert.Contains(arc.Trace, step => step is { Frame: 0, Slot: B, Pc: 320, Opcode: 0x55 });
-        Assert.DoesNotContain(arc.Trace, step => step is { Slot: B, ProgramStart: 220, Pc: not 220 });
-        foreach (var group in arc.Trace.Where(step => step.Slot == B).GroupBy(step => step.ProgramStart))
-        {
-            output.WriteLine($"B @{group.Key}: "
-                + string.Join("; ", group.GroupBy(step => (step.Pc, step.Opcode))
-                    .Select(g => $"{g.Key.Opcode:X2} @{g.Key.Pc} ({g.Count()}x, {g.First().Frame}..{g.Last().Frame})")));
-        }
-
         Assert.Equal(gameFlags, state.GameFlags);
         Assert.Equal(temporaryFlags.Select((word, i) => i == (switchFlag >> 5) ? word | switchMask : word),
             state.TemporaryFlags);
         Assert.Empty(arc.SkippedOrExceeded);
-        Assert.Equal(104, frames.Count);
-        output.WriteLine($"map16-trace={Digest(arc.Trace.Where(step => !legacyTake.Contains(step)).ToArray())}");
-        output.WriteLine($"map16-frames={Digest(frames)}");
+        Assert.Equal(arc.Frame + 1, frames.Count);
+        return new Replay(arc.Trace.Where(step => !legacyTake.Contains(step)).ToArray(), frames);
 
         void SampleFrame()
         {
             var motion = controller.LastContact;
-            frames.Add(new
+            frames.Add(JsonSerializer.SerializeToUtf8Bytes(new
             {
                 arc.Frame,
                 Hero = SampleActor(arc.Hero),
@@ -211,7 +240,7 @@ public sealed class Map16SignQualificationTests(ITestOutputHelper output)
                 motion.H2Curtailed,
                 H1Sign = ReferenceEquals(sign.OwnerEntity, motion.H1Obstacle),
                 H2Sign = ReferenceEquals(sign.OwnerEntity, motion.H2Obstacle)
-            });
+            }));
         }
     }
 
@@ -222,8 +251,7 @@ public sealed class Map16SignQualificationTests(ITestOutputHelper output)
         Contact = actor.XCollisionEntity?.EntityRefId, actor.EntityBlockCount
     };
 
-    private static string Digest<T>(T sample) =>
-        Convert.ToHexString(SHA256.HashData(JsonSerializer.SerializeToUtf8Bytes(sample)));
+    private sealed record Replay(ArcInstruction[] Trace, IReadOnlyList<byte[]> Frames);
 
     private static (double X, double Y, double Z) Position(EntityScriptProxy entity) =>
         (entity.PosX / 65536d, entity.PosY / 65536d, entity.PosZ / 65536d);

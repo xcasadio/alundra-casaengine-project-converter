@@ -321,7 +321,6 @@ public sealed class ImmediateLocalDialogueTests
     [InlineData(12, 2, 130, 35)]
     [InlineData(15, 3, 132, 38)]
     [InlineData(16, 3, 130, 40)]
-    [InlineData(16, 4, 131, 41)]
     [InlineData(16, 5, 132, 42)]
     [InlineData(19, 19, 129, 43)]
     [InlineData(19, 20, 130, 44)]

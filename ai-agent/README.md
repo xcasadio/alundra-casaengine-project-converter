@@ -77,6 +77,7 @@ T2.2.117 : [restitution du contrôle par le record 11 sur 357](../docs/event-ent
 T2.2.118 : [conditions du portail 357/1 et entrée directe depuis 217](../docs/event-entry-census.md#t22118--conditions-du-portail-3571-et-entrée-directe-depuis-217) ; sur 357, le réarmement décodé attend `G0x0038`. Le F de Meia relaie vers `T0x8064` sur 217 ; la demande vers le B global de 358 et l'approche depuis la porte interne restent à observer en jeu (🧪).
 T2.2.119 : [première lecture legacy du panneau 4 de la carte 16](../docs/event-entry-census.md#t22119--première-lecture-legacy-du-panneau-4-de-la-carte-16) ; contact ouest exclusif, `Shared_S041_p0` en `MenuOpen` seul et retour du contrôle. Entrée réelle à vérifier en jeu ; les 26 exclusions, dont 358/12, restent inchangées (🧪).
 T2.2.120 : [différentiel du panneau 4 de la carte 16](../docs/event-entry-census.md#t22120--différentiel-natiflegacy-du-panneau-4-de-la-carte-16) ; trace et 104 états concordants, échec natif vérifié après retrait du tuple. B `@220` ne sort pas de son attente ; vraie entrée, revisite et sauvegarde restent à vérifier en jeu (🧪).
+T2.2.121 : [seul le F du panneau 4 de la carte 16 devient natif](../docs/event-entry-census.md#t22121--seul-le-f-du-panneau-4-de-la-carte-16-devient-natif) ; différentiel permanent jusqu'à l'effacement de `G0x01C6` déjà clair, 31 natifs sur 56 et 25 exclusions. Approche sud de 16/3 bornée, non exercée ; recette en jeu en attente (🧪).
 
 | Fichier | Sujet | Reste à faire |
 |---|---|---|
