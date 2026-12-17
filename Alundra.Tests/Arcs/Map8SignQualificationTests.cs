@@ -2,6 +2,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Security.Cryptography;
 using System.Text.Json;
 using Alundra.Cells;
 using Alundra.Dialogues;
@@ -369,17 +370,27 @@ public sealed class Map8SignQualificationTests(ITestOutputHelper output)
         ReplaySign21SouthApproach(continueToSign: false);
 
     [Fact]
-    public void Map8Sign21SouthPadApproachReachesAndReadsTheSign() =>
-        ReplaySign21SouthApproach(continueToSign: true);
+    public void Map8Sign21SouthPadApproachReachesAndReadsTheSign()
+    {
+        const string expectation = "ALUNDRA_MAP8_SIGN21_EXPECT_NATIVE";
+        bool expectNative = Environment.GetEnvironmentVariable(expectation) switch
+        {
+            null or "0" => false,
+            "1" => true,
+            _ => throw new InvalidOperationException($"{expectation} must be 0 (legacy) or 1 (native).")
+        };
+        ReplaySign21SouthApproach(continueToSign: true, expectNative: expectNative);
+    }
 
-    private void ReplaySign21SouthApproach(bool continueToSign)
+    private void ReplaySign21SouthApproach(bool continueToSign, bool expectNative = false)
     {
         const int signRecord = 21, signPc = 1432, one = 1 << 16;
         const int prefixBudget = 7, extraBudget = 5, dialogueBudget = 600;
         const int x = 1014, startY = 704, z = 16;
         const int A = ScriptHelper.ProgramALoad, B = ScriptHelper.ProgramBMap, C = ScriptHelper.ProgramCTick,
             F = ScriptHelper.ProgramFInteract;
-        int approachBudget = continueToSign ? prefixBudget + extraBudget : prefixBudget;
+        const int contactTick = prefixBudget + extraBudget;
+        int approachBudget = continueToSign ? contactTick : prefixBudget;
         var export = DialogueTestAssets.FindExportRoot();
         var (document, _) = DialogueTestAssets.LoadExportedMap(export, 8);
         Assert.Equal(signPc, document.EventCodesFTable[130 & 0x7f]);
@@ -452,6 +463,7 @@ public sealed class Map8SignQualificationTests(ITestOutputHelper output)
         int cellWrites = 0;
         Assert.IsType<CellStore>(arc.Proxy.CellMutator).CellsMutated += indices => cellWrites += indices.Count;
         Assert.All(new[] { 9, 19, 24 }, record => Assert.Null(arc.EntityByRecord(record)));
+        List<byte[]>? frames = continueToSign ? [SampleFrame()] : null;
         arc.OnFrame = () =>
         {
             Assert.False(WarpDirector.Instance.HasPendingArrival);
@@ -470,6 +482,16 @@ public sealed class Map8SignQualificationTests(ITestOutputHelper output)
                 {
                     newEffects.Add((arc.Frame, slot.RecordIndex, slot.TargetEffect));
                 }
+            }
+
+            if (frames is not null)
+            {
+                Assert.True(hero.XCollisionEntity is null || hero.XCollisionEntity == sign);
+                Assert.True(state.InteractLatchEntity is null || state.InteractLatchEntity == sign);
+                Assert.True(host.ActiveCollisionEntity is null || host.ActiveCollisionEntity == sign);
+                Assert.DoesNotContain(arc.Entities, actor => actor != sign && actor.MapEventProgramId == F);
+                Assert.Equal(serial + (arc.Frame > contactTick ? 1 : 0), director.OpenSerial);
+                frames.Add(SampleFrame());
             }
         };
 
@@ -551,10 +573,6 @@ public sealed class Map8SignQualificationTests(ITestOutputHelper output)
             Assert.Equal(serial + 1, director.OpenSerial);
             Assert.Equal(0u, state.PlayerControlFlags);
             Assert.Equal((0u, 0u), (sign.CurrentDirection, sign.TargetDirection));
-            Assert.Equal(
-                [new ArcInstruction(contact, F, signPc, signPc, 0x0d, EventTraceKind.Implemented),
-                    new ArcInstruction(contact, F, signPc, signPc + 3, 0xff, EventTraceKind.End)],
-                arc.Trace.Where(step => step.Slot == F));
         }
         else
         {
@@ -611,6 +629,84 @@ public sealed class Map8SignQualificationTests(ITestOutputHelper output)
         Assert.Equal(expectedAudio, arc.Trace.Where(step => step.Kind == EventTraceKind.Degraded).Select(step =>
             (step.Frame, step.Pc, (int)step.Opcode, document.Codes[step.Pc + 1] | (document.Codes[step.Pc + 2] << 8))));
         Assert.Empty(arc.SkippedOrExceeded);
+
+        if (frames is not null)
+        {
+            ArcInstruction[] legacyTake =
+            [
+                new(contactTick, F, signPc, signPc, 0x0d, EventTraceKind.Implemented),
+                new(contactTick, F, signPc, signPc + 3, 0xff, EventTraceKind.End)
+            ];
+            var executedF = arc.Trace.Where(step => step.Slot == F);
+            if (expectNative)
+            {
+                Assert.Empty(executedF);
+            }
+            else
+            {
+                Assert.Equal(legacyTake, executedF);
+            }
+
+            Assert.Equal(115, frames.Count);
+            var normalizedTrace = arc.Trace.Where(step => !legacyTake.Contains(step)).ToArray();
+            output.WriteLine($"Compared {frames.Count} samples and {normalizedTrace.Length} ordered instructions.");
+            output.WriteLine($"map8-sign21-frames={Digest(frames)}");
+            output.WriteLine($"map8-sign21-trace={Digest(normalizedTrace)}");
+        }
+
+        byte[] SampleFrame()
+        {
+            var motion = controller.LastContact;
+            return JsonSerializer.SerializeToUtf8Bytes(new
+            {
+                arc.Frame,
+                state.PlayerStats.Hp,
+                Latch = state.InteractLatchEntity?.EntityRefId,
+                LatchTarget = new { state.InteractLatchEntityX, state.InteractLatchEntityY, state.InteractLatchEntityZ },
+                LatchPlayer = new { state.InteractLatchPlayerX, state.InteractLatchPlayerY, state.InteractLatchPlayerZ },
+                state.InteractLatchFacing,
+                state.InteractLatchDirection,
+                ActiveCollision = host.ActiveCollisionEntity?.EntityRefId,
+                state.PlayerControlFlags,
+                director.IsOpen,
+                Opens = director.OpenSerial - serial,
+                Page = director.CurrentLineForTests?.Text,
+                director.Box.IsWaitingForPress,
+                director.Box.IsSliding,
+                state.GameFlags,
+                state.TemporaryFlags,
+                PortalFlags = host.Portals.Select(portal => portal.Flags).ToArray(),
+                CellWrites = cellWrites,
+                WarpDirector.Instance.HasPendingArrival,
+                WarpDirector.Instance.IsTransitionInProgress,
+                Births = births.Select(birth => new { birth.Sample, birth.Record }).ToArray(),
+                Actors = arc.Entities.Select(actor => new
+                {
+                    actor.EntityRefId, actor.Status, actor.PosX, actor.PosY, actor.PosZ, actor.FloorHeight,
+                    actor.Flags, actor.TargetAnimationId, actor.CurrentDirection, actor.TargetDirection,
+                    actor.MapEventProgramId, Contact = actor.XCollisionEntity?.EntityRefId, actor.EntityBlockCount
+                }).ToArray(),
+                hero.CombinedVramFlagsOR,
+                hero.ForceX,
+                hero.ForceY,
+                controller.Settings.WalkabilityMask,
+                EffectBirths = newEffects.Select(effect => new { effect.Sample, effect.Record, effect.Id }).ToArray(),
+                Effects = effects.ActiveSlots.Select(slot => new
+                {
+                    slot.Index, slot.Generation, slot.RecordIndex, slot.Mode, slot.TargetMapTable,
+                    slot.TargetEffect, slot.TargetAnimation, slot.CurrentAnimation, slot.CurrentImageSetIndex,
+                    slot.X, slot.Y, slot.Z, slot.ForceX, slot.ForceY, slot.ForceZ, slot.Destroying
+                }).ToArray(),
+                motion.RequestedH1Amount,
+                motion.RequestedH2Amount,
+                motion.ActualH1Amount,
+                motion.ActualH2Amount,
+                motion.H1Curtailed,
+                motion.H2Curtailed,
+                H1Obstacle = (motion.H1Obstacle?.GameplayProxy as EntityScriptProxy)?.EntityRefId,
+                H2Obstacle = (motion.H2Obstacle?.GameplayProxy as EntityScriptProxy)?.EntityRefId
+            });
+        }
 
         void AssertSweep(float fromY)
         {
@@ -691,6 +787,9 @@ public sealed class Map8SignQualificationTests(ITestOutputHelper output)
     }
 
     private sealed record Replay(ArcInstruction[] Trace, IReadOnlyList<byte[]> Frames);
+
+    private static string Digest<T>(T value) =>
+        Convert.ToHexString(SHA256.HashData(JsonSerializer.SerializeToUtf8Bytes(value)));
 
     private static bool Overlaps(int min, int size, int sweepMin, int sweepMax) =>
         min < sweepMax && min + size > sweepMin;

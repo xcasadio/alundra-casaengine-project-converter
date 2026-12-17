@@ -8529,6 +8529,83 @@ bancs 12, 15 et 16 et les 19 exclusions dont 358/12.
 lecture et recul, rendus audio et visuel, branches actives,
 revisite et sauvegarde. Aucun port livré.
 
+## T2.2.144 : différentiel natif/legacy du panneau 21 de la carte 8
+
+Deux vrais builds reprennent la [même prise sur sable sans bottes](#t22143--cinq-pas-de-plus-atteignent-le-panneau-21-de-la-carte-8)
+depuis `(1014,704,16)`. Le second ajoute uniquement
+`8/Entities/21/F:130 @1432 → Shared_S027` (`0x1B`, mode 0 sans
+rotation). [`Map8SignQualificationTests`](../Alundra.Tests/Arcs/Map8SignQualificationTests.cs)
+exige exactement `F 0x0D @1432` puis `F 0xFF @1435` au tick 12
+en legacy et **aucune** instruction F en natif avant de masquer
+ces deux seules instructions. Chaque échantillon vérifie aussi
+que seul 8/21 peut être contact, latch ou cible d'interaction,
+qu'aucun autre acteur n'a F pour dernier programme et qu'il n'y
+a qu'une ouverture. Le F voisin `@1428/@1431`, désormais natif,
+ne participe pas à cette prise.
+
+Les **115 états** (0–114) et les **401 instructions ordonnées**
+restantes concordent. Même contact H2 exclusif au douzième pas à
+`Y=695`, direction `0` contre `0x02` vers le héros et latch
+sous Carré. Même page `Shared_S027_p0`, en `MenuOpen` sans
+`MessageBox`, même fermeture avec contrôle libre à 112 et même
+recul à `Y=695.8125` avec latch libéré à 114.
+
+Les dix racines B, le seul C et l'absence de A concordent.
+`B @710` crée l'effet du record 0 dans le réservoir dès
+l'échantillon 1 ; c'est l'état de l'effet qui est mesuré, pas
+son rendu. `G0x02BC` et `G0x0582` passent de clair à posé et
+les 22 demandes audio restent dégradées, sans mesure du rendu.
+Ni `B @665`, ni `B @1285`, ni `C @1397` ne sont atteints ; aucune
+naissance, écriture de cellule ou transition. Pas de changement
+net des flags temporaires ou de portail.
+
+### Rejouer le différentiel
+
+`$export` désigne l'export local en lecture seule. La variable ne
+règle que l'attente de trace de la prise prolongée de 8/21 ; le
+témoin à sept pas et les bancs natifs 8/20, 12, 15 et 16 n'en
+dépendent pas. Les exclusions se testent sans le tuple temporaire.
+
+```powershell
+$benches = 'FullyQualifiedName~Map8SignQualificationTests|FullyQualifiedName~Map12SignQualificationTests|FullyQualifiedName~Map15SignQualificationTests|FullyQualifiedName~Map16SignQualificationTests'
+function Measure-Map8Sign21([int]$expectNative, [string]$filter = $benches) {
+    dotnet build .\alundra-casaengine-project-converter.slnx --nologo -v:q --no-restore -clp:ErrorsOnly | Out-Host
+    if ($LASTEXITCODE) { throw 'Compilation échouée' }
+    $run = dotnet test .\Alundra.Tests --no-build -e "ALUNDRA_DIALOGUE_TEST_EXPORT=$export" `
+        -e "ALUNDRA_MAP8_SIGN21_EXPECT_NATIVE=$expectNative" --filter $filter `
+        --logger 'console;verbosity=detailed'
+    if ($LASTEXITCODE) { $run | Out-Host; throw 'Rejeu des panneaux échoué' }
+    $run | ForEach-Object {
+        if ($_ -cmatch '^\s*(map8-sign21-(?:trace|frames)=[0-9A-F]{64})\s*$') { $Matches[1] }
+    } | Sort-Object
+}
+$legacy = @(Measure-Map8Sign21 0)
+# Ajouter (8, 21, 130) => (0x1b, ImmediateMenuMode, FaceHero: false)
+# au sélecteur d'EventProgramRunner.ImmediateLocalDialogues.cs.
+$native = @(Measure-Map8Sign21 1)
+if ($legacy.Count -ne 2 -or $native.Count -ne 2 -or ($legacy -join "`n") -cne ($native -join "`n")) {
+    throw 'Empreintes différentes ou manquantes'
+}
+# Retirer le tuple. Measure-Map8Sign21 1 "$benches|FullyQualifiedName~ImmediateLocalDialogueTests"
+# doit échouer sur la seule garde native. Puis :
+Measure-Map8Sign21 0 "$benches|FullyQualifiedName~ImmediateLocalDialogueTests"
+```
+
+```text
+map8-sign21-frames=45233441AF87F4CBCADAF6AC98F61FA4F60E6C11BACD3FDE318FC83C47484242
+map8-sign21-trace=6B2279E548A6091959CE104449CCBC4859DE52529F118A2FFDDE7DCCE71376E6
+```
+
+Après retrait et reconstruction, seule l'attente native de 8/21
+échoue (`Assert.Empty`) sur les deux F du tick 12 : 332 réussites
+sur 333. Avec l'attente legacy, les **333 tests ciblés** passent,
+dont le témoin à sept pas, les bancs natifs et les 19 exclusions
+exactes, 8/21 et 358/12 inclus. Aucun port livré.
+
+**Recette en jeu en attente (🧪)** : accès depuis une vraie entrée,
+rendu audio et visuel, branches actives avec leurs prérequis, revisite,
+sauvegarde et rechargement.
+
 ## Reproduire sans publier le rapport brut
 
 Dans PowerShell, depuis le dépôt, désigner l’export autorisé. Les

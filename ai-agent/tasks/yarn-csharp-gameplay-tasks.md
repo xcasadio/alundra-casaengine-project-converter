@@ -1231,6 +1231,13 @@ Faire du `.yarn` la seule source d'auteur des dialogues et remplacer les événe
 - Tests/docs uniquement. Préserver le différentiel 8/20, les bancs natifs 12, 15 et 16 et les 19 exclusions dont 358/12 ; recette en jeu séparée et un commit sans port ni push.
 - Validation : balayage entier vérifié jusqu'à `Y=694.25`, contact exclusif au douzième pas à `Y=695`. F legacy `@1432/@1435`, `Shared_S027_p0` sans rotation, fermeture à 112 et recul à 114. Effet de carte, deux flags et 22 demandes dégradées observés, sans naissance ni transition. Build et 333 tests ciblés réussis. [Recette en jeu en attente](../../docs/event-entry-census.md#t22143--cinq-pas-de-plus-atteignent-le-panneau-21-de-la-carte-8).
 
+#### 🧪 T2.2.144 — Comparer les deux dispatchs du panneau 21 de la carte 8
+
+- Départ `974550f2`. Rejouer la prise sud sur sable dans deux vrais builds ; ajouter temporairement le seul tuple `8/Entities/21/F:130 → Shared_S027` (`0x1B`, mode 0 sans rotation).
+- Comparer les états et les traces ordonnées en ne masquant que `F @1432/@1435` au tick 12, après preuve de leur présence exacte en legacy et de leur absence en natif. Aucun autre F natif dans la prise.
+- Retirer le tuple, reconstruire et vérifier l'échec de la seule attente native puis la sélection ciblée, dont le témoin à sept pas, le différentiel 8/20, les bancs natifs 12, 15 et 16 et les 19 exclusions dont 358/12. Recette en jeu séparée et un commit tests/docs sans port ni push.
+- Validation : 115 états et 401 instructions ordonnées concordent après le seul masque `F @1432/@1435` au tick 12, sans autre F. Après retrait, seul le garde natif de 8/21 échoue sur cette paire ; build final et 333 tests ciblés réussis, dont les 19 exclusions. [Recette en jeu en attente](../../docs/event-entry-census.md#t22144--différentiel-natiflegacy-du-panneau-21-de-la-carte-8).
+
 ### ⏳ T2.3 — Porter les comportements IA restants par famille
 
 - Objectif : remplacer la part d'IA qui dépend encore des programmes PSX, sans réécrire les handlers natifs qui conviennent.
