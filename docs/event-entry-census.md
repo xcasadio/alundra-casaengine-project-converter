@@ -7747,6 +7747,54 @@ bande `Y=30..39` des tests B `@132/@468`, pas celle de 12/1 ;
 leurs effets ne sont pas extrapolés. Aucun essai ni activation de
 12/2 ici.
 
+## T2.2.132 : l'approche est du panneau 2 de la carte 12 atteint sa limite sans contact
+
+[`Map12SignQualificationTests`](../Alundra.Tests/Arcs/Map12SignQualificationTests.cs)
+adopte la seule pose candidate `(955,558,96)`, bornée en
+[T2.2.131](#t22131--seul-le-f-du-panneau-1-de-la-carte-12-devient-natif).
+Gauche au vrai pad, sans injection après l'arrivée : le
+premier pas vaut `-1.21875` px, les quatre suivants `-2.4375`
+px chacun. Aucun pas n'est écourté en H1 ou H2 ; aucun
+obstacle ni verrou. À l'échantillon 5, le héros est en
+`(944.03125,558,96)`, tuile `(39,34,6)`. Un pas entier de
+plus l'amènerait à `X=941.59375`, au-delà de la limite
+`X=944` : Gauche est relâché sans avancer d'un tick de plus.
+Le corridor, et non le budget de 18 ticks, arrête l'essai.
+
+Il n'y a **pas de contact exclusif observé**, ni latch, F,
+menu ou transition. Le corps `0D 23 00 FF` à `@836` désigne
+bien `Shared_S035`, mais aucune prise n'a été tentée : rotation,
+page, fermeture, recul et attente après recul ne sont pas
+mesurés. Pas d'autre pose ni de dépassement du corridor.
+
+Les sept B sont visités, sans trace A. À la différence de la
+prise 12/1, le héros est dans la bande `Y=30..39` : au tick 2,
+les tests `@132/@468` passent et mènent aux demandes `BD/BF
+@142/@145` (son `0x009A`) et `@478/@481` (son `0x009B`), puis
+aux sauts `@150/@486` directement vers les attentes `@173/@509`.
+Les demandes `@164/@167` et `@500/@503` de 12/1 ne partent pas.
+`B @528` demande toujours `0x00A2` à `@528/@531` au tick 0 et
+efface `G0x0585` déjà clair à `@536` ; les six instructions
+audio sont dégradées dans le banc, sans preuve de rendu.
+`B @192/@272` termine à `@269/@327`, `@368` reboucle après le
+test de `@370` et `@328` ne sort pas de son attente pendant
+les cinq ticks. Aucun changement de banque, aucune écriture de
+cellule ni variation des flags de portail.
+
+Le C `@780` atteint le prédicat d'attaque `@782` puis le
+redémarrage `@792` ; le site `0x8B @801` (record 19) n'est
+pas atteint. Le `0x2D @265` (record 0) ne part pas non plus.
+Les records 0 et 19 restent absents ; aucune naissance n'est
+observée. Aucune branche active n'a été forcée.
+
+Build solution et **28 tests ciblés** : cet arrêt à la limite,
+les différentiels permanents de 12/1 et de la carte 16 et les
+22 exclusions exactes, dont 12/2 et 358/12.
+**Recette en jeu en attente (🧪)** : établir l'accès et le
+contact depuis une vraie entrée avant de vérifier lecture,
+fermeture et recul ; vérifier aussi le rendu audio, les branches
+actives, la revisite et la sauvegarde. Aucun port livré.
+
 ## Reproduire sans publier le rapport brut
 
 Dans PowerShell, depuis le dépôt, désigner l’export autorisé. Les

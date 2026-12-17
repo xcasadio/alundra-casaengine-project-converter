@@ -88,6 +88,7 @@ T2.2.128 : [seul le F du panneau 5 de la carte 16 devient natif](../docs/event-e
 T2.2.129 : [lecture legacy hors axe du panneau 1 de la carte 12](../docs/event-entry-census.md#t22129--lecture-legacy-hors-axe-du-panneau-1-de-la-carte-12) ; direction 0 conservée malgré `0x1E`, sept B visités et deux sites de naissance non atteints. Les bancs de la carte 16 et les 23 exclusions restent intacts ; recette en jeu en attente (🧪).
 T2.2.130 : [différentiel du panneau 1 de la carte 12](../docs/event-entry-census.md#t22130--différentiel-natiflegacy-du-panneau-1-de-la-carte-12) ; traces et 86 états concordants jusqu'à la sortie de `B @328`, échec natif vérifié après retrait du tuple. Bancs de la carte 16 et 23 exclusions conservés ; recette en jeu en attente (🧪).
 T2.2.131 : [seul le F du panneau 1 de la carte 12 devient natif](../docs/event-entry-census.md#t22131--seul-le-f-du-panneau-1-de-la-carte-12-devient-natif) ; différentiel hors axe permanent, 34 natifs sur 56 et 22 exclusions dont 358/12. Une pose vers 12/2 est bornée, non exercée ; recette en jeu en attente (🧪).
+T2.2.132 : [approche est de 12/2 arrêtée à la limite sans contact](../docs/event-entry-census.md#t22132--lapproche-est-du-panneau-2-de-la-carte-12-atteint-sa-limite-sans-contact) ; cinq pas libres, bandes B différentes de 12/1, aucune prise ni nouvelle pose. Bancs natifs et 22 exclusions préservés ; recette en jeu en attente (🧪).
 
 | Fichier | Sujet | Reste à faire |
 |---|---|---|

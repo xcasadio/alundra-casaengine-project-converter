@@ -1147,6 +1147,13 @@ Faire du `.yarn` la seule source d'auteur des dialogues et remplacer les événe
 - Build et tests ciblés, recette en jeu séparée et un commit sans push. Borner une prochaine qualification à faible dépendance si le relevé le justifie, sans l'exercer.
 - Validation : 86 états et traces ordonnées concordent dans le même build après le seul masque F du tick 6 ; la pause B `@330` est atteinte au tick 84. Build et 330 tests ciblés réussis ; 483 cartes, 34/56 natifs et 22 exclusions exactes dont 358/12. Seule une pose vers 12/2 est bornée, non exercée. [Recette en jeu en attente](../../docs/event-entry-census.md#t22131--seul-le-f-du-panneau-1-de-la-carte-12-devient-natif).
 
+#### 🧪 T2.2.132 — Qualifier la lecture legacy du panneau 2 de la carte 12
+
+- Départ `bed2612e`. Depuis la seule pose candidate `(955,558,96)`, tenir Gauche au vrai pad jusqu'au premier contact, obstacle ou verrou, sans dépasser `X=944` ou 18 ticks.
+- Si prise possible, mesurer la direction, le F legacy, la page, les bits de contrôle et le recul. Distinguer les traces A/B/C et notamment les bandes de `@132/@468`, les demandes audio et les sites dynamiques. Une seule attente neutre bornée si utile, sans forcer une branche.
+- Tests/docs uniquement. Préserver les différentiels de 12/1 et de la carte 16, les 22 exclusions dont 358/12 ; recette en jeu séparée et un commit sans port ni push.
+- Validation : cinq pas libres jusqu'à `X=944.03125`, sans contact ni verrou ; un pas de plus sortirait du corridor. Pas de prise, recul ou attente supplémentaires. Les bandes B `@132/@468` déclenchent les demandes dégradées `@142/@145` et `@478/@481`, sans naissance ni transition. Build et 28 tests ciblés réussis. [Recette en jeu en attente](../../docs/event-entry-census.md#t22132--lapproche-est-du-panneau-2-de-la-carte-12-atteint-sa-limite-sans-contact).
+
 ### ⏳ T2.3 — Porter les comportements IA restants par famille
 
 - Objectif : remplacer la part d'IA qui dépend encore des programmes PSX, sans réécrire les handlers natifs qui conviennent.
