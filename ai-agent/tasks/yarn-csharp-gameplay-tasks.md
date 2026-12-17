@@ -487,6 +487,16 @@ Faire du `.yarn` la seule source d'auteur des dialogues et remplacer les événe
 - Résultat : sept natifs sur douze (contre trois), cinq exclus interprétés. Build réussi, 614 tests sans export et 206 sur export. [Preuves, recette manuelle et lot 202 distinct proposé](../../docs/event-entry-census.md#t2238--quatre-f-locaux-avec-initialisation-a-interprétée).
 - Commit : `feat(gameplay): port four local messages after legacy load`
 
+#### 🧪 T2.2.39 — Porter le F du record 2 de la carte 202
+
+- Préconditions : base `f2938229`, worktree `yarn-csharp-gameplay` et export autorisé en lecture seule. Aucun lancement du jeu ou de l’éditeur, aucune copie d’asset ni publication de rapport brut.
+- Reconfirmer le propriétaire, le corps et le nœud, puis inscrire le tuple. Ne porter F qu'après un différentiel avec les records 2 et 4 présents ensemble au chargement et à la revisite.
+- Périmètre reconfirmé : `202/Entities/2/F:131 → M202_S004`, mode 1 immédiat sans orientation. `A:129` reste legacy ; `202/Entities/4/F:131` partage le même corps et reste natif sans changement.
+- Laisser A:129 au legacy : décalage vertical, animation 13, désactivation de la gravité puis fin, dans cet ordre. Préserver le F du record 4 déjà natif et les quatre exclusions.
+- Recompter la famille et qualifier la suite sans activation. Aucun changement moteur, sauvegarde, compagnon ou export ni début de T2.3.
+- Résultat : huit natifs sur douze, quatre exclus interprétés. Différentiel à deux locuteurs réussi avant et après activation ; build réussi, 615 tests sans export et 207 sur export. [Preuves, recette manuelle et périmètre de qualification 199/231](../../docs/event-entry-census.md#t2239--f-du-record-2-de-la-carte-202).
+- Commit : `feat(gameplay): port the second map 202 dialogue owner`
+
 ### ⏳ T2.3 — Porter les comportements IA restants par famille
 
 - Objectif : remplacer la part d'IA qui dépend encore des programmes PSX, sans réécrire les handlers natifs qui conviennent.

@@ -3,7 +3,7 @@
 Plans d'exécution des chantiers menés par les agents IA, selon le modèle [plan-template.md](plan-template.md).
 Les plans plus anciens de ce dépôt sont dans `docs/plan-*.md` et y restent.
 
-Derniers lots du chantier Yarn/C# : [T2.2.37, 13 F partagés natifs sur 56](../docs/event-entry-census.md#t2237--quatre-f-partagés-avec-initialisation-a-interprétée) ; [T2.2.38, 7 F locaux sans orientation natifs sur 12](../docs/event-entry-census.md#t2238--quatre-f-locaux-avec-initialisation-a-interprétée). Recettes en jeu en attente (🧪).
+Derniers lots du chantier Yarn/C# : [T2.2.37, 13 F partagés natifs sur 56](../docs/event-entry-census.md#t2237--quatre-f-partagés-avec-initialisation-a-interprétée) ; [T2.2.39, 8 F locaux sans orientation natifs sur 12](../docs/event-entry-census.md#t2239--f-du-record-2-de-la-carte-202). Recettes en jeu en attente (🧪).
 
 | Fichier | Sujet | Reste à faire |
 |---|---|---|

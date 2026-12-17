@@ -2,16 +2,20 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Text.Json;
 using Alundra.Dialogues;
 using Alundra.Entities;
+using Alundra.Entities.Spawning;
 using Alundra.Events;
 using Alundra.Hero;
 using Alundra.Maps;
 using Alundra.Session;
 using Alundra.Tests.Support;
 using CasaEngine.Framework.AI.Navigation;
+using CasaEngine.Framework.Assets.TileMap;
 using CasaEngine.Framework.Dialogue.Assets;
 using CasaEngine.Framework.Dialogue.Runtime;
+using Newtonsoft.Json.Linq;
 using Xunit;
 
 namespace Alundra.Tests.Arcs;
@@ -146,6 +150,75 @@ public sealed class ImmediateLocalDialogueTests
     public void ExportedEntryLocalMessageMatchesLegacyAfterLoadAndOnRevisit(int map)
         => CompareExported(map, record: 1, program: 130, node: 4, mode: 1, faceHero: false, onLoad: (130, 13));
 
+    [Theory]
+    [InlineData(2)]
+    [InlineData(4)]
+    public void ExportedEntryMap202UsesThePickedOwnerAfterLoadAndOnRevisit(int record)
+    {
+        const int map = 202, program = 131;
+        var root = DialogueTestAssets.FindExportRoot();
+        var (document, asset) = DialogueTestAssets.LoadExportedMap(root, map);
+        int fStart = document.EventCodesFTable[program & 0x7f];
+        Assert.Equal(ImmediateBody(4, mode: 1, faceHero: false, shared: false), document.Codes[fStart..(fStart + 4)]);
+
+        var index = JsonSerializer.Deserialize<Dictionary<int, string>>(
+            File.ReadAllText(Path.Combine(root, "Maps", "world-index.json")));
+        Assert.NotNull(index);
+        var world = Path.Combine(root, index[map]);
+        var tileMap = new TileMapData();
+        tileMap.Load(JObject.Parse(File.ReadAllText(Path.Combine(
+            Path.GetDirectoryName(world)!, "tilemap", Path.GetFileNameWithoutExtension(world) + ".tileMap"))));
+        var records = tileMap.ObjectLayers.Single(layer => layer.Name == "Entities").Objects;
+        var record2 = Assert.Single(records, r => r.CustomProperties["Index"] == "2");
+        var record4 = Assert.Single(records, r => r.CustomProperties["Index"] == "4");
+        Compare(() => (document, asset, null), record, program, "M202_S004", mode: 1, faceHero: false,
+            synthetic: false, shared: false, initializeVisit: LoadBoth);
+
+        void LoadBoth(Scene scene)
+        {
+            var other = new EntityScriptProxy { ScriptHost = scene };
+            var actor2 = record == 2 ? scene.Actor : other;
+            var actor4 = record == 4 ? scene.Actor : other;
+            EntitySpawnFactory.ApplyRecord(record2, actor2);
+            EntitySpawnFactory.ApplyRecord(record4, actor4);
+            Assert.Equal(new[] { 129, 0, 0, 0, 0, program }, actor2.ProgramIndexes);
+            Assert.Equal(new[] { 0, 0, 0, 0, 0, program }, actor4.ProgramIndexes);
+            scene.SpawnedEntities = [scene.Player, actor2, actor4];
+            actor2.TargetDirection = 11;
+            actor4.TargetDirection = 19;
+            actor2.TargetAnimationId = 7;
+            actor2.Flags |= EntityFlags.Gravity;
+            var origin = (actor2.PosX, actor2.PosY);
+            int raisedZ = actor2.PosZ + (4 << 16);
+            var otherPose = (actor4.PosX, actor4.PosY, actor4.PosZ, actor4.TargetAnimationId, actor4.Flags);
+            var loadTrace = new List<(int Slot, int Opcode, int Z, uint Animation, bool Gravity)>();
+            scene.Runner.TraceSink = step =>
+            {
+                loadTrace.Add((step.ProgramSlot, step.Opcode, actor2.PosZ, actor2.TargetAnimationId,
+                    (actor2.Flags & EntityFlags.Gravity) != 0));
+                Assert.Equal(otherPose, (actor4.PosX, actor4.PosY, actor4.PosZ, actor4.TargetAnimationId, actor4.Flags));
+            };
+            scene.Step(actor2);
+            scene.Step(actor4);
+            scene.Runner.TraceSink = scene.Trace.Add;
+
+            Assert.Equal(new[]
+            {
+                (A, 0x65, raisedZ, 7u, true),
+                (A, 0x1a, raisedZ, 13u, true),
+                (A, 0x17, raisedZ, 13u, false),
+                (A, 0xff, raisedZ, 13u, false),
+            }, loadTrace);
+            Assert.Equal(EntityStatus.Normal, actor2.Status);
+            Assert.Equal(EntityStatus.Normal, actor4.Status);
+            Assert.Equal(origin, (actor2.PosX, actor2.PosY));
+            Assert.Equal((11u, 19u), (actor2.TargetDirection, actor4.TargetDirection));
+            Assert.Empty(scene.Attempts);
+            Assert.Empty(scene.Opens);
+            Assert.Equal(OtherControl, scene.GameState.PlayerControlFlags);
+        }
+    }
+
     private static void CompareExported(int map, int record, int program, int node, int mode, bool faceHero = true,
         bool shared = false, (int Program, uint Animation)? onLoad = null)
     {
@@ -190,7 +263,6 @@ public sealed class ImmediateLocalDialogueTests
     [InlineData(267, 0, 129)]
     [InlineData(358, 0, 130)]
     [InlineData(84, 47, 175)]
-    [InlineData(202, 2, 131)]
     [InlineData(411, 47, 175)]
     [InlineData(422, 1, 129)]
     [InlineData(423, 27, 155)]
@@ -285,7 +357,7 @@ public sealed class ImmediateLocalDialogueTests
 
     private static void Compare(Func<(EventProgramDocument Document, DialogueAsset MapAsset, DialogueAsset? SharedAsset)> load,
         int record, int program, string title, int mode, bool faceHero, bool synthetic, bool shared,
-        (int Program, uint Animation)? onLoad = null)
+        (int Program, uint Animation)? onLoad = null, Action<Scene>? initializeVisit = null)
     {
         var director = DialogueDirector.Instance;
         uint openedBit = mode == 0 ? Menu : Box;
@@ -308,7 +380,7 @@ public sealed class ImmediateLocalDialogueTests
             director.ResetForTests();
 
             var scene = new Scene(native, record, program, document, mapAsset, director, sharedAsset);
-            if (onLoad is null)
+            if (onLoad is null && initializeVisit is null)
             {
                 return Visit(scene, document, native, leaveOpen: false);
             }
@@ -326,6 +398,7 @@ public sealed class ImmediateLocalDialogueTests
             director.InstallForMapEntry();
             Assert.False(director.IsOpen);
             Assert.Equal(OtherControl, scene.GameState.PlayerControlFlags);
+            initializeVisit?.Invoke(scene);
 
             if (onLoad is { } initialization)
             {
@@ -494,6 +567,7 @@ public sealed class ImmediateLocalDialogueTests
     [InlineData(173, 0, F, 1)]
     [InlineData(173, 0, C, 129)]
     [InlineData(202, 4, F, 3)]
+    [InlineData(202, 2, F, 130)]
     [InlineData(225, 1, C, 130)]
     [InlineData(262, 2, F, 130)]
     [InlineData(170, 0, F, 5)]
@@ -566,6 +640,7 @@ public sealed class ImmediateLocalDialogueTests
             };
             Actor = new EntityScriptProxy { ScriptHost = this, Status = EntityStatus.Normal, EntityRefId = record, TargetDirection = 15 };
             Actor.ProgramIndexes[F] = program;
+            SpawnedEntities = [Player, Actor];
             Dialogue = new FakeDialogueDirector
             {
                 OnOpenSpeaker = speaker =>
@@ -597,7 +672,7 @@ public sealed class ImmediateLocalDialogueTests
         public EntityScriptProxy? EntityFollowedByCamera { get; set; }
         public HeroController? PlayerController => null;
         public NavigationGrid2D? NavigationGrid => null;
-        public IReadOnlyList<EntityScriptProxy> SpawnedEntities => [Player, Actor];
+        public IReadOnlyList<EntityScriptProxy> SpawnedEntities { get; set; }
         public IReadOnlyList<EntityScriptProxy> Collidables => [];
         public FakeDialogueDirector Dialogue { get; }
         public IDialogueDirector? Director { get; set; }
@@ -628,10 +703,10 @@ public sealed class ImmediateLocalDialogueTests
             Assert.Equal(F, Actor.MapEventProgramId);
         }
 
-        public void Step()
+        public void Step(EntityScriptProxy? actor = null)
         {
             Trace.Clear();
-            Actor.TickPrograms();
+            (actor ?? Actor).TickPrograms();
         }
 
         public int LogicTicksThisFrame(float elapsedTime) => 1;

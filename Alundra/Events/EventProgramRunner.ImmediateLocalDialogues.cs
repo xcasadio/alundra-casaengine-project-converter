@@ -119,6 +119,7 @@ public sealed partial class EventProgramRunner
             (239, 0, 129) => (MapDialogueOperandBit, ImmediateMenuMode, FaceHero: true),
             (243, 2, 131) => (MapDialogueOperandBit | 2, ImmediateMenuMode, FaceHero: true),
 
+            (202, 2, 131) => (MapDialogueOperandBit | 4, ImmediateMessageMode, FaceHero: false),
             (202, 4, 131) => (MapDialogueOperandBit | 4, ImmediateMessageMode, FaceHero: false),
             (225, 1, 130) => (MapDialogueOperandBit | 1, ImmediateMessageMode, FaceHero: false),
             (262, 2, 131) => (MapDialogueOperandBit | 2, ImmediateMessageMode, FaceHero: false),

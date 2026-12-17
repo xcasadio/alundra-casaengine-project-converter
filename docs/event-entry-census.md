@@ -1531,6 +1531,66 @@ ces slots legacy et prouver le cycle de vie du voisin et la remise
 du contrôle au joueur : leurs F posent un flag, verrouillent le héros,
 changent son animation et détruisent le voisin lui-même.
 
+## T2.2.39 : F du record 2 de la carte 202
+
+Seul `202/Entities/2/F:131` est ajouté au sélecteur. Le relevé
+reconfirme **12 F locaux** qui ouvrent immédiatement une boîte en
+mode 1 sans orientation : **8 sont natifs contre 7 auparavant**.
+`84/Entities/47/F:175`, `411/Entities/47/F:175`,
+`422/Entities/1/F:129` et `423/Entities/27/F:155` restent legacy
+faute de preuve de naissance et de maîtrise des dépendances sur
+leurs cartes.
+
+Sur l'export en lecture seule, les records 2 et 4 sont activés au
+chargement sur toute la grille, sans programme sprite actif dans
+leur préfab. Les deux `F:131` pointent sur le même corps :
+`Dialog(M202_S004, mode 1) → fin`. Le nœud et sa première page
+concordent en Yarn source et compilé. Les onze racines de la carte
+sont résolues ; aucune ne mène à `0x40`, `0x41`, `0x2D`, `0x8A`
+ni `0x8B`. Le `A:129` propre au record 2 reste interprété : le
+sélecteur de position cible le locuteur lui-même, l'élève de quatre
+unités, fixe l'animation 13, désactive la gravité puis termine.
+
+Le [différentiel](../Alundra.Tests/Arcs/ImmediateLocalDialogueTests.cs)
+instancie côte à côte les deux records du tilemap dans le harnais.
+Il vérifie l'état après chaque instruction de A au chargement et à
+la revisite, sans effet sur le record 4. Chaque record est choisi à
+son tour ; le harnais exige l'identité exacte du locuteur lors de
+la préparation de la boîte, même quand les deux F partagent leur
+octet, leur offset et leur nœud. Le refus conserve le marqueur
+d'attente et n'installe aucune continuation ; une nouvelle prise ouvre
+avec `MessageBox`, pas `MenuOpen`, sans rotation. Les deux parcours ont
+été éprouvés avant l'activation, puis après : F devient natif sur le
+record 2, reste natif sur le 4. Build réussi, **615 tests sans export**
+et **207 sur export en lecture seule**.
+
+**Recette en jeu non exécutée (🧪).** Vérifier au chargement et à la
+revisite la hauteur et l'animation du record 2 sur la carte 202.
+Interagir avec chacun des deux locuteurs et vérifier l'ancrage de
+la boîte, la direction et la reprise du contrôle après fermeture.
+Le moteur, l'export, le compagnon et la sauvegarde restent inchangés.
+
+**Suite proposée : qualification seule, sans activation.** Aucun
+autre lot n'est directement qualifié parmi les exclusions revues.
+Mesurer les deux voisins `199/Entities/2` (A/C/F:230) et
+`231/Entities/3` (A/C/F:131) avant d'envisager les deux F partagés
+`199/Entities/4/F:131` et `231/Entities/4/F:132`. Les six entrées
+de carte priment sur les handlers des pickups et leurs graphes
+ne sont pas interchangeables. Le différentiel à construire doit :
+
+- rejouer A puis les cycles C avant interaction, avec les branches
+  de flags, la naissance ou la destruction du voisin, ses
+  déplacements, ses attentes et le contrôle de l'absence de capture
+  des deux locuteurs F voisins ;
+- suivre chaque signal de F jusqu'au B qui l'attend
+  (`199/MapEvents/2/B:131` et `231/MapEvents/3/B:132`) : flag
+  temporaire, verrou et animation du héros, destruction du seul
+  voisin, reprise du B et déverrouillage ; vérifier les cibles et
+  l'ordre, y compris au retour sur la carte ;
+- tester les futurs locuteurs F voisins avec et sans cette séquence
+  et mesurer l'ouverture/refus, le contrôle et l'absence de reprise
+  parasite. Aucune entrée ne doit être activée dans ce bilan.
+
 ## Reproduire sans publier le rapport brut
 
 Dans PowerShell, depuis le dépôt, désigner l’export autorisé. Les
