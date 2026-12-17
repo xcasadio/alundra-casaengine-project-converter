@@ -47,6 +47,7 @@ T2.2.87 : [feu puis bombe sur une même visite de la carte 13](../docs/event-ent
 T2.2.88 : [différentiel du panneau 21 de la carte 13](../docs/event-entry-census.md#t2288--différentiel-natiflegacy-du-panneau-21-de-la-carte-13), concordant hors des PC F 720/723 aux deux prises. Tuple temporaire retiré, port distinct proposé, recette en jeu en attente (🧪).
 T2.2.89 : [seul le F du panneau 21 de la carte 13 devient natif](../docs/event-entry-census.md#t2289--seul-le-f-du-panneau-21-de-la-carte-13-devient-natif) ; différentiel permanent, 28 natifs sur 56 et 28 exclusions. Approche du coffre 11 de la carte 272 bornée sur l'export, non exercée ; recette en jeu en attente (🧪).
 T2.2.90 : [première prise du coffre 11 de la carte 272 depuis le sud](../docs/event-entry-census.md#t2290--premier-contact-au-pad-avec-le-coffre-11-de-la-carte-272) : contact en deux ticks, F legacy, producteurs 0 et 1 non déclenchés. Recette en jeu en attente (🧪).
+T2.2.91 : [visite legacy du producteur B de la carte 272](../docs/event-entry-census.md#t2291--visite-legacy-du-producteur-b-de-la-carte-272) : deux cycles complets, `G75` posé, départ par l'escalier armé mais arrivée non chargée par le banc. Prise après B et recette en jeu en attente (🧪).
 
 | Fichier | Sujet | Reste à faire |
 |---|---|---|

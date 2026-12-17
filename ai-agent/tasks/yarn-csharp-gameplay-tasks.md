@@ -859,6 +859,13 @@ Faire du `.yarn` la seule source d'auteur des dialogues et remplacer les événe
 - Build et régressions ciblées, tests et documentation seulement. Aucun port, aucun tuple temporaire, aucun jeu ni éditeur lancé.
 - Validation : contact exclusif en 2 ticks Haut, `F` legacy `224/227` au tick 2, page `Shared_S009_p0` avec `MenuOpen` sans `MessageBox`. Direction du coffre inchangée, fermeture à l'échantillon 150, contrôle libre à 151 et recul au pad à 152. `A @24/26` exécuté au tick 0 ; `B @28`, naissances `@71/@83` et `C @136/@188` non exécutés. Build et 413 tests ciblés réussis, dont les régressions précédentes, sans les 17 bancs à ancien résolveur. [Procédure et limites](../../docs/event-entry-census.md#t2290--premier-contact-au-pad-avec-le-coffre-11-de-la-carte-272) ; recette en jeu en attente.
 
+#### 🧪 T2.2.91 — Exercer le producteur B de la carte 272 au pad
+
+- Départ `c4b22cd2`. Identifier les prédicats et producteurs de `G75/T0/T2` dans l'export autorisé, puis borner une pose et un trajet au pad qui entrent naturellement dans la zone de `B:129 @28`.
+- Observer seulement la branche accessible : sites `@71/@83`, cycle et traces C des records 0 et 1, lien éventuel avec le coffre. Consigner le premier obstacle plutôt que forcer une naissance ou une prise. Préserver le banc sud autonome.
+- Build et régressions ciblées, tests et documentation seulement, recette en jeu séparée. Aucun port ni changement de production.
+- Validation : entrée au pad, B au tick 6, naissances aux ticks 430/1057, deux cycles C achevés ; `T0/T2` produits par B et `G75` posé au tick 2285, contrôle rendu. L'escalier 3 arme le départ à l'échantillon 2468, mais la boucle de chargement du monde n'est pas exercée par `ArcRun` : ni prise ni orientation hors axe démontrées après B. Build et 414 tests ciblés réussis, dont le banc sud intact ; 17 anciens bancs hors lot. [Procédure et recette en jeu en attente](../../docs/event-entry-census.md#t2291--visite-legacy-du-producteur-b-de-la-carte-272).
+
 ### ⏳ T2.3 — Porter les comportements IA restants par famille
 
 - Objectif : remplacer la part d'IA qui dépend encore des programmes PSX, sans réécrire les handlers natifs qui conviennent.

@@ -5053,6 +5053,101 @@ ne rejoue ni le trajet depuis l'entrée naturelle, ni l'approche
 hors axe, ni une prise avec les producteurs actifs, ni la
 transition ou la sauvegarde. Aucun jeu ni éditeur lancé.
 
+## T2.2.91 : visite legacy du producteur B de la carte 272
+
+Visite indépendante de [T2.2.90](#t2290--premier-contact-au-pad-avec-le-coffre-11-de-la-carte-272),
+sur le même export autorisé en lecture seule. La pose fournie
+`(588,248,96)` est hors de la zone `MapEvents/0` (tuiles X 25–42,
+Y 7–30), sur la paire de cellules plates `(24,15)/(25,15)` à
+Z=96. Droite au vrai pad, au plus 12 ticks : l'échantillon 6
+atteint `(601.40625,248,96)` dans la zone, sans collision.
+`B:129 @28` s'exécute au tick 6. C'est l'opcode réel `0x64 @33`
+qui déplace le héros à `(960,152,32)` et `0x10 @41` qui
+verrouille le contrôle (échantillon 7). Aucun flag, spawn, latch
+ni déplacement n'est injecté après l'arrivée ; Carré ne sert
+ensuite qu'à avancer les dialogues déjà ouverts.
+
+### Branche exercée : G75 clair
+
+`0x30 @28` teste le persistant `G75`. Dans l'export, le saut
+`+104` va directement à `0xFF @132` si le flag est déjà posé ;
+cette branche n'est pas rejouée. Avec `G75` clair, le vrai B
+produit `T0` à 74 et `T2` à 86 **après** les naissances
+correspondantes. Les C attendent ces bits avec `0x36 @136/@188`.
+Les instructions suivantes sont au tick du script ; les
+absences sont lues après mise à jour.
+
+| Record / entrée | Naissance, relais et fin observés |
+|---|---|
+| 0, Kisha, type 275, `C:129 @136` | `0x2D @71` au tick 430, `Loaded` en `(900,296,32)`. `T0` et premier C au tick 431. Dialogue local `M272_S000` par `0x0D @163` à 586, puis `T1` posé par C `@168` à 934. B franchit l'attente `@77` au tick suivant. Après `T4`, C repart, pose `T5 @181` et marque la destruction `@184` à 2009, puis suspend à 186 sans exécuter `FF @187`. Absent à l'échantillon 2011. |
+| 1, Septimus, type 268, `C:130 @188` | `0x2D @83` au tick 1057, `Loaded` en `(924,296,32)`. `T2` et premier C à 1058. C pose `T3 @195` à 1140 et ouvre `M272_S001` par `0x0D @202` à 1142. Après `T4`, C repart, pose `T6 @215` et marque la destruction `@218` à 2001, puis atteint `FF @220` au même tick. Absent à l'échantillon 2003. |
+
+Après la naissance du record 1, le déplacement **scripté** du
+héros est arrêté par le record 0 (`ForceAdjusted`, reprise de
+B à `@94` au tick 1075), pas par le coffre. B attend `T3` à
+96 et la fin du dialogue avant de poser `T4 @105` à 1917 ;
+les deux C attendaient `T4`. Les deux ouvertures de la scène
+ont `MessageBox` et `ControlLocked`, pas `MenuOpen`. B attend
+`T5/T6` à 109/112, puis son vrai `0x05 @123` pose `G75` au
+tick 2285, suivi de `0x11 @131` et `FF @132`. Contrôle libre
+à l'échantillon 2286, à `(922.4375,152,32)`, deux records
+absents et `T0..T6` posés.
+
+### Trajet borné vers le coffre : départ de l'escalier seulement
+
+Depuis la fin de la scène, le banc tient Bas vers Y=280
+(maximum 90 ticks), Gauche vers X=875 (24), Bas vers Y=360
+(55), puis Droite vers l'escalier 3 (38). Les trois premiers
+segments s'arrêtent aux échantillons 2366, 2386 et 2435.
+Le premier obstacle est le terrain à 2467 : le pas vers l'est est raccourci
+à `(949,361.625,0)`, sans collision d'entité, sur la tuile
+`(39,22)`. Le masque sol `0x8004` est désormais présent :
+un tick Droite de plus déclenche réellement le portail. À
+2468, le `WarpDirector` a résolu le monde 272 et armé une
+arrivée vers l'aile ouest en `(276,344,0)` (tuile `(11,21)`).
+Le chemin est remis au gestionnaire après le fondu, mais
+l'arrivée reste en attente à 2500 : `ArcRun` fait avancer le
+monde et son proxy, pas la boucle de chargement du
+`GameManager`. Aucune arrivée n'est reconstruite ou forcée.
+
+`A @24/26` du coffre s'exécute au tick 0 ; le coffre reste en
+place, animation 2, direction 0, F encore interprété. Ni
+contact, ni latch, ni trace `F @224/227` sur cette visite :
+la prise et l'orientation hors axe après cette scène ne sont
+pas démontrées. Le banc sud autonome reste la preuve de la
+prise avec B non déclenché.
+
+### Rejouer le banc et recette en jeu
+
+Sur `$export` de T2.2.57 en lecture seule :
+
+```powershell
+dotnet build .\alundra-casaengine-project-converter.slnx --nologo -v:q --no-restore -clp:ErrorsOnly
+if ($LASTEXITCODE) { throw 'Compilation échouée' }
+dotnet test .\Alundra.Tests --no-build -e "ALUNDRA_DIALOGUE_TEST_EXPORT=$export" `
+    --filter 'FullyQualifiedName~Inoa272MapEventQualificationTests|FullyQualifiedName~InoaChestApproachTests' `
+    --logger 'console;verbosity=detailed'
+```
+
+Le parcours B attend la fin de la scène au plus 2 400 ticks
+après l'entrée et observe le départ pendant 32 ticks sans
+entrée. Le build et les **414 tests ciblés** passent, avec ce
+banc ajouté à la sélection de T2.2.90. Les 17 essais à ancien
+résolveur restent hors lot pour la même raison.
+
+**Recette en jeu en attente (🧪).** Lors d'une première visite
+avec `G75` clair, entrer au pad dans la zone B, avancer les
+deux dialogues de la scène, attendre la sortie des deux
+personnages et le retour du contrôle. Reprendre le trajet
+vers l'escalier 3. Avant de poursuivre vers le coffre, vérifier
+que le chargement réel consomme l'arrivée du côté ouest.
+Ensuite, tenter une seule approche au pad décalée de l'axe du
+coffre, au plus 12 ticks Haut depuis le voisinage sud du banc
+T2.2.90, sans forcer le contact. Si le contact est exclusif,
+comparer la direction avant/après Carré et vérifier `MenuOpen`
+sans `MessageBox`, la fermeture et le recul. Sinon, relever le
+premier obstacle. Aucun jeu ni éditeur lancé dans ce lot.
+
 ## Reproduire sans publier le rapport brut
 
 Dans PowerShell, depuis le dépôt, désigner l’export autorisé. Les
