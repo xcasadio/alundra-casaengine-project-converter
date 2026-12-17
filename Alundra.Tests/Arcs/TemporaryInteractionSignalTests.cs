@@ -317,6 +317,149 @@ public sealed class TemporaryInteractionSignalTests
     }
 
     [Theory]
+    [InlineData(187, 0, 129, 129, 0, 0)]
+    [InlineData(188, 1, 130, 130, 1, 3)]
+    [InlineData(188, 2, 132, 131, 3, 5)]
+    [InlineData(188, 3, 131, 132, 2, 7)]
+    public void TimedPairMatchesLegacyAtPollBoundariesThroughContentionAndReentry(
+        int map, int record, int tickProgram, int interactProgram, int flag, int node)
+    {
+        var legacy = CreateScene(false);
+        var native = CreateScene(true);
+        uint mask = 1u << flag;
+        OnBoth(s =>
+        {
+            s.GameState.PlayerControlFlags = OtherControl;
+            s.GameState.AddFlag((uint)flag, mask);
+            s.GameState.AddFlag(0x8007, Neighbor);
+            s.Dialogue.IsOpen = true;
+        });
+
+        Signal();
+        Step(C);
+        Assert.Equal((C, legacy.TickStart), Assert.Single(legacy.Trace));
+        AssertWaiting();
+        Step(C);
+        Assert.Equal((C, legacy.TickStart), Assert.Single(legacy.Trace));
+        AssertWaiting();
+        Step(C);
+        Assert.Equal((C, legacy.TickStart + 19), legacy.Trace[^1]);
+        Assert.False(native.Requested);
+        uint facing = ScriptHelper.GetDirectionToTarget(
+            native.Player.PosX - native.Actor.PosX, native.Player.PosY - native.Actor.PosY);
+        Assert.NotEqual(15u, facing);
+        Assert.Equal((false, OtherControl | Lock, facing, 0u), Assert.Single(native.Attempts));
+        Assert.Empty(native.Opens);
+
+        Signal();
+        OnBoth(s =>
+        {
+            s.Player.TargetAnimationId = 63;
+            s.Player.PosY = -s.Player.PosY;
+        });
+        Step(C);
+        Assert.Equal((C, legacy.TickStart + 19), Assert.Single(legacy.Trace));
+        Assert.Equal((true, OtherControl | Lock, facing, 63u), native.Attempts[1]);
+        Assert.Empty(native.Opens);
+        OnBoth(s => s.Dialogue.IsOpen = false);
+        Step(C);
+        Assert.Equal(($"M{map}_S{node:000}", 1, true, OtherControl | Lock), Assert.Single(native.Opens));
+        Step(C);
+        Assert.Equal((C, legacy.TickStart + 22), Assert.Single(legacy.Trace));
+        Assert.Equal(3, native.Attempts.Count);
+
+        OnBoth(s => s.Dialogue.IsOpen = false);
+        Step(C);
+        Assert.Equal((C, legacy.TickStart), legacy.Trace[^1]);
+        Assert.Equal(OtherControl, native.GameState.PlayerControlFlags);
+        Assert.True(native.Requested);
+        Step(C);
+        Assert.True(native.Requested);
+        Assert.Single(native.Opens);
+        Step(C);
+        Assert.False(native.Requested);
+        Assert.Equal(2, native.Opens.Count);
+        Assert.Equal((false, OtherControl | Lock, native.Actor.TargetDirection, 0u), native.Attempts[^1]);
+
+        Signal();
+        OnBoth(s => s.Dialogue.IsOpen = false);
+        Step(C);
+        Step(C);
+        Assert.Equal(OtherControl, native.GameState.PlayerControlFlags);
+        Assert.Equal(Neighbor | mask, native.GameState.GetFlag(0x8007));
+
+        OnBoth(s => s.GameState.InstallForMapEntry());
+        legacy = CreateScene(false, legacy.GameState);
+        native = CreateScene(true, native.GameState);
+        OnBoth(s => s.Actor.Status = EntityStatus.Loaded);
+        Step(ScriptHelper.ProgramALoad);
+        Assert.Equal(EntityStatus.Normal, native.Actor.Status);
+        Assert.False(native.Requested);
+        Assert.Equal(0u, native.GameState.GetFlag(0x8007));
+        Assert.Equal(mask, native.GameState.GetFlag((uint)flag));
+        Step(C);
+        Step(C);
+        Step(C);
+        Assert.Equal(new[] { (C, legacy.TickStart), (C, legacy.TickStart + 2), (C, legacy.TickStart + 7), (C, legacy.TickStart) }, legacy.Trace);
+        Assert.Empty(native.Attempts);
+
+        Step(C);
+        Assert.False(native.Requested);
+        Assert.Empty(native.Attempts);
+        Signal();
+        Step(C);
+        Assert.Equal(($"M{map}_S{node:000}", 1, false, OtherControl | Lock), Assert.Single(native.Opens));
+        OnBoth(s => s.Dialogue.IsOpen = false);
+        Step(C);
+        Assert.Equal(OtherControl, native.GameState.PlayerControlFlags);
+        Assert.False(native.Requested);
+
+        Scene CreateScene(bool enabled, GameState? gameState = null) =>
+            new(enabled, map, record, tickProgram, interactProgram, flag, node, gameState, timedPolling: true);
+
+        void OnBoth(Action<Scene> action)
+        {
+            action(legacy);
+            action(native);
+        }
+
+        void Step(int slot)
+        {
+            OnBoth(s =>
+            {
+                s.Step();
+                if (slot != ScriptHelper.ProgramALoad)
+                {
+                    Assert.Equal(slot, s.Actor.MapEventProgramId);
+                }
+            });
+            Assert.Equal(legacy.Observe(), native.Observe());
+            Assert.Equal(legacy.Opens, native.Opens);
+            Assert.Equal(legacy.Attempts, native.Attempts);
+            Assert.Equal(legacy.PlayerForces, native.PlayerForces);
+            Assert.Empty(native.Trace);
+        }
+
+        void Signal()
+        {
+            OnBoth(s => s.OfferInteraction());
+            Step(F);
+            Assert.Equal(new[] { (F, TriggerPc), (F, 27), (F, 28) }, legacy.Trace);
+            Assert.True(native.Requested);
+            Assert.Null(native.ActiveCollisionEntity);
+            Assert.Equal((0, 0, 0, 0, 5), native.PlayerForces);
+            Assert.Equal(mask, native.GameState.GetFlag((uint)flag));
+        }
+
+        void AssertWaiting()
+        {
+            Assert.True(native.Requested);
+            Assert.Equal(OtherControl, native.GameState.PlayerControlFlags);
+            Assert.Empty(native.Attempts);
+        }
+    }
+
+    [Theory]
     [InlineData(373, 0, 130, F)]
     [InlineData(374, 5, 133, F)]
     [InlineData(374, 4, 5, F)]
@@ -326,6 +469,9 @@ public sealed class TemporaryInteractionSignalTests
     [InlineData(168, 2, 131, F)]
     [InlineData(389, 12, 140, F)]
     [InlineData(299, 3, 132, F)]
+    [InlineData(187, 3, 131, F)]
+    [InlineData(187, 0, 130, C)]
+    [InlineData(187, 0, 130, F)]
     [InlineData(373, 0, 130, C)]
     [InlineData(374, 5, 133, C)]
     [InlineData(374, 4, 5, C)]
@@ -370,6 +516,10 @@ public sealed class TemporaryInteractionSignalTests
     [InlineData(176, 13, 133, 131)]
     [InlineData(176, 13, 3, 5)]
     [InlineData(183, 3, 132, 135)]
+    [InlineData(187, 1, 130, 130)]
+    [InlineData(188, 0, 129, 129)]
+    [InlineData(188, 2, 131, 132)]
+    [InlineData(188, 3, 132, 131)]
     [InlineData(194, 1, 130, 130)]
     [InlineData(195, 3, 132, 132)]
     [InlineData(364, 0, 130, 129)]
@@ -418,7 +568,7 @@ public sealed class TemporaryInteractionSignalTests
         private int _neighborDialogueOpens;
 
         public Scene(bool native, int map, int record, int tickProgram, int interactProgram, int flag, int node,
-            GameState? gameState = null, bool useProducer = false)
+            GameState? gameState = null, bool useProducer = false, bool timedPolling = false)
         {
             GameState = gameState ?? new GameState();
             _temporaryFlag = 0x8000u | (uint)flag;
@@ -472,13 +622,24 @@ public sealed class TemporaryInteractionSignalTests
                     5 + births.Length, 0, .. births, 0xFF];
             }
 
+            var ticks = new int[count];
+            if (timedPolling)
+            {
+                TickStart = codes.Length;
+                Array.Fill(ticks, TickStart);
+                codes = [.. codes,
+                    0x37, 1, 0x30, flag, 0x80, 9, 0, 0x02, 249, 255, 0x00,
+                    0x06, flag, 0x80, 0x10, 0x27, 0x59, 0x81, 0,
+                    0x0D, 0x80 | node, 1, 0x39, 0x11, 0x02, 232, 255, 0xFF];
+            }
+
             string localNode = $"M{map}_S{node:000}";
             Runner = new EventProgramRunner(new EventProgramDocument
             {
                 MapIndex = map,
                 EventCodesATable = ends,
                 EventCodesBTable = mapEvents,
-                EventCodesCTable = new int[count],
+                EventCodesCTable = ticks,
                 EventCodesDTable = ends,
                 EventCodesETable = ends,
                 EventCodesFTable = triggers,
@@ -524,6 +685,7 @@ public sealed class TemporaryInteractionSignalTests
         }
 
         public EventProgramRunner Runner { get; }
+        public int TickStart { get; }
         IEventProgramRunner IScriptHost.Runner => Runner;
         public GameState GameState { get; }
         public EntityScriptProxy Actor => _actor ?? throw new InvalidOperationException("The fixture's owner has not been born.");

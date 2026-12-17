@@ -940,6 +940,51 @@ contexte et signal). Les **36 couples dynamiques** ont désormais
 un verdict : **quatre portés, 32 restent en legacy avec motif**.
 Ni l’export, ni le runtime, ni le dispatch n’ont changé.
 
+## T2.2.28 : quatre paires à scrutation temporisée sur 187 et 188
+
+Le port sélectionne uniquement les [quatre tuples de T2.2.27](#prochain-lot-proposé--dialogue-à-scrutation-temporisée) :
+**2 références natives sur 5** en 187 et **6 sur 8** en 188. Dans l’export
+autorisé, les records sont activés au chargement, sans A local ni
+réaffectation, et les quatre nœuds sont présents en Yarn source et compilé.
+La CLI a traduit chaque F : une pose du bit temporaire correspondant,
+puis retour. Les brouillons ont été supprimés sans publication.
+
+C reproduit `Wait(1)` : le premier appel C arme le délai, le deuxième
+suspend au compteur zéro, le troisième lit le signal. Une lecture à vide
+ou la fermeture de la boîte réarme le délai dans le même appel C ; la
+lecture suivante intervient deux appels C plus tard. Quand le bit est
+posé, C l’efface, verrouille, oriente le PNJ, met le héros au repos et
+tente l’ouverture locale en mode 1 **dans le même appel**. Si la boîte
+est occupée, C reprend à l’ouverture seule au prochain appel C, sans
+effacer une nouvelle demande ni rejouer les effets. Le contrôle est
+rendu à la fermeture.
+
+Le [différentiel synthétique](../Alundra.Tests/Arcs/TemporaryInteractionSignalTests.cs)
+couvre les deux slots de chaque tuple : demande avant le premier C et
+après une lecture à vide, appels F intercalés, refus répété, fermeture
+avec demande en attente, puis revisite avec un nouvel acteur. Il vérifie
+le signal, les forces, le contrôle, l’orientation et l’animation aux
+tentatives d’ouverture. `187/1` (nœud `M187_S002` absent), `187/3`
+(F direct) et `188/0` (branche G241 et pose G242) restent interprétés,
+de même que les octets C/F échangés et les 32 couples dynamiques déjà
+écartés. Moteur legacy, sauvegarde, compagnon et export inchangés.
+
+Build solution réussi et 532 tests ciblés passent. La sélection plus
+large compte 1 071 réussites et 150 échecs de tests d’intégration qui
+cherchent un export adjacent aux binaires ; l’export autorisé n’a été
+lu que par les contrôles de recensement, de graphe et de traduction.
+
+**Recette en jeu non exécutée (🧪).** En 187, interagir avec le record 0
+(`M187_S000`) ; en 188, avec 1, 2 et 3 (`M188_S003`, `M188_S005`,
+`M188_S007`). Pour chacun, vérifier le bon locuteur, l’ouverture unique,
+le repos du héros et le retour du contrôle à la fermeture. Sortir de
+la carte puis revenir : aucune boîte ne doit s’ouvrir sans nouvelle
+interaction. Si une boîte concurrente peut être provoquée (notamment
+`187/3`), relever les ticks C éligibles et vérifier que la tentative
+reprend après sa fermeture sans rejouer le verrou ni l’orientation.
+La contention forcée du harnais ne prouve pas que cette séquence est
+atteignable en jeu pour les quatre records.
+
 ## Reproduire sans publier le rapport brut
 
 Dans PowerShell, depuis le dépôt, désigner l’export autorisé. Les

@@ -341,6 +341,14 @@ Faire du `.yarn` la seule source d'auteur des dialogues et remplacer les événe
 - Commit : `docs(gameplay): qualify dynamic dialogue pairs on maps 10 and 331`
 - Résultat : [rapport vérifié](../../docs/event-entry-census.md#t2227--qualification-des-cartes-10-et-331), 200 références locales et 105 sites de naissance par carte. Les vingt couples restent en legacy (T0 partagé et, pour 28, destruction conditionnelle). Quatre paires statiques de 187/188 ouvrent un nouveau lot à scrutation temporisée ; les quatre F passent la CLI. 188 tests synthétiques réussis ; aucune recette en jeu ni port.
 
+#### 🧪 T2.2.28 — Porter quatre paires à scrutation temporisée sur 187 et 188
+
+- Périmètre : `187/Entities/0/C:129 F:129` (T0, `M187_S000`), `188/Entities/1/C:130 F:130` (T1, `M188_S003`), `188/Entities/2/C:132 F:131` (T3, `M188_S005`) et `188/Entities/3/C:131 F:132` (T2, `M188_S007`).
+- Validation : reconfirmer graphes et nœuds sur l’export autorisé en lecture seule ; traduire les quatre F avec la CLI. Comparer les deux slots au legacy aux bornes du délai, avec boîte occupée, à la reprise et lors d’une revisite ; vérifier que 187/1, 187/3 et 188/0 restent interprétés.
+- Ne pas modifier les 32 couples dynamiques, le moteur legacy, la sauvegarde, le compagnon ou l’export ; aucun début de T2.3.
+- Commit : `feat(gameplay): port four timed polling dialogue pairs`
+- Résultat : quatre F confirmés par la CLI, build solution et 532 tests ciblés réussis ; [port, limites du test élargi et recette en jeu restante](../../docs/event-entry-census.md#t2228--quatre-paires-à-scrutation-temporisée-sur-187-et-188).
+
 ### ⏳ T2.3 — Porter les comportements IA restants par famille
 
 - Objectif : remplacer la part d'IA qui dépend encore des programmes PSX, sans réécrire les handlers natifs qui conviennent.

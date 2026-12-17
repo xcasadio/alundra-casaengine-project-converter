@@ -7,9 +7,9 @@ public sealed partial class EventProgramRunner
 {
     internal bool TemporaryInteractionDialoguesEnabled { get; init; }
 
-    internal enum TemporaryInteractionDialogueStage { Start, AwaitRequest, ConsumeRequest, OpenDialogue, AwaitClose }
+    internal enum TemporaryInteractionDialogueStage { Start, AwaitRequest, ConsumeRequest, OpenDialogue, AwaitClose, PollDelay, PollRequest }
 
-    private readonly record struct TemporaryInteractionDialogue(uint RequestFlag, int LocalNode);
+    private readonly record struct TemporaryInteractionDialogue(uint RequestFlag, int LocalNode, bool TimedPolling = false);
 
     private TemporaryInteractionDialogue? FindTemporaryInteractionDialogue(EntityScriptProxy owner, int slot)
     {
@@ -30,6 +30,10 @@ public sealed partial class EventProgramRunner
             (176, 13, Tick, 131) or (176, 13, Interact, 133) => new(0x800D, 10),
             (183, 3, Tick, 135) or (183, 3, Interact, 132) => new(0x8008, 0),
             (183, 13, Tick or Interact, 136) => new(0x800D, 7),
+            (187, 0, Tick or Interact, 129) => new(0x8000, 0, TimedPolling: true),
+            (188, 1, Tick or Interact, 130) => new(0x8001, 3, TimedPolling: true),
+            (188, 2, Tick, 132) or (188, 2, Interact, 131) => new(0x8003, 5, TimedPolling: true),
+            (188, 3, Tick, 131) or (188, 3, Interact, 132) => new(0x8002, 7, TimedPolling: true),
             (194, 0, Tick or Interact, 129) => new(0x8000, 0),
             (194, 2, Tick or Interact, 131) => new(0x8002, 1),
             (195, 0, Tick or Interact, 129) => new(0x8000, 0),
@@ -66,8 +70,28 @@ public sealed partial class EventProgramRunner
             switch (state.TemporaryInteractionDialogue)
             {
                 case TemporaryInteractionDialogueStage.Start:
+                    if (dialogue.TimedPolling)
+                    {
+                        // Wait(1) suspends when armed and again at counter zero.
+                        state.TemporaryInteractionDialogue = TemporaryInteractionDialogueStage.PollDelay;
+                        return;
+                    }
+
                     state.TemporaryInteractionDialogue = TemporaryInteractionDialogueStage.AwaitRequest;
                     goto case TemporaryInteractionDialogueStage.AwaitRequest;
+
+                case TemporaryInteractionDialogueStage.PollDelay:
+                    state.TemporaryInteractionDialogue = TemporaryInteractionDialogueStage.PollRequest;
+                    return;
+
+                case TemporaryInteractionDialogueStage.PollRequest:
+                    if (!IsScenarioFlagSet(dialogue.RequestFlag))
+                    {
+                        state.TemporaryInteractionDialogue = TemporaryInteractionDialogueStage.PollDelay;
+                        return;
+                    }
+
+                    goto case TemporaryInteractionDialogueStage.ConsumeRequest;
 
                 case TemporaryInteractionDialogueStage.AwaitRequest:
                     if (!IsScenarioFlagSet(dialogue.RequestFlag))
@@ -106,8 +130,7 @@ public sealed partial class EventProgramRunner
 
                     SetPlayerControlLocked(false);
                     state.Parameters[1] = 0;
-                    state.TemporaryInteractionDialogue = TemporaryInteractionDialogueStage.AwaitRequest;
-                    break;
+                    goto case TemporaryInteractionDialogueStage.Start;
 
                 default:
                     throw new InvalidOperationException($"Invalid temporary interaction dialogue stage: {state.TemporaryInteractionDialogue}.");
