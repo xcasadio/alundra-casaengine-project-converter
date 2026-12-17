@@ -901,6 +901,13 @@ Faire du `.yarn` la seule source d'auteur des dialogues et remplacer les événe
 - Tests et documents seulement, conserver les bancs de la carte 272. Build et tests ciblés, recette en jeu séparée ; commit sans push.
 - Validation : contact exclusif au deuxième tick Haut, prise `F @460/463` au tick 2, `Shared_S009_p0` avec `MenuOpen` sans `MessageBox`. Direction 0 sur l'axe ; fermeture, contrôle libre et recul aux échantillons 150/151/152. B reste en attente sans verrou, `G240` clair, A/C observés sans naissance et F voisin non exécuté. Build et 417 tests ciblés réussis. [Recette en jeu en attente](../../docs/event-entry-census.md#t2296--première-prise-legacy-du-coffre-6-de-la-carte-365).
 
+#### 🧪 T2.2.97 — Qualifier séparément la branche B verrouillée de la carte 365
+
+- Départ `7eea168b`. Borner une approche au pad de la cellule `(5,18,1)` depuis une arrivée voisine justifiée par l'export, `G240` clair et sans injection après arrivée.
+- Si `B @87` verrouille, suivre la scène avec les seules entrées nécessaires et un budget borné : sites `@135/@294/@323` effectivement exécutés, acteurs, dialogues, relais, `G240 @169` et contrôle `@172`.
+- Garder le banc sud distinct ; pas de prise du coffre dans ce banc. Tests et documents seulement, build et tests ciblés, recette en jeu séparée ; commit sans push.
+- Validation : Bas depuis `(132,280,16)` atteint la cellule à l'échantillon 6 et verrouille au tick 7. Cinq dialogues, relais observés et naissances des records 1/3/4 aux ticks 1586/1714/2204, puis disparitions. `G240` et contrôle à 2727, fin à l'échantillon 2729 ; aucun F ni latch. Build et 418 tests ciblés réussis. [Recette en jeu en attente](../../docs/event-entry-census.md#t2297--branche-b-verrouillée-de-la-carte-365-au-pad).
+
 ### ⏳ T2.3 — Porter les comportements IA restants par famille
 
 - Objectif : remplacer la part d'IA qui dépend encore des programmes PSX, sans réécrire les handlers natifs qui conviennent.

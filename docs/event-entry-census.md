@@ -5516,6 +5516,91 @@ sélectionnable avant le verrou. La pose fournie ne constitue
 ni un trajet depuis une entrée réelle ni une qualification de
 la branche B qui verrouille la scène.
 
+## T2.2.97 : branche B verrouillée de la carte 365 au pad
+
+Banc séparé de la prise sud. La pose d'arrivée `(132,280,16)`
+est au centre de `(5,17)`, au nord de la cellule testée. Les
+deux cellules `(5,17)` et `(5,18)` ont hauteur 16 et
+`walkability=0` dans l'export ; leur frontière est à Y=288.
+Douze ticks Bas bornent les 8 pixels à parcourir et laissent
+le temps au test de zone de repasser. Le pad atteint
+`(132,288.9375,16)` à l'échantillon 6, sans contact ni pas
+raccourci. `0x3B @75` passe au tick 6 avec `G240` clair,
+après les deux passages hors zone aux ticks 2 et 4. Le vrai
+`0x10 @87` pose `ControlLocked` au tick 7, à
+`(132,290.5625,16)` ; Bas est relâché après l'échantillon 8.
+Aucun déplacement ni état n'est injecté après l'arrivée.
+
+Après le verrou, seules les pressions requises par le système
+de dialogue sont jouées (Carré quand le dialogue est ouvert,
+aucune direction). Le budget de 3 000 mises à jour à 20 ms
+borne les 16 pages exportées des cinq nœuds et les déplacements
+et relais de la scène, avec 279 mises à jour de marge sur les
+2 721 observées après l'échantillon 8.
+
+| Dialogue de `C:129 @176` | Instruction → échantillon d'ouverture | Bits avec `ControlLocked` |
+|---|---|---|
+| `M365_S000` | `@230` tick 173 → 174 | `MessageBox` |
+| `M365_S001` | `@242` tick 512 → 513 | `MessageBox` |
+| `M365_S002` | `@255` tick 1220 → 1221 | `MessageBox` |
+| `M365_S003` | `@312` tick 1795 → 1796 | `MenuOpen`, sans `MessageBox` |
+| `M365_S004` | `@347` tick 2338 → 2339 | `MessageBox` |
+
+Les premières pages correspondent aux lignes `_p0` de l'asset
+compilé. B pose `T0/T1/T2` à `@114/@121/@128`, puis le C du
+record 0 les efface après les trois premières fermetures à
+`@234/@248/@259`. B pose `T3` à `@155` ; le record 0 pose `T4`
+à `@288` et le `C:130 @372` du record 2 l'efface à `@412`
+après son déplacement. Le record 0 efface `T3` à `@316` ;
+B pose `T5` à `@162`, et le record 0 l'efface à `@363`.
+Les temporaires `T0..T5` reviennent à zéro. Les `A @60/@28`
+sont tracés séparément ; le `F @456` du record 2 n'est pas
+joué, son relais `0x8064` reste clair et son C n'ouvre pas le
+nœud `M365_S005`.
+
+| Record (type 25) | Naissance `Loaded` au tick : site et pose | Échantillon `Normal` | Destruction au tick → échantillon absent |
+|---|---|---|---|
+| 1 | 1586, `B @135`, `(228,168,32)` | 1587 | `B @152` à 1625 → 1626 |
+| 3 | 1714, `C @294`, `(228,144,32)` | 1716 | `C @309` à 1794 → 1796 |
+| 4 | 2204, `C @323`, `(108,232,16)` | 2206 | `C @361` à 2725 → 2727 |
+
+Les mêmes instances sont observées jusqu'à `FlagToDestroy`.
+L'arrêt forcé du héros à `B @105` n'a pas d'entité en contact
+X ; celui à `@146` a le record 1. Les records 2 et 0 touchent
+le record 3 après leurs attentes `0x24` (`C @403` et `@301`),
+puis le record 0 touche le record 4 à `@356`. Ces arrêts font
+avancer la scène, sans blocage restant au budget. Le record 0
+se désactive à `C @366` et disparaît ; le record 2 reste à
+`(204,152,32)`. Les sons `0xBD` sont dégradés dans le harnais.
+
+Au tick 2727, `B @169` pose `G240` sous verrou, puis `@172`
+libère le contrôle. `@175` termine au tick 2728. Le banc
+s'arrête à l'échantillon 2729 à `(205,167.238037109375,16)`,
+sans F ni latch et sans approche du coffre. Un premier
+tronçon ouest reste seulement borné pour une suite : les
+cellules `(8,10)` et `(7,10)` sont à Z=16 et `walkability=0` ;
+depuis l'arrêt mesuré, essayer au plus 24 ticks Gauche vers
+X=180 ou jusqu'au premier obstacle. Cela ne démontre ni ce
+trajet, ni le contact, ni une prise après la scène.
+
+```powershell
+dotnet build .\alundra-casaengine-project-converter.slnx --nologo -v:q --no-restore -clp:ErrorsOnly
+if ($LASTEXITCODE) { throw 'Compilation échouée' }
+dotnet test .\Alundra.Tests --no-build -e "ALUNDRA_DIALOGUE_TEST_EXPORT=$export" `
+    --filter 'FullyQualifiedName~Inoa365MapEventQualificationTests|FullyQualifiedName~Inoa365ChestApproachTests' `
+    --logger 'console;verbosity=detailed'
+```
+
+Le build solution et les **418 tests ciblés** passent (périmètre
+de T2.2.96 plus ce banc B). Le banc sud est inchangé ; les
+17 anciens bancs à résolveur incompatible restent hors lot.
+
+**Recette en jeu en attente (🧪).** Rejouer depuis une arrivée
+réelle à `G240` clair, vérifier le verrou, les dialogues et le
+retour du contrôle. Ni transition réelle, ni sauvegarde, ni
+saut B sur `G240` déjà posé, ni accès au coffre après la scène
+ne sont qualifiés dans ce lot.
+
 ## Reproduire sans publier le rapport brut
 
 Dans PowerShell, depuis le dépôt, désigner l’export autorisé. Les
