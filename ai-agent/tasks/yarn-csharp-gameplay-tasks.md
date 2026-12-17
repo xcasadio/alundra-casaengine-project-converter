@@ -619,6 +619,13 @@ Faire du `.yarn` la seule source d'auteur des dialogues et remplacer les événe
 - Recompter la famille sur export en lecture seule. Build et régressions ciblées ; recette en jeu en attente. Aucun changement de moteur, d'export, de compagnon ni de sauvegarde ; 242 reste inchangée.
 - Validation : build et 399 tests ciblés réussis, dont le différentiel permanent. Le census confirme 19 natifs sur 56 et 37 exclusions exactes ; 242 reste interprétée. [Procédure et limites](../../docs/event-entry-census.md#t2256--seul-le-f-du-panneau-de-la-carte-4-devient-natif). Aucun lot suivant proposé sans preuve au pad.
 
+#### 🧪 T2.2.57 — Mesurer un seul relais parmi 9, 20 et 407
+
+- Départ `45173888`. Relever les racines, candidats F, volumes et poses sur les trois exports ; ne rejouer que `407`, panneau ouest `Entities/0/F:129 → Shared_S034`, et le producteur `Entities/8/C:136 → record 9`. Le terrain à Z=96 offre une approche côté ouest du volume et par le sud du panneau. 9 et 20 restent au relevé statique ; le panneau est de 407 n'est pas exercé.
+- Reprendre le pad du banc 4 : arrivée et poses fournies, lancer vers l'est puis retraite vers l'ouest. Vérifier naissance et retombée, sélection avant/après et au rechargement reconstruit, témoin sans bombe. S'arrêter au premier écart de ce montage sans changer de carte.
+- Tests/docs seulement ; aucun port, 242 reste inchangée. Build et régressions ciblées, puis consigner la recette en jeu et les limites.
+- Validation : build et 400 tests ciblés réussis. Sur 407 uniquement, lancer, détection, naissance et retombée du record 9, trois prises du panneau ouest et témoin sans naissance. [Relevé des trois cartes, procédure et limites](../../docs/event-entry-census.md#t2257--comparaison-des-prérequis-et-relais-du-panneau-ouest-de-407). Recette en jeu en attente.
+
 ### ⏳ T2.3 — Porter les comportements IA restants par famille
 
 - Objectif : remplacer la part d'IA qui dépend encore des programmes PSX, sans réécrire les handlers natifs qui conviennent.

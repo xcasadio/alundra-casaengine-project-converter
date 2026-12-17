@@ -2629,6 +2629,91 @@ de l'entité puis les prises physiques avant/après et à la revisite.
 Sur 242, la fin de la marche sous verrou à `B +86` et la reprise
 du contrôle restent à prouver.
 
+## T2.2.57 : comparaison des prérequis et relais du panneau ouest de 407
+
+Relevé en lecture seule : les trois cartes ont chacune un seul
+site `0x8B`, sans erreur de compagnon ni de balayage. Les candidats
+ci-dessous sont des racines `Entities/F` résolues, de corps
+`0x0D, opérande partagé, 0x00, 0xFF` ; les positions sont celles
+des records dans le repère logique, pas des preuves d'accès au pad.
+
+| Carte | Racines du panneau (entrée, PC, nœud) | Producteur et prérequis mesurés statiquement |
+|---|---|---|
+| 9 — `Overworld 2,0-9` | `4/F:129 @152 → Shared_S029`, `5/F:130 @156 → Shared_S028`, `6/F:131 @160 → Shared_S030` | Bloc 22 à `(852,600,160)`, `C:150 @96`, attaque à `@102`, `0x8B @121` vers le cœur record 23. Volume d'origine `(816,576,48)`, dimensions `(72,48,72)` ; paliers à Z=48 et 64 et bord à Z=112 au sud du volume. Autre racine : `MapEvents/0/B:129 @64` (5 racines au total). |
+| 20 — `Overworld 4,3-20` | `5/F:129 @664 → Shared_S045`, `6/F:130 @668 → Shared_S046`, `7/F:131 @672 → Shared_S047` | Bloc 1 à `(1140,696,160)`, `C:129 @608`, attaque à `@614`, `0x8B @633` vers l'herbe record 2. Volume d'origine `(1104,672,208)`, dimensions `(72,48,72)` ; ruptures de hauteur et cellules bloquantes autour du volume. Autres racines : `MapEvents/0..3/B:129..132 @28/168/548/576` (8 racines au total). |
+| 407 — `Coast-407` | Ouest : `0/F:129 @212 → Shared_S034` à `(180,344,96)` ; est : `1/F:130 @216 → Shared_S019` à `(924,552,96)` | Bloc 8 à `(420,504,160)`, `C:136 @160`, attaque à `@162`, `0x8B @181` vers les 5 Gildas record 9. Volume d'origine `(432,512,96)`, dimensions `(120,48,120)` ; bande à Z=96 pour lancer et reculer par l'ouest, et approche à Z=96 au sud du panneau ouest. Autre racine : `MapEvents/0/B:129 @36` (4 racines au total). |
+
+Les trois prédicats attendent le type d'attaque 3 (bombe, masque
+`0x0808`) ; 9 et 20 ont en plus un `0x62` avant cette attente.
+**Périmètre retenu avant essai :** seulement 407, panneau ouest
+record 0. Le terrain à même hauteur pour le lancer et la retraite,
+le record 9 distinct et de même famille que les Gildas de la carte
+4, et l'approche sud du panneau permettent de reprendre le banc
+sans contourner la physique. Les cartes 9 et 20 et le panneau est de
+407 n'ont pas été rejoués.
+
+[`CoastSignQualificationTests`](../Alundra.Tests/Arcs/CoastSignQualificationTests.cs)
+charge la vraie scène dans `ArcRun` avec contrôleur, préfabriqués
+et terrain de l'export. Le banc fournit une arrivée `(156,380,96)`,
+aucun flag et l'objet virtuel `0x23` équipé pour le lancer. Il
+repositionne le héros au sud du panneau pour chaque approche, puis
+à `(390,520,96)` pour le lancer. Le trajet entre ces poses n'est
+pas exercé. Depuis la pose du lancer, la direction droite,
+Cercle, Carré avec la droite maintenue puis 60 ticks à gauche
+passent par le vrai pad comme dans le banc de la carte 4 ; aucun
+repositionnement n'intervient jusqu'à la fin du relais.
+
+- La bombe quitte les mains à `(397,520,132)` et explose d'elle-même
+  à `(431,520,96)`. À la frame 338, sa boîte à `(423,516,96)`
+  recouvre le volume : `0x95 @162` donne `1`. Le test vérifie
+  l'éligibilité de cette seule bombe et la secousse `0x8E/0x8F`
+  dans la trace.
+- Le bloc engendre le record 9 (`0x8B @181`, frame 363) à
+  `(420,504,160)`, avec le bloc pour parent et la projection
+  chargée. `0x5B/0x5E` donnent l'animation et l'impulsion ;
+  `0x8D @200` réussit à la frame 391 à `(340,514,96)`, puis
+  `0x59/0xFF` remettent le record 9 au repos et terminent le C.
+  Le héros a reculé jusqu'à `(297,520,96)` et ne l'a pas collecté.
+- Le panneau ouest est sélectionné après collision avec le record
+  0 et un nouvel appui sur Carré avant le relais (frame 10), après
+  sa fin (402) et au rechargement reconstruit (10). Chaque prise
+  exécute `F @212/215`, ouvre la page compilée de `Shared_S034`
+  en `MenuOpen` sans rotation, puis ferme au pad et rend le contrôle
+  sans réouverture. Aucun F ne part pendant le lancer/relais.
+  Au rechargement, sans bombe près du volume, les **403** appels
+  observés de `0x95` restent faux, sans création du record 9.
+
+Aucun déclenchement, résultat, record ou F n'a été injecté. Le
+test ne valide ni le trajet continu, ni un véritable aller-retour,
+ni la collecte, la persistance ou le rendu en jeu.
+
+```powershell
+# $export désigne la racine absolue autorisée, en lecture seule.
+dotnet build .\alundra-casaengine-project-converter.slnx --nologo -v:q --no-restore -clp:ErrorsOnly
+if ($LASTEXITCODE) { throw 'Compilation échouée' }
+foreach ($id in 9, 20, 407) {
+    $raw = dotnet run --no-build --project .\tools\AlundraEventTranslator -- --census $export $id
+    if ($LASTEXITCODE) { throw "Recensement échoué : $id" }
+    $map = ($raw | Out-String | ConvertFrom-Json).Maps[0]
+    $map.References | ForEach-Object { '{0}/{1}/{2}:{3} @{4}' -f $_.Layer, $_.Record, $_.Entry.Slot, $_.Entry.Byte, $_.Entry.Offset }
+    $map.UnprovenSites | Select-Object SourceSlot, SourceByte, Pc, Opcode, Record
+}
+$filter = 'FullyQualifiedName~CoastSignQualificationTests|FullyQualifiedName~Overworld4SignQualificationTests|FullyQualifiedName~BombRockMap10ArcTests|FullyQualifiedName~LiftableBreakProductionTests.P3_TheTypesAtRestOfARealMap|FullyQualifiedName~HitOpcodesTests|FullyQualifiedName~ImmediateLocalDialogueTests|FullyQualifiedName~SharedMenuSpawnQualificationTests|FullyQualifiedName~InoaNightChestQualificationTests'
+dotnet test .\Alundra.Tests --no-build -e "ALUNDRA_DIALOGUE_TEST_EXPORT=$export" --filter $filter --logger 'console;verbosity=detailed'
+```
+
+Le build solution et les **400 tests ciblés** passent, dont le
+nouveau parcours et le différentiel de la carte 4 avec le même
+banc de lancer.
+
+**Recette en jeu en attente (🧪).** Rejoindre à pied le panneau
+ouest, le lire et le fermer, puis rejoindre la bande au sud du
+bloc. Lancer vers l'est et reculer ; relever déclenchement,
+retombée, collecte éventuelle, nouvelle lecture et état après
+avoir quitté puis rejoint la carte par une vraie transition.
+Aucun port : 19 natifs sur 56 et 37 exclusions inchangés, dont
+242 et les deux panneaux de 407.
+
 ## Reproduire sans publier le rapport brut
 
 Dans PowerShell, depuis le dépôt, désigner l’export autorisé. Les

@@ -28,7 +28,6 @@ public sealed class Overworld4SignQualificationTests(ITestOutputHelper output)
     private const int B = ScriptHelper.ProgramBMap, C = ScriptHelper.ProgramCTick, F = ScriptHelper.ProgramFInteract;
     private const int Producer = 17, Newborn = 18, Sign = 19, SignProgram = 129, SignF = 1284;
     private const int MapB = 64, RockC = 1232, Predicate = 1234, Birth = 1253;
-    private const int BombItem = 0x23;
 
     [Fact]
     public void Map4NativeSignMatchesLegacyAroundTheBombRelayAndOnRevisit()
@@ -86,7 +85,7 @@ public sealed class Overworld4SignQualificationTests(ITestOutputHelper output)
                 Assert.Equal(0, waitingRock.EventProgramState.Result);
             }
         };
-        FaceLaunchDirection(revisit);
+        BombRelayPad.FaceEast(revisit, 660, 376, 80);
         for (int tick = 0; tick < 400; tick++)
         {
             revisit.OneFrame();
@@ -159,30 +158,16 @@ public sealed class Overworld4SignQualificationTests(ITestOutputHelper output)
             }
         };
 
-        arc.Give(BombItem);
-        arc.SetItem(BombItem);
-        FaceLaunchDirection(arc);
-        arc.Press(PadState.Circle);
-        bomb = Assert.Single(arc.Entities, e => e.SpriteType == 2);
-        Assert.Same(bomb, arc.Hero.CarriedEntity?.GameplayProxy);
-        Observe("held", arc.Frame);
-        arc.RunUntil(() => arc.Hero.TargetAnimationId == 12, "hero is ready to throw the bomb");
-        int throwFrame = arc.Frame;
-        arc.HoldDirections(PadState.Right);
-        arc.Press(PadState.Square);
-        arc.ReleaseDirections();
-        arc.RunUntil(() => arc.Hero.CarriedEntity == null, "pad releases the bomb");
-        Assert.Same(arc.Hero, bomb.ThrownBy);
+        var launched = BombRelayPad.ThrowEast(arc, 660, 376, 80, held =>
+        {
+            bomb = held;
+            Observe("held", arc.Frame);
+        });
+        bomb = launched.Bomb;
         Observe("released", arc.Frame);
         var release = Position(bomb);
         int throwerX = arc.Hero.PosX;
-        arc.HoldDirections(PadState.Left);
-        for (int tick = 0; tick < 60; tick++)
-        {
-            arc.OneFrame();
-        }
-
-        arc.ReleaseDirections();
+        BombRelayPad.Walk(arc, PadState.Left, 60);
         Assert.True(arc.Hero.PosX < throwerX);
         Observe("retreat", arc.Frame);
         output.WriteLine($"Hero retreats to {Position(arc.Hero)} before the explosion.");
@@ -210,20 +195,8 @@ public sealed class Overworld4SignQualificationTests(ITestOutputHelper output)
         Assert.Equal(new[] { 0x8e, 0x8f, 0x8b, 0x5b, 0x5e, 0x59, 0xff },
             arc.Trace.Where(t => t is { Slot: C, ProgramStart: RockC }
                 && t.Opcode is 0x8e or 0x8f or 0x8b or 0x5b or 0x5e or 0x59 or 0xff).Select(t => t.Opcode));
-        Assert.DoesNotContain(arc.Trace, t => t.Slot == F && t.Frame >= throwFrame);
+        Assert.DoesNotContain(arc.Trace, t => t.Slot == F && t.Frame >= launched.ThrowFrame);
         return child;
-    }
-
-    private static void FaceLaunchDirection(ArcRun arc)
-    {
-        arc.PlaceHero(660, 376, 80);
-        arc.HoldDirections(PadState.Right);
-        for (int tick = 0; tick < 3; tick++)
-        {
-            arc.OneFrame();
-        }
-
-        arc.ReleaseDirections();
     }
 
     private static void AssertWaiting(ArcRun arc)
