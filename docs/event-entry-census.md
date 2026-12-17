@@ -4821,18 +4821,100 @@ cas `BallProductionTests` et `FireSwitchRegressionTests`
 restent hors lot : leur ancien résolveur n'accepte pas
 l'export explicite, comme constaté en T2.2.85.
 
-**Suite distincte proposée, non exercée :** comparer le
-vrai dispatch legacy au natif temporaire pour le seul
-`13/Entities/21/F:129 → Shared_S036`, mode 0 sans rotation.
-Rejouer les mêmes prises et la revisite ; comparer l'état,
-les ticks et les traces hors des seules instructions F
-attendues. Aucun port sur la seule preuve legacy de ce lot.
+**Suite traitée dans [T2.2.88](#t2288--différentiel-natiflegacy-du-panneau-21-de-la-carte-13) :**
+comparer le vrai dispatch legacy au natif temporaire pour
+le seul `13/Entities/21/F:129 → Shared_S036`, mode 0 sans
+rotation. Aucun port livré.
 
 **Recette en jeu séparée (🧪) :** depuis une vraie entrée
 avec `G1714` clair et les objets obtenus en jeu, relier
 les poses à pied, vérifier le feu puis la bombe, le panneau
 et la vraie sortie/rentrée. L'ordre inverse, le trajet
 continu et la recette manuelle ne sont pas couverts ici.
+
+## T2.2.88 : différentiel natif/legacy du panneau 21 de la carte 13
+
+Deux builds du vrai dispatch par défaut comparent le seul
+`13/Entities/21/F:129 → Shared_S036` (`0x24`, mode 0 sans
+rotation). Le tuple est absent du build legacy et ajouté
+seul dans le build natif. La variable d'attente ne change
+que l'assertion de trace F, pas le runner.
+
+| Mesure | Résultat dans les deux builds |
+|---|---|
+| Prise et revisite | Contact avec le seul record 21 à `(831,808,32)`, puis latch du même record au pad. Page `Shared_S036_p0`, direction 0, `MenuOpen` distinct de `MessageBox`. Ouverture, fermeture au pad et contrôle rendu à 388/503/504 puis 2/117/118. |
+| Ronce et drapeaux | `B:130` crée le record 27 à 0, `0x87 @132` est vrai sur le tir réel à 21 et `0x05 @138` pose `G1714` au même tick. La ronce disparaît à l'échantillon 69. `B:129 @80` partage l'octet `0x81` avec le F mais reste tracé et pose `T0` à 2 par `0x05 @92` dans chaque visite. |
+| Cœur et PV | Bombe libérée à 109, explosion à 313, `0x95 @670` vrai à 330. `0x8B @689` crée le record 20 à 355, retombée et fin de `C:147` à 383. Le cœur reste au sol jusqu'après fermeture sans collecte ; le héros passe de 10 à 9 PV. |
+| Revisite reconstruite | Seul `G1714` observé est repris ; `B:129` recrée `T0`. Les records 27 et 20 restent absents, les trois prédicats de `C:147` sont faux. |
+
+Le legacy trace **`0x0D @720` et `0xFF @723` aux ticks
+388 et 2** ; le natif ne trace aucun F. Le banc retire
+seulement ces deux instructions du F cible à chaque prise
+et compare des empreintes couvrant toutes les instructions
+restantes dans l'ordre avec leurs ticks, les échantillons
+par tick, les prises et les résultats de `C:147` à la
+revisite. Les racines B à 80 et 124 et C à 144, 352, 664,
+252, 452 et 552 restent tracées.
+
+### Rejouer les deux builds et retirer le tuple
+
+Depuis le commit de T2.2.88, utiliser `$export` de
+T2.2.57 en lecture seule. Mesurer d'abord le legacy :
+
+```powershell
+function Measure-Map13Panel21([int]$expectNative) {
+    dotnet build .\alundra-casaengine-project-converter.slnx --nologo -v:q --no-restore -clp:ErrorsOnly | Out-Host
+    if ($LASTEXITCODE) { throw 'Compilation échouée' }
+    $run = dotnet test .\Alundra.Tests --no-build -e "ALUNDRA_DIALOGUE_TEST_EXPORT=$export" `
+        -e "ALUNDRA_MAP13_PANEL21_EXPECT_NATIVE=$expectNative" `
+        --filter 'FullyQualifiedName~Map13FireThenBombOnOneVisitPreservesThePanelAndItsRevisit' `
+        --logger 'console;verbosity=detailed'
+    $code = $LASTEXITCODE
+    $run | Out-Host
+    if ($code) { throw 'Replay du record 21 échoué' }
+    $run | ForEach-Object {
+        if ($_ -cmatch '^\s*(map13-panel21-(?:first|revisit)=[0-9A-F]{64})\s*$') { $Matches[1] }
+    }
+}
+$legacy = @(Measure-Map13Panel21 0)
+```
+
+Ajouter temporairement cette ligne juste après le tuple
+`(9, 6, 131)` dans `Alundra\Events\EventProgramRunner.ImmediateLocalDialogues.cs` :
+
+```csharp
+(13, 21, 129) => (0x24, ImmediateMenuMode, FaceHero: false),
+```
+
+```powershell
+$native = @(Measure-Map13Panel21 1)
+if ($legacy.Count -ne 2 -or $native.Count -ne 2 -or ($legacy -join "`n") -cne ($native -join "`n")) {
+    throw 'Empreintes du record 21 différentes ou manquantes'
+}
+```
+
+Empreintes identiques mesurées :
+
+```text
+map13-panel21-first=BE8025CDB9717D9E1F261B0275ECA90A745D29952070B82DE7217269A565BFF6
+map13-panel21-revisit=7CBB767DAA3C41E0F3C4E7910BAA18C90D1645A611371792EBB7B5A7CDF8F4C8
+```
+
+Retirer cette ligne même en cas d'échec et reconstruire.
+Après retrait, `Measure-Map13Panel21 1` échoue bien sur
+les PC 720/723 revenus à la prise de 388. Le build et les
+**412 tests ciblés** du filtre de T2.2.87 passent, dont
+la première prise et les branches feu et bombe isolées.
+Les 17 anciens bancs à résolveur
+incompatible restent hors lot. Aucun changement de
+production livré, aucune autre carte modifiée.
+
+**Suite proposée :** porter séparément ce seul F ; le
+différentiel est concluant sur le parcours rejoué.
+**Recette en jeu en attente (🧪)**, séparée comme en
+T2.2.87 : les trois poses et les objets sont fournis, et
+ni l'ordre inverse, ni le trajet à pied entre les poses,
+ni une vraie transition ou une sauvegarde ne sont rejoués.
 
 ## Reproduire sans publier le rapport brut
 

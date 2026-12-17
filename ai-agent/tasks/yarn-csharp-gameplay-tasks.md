@@ -838,6 +838,13 @@ Faire du `.yarn` la seule source d'auteur des dialogues et remplacer les événe
 - Conserver les régressions isolées et la limite des 17 bancs à ancien résolveur. Build et tests ciblés, aucun port, changement de production ni lancement de jeu ou d'éditeur.
 - Validation : build et 412 tests ciblés réussis. `B:130` pose `G1714` à 21, la ronce disparaît à 69 ; `C:147` crée le cœur à 355 et se termine après la retombée à 383. `B:129` pose `T0` à 2. Panneau legacy 720/723 à 388 puis à 2 sur revisite reconstruite avec seul `G1714` repris, sans renaissances. [Mesures, limites et recette séparée](../../docs/event-entry-census.md#t2287--parcours-combiné-feu-puis-bombe-de-la-carte-13). Différentiel temporaire distinct proposé, aucun port ; recette en jeu en attente.
 
+#### 🧪 T2.2.88 — Comparer le dispatch legacy et natif du panneau 21 de la carte 13
+
+- Départ `53e70402`. Comparer deux builds du vrai dispatch par défaut, avec et sans le seul tuple `13/Entities/21/F:129 → Shared_S036` (`0x24`, mode 0 sans rotation). Retirer le tuple avant le commit, sans nouveau crochet.
+- Rejouer feu puis bombe et la revisite reconstruite, vérifier la prise legacy 720/723 et son absence native. Comparer les ticks, états et traces hors de ces seules instructions ; garder notamment `B:129`, les deux cycles, les drapeaux et les régressions isolées.
+- Build et régressions ciblées après retrait ; procédure reproductible et recette en jeu séparée. Aucun port livré, aucun autre changement de production ni lancement de jeu ou d'éditeur.
+- Validation : empreintes legacy/natif identiques hors des seuls PC F 720/723 aux ticks 388 et 2 ; `B:129`, les cycles 27/20, les drapeaux et la revisite concordent. Tuple retiré, retour des deux PC vérifié par l'échec attendu si le banc exige le natif. Build et 412 tests ciblés réussis après retrait. [Procédure et limites](../../docs/event-entry-census.md#t2288--différentiel-natiflegacy-du-panneau-21-de-la-carte-13). Port distinct proposé, aucun port livré ; recette en jeu en attente.
+
 ### ⏳ T2.3 — Porter les comportements IA restants par famille
 
 - Objectif : remplacer la part d'IA qui dépend encore des programmes PSX, sans réécrire les handlers natifs qui conviennent.

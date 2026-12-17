@@ -1,7 +1,10 @@
 #nullable enable
+using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Security.Cryptography;
+using System.Text.Json;
 using Alundra.Ai.Items;
 using Alundra.Cameras;
 using Alundra.Combat;
@@ -37,9 +40,15 @@ public sealed class Overworld13SignQualificationTests(ITestOutputHelper output)
     private const int ShotX = 192, ShotY = 768, ShotZ = 32, ShotBudget = 60;
     private const int BombItem = 0x23, BombSprite = 2, BombX = 84, BombY = 584, BombZ = 96;
     private const int BombBudget = 380, RockBirthPc = 689, RockEndPc = 716;
+    private const string PanelDispatchExpectation = "ALUNDRA_MAP13_PANEL21_EXPECT_NATIVE";
 
     private sealed record BombCycle(int Circle, int Throw, int Release, int Explosion, int Hit, int Birth, int Apex,
         int Landed, int End, int VolumeChecks, int GroundChecks);
+    private sealed record EntitySample((double X, double Y, double Z) Position, EntityStatus Status, uint Animation, int Ground);
+    private sealed record FrameSample(int Frame, (double X, double Y, double Z) Hero, uint HeroDirection, int Hp,
+        int? Contact, int? Latch, uint Control, bool DialogueOpen, bool T0, bool G1714, EntitySample? Bramble, EntitySample? Heart);
+    private sealed record PanelTake((int Opened, int Closed, int ControlReturned) Timing, (double X, double Y, double Z) Contact,
+        int? ContactRecord, int? LatchedRecord, uint Direction, uint Control, string? Page);
 
     [Fact]
     public void Map13BombSpawnsTheRockChildAndThePanelStillOpens()
@@ -69,7 +78,7 @@ public sealed class Overworld13SignQualificationTests(ITestOutputHelper output)
         output.WriteLine($"B:129 @92 sets T0 at tick {areaWrite.Frame}; G1714 remains clear.");
         SettleForPanel(arc);
         arc.PlaceHero(X, Y, Z);
-        Assert.Equal((323, 438, 439), TakePanel(arc, page));
+        Assert.Equal((323, 438, 439), TakePanel(arc, page).Timing);
         Assert.Same(child, arc.EntityByRecord(RockChild));
         Assert.Equal((EntityStatus.Normal, (163d, 550d, 96d), 1), (child.Status, Position(child), child.IsOnGround));
         Assert.Same(bramble, arc.EntityByRecord(MapChild));
@@ -240,12 +249,21 @@ public sealed class Overworld13SignQualificationTests(ITestOutputHelper output)
     [Fact]
     public void Map13FireThenBombOnOneVisitPreservesThePanelAndItsRevisit()
     {
+        bool expectNative = Environment.GetEnvironmentVariable(PanelDispatchExpectation) switch
+        {
+            null or "0" => false,
+            "1" => true,
+            var value => throw new InvalidOperationException($"{PanelDispatchExpectation} must be 0 or 1, not '{value}'."),
+        };
+        output.WriteLine($"Expecting {(expectNative ? "native" : "legacy")} dispatch for the two takes of record {Sign}.");
         var export = DialogueTestAssets.FindExportRoot();
         var (document, _) = DialogueTestAssets.LoadExportedMap(export, 13);
+        Assert.Equal(80, document.EventCodesBTable[129 & 0x7f]);
         var page = ReadPanel(export, document);
         int[] observedFlags;
         using (var arc = Enter(export, (ShotX, ShotY, ShotZ), []))
         {
+            var frames = CaptureFrames(arc);
             Assert.False(IsFlagSet(AreaFlag));
             Assert.Null(arc.EntityByRecord(RockChild));
             var bramble = FireAtRecord27(arc);
@@ -273,7 +291,8 @@ public sealed class Overworld13SignQualificationTests(ITestOutputHelper output)
 
             SettleForPanel(arc);
             arc.PlaceHero(X, Y, Z);
-            Assert.Equal((388, 503, 504), TakePanel(arc, page));
+            var take = TakePanel(arc, page, expectNative);
+            Assert.Equal((388, 503, 504), take.Timing);
             Assert.Same(heart, arc.EntityByRecord(RockChild));
             Assert.Equal((EntityStatus.Normal, (163d, 550d, 96d), 1), (heart.Status, Position(heart), heart.IsOnGround));
             Assert.Null(arc.EntityByRecord(MapChild));
@@ -284,9 +303,16 @@ public sealed class Overworld13SignQualificationTests(ITestOutputHelper output)
             Assert.Empty(arc.SkippedOrExceeded);
             observedFlags = new[] { MapFlag }.Where(IsFlagSet).Select(id => (int)id).ToArray();
             Assert.Single(observedFlags);
+            Assert.Equal(10, frames[0].Hp);
+            Assert.Equal(9, frames[^1].Hp);
+            Assert.DoesNotContain(frames, sample => sample.Frame <= take.Timing.Opened && sample.DialogueOpen);
+            Assert.All(frames.Where(sample => sample.Frame > cycle.Birth),
+                sample => Assert.NotNull(sample.Heart));
+            WriteDigest("first", arc, frames, take);
         }
 
         using var revisit = Enter(export, (X, Y, Z), observedFlags);
+        var revisitFrames = CaptureFrames(revisit);
         Assert.False(IsFlagSet(AreaFlag));
         Assert.Null(revisit.EntityByRecord(RockChild));
         var rock = Assert.IsType<EntityScriptProxy>(revisit.EntityByRecord(Rock));
@@ -298,11 +324,40 @@ public sealed class Overworld13SignQualificationTests(ITestOutputHelper output)
                 checks.Add((step.Frame, rock.EventProgramState.Result));
             }
         };
-        AssertRevisitWithMapFlag(revisit, page);
+        var reopened = AssertRevisitWithMapFlag(revisit, page, expectNative);
         Assert.Contains(revisit.Trace, step => step is { Frame: 2, Slot: B, ProgramStart: 80, Pc: 92, Opcode: 0x05 });
         Assert.Equal(3, checks.Count);
         Assert.All(checks, check => Assert.Equal(0, check.Result));
+        Assert.All(revisitFrames, sample => Assert.True(sample is { Bramble: null, Heart: null, G1714: true, Hp: 10 }));
         output.WriteLine($"Combined revisit: {checks.Count} C:147 checks, all false; {Dependencies(revisit)}.");
+        WriteDigest("revisit", revisit, revisitFrames, reopened, checks);
+    }
+
+    private static List<FrameSample> CaptureFrames(ArcRun arc)
+    {
+        var frames = new List<FrameSample>();
+        void Capture() => frames.Add(new FrameSample(arc.Frame, Position(arc.Hero), arc.Hero.TargetDirection,
+            ArcRun.State.PlayerStats.Hp, arc.Hero.XCollisionEntity?.EntityRefId, ArcRun.State.InteractLatchEntity?.EntityRefId,
+            ArcRun.State.PlayerControlFlags, DialogueDirector.Instance.IsOpen, IsFlagSet(AreaFlag), IsFlagSet(MapFlag),
+            Sample(MapChild), Sample(RockChild)));
+        EntitySample? Sample(int record) => arc.EntityByRecord(record) is { } entity
+            ? new EntitySample(Position(entity), entity.Status, entity.TargetAnimationId, entity.IsOnGround) : null;
+        Capture();
+        arc.OnFrame += Capture;
+        return frames;
+    }
+
+    private void WriteDigest(string visit, ArcRun arc, List<FrameSample> frames, PanelTake take,
+        List<(int Tick, int Result)>? checks = null)
+    {
+        var trace = arc.Trace.Where(step => !(step is { Slot: F, ProgramStart: SignPc }
+            && step.Frame == take.Timing.Opened
+            && ((step.Pc, step.Opcode) == (SignPc, 0x0d) || (step.Pc, step.Opcode) == (SignPc + 3, 0xff)))).ToArray();
+        var roots = trace.Where(step => step.Slot is B or C).Select(step => (step.Slot, step.ProgramStart)).Distinct();
+        output.WriteLine($"Map 13 {visit}, traced (slot, root): {string.Join(", ", roots)}.");
+        var digest = Convert.ToHexString(SHA256.HashData(JsonSerializer.SerializeToUtf8Bytes(
+            new { Trace = trace, Frames = frames, Take = take, Checks = checks }, new JsonSerializerOptions { IncludeFields = true })));
+        output.WriteLine($"map13-panel21-{visit}={digest}");
     }
 
     private static bool HeroIsIdle(ArcRun arc) =>
@@ -328,7 +383,7 @@ public sealed class Overworld13SignQualificationTests(ITestOutputHelper output)
             Assert.Same(target, arc.EntityByRecord(MapChild));
             Assert.Equal((EntityStatus.Normal, (192d, 720d, 32d)), (target.Status, Position(target)));
             arc.PlaceHero(X, Y, Z);
-            Assert.Equal((67, 182, 183), TakePanel(arc, page));
+            Assert.Equal((67, 182, 183), TakePanel(arc, page).Timing);
             Assert.Null(arc.EntityByRecord(MapChild));
             Assert.Equal(new[]
             {
@@ -349,7 +404,7 @@ public sealed class Overworld13SignQualificationTests(ITestOutputHelper output)
     private List<(int Sample, bool Present, EntityStatus Status, uint Animation)> WatchBramble(ArcRun arc, EntityScriptProxy target)
     {
         var changes = new List<(int Sample, bool Present, EntityStatus Status, uint Animation)>();
-        arc.OnFrame = () =>
+        arc.OnFrame += () =>
         {
             var state = (Present: ReferenceEquals(target, arc.EntityByRecord(MapChild)), target.Status, Animation: target.TargetAnimationId);
             if (changes.Count == 0 || state != (changes[^1].Present, changes[^1].Status, changes[^1].Animation))
@@ -361,11 +416,12 @@ public sealed class Overworld13SignQualificationTests(ITestOutputHelper output)
         return changes;
     }
 
-    private void AssertRevisitWithMapFlag(ArcRun revisit, string page)
+    private PanelTake AssertRevisitWithMapFlag(ArcRun revisit, string page, bool expectNative = false)
     {
         Assert.True(IsFlagSet(MapFlag));
         Assert.Null(revisit.EntityByRecord(MapChild));
-        Assert.Equal((2, 117, 118), TakePanel(revisit, page));
+        var take = TakePanel(revisit, page, expectNative);
+        Assert.Equal((2, 117, 118), take.Timing);
         var branch = revisit.Trace.Where(step => step.Slot == B && step.ProgramStart == 124).ToArray();
         output.WriteLine("Revisit B:130: " + string.Join(", ", branch.Select(s => $"{s.Opcode:X2} @{s.Pc} tick {s.Frame}")));
         Assert.Equal(new[] { (124, 0x30), (141, 0xff) }, branch.Where(step => step.Frame == 0).Select(step => (step.Pc, step.Opcode)));
@@ -375,6 +431,7 @@ public sealed class Overworld13SignQualificationTests(ITestOutputHelper output)
         AssertRockBirthNotSeen(revisit);
         Assert.Empty(revisit.SkippedOrExceeded);
         output.WriteLine($"Reconstructed revisit with G1714 carried from the first visit: {Dependencies(revisit)}.");
+        return take;
     }
 
     private EntityScriptProxy FireAtRecord27(ArcRun arc)
@@ -467,7 +524,7 @@ public sealed class Overworld13SignQualificationTests(ITestOutputHelper output)
             Assert.Null(arc.EntityByRecord(MapChild));
             Assert.Null(arc.EntityByRecord(RockChild));
             Assert.False(IsFlagSet(AreaFlag));
-            Assert.Equal((2, 117, 118), TakePanel(arc, page));
+            Assert.Equal((2, 117, 118), TakePanel(arc, page).Timing);
             Assert.NotNull(summoned);
             Assert.Equal((238, EntityStatus.Normal, (192d, 720d, 32d)),
                 (summoned.SpriteType, summoned.Status, Position(summoned)));
@@ -497,7 +554,7 @@ public sealed class Overworld13SignQualificationTests(ITestOutputHelper output)
         }
     }
 
-    private (int Opened, int Closed, int ControlReturned) TakePanel(ArcRun arc, string page)
+    private PanelTake TakePanel(ArcRun arc, string page, bool expectNative = false)
     {
         var sign = Assert.IsType<EntityScriptProxy>(arc.EntityByRecord(Sign));
         Assert.Equal(254, sign.SpriteType);
@@ -527,6 +584,7 @@ public sealed class Overworld13SignQualificationTests(ITestOutputHelper output)
         uint direction = sign.TargetDirection;
         Assert.Equal(0u, direction);
         int opened = arc.Frame;
+        int? contactRecord = arc.Hero.XCollisionEntity?.EntityRefId;
         output.WriteLine($"Frame {opened}: contact with record {Sign} at {contact}, hero direction {arc.Hero.TargetDirection}, "
             + $"panel direction {direction}, {arc.Hero.EntityBlockCount - blocks} blocked tick(s); {Dependencies(arc)}.");
 
@@ -534,9 +592,12 @@ public sealed class Overworld13SignQualificationTests(ITestOutputHelper output)
         Assert.Same(sign, ArcRun.State.InteractLatchEntity);
         Assert.Equal(F, sign.MapEventProgramId);
         Assert.Equal(serial + 1, director.OpenSerial);
-        Assert.Equal(page, director.CurrentLineForTests?.Text);
-        Assert.Equal(Control.MenuOpen, ArcRun.State.PlayerControlFlags);
-        Assert.Equal(0u, ArcRun.State.PlayerControlFlags & Control.MessageBox);
+        int? latchedRecord = ArcRun.State.InteractLatchEntity?.EntityRefId;
+        string? openedPage = director.CurrentLineForTests?.Text;
+        uint menuControl = ArcRun.State.PlayerControlFlags;
+        Assert.Equal(page, openedPage);
+        Assert.Equal(Control.MenuOpen, menuControl);
+        Assert.Equal(0u, menuControl & Control.MessageBox);
         Assert.Equal(direction, sign.TargetDirection);
         Assert.True(IsFlagSet(AreaFlag));
 
@@ -547,10 +608,11 @@ public sealed class Overworld13SignQualificationTests(ITestOutputHelper output)
         Assert.Equal(serial + 1, director.OpenSerial);
         Assert.Equal(direction, sign.TargetDirection);
         Assert.Equal(0u, ArcRun.State.PlayerControlFlags);
-        Assert.Equal(new[] { (opened, SignPc, SignPc, 0x0d), (opened, SignPc, SignPc + 3, 0xff) },
-            arc.Trace.Where(t => t.Slot == F).Select(t => (t.Frame, t.ProgramStart, t.Pc, t.Opcode)));
-        output.WriteLine($"Panel opened at {opened}, closed at {closed}, control checked at {arc.Frame}.");
-        return (opened, closed, arc.Frame);
+        var trace = arc.Trace.Where(t => t.Slot == F).Select(t => (t.Frame, t.ProgramStart, t.Pc, t.Opcode)).ToArray();
+        output.WriteLine($"Panel opened at {opened}, closed at {closed}, control checked at {arc.Frame}; "
+            + $"F trace [{string.Join(", ", trace.Select(t => $"{t.Opcode:X2} @{t.Pc} tick {t.Frame}"))}].");
+        Assert.Equal(expectNative ? [] : [(opened, SignPc, SignPc, 0x0d), (opened, SignPc, SignPc + 3, 0xff)], trace);
+        return new PanelTake((opened, closed, arc.Frame), contact, contactRecord, latchedRecord, direction, menuControl, openedPage);
     }
 
     private static string ReadPanel(string export, EventProgramDocument document)

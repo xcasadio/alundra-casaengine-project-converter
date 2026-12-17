@@ -44,6 +44,7 @@ T2.2.84 : [première prise du record 21 de la carte 13 au pad](../docs/event-ent
 T2.2.85 : [attaque du record 27 de la carte 13](../docs/event-entry-census.md#t2285--attaque-du-record-27-sous-b130-de-la-carte-13) au vrai pad, `G1714` posé par `B:130`, panneau relu et ronce non recréée à la revisite reconstruite. `C:147` reste à qualifier ; aucun port, recette en jeu en attente (🧪).
 T2.2.86 : [lancer de bombe et retombée du record 20 de la carte 13](../docs/event-entry-census.md#t2286--naissance-et-retombée-du-record-20-sous-c147-de-la-carte-13), puis prise du panneau avec `T0` posé et `G1714` clair. Combinaison des branches non rejouée, aucun port, recette en jeu en attente (🧪).
 T2.2.87 : [feu puis bombe sur une même visite de la carte 13](../docs/event-entry-census.md#t2287--parcours-combiné-feu-puis-bombe-de-la-carte-13), les deux cycles aboutissent et le seul panneau s'ouvre avant et après revisite reconstruite. Différentiel distinct proposé, aucun port, recette en jeu en attente (🧪).
+T2.2.88 : [différentiel du panneau 21 de la carte 13](../docs/event-entry-census.md#t2288--différentiel-natiflegacy-du-panneau-21-de-la-carte-13), concordant hors des PC F 720/723 aux deux prises. Tuple temporaire retiré, port distinct proposé, recette en jeu en attente (🧪).
 
 | Fichier | Sujet | Reste à faire |
 |---|---|---|
