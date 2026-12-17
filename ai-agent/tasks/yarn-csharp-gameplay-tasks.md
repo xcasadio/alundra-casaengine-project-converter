@@ -936,6 +936,13 @@ Faire du `.yarn` la seule source d'auteur des dialogues et remplacer les événe
 - Garder la demande d'arrivée depuis 220 distincte de la pose du banc et du chargement réel. Tests et documents seulement, build et sélection ciblée, recette en jeu séparée ; commit sans push.
 - Validation : deux ticks Haut donnent le contact exclusif sans verrou, puis F legacy `@440/443` au tick 2. `MenuOpen` sans `MessageBox`, direction 0 déjà alignée, fermeture/contrôle/recul à 150/151/152. B global termine à `@306` hors de sa zone ; B local, naissances et F voisins restent non exécutés. Build et 420 tests ciblés réussis. [Recette en jeu en attente](../../docs/event-entry-census.md#t22101--première-prise-legacy-du-coffre-12-de-la-carte-358).
 
+#### 🧪 T2.2.102 — Qualifier la première branche B après l'arrivée demandée vers 358
+
+- Départ `cff8db10`. Garder le banc sud et réutiliser la demande legacy depuis 220 : pose, animation, direction et provenance des flags.
+- Reconstruire l'arrivée dans un `ArcRun` distinct si les données suffisent. Au pad seulement, borner la première branche B atteignable et sa scène jusqu'au retour du contrôle ou au premier blocage, sans substitution de pose ni prise du coffre.
+- Distinguer traces, acteurs et sites statiques ; ni chargement réel revendiqué, ni autre branche, port ou sauvegarde. Tests et documents seulement, build et sélection ciblée, recette en jeu séparée ; commit sans push.
+- Validation : 220 demande `(900,168,32)`, animation/direction 0 ; seuls `G0x0037/0039/003A/003B` sont repris. En 358, B local attend `G0x0038` à `@53`, B global termine à `@306` hors zone et Haut rencontre le terrain à `(900,151,32)` à l'échantillon 11 sans naissance ni verrou. Build et 421 tests ciblés réussis. [Recette en jeu en attente](../../docs/event-entry-census.md#t22102--arrivée-reconstruite-de-220-vers-358-scène-non-déclenchée).
+
 ### ⏳ T2.3 — Porter les comportements IA restants par famille
 
 - Objectif : remplacer la part d'IA qui dépend encore des programmes PSX, sans réécrire les handlers natifs qui conviennent.

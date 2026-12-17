@@ -281,10 +281,13 @@ internal sealed class ArcRun : IDisposable
                 Assert.Equal(0x41u | wall, Hero.Controller!.Settings.WalkabilityMask);
             }
 
-            // The map-entry animation (0x36) ends through the animation chain (anim 54 -> 0), which the headless
-            // montage never plays: the hero is put at its end, Idle.
-            Assert.Equal(GameState.ResetAnimationId, Hero.TargetAnimationId);
-            Hero.TargetAnimationId = 0;
+            uint arrivalAnimation = spec.Arrival?.AnimationId ?? GameState.ResetAnimationId;
+            Assert.Equal(arrivalAnimation, Hero.TargetAnimationId);
+            // The headless montage skips the reset chain (0x36 -> Idle), not an animation carried by a scripted warp.
+            if (arrivalAnimation == GameState.ResetAnimationId)
+            {
+                Hero.TargetAnimationId = 0;
+            }
 
             // Position and tile together, before the first frame: AdoptPlayerPawn puts the hero on the New Game tile
             // and computes its Tile* once, and the zone tests (0x3B) read TileX/Y/Z.

@@ -5853,6 +5853,63 @@ ne charge pas cette arrivée. Il ne qualifie ni les scènes B
 ni un retour en jeu ou une sauvegarde. Aucun port ; 358/12
 reste exclu.
 
+## T2.2.102 : arrivée reconstruite de 220 vers 358, scène non déclenchée
+
+Le banc sud de T2.2.101 reste distinct. Le nouveau banc rejoue
+la visite legacy de T2.2.45 : `B 0x53 @105` demande la carte
+358 au tick 105 (échantillon 106), à `(900,168,32)`, avec
+animation `0x00`, direction 0 et effet 0. `G0x0037` est
+fourni au départ sur 220, tandis que `G0x0039/003A/003B`
+sont écrits par B `@96/99/102`. Ce sont les seuls persistants
+observés à la demande ; `G0x0038` n'en fait pas partie.
+Le relais temporaire `0x8003` est observé sur 220 mais
+n'est pas repris.
+
+Un second `ArcRun` reprend ces persistants et la demande sans
+changer la pose, l'animation ni la direction. Le harnais
+vérifie l'animation demandée et ne saute que la chaîne de
+reset `0x36 → Idle`, comme pour les bancs existants ; ici,
+le héros est déjà en Idle. Le héros adopté est à
+`(900,168,32)`, cellule `(37,10,2)`. Aucun chargement par
+`GameManager`, flag injecté en cours de visite, contact forcé
+ou prise du coffre sur 358.
+
+| Point d'entrée | Trace observée jusqu'à l'arrêt |
+|---|---|
+| B local `@52` | `0x11 @52` au tick 0, sans verrou préalable ; puis onze attentes `0x36 @53` sur `G0x0038` clair (ticks 0 à 10). Les naissances `@69/117` ne sont pas atteintes. |
+| B global `@168` | Test de zone `@168` et saut `@175` au tick 0, hors colonnes 39–40. Seul `0xFF @306` se répète ensuite. Ni verrou ni sites `@220/268`. |
+| A/C et F | A du record 0 : `@36/43/48` au tick 0. Aucun C, aucune naissance des records 1/2, aucun F (`@424/432/440` inclus). Pas de dialogue ni de cycle de verrouillage/libération. |
+
+Haut seul est borné à 14 ticks : 16 pixels vers le centre
+de la rangée 9 à environ 1.625 pixel par tick, avec marge.
+Le banc s'arrête au premier pas réduit, à l'échantillon
+11 : `(900,151,32)` dans `(37,9,2)`, `-1.625` demandé,
+`-1.5625` réalisé, sans contact d'entité. La cellule nord
+`(37,8)` passe de hauteur 2 à 3 et de `walkability=0`
+à 1 par rapport à la rangée 9. Aucun détour n'est rejoué.
+Le premier prérequis logique de B local reste un producteur
+légitime de `G0x0038` à établir ; le B global a déjà terminé
+dans cette visite, sans preuve d'une évaluation dans sa zone.
+
+```powershell
+dotnet build .\alundra-casaengine-project-converter.slnx --nologo -v:q --no-restore -clp:ErrorsOnly
+if ($LASTEXITCODE) { throw 'Compilation échouée' }
+dotnet test .\Alundra.Tests --no-build -e "ALUNDRA_DIALOGUE_TEST_EXPORT=$export" `
+    --filter 'FullyQualifiedName~SharedMenuSpawnQualificationTests|FullyQualifiedName~Inoa358ChestApproachTests' `
+    --logger 'console;verbosity=detailed'
+```
+
+Le build et les **421 tests ciblés** passent (périmètre de
+T2.2.101 plus ce banc, sans anciens résolveurs). Les deux
+classes ci-dessus passent de nouveau après ajout de la
+vérification explicite des écritures de flags sur 220.
+
+**Recette en jeu en attente (🧪).** Vérifier l'arrivée via
+la vraie transition, puis la condition du premier B et l'accès
+à sa scène sans imposer de flag ou de pose. Les suites des
+deux B, les cycles des records 1/2, les F voisins et la
+sauvegarde ne sont pas qualifiés. Aucun port.
+
 ## Reproduire sans publier le rapport brut
 
 Dans PowerShell, depuis le dépôt, désigner l’export autorisé. Les

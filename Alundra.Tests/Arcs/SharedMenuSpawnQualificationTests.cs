@@ -14,13 +14,15 @@ using Alundra.Tests.Support;
 using Alundra.Transitions;
 using CasaEngine.Framework.Assets;
 using CasaEngine.Framework.Assets.TileMap;
+using CasaEngine.Framework.Scene.Entities.Components;
 using Xunit;
+using Xunit.Abstractions;
 using Control = Alundra.Session.GameState.PlayerControlBits;
 
 namespace Alundra.Tests.Arcs;
 
 [Collection(MusicPlayerSingletonCollection.Name)]
-public sealed class SharedMenuSpawnQualificationTests
+public sealed class SharedMenuSpawnQualificationTests(ITestOutputHelper output)
 {
     private const int B = ScriptHelper.ProgramBMap, F = ScriptHelper.ProgramFInteract;
     private const uint InoaGate = 0x0037, InoaContact = 0x8003, SeptimusDone = 0x0120, SeptimusCue = 0x83e8;
@@ -69,6 +71,112 @@ public sealed class SharedMenuSpawnQualificationTests
         }
     }
 
+    [Fact]
+    public void Map358LegacyArrivalFrom220WaitsOnTheLocalGateBeforeTheNorthObstacle()
+    {
+        const int approachBudget = 14;
+        const int localB = 52, globalB = 168;
+        const uint localGate = 0x0038;
+        var departure = RunMap220Visit(Load(220), [(int)InoaGate], native: false);
+        var arrival = departure.Arrival;
+        Assert.Equal((358u, 900 << 16, 168 << 16, 32 << 16, 0u, 0u, 0), arrival);
+        Assert.Equal(106, departure.Frame);
+        Assert.Contains(departure.RemainingTrace, step => step is { Frame: 105, Slot: B, Pc: 105, Opcode: 0x53 });
+        Assert.Equal(new[] { 96, 99, 102 }, departure.RemainingTrace
+            .Where(step => step is { Slot: B, Pc: 96 or 99 or 102, Opcode: 0x05 }).Select(step => step.Pc));
+        output.WriteLine($"Departure at sample {departure.Frame}: map {arrival.MapIndex}, "
+            + $"pose ({arrival.PosX / 65536d}, {arrival.PosY / 65536d}, {arrival.PosZ / 65536d}), "
+            + $"animation 0x{arrival.AnimationId:X}, direction {arrival.DirectionId}, effect {arrival.EffectId}.");
+        output.WriteLine($"Persistent flags: {string.Join(", ", departure.PersistentFlags.Select(flag => $"0x{flag:X4}"))}.");
+
+        var export = DialogueTestAssets.FindExportRoot();
+        var (document, _) = DialogueTestAssets.LoadExportedMap(export, 358);
+        Assert.Equal(new[] { localB, globalB }, document.EventCodesBTable[1..3]);
+        Assert.Equal(new[] { 0x11, 0x36, (int)localGate, 0 }, document.Codes[localB..(localB + 4)]);
+        Assert.Equal(new[] { 0x3b, 39, 40, 8, 10, 0, 3 }, document.Codes[globalB..(globalB + 7)]);
+
+        using var arc = new ArcRun(new ArcSpec("Inoa358-From220", "Inoa", "Inoa (night, inner, Kline Event)-358",
+            departure.PersistentFlags, 0, 0, 0, approachBudget, RealController: true, Prefabs: true,
+            Arrival: new ArcArrival(arrival.PosX, arrival.PosY, arrival.PosZ, arrival.AnimationId, arrival.DirectionId)),
+            beforeInitialize: world =>
+                world.Game!.AssetContentManager.RegisterAssetLoader(typeof(TileSetData), new AssetLoader<TileSetData>()),
+            exportRoot: export);
+        Assert.Equal((arrival.PosX, arrival.PosY, arrival.PosZ, arrival.AnimationId, arrival.DirectionId),
+            (arc.Hero.PosX, arc.Hero.PosY, arc.Hero.PosZ, arc.Hero.TargetAnimationId, arc.Hero.TargetDirection));
+        Assert.Equal((37, 10), arc.HeroTileAtLoad);
+        Assert.Equal(2, arc.Hero.TileZ);
+        Assert.False(WarpDirector.Instance.HasPendingArrival);
+        Assert.All(departure.PersistentFlags, flag => Assert.True(HasFlag((uint)flag)));
+        Assert.False(HasFlag(InoaContact));
+        Assert.False(HasFlag(localGate));
+        var field = arc.Proxy.CollisionField;
+        Assert.NotNull(field);
+        foreach (var (row, expectedHeight, expectedWalkability) in new[] { (10, 2, 0), (9, 2, 0), (8, 3, 1) })
+        {
+            Assert.True(field.TryReadBinaryCell(37, row, out int height, out int walkability));
+            Assert.Equal((expectedHeight, expectedWalkability), (height, walkability));
+        }
+
+        var controller = Assert.IsType<CharacterControllerComponent>(arc.Hero.Controller);
+        var director = DialogueDirector.Instance;
+        long serial = director.OpenSerial;
+        AssertUntriggered();
+        arc.HoldDirections(PadState.Up);
+        for (int tick = 0; tick < approachBudget; tick++)
+        {
+            arc.OneFrame();
+            var motion = controller.LastContact;
+            output.WriteLine($"Sample {arc.Frame}: ({arc.Hero.PosX / 65536d}, {arc.Hero.PosY / 65536d}, {arc.Hero.PosZ / 65536d}), "
+                + $"tile ({arc.Hero.TileX},{arc.Hero.TileY},{arc.Hero.TileZ}), contact {arc.Hero.XCollisionEntity?.EntityRefId}, "
+                + $"vertical step {motion.RequestedH2Amount} -> {motion.ActualH2Amount}, "
+                + $"curtailed ({motion.H1Curtailed},{motion.H2Curtailed}), control 0x{ArcRun.State.PlayerControlFlags:X}.");
+            AssertUntriggered();
+            if (motion.H1Curtailed || motion.H2Curtailed)
+            {
+                break;
+            }
+        }
+
+        arc.ReleaseDirections();
+        Assert.Equal(11, arc.Frame);
+        Assert.Equal((900 << 16, 151 << 16, 32 << 16), (arc.Hero.PosX, arc.Hero.PosY, arc.Hero.PosZ));
+        Assert.Equal((37, 9, 2), (arc.Hero.TileX, arc.Hero.TileY, arc.Hero.TileZ));
+        Assert.False(controller.LastContact.H1Curtailed);
+        Assert.True(controller.LastContact.H2Curtailed);
+        Assert.Null(controller.LastContact.H2Obstacle);
+        Assert.Equal((-1.625f, -1.5625f), (controller.LastContact.RequestedH2Amount, controller.LastContact.ActualH2Amount));
+        foreach (var root in arc.Trace.GroupBy(step => (step.Slot, step.ProgramStart)))
+        {
+            output.WriteLine($"Slot {root.Key.Slot} root @{root.Key.ProgramStart}: "
+                + string.Join("; ", root.GroupBy(step => (step.Pc, step.Opcode, step.Kind))
+                    .Select(g => $"{g.Key.Opcode:X2} @{g.Key.Pc} {g.Key.Kind} ({g.Count()} hit(s), ticks {g.First().Frame}..{g.Last().Frame})")));
+        }
+
+        Assert.Equal(new[] { (0, localB, 0x11) }.Concat(Enumerable.Range(0, 11).Select(tick => (tick, 53, 0x36))),
+            arc.Trace.Where(step => step is { Slot: B, ProgramStart: localB })
+                .Select(step => (step.Frame, step.Pc, (int)step.Opcode)));
+        Assert.Equal(new[] { (0, globalB, 0x3b), (0, 175, 0x04) }.Concat(Enumerable.Range(0, 11).Select(tick => (tick, 306, 0xff))),
+            arc.Trace.Where(step => step is { Slot: B, ProgramStart: globalB })
+                .Select(step => (step.Frame, step.Pc, (int)step.Opcode)));
+        Assert.Equal(new[] { (0, 36, 0x3b), (0, 43, 0x04), (0, 48, 0xff) },
+            arc.Trace.Where(step => step.Slot == ScriptHelper.ProgramALoad)
+                .Select(step => (step.Frame, step.Pc, (int)step.Opcode)));
+        Assert.DoesNotContain(arc.Trace, step => step.Slot is F or ScriptHelper.ProgramCTick || step.Opcode == 0x2d);
+        Assert.Empty(arc.SkippedOrExceeded);
+
+        void AssertUntriggered()
+        {
+            Assert.Equal(0u, ArcRun.State.PlayerControlFlags);
+            Assert.False(director.IsOpen);
+            Assert.Equal(serial, director.OpenSerial);
+            Assert.Null(ArcRun.State.InteractLatchEntity);
+            Assert.Null(arc.Hero.XCollisionEntity);
+            Assert.Null(arc.EntityByRecord(1));
+            Assert.Null(arc.EntityByRecord(2));
+            Assert.False(HasFlag(localGate));
+        }
+    }
+
     private static Map220Visit RunMap220Visit(Export export, int[] flags, bool native)
     {
         using var arc = Enter(export, flags);
@@ -92,10 +200,12 @@ public sealed class SharedMenuSpawnQualificationTests
         Assert.Contains(arc.Trace, t => t.Slot == B && t.Pc == export.Producer + 33 && t.Opcode == 0x53);
         var arrival = WarpDirector.Instance.ArrivalRecordForTests;
         Assert.Equal(358u, arrival.MapIndex);
-        int[] persistentFlags = new[] { (int)InoaGate, 0x0039, 0x003a, 0x003b }
-            .Where(flag => HasFlag((uint)flag))
+        Assert.True(HasFlag(InoaContact));
+        int[] persistentFlags = ArcRun.State.GameFlags
+            .SelectMany((word, index) => Enumerable.Range(0, 32)
+                .Where(bit => (word & (1u << bit)) != 0).Select(bit => index * 32 + bit))
             .ToArray();
-        Assert.Equal(4, persistentFlags.Length);
+        Assert.Equal(new[] { (int)InoaGate, 0x0039, 0x003a, 0x003b }, persistentFlags);
         Assert.Empty(arc.SkippedOrExceeded);
 
         bool IsCandidateF(ArcInstruction t) => t.Slot == F && t.ProgramStart == export.CandidateF;
