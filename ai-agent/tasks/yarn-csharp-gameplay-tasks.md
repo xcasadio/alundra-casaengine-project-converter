@@ -221,6 +221,13 @@ Faire du `.yarn` la seule source d'auteur des dialogues et remplacer les événe
 - Commit : `docs(gameplay): measure the event entry census on the local export`
 - Note de validation : [mesures, diagnostics et commandes](../../docs/event-entry-census.md). La carte 389 concorde sur les 44 tuples et 39 offsets ; les 483 cartes indexées sont lisibles. Sur 9 034 références de record, 8 968 pointent dans le blob, 37 références de script restent non résolues et 743 références C/F (564 entrées distinctes) sont candidates T2.1. Solution compilée et 70 tests ciblés réussis. Prochain lot proposé, non commencé : carte 168, record 2, F:131 seul, en préservant l'attente de C:131. Aucun changement dans l'export et aucune recette en jeu ; T2.2 reste ouvert, T2.3 non commencé.
 
+#### 🧪 T2.2.14 — Porter l'interaction F:131 de la carte 168
+
+- Entrée : seul `Entities/2/F:131` sur la carte `168` ; confirmer corps, proposition T2.1 et dépendance de C:131 à partir de l'export autorisé en lecture seule.
+- Validation : comparer la prise d'interaction, l'écriture temporaire et la reprise de C:131 (resté legacy), ainsi que les replis hors du propriétaire exact, sur fixtures synthétiques. Garder le compagnon, ne toucher ni aux six cartes non résolues ni à T2.3.
+- Commit : `feat(gameplay): port map 168 interaction trigger`
+- Note de validation : [contrat relu, fixture et recette restante](../../docs/event-entry-census.md#lot-t2214--carte-168-record-2-f131-seul). T2.1 produit tout F:131 ; seul ce corps est natif, C:131 et le compagnon restent requis. Solution compilée et 234 tests ciblés réussis, dont les régressions de la carte 389. Reste la recette en jeu (spawn, interaction, dialogue Yarn, contrôle et revisite). Aucun changement dans l'export ni sur les six cartes non résolues ; T2.2 reste ouvert, T2.3 non commencé.
+
 ### ⏳ T2.3 — Porter les comportements IA restants par famille
 
 - Objectif : remplacer la part d'IA qui dépend encore des programmes PSX, sans réécrire les handlers natifs qui conviennent.

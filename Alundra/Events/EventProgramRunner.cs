@@ -200,6 +200,7 @@ public sealed partial class EventProgramRunner : IEventProgramRunner
         var shipGull = FindShipGull(entity, programSlot);
         var shipCrewRelay = FindShipCrewRelay(entity, programSlot);
         var shipInteraction = FindShipSailorInteraction(entity, programSlot);
+        var map168Interaction = IsMap168Interaction(entity, programSlot);
         EventProgramState state;
         var resumed = false;
 
@@ -260,7 +261,8 @@ public sealed partial class EventProgramRunner : IEventProgramRunner
         }
 
         if (!nativeSailor && !nativeCabin && !nativeCamera && !nativeBlockLoad && !nativeBlockZone
-            && !nativeSailorLoad && patrolDistance == 0 && shipGull == null && shipCrewRelay == null && shipInteraction == null && !resumed)
+            && !nativeSailorLoad && patrolDistance == 0 && shipGull == null && shipCrewRelay == null && shipInteraction == null
+            && !map168Interaction && !resumed)
         {
             InitializeEventData(entity, programSlot, state);
         }
@@ -355,6 +357,12 @@ public sealed partial class EventProgramRunner : IEventProgramRunner
         {
             ClearProgramStateRequested = false;
             RunShipSailorInteraction(entity.LogicEntity ?? entity, state, interaction);
+            return;
+        }
+
+        if (map168Interaction)
+        {
+            RunMap168Interaction(state);
             return;
         }
 

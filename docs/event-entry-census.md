@@ -100,7 +100,7 @@ sur les corps parcourus. Cela n’étend pas le parcours aux dépendances
 globales, à l’IA de sprite ou à des chemins non décodés depuis une
 entrée connue. Aucun de ces nombres n’est un taux de couverture gameplay.
 
-## Prochain lot proposé : carte 168, record 2, F:131 seul
+## Lot T2.2.14 : carte 168, record 2, F:131 seul
 
 Le calque `Entities` déclare seulement deux références sur cette carte,
 toutes deux sur le record 2 : C:131 à l’offset 64 et F:131 à l’offset
@@ -108,16 +108,36 @@ toutes deux sur le record 2 : C:131 à l’offset 64 et F:131 à l’offset
 record est posé, et aucun site de réaffectation ou de naissance ni
 diagnostic de décodage n’est remonté sur cette carte.
 
-F:131 passe T2.1 : une écriture de flag temporaire et une fin, sans
-attente ni contrôle joueur. Le corps C:131 est refusé par T2.1 dès une
-commande d’animation et comporte une attente sur **le même flag** :
-laisser C interprété et vérifier la reprise de C après F de part et
-d’autre de cette attente, ainsi que le reset de la banque temporaire
-au retour ou au rechargement. La fixture devrait aussi couvrir le
-pick F et la garde exacte carte/record/slot/octet, sans s’appuyer sur
-un déclenchement réel non observé. Confirmer les préconditions de spawn
-et d’interaction en recette autorisée : le bit de chargement ne suffit
-pas. Aucune traduction publiée ni port commencé ici.
+T2.1 a généré le corps F:131 entier : il pose le flag temporaire d’index 2
+et termine dans le même appel, sans attente ni écriture du contrôle joueur.
+Le port relu emploie l’aide commune des flags, après le préambule F qui remet
+à zéro les forces horizontales du héros et préserve les cibles d’animation
+et de direction de C. La garde vérifie la carte, le record, le slot et
+l’octet local complet (`131`, pas l’octet global `3`).
+
+C:131 reste interprété : T2.1 le refuse dès la sélection d’animation. Il
+attend le **même flag**, puis poursuit ses effets de direction, de dialogue
+et de contrôle. L’effacement du flag suit l’instruction de dialogue : si
+la boîte est déjà occupée, C reprend sur cette instruction sans revenir
+à l’attente du flag. C reboucle ensuite à son entrée. Le compagnon
+`.events.json` reste requis au chargement et pour C ; aucune des six
+cartes aux références non résolues n’est modifiée.
+
+La [fixture synthétique](../Alundra.Tests/Arcs/Map168InteractionTests.cs)
+compare natif et legacy sur la sélection F (une fois par signal), le refus
+sur un acteur bloqué, le maintien de la continuation C pendant F et une
+seconde interaction pendant le dialogue occupé. Elle vérifie la reprise,
+le réarmement de l’attente, la préservation des flags voisins et persistants,
+la remise à zéro des temporaires à la revisite, et le repli des autres
+cartes, records, slots et octets. Le dialogue est simulé : cela ne prouve pas
+le spawn réel, l’affichage Yarn ni la restitution effective du contrôle.
+
+**Recette en jeu non exécutée (🧪).** Sur une entrée autorisée dans la
+carte 168, confirmer le spawn du record 2, l’absence de dialogue sans
+interaction, puis le déclenchement au contact et le retour du contrôle.
+Recommencer après fermeture, puis après sortie et retour sur la carte :
+aucune demande antérieure ne doit déclencher le dialogue. Le bit de
+chargement recensé ne suffit pas à prouver les préconditions de cette recette.
 
 ## Reproduire sans publier le rapport brut
 
@@ -180,6 +200,25 @@ if ($LASTEXITCODE) { throw 'Recensement 168 échoué' }
 ($raw | Out-String | ConvertFrom-Json).Maps[0].References |
     Select-Object Layer, Record, @{n='Slot';e={$_.Entry.Slot}}, @{n='Byte';e={$_.Entry.Byte}},
         @{n='Offset';e={$_.Entry.Offset}}, @{n='Translation';e={$_.Entry.Translation}}
+```
+
+Pour confirmer que T2.1 produit le corps F entier, utiliser un brouillon
+hors de l’export, à relire localement puis à effacer sans le publier :
+
+```powershell
+$index = Get-Content (Join-Path $export 'Maps\world-index.json') -Raw | ConvertFrom-Json
+$world = Join-Path $export $index.'168'
+$stem = [IO.Path]::GetFileNameWithoutExtension($world)
+$companion = Join-Path (Split-Path $world) "events\$stem.events.json"
+$draft = Join-Path ([IO.Path]::GetTempPath()) "$([guid]::NewGuid()).cs"
+try {
+    dotnet run --no-build --project $tool -- $companion F 131 $draft
+    if ($LASTEXITCODE) { throw 'Traduction F:131 échouée' }
+    # Relire le brouillon local avant sa suppression.
+} finally {
+    if (Test-Path -LiteralPath $draft) { Remove-Item -LiteralPath $draft }
+}
+dotnet test .\Alundra.Tests\Alundra.Tests.csproj --no-build --filter 'FullyQualifiedName~Map168InteractionTests|FullyQualifiedName~ShipIntroTests|FullyQualifiedName~ShipSailorInteractionTests|FullyQualifiedName~Sailor12PilotTests|FullyQualifiedName~EventTranslatorTests'
 ```
 
 La CLI échoue sans rapport partiel si une carte est rejetée. Pour un
