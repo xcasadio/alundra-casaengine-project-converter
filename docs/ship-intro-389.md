@@ -24,16 +24,28 @@ le record. Une sortie de zone pendant une passe éligible réarme le record
 sans annuler ses effets ; au retour, la garde initiale relit `860`.
 L'état C# est attaché au record chargé, pas à la sauvegarde JSON v1.
 
-## Passage de relais, hors portage
+## Passage de relais et arrivée C:146
 
 C:139 (record `11`) voit `0x83E8` dans la passe des entités de la même
 frame. Il pose ensuite `0x83EA` pour C:143 (record `15` : écoutille, son et
 destruction), puis `0x83E9` pour la marche C:140 (record `12`, déjà en C#).
-C:140 suit le marin à la caméra et active le bloc `18`. C:146 (record `18`)
-prend la caméra, marche et tombe ; au sol, il pose le flag persistant `860`,
-suit le héros et se détruit. La trace enregistre cette écriture à **1703** et
-la restitution du contrôle par B à **1704** : la passe B précède la passe C.
-Aucun de ces scripts, ni le moteur, le saut ou les ombres, n'est modifié.
+C:140 suit le marin à la caméra et active le bloc `18` (`@1498`). La trace
+enregistre la naissance à **1524** et la première passe C à **1526**.
+Entre les deux, le runtime fait passer le bloc de `Loaded` à `Normal`
+via le slot A (sans bytecode) : la liste des entités de la passe est
+prise avant C:140, et le premier passage du nouveau bloc sélectionne A.
+
+Le lot T2.2.5 porte uniquement **C:146, record dynamique `18`, carte `389`**.
+Il suit le bloc à la caméra, désactive son bit de gravité, demande l'animation
+`1` face au sud, puis attend `48` pixels entiers sur X ou Y avec la marche
+existante (détour permis). Au seuil, il demande l'animation `0`, fixe la
+vitesse verticale à `−1 px/tick` et cède la passe (`Break @1623`).
+À partir de la passe C suivante, seul `IsOnGround != 0` termine la chute.
+Le script pose alors le flag persistant `860`, rend la caméra au héros,
+marque le bloc pour destruction et termine. La trace enregistre ces effets à
+**1703**, et B rend le contrôle à **1704**, car sa passe précède celle des
+entités. La destruction et le recyclage restent ceux du runtime. Aucun
+changement aux scripts voisins, à la physique, au moteur ou à la sauvegarde.
 
 ## Preuves hors jeu et recette restante
 
@@ -41,13 +53,18 @@ Aucun de ces scripts, ni le moteur, le saut ou les ombres, n'est modifié.
 dotnet test .\Alundra.Tests\Alundra.Tests.csproj --filter FullyQualifiedName~ShipIntroTests
 ```
 
-Les 12 cas utilisent des fixtures synthétiques et le vrai dispatch B pour
+Les cas utilisent des fixtures synthétiques et le vrai dispatch B pour
 comparer les deux exécutions, passage par passage : positions et remaps, caméra,
 naissances, ordre des flags, contrôle, blocage et réarmement. La fixture de
-relais exécute C:138/139/143/146 et la branche de marche de C:140, fournit
-les déplacements et arrivées en zone, puis force le contact au sol à 1703.
-Elle confirme le son demandé et les mutations de tuiles via `CellStore`,
-pas le rendu, le son audible, la trajectoire ni la durée réelle de la chute.
+relais exécute C:138/139/143 et la branche de marche de C:140 ; elle compare
+aussi C:146 natif et legacy. Elle fournit les déplacements et arrivées en
+zone, puis le contact au sol à `1703` ou, dans le cas retardé, à `1749`.
+La fixture C isolée vérifie le cycle A/C, le seuil au sous-pixel près, le
+`Break` malgré un contact lu au lancement, l'attente malgré un contact
+avec une autre entité, l'ordre flag/caméra/destruction et la non-répétition.
+La fixture intégrée confirme le son demandé et les mutations de tuiles
+via `CellStore`, pas le rendu, le son audible, la trajectoire, la collision
+ou la durée réelle de la chute.
 Les variantes de sélection prouvent l'absence de double exécution et
 la préservation des autres records, cartes, octets et slots ; les cas
 JSON v1 rechargent une séquence terminée et une interrompue sans conserver

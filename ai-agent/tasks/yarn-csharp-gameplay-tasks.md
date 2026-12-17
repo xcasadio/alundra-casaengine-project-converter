@@ -150,6 +150,14 @@ Faire du `.yarn` la seule source d'auteur des dialogues et remplacer les événe
 - Commit : `feat(gameplay): port the ship intro sequence`
 - Note de validation : [preuves et recette](../../docs/ship-intro-389.md). Les 12 cas du lot confirment les actions aux passages `1`, `2`, `370`, `554`, `555`, `678`, `801`, la garde finale à partir de `926`, le relais C et la restitution au passage suivant, la revisite, le blocage/réarmement, le rechargement JSON v1 et l'exclusivité. Solution compilée ; 95 tests runtime ciblés, 20 du convertisseur et 114 du générateur passent sans asset original. La recette en jeu et le reste du corpus ne sont pas validés.
 
+#### 🧪 T2.2.5 — Porter le relais de fin d'introduction C:146
+
+- Entrée : carte `389`, record dynamique `18`, seul slot C local `146`. Sources : [désassemblage, offsets 1498 et 1608–1635](../../docs/intro-programs-389.txt), [trace](../../docs/intro-trace-389.txt), [contrat de B:129](../../docs/ship-intro-389.md) et `WorldProxy.RunEntityBlock`.
+- Dépendances : C:140 active le bloc, le chemin de naissance et la sélection des slots restent inchangés. Réutiliser caméra, gravité, orientation/animation, marche `48` avec détour permis, force verticale et destruction ; respecter le `Break` avant le premier test de sol et l'ordre `860`, caméra héros, destruction. B:129 rend le contrôle à sa passe suivante. Aucun changement de physique ou de sauvegarde ; port manuel (le cocktail mouvement, chute et destruction n'est pas pris en charge par le traducteur).
+- Validation : comparer les deux chemins sous les mêmes stimuli sans disque, incluant naissance, attente retardée, unicité des effets, autres propriétaires et ordre de passe. La collision réelle, les visuels et la recette en jeu restent hors fixture.
+- Commit : `feat(gameplay): port the ship intro landing handoff`
+- Note de validation : [preuves et recette](../../docs/ship-intro-389.md#passage-de-relais-et-arrivée-c146). Huit cas couvrent ce lot (19 pour l'intro) : naissance depuis C:140, sélection A puis C, marche et chute au seuil exact, attente jusqu'au contact injecté à `1703` ou `1749`, pose de `860` puis caméra et destruction sans répétition, restitution à la passe B suivante et exclusivité C:146. Solution compilée ; 112 tests runtime ciblés, 20 du convertisseur et 114 du générateur passent sans asset original. La collision réelle et la recette en jeu restent à valider ; le reste du corpus n'est pas couvert.
+
 ### ⏳ T2.3 — Porter les comportements IA restants par famille
 
 - Objectif : remplacer la part d'IA qui dépend encore des programmes PSX, sans réécrire les handlers natifs qui conviennent.

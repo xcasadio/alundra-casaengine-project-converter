@@ -189,6 +189,7 @@ public sealed partial class EventProgramRunner : IEventProgramRunner
             && entity.EntityRefId == Sailor12Record
             && programSlot is ScriptHelper.ProgramCTick or ScriptHelper.ProgramFInteract
             && entity.ProgramIndexes[programSlot] == Sailor12LocalProgram;
+        var nativeCabin = IsShipCabinArrival(entity, programSlot);
         var shipInteraction = FindShipSailorInteraction(entity, programSlot);
         EventProgramState state;
         var resumed = false;
@@ -208,15 +209,13 @@ public sealed partial class EventProgramRunner : IEventProgramRunner
             case ScriptHelper.ProgramCTick:
                 // EntityEventHandlers.cs:251-264.
                 state = entity.EventProgramState;
-                if (nativeSailor ? state.Sailor12.Stage != Sailor12Stage.Start : state.Codes != null)
+                resumed = nativeSailor ? state.Sailor12.Stage != Sailor12Stage.Start
+                    : nativeCabin ? state.ShipCabin.Phase != ShipCabinPhase.Start
+                    : state.Codes != null;
+                if (resumed && entity.MapEventProgramId != ScriptHelper.ProgramCTick)
                 {
-                    if (entity.MapEventProgramId != ScriptHelper.ProgramCTick)
-                    {
-                        entity.TargetAnimationId = entity.LastTargetAnimationId;
-                        entity.TargetDirection = entity.LastTargetDirection;
-                    }
-
-                    resumed = true;
+                    entity.TargetAnimationId = entity.LastTargetAnimationId;
+                    entity.TargetDirection = entity.LastTargetDirection;
                 }
 
                 break;
@@ -246,7 +245,7 @@ public sealed partial class EventProgramRunner : IEventProgramRunner
                 break;
         }
 
-        if (!nativeSailor && shipInteraction == null && !resumed)
+        if (!nativeSailor && !nativeCabin && shipInteraction == null && !resumed)
         {
             InitializeEventData(entity, programSlot, state);
         }
@@ -254,6 +253,13 @@ public sealed partial class EventProgramRunner : IEventProgramRunner
         // EntityEventHandlers.cs:297 (SET_LOGIC_MODE) - both the resumed and re-initialized paths reach
         // this same assignment next, in the original.
         entity.MapEventProgramId = programSlot;
+
+        if (nativeCabin)
+        {
+            ClearProgramStateRequested = false;
+            RunShipCabinArrival(entity.LogicEntity ?? entity, state);
+            return;
+        }
 
         if (nativeSailor)
         {
@@ -518,6 +524,7 @@ public sealed partial class EventProgramRunner : IEventProgramRunner
         state.Sp = 0;
         state.Codes = null;
         state.Sailor12 = default;
+        state.ShipCabin = default;
     }
 
     private void SetPlayerControlLocked(bool locked)
@@ -529,6 +536,21 @@ public sealed partial class EventProgramRunner : IEventProgramRunner
         else
         {
             _gameState.PlayerControlFlags &= ~GameState.PlayerControlBits.ControlLocked;
+        }
+    }
+
+    private static void SetScriptedGravity(EntityScriptProxy entity, bool enabled)
+    {
+        entity.Flags = enabled ? entity.Flags | EntityFlags.Gravity : entity.Flags & ~EntityFlags.Gravity;
+        entity.ResyncControllerFromFlags();
+    }
+
+    private static void SetScriptedVerticalSpeed(EntityScriptProxy entity, int speed8_8)
+    {
+        entity.ForceZ = speed8_8 << 8;
+        if (entity.IsPlayer)
+        {
+            entity.HeroFlyMarked = true;
         }
     }
 
@@ -796,13 +818,11 @@ public sealed partial class EventProgramRunner : IEventProgramRunner
                 return 2;
 
             case 0x16: // High gravity - Script_22_016
-                entity.Flags |= EntityFlags.Gravity;
-                entity.ResyncControllerFromFlags();
+                SetScriptedGravity(entity, enabled: true);
                 return 1;
 
             case 0x17: // Low gravity - Script_23_017
-                entity.Flags &= ~EntityFlags.Gravity;
-                entity.ResyncControllerFromFlags();
+                SetScriptedGravity(entity, enabled: false);
                 return 1;
 
             case 0x28: // Set class B - Script_40_028 @ 0x8003DC24 (E19.l1, docs/plan-e19-opcodes.md section 1.2m): ClassB
@@ -1012,14 +1032,8 @@ public sealed partial class EventProgramRunner : IEventProgramRunner
                        // simply a redundant write immediately about to be zeroed the same frame). Without a
                        // controller (bare-fallback spawn, or the intro trace harness - E4.e still owns that
                        // simulated kinematics), ForceZ alone is what ever mattered anyway.
-                entity.ForceZ = SignExtend16(((v[2] << 8) | v[1])) * 0x10000 >> 8;
-
                 // E19.d2c1 R6: on the hero (the logic entity) the written force is the entry of the air state its logic tick holds, decaying from that tick.
-                if (entity.IsPlayer)
-                {
-                    entity.HeroFlyMarked = true;
-                }
-
+                SetScriptedVerticalSpeed(entity, SignExtend16((v[2] << 8) | v[1]));
                 return 3;
 
             case 0x27: // Face player - Script_39_027 (EntityEventHandlers.cs:973-978): TargetDirection =

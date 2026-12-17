@@ -954,6 +954,7 @@ public class WorldProxy : GameplayProxy, IEntityWorldContext, IScriptHost
             ShipSailorsEnabled = true,
             ShipDoorsEnabled = true,
             ShipIntroEnabled = true,
+            ShipCabinArrivalEnabled = true,
         };
         InstallDialogueAssets(world, eventProgramRunner);
         EventProgramRunner = eventProgramRunner;

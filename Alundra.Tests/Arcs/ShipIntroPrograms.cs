@@ -83,13 +83,16 @@ internal static class ShipIntroPrograms
         tickTable[11] = 1168;
         tickTable[12] = 1356;
         tickTable[15] = 1520;
+        tickTable[17] = 400;
         tickTable[18] = 1608;
+        var interactTable = new int[19];
+        interactTable[1] = interactTable[18] = 400;
         return new EventProgramDocument
         {
             MapIndex = map,
             EventCodesBTable = [0, 300, 400, 0, 0, 0, 0, 401],
             EventCodesCTable = tickTable,
-            EventCodesFTable = [0, 400],
+            EventCodesFTable = interactTable,
             Codes = codes,
         };
     }
