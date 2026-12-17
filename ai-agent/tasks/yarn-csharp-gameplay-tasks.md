@@ -612,6 +612,13 @@ Faire du `.yarn` la seule source d'auteur des dialogues et remplacer les événe
 - Build et régressions ciblées après retrait ; recette en jeu en attente. Aucun port, aucun changement de production livré et 242 inchangée.
 - Validation : deux empreintes concordantes, seule la trace des trois prises du F cible diffère ; `B:129`, le relais et le témoin sont inchangés. Build et 400 tests ciblés réussis après retrait ; l'attente native y échoue sur les deux instructions legacy attendues. [Procédure et limites](../../docs/event-entry-census.md#t2255--différentiel-natiflegacy-du-panneau-de-la-carte-4). Le port du seul F reste un lot séparé.
 
+#### 🧪 T2.2.56 — Porter uniquement le F du panneau de la carte 4
+
+- Départ `2cbeb362`. Activer `4/Entities/19/F:129` vers `Shared_S071` (`0x47`, mode 0 sans rotation).
+- Comparer les visites dans un seul build : vrai dispatch par défaut contre famille désactivée par `ArcRun`. Conserver les trois prises, le lancer, les observations du relais, `B:129` et le témoin ; exclure seulement le F cible aux prises.
+- Recompter la famille sur export en lecture seule. Build et régressions ciblées ; recette en jeu en attente. Aucun changement de moteur, d'export, de compagnon ni de sauvegarde ; 242 reste inchangée.
+- Validation : build et 399 tests ciblés réussis, dont le différentiel permanent. Le census confirme 19 natifs sur 56 et 37 exclusions exactes ; 242 reste interprétée. [Procédure et limites](../../docs/event-entry-census.md#t2256--seul-le-f-du-panneau-de-la-carte-4-devient-natif). Aucun lot suivant proposé sans preuve au pad.
+
 ### ⏳ T2.3 — Porter les comportements IA restants par famille
 
 - Objectif : remplacer la part d'IA qui dépend encore des programmes PSX, sans réécrire les handlers natifs qui conviennent.

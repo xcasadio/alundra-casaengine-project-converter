@@ -1,10 +1,7 @@
 #nullable enable
-using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
-using System.Security.Cryptography;
-using System.Text.Json;
 using Alundra.Ai.Items;
 using Alundra.Cameras;
 using Alundra.Combat;
@@ -34,7 +31,7 @@ public sealed class Overworld4SignQualificationTests(ITestOutputHelper output)
     private const int BombItem = 0x23;
 
     [Fact]
-    public void Map4SelectsTheSignBeforeAndAfterTheRealBombRelayAndOnRevisit()
+    public void Map4NativeSignMatchesLegacyAroundTheBombRelayAndOnRevisit()
     {
         var export = DialogueTestAssets.FindExportRoot();
         var (document, _) = DialogueTestAssets.LoadExportedMap(export, 4);
@@ -51,25 +48,32 @@ public sealed class Overworld4SignQualificationTests(ITestOutputHelper output)
         Assert.True(asset.TryGetLineText("line:Shared_S071_p0", out var rawPage));
         var exportedPage = DialogueCapturePresenter.ToFont3Text(YarnLineTextParser.Parse(rawPage));
 
-        bool expectNative = Environment.GetEnvironmentVariable("ALUNDRA_MAP4_EXPECT_NATIVE") == "1";
-        string firstDigest;
-        using (var arc = Enter(export, out var frames))
+        var legacy = RunVisits(export, exportedPage, native: false);
+        var native = RunVisits(export, exportedPage, native: true);
+        AssertSameVisit(legacy.First, native.First);
+        AssertSameVisit(legacy.Revisit, native.Revisit);
+    }
+
+    private (Visit First, Visit Revisit) RunVisits(string export, string exportedPage, bool native)
+    {
+        Visit first;
+        using (var arc = Enter(export, native, out var frames))
         {
             var sign = FindSign(arc);
-            var before = OpenSign(arc, sign, expectNative);
+            var before = OpenSign(arc, sign, native);
             Assert.Equal(exportedPage, before.Page);
             AssertWaiting(arc);
             var relay = new List<RelayObservation>();
             var child = ReplayBomb(arc, relay);
             Assert.Same(sign, FindSign(arc));
-            var after = OpenSign(arc, sign, expectNative);
+            var after = OpenSign(arc, sign, native);
             Assert.Equal(exportedPage, after.Page);
             Assert.Same(child, arc.EntityByRecord(Newborn));
-            firstDigest = VisitDigest(arc, [before, after], frames, relay);
+            first = CaptureVisit(arc, [before, after], frames, relay);
         }
 
-        using var revisit = Enter(export, out var revisitFrames);
-        var reopened = OpenSign(revisit, FindSign(revisit), expectNative);
+        using var revisit = Enter(export, native, out var revisitFrames);
+        var reopened = OpenSign(revisit, FindSign(revisit), native);
         Assert.Equal(exportedPage, reopened.Page);
         AssertWaiting(revisit);
         var waitingRock = revisit.EntityByRecord(Producer)!;
@@ -91,8 +95,7 @@ public sealed class Overworld4SignQualificationTests(ITestOutputHelper output)
         Assert.True(checks > 0);
         AssertWaiting(revisit);
         Assert.DoesNotContain(revisit.Entities, e => e.SpriteType == 2);
-        output.WriteLine($"map4-first={firstDigest}");
-        output.WriteLine($"map4-revisit={VisitDigest(revisit, [reopened], revisitFrames, [])}");
+        return (first, CaptureVisit(revisit, [reopened], revisitFrames, []));
     }
 
     private EntityScriptProxy ReplayBomb(ArcRun arc, List<RelayObservation> observations)
@@ -233,7 +236,7 @@ public sealed class Overworld4SignQualificationTests(ITestOutputHelper output)
         Assert.Null(arc.EntityByRecord(Newborn));
     }
 
-    private SignTake OpenSign(ArcRun arc, EntityScriptProxy sign, bool expectNative)
+    private SignTake OpenSign(ArcRun arc, EntityScriptProxy sign, bool native)
     {
         Assert.Equal(0u, ArcRun.State.PlayerControlFlags);
         var (x, y, z) = Position(sign);
@@ -258,7 +261,7 @@ public sealed class Overworld4SignQualificationTests(ITestOutputHelper output)
         Assert.Same(sign, ArcRun.State.InteractLatchEntity);
         Assert.Equal(F, sign.MapEventProgramId);
         Assert.Null(sign.LogicEntity);
-        Assert.Equal(expectNative ? [] : [(SignF, SignF, 0x0d), (SignF, SignF + 3, 0xff)],
+        Assert.Equal(native ? [] : [(SignF, SignF, 0x0d), (SignF, SignF + 3, 0xff)],
             arc.Trace.Where(t => t.Frame == frame && t.Slot == F).Select(t => (t.ProgramStart, t.Pc, t.Opcode)));
         Assert.Equal(direction, sign.TargetDirection);
         Assert.Equal(serial + 1, director.OpenSerial);
@@ -276,24 +279,26 @@ public sealed class Overworld4SignQualificationTests(ITestOutputHelper output)
         return new SignTake(frame, closed, sign.EntityRefId, contact, Pose(sign)!, direction, menuControl, page);
     }
 
-    private static string VisitDigest(ArcRun arc, SignTake[] takes, List<FrameState> frames, List<RelayObservation> relay)
+    private static Visit CaptureVisit(ArcRun arc, SignTake[] takes, List<FrameState> frames, List<RelayObservation> relay)
     {
         Assert.Empty(arc.SkippedOrExceeded);
         Assert.Contains(arc.Trace, t => t is { Slot: B, ProgramStart: MapB, Pc: MapB });
         bool IsSignF(ArcInstruction t) => t is { Slot: F, ProgramStart: SignF };
         bool IsTakeFrame(ArcInstruction t) => takes.Any(take => take.Frame == t.Frame);
         Assert.DoesNotContain(arc.Trace, t => IsSignF(t) && !IsTakeFrame(t));
-        var comparison = new
-        {
-            Trace = arc.Trace.Where(t => !(IsSignF(t) && IsTakeFrame(t))).ToArray(),
-            Takes = takes,
-            Frames = frames,
-            Relay = relay,
-        };
-        var bytes = JsonSerializer.SerializeToUtf8Bytes(comparison, new JsonSerializerOptions { IncludeFields = true });
-        return Convert.ToHexString(SHA256.HashData(bytes));
+        return new Visit(arc.Trace.Where(t => !(IsSignF(t) && IsTakeFrame(t))).ToArray(),
+            takes, frames.ToArray(), relay.ToArray());
     }
 
+    private static void AssertSameVisit(Visit legacy, Visit native)
+    {
+        Assert.Equal(legacy.Trace, native.Trace);
+        Assert.Equal(legacy.Takes, native.Takes);
+        Assert.Equal(legacy.Frames, native.Frames);
+        Assert.Equal(legacy.Relay, native.Relay);
+    }
+
+    private sealed record Visit(ArcInstruction[] Trace, SignTake[] Takes, FrameState[] Frames, RelayObservation[] Relay);
     private sealed record SignTake(int Frame, int Closed, int Owner, ActorPose Contact, ActorPose Sign,
         uint DirectionAtContact, uint MenuControl, string Page);
     private sealed record FrameState(int Frame, uint Control, bool DialogueOpen);
@@ -318,7 +323,7 @@ public sealed class Overworld4SignQualificationTests(ITestOutputHelper output)
     private static (int X, int Y, int Z) Position(EntityScriptProxy entity) =>
         (entity.PosX >> 16, entity.PosY >> 16, entity.PosZ >> 16);
 
-    private static ArcRun Enter(string export, out List<FrameState> frames)
+    private static ArcRun Enter(string export, bool native, out List<FrameState> frames)
     {
         CameraSway.Instance.ResetForTests();
         var arc = new ArcRun(new ArcSpec("Overworld4-Sign", "Overworld", "Overworld 0,3-4", [],
@@ -327,7 +332,7 @@ public sealed class Overworld4SignQualificationTests(ITestOutputHelper output)
             beforeInitialize: world =>
                 world.Game!.AssetContentManager.RegisterAssetLoader(typeof(TileSetData), new AssetLoader<TileSetData>()),
             exportRoot: export);
-        Assert.True(arc.Runner.ImmediateLocalDialoguesEnabled);
+        arc.ConfigureImmediateDialogueDispatch(native);
         var captured = new List<FrameState>();
         arc.OnFrame = () => captured.Add(new FrameState(arc.Frame, ArcRun.State.PlayerControlFlags, DialogueDirector.Instance.IsOpen));
         frames = captured;

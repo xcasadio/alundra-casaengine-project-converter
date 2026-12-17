@@ -2546,46 +2546,12 @@ le build et le commit finaux.
   et le contrôle frame par frame. À la revisite reconstruite,
   le témoin sans bombe maintient `0x95` faux, sans naissance.
 
-### Rejouer les deux builds
+La comparaison historique utilisait deux builds et une variable
+d'attente pour les assertions. Sur la branche actuelle, rejouer
+le [différentiel permanent de T2.2.56](#t2256--seul-le-f-du-panneau-de-la-carte-4-devient-natif)
+sans éditer le sélecteur ni fixer de variable d'attente.
 
-Depuis un worktree de test sans modification du sélecteur,
-reprendre `$export` de T2.2.54 (lecture seule). Capturer la
-référence sans activation :
-
-```powershell
-function Get-Map4Digest([int]$expectNative) {
-    $lines = dotnet test .\Alundra.Tests --no-restore --nologo `
-        --filter 'FullyQualifiedName~Overworld4SignQualificationTests' `
-        -e "ALUNDRA_DIALOGUE_TEST_EXPORT=$export" `
-        -e "ALUNDRA_MAP4_EXPECT_NATIVE=$expectNative" --logger 'console;verbosity=detailed'
-    if ($LASTEXITCODE) { $lines | Out-Host; throw 'Le scénario carte 4 a échoué' }
-    $digests = @($lines | ForEach-Object {
-        if ($_ -match '^\s*(map4-(?:first|revisit)=[A-F0-9]{64})\s*$') { $Matches[1] }
-    })
-    if ($digests.Count -ne 2) { throw 'Deux empreintes attendues' }
-    $digests
-}
-$legacy = Get-Map4Digest 0
-```
-
-Ajouter temporairement la ligne suivante avant `_ => null` dans
-le **dernier** `switch` de
-[`EventProgramRunner.ImmediateLocalDialogues.cs`](../Alundra/Events/EventProgramRunner.ImmediateLocalDialogues.cs) :
-
-```csharp
-(4, 19, 129) => (0x47, ImmediateMenuMode, FaceHero: false),
-```
-
-Exécuter `$native = Get-Map4Digest 1`, puis **retirer la ligne**.
-Vérifier que `git diff --exit-code -- Alundra` ne montre aucun
-changement de production ; comparer les deux listes et relancer
-le build et le filtre de régressions de T2.2.54 :
-
-```powershell
-if (($legacy -join ';') -cne ($native -join ';')) { throw 'Les empreintes divergent' }
-```
-
-Empreintes identiques observées :
+Empreintes identiques observées dans les deux builds historiques :
 
 ```text
 map4-first=F697EBF976655A73032E5B302A57B2C69660652DAF72D4450F2F165CC75D331E
@@ -2603,6 +2569,65 @@ de T2.2.54 n'est pas qualifiée. La recette en jeu reste à faire.
 Le résultat justifie de proposer séparément le port du **seul**
 `4/Entities/19/F:129`, avec un différentiel permanent. Aucun port
 ici : 18 natifs sur 56 et 38 exclusions, dont 242 et ce panneau.
+
+## T2.2.56 : seul le F du panneau de la carte 4 devient natif
+
+Seul `4/Entities/19/F:129` rejoint le sélecteur : `Shared_S071`,
+opérande partagé `0x47`, mode 0 sans rotation. Aucun B/C ni autre
+F n'est porté. Sur l'export complet (483 cartes), le rapprochement
+des racines `Entities/F` résolues de corps `0x0D, opérande partagé,
+0x00, 0xFF` avec le sélecteur donne **19 natifs sur 56**. Les **37
+exclusions** sont exactement celles de
+`ExportedEntryOutsideSharedMenuPortStaysInterpreted`, tuples et
+opérandes compris ; `242/Entities/4/F:131` reste interprété.
+
+### Rejouer le différentiel de la carte 4 dans un seul build
+
+Reprendre `$export` de T2.2.54, en lecture seule :
+
+```powershell
+dotnet build .\alundra-casaengine-project-converter.slnx --nologo -v:q --no-restore -clp:ErrorsOnly
+if ($LASTEXITCODE) { throw 'Compilation échouée' }
+dotnet test .\Alundra.Tests --no-build -e "ALUNDRA_DIALOGUE_TEST_EXPORT=$export" `
+    --filter 'FullyQualifiedName~Overworld4SignQualificationTests.Map4NativeSignMatchesLegacyAroundTheBombRelayAndOnRevisit'
+```
+
+Le test utilise le vrai dispatch par défaut et la famille
+désactivée avant le premier tick via `ArcRun.ConfigureImmediateDialogueDispatch`.
+Il exige les deux instructions legacy et leur absence native
+aux trois prises, puis compare directement les traces ordonnées
+avec leurs ticks, hors du **seul F cible** à ces prises. `B:129`,
+qui partage l'octet `0x81`, exécute toujours sa racine au PC 64
+et reste dans la comparaison. Les prises comparent page, direction,
+`MenuOpen` plutôt que `MessageBox`, fermeture au pad et contrôle
+rendu. Le lancer et la retraite au pad, la détection `0x95` à
+352, la naissance `0x8B` du record 18 à 377, sa retombée à 405
+et la fin de `C:145` concordent. La revisite est reconstruite ;
+son témoin ne détecte aucune bombe et ne fait rien naître.
+
+Le build solution et les **399 tests ciblés** du filtre T2.2.54
+passent. Pour recompter, exécuter `dotnet run --no-build --project
+.\tools\AlundraEventTranslator -- --census $export` sans filtre
+de carte. Lire les quatre octets à l'offset de chaque racine
+`Entities/F` `EntryInBlob` dans le `.events.json` de sa carte.
+Retenir les corps `0x0D, opérande < 0x80, 0x00, 0xFF` et
+comparer leurs tuples `(carte, record, octet d'entrée)` et
+opérandes au sélecteur et aux cas d'exclusion.
+
+**Recette en jeu en attente (🧪).** Rejouer le trajet continu depuis
+une vraie entrée et la revisite après une vraie transition.
+Vérifier la lecture et la fermeture du panneau avant et après le
+lancer, la collecte des 10 Gildas et l'état après retour et
+rechargement. Comparer avec un parcours sans retraite : le banc
+ne qualifie ni ce parcours, ni la collecte, ni la persistance.
+
+**Aucun lot suivant proposé.** Les sites dynamiques des cartes 9
+(`C:150 @121`, record 23), 20 (`C:129 @633`, record 2) et 407
+(`C:136 @181`, record 9) restent des constats statiques. Il manque
+une séquence rejouée au pad qui démontre le déclenchement, le cycle
+de l'entité puis les prises physiques avant/après et à la revisite.
+Sur 242, la fin de la marche sous verrou à `B +86` et la reprise
+du contrôle restent à prouver.
 
 ## Reproduire sans publier le rapport brut
 
