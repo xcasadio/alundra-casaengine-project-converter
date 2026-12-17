@@ -190,6 +190,7 @@ public sealed partial class EventProgramRunner : IEventProgramRunner
             && programSlot is ScriptHelper.ProgramCTick or ScriptHelper.ProgramFInteract
             && entity.ProgramIndexes[programSlot] == Sailor12LocalProgram;
         var nativeCabin = IsShipCabinArrival(entity, programSlot);
+        var shipCrewRelay = FindShipCrewRelay(entity, programSlot);
         var shipInteraction = FindShipSailorInteraction(entity, programSlot);
         EventProgramState state;
         var resumed = false;
@@ -211,6 +212,7 @@ public sealed partial class EventProgramRunner : IEventProgramRunner
                 state = entity.EventProgramState;
                 resumed = nativeSailor ? state.Sailor12.Stage != Sailor12Stage.Start
                     : nativeCabin ? state.ShipCabin.Phase != ShipCabinPhase.Start
+                    : shipCrewRelay.HasValue ? state.ShipCrew.Started
                     : state.Codes != null;
                 if (resumed && entity.MapEventProgramId != ScriptHelper.ProgramCTick)
                 {
@@ -245,7 +247,7 @@ public sealed partial class EventProgramRunner : IEventProgramRunner
                 break;
         }
 
-        if (!nativeSailor && !nativeCabin && shipInteraction == null && !resumed)
+        if (!nativeSailor && !nativeCabin && shipCrewRelay == null && shipInteraction == null && !resumed)
         {
             InitializeEventData(entity, programSlot, state);
         }
@@ -253,6 +255,13 @@ public sealed partial class EventProgramRunner : IEventProgramRunner
         // EntityEventHandlers.cs:297 (SET_LOGIC_MODE) - both the resumed and re-initialized paths reach
         // this same assignment next, in the original.
         entity.MapEventProgramId = programSlot;
+
+        if (shipCrewRelay is { } relay)
+        {
+            ClearProgramStateRequested = false;
+            RunShipCrewRelay(entity.LogicEntity ?? entity, state, relay);
+            return;
+        }
 
         if (nativeCabin)
         {
@@ -525,6 +534,7 @@ public sealed partial class EventProgramRunner : IEventProgramRunner
         state.Codes = null;
         state.Sailor12 = default;
         state.ShipCabin = default;
+        state.ShipCrew = default;
     }
 
     private void SetPlayerControlLocked(bool locked)
@@ -544,6 +554,9 @@ public sealed partial class EventProgramRunner : IEventProgramRunner
         entity.Flags = enabled ? entity.Flags | EntityFlags.Gravity : entity.Flags & ~EntityFlags.Gravity;
         entity.ResyncControllerFromFlags();
     }
+
+    private static void ReverseScriptDirection(EntityScriptProxy entity) =>
+        entity.TargetDirection = (entity.TargetDirection + 0x10) & 0x1f;
 
     private static void SetScriptedVerticalSpeed(EntityScriptProxy entity, int speed8_8)
     {
@@ -755,7 +768,7 @@ public sealed partial class EventProgramRunner : IEventProgramRunner
                 return 2;
 
             case 0x0A: // Reverse direction - Script_10_00A
-                entity.TargetDirection = (entity.TargetDirection + 0x10) & 0x1f;
+                ReverseScriptDirection(entity);
                 return 1;
 
             case 0x0B: // Wait until the entity moved beyond a radius - Script_11_00B @ 0x8003D468 (E19.c1 T3): see

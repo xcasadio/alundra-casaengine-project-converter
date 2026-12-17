@@ -21,6 +21,7 @@ namespace Alundra.Tests.Arcs;
 public sealed class ShipIntroTests
 {
     private const int Map = 389;
+    private const int A = ScriptHelper.ProgramALoad;
     private const int B = ScriptHelper.ProgramBMap;
     private const int C = ScriptHelper.ProgramCTick;
     private const int F = ScriptHelper.ProgramFInteract;
@@ -61,14 +62,15 @@ public sealed class ShipIntroTests
     }
 
     [Theory]
-    [InlineData(1703)]
-    [InlineData(1749)]
-    public void LiveHandoffParallelsLegacy_FromSailor11ToHatchSailor12AndCabinArrival(int landingTick)
+    [InlineData(1703, false)]
+    [InlineData(1749, true)]
+    public void LiveHandoffParallelsLegacy_FromSailor11ToHatchSailor12AndCabinArrival(int landingTick, bool interruptWalksWithCollision)
     {
         var pair = new Comparison();
         foreach (var scene in pair.Scenes)
         {
             scene.CabinLandingTick = landingTick;
+            scene.InterruptWalksWithCollision = interruptWalksWithCollision;
         }
 
         for (var tick = 1; tick <= landingTick + 2; tick++)
@@ -76,9 +78,33 @@ public sealed class ShipIntroTests
             pair.Step(runEntities: true);
             Assert.Equal(tick <= landingTick ? Locked : OtherControl, pair.Native.State.PlayerControlFlags);
             Assert.Equal(tick >= landingTick, pair.Native.HasFlag(860));
-            if (tick == 554)
+            var sailor = pair.Native.Find(11);
+            switch (tick)
             {
-                Assert.Contains((C, 1176), pair.Native.Trace); // C:139 sees a flag from B in the same tick.
+                case 553: Assert.Equal(0u, sailor.TargetDirection); break;
+                case 554: Assert.Equal(8u, sailor.TargetDirection); break; // C:139 sees B's signal in the same tick.
+                case 570: Assert.Equal(24u, sailor.TargetDirection); break;
+                case 586: Assert.Equal(0u, sailor.TargetDirection); break;
+                case 602: Assert.Equal(16u, sailor.TargetDirection); break;
+                case 630:
+                case 655:
+                    Assert.Equal(0, sailor.EventProgramState.Result); // Still waiting for its landing tile.
+                    Assert.Equal(2u, sailor.TargetAnimationId);
+                    break;
+                case 640:
+                case 670:
+                    Assert.Equal(1, sailor.EventProgramState.Result);
+                    Assert.Equal(0u, sailor.TargetAnimationId);
+                    break;
+                case 744:
+                    Assert.True(pair.Native.HasFlag(0x83EA));
+                    Assert.Equal(interruptWalksWithCollision ? 5u : 6u, pair.Native.Find(15).TargetAnimationId);
+                    break;
+                case 822: Assert.False(pair.Native.HasFlag(0x83E9)); break;
+                case 823:
+                    Assert.True(pair.Native.HasFlag(0x83E9));
+                    Assert.Equal(12, pair.Native.CameraChanges[^1].Target);
+                    break;
             }
         }
 
@@ -94,6 +120,155 @@ public sealed class ShipIntroTests
         Assert.Equal(new[] { 61 }, pair.Native.Sound.Requests);
         Assert.Equal(new[] { 23, 26, 26, 23, 20 }, pair.Native.TileCopies);
         Assert.Equal(new[] { 15, 18 }, pair.Native.Destroyed);
+        var hatchOpening = interruptWalksWithCollision ? 744 : 747;
+        Assert.Equal(new[] { hatchOpening, hatchOpening + 9, hatchOpening + 26, hatchOpening + 31, hatchOpening + 36 },
+            pair.Native.HatchTimeline.Select(effect => effect.Tick));
+        Assert.All(pair.Native.HatchTimeline, effect => Assert.Equal(1, effect.SoundCount));
+        Assert.Equal((12, 312, 0), pair.Native.HatchTimeline[2].Position);
+        Assert.Equal(hatchOpening + 36, pair.Native.HatchDestroyedAt);
+        Assert.Equal((20, 21, 40, 42), pair.Native.HatchTimeline[^1].Cells);
+    }
+
+    [Fact]
+    public void SailorAlreadyWaitingForBDoesNotTakeTheRevisitBranch_AndKeepsItsLookTimerAcrossF()
+    {
+        var pair = new Comparison();
+        pair.StepCrew(11);
+        foreach (var scene in pair.Scenes)
+        {
+            scene.SetFlag(860);
+        }
+
+        pair.StepCrew(11);
+        Assert.Equal(0u, pair.Native.Find(11).TargetDirection);
+        foreach (var scene in pair.Scenes)
+        {
+            scene.SetFlag(0x83E8);
+        }
+
+        pair.StepCrew(11);
+        Assert.Equal(8u, pair.Native.Find(11).TargetDirection);
+        foreach (var scene in pair.Scenes)
+        {
+            var sailor = scene.Find(11);
+            sailor.ProgramIndexes[F] = 139;
+            scene.Runner.RunScript(sailor, F);
+            Assert.Contains((F, 400), scene.Trace);
+            sailor.TargetDirection = 31;
+        }
+
+        for (var i = 0; i < 15; i++)
+        {
+            pair.StepCrew(11);
+            Assert.Equal(8u, pair.Native.Find(11).TargetDirection);
+        }
+
+        pair.StepCrew(11);
+        Assert.Equal(24u, pair.Native.Find(11).TargetDirection);
+    }
+
+    [Fact]
+    public void RevisitingSailorPatrolsWithoutSignalling_EvenWhenTheIntroSignalIsAlreadyOn()
+    {
+        var pair = new Comparison();
+        foreach (var scene in pair.Scenes)
+        {
+            scene.SetFlag(860);
+            scene.SetFlag(0x83E8);
+            var sailor = scene.Find(11);
+            sailor.TargetDirection = 8;
+            sailor.ForceAdjusted = 1;
+        }
+
+        var native = pair.Native.Find(11);
+        pair.StepCrew(11);
+        pair.StepCrew(11);
+        foreach (var scene in pair.Scenes)
+        {
+            scene.Find(11).PosX = (256 << 16) - 1;
+        }
+
+        pair.StepCrew(11);
+        Assert.Equal(8u, native.TargetDirection);
+        foreach (var scene in pair.Scenes)
+        {
+            scene.Find(11).PosX = 256 << 16;
+        }
+
+        pair.StepCrew(11);
+        pair.StepCrew(11);
+        Assert.Equal(24u, native.TargetDirection);
+        Assert.False(pair.Native.HasFlag(0x83EA));
+        Assert.False(pair.Native.HasFlag(0x83E9));
+        Assert.Empty(pair.Native.TileCopies);
+        Assert.Empty(pair.Native.Sound.Requests);
+    }
+
+    [Fact]
+    public void HatchWaitsForItsOwnFlag_AndResumesItsTimedCopyAfterAnInteraction()
+    {
+        var pair = new Comparison();
+        foreach (var scene in pair.Scenes)
+        {
+            scene.SetFlag(860);
+            scene.SetFlag(0x83E8);
+            scene.Find(15).ForceAdjusted = 1;
+        }
+
+        pair.StepCrew(15);
+        Assert.Empty(pair.Native.Sound.Requests);
+        Assert.Empty(pair.Native.TileCopies);
+        foreach (var scene in pair.Scenes)
+        {
+            scene.SetFlag(0x83EA);
+        }
+
+        pair.StepCrew(15);
+        Assert.Equal(23, Assert.Single(pair.Native.TileCopies));
+        foreach (var scene in pair.Scenes)
+        {
+            var sailor = scene.Find(15);
+            sailor.ProgramIndexes[F] = 143;
+            scene.Runner.RunScript(sailor, F);
+            Assert.Contains((F, 400), scene.Trace);
+            sailor.TargetAnimationId = 99;
+            sailor.TargetDirection = 31;
+        }
+
+        for (var i = 0; i < 8; i++)
+        {
+            pair.StepCrew(15);
+            Assert.Single(pair.Native.TileCopies);
+        }
+
+        Assert.Equal(5u, pair.Native.Find(15).TargetAnimationId);
+        Assert.Equal(16u, pair.Native.Find(15).TargetDirection);
+        pair.StepCrew(15);
+        Assert.Equal(new[] { 23, 26 }, pair.Native.TileCopies);
+        Assert.Equal(61, Assert.Single(pair.Native.Sound.Requests));
+    }
+
+    [Theory]
+    [InlineData(390, 11, C, 139, 1168)]
+    [InlineData(Map, 17, C, 139, 1168)]
+    [InlineData(Map, 15, C, 139, 1168)]
+    [InlineData(Map, 11, A, 139, 400)]
+    [InlineData(Map, 11, F, 139, 400)]
+    [InlineData(Map, 11, C, 11, 1168)]
+    [InlineData(390, 15, C, 143, 1520)]
+    [InlineData(Map, 11, C, 143, 1520)]
+    [InlineData(Map, 15, A, 143, 400)]
+    [InlineData(Map, 15, F, 143, 400)]
+    [InlineData(Map, 15, C, 15, 1520)]
+    public void CrewDispatchDoesNotCaptureOtherMapsRecordsSlotsOrBytes(int map, int id, int slot, int program, int pc)
+    {
+        var scene = new Fixture(true, map);
+        var entity = id is 11 or 15 ? scene.Find(id) : scene.AddEntity(id, 0);
+        entity.ProgramIndexes[slot] = program;
+        scene.Runner.RunScript(entity, slot);
+
+        Assert.Equal((slot, pc), scene.Trace[0]);
+        Assert.Equal(1, scene.Runner.ScriptRunCount);
     }
 
     [Fact]
@@ -392,40 +567,51 @@ public sealed class ShipIntroTests
             Assert.Equal(Legacy.Sound.Requests, Native.Sound.Requests);
             Assert.Equal(Legacy.SpawnedEntities.Select(Snapshot), Native.SpawnedEntities.Select(Snapshot));
             Assert.Equal(Legacy.CabinExit, Native.CabinExit);
+            Assert.Equal(Legacy.HatchTimeline, Native.HatchTimeline);
+            Assert.Equal(Legacy.HatchDestroyedAt, Native.HatchDestroyedAt);
+            Assert.Equal(CrewSnapshot(Legacy.Find(11)), CrewSnapshot(Native.Find(11)));
+            Assert.Equal(CrewSnapshot(Legacy.Find(15)), CrewSnapshot(Native.Find(15)));
             Assert.DoesNotContain(Native.Trace, step => step.Slot == B);
             Assert.DoesNotContain(Native.Trace, IsCabin);
             Assert.DoesNotContain(Native.Trace, step => step.Slot == C && step.Pc is >= 1356 and <= 1503);
+            Assert.DoesNotContain(Native.Trace, step => step.Slot == C && step.Pc is (>= 1168 and <= 1353) or (>= 1520 and <= 1605));
             Assert.Equal(Legacy.Trace.Where(IsLegacyNeighbor), Native.Trace.Where(IsLegacyNeighbor));
             Assert.Equal(Legacy.Runner.ScriptRunCount, Native.Runner.ScriptRunCount);
             if (Native.SpawnedEntities.LastOrDefault(entity => entity.EntityRefId == 18) is { } cabin)
             {
-                Assert.Equal(CabinSnapshot(Legacy.Find(18)), CabinSnapshot(cabin));
+                Assert.Equal(CrewSnapshot(Legacy.Find(18)), CrewSnapshot(cabin));
             }
         }
 
-        public void StepCabin()
+        public void StepCrew(int id)
         {
             foreach (var scene in Scenes)
             {
                 scene.Trace.Clear();
-                scene.Find(18).TickPrograms();
+                scene.Find(id).TickPrograms();
             }
 
             Assert.Empty(Native.Trace);
-            Assert.Equal(CabinSnapshot(Legacy.Find(18)), CabinSnapshot(Native.Find(18)));
+            Assert.Equal(CrewSnapshot(Legacy.Find(id)), CrewSnapshot(Native.Find(id)));
             Assert.Equal(Legacy.CameraChanges, Native.CameraChanges);
             Assert.Equal(Legacy.HasFlag(860), Native.HasFlag(860));
+            Assert.Equal(Legacy.HasFlag(0x83EA), Native.HasFlag(0x83EA));
+            Assert.Equal(Legacy.HasFlag(0x83E9), Native.HasFlag(0x83E9));
+            Assert.Equal(Legacy.TileCopies, Native.TileCopies);
+            Assert.Equal(Legacy.Sound.Requests, Native.Sound.Requests);
             Assert.Equal(Legacy.Destroyed, Native.Destroyed);
         }
+
+        public void StepCabin() => StepCrew(18);
 
         private static bool IsCabin((int Slot, int Pc) step) =>
             step.Slot == C && step.Pc is >= 1608 and <= 1635;
 
         private static bool IsLegacyNeighbor((int Slot, int Pc) step) =>
-            step.Slot == C && step.Pc is (>= 1124 and <= 1353) or (>= 1520 and <= 1605);
+            step.Slot == C && step.Pc is >= 1124 and <= 1164;
 
-        private static (EntityStatus Status, uint Flags, uint Animation, uint Direction, int ForceZ, int Result) CabinSnapshot(EntityScriptProxy cabin) =>
-            (cabin.Status, cabin.Flags, cabin.TargetAnimationId, cabin.TargetDirection, cabin.ForceZ, cabin.EventProgramState.Result);
+        private static (EntityStatus Status, uint Flags, uint Animation, uint Direction, int ForceZ, int Result) CrewSnapshot(EntityScriptProxy entity) =>
+            (entity.Status, entity.Flags, entity.TargetAnimationId, entity.TargetDirection, entity.ForceZ, entity.EventProgramState.Result);
 
         private static (int Id, EntityStatus Status, int X, int Y, int Z, bool JoinsBirthTick) Snapshot(EntityScriptProxy entity) =>
             (entity.EntityRefId, entity.Status, entity.PosX, entity.PosY, entity.PosZ, entity.JoinsBirthTick);
@@ -451,6 +637,7 @@ public sealed class ShipIntroTests
             {
                 ShipIntroEnabled = native,
                 ShipCabinArrivalEnabled = native,
+                ShipCrewRelaysEnabled = native,
                 ShipProgressionEnabled = native,
                 Sailor12Enabled = native,
             };
@@ -468,11 +655,21 @@ public sealed class ShipIntroTests
             {
                 _cells.TileId[row * 52] = row;
                 _cells.TileId[(row + 1) * 52] = row + 1;
+                _cells.GroundProperty[row * 52] = 2 * row;
+                _cells.GroundProperty[(row + 1) * 52] = 2 * (row + 1);
             }
 
             Assert.True(CellStore.TryCreate(_cells, 52, 60, "ship intro fixture", out var cells));
             CellMutator = cells!;
-            cells!.CellsMutated += _ => TileCopies.Add(_cells.TileId[37 * 52 + 18]);
+            cells!.CellsMutated += affected =>
+            {
+                const int top = 37 * 52 + 18;
+                const int bottom = top + 52;
+                Assert.Equal(new[] { top, bottom }, affected);
+                TileCopies.Add(_cells.TileId[top]);
+                HatchTimeline.Add((_tick, Sound.Requests.Count, Position(Find(15)),
+                    (_cells.TileId[top], _cells.TileId[bottom], _cells.GroundProperty[top], _cells.GroundProperty[bottom])));
+            };
         }
 
         public GameState State { get; } = new() { PlayerControlFlags = OtherControl };
@@ -492,7 +689,10 @@ public sealed class ShipIntroTests
         public List<int> Destroyed { get; } = new();
         public List<uint> FlagOrder { get; } = new();
         public List<(bool FlagAtCamera, EntityStatus StatusAtCamera, bool FlagAtDestroy, int CameraAtDestroy)> CabinExit { get; } = new();
+        public List<(int Tick, int SoundCount, (int X, int Y, int Z) Position, (int, int, int, int) Cells)> HatchTimeline { get; } = new();
+        public int HatchDestroyedAt { get; private set; }
         public int CabinLandingTick { get; set; } = 1703;
+        public bool InterruptWalksWithCollision { get; set; }
 
         public EntityScriptProxy? EntityFollowedByCamera
         {
@@ -546,6 +746,10 @@ public sealed class ShipIntroTests
             {
                 CabinExit.Add((_cabinCameraReturn.Flag, _cabinCameraReturn.Status, HasFlag(860), _camera?.EntityRefId ?? -1));
             }
+            else if (entity.EntityRefId == 15)
+            {
+                HatchDestroyedAt = _tick;
+            }
 
             Destroyed.Add(entity.EntityRefId);
             entity.Status = EntityStatus.FlagToDestroy;
@@ -578,17 +782,29 @@ public sealed class ShipIntroTests
                 }
 
                 // Synthetic physics: supply walk displacement, area arrivals and a controlled landing tick.
-                if (entity.EntityRefId is 11 or 12 or 15 or 18)
+                if (entity.EntityRefId is 11 or 12 or 18 || (entity.EntityRefId == 15 && Sound.Requests.Count == 0))
                 {
                     entity.PosX += 256 << 16;
                 }
+
+                if (entity.EntityRefId == 11)
+                {
+                    (entity.TileX, entity.TileY, entity.TileZ) = _tick switch
+                    {
+                        < 640 => (18, 36, 11),
+                        640 => (18, 36, 12),
+                        < 670 => (20, 38, 9),
+                        _ => (19, 38, 9),
+                    };
+                }
+
+                entity.ForceAdjusted = InterruptWalksWithCollision
+                    && ((entity.EntityRefId == 11 && _tick == 619) || (entity.EntityRefId == 15 && _tick == 744)) ? 1 : 0;
 
                 switch (entity.EventProgramState.CodeIndex)
                 {
                     case 1131: (entity.TileX, entity.TileY, entity.TileZ) = (18, 36, 20); break;
                     case 1149: (entity.TileX, entity.TileY, entity.TileZ) = (18, 36, 11); break;
-                    case 1215: (entity.TileX, entity.TileY, entity.TileZ) = (18, 36, 12); break;
-                    case 1254: (entity.TileX, entity.TileY, entity.TileZ) = (19, 38, 9); break;
                 }
 
                 entity.IsOnGround = _tick >= CabinLandingTick ? 1 : 0;

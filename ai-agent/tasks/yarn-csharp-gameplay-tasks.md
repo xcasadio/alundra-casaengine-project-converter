@@ -158,6 +158,14 @@ Faire du `.yarn` la seule source d'auteur des dialogues et remplacer les événe
 - Commit : `feat(gameplay): port the ship intro landing handoff`
 - Note de validation : [preuves et recette](../../docs/ship-intro-389.md#passage-de-relais-et-arrivée-c146). Huit cas couvrent ce lot (19 pour l'intro) : naissance depuis C:140, sélection A puis C, marche et chute au seuil exact, attente jusqu'au contact injecté à `1703` ou `1749`, pose de `860` puis caméra et destruction sans répétition, restitution à la passe B suivante et exclusivité C:146. Solution compilée ; 112 tests runtime ciblés, 20 du convertisseur et 114 du générateur passent sans asset original. La collision réelle et la recette en jeu restent à valider ; le reste du corpus n'est pas couvert.
 
+#### 🧪 T2.2.6 — Porter les relais C:139 et C:143
+
+- Entrées : carte `389`, seul slot C local `139` du record `11` et seul slot C local `143` du record `15`. Sources : [désassemblage, offsets 1168–1353 et 1520–1605](../../docs/intro-programs-389.txt), [inventaire de la carte](../../docs/intro-roadmap.md#c-entités-et-map-events-de-la-map-389), [contrat de l'intro](../../docs/ship-intro-389.md) et runtime.
+- Dépendances : `0x83E8` de B:129 autorise la poursuite de C:139, qui publie `0x83EA` pour la trappe C:143 puis `0x83E9` pour la marche C:140. Conserver la branche `860` déjà posé, les deux zones d'arrivée, les marches avec collision et la patrouille avec détour, les attentes et les pauses. La trappe conserve le son `61`, les copies de cellules dans l'ordre, le déplacement hors champ et la destruction. Port manuel ; le traducteur ne couvre pas les opérations de mouvement et de cellule. A/F, C:140/C:146, physique et sauvegarde hors lot.
+- Validation : comparer les parcours complets et les refus/reprises sur fixtures sans disque, incluant visite après `860`, collisions injectées, interruption de slot et exclusivité. Recette réelle hors fixture.
+- Commit : `feat(gameplay): port the ship crew handoffs`
+- Note de validation : [preuves et recette](../../docs/ship-intro-389.md#marin-et-écoutille-c139-et-c143). Seize cas couvrent ce lot (33 pour l'intro) : refus et reprise aux deux zones, collision injectée à l'armement, patrouille de revisite, reprise après F, ordre `0x83E8 → 0x83EA → 0x83E9`, son, copies et destruction de la trappe, et propriétaires exacts. Solution compilée ; 139 tests runtime ciblés, 20 du convertisseur et 114 du générateur passent sans asset original. Collision, rendu, son audible et recette réelle restent à vérifier.
+
 ### ⏳ T2.3 — Porter les comportements IA restants par famille
 
 - Objectif : remplacer la part d'IA qui dépend encore des programmes PSX, sans réécrire les handlers natifs qui conviennent.

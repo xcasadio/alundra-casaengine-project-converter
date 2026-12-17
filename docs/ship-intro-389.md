@@ -29,6 +29,8 @@ L'état C# est attaché au record chargé, pas à la sauvegarde JSON v1.
 C:139 (record `11`) voit `0x83E8` dans la passe des entités de la même
 frame. Il pose ensuite `0x83EA` pour C:143 (record `15` : écoutille, son et
 destruction), puis `0x83E9` pour la marche C:140 (record `12`, déjà en C#).
+Le [lot des deux relais](#marin-et-écoutille-c139-et-c143) détaille ces
+deux chemins.
 C:140 suit le marin à la caméra et active le bloc `18` (`@1498`). La trace
 enregistre la naissance à **1524** et la première passe C à **1526**.
 Entre les deux, le runtime fait passer le bloc de `Loaded` à `Normal`
@@ -45,7 +47,35 @@ Le script pose alors le flag persistant `860`, rend la caméra au héros,
 marque le bloc pour destruction et termine. La trace enregistre ces effets à
 **1703**, et B rend le contrôle à **1704**, car sa passe précède celle des
 entités. La destruction et le recyclage restent ceux du runtime. Aucun
-changement aux scripts voisins, à la physique, au moteur ou à la sauvegarde.
+changement à la physique, au moteur ou à la sauvegarde.
+
+## Marin et écoutille : C:139 et C:143
+
+T2.2.6 sélectionne uniquement les couples **record `11` / C local `139`**
+et **record `15` / C local `143`** sur la carte `389`. Les autres slots des
+mêmes records gardent leurs propres chemins.
+
+- **C:139 (`1168–1353`)** : si `860` est déjà posé à l'entrée, partir en
+  patrouille sans signaler ni animer la scène. Sinon, attendre `0x83E8`,
+  regarder dans les quatre directions (quatre `Wait(15)`), marcher et
+  descendre aux cellules `(18,36,12)` puis `(19,38,9)`. Une mauvaise
+  cellule maintient l'attente ; chaque arrivée remet la gravité et arme
+  `Wait(8)`. Les `Break` et les pauses restent sur leurs passages d'origine.
+  Les marches de l'intro s'arrêtent aussi sur `ForceAdjusted`, même au
+  passage d'armement ; la patrouille finale attend `256` pixels, permet
+  le détour et inverse la direction entre les marches. Le marin oriente
+  le record `15` avant d'émettre `0x83EA`, puis tourne le record `12`
+  avant d'émettre `0x83E9`. La trace place ces écritures à **1033** puis
+  **1201** ; les deux flags sont temporaires.
+- **C:143 (`1520–1605`)** : attendre `0x83EA`, même si `860` est déjà posé.
+  Après les marches avec collision (`16`, `48`, `16` pixels), demander le
+  son `61` avant la première copie. À partir de cette copie (`t`), copier
+  les motifs de deux cellules des lignes `23`, `26`, `26`, `23`, `20` de
+  la colonne `0` aux passages `t`, `t+9`, `t+26`, `t+31`, `t+36`, vers
+  `(18,37)`. Le repositionnement à `(12,312,0)` intervient à `t+25` ;
+  la destruction suit la dernière copie dans la même passe. La trace
+  place le son à **1086** et la destruction à **1122**. Aucune nouvelle
+  écriture de flag n'est ajoutée par C:143.
 
 ## Preuves hors jeu et recette restante
 
@@ -56,9 +86,12 @@ dotnet test .\Alundra.Tests\Alundra.Tests.csproj --filter FullyQualifiedName~Shi
 Les cas utilisent des fixtures synthétiques et le vrai dispatch B pour
 comparer les deux exécutions, passage par passage : positions et remaps, caméra,
 naissances, ordre des flags, contrôle, blocage et réarmement. La fixture de
-relais exécute C:138/139/143 et la branche de marche de C:140 ; elle compare
-aussi C:146 natif et legacy. Elle fournit les déplacements et arrivées en
-zone, puis le contact au sol à `1703` ou, dans le cas retardé, à `1749`.
+relais conserve C:138 dans l'interpréteur et compare C:139, C:143, la marche
+de C:140 et C:146. Les deux chemins reçoivent les mêmes déplacements et
+cases d'arrivée tardives, un scénario avec `ForceAdjusted` injecté, puis le
+contact au sol à `1703` ou, dans le cas retardé, à `1749`. La revisite de
+C:139 et la reprise du compteur de C après un passage par F sont exercées
+séparément.
 La fixture C isolée vérifie le cycle A/C, le seuil au sous-pixel près, le
 `Break` malgré un contact lu au lancement, l'attente malgré un contact
 avec une autre entité, l'ordre flag/caméra/destruction et la non-répétition.
