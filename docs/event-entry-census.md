@@ -9137,6 +9137,74 @@ Aucun port livré.
 **Recette en jeu en attente (🧪)** : accès depuis une vraie entrée,
 rendus audio et visuel, branches actives, revisite et sauvegarde.
 
+## T2.2.153 : différentiel natif/legacy du panneau 34 de la carte 6
+
+Deux builds de la même prise sud de T2.2.152 depuis `(150,848,32)` :
+sélecteur de `380a95c1` intact, puis ajout temporaire du seul
+`6/Entities/34/F:133 @2424 → Shared_S021` (`0x15`, mode 0 sans rotation).
+La variable d'attente ne change pas le dispatch. Le build legacy
+trace exactement `F 0x0D @2424` (`Implemented`) et `F 0xFF @2427`
+(`End`) au tick 7, tous deux de racine `2424`. Le build natif ne trace
+aucun F. Avant le masque, le banc vérifie l'intégralité des F.
+À chaque échantillon de tick, contact, latch et collision active ne
+peuvent concerner que 6/34, aucun autre acteur n'est en F et le compteur
+d'ouvertures ne bouge qu'au Carré sur 6/34. Aucun autre F natif ne participe.
+
+Après retrait de cette seule paire, les **477 instructions ordonnées**
+et les **82 états** (échantillons 0 à 81) donnent les mêmes
+empreintes SHA-256. Les états incluent les acteurs et le mouvement,
+le latch, la page et les verrous, les banques de flags, les portails,
+les mutations de cellule, le réservoir d'effets, les naissances avec
+leurs positions et l'état de transition.
+
+| Éléments comparés | SHA-256 |
+|---|---|
+| 82 états | `9DB10B48ECF96A9759730C9533F350B3505AF877541FAA32D6E1E2EC77065B5C` |
+| 477 instructions après le seul masque F | `A959EACF8F5060DDA2497122141DA1D5BF180E7490DE4C293C38B1F6E4D067DE` |
+
+Dans les deux builds : le record 31 naît à l'échantillon 1 en
+`(840,376,272)` après `B @1497` au tick 0, sans verrou. Sept pas
+mènent au contact exclusif à `Y=839`, puis Carré pose le latch
+et ouvre `Shared_S021_p0` avec `MenuOpen` sans `MessageBox`.
+La direction reste `0` contre `0x02` vers le héros ; le menu
+ferme à 79 et le recul libère le latch à 81. Aucun A, dix-huit B,
+trois C, `G0x0128/G0x02BE/G0x0583` et treize demandes audio
+dégradées concordent, sans autre naissance, effet, écriture de
+cellule ni transition.
+
+### Rejouer le différentiel de 6/34
+
+Avec l'export autorisé en lecture seule, lancer d'abord
+`Replay-Map6Sign34 0 $arcs`. Ajouter uniquement
+`(6, 34, 133) => (0x15, ImmediateMenuMode, FaceHero: false),`
+au sélecteur partagé de `EventProgramRunner.ImmediateLocalDialogues.cs`,
+puis lancer `Replay-Map6Sign34 1 $arcs` et comparer les deux empreintes.
+
+```powershell
+$export = 'D:\development\repo\alundra-casaengine-project-converter\alundra-project'
+$arcs = 'FullyQualifiedName~Map6SignQualificationTests|FullyQualifiedName~Map7SignQualificationTests|FullyQualifiedName~Map8SignQualificationTests|FullyQualifiedName~Map12SignQualificationTests|FullyQualifiedName~Map15SignQualificationTests|FullyQualifiedName~Map16SignQualificationTests'
+$full = "$arcs|FullyQualifiedName~ImmediateLocalDialogueTests"
+function Replay-Map6Sign34($expected, $filter) {
+    dotnet build .\alundra-casaengine-project-converter.slnx --nologo -v:q
+    if ($LASTEXITCODE) { throw 'Compilation échouée' }
+    dotnet test .\Alundra.Tests --no-build --filter $filter `
+        -e "ALUNDRA_DIALOGUE_TEST_EXPORT=$export" `
+        -e "ALUNDRA_MAP6_SIGN34_EXPECT_NATIVE=$expected" `
+        --logger 'console;verbosity=detailed'
+}
+```
+
+Retirer cette seule ligne et vérifier `git diff --exit-code 380a95c1 -- Alundra`.
+`Replay-Map6Sign34 1 $full` reconstruit alors le build restauré :
+**332 réussites et un seul échec**, la garde `Assert.Empty` native
+de 6/34, sur la paire exacte du tick 7. `Replay-Map6Sign34 0 $full`
+repasse les **333 tests ciblés**, dont les différentiels 7/7 et 7/8,
+les bancs 8/12/15/16 et les 16 exclusions exactes, 6/34 et 358/12 inclus.
+Aucun changement de production, crochet de dispatch ou port livré.
+
+**Recette en jeu en attente (🧪)** : accès depuis une vraie entrée,
+rendus audio et visuel, branches actives, revisite et sauvegarde.
+
 ## Reproduire sans publier le rapport brut
 
 Dans PowerShell, depuis le dépôt, désigner l’export autorisé. Les
