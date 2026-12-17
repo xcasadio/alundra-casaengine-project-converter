@@ -2745,46 +2745,12 @@ du test ; aucun crochet ni changement du dispatch livré.
   résultats faux et aucune naissance. Le contrôle et
   l'ouverture du dialogue sont comparés frame par frame.
 
-### Rejouer les deux builds
+La comparaison historique utilisait deux builds et une variable
+d'attente pour les assertions. Sur la branche actuelle, rejouer
+le [différentiel permanent de T2.2.59](#t2259--seul-le-f-du-panneau-ouest-de-407-devient-natif)
+sans éditer le sélecteur ni fixer de variable d'attente.
 
-Depuis un worktree sans modification du sélecteur, reprendre
-`$export` de T2.2.57 en lecture seule :
-
-```powershell
-function Get-CoastDigest([int]$expectNative) {
-    $lines = dotnet test .\Alundra.Tests --no-restore --nologo `
-        --filter 'FullyQualifiedName~CoastSignQualificationTests' `
-        -e "ALUNDRA_DIALOGUE_TEST_EXPORT=$export" `
-        -e "ALUNDRA_MAP407_EXPECT_NATIVE=$expectNative" --logger 'console;verbosity=detailed'
-    if ($LASTEXITCODE) { $lines | Out-Host; throw 'Le scénario 407 a échoué' }
-    $digests = @($lines | ForEach-Object {
-        if ($_ -match '^\s*(map407-(?:first|revisit)=[A-F0-9]{64})\s*$') { $Matches[1] }
-    })
-    if ($digests.Count -ne 2) { throw 'Deux empreintes attendues' }
-    $digests
-}
-$legacy = Get-CoastDigest 0
-```
-
-Ajouter temporairement avant `_ => null` dans le **dernier**
-`switch` de
-[`EventProgramRunner.ImmediateLocalDialogues.cs`](../Alundra/Events/EventProgramRunner.ImmediateLocalDialogues.cs) :
-
-```csharp
-(407, 0, 129) => (0x22, ImmediateMenuMode, FaceHero: false),
-```
-
-Exécuter `$native = Get-CoastDigest 1`, puis **retirer la ligne**.
-Vérifier l'absence de changement de production avec
-`git diff --exit-code -- Alundra`, comparer les listes et relancer
-le build et le filtre de régressions de T2.2.57 sans variable
-d'attente :
-
-```powershell
-if (($legacy -join ';') -cne ($native -join ';')) { throw 'Les empreintes divergent' }
-```
-
-Empreintes identiques observées :
+Empreintes identiques observées dans les deux builds historiques :
 
 ```text
 map407-first=014DA713673FEDFFD73C3E8904128091B65AD806FBE88CB5F5E6AFCF0B8CDEA5
@@ -2801,6 +2767,68 @@ restent à vérifier en jeu (🧪). Le résultat justifie de proposer
 séparément le port du **seul** `407/Entities/0/F:129`, avec un
 différentiel permanent. Le panneau est, 9, 20 et 242 sont inchangés :
 19 natifs sur 56, 37 exclusions.
+
+## T2.2.59 : seul le F du panneau ouest de 407 devient natif
+
+Seul `407/Entities/0/F:129 → Shared_S034` rejoint le sélecteur :
+opérande partagé `0x22`, mode 0 sans rotation. Aucun B/C ni autre
+F n'est porté. Sur l'export complet (483 cartes), le recomptage
+des racines partagées décrit en T2.2.56 donne **20 natifs sur 56**
+et **36 exclusions exactes**, tuples et opérandes compris.
+`407/Entities/1/F:130` (panneau est), les six racines candidates
+des cartes 9 et 20 et `242/Entities/4/F:131` restent interprétés.
+
+### Rejouer le différentiel de 407 dans un seul build
+
+Reprendre `$export` de T2.2.57, en lecture seule :
+
+```powershell
+dotnet build .\alundra-casaengine-project-converter.slnx --nologo -v:q --no-restore -clp:ErrorsOnly
+if ($LASTEXITCODE) { throw 'Compilation échouée' }
+dotnet test .\Alundra.Tests --no-build -e "ALUNDRA_DIALOGUE_TEST_EXPORT=$export" `
+    --filter 'FullyQualifiedName~CoastSignQualificationTests.Map407NativeWestSignMatchesLegacyAroundTheBombRelayAndOnRevisit'
+```
+
+Le test relance le même scénario avec le vrai dispatch par
+défaut et avec la famille désactivée avant le premier tick via
+`ArcRun.ConfigureImmediateDialogueDispatch`. Il exige `0x0D @212`
+et `0xFF @215` aux trois prises legacy, et aucune trace F aux
+trois prises natives. Seul ce F cible à ces ticks est exclu de la
+comparaison directe des traces ordonnées. `B:129`, qui partage
+l'octet `0x81`, demeure interprété avec `0x37 @36` aux deux
+chargements et reste dans la comparaison.
+
+Les trois prises physiques conservent le record 0, la page,
+`MenuOpen` plutôt que `MessageBox`, la direction et la fermeture
+au pad avec restitution du contrôle. Le lancer et la retraite,
+`C:136` et la détection `0x95` à 338, la naissance du record 9
+par `0x8B` à 363 et sa retombée à 391 concordent. Les 403
+prédicats du témoin au rechargement reconstruit restent faux,
+sans naissance. Le build et les **399 tests ciblés** du filtre
+T2.2.57 passent.
+
+**Recette en jeu en attente (🧪).** Rejouer le trajet continu
+depuis une entrée réelle, lire et fermer le panneau ouest avant
+et après le lancer et la retraite, vérifier la collecte puis
+quitter et revenir par une vraie transition. Relever l'état au
+retour et après rechargement ; le harnais ne prouve ni le trajet
+complet, ni la persistance, ni la collecte ou le rendu en jeu.
+
+**Panneau est : lot de qualification distinct possible sans
+lancer le jeu, pas encore qualifié.** `407/Entities/1/F:130`
+est un panneau générique de type 254 à `(924,552,96)`, avec le
+corps `0D 13 00 FF` au PC 216, le nœud source `Shared_S019` et
+la clé `line:Shared_S019_p0` dans l'asset compilé. Les cellules
+38–39 / 34–35 sont à Z=96, sans bits de blocage ni propriété
+de sol particulière. Une pose fournie au sud, par exemple
+`(928,570,96)`, permet de tenter une approche nord au pad avec
+le contrôleur existant. Vérifier en premier la collision puis
+le latch du **record 1** avec Carré, et `F @216/219` interprété ;
+seulement ensuite rejouer ces prises avant/après le relais
+et à la revisite, avec le même témoin sans naissance. La marche
+entre les deux zones et le contact à cette pose ne sont pas
+démontrés par les cellules exportées. Aucun test de parcours
+ni activation du panneau est dans ce lot.
 
 ## Reproduire sans publier le rapport brut
 
