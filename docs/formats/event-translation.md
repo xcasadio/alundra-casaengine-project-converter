@@ -144,8 +144,9 @@ La fixture 389 reprend les propriétaires de la
 avec des corps sentinelles. Elle compare les 44 tuples (18 A, 7 B,
 12 C, 7 F), indépendamment de l'ordre des objets dans l'export. Une
 seconde fixture distingue les corps absents et illisibles, les
-octets globaux, les sites dynamiques et les refus réels de T2.1. Ce
-n'est pas un recensement mesuré sur un export du corpus.
+octets globaux, les sites dynamiques et les refus réels de T2.1. Les
+[mesures sur l'export autorisé](../event-entry-census.md) sont distinctes
+de ces résultats synthétiques.
 
 Pour choisir le prochain lot, examiner d'abord les références et
 sites d'une carte de l'export autorisé, recouper avec le désassemblage

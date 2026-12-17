@@ -206,12 +206,20 @@ Faire du `.yarn` la seule source d'auteur des dialogues et remplacer les événe
 - Commit : `feat(gameplay): port ship ambience and verify map dispatch`
 - Note de validation : [contrat, couverture par record et recette locale](../../docs/ship-intro-389.md#ambiance-du-bateau--b135). Trois boucles à `794` passes éligibles, sortie gelée puis réarmement, ordre B:134 → B:135 et rechargement de `860` concordent avec le legacy ; les 44 références inventoriées sélectionnent le natif sans opcode interprété. Solution compilée ; 287 tests runtime ciblés, 20 du convertisseur et 114 du générateur passent sans asset original. Les sept tests d'intégration audio de la sélection élargie requièrent les exports `Maps`/`Sounds` absents ; son audible et recette en jeu restent à vérifier. Le bootstrap `.events.json` et le reste du corpus ne sont pas validés par cette fermeture.
 
-#### 🧪 T2.2.12 — Rendre reproductible le recensement des entrées du corpus
+#### ✅ T2.2.12 — Rendre reproductible le recensement des entrées du corpus
 
 - Sources : index des mondes, calques `Entities`/`MapEvents`, compagnons d'événements ; réutiliser l'audit statique et le validateur T2.1.
 - Validation : comparer les propriétaires et octets d'une fixture 389 à la matrice versionnée ; exercer les références globales, corps manquants, sites dynamiques et réaffectations non prouvés, refus T2.1 et diagnostics d'entrée. Lecture seule, sans disque ni changement runtime. Documenter les prérequis pour choisir un autre lot, sans porter une nouvelle carte.
 - Commit : `feat(tools): reproduce the event entry census offline`
 - Note de validation : [commande, limites et prérequis](../../docs/formats/event-translation.md#recenser-les-entrées-avant-de-choisir-un-lot). La CLI retrouve exactement les 44 tuples de la matrice 389 sur une fixture synthétique et distingue corps absents, local/global, indices invalides, candidats T2.1 et sites statiques non prouvés. Solution compilée ; 269 tests ciblés d'Alundra et 20 du convertisseur passent. Aucun export réel ni asset original lu ; le relevé du corpus sur un export autorisé reste à faire avant de choisir le lot suivant. Aucun port/runtime ni retrait du compagnon ; T2.2 reste ouvert et T2.3 n'est pas commencé.
+- Relevé sur l'export autorisé effectué en T2.2.13.
+
+#### ✅ T2.2.13 — Mesurer les entrées sur l'export local autorisé
+
+- Comparer les propriétaires et octets de la carte 389 aux 44 tuples de référence ; délimiter les écarts et mesurer les cartes lisibles, les références, les corps, les candidats T2.1 et les sites non résolus.
+- Publier seulement les mesures agrégées, diagnostics et références utiles ; proposer un petit lot sans le porter. Lecture seule, sans régénération ni recette graphique ; pas de changement runtime ou de format.
+- Commit : `docs(gameplay): measure the event entry census on the local export`
+- Note de validation : [mesures, diagnostics et commandes](../../docs/event-entry-census.md). La carte 389 concorde sur les 44 tuples et 39 offsets ; les 483 cartes indexées sont lisibles. Sur 9 034 références de record, 8 968 pointent dans le blob, 37 références de script restent non résolues et 743 références C/F (564 entrées distinctes) sont candidates T2.1. Solution compilée et 70 tests ciblés réussis. Prochain lot proposé, non commencé : carte 168, record 2, F:131 seul, en préservant l'attente de C:131. Aucun changement dans l'export et aucune recette en jeu ; T2.2 reste ouvert, T2.3 non commencé.
 
 ### ⏳ T2.3 — Porter les comportements IA restants par famille
 
@@ -238,7 +246,7 @@ Faire du `.yarn` la seule source d'auteur des dialogues et remplacer les événe
 | Réf | Sujet | Tâche concernée |
 |---|---|---|
 | O1 | Préconditions et frontières documentées pour les deux parcours du marin 12. La recette complète reste à jouer sur un projet local autorisé ; ne pas déduire la branche de revisite de la seule sauvegarde de `863`, car elle lit `871`. | T0.1, T1.2 |
-| O2 | Déduire le découpage des lots et le sous-ensemble traduisible du recensement, sans promettre un pourcentage avant mesure. | T0.1, T2.1–T2.3 |
+| O2 | [Mesure et prochain lot proposé](../../docs/event-entry-census.md). Valider le périmètre de la carte 168 avant tout port. Le traitement des références non résolues des six autres cartes doit-il faire l'objet d'un lot séparé ? Il n'est pas nécessaire pour le lot 168. | T2.2 |
 | O3 | Résolu le 2026-12-17 : intégration locale de `b7c4f7cb` dans `main`, sans push. | Avant T0.1 |
 
 ## Hors périmètre
