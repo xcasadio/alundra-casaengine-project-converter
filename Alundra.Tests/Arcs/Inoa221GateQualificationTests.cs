@@ -13,6 +13,7 @@ using Alundra.Tests.Support;
 using Alundra.Transitions;
 using CasaEngine.Framework.Assets;
 using CasaEngine.Framework.Assets.TileMap;
+using CasaEngine.Framework.Scene.Entities.Components;
 using Newtonsoft.Json.Linq;
 using Xunit;
 using Xunit.Abstractions;
@@ -30,15 +31,77 @@ public sealed class Inoa221GateQualificationTests(ITestOutputHelper output)
     [Fact]
     public void Map221LegacyRefusalWritesTheGateAndReturnsControl()
     {
+        using var arc = StartArc("Inoa221-Gate");
+        PlayRefusal(arc);
+        int beforeRetreat = arc.Hero.PosY;
+        arc.Press(PadState.Down);
+        Assert.True(arc.Hero.PosY > beforeRetreat);
+        Assert.Null(ArcRun.State.InteractLatchEntity);
+        Assert.True(HasFlag(Gate));
+        output.WriteLine($"Gate written at sample 914; control at 915; retreat at {arc.Frame}: {Position(arc.Hero)}.");
+    }
+
+    [Fact]
+    public void Map221LegacyRefusalLeavesThroughTheEastPortalWithTheGateSet()
+    {
+        using var arc = StartArc("Inoa221-GateExit");
+        var portal = Assert.Single(((IScriptHost)arc.Proxy).Portals, portal => portal.Index == 1);
+        Assert.Equal((38, 25, 38, 25), (portal.X1, portal.Y1, portal.X2, portal.Y2));
+        Assert.Equal((219, 2, 22, 0, 0u, 0), (portal.DestMapId, portal.DestTileX, portal.DestTileY,
+            portal.ZLevel, portal.RequiredFacingDirection, portal.ArrivalDirectionIndex));
+
+        PlayRefusal(arc);
+        Assert.False(ArcRun.State.IsWarpDisabled);
+        var director = WarpDirector.Instance;
+        var controller = Assert.IsType<CharacterControllerComponent>(arc.Hero.Controller);
+        bool obstructed = false;
+        arc.OnFrame = () =>
+        {
+            Assert.True(HasFlag(Gate));
+            if (director.HasPendingArrival)
+            {
+                return;
+            }
+
+            var contact = controller.LastContact;
+            obstructed = arc.Hero.XCollisionEntity is not null || contact.H1Curtailed || contact.H2Curtailed;
+            Assert.Equal(0u, ArcRun.State.PlayerControlFlags);
+        };
+
+        Move(arc, PadState.Down, () => Position(arc.Hero).Y >= 328 || obstructed || director.HasPendingArrival, 30, "south to the aisle");
+        Assert.False(obstructed);
+        Assert.False(director.HasPendingArrival);
+        // Turn before the center line: the remaining westward motion carries the hero into the one-tile doorway.
+        Move(arc, PadState.Left, () => Position(arc.Hero).X <= 926 || obstructed || director.HasPendingArrival, 90, "west to the entrance");
+        Assert.False(obstructed);
+        Assert.False(director.HasPendingArrival);
+        Move(arc, PadState.Down, () => obstructed || director.HasPendingArrival, 55, "south to portal 1");
+        Assert.False(obstructed);
+        Assert.True(director.HasPendingArrival);
+        Assert.True(HasFlag(Gate));
+        Assert.Equal(1066, arc.Frame);
+        Assert.Equal((924.1875d, 408d, 16d), Position(arc.Hero));
+        Assert.Equal((38, 25), (arc.Hero.TileX, arc.Hero.TileY));
+        Assert.Equal((219u, 60 << 16, 360 << 16, 0, 0x36u, 0u, 0), director.ArrivalRecordForTests);
+        Assert.DoesNotContain(arc.Trace, step => step.Opcode is 0x52 or 0x53);
+        Assert.Empty(arc.SkippedOrExceeded);
+    }
+
+    private static ArcRun StartArc(string name)
+    {
         var export = DialogueTestAssets.FindExportRoot();
         var (document, _) = DialogueTestAssets.LoadExportedMap(export, 221);
         Assert.Equal(new[] { 0x05, 0x37, 0 }, document.Codes[324..327]);
-        using var arc = new ArcRun(new ArcSpec("Inoa221-Gate", "Inoa", "Inoa (inner)-221", [],
+        return new ArcRun(new ArcSpec(name, "Inoa", "Inoa (inner)-221", [],
             0, 0, 0, 3200, RealController: true, Prefabs: true,
             Arrival: EastEntrance(export)),
             beforeInitialize: world =>
                 world.Game!.AssetContentManager.RegisterAssetLoader(typeof(TileSetData), new AssetLoader<TileSetData>()),
             exportRoot: export);
+    }
+
+    private void PlayRefusal(ArcRun arc)
+    {
         arc.ConfigureImmediateDialogueDispatch(native: false);
         Assert.Equal((924d, 408d, 16d), Position(arc.Hero));
         Assert.Equal(0x10u, arc.Hero.TargetDirection);
@@ -127,12 +190,6 @@ public sealed class Inoa221GateQualificationTests(ITestOutputHelper output)
                 .Select(step => (step.Slot, step.Pc)));
         Assert.DoesNotContain(arc.Trace, step => step.Slot == C && step.Pc is 234 or 254 or 256 or 258 or 304 or 307);
         Assert.Empty(arc.SkippedOrExceeded);
-        int beforeRetreat = arc.Hero.PosY;
-        arc.Press(PadState.Down);
-        Assert.True(arc.Hero.PosY > beforeRetreat);
-        Assert.Null(ArcRun.State.InteractLatchEntity);
-        Assert.True(HasFlag(Gate));
-        output.WriteLine($"Gate written at sample {written}; control at 915; retreat at {arc.Frame}: {Position(arc.Hero)}.");
     }
 
     private static ArcArrival EastEntrance(string export)

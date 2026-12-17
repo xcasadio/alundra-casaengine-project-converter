@@ -6134,6 +6134,59 @@ précondition. **Recette en jeu en attente (🧪)** : ce lot ne démontre
 ni transport du bit vers 220/357/359, ni sauvegarde, ni parcours de
 `G0x0038`.
 
+## T2.2.105 : sortie de 221 après le refus
+
+**Sortie retenue : `221/Portals/1`.** Les portails 0/1/2 de 221
+désignent 219 ; les portails 3/4 restent sur 221. Sur les huit racines
+liées de 221 (census sans anomalie, parcours aux frontières décodées),
+le seul `0x52/53` est `C:129 @307`, précédé de `G0x0022 @304` sur
+la branche Oui. Aucun `0x38`, `0x9B` ni `0x9C` lié ne remappe la
+destination ou ne change la disponibilité du warp sur 221 dans ce
+périmètre. Non revient au héros à `@327/334` après l'écriture à
+`@324` sans demander de départ.
+
+Le portail 1 occupe `(38,25)` et désigne `219`, tuile `(2,22)`, Z 0,
+flags `0x0001`. C'est la sortie inverse de l'entrée est reconstruite
+en T2.2.104. La cellule porte le bit sol de portail, pas le bit trou.
+Il faut le warp autorisé, le contrôle libre, le héros sur cette
+cellule face au sud (direction d'animation 0) et Bas maintenu.
+Le milieu de la tuile de destination donne `(60,360,0)`, animation
+`0x36`, direction et effet 0. Le banc observe 219 comme index
+effectivement demandé, sans supposer un remappage du portail vers 357.
+
+**Mesure dans le même `ArcRun`.** Le banc producteur reste autonome ;
+un second test rejoue sa scène jusqu'à l'échantillon 915 et poursuit
+depuis la pose `(1116.75,293,16)`, sans repositionnement, flag ni contact
+imposés. Les budgets des trois segments sont de 30, 90 et 55 ticks.
+Bas rejoint l'allée à 938, Gauche atteint `(925.40625,330.375,16)` à
+1017, puis Bas dans l'axe du passage d'une tuile. Un premier essai
+tournant un tick plus tard a buté sur le terrain à `(921.75,376,16)` ;
+le banc retenu tourne avant le centre pour tenir compte de l'élan,
+sans contourner l'obstacle par un changement de pose. Il s'arrête au
+premier contact/obstacle ou à la première demande. La demande
+survient à l'échantillon **1066** (151 ticks après le retour du
+contrôle) depuis `(924.1875,408,16)` ; `G0x0037` est encore posé.
+L'enregistrement de `WarpDirector` correspond aux paramètres
+ci-dessus ; aucun `0x52/53` exécuté ni tick supplémentaire pour
+charger 219.
+
+**Suite possible, non qualifiée.** Depuis cette demande vers 219,
+l'export donne `219/Portals/0` à `(30,26)` vers `220 (5,18,0)`.
+T2.2.45/T2.2.102 ont mesuré séparément la demande de `220/B:130
+@105` vers 358 avec `G0x0037` fourni en précondition, et non le
+trajet depuis 219. Sur 358, `Portals/0` à `(5,18)` désigne
+`357 (30,26,0)`, puis `357/Portals/1` désigne 359 ; l'arrivée
+demandée par 220 est sur la tuile `(37,10)` de 358, pas sur son
+portail 0. Le prochain prérequis est de qualifier depuis l'arrivée
+demandée en 219 l'accès au portail 0 et la demande vers 220 avec
+le bit posé. Ce graphe ne prouve ni accès continu à 357/359, ni
+chargement `GameManager`, ni transport effectif du flag, ni parcours
+de `G0x0038`.
+
+Build de la solution et 8 tests ciblés réussis (`Inoa221GateQualificationTests`,
+`SharedMenuSpawnQualificationTests`, `Inoa358ChestApproachTests`).
+**Recette en jeu en attente (🧪).**
+
 ## Reproduire sans publier le rapport brut
 
 Dans PowerShell, depuis le dépôt, désigner l’export autorisé. Les

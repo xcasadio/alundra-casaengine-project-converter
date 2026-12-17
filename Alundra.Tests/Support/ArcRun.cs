@@ -333,7 +333,7 @@ internal sealed class ArcRun : IDisposable
     /// </summary>
     private static readonly Dictionary<string, int> ArcsThatSlide = new()
     {
-        ["A10J"] = 1, ["A14"] = 2, ["Inoa221-Gate"] = 3,
+        ["A10J"] = 1, ["A14"] = 2, ["Inoa221-Gate"] = 3, ["Inoa221-GateExit"] = 3,
         // E20.g4a T1 (docs/plan-e20-annexe/e20-g3/g4a-route/README.md (d)): the calage against the north wall of the door of the map 392 is a run of second steps of half a pixel (the law 295 + ((y0 - 295) mod 0.5)),
         // one name per cadence (1, 2, 3 ticks per image); the arc a3 has no calage (absent: 0).
         ["A5j-a1-k1"] = 10, ["A5j-a1-k2"] = 9, ["A5j-a1-k3"] = 12,

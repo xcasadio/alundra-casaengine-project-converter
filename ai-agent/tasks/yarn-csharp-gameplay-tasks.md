@@ -957,6 +957,13 @@ Faire du `.yarn` la seule source d'auteur des dialogues et remplacer les événe
 - Préserver les bancs 220/358, sans départ vers 357/359 ni essai de G0x0038. Tests et documents si le parcours est exerçable, sinon documents seuls ; recette en jeu séparée et commit sans push.
 - Validation : arrivée est reconstruite d'après `219/Portals/8`, sans déclencher le portail. Contact 2 au pad, Carré, puis Oui/Non aux deux choix ; `C @324` écrit le bit jusque-là clair au tick 913, `@334` rend le contrôle au tick 914 et Bas déplace le héros. Ni départ `@307` ni transfert éprouvé. Build et 7 tests ciblés réussis. [Recette en jeu en attente](../../docs/event-entry-census.md#t22104--écriture-de-g0x0037-sur-la-carte-221).
 
+#### 🧪 T2.2.105 — Qualifier une sortie de 221 après le refus
+
+- Départ `4bf34ab5`. Distinguer les sorties de l'export du départ `C @307` réservé à Oui ; retenir au plus une sortie justifiée par sa destination et ses conditions.
+- Rejouer le producteur et poursuivre dans le même `ArcRun` au pad si une sortie est établie, sans charger une autre carte. Mesurer le flag à la demande ou borner le premier obstacle.
+- Garder le banc producteur autonome. Tests et documents si le parcours est exerçable, sinon documents seuls ; recette en jeu séparée et commit sans push.
+- Validation : sans réinitialiser le banc après `C @324`, Bas/Gauche/Bas atteint `221/Portals/1` ; demande vers 219 `(60,360,0)`, animation `0x36`, direction/effet 0 à l'échantillon 1066, `G0x0037` encore posé. Aucun chargement, ni départ `@307`, ni trajet vers 357/359 exercé. Build et 8 tests ciblés réussis. [Recette en jeu en attente](../../docs/event-entry-census.md#t22105--sortie-de-221-après-le-refus).
+
 ### ⏳ T2.3 — Porter les comportements IA restants par famille
 
 - Objectif : remplacer la part d'IA qui dépend encore des programmes PSX, sans réécrire les handlers natifs qui conviennent.
