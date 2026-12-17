@@ -6326,6 +6326,61 @@ Build de la solution et 11 tests ciblés réussis
 (`Inoa221GateQualificationTests`, `SharedMenuSpawnQualificationTests`,
 `Inoa358ChestApproachTests`). **Recette en jeu en attente (🧪).**
 
+## T2.2.109 : premier blocage sur 220 depuis le portail de 219
+
+**Arrivée reconstruite, sans pose de substitution.** Le banc
+rejoue la production de `G0x0037` sur 221 et la demande effective
+de `219/Portals/0` à l'échantillon 348. Il reprend dans un
+`ArcRun` distinct l'arrivée 220 `(132,296,0)`, animation `0x36`,
+direction `0x10`, effet 0, et seulement `G0x0037` mesuré au
+départ. L'adoption place le héros au sol à `(132,296,16)`,
+tuile `(5,18)` ; le harnais passe ensuite l'animation de
+chargement à Idle. Le banc T2.2.45/102 à `(180,150,16)` est
+conservé et ne fournit pas la pose de ce scénario.
+
+**Trajet et verrou observés.** Haut puis Droite parcourent
+le sol de hauteur 1, `walkability=0`, jusqu'à l'allée de la
+salle ouest. Les budgets au pad sont de 30, 95 et 40 ticks
+pour Haut, Droite puis Bas. À l'échantillon 110, Bas rejoint
+`(327,274.875,16)` dans le rectangle interne de
+`MapEvents/0/B:129` (`x=11..16`, `y=17..19`, Z 1).
+Le B avait trouvé `G0x0036` clair à `@32` ; `@36` teste la
+zone, `@45` verrouille, `@53` déplace le héros vers le nord
+et `@58` pose `T0x8000`. Le record 0 répond à ce temporaire
+par `Entities/0/C:129 @153`, marche à `@166` jusqu'au test
+de distance `@168`, puis vers le sud sous `0x0B @177`
+(distance demandée 48).
+
+**Premier obstacle, échantillon 289.** Le héros verrouillé
+est à `(327,194.03125,16)` ; le record 0, à
+`(326.25,180.03125,16)`, touche le héros. Le contrôleur
+écourte son pas sud de `1` à `0.53125` pixel. C attend
+encore à `@177` et B à `@64`. Aucun dialogue n'est ouvert,
+`T0x8000` est posé, le warp n'est pas désactivé et aucune
+arrivée n'est en attente. `G0x0037` est toujours le seul
+persistant : `G0x0036`, `G0x0038` et
+`G0x0039/003A/003B` sont clairs. Le prochain prérequis est de
+faire franchir au record 0 son attente de distance, depuis
+la même arrivée, puis de mesurer son dialogue `@185`,
+l'écriture `G0x0036 @213` et le retour du contrôle `B @67`,
+sans déplacer le héros sous verrou ni injecter le relais.
+
+**Branche est non atteinte.** Le B de T2.2.45/102 est
+`MapEvents/1/B:130 @72`, zone `(24,7)..(43,30)`. Aucun de
+ses PC n'est exécuté dans ce banc : ni contrôle de `G0x0037`
+`@73`, ni naissance 3 `@76`, ni attente `T0x8003 @78`.
+Le F automatique du record 3 (`@252/260/261`) n'est pas
+pris, et les écritures `@96/99/102` ainsi que la demande
+358 `@105` `(900,168,32)`, animation/direction/effet 0,
+restent établies seulement par les bancs antérieurs. Aucun
+autre portail, coffre ou chargement de 358 n'est exercé.
+
+Build de la solution et 12 tests ciblés réussis
+(`Inoa221GateQualificationTests`, `SharedMenuSpawnQualificationTests`,
+`Inoa358ChestApproachTests`). **Recette en jeu en attente (🧪)** :
+aucun chargement via `GameManager`, sauvegarde, trajet 357/359 ni
+port du coffre 358/12 démontré.
+
 ## Reproduire sans publier le rapport brut
 
 Dans PowerShell, depuis le dépôt, désigner l’export autorisé. Les

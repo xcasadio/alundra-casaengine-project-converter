@@ -985,6 +985,13 @@ Faire du `.yarn` la seule source d'auteur des dialogues et remplacer les événe
 - Aucun chargement de 220, port ou changement de production. Tests ciblés si le trajet est exercé ; un commit sans push.
 - Validation : les quatre enveloppes sont plates et marchables selon le champ de collision. Gauche/Bas/Droite/Haut et un tick neutre donnent la demande réelle vers 220 à l'échantillon 348, `G0x0037` encore posé, sans chargement. Build et 11 tests ciblés réussis ; 358/12 reste exclu. [Recette en jeu en attente](../../docs/event-entry-census.md#t22108--demande-de-220-par-le-portail-0-de-219).
 
+#### 🧪 T2.2.109 — Borner le relais de 220 après la demande de 219
+
+- Départ `53af2c50`. Rejouer le producteur de 221 et la demande de `219/Portals/0`, puis reconstruire l'arrivée en 220 avec ses seuls persistants observés.
+- Si le terrain le permet, atteindre au pad le B de 220 et suivre ses relais jusqu'à la demande vers 358 ou au premier obstacle, sans substitution ni autre prise.
+- Garder les bancs autonomes. Tests ciblés et documents si le trajet est exercé, sinon documents seuls ; recette en jeu séparée et commit sans push.
+- Validation : arrivée réelle demandée puis reconstruite dans la salle ouest. B local verrouille et pose `T0x8000` ; à l'échantillon 289, le record 0 bute sur le héros dans `C @177` et B attend encore `G0x0036 @64`. `G0x0037` seul persiste ; ni naissance `@76`, ni relais `T0x8003`, ni demande `@105`. Build et 12 tests ciblés réussis. [Recette en jeu en attente](../../docs/event-entry-census.md#t22109--premier-blocage-sur-220-depuis-le-portail-de-219).
+
 ### ⏳ T2.3 — Porter les comportements IA restants par famille
 
 - Objectif : remplacer la part d'IA qui dépend encore des programmes PSX, sans réécrire les handlers natifs qui conviennent.

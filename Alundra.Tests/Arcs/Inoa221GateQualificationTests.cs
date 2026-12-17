@@ -65,6 +65,89 @@ public sealed class Inoa221GateQualificationTests(ITestOutputHelper output)
 
     [Fact]
     public void Map219ReconstructedArrivalFrom221Requests220AroundTheSouthShoulder()
+        => RunMap219Departure();
+
+    [Fact]
+    public void Map220ReconstructedArrivalFrom219StopsAtTheWestRoomActorContact()
+    {
+        var departure = RunMap219Departure();
+        using var arc = new ArcRun(new ArcSpec("Inoa220-From219", "Inoa", "Inoa (inner)-220", departure.PersistentFlags,
+            0, 0, 0, 415, RealController: true, Prefabs: true, Arrival: departure.Arrival),
+            beforeInitialize: world =>
+                world.Game!.AssetContentManager.RegisterAssetLoader(typeof(TileSetData), new AssetLoader<TileSetData>()),
+            exportRoot: DialogueTestAssets.FindExportRoot());
+        arc.ConfigureImmediateDialogueDispatch(native: false);
+        Assert.Equal((132d, 296d, 16d), Position(arc.Hero));
+        Assert.Equal((5, 18), arc.HeroTileAtLoad);
+        Assert.Equal(0x10u, arc.Hero.TargetDirection);
+        Assert.Equal(new[] { (int)Gate }, ReadPersistentFlags());
+        Assert.Null(arc.EntityByRecord(3));
+        Assert.False(HasFlag(0x8003));
+        var (document, _) = DialogueTestAssets.LoadExportedMap(DialogueTestAssets.FindExportRoot(), 220);
+        Assert.Equal(new[] { 32, 72, 116 }, document.EventCodesBTable[1..4]);
+        var controller = Assert.IsType<CharacterControllerComponent>(arc.Hero.Controller);
+        var warp = WarpDirector.Instance;
+        var director = DialogueDirector.Instance;
+        arc.OnFrame = () => Assert.True(HasFlag(Gate));
+
+        var field = arc.Proxy.CollisionField;
+        Assert.NotNull(field);
+        foreach (var (x, y) in new[] { (5, 18), (5, 16), (13, 16), (13, 17), (13, 18) })
+        {
+            Assert.True(field.TryReadBinaryCell(x, y, out int height, out int walkability));
+            Assert.Equal((1, 0), (height, walkability));
+        }
+
+        Move(arc, PadState.Up, () => arc.Hero.PosY <= (264 << 16) || Stop(), 30, "north into west room");
+        Assert.False(Stop());
+        Move(arc, PadState.Right, () => arc.Hero.PosX >= (324 << 16) || Stop(), 95, "east toward the inner aisle");
+        Assert.False(Stop());
+        Move(arc, PadState.Down, () => arc.Hero.PosY >= (320 << 16) || Stop(), 40, "south into the west room scene");
+        Assert.False(warp.HasPendingArrival);
+        Assert.True(arc.Has(B, 45, 0x10));
+        Assert.Equal(110, arc.Frame);
+        Assert.Equal((327d, 274.875d, 16d), Position(arc.Hero));
+        Assert.Equal(Control.ControlLocked, ArcRun.State.PlayerControlFlags);
+        var actor = Assert.IsType<EntityScriptProxy>(arc.EntityByRecord(0));
+        var actorController = Assert.IsType<CharacterControllerComponent>(actor.Controller);
+        for (int i = 0; i < 250; i++)
+        {
+            arc.OneFrameWithTheDialogueButton();
+            var contact = actorController.LastContact;
+            if (contact.H1Curtailed || contact.H2Curtailed || actor.XCollisionEntity is not null
+                || warp.HasPendingArrival || arc.Has(B, 67, 0x11))
+            {
+                break;
+            }
+        }
+        arc.LetGoOfTheDialogueButton();
+        Assert.Equal(289, arc.Frame);
+        Assert.Equal((327d, 194.03125d, 16d), Position(arc.Hero));
+        Assert.Equal((326.25d, 180.03125d, 16d), Position(actor));
+        Assert.Same(arc.Hero, actor.XCollisionEntity);
+        Assert.Same(arc.HeroEntity, actorController.LastContact.H2Obstacle);
+        Assert.Equal((1f, 0.53125f), (actorController.LastContact.RequestedH2Amount, actorController.LastContact.ActualH2Amount));
+        Assert.Contains(arc.Trace, step => step is { Frame: 288, Slot: C, ProgramStart: 152, Pc: 177, Opcode: 0x0b });
+        Assert.Contains(arc.Trace, step => step is { Frame: 288, Slot: B, ProgramStart: 32, Pc: 64, Opcode: 0x36 });
+        Assert.True(arc.Has(B, 58, 0x05));
+        Assert.True(HasFlag(0x8000));
+        Assert.False(HasFlag(0x8003));
+        Assert.Equal(new[] { (int)Gate }, ReadPersistentFlags());
+        Assert.Equal(Control.ControlLocked, ArcRun.State.PlayerControlFlags);
+        Assert.False(ArcRun.State.IsWarpDisabled);
+        Assert.False(director.IsOpen);
+        Assert.False(warp.HasPendingArrival);
+        Assert.Null(arc.EntityByRecord(3));
+        Assert.DoesNotContain(arc.Trace, step => step is { Slot: B, ProgramStart: 72 or 116 } || step.Slot == F);
+        Assert.DoesNotContain(arc.Trace, step => step is { Slot: C, Pc: 185 or 210 or 213 } or { Slot: B, Pc: 67 });
+        Assert.Empty(arc.SkippedOrExceeded);
+
+        bool Stop() => arc.Hero.XCollisionEntity is not null || controller.LastContact.H1Curtailed
+            || controller.LastContact.H2Curtailed || ArcRun.State.PlayerControlFlags != 0
+            || ArcRun.State.IsWarpDisabled || director.IsOpen || warp.HasPendingArrival;
+    }
+
+    private MeasuredDeparture RunMap219Departure()
     {
         using var arc = StartMap219(Map219DetourBudget + 12 + 48 + 48 + 22);
         ReachMap219SouthRoadObstacle(arc);
@@ -106,7 +189,8 @@ public sealed class Inoa221GateQualificationTests(ITestOutputHelper output)
         Assert.Equal((30, 26), (arc.Hero.TileX, arc.Hero.TileY));
         Assert.Equal((1, 0x10u), (arc.Hero.AnimationDirection, arc.Hero.TargetDirection));
         Assert.Equal(0x8000u, arc.Hero.CombinedVramFlagsAND);
-        Assert.Equal((220u, 132 << 16, 296 << 16, 0, 0x36u, 0x10u, 0), warp.ArrivalRecordForTests);
+        var arrival = warp.ArrivalRecordForTests;
+        Assert.Equal((220u, 132 << 16, 296 << 16, 0, 0x36u, 0x10u, 0), arrival);
         Assert.False(ArcRun.State.IsWarpDisabled);
         Assert.Equal(0u, ArcRun.State.PlayerControlFlags);
         Assert.Null(arc.Hero.XCollisionEntity);
@@ -116,6 +200,8 @@ public sealed class Inoa221GateQualificationTests(ITestOutputHelper output)
         Assert.Equal((-1.21875f, -0.3046875f),
             (controller.LastContact.RequestedH2Amount, controller.LastContact.ActualH2Amount));
         AssertMap219Trace(arc);
+        return new MeasuredDeparture(new ArcArrival(arrival.PosX, arrival.PosY, arrival.PosZ, arrival.AnimationId, arrival.DirectionId),
+            ReadPersistentFlags());
 
         void MoveBeforePortal(uint pad, System.Func<bool> target, int budget, string phase)
         {
@@ -257,7 +343,7 @@ public sealed class Inoa221GateQualificationTests(ITestOutputHelper output)
         }
     }
 
-    private Map221Departure RunMap221Departure()
+    private MeasuredDeparture RunMap221Departure()
     {
         using var arc = StartArc("Inoa221-GateExit");
         var portal = Assert.Single(((IScriptHost)arc.Proxy).Portals, portal => portal.Index == 1);
@@ -303,10 +389,10 @@ public sealed class Inoa221GateQualificationTests(ITestOutputHelper output)
         Assert.Empty(arc.SkippedOrExceeded);
         var persistentFlags = ReadPersistentFlags();
         Assert.Equal(new[] { (int)Gate }, persistentFlags);
-        return new Map221Departure(new ArcArrival(arrival.PosX, arrival.PosY, arrival.PosZ, arrival.AnimationId, arrival.DirectionId), persistentFlags);
+        return new MeasuredDeparture(new ArcArrival(arrival.PosX, arrival.PosY, arrival.PosZ, arrival.AnimationId, arrival.DirectionId), persistentFlags);
     }
 
-    private sealed record Map221Departure(ArcArrival Arrival, int[] PersistentFlags);
+    private sealed record MeasuredDeparture(ArcArrival Arrival, int[] PersistentFlags);
 
     private static int[] ReadPersistentFlags() => ArcRun.State.GameFlags
         .SelectMany((word, index) => Enumerable.Range(0, 32)

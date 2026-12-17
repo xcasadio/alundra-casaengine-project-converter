@@ -65,6 +65,7 @@ T2.2.105 : [sortie de 221 après le refus](../docs/event-entry-census.md#t22105-
 T2.2.106 : [premier obstacle sur 219 après le retour de 221](../docs/event-entry-census.md#t22106--premier-obstacle-sur-219-après-le-retour-de-221) ; `G0x0037` encore posé au premier pas écourté sur la rangée 22, sans demande vers 220. Recette en jeu en attente (🧪).
 T2.2.107 : [détour sud et second obstacle sur 219](../docs/event-entry-census.md#t22107--détour-sud-et-second-obstacle-sur-219) ; Bas atteint la rangée 23, puis Droite s'arrête sur le terrain avec `G0x0037` toujours posé. Aucun portail déclenché ; recette en jeu en attente (🧪).
 T2.2.108 : [demande de 220 par le portail 0 de 219](../docs/event-entry-census.md#t22108--demande-de-220-par-le-portail-0-de-219) ; le contournement du relief par le sud conserve `G0x0037` jusqu'à la demande. Aucun chargement de 220, et 358/12 reste exclu (🧪).
+T2.2.109 : [premier blocage sur 220 depuis le portail de 219](../docs/event-entry-census.md#t22109--premier-blocage-sur-220-depuis-le-portail-de-219) ; dans la salle ouest, le record 0 bute sur le héros sous verrou alors que `G0x0037` est posé. B est et la demande de 358 restent non exercés depuis cette arrivée (🧪).
 
 | Fichier | Sujet | Reste à faire |
 |---|---|---|
