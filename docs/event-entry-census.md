@@ -7131,6 +7131,54 @@ verrou ou obstacle, sans postuler une arrivée légitime.
 Cette bande est hors des boîtes du héros des branches
 actives ; elle ne qualifie ni ces branches ni le F voisin.
 
+## T2.2.122 : première lecture legacy du panneau 3 de la carte 16
+
+[`Map16SignQualificationTests`](../Alundra.Tests/Arcs/Map16SignQualificationTests.cs)
+adopte une seule fois la pose sud candidate `(276,287,64)`,
+bornée en [T2.2.121](#t22121--seul-le-f-du-panneau-4-de-la-carte-16).
+Le panneau chargé est `16/Entities/3/F:130 @572`, en
+`(276,264,64)`. Haut est tenu au plus 18 ticks, jusqu'au
+premier contact, obstacle ou verrou. Aucun état, mouvement,
+contact ou latch n'est injecté après l'arrivée.
+
+| Échantillon | Observation |
+|---|---|
+| 1–5 | Pas Haut sans obstacle, jusqu'à `(276,279.6875,64)`. Aucun menu ni verrou. |
+| 6 | Seul le panneau 3 écourte le pas H2 de `-1.625` à `-0.6875` px, sans obstacle H1. Héros `(276,279,64)`, tuile `(11,17,4)`. Le panneau est `Normal` ; pas de F ni de latch avant Carré. |
+| 7 | Carré sélectionne le panneau 3 et fixe le latch. Seules instructions F au tick 6 : `0x0D @572` (`0D 28 00`) puis `0xFF @575`. La page compilée `line:Shared_S040_p0` s'ouvre en `MenuOpen` seul, sans `MessageBox`. Direction initiale et actuelle 0 ; se tourner vers le héros aligné donnerait aussi 0. Cette pose ne discrimine donc pas une rotation. |
+| 95–97 | Carré ferme la page à 95, contrôle déjà libre. Un tick neutre ne change pas la pose. Bas recule à `(276,279.8125,64)` à 97, latch effacé et sans réouverture. |
+
+Au tick 0, `A:130 @74` de l'interrupteur à ballon (record
+2) pose `T0x80B5`, seul changement de banque. En B, la
+trace passe par `@128 → @207`, `@220`, `@260 → @315` et
+`@320 → @325 → @348` ; `@320` efface à distance le bit de
+sol en `(45,11)` (`0x90 → 0x10`). `B:130` reste sur la
+temporisation `@220` aux ticks 0–6 et 94–96 : pas d'attente
+neutre prolongée dans ce banc, ni sortie du délai, ni
+écriture de `G0x01C6`. Pas de naissance du chien, de demande
+de carte ni de persistant modifié. Les autres branches
+décodées en T2.2.120 restent statiques et les F voisins
+`@576/@580` ne partent pas.
+
+**Une seule approche hors axe bornée, non exercée :**
+`(282,287,64)`, puis Haut sur `X=282` jusqu'au premier
+contact, obstacle ou verrou (au plus 18 ticks). L'empreinte
+`21×15×32`, vérifiée jusqu'à `Y=278`, recouvre six cellules
+plates de Z64 (`X=11..12`, `Y=16..18`), `walkability=0`
+et sans bit de portail. Seul le volume du panneau 3
+intersecte cette enveloppe. Si le contact se produit à
+`Y=279`, le vecteur vers le héros `(6,15)` donne `0x1E`
+au calcul de direction, distinct de 0. C'est une borne
+géométrique, pas une mesure de prise.
+
+Build solution et **27 tests ciblés** : ce banc, le
+différentiel permanent du panneau 4 et les 25 exclusions
+exactes, dont 358/12. **Recette en jeu en attente (🧪)** :
+rejoindre le panneau 3 depuis une véritable entrée, lire
+et fermer sa page ; seul un futur essai hors axe peut
+vérifier le comportement de la direction. Aucun port,
+chargement de destination, revisite ou sauvegarde exercé.
+
 ## Reproduire sans publier le rapport brut
 
 Dans PowerShell, depuis le dépôt, désigner l’export autorisé. Les

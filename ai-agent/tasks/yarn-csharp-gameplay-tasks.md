@@ -1077,6 +1077,13 @@ Faire du `.yarn` la seule source d'auteur des dialogues et remplacer les événe
 - Après le recul, attendre sans entrée au plus 16 ticks (13 passages estimés avant `@222`, puis trois avant le premier test de zone) ; s'arrêter au premier résultat sur `G0x01C6` sans chercher les branches actives. Build et tests ciblés, recette en jeu séparée et un commit sans push.
 - Validation : 120 états et traces concordent hors des deux F au tick 5. B passe à `@222` au tick 115 puis efface `G0x01C6` déjà clair au tick 118 ; arrêt à 119. Build et 329 tests ciblés réussis. Sur 483 cartes, 31 natifs sur 56 et 25 exclusions exactes ; 358/12 reste exclu. Seule l'approche sud de 16/3 est bornée, non exercée. [Recette en jeu en attente](../../docs/event-entry-census.md#t22121--seul-le-f-du-panneau-4-de-la-carte-16-devient-natif).
 
+#### 🧪 T2.2.122 — Qualifier la première lecture legacy du panneau 3 de la carte 16
+
+- Départ `c00178d5`. Depuis `(276,287,64)`, tenir Haut au plus 18 ticks jusqu'au premier contact, verrou ou obstacle, sans injection après l'arrivée.
+- Si prise possible, observer uniquement `16/Entities/3/F:130 @572`, son dialogue et la reprise au pad. Distinguer les A/B exécutés des branches statiques et préserver le différentiel du panneau 4. Si le contact est aligné, borner au plus une approche hors axe sans la jouer.
+- Tests/docs uniquement. Garder les 25 exclusions dont 358/12 ; recette en jeu séparée et un commit sans port ni push.
+- Validation : contact H2 exclusif à 6, F `@572/@575`, `Shared_S040_p0` avec `MenuOpen` seul, contrôle libre à la fermeture 95. Direction 0 déjà alignée ; une pose décalée de 6 px vers l'est est bornée, non jouée. `T0x80B5` est posé par A et `B @220` reste dans l'attente. Build et 27 tests ciblés réussis. [Recette en jeu en attente](../../docs/event-entry-census.md#t22122--première-lecture-legacy-du-panneau-3-de-la-carte-16).
+
 ### ⏳ T2.3 — Porter les comportements IA restants par famille
 
 - Objectif : remplacer la part d'IA qui dépend encore des programmes PSX, sans réécrire les handlers natifs qui conviennent.
