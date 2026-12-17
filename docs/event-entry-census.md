@@ -7368,6 +7368,48 @@ la lecture legacy, la direction mesurée puis la fermeture et
 le recul. Rien ne prouve encore l'accès depuis une vraie
 entrée ni la prise au pad ; aucune activation de 16/5 ici.
 
+## T2.2.126 : lecture legacy hors axe du panneau 5 de la carte 16
+
+[`Map16SignQualificationTests`](../Alundra.Tests/Arcs/Map16SignQualificationTests.cs)
+adopte la seule pose bornée en
+[T2.2.125](#t22125--seul-le-f-du-panneau-3-de-la-carte-16-devient-natif),
+`(690,383,32)`. Aucun état ni mouvement n'est imposé après
+l'arrivée. Le banc tient Haut au plus 18 ticks, sans engager
+un pas entier au-delà de `Y=374`. Les cinq premiers pas
+sont libres ; à 6, seul le panneau 5 écourte le pas H2 de
+`-1.625` à `-0.6875` px, sans obstacle H1 ni verrou. Le
+héros est en `(690,375,32)`, tuile `(28,23,2)`.
+
+Avant Carré, la direction actuelle et cible du panneau est `0`,
+contre `0x1E` vers le héros pour le vecteur `(6,15)` : cette
+pose discrimine bien une rotation. Carré pose le latch sur le
+panneau 5 ; seuls `F 0x0D @580` et `F 0xFF @583` au tick 6
+ouvrent `Shared_S042_p0` en `MenuOpen` sans `MessageBox`.
+Le panneau conserve la direction `0`. Fermeture et contrôle
+libre à 65, un tick neutre immobile, puis recul Bas à 67
+jusqu'à `(690,375.8125,32)`, latch effacé et sans réouverture.
+Les F voisins `@572/@575` et `@576/@579` restent absents.
+
+Au tick 0, `A:130 @74` du record 2 pose `T0x80B5`, seul
+changement de banque, et `B @320` efface à distance le bit de
+sol `(45,11)` (`0x90 → 0x10`). `B:130` reste à `@220` pendant
+les dix passages des ticks 0–6 et 64–66. Après le recul, une
+seule attente neutre de 15 ticks atteint la pause `@222` au
+tick 78 puis le test du chien `@225` au tick 81. Chien absent :
+`@233` saute à l'effacement `@252` de `G0x01C6` déjà clair,
+sans atteindre `@236/@246`. Le B revient à `@223` dans le
+même tick et le banc s'arrête à 82, en `(690,376.21875,32)`.
+Aucune naissance ni transition, aucune banque persistante
+modifiée ; les branches actives ne sont pas exercées.
+
+Build solution et **28 tests ciblés** : ce banc, les trois
+différentiels permanents des panneaux 3 et 4 et les 24
+exclusions exactes, dont 16/5 et 358/12.
+**Recette en jeu en attente (🧪)** : rejoindre la pose depuis
+une vraie entrée, vérifier lecture, fermeture et reprise.
+Branches actives, revisite et sauvegarde restent non exercées.
+Aucun port livré.
+
 ## Reproduire sans publier le rapport brut
 
 Dans PowerShell, depuis le dépôt, désigner l’export autorisé. Les
