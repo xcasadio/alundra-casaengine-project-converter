@@ -3062,6 +3062,79 @@ une trajectoire dont l'explosion atteint ce volume, avant de
 chercher le prédicat à `@614` et la naissance du record 2.
 Aucune approche au pad ni activation de 9 ou 20 dans ce lot.
 
+## T2.2.63 : relais du cœur et prise du panneau 4 de la carte 9
+
+**Choix avant essai.** Seul `9/Entities/4/F:129 @152 → Shared_S029`
+est retenu : c'est le panneau le plus proche du relais et ses
+cellules d'approche sud sont à Z=48, sans blocage ni propriété
+de sol particulière. Le centre logique du record 4 est
+`(732,472,48)` ; le test vérifie le corps `0D 1D 00 FF` (mode 0
+sans rotation), le nœud Yarn source et compilé et sa première
+page. Les panneaux 5 et 6 ne sont pas essayés.
+
+Sur l'export autorisé en lecture seule, `ArcRun` charge la vraie
+scène, le terrain, les préfabriqués et le contrôleur. Le banc
+fournit les poses `(724,490,48)` pour les prises et `(794,584,48)`
+pour le lancer, sans flag fourni ni trajet d'arrivée exercé. Depuis
+cette seconde pose (rangée 36), le banc équipe la bombe virtuelle
+`0x23`, puis utilise Droite, Cercle et Carré pour la prise et le
+lancer du jeu, au nord du bord Z=112. Le héros recule de
+`(800,584,48)` à `(778,584,48)` en 60 ticks à gauche, puis
+avance de 28 ticks au nord jusqu'à `(778,539,48)`, sur le même
+palier. Aucun repositionnement entre le lancer et la fin du C.
+
+| Événement du relais | Mesure |
+|---|---|
+| `0x62 @98`, puis premier `0x95 @102` de `Entities/22/C:150` | Tick 2 ; le test vérifie aussi cet ordre au tick de détection. |
+| Relâchement et expiration de la bombe | Relâchée à `(801,584,84)` ; mèche expirée à `(835,584,48)` au tick 321. |
+| Prédicat d'attaque vrai | Tick 338 ; boîte `(827,580,48)` dans le volume `(816,576,48)` de dimensions `(72,48,72)`, masque `0x0808`, type 3. |
+| `0x8B @121`, puis impulsion `0x5E @135` | Record 23 (cœur moyen, type 115) né au tick 363 à `(852,600,112)`, parenté au bloc ; animation de vol et force verticale positive. |
+| `0x8D @140`, `0x59 @145`, puis `0xFF @148` | Retombée à `(777,579,48)` et fin de C au tick 391 ; le cœur reste présent au repos, non collecté. La santé du héros passe de 10 à 9 : cette retraite n'est pas indemne. |
+
+**Premier écart observé :** avec seulement la retraite ouest,
+la naissance et l'impulsion se produisent mais le cœur se
+stabilise à `(780,600,70)` au-dessus du terrain Z=48, près du
+héros `(778,606,48)`. Il est toujours normal et sélectionné par
+`0x89`, mais `0x8D` reste faux : la boucle revient à `0x00 @139`
+jusqu'à la borne de 1 800 ticks. Le même lancer suivi du pas
+latéral au nord, sans téléportation ni injection, laisse le
+cœur retomber. En jeu, relever les poses du héros et du cœur,
+la hauteur du terrain et le résultat de `0x8D` si la retraite
+ouest seule ne termine pas le relais.
+
+Avant le lancer, après la fin de C et à la revisite reconstruite,
+trois ticks de Haut produisent le contact avec le record 4 à
+`(724,487,48)`. Carré sélectionne ce record aux ticks 3, 395 et
+3, avec `0x0D @152` puis `0xFF @155`. Les trois prises affichent
+la même page `Shared_S029` en `MenuOpen` plutôt qu'en `MessageBox`,
+sans changer la direction (0). Le pad ferme le dialogue aux
+ticks 75, 467 et 75 ; le contrôle est libre au tick suivant.
+`B:129 @64` reste tracé et aucun autre F n'est sollicité.
+À la revisite, le banc reprend la pose de lancer sans bombe :
+403 évaluations fausses de `0x95`, aucune naissance.
+
+Reprendre `$export` de T2.2.57 en lecture seule :
+
+```powershell
+dotnet build .\alundra-casaengine-project-converter.slnx --nologo -v:q --no-restore -clp:ErrorsOnly
+if ($LASTEXITCODE) { throw 'Compilation échouée' }
+dotnet test .\Alundra.Tests --no-build -e "ALUNDRA_DIALOGUE_TEST_EXPORT=$export" `
+    --filter 'FullyQualifiedName~Overworld9SignQualificationTests' --logger 'console;verbosity=detailed'
+```
+
+Le build et les **400 tests ciblés** passent (filtre T2.2.57
+complété par ce banc). Le replay justifie un **différentiel distinct** du seul
+`9/Entities/4/F:129` par activation temporaire. Aucun port ici :
+les trois F de 9 et les références de 20, 242 et 407 restent
+inchangés.
+
+**Recette en jeu en attente (🧪).** Rejouer le chemin continu
+depuis une entrée réelle, les prises avant et après le lancer,
+la collecte du cœur puis une vraie sortie et un retour. La
+revisite du harnais ne prouve ni transition, ni persistance, ni
+rendu. Aucun déclenchement, cœur ou F injecté ; aucun jeu ni
+éditeur lancé.
+
 ## Reproduire sans publier le rapport brut
 
 Dans PowerShell, depuis le dépôt, désigner l’export autorisé. Les

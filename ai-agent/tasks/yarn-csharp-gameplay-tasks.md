@@ -661,6 +661,15 @@ Faire du `.yarn` la seule source d'auteur des dialogues et remplacer les événe
 - Build, régressions ciblées et recomptage des exclusions ; recette en jeu en attente. Évaluer les prérequis statiques de 9 et 20 sans les rejouer ni les activer ; 242 reste inchangée.
 - Validation : build et 399 tests ciblés réussis, deux différentiels permanents et 21 natifs sur 56 avec 35 exclusions exactes. [Procédure et limites](../../docs/event-entry-census.md#t2262--seul-le-f-du-panneau-est-de-407-devient-natif). La carte 9 offre les paliers les plus favorables ; la pose de lancer et la retraite restent à prouver face au bord sud, sans parcours commencé.
 
+#### 🧪 T2.2.63 — Qualifier le relais et un seul panneau de la carte 9
+
+- Départ `7491c8af`. Borne : carte 9 seulement ; relever la pose de lancer, la retraite et un seul panneau avant d'écrire le replay.
+- Choix avant implémentation : `9/Entities/4/F:129 @152 → Shared_S029`, le plus proche du relais. Pose sud `(724,490,48)` : cellules d'approche à Z=48, sans blocage ni propriété de sol. Les records 5 et 6 ne seront pas essayés.
+- Premier montage borné : pose de lancer `(794,584,48)` sur la rangée 36, à l'ouest du volume ; lancer à l'est sur le palier Z=48, retraite à l'ouest vers la limite Z=64, sans viser la rangée 37 au bord sud Z=112.
+- Mesurer d'abord le vrai lancer, `0x62`, la détection `C:150 @102` et la naissance du record 23 au PC 121 ; ensuite seulement son cycle, les prises au pad et le témoin sans naissance.
+- Sans port ni injection. Documenter le premier écart s'il bloque ; build et tests ciblés, recette en jeu distincte.
+- Validation : build et 400 tests ciblés réussis. Retraite ouest seule bloquée au prédicat de sol ; le prolongement au nord au pad permet la retombée et la fin de `C:150`. Trois prises interprétées du panneau 4 et témoin à 403 prédicats faux. [Mesures, capture utile et procédure](../../docs/event-entry-census.md#t2263--relais-du-cœur-et-prise-du-panneau-4-de-la-carte-9). Différentiel du seul F proposé séparément, recette en jeu en attente.
+
 ### ⏳ T2.3 — Porter les comportements IA restants par famille
 
 - Objectif : remplacer la part d'IA qui dépend encore des programmes PSX, sans réécrire les handlers natifs qui conviennent.

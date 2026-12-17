@@ -1,0 +1,276 @@
+#nullable enable
+using System.IO;
+using System.Linq;
+using Alundra.Ai.Items;
+using Alundra.Cameras;
+using Alundra.Combat;
+using Alundra.Dialogues;
+using Alundra.Dialogues.Yarn;
+using Alundra.Entities;
+using Alundra.Events;
+using Alundra.Hero;
+using Alundra.Session;
+using Alundra.Tests.Audio;
+using Alundra.Tests.Support;
+using CasaEngine.Framework.Assets;
+using CasaEngine.Framework.Assets.TileMap;
+using CasaEngine.Framework.Dialogue.Yarn;
+using Xunit;
+using Xunit.Abstractions;
+using Control = Alundra.Session.GameState.PlayerControlBits;
+
+namespace Alundra.Tests.Arcs;
+
+[Collection(MusicPlayerSingletonCollection.Name)]
+public sealed class Overworld9SignQualificationTests(ITestOutputHelper output)
+{
+    private const int B = ScriptHelper.ProgramBMap, C = ScriptHelper.ProgramCTick, F = ScriptHelper.ProgramFInteract;
+    private const int Rock = 22, Heart = 23, RockProgram = 150;
+    private const int MapB = 64, RockC = 96, SetFlags = 98, Predicate = 102, Birth = 121, Impulse = 135, Land = 140, End = 148;
+    private const int Sign = 4, SignProgram = 129, SignF = 152;
+    private const int LaunchX = 794, LaunchY = 584, LaunchZ = 48;
+
+    [Fact]
+    public void Map9SelectsTheInterpretedSignAroundTheHeartRelayAndOnRevisit()
+    {
+        var export = DialogueTestAssets.FindExportRoot();
+        var (document, _) = DialogueTestAssets.LoadExportedMap(export, 9);
+        Assert.Equal(MapB, document.EventCodesBTable[SignProgram & 0x7f]);
+        Assert.Equal(RockC, document.EventCodesCTable[RockProgram & 0x7f]);
+        Assert.Equal(new[] { 0x62, 0x80, 0, 1 }, document.Codes[SetFlags..Predicate]);
+        Assert.Equal(new[] { 0x95, 34, 36, 3, 3, 3, 2, 8, 8, 3 }, document.Codes[Predicate..(Predicate + 10)]);
+        Assert.Equal(new[] { 0x8b, 0x80, Heart, 0, 0, 0, 0, 0, 0 }, document.Codes[Birth..(Birth + 9)]);
+        Assert.Equal(SignF, document.EventCodesFTable[SignProgram & 0x7f]);
+        Assert.Equal(new[] { 0x0d, 0x1d, 0, 0xff }, document.Codes[SignF..(SignF + 4)]);
+        var shared = Path.Combine(export, "Dialogues", "Shared");
+        Assert.Contains("title: Shared_S029", File.ReadLines(shared + ".yarn"));
+        var asset = DialogueTestAssets.LoadFromDisk(shared + ".dialogue");
+        Assert.Contains("Shared_S029", global::Yarn.Program.Parser.ParseFrom(asset.ProgramBytes).Nodes.Keys);
+        Assert.True(asset.TryGetLineText("line:Shared_S029_p0", out var rawPage));
+        var page = DialogueCapturePresenter.ToFont3Text(YarnLineTextParser.Parse(rawPage));
+
+        using (var arc = Enter(export))
+        {
+            var sign = FindSign(arc);
+            OpenSign(arc, sign, page);
+            AssertWaiting(arc);
+            var child = ReplayBomb(arc);
+            Assert.Same(sign, FindSign(arc));
+            OpenSign(arc, sign, page);
+            Assert.Same(child, arc.EntityByRecord(Heart));
+            AssertVisitTrace(arc, takes: 2);
+        }
+
+        using var revisit = Enter(export);
+        OpenSign(revisit, FindSign(revisit), page);
+        AssertWaiting(revisit);
+        var rock = Assert.IsType<EntityScriptProxy>(revisit.EntityByRecord(Rock));
+        int checks = 0;
+        revisit.OnInstruction = t =>
+        {
+            if (t is { Slot: C, ProgramStart: RockC, Pc: Predicate })
+            {
+                checks++;
+                Assert.Equal(0, rock.EventProgramState.Result);
+            }
+        };
+        BombRelayPad.FaceEast(revisit, LaunchX, LaunchY, LaunchZ);
+        for (int tick = 0; tick < 400; tick++)
+        {
+            revisit.OneFrame();
+        }
+
+        Assert.True(checks > 0);
+        AssertWaiting(revisit);
+        Assert.DoesNotContain(revisit.Entities, e => e.SpriteType == 2);
+        AssertVisitTrace(revisit, takes: 1);
+        output.WriteLine($"Negative visit: {checks} false checks and no birth.");
+    }
+
+    private EntityScriptProxy ReplayBomb(ArcRun arc)
+    {
+        var rock = Assert.IsType<EntityScriptProxy>(arc.EntityByRecord(Rock));
+        Assert.Equal(25, rock.SpriteType);
+        Assert.Equal(RockProgram, rock.ProgramIndexes[C]);
+        var health = ArcRun.State.PlayerStats.Hp;
+        EntityScriptProxy? bomb = null;
+        EntityScriptProxy? child = null;
+        int detected = -1;
+        int landed = -1;
+        arc.OnInstruction = t =>
+        {
+            if (t is not { Slot: C, ProgramStart: RockC })
+            {
+                return;
+            }
+
+            if (t is { Pc: Predicate, Opcode: 0x95 } && rock.EventProgramState.Result != 0)
+            {
+                Assert.Equal(-1, detected);
+                detected = t.Frame;
+                Assert.NotNull(bomb);
+                Assert.Equal(EntityStatus.Deactivated, bomb.Status);
+                Assert.Equal(new[] { 0x62, 0x95 }, arc.Trace
+                    .Where(step => step.Frame == t.Frame && step.Slot == C && step.ProgramStart == RockC && step.Pc is SetFlags or Predicate)
+                    .Select(step => step.Opcode));
+                Assert.True(HitOpcodes.AnyAttackerInRectangle([bomb], null, 0x808, 3,
+                    816 << 16, 576 << 16, 48 << 16, 72 << 16, 48 << 16));
+                output.WriteLine($"Detection at frame {detected}: bomb {Position(bomb)}, hit box {HitBox(bomb)}.");
+            }
+            else if (t is { Pc: Birth, Opcode: 0x8b })
+            {
+                Assert.True(detected >= 0 && t.Frame > detected);
+                Assert.Null(child);
+                child = Assert.IsType<EntityScriptProxy>(arc.EntityByRecord(Heart));
+                Assert.Equal(115, child.SpriteType);
+                Assert.Same(rock.LogicContextEntity, child.ParentEntity);
+                Assert.True(child.JoinsBirthTick);
+                Assert.NotNull(child.RenderProjection);
+                Assert.Equal(Position(rock), Position(child));
+                Assert.Equal(0, child.ProgramIndexes[F]);
+                output.WriteLine($"Birth at frame {t.Frame}: record {Heart} at {Position(child)}.");
+            }
+            else if (t is { Pc: Land, Opcode: 0x8d } && rock.EventProgramState.Result != 0)
+            {
+                Assert.NotNull(child);
+                Assert.True(child.PosZ <= child.TerrainHeight + 1);
+                landed = t.Frame;
+                output.WriteLine($"Ground check succeeds at frame {landed}: record {Heart} at {Position(child)}.");
+            }
+        };
+
+        var launched = BombRelayPad.ThrowEast(arc, LaunchX, LaunchY, LaunchZ, held =>
+        {
+            bomb = held;
+            Assert.Equal(LaunchZ, Position(arc.Hero).Z);
+        });
+        bomb = launched.Bomb;
+        var release = Position(bomb);
+        var startRetreat = Position(arc.Hero);
+        var flags = arc.Trace.First(t => t is { Slot: C, ProgramStart: RockC, Pc: SetFlags, Opcode: 0x62 });
+        var firstCheck = arc.Trace.First(t => t is { Slot: C, ProgramStart: RockC, Pc: Predicate, Opcode: 0x95 });
+        Assert.True(flags.Frame <= firstCheck.Frame);
+        output.WriteLine($"C:150 flags at frame {flags.Frame}; first predicate at {firstCheck.Frame}; released at {release}.");
+        BombRelayPad.Walk(arc, PadState.Left, 60);
+        var west = Position(arc.Hero);
+        Assert.True(west.X < startRetreat.X, $"The west retreat was blocked from {startRetreat} to {west}.");
+        Assert.Equal((LaunchY, LaunchZ), (west.Y, west.Z));
+        BombRelayPad.Walk(arc, PadState.Up, 28);
+        var retreated = Position(arc.Hero);
+        Assert.True(retreated.Y < west.Y, $"The north retreat was blocked from {west} to {retreated}.");
+        Assert.Equal(LaunchZ, retreated.Z);
+        output.WriteLine($"Hero retreats from {startRetreat} through {west} to {retreated} before the explosion.");
+        arc.RunUntil(() => bomb.Status != EntityStatus.Normal, "the natural fuse expires");
+        Assert.Equal(EntityStatus.Deactivated, bomb.Status);
+        Assert.Equal(-1, BombAi.Fuse(bomb));
+        var explosion = Position(bomb);
+        Assert.True(explosion.X > release.X);
+        output.WriteLine($"Bomb fuse expired at {explosion}, frame {arc.Frame}.");
+        arc.RunUntil(() => child != null || !arc.Entities.Contains(bomb), "birth or end of the explosion");
+        Assert.True(detected >= 0, $"C:150 did not detect the bomb released at {release} and exploded at {explosion}.");
+        Assert.NotNull(child);
+        arc.RunUntil(() => arc.Has(C, Impulse, 0x5e), "the newborn receives its upward impulse");
+        Assert.Equal(1u, child.TargetAnimationId);
+        Assert.True(child.ForceZ > 0);
+        arc.RunUntil(() => arc.Has(C, End, 0xff), "the heart lands and the rock program ends");
+        arc.OnInstruction = null;
+        Assert.True(landed > detected);
+        Assert.Equal(new[] { 0x8e, 0x8f, 0x8b, 0x5b, 0x5e, 0x59, 0xff }, arc.Trace
+            .Where(t => t.Slot == C && t.ProgramStart == RockC && t.Opcode is 0x8e or 0x8f or 0x8b or 0x5b or 0x5e or 0x59 or 0xff)
+            .Select(t => t.Opcode));
+        Assert.Same(child, Assert.Single(arc.Entities, e => e.EntityRefId == Heart));
+        Assert.Equal(EntityStatus.Normal, child.Status);
+        Assert.Equal(0u, child.TargetAnimationId);
+        output.WriteLine($"C:150 ends at frame {arc.Trace.Last(t => t is { Slot: C, ProgramStart: RockC, Pc: End }).Frame}; "
+            + $"hero {Position(arc.Hero)}, HP {health} -> {ArcRun.State.PlayerStats.Hp}.");
+        Assert.DoesNotContain(arc.Trace, t => t.Slot == F && t.Frame >= launched.ThrowFrame);
+        return child;
+    }
+
+    private static void AssertWaiting(ArcRun arc)
+    {
+        var rock = Assert.IsType<EntityScriptProxy>(arc.EntityByRecord(Rock));
+        Assert.True(arc.Has(C, Predicate, 0x95));
+        Assert.Equal(0, rock.EventProgramState.Result);
+        Assert.False(arc.Has(C, Birth, 0x8b));
+        Assert.Null(arc.EntityByRecord(Heart));
+    }
+
+    private void OpenSign(ArcRun arc, EntityScriptProxy sign, string page)
+    {
+        Assert.Equal(0u, ArcRun.State.PlayerControlFlags);
+        arc.PlaceHero(724, 490, 48);
+        int blocks = arc.Hero.EntityBlockCount;
+        int start = arc.Frame;
+        Assert.NotSame(sign, arc.Hero.XCollisionEntity);
+        arc.HoldDirections(PadState.Up);
+        for (int tick = 0; tick < 30 && !ReferenceEquals(arc.Hero.XCollisionEntity, sign); tick++)
+        {
+            arc.OneFrame();
+        }
+
+        arc.ReleaseDirections();
+        var contact = Position(arc.Hero);
+        Assert.True(ReferenceEquals(sign, arc.Hero.XCollisionEntity),
+            $"Expected contact with record {Sign} at {Position(sign)}; hero {contact}, contact {arc.Hero.XCollisionEntity?.EntityRefId}.");
+        Assert.True(contact.Y < 490);
+        Assert.True(arc.Hero.EntityBlockCount > blocks);
+        var director = DialogueDirector.Instance;
+        long serial = director.OpenSerial;
+        uint direction = sign.TargetDirection;
+        int frame = arc.Frame;
+        arc.Press(PadState.Square);
+        Assert.Same(sign, ArcRun.State.InteractLatchEntity);
+        Assert.Equal(F, sign.MapEventProgramId);
+        Assert.Null(sign.LogicEntity);
+        Assert.Equal(new[] { (SignF, SignF, 0x0d), (SignF, SignF + 3, 0xff) },
+            arc.Trace.Where(t => t.Frame == frame && t.Slot == F).Select(t => (t.ProgramStart, t.Pc, t.Opcode)));
+        Assert.Equal(direction, sign.TargetDirection);
+        Assert.Equal(serial + 1, director.OpenSerial);
+        Assert.Equal(Control.MenuOpen, ArcRun.State.PlayerControlFlags);
+        Assert.Equal(page, director.CurrentLineForTests?.Text);
+        arc.RunUntilPressingTheButtonOnEveryDialogueFrame(() => !director.IsOpen, "the sign closes from the pad");
+        int closed = arc.Frame;
+        arc.OneFrame();
+        Assert.False(director.IsOpen);
+        Assert.Equal(serial + 1, director.OpenSerial);
+        Assert.Equal(direction, sign.TargetDirection);
+        Assert.Equal(0u, ArcRun.State.PlayerControlFlags);
+        output.WriteLine($"Sign {Sign}: contact {contact}, selected at frame {frame} after {frame - start} north ticks, "
+            + $"closed by {closed}, control checked at {arc.Frame}, direction {direction}.");
+    }
+
+    private static EntityScriptProxy FindSign(ArcRun arc)
+    {
+        var sign = Assert.IsType<EntityScriptProxy>(arc.EntityByRecord(Sign));
+        Assert.Equal(254, sign.SpriteType);
+        Assert.Equal(SignProgram, sign.ProgramIndexes[F]);
+        Assert.Equal((732, 472, 48), Position(sign));
+        Assert.NotNull(sign.RenderProjection);
+        return sign;
+    }
+
+    private static void AssertVisitTrace(ArcRun arc, int takes)
+    {
+        Assert.Empty(arc.SkippedOrExceeded);
+        Assert.Contains(arc.Trace, t => t is { Slot: B, ProgramStart: MapB, Pc: MapB, Opcode: 0x55 });
+        Assert.Equal(2 * takes, arc.Trace.Count(t => t.Slot == F));
+    }
+
+    private static (int X, int Y, int Z) Position(EntityScriptProxy entity) =>
+        (entity.PosX >> 16, entity.PosY >> 16, entity.PosZ >> 16);
+
+    private static (int X, int Y, int Z) HitBox(EntityScriptProxy entity) =>
+        (entity.HitBoxX >> 16, entity.HitBoxY >> 16, entity.HitBoxZ >> 16);
+
+    private static ArcRun Enter(string export)
+    {
+        CameraSway.Instance.ResetForTests();
+        return new ArcRun(new ArcSpec("Overworld9-Sign", "Overworld", "Overworld 2,0-9", [],
+            0, 0, 0, 1800, RealController: true, Prefabs: true,
+            Arrival: new ArcArrival(LaunchX << 16, LaunchY << 16, LaunchZ << 16, GameState.ResetAnimationId, 0)),
+            beforeInitialize: world =>
+                world.Game!.AssetContentManager.RegisterAssetLoader(typeof(TileSetData), new AssetLoader<TileSetData>()),
+            exportRoot: export);
+    }
+}
