@@ -1126,6 +1126,13 @@ Faire du `.yarn` la seule source d'auteur des dialogues et remplacer les événe
 - Build et tests ciblés, recette en jeu séparée et un commit sans push. Borner une prochaine qualification à faible dépendance si le relevé le justifie, sans l'exercer.
 - Validation : 83 états et traces ordonnées concordent dans le même build hors du seul F cible. Le B atteint `@222` au tick 78, puis efface `G0x01C6` déjà clair au tick 81. Build et 330 tests ciblés réussis ; 483 cartes, 33/56 natifs et 23 exclusions exactes dont 358/12. Seule une pose vers 12/1 est bornée, non exercée. [Recette en jeu en attente](../../docs/event-entry-census.md#t22128--seul-le-f-du-panneau-5-de-la-carte-16-devient-natif).
 
+#### 🧪 T2.2.129 — Qualifier la lecture legacy du panneau 1 de la carte 12
+
+- Départ `f2015fb3`. Depuis la seule pose candidate `(186,367,96)`, tenir Haut au vrai pad jusqu'au premier contact, obstacle ou verrou, sans dépasser `Y=358` ou 18 ticks.
+- Si prise possible, mesurer la direction, le F legacy, la page, les bits de contrôle et le recul. Distinguer les sept B et leurs effets mesurés, les autres traces et les naissances visant les records 0 et 19, sans forcer une branche.
+- Tests/docs uniquement. Préserver les différentiels de la carte 16 et les 23 exclusions, dont 358/12. Recette en jeu séparée et un commit sans port ni push.
+- Validation : contact exclusif à 6, direction 0 conservée malgré `0x1E`, F `@832/@835` avec `Shared_S034_p0` en `MenuOpen` seul, contrôle libre à 71 et recul à 73. Sept B visités sans trace A ; `G0x0585` effacé alors que déjà clair, six demandes audio dégradées, ni naissance ni transition. Build et 28 tests ciblés réussis. [Recette en jeu en attente](../../docs/event-entry-census.md#t22129--lecture-legacy-hors-axe-du-panneau-1-de-la-carte-12).
+
 ### ⏳ T2.3 — Porter les comportements IA restants par famille
 
 - Objectif : remplacer la part d'IA qui dépend encore des programmes PSX, sans réécrire les handlers natifs qui conviennent.

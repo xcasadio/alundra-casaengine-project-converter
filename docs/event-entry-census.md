@@ -7546,6 +7546,60 @@ recul, sans forcer les sept programmes B de la carte ni les
 naissances. La prise au pad et l'accès depuis une vraie entrée
 ne sont pas prouvés ; aucune activation de 12/1 ici.
 
+## T2.2.129 : lecture legacy hors axe du panneau 1 de la carte 12
+
+[`Map12SignQualificationTests`](../Alundra.Tests/Arcs/Map12SignQualificationTests.cs)
+adopte la seule pose bornée en
+[T2.2.128](#t22128--seul-le-f-du-panneau-5-de-la-carte-16-devient-natif),
+`(186,367,96)`. Aucun état ni mouvement n'est imposé après
+l'arrivée. Haut seul, au plus 18 ticks et sans engager un
+pas entier au-delà de `Y=358`. Les cinq premiers pas sont
+libres ; au sixième, seul le panneau 1 écourte le pas H2
+de `-1.625` à `-0.6875` px, sans obstacle H1 ni verrou.
+Le héros est en `(186,359,96)`, tuile `(7,22,6)`.
+
+Avant Carré, la direction actuelle et cible du panneau est `0`
+contre `0x1E` vers le héros pour le vecteur `(6,15)`. Carré
+pose le latch sur le panneau 1 ; seuls `F 0x0D @832` et
+`F 0xFF @835` au tick 6 ouvrent `Shared_S034_p0` en `MenuOpen`
+sans `MessageBox`. Le panneau conserve la direction `0`. Le
+contrôle revient à la fermeture à 71 ; le tick neutre suivant
+ne déplace pas le héros. Bas à 73 le fait reculer jusqu'à
+`(186,359.8125,96)`, latch effacé et sans réouverture. Le F
+voisin `@836/@839` n'est pas exécuté.
+
+Il n'y a **aucune trace A**. Les sept racines B sont bien
+visitées ; une racine visitée ne prouve pas sa branche active.
+
+| Racine | Chemin et effet observés jusqu'au recul |
+|---|---|
+| `B:129 @68` | Après la temporisation, les tests `@70/@105/@132` écartent les trois bandes sud ; `@154` sélectionne la bande `Y=20..29` au tick 2. Son `BD/BF @164/@167` demande le son `0x009A` ; pause `@172`, attente `@173` non terminée. |
+| `B:130 @192` | `G0x01C5` clair fait sauter au `FF @269` ; `0x2D @265` (record 0) n'est pas atteint. |
+| `B:131 @272` | `G0x01C5` clair fait sauter au `FF @327`, sans parcourir le relais. |
+| `B:132 @328` | Dix passages sur `0x37`, sans sortie du délai `0x14` ni effet de la suite. |
+| `B:133 @368` | Test de la cellule `(36,33,6)` à `@370`, faux ; `@377` ramène à l'attente, sans atteindre le test suivant. |
+| `B:134 @404` | Les mêmes tests choisissent la bande `Y=20..29` à `@490` au tick 2. `BD/BF @500/@503` demande le son `0x009B` ; pause `@508`, attente `@509` non terminée. |
+| `B:135 @528` | `BD/BF @528/@531` demande le son `0x00A2` au tick 0. `0x06 @536` efface `G0x0585` déjà clair. Après `@539`, les prédicats `@540/@555/@567/@579` n'ouvrent pas la branche active, et `@591` reboucle à `@539` avec `G0x0585` clair. |
+
+Les six instructions audio `BD/BF` sont **dégradées faute de
+système son dans le banc** : leurs demandes sont tracées, pas
+leur rendu. Aucun changement de banque, aucune écriture de
+cellule ni variation des flags de portail. L'autre site
+dynamique est `C:146 @801` (`0x8B`, record 19), sur le
+record 18 : le C commence à `@780`, passe par `0x2B @781`,
+ne détecte pas d'attaque correspondante à `0x95 @782` et
+redémarre via `0x4B @792`. Les records 0 et 19 restent
+absents, sans naissance ni transition. Aucun délai prolongé
+ni prérequis forcé ; les autres chemins demeurent statiques.
+
+Build solution et **28 tests ciblés** : ce banc, les quatre
+différentiels permanents des trois panneaux de la carte 16 et
+les 23 exclusions exactes, dont 12/1 et 358/12.
+**Recette en jeu en attente (🧪)** : rejoindre la pose depuis
+une vraie entrée ; vérifier lecture, fermeture, recul et
+rendu sonore. Les branches actives avec leurs prérequis,
+la revisite et la sauvegarde restent non exercées. Aucun port livré.
+
 ## Reproduire sans publier le rapport brut
 
 Dans PowerShell, depuis le dépôt, désigner l’export autorisé. Les
