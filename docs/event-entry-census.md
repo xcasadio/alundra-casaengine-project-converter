@@ -1110,6 +1110,70 @@ qu’aucun dialogue ne se déclenche après sa fermeture sans une nouvelle
 interaction, puis réinteragir pour confirmer l’ouverture. La fixture
 force la contention ; elle n’en prouve pas l’accessibilité en jeu.
 
+## T2.2.32 : trente ouvertures locales immédiates sur douze cartes
+
+Sur **483 cartes**, le recensement des références directes `Entities/F`
+trouve **104 correspondances sur 46 cartes**. Filtre : octet F local
+résolu par sa table, puis corps exact `0x27 → 0x0D (nœud local, mode 1) → 0xFF`.
+Ce décompte porte sur les tuples propriétaires, pas sur les offsets
+distincts ni les entrées F sans propriétaire connu.
+
+| Classe | Tuples |
+| --- | ---: |
+| Déjà natifs en 198/205 | 13 |
+| Nouveaux admissibles | 64 |
+| Parmi les admissibles : portés dans ce lot | 30 |
+| Parmi les admissibles : laissés en legacy par la limite du lot | 34 |
+| Exclus par les critères de qualification | 27 |
+
+La qualification croise les records de la couche `Entities` (chargement
+sur toute la grille, F seul), le lien du préfab dans `AssetInfos.json`,
+son proxy et ses programmes sprite, et le nœud dans le Yarn source et
+compilé (première page résolue, sans commande, choix ni marqueur de flag
+dans la source). Le parcours statique des entrées connues vérifie les
+références, les diagnostics et les sites `0x2D`, `0x8A`, `0x8B`, `0x40`
+ainsi que `0x41`, cette dernière écriture n'étant pas dans le rapport
+`--census`. Aucun site de ces types n'est atteint sur les cartes retenues.
+Les C23/E2 voisins de types enregistrés relèvent de `LiftableAi`, pas
+de la table de bytecode ; leur relâchement et leur casse ne réassignent
+pas F et ne font pas naître d'acteur par record. Les naissances sans
+record ne portent pas un identifiant sélectionné par la garde.
+
+Les **27 exclusions** peuvent cumuler les motifs : 21 sur des cartes avec
+des sites dynamiques (dont `0x41` de A vers C en 230 et 241), 11 avec des
+programmes d'autres sprites non qualifiés, cinq avec un nœud ou une
+première page non résolus, trois avec un autre slot du record, un avec
+une référence non résolue et un avec le chargement non prouvé. Le F du
+record 1 de 249 correspond bien au graphe, mais ce record dépend d'une
+naissance dynamique. Hors de ce lot, 219 conserve ses quatre F admissibles
+et 273 son F admissible. Aucun `0x40` recensé ne désigne un autre F local
+de ce graphe ; le résultat n'est pas une preuve de couverture en jeu.
+
+La [liste des 30 tuples](../ai-agent/tasks/yarn-csharp-gameplay-tasks.md#-t2232--grouper-les-ouvertures-locales-immédiates-f-du-corpus)
+ferme toutes les **références de bytecode de carte recensées** sur
+203, 204, 208, 209, 216, 218, 222, 223, 244, 250, 264 et 268.
+Cette couverture ne porte pas sur les programmes sprite. Seule la
+liste de sélection exacte change en production ; les voisins, les
+variantes de graphe et le compagnon restent inchangés.
+
+Le build solution réussit : **489 tests sans export** et **52 tests
+sur export autorisé en lecture seule**, dont les 43 différentiels F
+(30 nouveaux). Le harnais charge les deux exécutions indépendamment
+et vérifie aussi le corps exact de chaque F exporté. Il compare
+l'orientation avant l'ouverture, le refus sur boîte occupée, l'absence
+de reprise spontanée, la nouvelle interaction et l'absence de trace
+bytecode native. Les fixtures exercent la préservation de C, les alias
+non autorisés et le parcours sans présentateur. Pour rejouer les 43 F,
+reprendre le filtre export de T2.2.31 ; pour la sélection synthétique, ajouter
+`|FullyQualifiedName~ImmediateLocalDialogueTests` au groupe du filtre
+ci-dessous et `&FullyQualifiedName!~ImmediateLocalDialogueTests.ExportedEntry`
+aux exclusions.
+
+**Recette en jeu non exécutée (🧪).** Pour les douze cartes, vérifier
+en jeu l'accessibilité des locuteurs, leur orientation, le bon dialogue
+et sa fermeture. La contention forcée en fixture ne prouve pas qu'on
+peut la provoquer en jeu. Aucun fichier de l'export n'a été écrit.
+
 ## Reproduire sans publier le rapport brut
 
 Dans PowerShell, depuis le dépôt, désigner l’export autorisé. Les
@@ -1171,6 +1235,35 @@ if ($LASTEXITCODE) { throw 'Recensement 168 échoué' }
 ($raw | Out-String | ConvertFrom-Json).Maps[0].References |
     Select-Object Layer, Record, @{n='Slot';e={$_.Entry.Slot}}, @{n='Byte';e={$_.Entry.Byte}},
         @{n='Offset';e={$_.Entry.Offset}}, @{n='Translation';e={$_.Entry.Translation}}
+```
+
+Pour retrouver le décompte des correspondances graphiques de T2.2.32,
+réutiliser `$maps` et `$index` du recensement complet :
+
+```powershell
+$matches = foreach ($map in $maps) {
+    $entries = $map.References | Where-Object {
+        $_.Layer -eq 'Entities' -and $_.Entry.Slot -eq 'F' -and
+        $_.Entry.Table -eq 'Local' -and $null -ne $_.Entry.Offset
+    }
+    if (!$entries) { continue }
+    $world = Join-Path $export $index.([string]$map.Map)
+    $stem = [IO.Path]::GetFileNameWithoutExtension($world)
+    $doc = Get-Content -LiteralPath (Join-Path (Split-Path $world) "events\$stem.events.json") -Raw |
+        ConvertFrom-Json
+    foreach ($ref in $entries) {
+        $pc = $ref.Entry.Offset
+        if ($pc + 4 -lt $doc.Codes.Count -and $doc.Codes[$pc] -eq 0x27 -and
+            $doc.Codes[$pc + 1] -eq 0x0D -and $doc.Codes[$pc + 2] -ge 0x80 -and
+            $doc.Codes[$pc + 3] -eq 1 -and $doc.Codes[$pc + 4] -eq 0xFF) {
+            $map.Map
+        }
+    }
+}
+[pscustomobject]@{
+    Tuples = $matches.Count
+    Maps = ($matches | Sort-Object -Unique).Count
+}
 ```
 
 Pour confirmer le refus T2.1 de C à l’animation et la génération du corps

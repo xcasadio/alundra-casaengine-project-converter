@@ -373,6 +373,30 @@ Faire du `.yarn` la seule source d'auteur des dialogues et remplacer les événe
 - Commit : `feat(gameplay): port thirteen immediate local dialogues`
 - Résultat : build, 448 tests sans export et 22 sur export réussis ; [preuves des 13 ports et recette en jeu restante](../../docs/event-entry-census.md#t2231--treize-ouvertures-locales-immédiates-sur-198-et-205).
 
+#### 🧪 T2.2.32 — Grouper les ouvertures locales immédiates F du corpus
+
+- Préconditions : base `5c45943e` ; export déjà autorisé en lecture seule et harnais de T2.2.31. Aucun lancement du jeu ou de l’éditeur, aucune copie d’asset ni publication de rapport brut.
+- Périmètre exact inscrit avant activation : couche `Entities`, slot F uniquement. Chaque triplet est `(record, octet F, suffixe du nœud local)`.
+
+| Carte | Triplets retenus |
+| --- | --- |
+| 203 | `(0,129,2)` |
+| 204 | `(0,129,0)`, `(1,130,1)` |
+| 208 | `(0,129,0)`, `(1,130,1)`, `(2,131,2)` |
+| 209 | `(0,129,0)`, `(1,130,2)`, `(2,131,1)` |
+| 216 | `(0,129,0)`, `(1,130,2)`, `(2,131,3)` |
+| 218 | `(0,129,0)`, `(1,130,1)` |
+| 222 | `(0,129,0)`, `(1,130,1)`, `(2,131,2)`, `(3,132,3)` |
+| 223 | `(0,129,0)`, `(1,130,1)`, `(2,131,3)`, `(3,132,2)` |
+| 244 | `(0,129,0)`, `(1,130,1)`, `(2,131,2)` |
+| 250 | `(0,129,0)` |
+| 264 | `(0,129,2)`, `(1,130,4)`, `(2,131,3)` |
+| 268 | `(0,129,0)` |
+
+- Comparer chaque nouveau tuple au legacy sur export et sur fixture pour le refus et la nouvelle interaction. Aucun changement moteur, compagnon, export ni début de T2.3.
+- Résultat : 104 correspondances (dont 13 déjà portées), 64 nouvelles admissibles, 30 portées et 27 exclues. Build réussi, 489 tests sans export et 52 sur export. [Qualification, résultats et recette en jeu restante](../../docs/event-entry-census.md#t2232--trente-ouvertures-locales-immédiates-sur-douze-cartes).
+- Commit : `feat(gameplay): port thirty immediate local dialogues`
+
 ### ⏳ T2.3 — Porter les comportements IA restants par famille
 
 - Objectif : remplacer la part d'IA qui dépend encore des programmes PSX, sans réécrire les handlers natifs qui conviennent.

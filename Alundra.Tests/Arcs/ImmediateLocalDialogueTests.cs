@@ -27,6 +27,18 @@ public sealed class ImmediateLocalDialogueTests
         { 198, 3, 132, 3 }, { 198, 4, 133, 4 }, { 198, 5, 134, 5 },
         { 205, 0, 129, 5 }, { 205, 1, 130, 0 }, { 205, 2, 131, 1 },
         { 205, 3, 132, 2 }, { 205, 4, 133, 3 }, { 205, 5, 134, 4 }, { 205, 6, 135, 6 },
+        { 203, 0, 129, 2 },
+        { 204, 0, 129, 0 }, { 204, 1, 130, 1 },
+        { 208, 0, 129, 0 }, { 208, 1, 130, 1 }, { 208, 2, 131, 2 },
+        { 209, 0, 129, 0 }, { 209, 1, 130, 2 }, { 209, 2, 131, 1 },
+        { 216, 0, 129, 0 }, { 216, 1, 130, 2 }, { 216, 2, 131, 3 },
+        { 218, 0, 129, 0 }, { 218, 1, 130, 1 },
+        { 222, 0, 129, 0 }, { 222, 1, 130, 1 }, { 222, 2, 131, 2 }, { 222, 3, 132, 3 },
+        { 223, 0, 129, 0 }, { 223, 1, 130, 1 }, { 223, 2, 131, 3 }, { 223, 3, 132, 2 },
+        { 244, 0, 129, 0 }, { 244, 1, 130, 1 }, { 244, 2, 131, 2 },
+        { 250, 0, 129, 0 },
+        { 264, 0, 129, 2 }, { 264, 1, 130, 4 }, { 264, 2, 131, 3 },
+        { 268, 0, 129, 0 },
     };
 
     [Theory]
@@ -44,8 +56,13 @@ public sealed class ImmediateLocalDialogueTests
     public void ExportedEntryMatchesLegacy(int map, int record, int program, int node)
     {
         var root = DialogueTestAssets.FindExportRoot();
-        Compare(() => DialogueTestAssets.LoadExportedMap(root, map),
-            record, program, $"M{map}_S{node:000}", synthetic: false);
+        Compare(() =>
+        {
+            var fixture = DialogueTestAssets.LoadExportedMap(root, map);
+            int entry = fixture.Document.EventCodesFTable[program & 0x7f];
+            Assert.Equal(new[] { 0x27, 0x0d, 0x80 | node, 1, 0xff }, fixture.Document.Codes[entry..(entry + 5)]);
+            return fixture;
+        }, record, program, $"M{map}_S{node:000}", synthetic: false);
     }
 
     private static void Compare(Func<(EventProgramDocument Document, DialogueAsset Asset)> load, int record, int program,
@@ -168,6 +185,14 @@ public sealed class ImmediateLocalDialogueTests
     [InlineData(198, 0, C, 129)]
     [InlineData(198, 0, ScriptHelper.ProgramDTouch, 129)]
     [InlineData(205, 6, ScriptHelper.ProgramEDeactivate, 135)]
+    [InlineData(219, 0, F, 129)]
+    [InlineData(223, 2, F, 132)]
+    [InlineData(223, 4, F, 133)]
+    [InlineData(223, 2, F, 3)]
+    [InlineData(223, 2, C, 131)]
+    [InlineData(230, 0, F, 129)]
+    [InlineData(249, 1, F, 130)]
+    [InlineData(273, 0, F, 129)]
     public void OtherTuplesStayInterpreted(int map, int record, int slot, int program)
     {
         var scene = new Scene(true, record, program, SyntheticDocument(map, 0), null);
