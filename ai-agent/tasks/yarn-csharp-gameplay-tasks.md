@@ -908,6 +908,13 @@ Faire du `.yarn` la seule source d'auteur des dialogues et remplacer les événe
 - Garder le banc sud distinct ; pas de prise du coffre dans ce banc. Tests et documents seulement, build et tests ciblés, recette en jeu séparée ; commit sans push.
 - Validation : Bas depuis `(132,280,16)` atteint la cellule à l'échantillon 6 et verrouille au tick 7. Cinq dialogues, relais observés et naissances des records 1/3/4 aux ticks 1586/1714/2204, puis disparitions. `G240` et contrôle à 2727, fin à l'échantillon 2729 ; aucun F ni latch. Build et 418 tests ciblés réussis. [Recette en jeu en attente](../../docs/event-entry-census.md#t2297--branche-b-verrouillée-de-la-carte-365-au-pad).
 
+#### 🧪 T2.2.98 — Qualifier l'approche du coffre 6 de la carte 365 après B
+
+- Départ `5ae96f08`. Rejouer B et poursuivre au vrai pad dans le même `ArcRun` après le retour du contrôle et l'écriture réelle de `G240`. Conserver les bancs autonomes B et sud.
+- Borner le tronçon ouest à 24 ticks Gauche vers X=180, puis, s'il passe, la remontée selon le terrain et le contrôleur. S'arrêter au premier obstacle ou au contact exclusif sans repositionnement.
+- Si prise possible, vérifier le seul F du coffre, l'orientation mesurée et le retour du contrôle. Tests et documents seulement, build et tests ciblés, recette en jeu séparée ; commit sans push.
+- Validation : 11 ticks Gauche, 3 Haut+Gauche puis 19 Haut atteignent le seul coffre au tick 2762. Direction 0 contre 2 vers le héros, F legacy `@460/463`, fermeture/contrôle/recul à 2910/2911/2912. `G240` reste posé, aucun temporaire ni renaissance, B reste à `@175` et le F voisin est absent. Build et 419 tests ciblés réussis. [Recette en jeu en attente](../../docs/event-entry-census.md#t2298--prise-legacy-hors-axe-du-coffre-6-de-la-carte-365-après-b).
+
 ### ⏳ T2.3 — Porter les comportements IA restants par famille
 
 - Objectif : remplacer la part d'IA qui dépend encore des programmes PSX, sans réécrire les handlers natifs qui conviennent.

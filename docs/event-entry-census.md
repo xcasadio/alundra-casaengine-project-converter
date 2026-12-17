@@ -5601,6 +5601,56 @@ retour du contrôle. Ni transition réelle, ni sauvegarde, ni
 saut B sur `G240` déjà posé, ni accès au coffre après la scène
 ne sont qualifiés dans ce lot.
 
+## T2.2.98 : prise legacy hors axe du coffre 6 de la carte 365 après B
+
+Le banc rejoue la scène de T2.2.97 et poursuit dans le **même
+`ArcRun`**, à `(205,167.238037109375,16)`, après l'écriture
+`G240 @169` et la libération `@172` au tick 2727. Aucun flag
+ni repositionnement ne sont injectés. Le banc B autonome
+s'arrête encore à l'échantillon 2729 ; le banc sud ne change pas.
+
+| Pad | Budget et arrêt | Observation du contrôleur |
+|---|---|---|
+| Gauche | Au plus 24 ticks pour franchir les 25 pixels vers X=180 ; 11 utilisés, à `(179.40625,167.238037109375,16)` (échantillon 2740). | Aucun contact, aucune réduction de pas ; cellules `(8,10)` et `(7,10)` libres à Z=16. |
+| Haut + Gauche | Au plus 5 ticks jusqu'à X≤175 ; 3 utilisés, à `(173.8790283203125,164.36572265625,16)` (2743). | Aucun contact, aucune réduction. À l'ouest de l'axe du coffre, les colonnes 6 et 7 ont le même sol libre à Z=16 sur les rangées 8 à 10. |
+| Haut | Au plus 28 ticks pour couvrir les ~36 pixels jusqu'au bord nord de la rangée 8, à une cadence mesurée de 1.625 pixel par tick avec marge. Premier contact à 19 ticks, à `(173.017333984375,135,16)` (2762). | Seul le coffre 6 raccourcit le pas de `-1.625` à `-0.35375977` ; pas d'obstacle latéral ni de verrou. |
+
+La remontée directe depuis la fin du tronçon ouest touchait
+aussi le coffre, mais donnait une direction vers le héros
+de 0. Le court déplacement diagonal reste sur le terrain
+mesuré et rend la mesure discriminante : au contact final,
+se tourner vers le héros donnerait **2**, alors que le coffre
+reste à **0**, avant et après Carré.
+
+Au tick 2762, le latch prend le coffre et le seul F tracé de
+la visite est `0x0D @460`, puis `0xFF @463` en legacy. La page
+est `Shared_S009_p0` avec `MenuOpen` sans `MessageBox`.
+Fermeture à 2910, contrôle libre à 2911 et recul Bas à 2912,
+à Y=135.8125, sans réouverture. Le F voisin `@456` ne
+s'exécute pas. `G240` reste posé, toute la banque temporaire
+reste vide et aucun record 0/1/3/4 ne renaît. Après la scène,
+B répète seulement son PC terminal `@175` : pas de nouvelle
+évaluation `@68` ni de saut sur `G240` démontré.
+
+```powershell
+dotnet build .\alundra-casaengine-project-converter.slnx --nologo -v:q --no-restore -clp:ErrorsOnly
+if ($LASTEXITCODE) { throw 'Compilation échouée' }
+dotnet test .\Alundra.Tests --no-build -e "ALUNDRA_DIALOGUE_TEST_EXPORT=$export" `
+    --filter 'FullyQualifiedName~Inoa365MapEventQualificationTests|FullyQualifiedName~Inoa365ChestApproachTests' `
+    --logger 'console;verbosity=detailed'
+```
+
+Le build solution et les **419 tests ciblés** passent (périmètre
+de T2.2.97 plus la prise après B). Le filtre par classes exclut
+les anciens résolveurs, dont
+`AnimationSoundTests` (cas `Animation5To365`), qui ne trouve
+pas d'export dans un ancêtre de ce worktree.
+
+**Recette en jeu en attente (🧪).** Rejouer le trajet continu
+après le vrai déclenchement de B, puis le contact hors axe et
+la prise. Le banc ne qualifie ni l'arrivée réelle, ni une
+revisite avec `G240` déjà posé, ni la sauvegarde. Aucun port.
+
 ## Reproduire sans publier le rapport brut
 
 Dans PowerShell, depuis le dépôt, désigner l’export autorisé. Les

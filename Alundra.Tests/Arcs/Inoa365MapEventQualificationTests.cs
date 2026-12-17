@@ -1,4 +1,5 @@
 #nullable enable
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using Alundra.Dialogues;
@@ -30,7 +31,12 @@ public sealed class Inoa365MapEventQualificationTests(ITestOutputHelper output)
     private static readonly int[] Children = [1, 3, 4];
 
     [Fact]
-    public void Map365SouthwardPadEntersTheLegacyLockedScene()
+    public void Map365SouthwardPadEntersTheLegacyLockedScene() => ReplayLegacyScene();
+
+    [Fact]
+    public void Map365WestAndNorthPadApproachTakesTheLegacyChestAfterTheScene() => ReplayLegacyScene(ApproachChestAfterScene);
+
+    private void ReplayLegacyScene(Action<ArcRun>? afterScene = null)
     {
         var export = DialogueTestAssets.FindExportRoot();
         var (document, _) = DialogueTestAssets.LoadExportedMap(export, 365);
@@ -271,6 +277,140 @@ public sealed class Inoa365MapEventQualificationTests(ITestOutputHelper output)
             Assert.Same(children[record], arc.EntityByRecord(record));
             Assert.Equal(EntityStatus.FlagToDestroy, children[record].Status);
         }
+
+        if (afterScene is not null)
+        {
+            arc.OnInstruction = null;
+            arc.OnFrame = null;
+            afterScene(arc);
+        }
+    }
+
+    private void ApproachChestAfterScene(ArcRun arc)
+    {
+        int released = arc.Frame;
+        var field = arc.Proxy.CollisionField;
+        Assert.NotNull(field);
+        foreach (var (column, row) in new[] { (8, 10), (7, 10), (7, 9), (7, 8), (7, 7), (6, 10), (6, 9), (6, 8) })
+        {
+            Assert.True(field.TryReadBinaryCell(column, row, out int height, out int walkability));
+            Assert.Equal((1, 0), (height, walkability));
+        }
+
+        var controller = Assert.IsType<CharacterControllerComponent>(arc.Hero.Controller);
+        var chest = Assert.IsType<EntityScriptProxy>(arc.EntityByRecord(6));
+        var director = DialogueDirector.Instance;
+        long serial = director.OpenSerial;
+        int blocksBefore = arc.Hero.EntityBlockCount;
+        AssertSceneComplete(arc);
+        arc.OnFrame = () => AssertSceneComplete(arc);
+        Walk(arc, controller, PadState.Left, 24, () => arc.Hero.PosX <= 180 << 16);
+        Assert.Equal((2740, (179.40625d, 167.238037109375d, 16d)), (arc.Frame, Position(arc.Hero)));
+        AssertOpenRoute(arc, controller);
+
+        Walk(arc, controller, PadState.Up | PadState.Left, 5, () => arc.Hero.PosX <= 175 << 16);
+        Assert.Equal((2743, (173.8790283203125d, 164.36572265625d, 16d)), (arc.Frame, Position(arc.Hero)));
+        AssertOpenRoute(arc, controller);
+        Walk(arc, controller, PadState.Up, 28);
+        Assert.Equal((2762, (173.017333984375d, 135d, 16d)), (arc.Frame, Position(arc.Hero)));
+        Assert.Same(chest, arc.Hero.XCollisionEntity);
+        Assert.Same(chest.OwnerEntity, controller.LastContact.H2Obstacle);
+        Assert.False(controller.LastContact.H1Curtailed);
+        Assert.True(controller.LastContact.H2Curtailed);
+        Assert.Null(controller.LastContact.H1Obstacle);
+        Assert.Equal(blocksBefore + 1, arc.Hero.EntityBlockCount);
+        Assert.Null(ArcRun.State.InteractLatchEntity);
+        Assert.Equal(0u, ArcRun.State.PlayerControlFlags);
+        Assert.False(director.IsOpen);
+        Assert.Equal(serial, director.OpenSerial);
+        Assert.DoesNotContain(arc.Trace, step => step.Slot == F);
+        uint towardHero = ScriptHelper.GetDirectionToTarget(arc.Hero.PosX - chest.PosX, arc.Hero.PosY - chest.PosY);
+        output.WriteLine($"Facing: chest {chest.TargetDirection}, toward hero {towardHero}.");
+        Assert.Equal((0u, 2u), (chest.TargetDirection, towardHero));
+
+        var shared = Assert.IsType<DialogueAsset>(arc.Runner.SharedDialogueAsset);
+        Assert.True(shared.TryGetLineText("line:Shared_S009_p0", out var rawPage));
+        var page = DialogueCapturePresenter.ToFont3Text(YarnLineTextParser.Parse(rawPage));
+        Assert.False(string.IsNullOrEmpty(page));
+        int take = arc.Frame;
+        arc.Press(PadState.Square);
+        Assert.Same(chest, ArcRun.State.InteractLatchEntity);
+        Assert.Equal(F, chest.MapEventProgramId);
+        Assert.True(director.IsOpen);
+        Assert.Equal(serial + 1, director.OpenSerial);
+        Assert.Equal(page, director.CurrentLineForTests?.Text);
+        Assert.Equal(Control.MenuOpen, ArcRun.State.PlayerControlFlags);
+        Assert.Equal(0u, ArcRun.State.PlayerControlFlags & Control.MessageBox);
+        Assert.Equal(0u, chest.TargetDirection);
+
+        arc.RunUntilPressingTheButtonOnEveryDialogueFrame(() => !director.IsOpen, "the map 365 chest menu closes after B");
+        int closed = arc.Frame;
+        Assert.Equal(2910, closed);
+        arc.OneFrame();
+        Assert.Equal(2911, arc.Frame);
+        Assert.Equal(0u, ArcRun.State.PlayerControlFlags);
+        int yBeforeRetreat = arc.Hero.PosY;
+        arc.Press(PadState.Down);
+        Assert.True(arc.Hero.PosY > yBeforeRetreat, "Down must move the hero after the menu closes.");
+        Assert.Equal(2912, arc.Frame);
+        Assert.False(director.IsOpen);
+        Assert.Equal(serial + 1, director.OpenSerial);
+        Assert.Equal(0u, chest.TargetDirection);
+        Assert.Equal(0u, ArcRun.State.PlayerControlFlags);
+        Assert.Null(ArcRun.State.InteractLatchEntity);
+        Assert.Equal(
+            [new ArcInstruction(take, F, 460, 460, 0x0d, EventTraceKind.Implemented),
+                new ArcInstruction(take, F, 460, 463, 0xff, EventTraceKind.End)],
+            arc.Trace.Where(step => step.Slot == F));
+        var afterB = arc.Trace.Where(step => step.Frame >= released && step.Slot == B).ToArray();
+        Assert.NotEmpty(afterB);
+        Assert.All(afterB, step =>
+            Assert.Equal((MapPc, EndPc, 0xff, EventTraceKind.End), (step.ProgramStart, step.Pc, step.Opcode, step.Kind)));
+        Assert.DoesNotContain(arc.Trace, step => step.Frame >= released && step.Opcode == 0x2d);
+        Assert.Empty(arc.SkippedOrExceeded);
+        output.WriteLine($"Taken at tick {take}, closed at sample {closed}, Down at {arc.Frame}: {Position(arc.Hero)}.");
+        output.WriteLine($"After B, only its terminal PC {EndPc} repeats ({afterB.Length} hits, ticks {afterB[0].Frame}..{afterB[^1].Frame}).");
+    }
+
+    private static void AssertSceneComplete(ArcRun arc)
+    {
+        Assert.True(HasFlag(240));
+        Assert.All(ArcRun.State.TemporaryFlags, word => Assert.Equal(0u, word));
+        Assert.Null(arc.EntityByRecord(0));
+        Assert.All(Children, record => Assert.Null(arc.EntityByRecord(record)));
+    }
+
+    private static void AssertOpenRoute(ArcRun arc, CharacterControllerComponent controller)
+    {
+        Assert.Null(arc.Hero.XCollisionEntity);
+        Assert.False(controller.LastContact.H1Curtailed);
+        Assert.False(controller.LastContact.H2Curtailed);
+        Assert.Null(ArcRun.State.InteractLatchEntity);
+        Assert.Equal(0u, ArcRun.State.PlayerControlFlags);
+        Assert.False(DialogueDirector.Instance.IsOpen);
+    }
+
+    private void Walk(ArcRun arc, CharacterControllerComponent controller, uint direction, int budget, Func<bool>? reached = null)
+    {
+        int start = arc.Frame;
+        arc.HoldDirections(direction);
+        for (int tick = 0; tick < budget; tick++)
+        {
+            arc.OneFrame();
+            var contact = controller.LastContact;
+            if (reached?.Invoke() == true || arc.Hero.XCollisionEntity is not null || contact.H1Curtailed || contact.H2Curtailed
+                || ArcRun.State.PlayerControlFlags != 0 || DialogueDirector.Instance.IsOpen)
+            {
+                break;
+            }
+        }
+
+        arc.ReleaseDirections();
+        var last = controller.LastContact;
+        output.WriteLine($"Pad 0x{direction:X} stops at sample {arc.Frame} ({arc.Frame - start}/{budget}): "
+            + $"hero {Position(arc.Hero)} tile {Tile(arc.Hero)}, contact {arc.Hero.XCollisionEntity?.EntityRefId}, "
+            + $"requested ({last.RequestedH1Amount},{last.RequestedH2Amount}), actual ({last.ActualH1Amount},{last.ActualH2Amount}), "
+            + $"curtailed ({last.H1Curtailed},{last.H2Curtailed}), control {ArcRun.State.PlayerControlFlags:X}.");
     }
 
     private static uint Relays() => ArcRun.State.GetFlag(0x8000) & 0x3f;
