@@ -8475,6 +8475,60 @@ T2.2.141, avec le différentiel 8/20, les bancs natifs 12, 15 et
 prise et fermeture du menu, recul, rendus audio et visuel, branches
 actives, revisite et sauvegarde. Aucun port livré.
 
+## T2.2.143 : cinq pas de plus atteignent le panneau 21 de la carte 8
+
+Le [banc de sept pas](#t22142--la-prise-sud-du-panneau-21-de-la-carte-8-sarrête-avant-le-contact)
+est conservé. La nouvelle prise part du même `(1014,704,16)`, sans
+bottes, poussée ou plateforme. Avant Haut, le banc vérifie les
+mêmes volumes et tout le balayage jusqu'au **pas entier à
+`Y=694.25`** : `X=1004..1025`, `Y=687.25..712` (colonnes 41–42,
+rangées 42–44). Sous le masque live `0x10041`, le sol reste
+praticable, plat à Z16, walkability `0x18`, propriété `0x06`.
+La sonde est libre à `Y=695` et ne donne que le panneau au
+premier flottant inférieur et à `Y=694.25` ; aucun autre
+volume collidable n'entre dans le balayage. Après les sept mêmes
+pas jusqu'à `Y=698.3125`, le terrain et les obstacles sont de
+nouveau sondés sur le balayage restant, sans relâcher Haut.
+
+Quatre pas entiers de `0.8125` mènent à `Y=695.0625`. Seul le
+cinquième pas supplémentaire peut atteindre la face : le
+contrôleur applique `-0.0625` des `-0.8125` demandés. Premier
+contact exclusif H2 avec 8/21 à `(1014,695,16)`, échantillon 12,
+sans obstacle H1 ni verrou. Aucun autre pas Haut n'est engagé.
+
+Direction initiale `0xFFFFFFFF` (cible `0`), puis `0/0` au
+contact contre `0x02` vers le héros. Avant Carré, aucun F ni
+latch. Carré pose le latch de 8/21 et exécute exactement
+`F 0x0D @1432` puis `0xFF @1435` au tick 12 (échantillon 13).
+La page `Shared_S027_p0` s'ouvre en `MenuOpen` sans `MessageBox`
+ni rotation. Fermeture à 112, contrôle libre et latch encore
+présent. Après un tick neutre, Bas recule le héros à
+`(1014,695.8125,16)` à 114, sans contact, latch ni réouverture.
+Aucun déplacement n'est imposé après l'arrivée.
+
+Sur la prise prolongée, les dix racines B
+`@84/@88/@228/@608/@700/@756/@880/@1004/@1096/@1280` et le seul C
+`@1372 → @1373 → @1374 → @1378 → @1388` sont observés, sans A.
+`B @608 → @698` et `B @1280 → @1287` laissent `@665` et `@1285`
+non atteints, comme le C laisse `@1397` non atteint. Aucune
+naissance, notamment des records 19, 9 et 24. `B @710` (tick 0)
+crée l'effet du record 0 dans le réservoir dès l'échantillon 1 ;
+seul cet état est observé, pas son rendu. `G0x02BC` et `G0x0582`
+passent de clair à posé, sans changement net des temporaires
+ou des flags de portail, ni écriture de cellule ou transition.
+
+Les **22 demandes audio** dégradées comprennent les 14 du
+préfixe, dont `BD/BF @803/@784` et `@927/@935` au tick 2.
+En plus, `BF @230/@1098` (`0x00D8/0x00E9`) apparaît aux
+ticks 8, 10, 12 et 112. Rien n'est déduit sur le rendu audio.
+
+Build solution et **333 tests ciblés** : même sélection que
+T2.2.141, avec les deux bancs de 8/21, le différentiel 8/20, les
+bancs 12, 15 et 16 et les 19 exclusions dont 358/12.
+**Recette en jeu en attente (🧪)** : accès depuis une vraie entrée,
+lecture et recul, rendus audio et visuel, branches actives,
+revisite et sauvegarde. Aucun port livré.
+
 ## Reproduire sans publier le rapport brut
 
 Dans PowerShell, depuis le dépôt, désigner l’export autorisé. Les

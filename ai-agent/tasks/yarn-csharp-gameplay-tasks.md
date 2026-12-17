@@ -1224,6 +1224,13 @@ Faire du `.yarn` la seule source d'auteur des dialogues et remplacer les événe
 - Tests/docs uniquement. Préserver le différentiel 8/20, les bancs natifs 12, 15 et 16 et les 19 exclusions dont 358/12 ; recette en jeu séparée et un commit sans port ni push.
 - Validation : champ live vérifié sur le balayage entier, pas de `0.8125 px` sans bottes. Arrêt au septième pas à `Y=698.3125`, à `3.3125 px` du contact, sans latch ni F. Effet de carte, deux flags et 14 demandes dégradées observés, sans naissance ni transition. Build et 332 tests ciblés réussis. [Recette en jeu en attente](../../docs/event-entry-census.md#t22142--la-prise-sud-du-panneau-21-de-la-carte-8-sarrête-avant-le-contact).
 
+#### 🧪 T2.2.143 — Prolonger la prise sud du panneau 21 jusqu'au premier contact
+
+- Départ `cab166d0`. Conserver le témoin à sept pas. Rejouer `(1014,704,16)` et prolonger Haut d'au plus cinq ticks. Vérifier avant le pad le balayage sous masque live jusqu'au pas entier à `Y=694.25` et les volumes, puis revérifier avant de prolonger.
+- Sans autre pose ni équipement, s'arrêter au premier contact exclusif, obstacle ou verrou. Si contact, relever F legacy, direction, latch, menu, fermeture et recul, puis les traces A/B/C et les effets observés.
+- Tests/docs uniquement. Préserver le différentiel 8/20, les bancs natifs 12, 15 et 16 et les 19 exclusions dont 358/12 ; recette en jeu séparée et un commit sans port ni push.
+- Validation : balayage entier vérifié jusqu'à `Y=694.25`, contact exclusif au douzième pas à `Y=695`. F legacy `@1432/@1435`, `Shared_S027_p0` sans rotation, fermeture à 112 et recul à 114. Effet de carte, deux flags et 22 demandes dégradées observés, sans naissance ni transition. Build et 333 tests ciblés réussis. [Recette en jeu en attente](../../docs/event-entry-census.md#t22143--cinq-pas-de-plus-atteignent-le-panneau-21-de-la-carte-8).
+
 ### ⏳ T2.3 — Porter les comportements IA restants par famille
 
 - Objectif : remplacer la part d'IA qui dépend encore des programmes PSX, sans réécrire les handlers natifs qui conviennent.
