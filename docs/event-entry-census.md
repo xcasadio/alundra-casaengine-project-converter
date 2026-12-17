@@ -8412,6 +8412,69 @@ avant d'appuyer sur Haut. Arrêter au premier contact, obstacle,
 verrou ou à la borne vérifiée, au plus tard au septième tick.
 Aucun déplacement ni activation de 8/21 n'a été testé.
 
+## T2.2.142 : la prise sud du panneau 21 de la carte 8 s'arrête avant le contact
+
+[`Map8SignQualificationTests`](../Alundra.Tests/Arcs/Map8SignQualificationTests.cs)
+adopte la seule pose `(1014,704,16)`. Avant le pad, le panneau en
+`(1020,680,16)` est chargé et collidable : décalage `(-10,-6,0)`,
+dimensions `20×14×28`, boîte semi-ouverte
+`[1010,1030) × [674,688) × [16,44)`. Le héros a le décalage
+`(-10,-7,0)` et les dimensions `21×15×32`. L'affleurement est à
+`Y=695`, à 9 px de l'arrivée. La sonde est libre à `695` et ne
+donne que le panneau au premier flottant inférieur ; ce n'est pas
+un contact au pad.
+
+Le balayage entier, dernier pas inclus, est vérifié sous le masque
+live `0x10041` : `X=1004..1025`, `Y=691.3125..712` (colonnes
+41–42, rangées 43–44). Le sol est plat à Z16 et praticable, avec
+walkability `0x18` et propriété `0x06` (sable). Le héros démarre
+sans poussée, plateforme ni bottes. L'animation de marche donne
+`1.625 px` par tick sur sec mais l'accélération limite le premier
+pas à `0.8125`. Ensuite le bit `0x08` de `0x18`, présent dans
+les attributs live après le premier pas, divise par deux la
+vitesse cible sans bottes. Le maximum dans cette prise est donc
+`0.8125 px` par tick, et sept pas entiers couvrent `Y≥698.3125`.
+Aucun volume collidable ne croise ce balayage.
+
+Haut avance effectivement de `0.8125 px` à chaque tick, jusqu'à
+`(1014,698.3125,16)` à l'échantillon 7. Le septième pas entier,
+de `699.125` à `698.3125`, est appliqué sans obstacle ni verrou.
+Il manque **3.3125 px** avant l'affleurement. Le banc s'arrête
+à la borne, sans autre pose, sans Carré ni mouvement ultérieur.
+Direction courante du panneau initialement `0xFFFFFFFF`, cible `0`,
+puis `0/0` à 7 contre `0x02` vers le héros : cela ne qualifie pas
+la rotation à l'interaction. Aucun latch, F ou menu n'est observé.
+`F @1432/@1435 → Shared_S027` est vérifié dans le compagnon,
+pas exécuté : page, `MenuOpen` distinct de `MessageBox`, fermeture,
+retour du contrôle et recul restent non exercés.
+
+Sur ces sept ticks, dix racines B sont observées
+(`@84/@88/@228/@608/@700/@756/@880/@1004/@1096/@1280`), sans A.
+`B @608 → @698` ne passe pas par `@665` (record 19),
+`B @1280 → @1287` n'atteint pas `@1285` (record 9) et le seul C,
+`@1372 → @1373 → @1374 → @1378 → @1388`, n'atteint pas `@1397`
+(record 24). Les trois records restent absents et aucune naissance
+d'entité n'est observée. `B @710` (tick 0) crée l'effet de carte
+du record 0 (effet 0 dans le réservoir à l'échantillon 1) ;
+son rendu n'est pas vérifié. `G0x02BC` et `G0x0582` passent de
+clair à posé. Pas de changement net des temporaires ou des flags
+de portail, ni écriture de cellule ou transition.
+
+Les **14 demandes audio** dégradées ne prouvent aucun rendu :
+`BD/BF @88/@91` (`0x00D8`) et `@1004/@1007` (`0x00E9`) au tick 0 ;
+au tick 2, `B @756` passe par `BD @803` puis `BF @784` (`0x009A`)
+et `B @880` par `BD @927` puis `BF @935` (`0x009B`), des chemins
+distincts de 8/20. Les paires `BF @230/@1098` (`0x00D8/0x00E9`)
+sont tracées aux ticks 2, 4 et 6. Aucune conclusion au-delà de
+la borne.
+
+Build solution et **332 tests ciblés** : même sélection que
+T2.2.141, avec le différentiel 8/20, les bancs natifs 12, 15 et
+16 et les 19 exclusions dont 8/21 et 358/12.
+**Recette en jeu en attente (🧪)** : accès depuis une vraie entrée,
+prise et fermeture du menu, recul, rendus audio et visuel, branches
+actives, revisite et sauvegarde. Aucun port livré.
+
 ## Reproduire sans publier le rapport brut
 
 Dans PowerShell, depuis le dépôt, désigner l’export autorisé. Les
