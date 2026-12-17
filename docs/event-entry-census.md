@@ -3611,9 +3611,10 @@ tick, et le témoin.
 
 ### Rejouer les deux builds sans livrer le tuple
 
-Sur le commit de T2.2.70, reprendre `$export` de T2.2.57. La
-variable d'attente ne change que les assertions du test. Mesurer
-d'abord le legacy :
+Cette procédure historique s'applique à `7a775ffc`. Sur la branche
+actuelle, utiliser le [différentiel permanent de T2.2.71](#t2271--seul-le-f-du-panneau-6-de-la-carte-9-devient-natif).
+Reprendre `$export` de T2.2.57. La variable d'attente ne change
+que les assertions du test. Mesurer d'abord le legacy :
 
 ```powershell
 function Measure-Map9Panel6([int]$expectNative) {
@@ -3669,6 +3670,73 @@ en jeu. Si le cœur reste suspendu, reprendre la
 [capture de T2.2.64](#t2264--différentiel-natiflegacy-du-panneau-4-de-la-carte-9)
 et comparer à la retraite nord de 30 ticks sans repositionnement
 pendant le relais. Aucun jeu ni éditeur lancé.
+
+## T2.2.71 : seul le F du panneau 6 de la carte 9 devient natif
+
+Seul `9/Entities/6/F:131 → Shared_S030` rejoint le sélecteur
+(opérande `0x1E`, mode 0 sans rotation). Le rapprochement de
+T2.2.56 sur les 483 cartes confirme **24 natifs sur 56 et 32
+exclusions exactes**, tuples et opérandes compris. Aucun B/C ni
+autre F n'est porté. Les cartes 20, 242 et 407 gardent leur dispatch.
+
+### Rejouer les trois différentiels permanents dans un seul build
+
+Reprendre `$export` de T2.2.57, en lecture seule :
+
+```powershell
+dotnet build .\alundra-casaengine-project-converter.slnx --nologo -v:q --no-restore -clp:ErrorsOnly
+if ($LASTEXITCODE) { throw 'Compilation échouée' }
+dotnet test .\Alundra.Tests --no-build -e "ALUNDRA_DIALOGUE_TEST_EXPORT=$export" `
+    --filter 'FullyQualifiedName~Overworld9SignQualificationTests' --logger 'console;verbosity=detailed'
+```
+
+Le test utilise le vrai dispatch par défaut et désactive la famille
+avant le premier tick des seules visites legacy via
+`ArcRun.ConfigureImmediateDialogueDispatch`, sans crochet de production
+ni variable d'attente. Il exige `0x0D @160` et `0xFF @163` aux prises
+legacy, et aucune trace F en natif. La comparaison retire seulement le
+F de racine 160 aux trois prises ; `B:129 @64` reste tracé et comparé.
+À chaque tick du parcours du panneau 6, le test exclut tout contact et
+tout latch des panneaux 4 et 5. Leurs différentiels restent distincts,
+avec 28 et 30 ticks au nord respectivement.
+
+Les prises du panneau 6 concordent aux ticks 3, 375 et 3 : même page,
+`MenuOpen` plutôt que `MessageBox`, direction 0 inchangée, fermeture au
+pad aux ticks 55, 427 et 55 et contrôle libre au tick suivant. Après
+60 ticks à l'ouest puis **30 au nord**, `C:150` détecte au tick 318,
+le cœur naît au tick 343, retombe au tick 371 et reste normal après la
+seconde lecture. C se termine au tick 371, le héros perd un seul PV
+(10 → 9) et le témoin conserve ses 403 prédicats faux sans naissance.
+Le build et les **399 tests ciblés** du filtre T2.2.57 complété par
+le banc de la carte 9 passent.
+
+**Recette en jeu en attente (🧪).** Rejoindre à pied le panneau 6,
+le lire et le fermer au pad. Rejoindre le relais, lancer vers l'est,
+reculer à l'ouest puis au nord et vérifier le cœur et les PV. Relire le
+panneau avant de collecter le cœur, puis vérifier le panneau et le témoin
+sans bombe à la revisite après une vraie transition. Le banc fournit des
+poses et reconstruit la revisite : trajet continu, transition, collecte,
+persistance et rendu restent à vérifier. La retraite ouest seule reste
+non qualifiée et l'écart du harnais n'est pas un bug confirmé en jeu.
+Si le cœur reste suspendu, relever les entrées, les poses, la hauteur du
+terrain et du sol de collision, l'état et la vitesse verticale du cœur
+et, si disponibles, `0x8D @140` et le retour à `0x00 @139` ; comparer
+avec 30 ticks au nord sans repositionnement pendant le relais.
+
+**Carte 20 : pose de lancer candidate, essai non effectué.** Dans
+`AlundraCells`, les colonnes 44 à 47 de la rangée 42 ont un sol plat à
+Z=256, sans blocage ni propriété de sol. Une pose fournie à
+`(1080,680,256)` a ainsi une bande vers l'est à la hauteur du volume
+de `C:129` (X=1104–1176, Y=672–720, Z=208–280). La rangée 43 est
+bloquante sous cette bande et la colonne 48 descend à Z=208 ; l'accès
+depuis une entrée et la trajectoire de la bombe ne sont pas prouvés.
+Prochain essai borné : vérifier au vrai pad la tenue de la pose,
+puis tenter un seul lancer est, sans repositionnement, pendant au plus
+400 ticks depuis la pose. Relever le premier blocage, ou les positions
+de libération, d'explosion naturelle et de sa boîte, puis le résultat
+de `0x95 @614` après `0x62 @610`. Ne pas déduire une naissance ni
+reprendre la retraite de la carte 9 par hypothèse. La carte 20 n'a été
+ni exercée ni activée ; aucun jeu ni éditeur lancé.
 
 ## Reproduire sans publier le rapport brut
 

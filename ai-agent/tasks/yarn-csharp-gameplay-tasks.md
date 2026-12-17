@@ -719,6 +719,13 @@ Faire du `.yarn` la seule source d'auteur des dialogues et remplacer les événe
 - Conserver les différentiels distincts des panneaux 4 et 5 natifs. Build et régressions ciblées après retrait ; recette en jeu en attente. Aucun autre panneau ni carte n'est modifié et la retraite ouest seule reste non qualifiée.
 - Validation : les deux visites ont les mêmes empreintes hors du seul F aux trois prises. `B:129`, les ticks 318/343/371 de `C:150`, le cœur normal après lecture, un PV perdu et les 403 prédicats faux du témoin concordent. Build et 400 tests ciblés après retrait ; l'attente native échoue sur les instructions legacy aux PC 160/163. [Procédure et limites](../../docs/event-entry-census.md#t2270--différentiel-natiflegacy-du-panneau-6-de-la-carte-9). Port du seul F proposé séparément.
 
+#### 🧪 T2.2.71 — Porter uniquement le F du panneau 6 de la carte 9
+
+- Départ `7a775ffc`. Activer seulement `9/Entities/6/F:131 → Shared_S030` (`0x1E`, mode 0 sans rotation).
+- Comparer les visites dans un build avec `ArcRun`, sans variable d'attente ni nouveau crochet. Garder `B:129`, exclure seulement le F cible aux prises et préserver le relais à 30 ticks au nord, le cœur après lecture, la perte d'un PV et le témoin. Vérifier que le parcours du panneau 6 ne sollicite ni le panneau 4 ni le panneau 5, dont les régressions restent distinctes.
+- Build et régressions ciblées, recomptage des exclusions. Recette en jeu en attente ; conserver les limites et la capture de la retraite ouest seule. Identifier sur l'export une pose et un essai au pad borné pour la carte 20, sans l'exercer ni l'activer.
+- Validation : build et 399 tests ciblés réussis. Les deux modes concordent hors du seul F aux trois prises ; `B:129`, les ticks 318/343/371 de `C:150`, le cœur après lecture, le PV perdu et les 403 prédicats faux sont préservés. Aucun contact ni latch des panneaux 4 et 5 dans ce parcours ; leurs différentiels passent séparément. 24 natifs sur 56, 32 exclusions exactes. [Procédure et limites](../../docs/event-entry-census.md#t2271--seul-le-f-du-panneau-6-de-la-carte-9-devient-natif). Pose candidate `(1080,680,256)` pour un lancer est borné sur 20, non exercée.
+
 ### ⏳ T2.3 — Porter les comportements IA restants par famille
 
 - Objectif : remplacer la part d'IA qui dépend encore des programmes PSX, sans réécrire les handlers natifs qui conviennent.
