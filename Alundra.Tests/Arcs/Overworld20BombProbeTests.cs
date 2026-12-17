@@ -3,8 +3,6 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
-using System.Security.Cryptography;
-using System.Text.Json;
 using Alundra.Ai.Items;
 using Alundra.Cameras;
 using Alundra.Combat;
@@ -36,7 +34,6 @@ public sealed class Overworld20BombProbeTests(ITestOutputHelper output)
     private const int BombItem = 0x23, GrassItem = 0x24;
     private const int F = ScriptHelper.ProgramFInteract;
     private const int B = ScriptHelper.ProgramBMap, MapProgram = 129, MapPc = 28;
-    private const string Panel6DispatchExpectation = "ALUNDRA_MAP20_PANEL6_EXPECT_NATIVE";
     private static readonly PanelSite Panel5 = new(5, 129, 664, 0x2d, (636, 856, 32), (636, 878, 32), (636, 871, 32));
     private static readonly PanelSite Panel6 = new(6, 130, 668, 0x2e, (1068, 792, 32), (1068, 814, 32), (1068, 807, 32));
 
@@ -49,40 +46,21 @@ public sealed class Overworld20BombProbeTests(ITestOutputHelper output)
         ProbeGrass(retreatNorth: true);
 
     [Fact]
-    public void Map20NativeRecord5MatchesLegacyAroundTheNorthRetreatRelayAndOnRevisit()
-    {
-        var export = DialogueTestAssets.FindExportRoot();
-        var (document, page) = ReadPanel(export, Panel5);
-        var legacy = RunPanelVisits(export, document, page, Panel5, native: false, disableNative: true);
-        var native = RunPanelVisits(export, document, page, Panel5, native: true);
-        AssertSameVisit(legacy.First, native.First);
-        AssertSameVisit(legacy.Revisit, native.Revisit);
-    }
+    public void Map20NativeRecord5MatchesLegacyAroundTheNorthRetreatRelayAndOnRevisit() =>
+        AssertPanelMatchesLegacy(Panel5);
 
     [Fact]
-    public void Map20Record6MatchesExpectedDispatchAroundTheNorthRetreatRelayAndOnRevisit()
-    {
-        bool expectNative = Environment.GetEnvironmentVariable(Panel6DispatchExpectation) switch
-        {
-            null or "0" => false,
-            "1" => true,
-            var value => throw new InvalidOperationException($"{Panel6DispatchExpectation} must be 0 or 1, not '{value}'."),
-        };
-        var export = DialogueTestAssets.FindExportRoot();
-        var (document, page) = ReadPanel(export, Panel6);
-        var (first, revisit) = RunPanelVisits(export, document, page, Panel6, native: expectNative);
-        WritePanel6Digest("first", first);
-        WritePanel6Digest("revisit", revisit);
-    }
+    public void Map20NativeRecord6MatchesLegacyAroundTheNorthRetreatRelayAndOnRevisit() =>
+        AssertPanelMatchesLegacy(Panel6);
 
-    private void WritePanel6Digest(string name, Visit visit)
+    private void AssertPanelMatchesLegacy(PanelSite site)
     {
-        var roots = visit.Trace.Where(step => step.Slot is B or C).Select(step => (step.Slot, step.ProgramStart)).Distinct().ToArray();
-        Assert.Equal(new[] { (B, MapPc), (B, 168), (B, 548), (B, 576), (C, RockPc) }, roots);
-        output.WriteLine($"Map 20 panel 6 {name}, traced (slot, root): {string.Join(", ", roots)}.");
-        var digest = Convert.ToHexString(SHA256.HashData(JsonSerializer.SerializeToUtf8Bytes(visit,
-            new JsonSerializerOptions { IncludeFields = true })));
-        output.WriteLine($"map20-panel6-{name}={digest}");
+        var export = DialogueTestAssets.FindExportRoot();
+        var (document, page) = ReadPanel(export, site);
+        var legacy = RunPanelVisits(export, document, page, site, native: false);
+        var native = RunPanelVisits(export, document, page, site, native: true);
+        AssertSameVisit(legacy.First, native.First);
+        AssertSameVisit(legacy.Revisit, native.Revisit);
     }
 
     private static (EventProgramDocument Document, string Page) ReadPanel(string export, PanelSite site)
@@ -101,7 +79,7 @@ public sealed class Overworld20BombProbeTests(ITestOutputHelper output)
     }
 
     private (Visit First, Visit Revisit) RunPanelVisits(string export, EventProgramDocument document, string page,
-        PanelSite site, bool native, bool disableNative = false)
+        PanelSite site, bool native)
     {
         output.WriteLine($"Map 20 panel {site.Record}: {(native ? "native" : "legacy")} dispatch.");
         var (x, y, z) = site.Approach;
@@ -109,7 +87,7 @@ public sealed class Overworld20BombProbeTests(ITestOutputHelper output)
         Visit first;
         using (var arc = Enter(export, x, y, z))
         {
-            arc.ConfigureImmediateDialogueDispatch(!disableNative);
+            arc.ConfigureImmediateDialogueDispatch(native);
             var frames = CaptureFrames(arc, site);
             var before = OpenPanel(arc, page, site, native);
             Assert.Equal(firstTake, before.Timing);
@@ -134,7 +112,7 @@ public sealed class Overworld20BombProbeTests(ITestOutputHelper output)
         }
 
         using var revisit = Enter(export, x, y, z);
-        revisit.ConfigureImmediateDialogueDispatch(!disableNative);
+        revisit.ConfigureImmediateDialogueDispatch(native);
         var revisitFrames = CaptureFrames(revisit, site);
         var rock = Assert.IsType<EntityScriptProxy>(revisit.EntityByRecord(Rock));
         int falseChecks = 0;
@@ -259,6 +237,12 @@ public sealed class Overworld20BombProbeTests(ITestOutputHelper output)
         Assert.Empty(arc.SkippedOrExceeded);
         Assert.Contains(arc.Trace, t => t is { Slot: B, ProgramStart: MapPc, Pc: MapPc, Opcode: 0xbd });
         Assert.Contains(arc.Trace, t => t is { Slot: C, ProgramStart: RockPc, Pc: PredicatePc, Opcode: 0x95 });
+        if (site == Panel6)
+        {
+            Assert.Equal(new[] { (B, MapPc), (B, 168), (B, 548), (B, 576), (C, RockPc) },
+                arc.Trace.Where(t => t.Slot is B or C).Select(t => (t.Slot, t.ProgramStart)).Distinct());
+        }
+
         Assert.All(frames, frame => Assert.Equal((10, 0), (frame.Health, frame.Herbs)));
         Assert.Equal(native ? 0 : 2 * takes.Length, arc.Trace.Count(t => t.Slot == F));
         bool IsPanelTake(ArcInstruction t) => t.Slot == F && t.ProgramStart == site.Pc

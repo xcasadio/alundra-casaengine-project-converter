@@ -782,6 +782,13 @@ Faire du `.yarn` la seule source d'auteur des dialogues et remplacer les événe
 - Garder le différentiel permanent du record 5 et les deux régressions autonomes. Build et régressions ciblées après retrait ; procédure reproductible, recette en jeu en attente. Proposer le port seul uniquement si le différentiel est concluant.
 - Validation : les empreintes des deux visites concordent hors du seul F aux trois prises ; les quatre racines B, dont `B:130 @168`, et `C:129` restent tracées. Naissance à 427, fin de C à 444, herbe retombée sans collecte ni perte de PV, 406 prédicats faux à la revisite. Après retrait, l'attente native échoue sur 668/671 ; build et 402 tests ciblés réussis sans elle. [Procédure et limites](../../docs/event-entry-census.md#t2279--différentiel-natiflegacy-du-record-6-de-la-carte-20). Port du seul F proposé séparément ; recette en jeu en attente.
 
+#### 🧪 T2.2.80 — Porter uniquement le F du record 6 de la carte 20
+
+- Départ `7d6e3069`. Activer seulement `20/Entities/6/F:130 → Shared_S046` (`0x2E`, mode 0 sans rotation).
+- Comparer les visites dans un build avec `ArcRun`, sans variable d'attente ni nouveau crochet. Exclure seulement le F cible aux trois prises, garder les quatre B et `C:129`, le relais nord et la revisite sans bombe. Vérifier l'absence de contact/latch des records 5 et 7 dans ce parcours et conserver les autres régressions.
+- Build et régressions ciblées, recomptage des exclusions, procédure et recette en jeu en attente. Identifier seulement une approche candidate du record 7, sans l'exercer ni l'activer.
+- Validation : build et 401 tests ciblés réussis. Comparaison directe concordante hors du seul F aux trois prises, avec les quatre B et `C:129` tracés, retombée sans collecte ni perte de PV et 406 prédicats faux à la revisite. Aucun contact/latch des records 5 et 7 dans le parcours du 6. 26 natifs sur 56, 30 exclusions exactes. [Procédure et limites](../../docs/event-entry-census.md#t2280--seul-le-f-du-record-6-de-la-carte-20-devient-natif). Pose candidate `(588,552,400)` à l'est du record 7, non exercée ; recette en jeu en attente.
+
 ### ⏳ T2.3 — Porter les comportements IA restants par famille
 
 - Objectif : remplacer la part d'IA qui dépend encore des programmes PSX, sans réécrire les handlers natifs qui conviennent.

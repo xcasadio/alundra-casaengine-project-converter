@@ -36,6 +36,7 @@ T2.2.76 : [différentiel du record 5 de la carte 20](../docs/event-entry-census.
 T2.2.77 : [seul le F du record 5 de la carte 20 devient natif](../docs/event-entry-census.md#t2277--seul-le-f-du-record-5-de-la-carte-20-devient-natif) ; différentiel permanent, 25 natifs sur 56 et 31 exclusions. Recette en jeu en attente (🧪) ; approche sud du record 6 mesurée sur l'export, non exercée.
 T2.2.78 : [record 6 de la carte 20 qualifié au pad](../docs/event-entry-census.md#t2278--qualification-au-pad-du-record-6-de-la-carte-20) avant/après le relais nord et sur revisite sans bombe ; toujours interprété, différentiel distinct proposé, recette en jeu en attente (🧪).
 T2.2.79 : [différentiel du record 6 de la carte 20](../docs/event-entry-census.md#t2279--différentiel-natiflegacy-du-record-6-de-la-carte-20) concluant hors du seul F, dont le tuple temporaire est retiré ; port distinct proposé, recette en jeu en attente (🧪).
+T2.2.80 : [seul le F du record 6 de la carte 20 devient natif](../docs/event-entry-census.md#t2280--seul-le-f-du-record-6-de-la-carte-20-devient-natif) ; différentiel permanent, 26 natifs sur 56 et 30 exclusions. Recette en jeu en attente (🧪) ; approche depuis l'est du record 7 mesurée sur l'export, non exercée.
 
 | Fichier | Sujet | Reste à faire |
 |---|---|---|

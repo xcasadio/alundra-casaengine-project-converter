@@ -4200,6 +4200,9 @@ hors des seules instructions F cibles aux prises.
 
 ### Rejouer les deux builds sans livrer le tuple du record 6
 
+Cette procédure historique s'applique à `7d6e3069`. Sur la branche
+actuelle, utiliser le
+[différentiel permanent de T2.2.80](#t2280--seul-le-f-du-record-6-de-la-carte-20-devient-natif).
 Reprendre `$export` de T2.2.57. Mesurer d'abord le legacy :
 
 ```powershell
@@ -4255,6 +4258,73 @@ retraite n'est pas un bug confirmé en jeu. Garder la capture de
 T2.2.73–78 : trajets et entrées, volume et état de l'herbe,
 collecte ou retombée, contrôle et trace de C. Aucun jeu ni éditeur
 lancé.
+
+## T2.2.80 : seul le F du record 6 de la carte 20 devient natif
+
+Seul `20/Entities/6/F:130 → Shared_S046` rejoint le sélecteur
+(`0x2E`, mode 0 sans rotation). Le rapprochement de
+[T2.2.56](#t2256--seul-le-f-du-panneau-de-la-carte-4-devient-natif)
+sur les 483 cartes confirme **26 natifs sur 56 et 30 exclusions
+exactes**, tuples et opérandes compris. Seule l'exclusion du
+record 6 est retirée. Le record 5 demeure natif et son
+différentiel reste distinct ; le record 7 et les autres cartes
+gardent leur dispatch.
+
+### Rejouer le différentiel permanent dans un seul build
+
+Avec `$export` de T2.2.57 en lecture seule :
+
+```powershell
+dotnet build .\alundra-casaengine-project-converter.slnx --nologo -v:q --no-restore -clp:ErrorsOnly
+if ($LASTEXITCODE) { throw 'Compilation échouée' }
+dotnet test .\Alundra.Tests --no-build -e "ALUNDRA_DIALOGUE_TEST_EXPORT=$export" `
+    --filter 'FullyQualifiedName~Overworld20BombProbeTests' --logger 'console;verbosity=detailed'
+```
+
+Le natif utilise le vrai dispatch par défaut ; le banc désactive
+la famille avant le premier tick des seules visites legacy avec
+`ArcRun.ConfigureImmediateDialogueDispatch`, sans nouveau
+crochet ni variable d'attente. Il exige `0x0D @668` et
+`0xFF @671` aux trois prises legacy, et aucune trace F aux prises
+natives. La comparaison directe des traces et de leurs ticks
+retire seulement ces deux instructions aux prises.
+`B:129 @28`, `B:130 @168`, `B:131 @548`, `B:132 @576`
+et `C:129 @608` restent tracés et comparés. Aucun contact ni
+latch des records 5 et 7 dans le parcours du record 6.
+
+Les prises à 5/450/5 conservent le contact et le latch, la
+page, la direction 0, `MenuOpen` plutôt que `MessageBox`,
+les fermetures à 136/581/136 et le contrôle libre au tick
+suivant. Après libération à 181 puis 30 ticks nord, la détection,
+la naissance et la fin de C restent à 402/427/444 ; l'herbe
+est au sol à l'échantillon 445 et reste présente après la
+lecture. Ni collecte ni perte de PV dans les deux modes ;
+406 prédicats faux à la revisite sans bombe. Le build et
+les **401 tests ciblés** du même filtre que T2.2.79 passent.
+Les régressions autonomes restent distinctes : collecte en
+vol et C non terminé dans le passif sans retraite, retombée
+sans collecte avec la retraite nord.
+
+**Recette en jeu en attente (🧪).** Rejoindre à pied le record 6
+depuis une vraie entrée, le lire et le fermer au pad. Rejoindre
+la bande du relais, lancer vers l'est et reculer au nord ;
+relever la séparation des volumes, la retombée ou la collecte,
+les PV et la trace de C si disponible. Relire le record 6 puis
+revenir après une vraie transition sans autre bombe. Le banc
+fournit les poses et reconstruit la revisite : trajet continu,
+transition, collecte et rendu restent à vérifier. La collecte
+anticipée dans le passif n'est pas un bug confirmé en jeu ;
+conserver la capture de T2.2.73–78 en cas d'écart.
+
+**Approche candidate non exercée :** le record 7
+(`20/Entities/7/F:131 @672`, `0D 2F 00 FF`) est exporté à
+`(564,552,400)`. Les cellules `(23,34)` et `(24,34)`
+d'`AlundraCells` ont un sol plat à Z=400, sans blocage ni
+propriété de sol. La pose fournie candidate `(588,552,400)`
+permet de mesurer, dans un autre lot, une approche depuis l'est
+vers l'ouest. L'accès depuis l'entrée, le contact et le latch
+restent à prouver. Aucun essai ou activation du record 7,
+aucun jeu ni éditeur lancé.
 
 ## Reproduire sans publier le rapport brut
 
