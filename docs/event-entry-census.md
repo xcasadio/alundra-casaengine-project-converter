@@ -243,10 +243,64 @@ indique l’octet local complet, identique dans les deux slots C et F.
 La fixture paramétrée rejoue refus, reprise et revisite pour chacun
 des nouveaux propriétaires. Les tests de repli couvrent les voisins,
 un tuple admissible hors lot et un tuple sur une carte à naissance
-non résolue. Reste donc **5 admissibles et 10 exclus** dans cette famille.
+non résolue. À la fin de T2.2.17, il restait **5 admissibles et 10 exclus**
+dans cette famille.
 La famille 168 et les ports 389 sont inchangés. Les décomptes sont
 statiques, pas des taux de couverture gameplay. La recette en jeu reste
 à faire pour chaque nouveau propriétaire et le compagnon reste requis.
+
+## T2.2.18 : bilan de la famille
+
+Sur la carte 299, les cinq paires ont été relues dans l’export autorisé :
+mêmes cibles de boucle et points de reprise, même flag temporaire dans
+F et dans les deux accès de C, boîte de message locale. Le catalogue
+pointe vers les nœuds Yarn attendus, sans commande, marqueur de flag ni
+choix dans ces nœuds. Seules les cinq gardes du calque `Entities` sont
+ajoutées ; le comportement C# partagé reste identique.
+
+| Record | Octets locaux C / F | Offsets d’entrée C / F | Flag temporaire / nœud local |
+| --- | --- | --- | --- |
+| 0 | 129 / 129 | 40 / 152 | 0 / 0 |
+| 1 | 130 / 130 | 56 / 160 | 1 / 1 |
+| 2 | 131 / 131 | 72 / 168 | 2 / 2 |
+| 4 | 133 / 133 | 104 / 184 | 4 / 4 |
+| 6 | 135 / 135 | 136 / 200 | 6 / 6 |
+
+**Delta : +5 propriétaires / +10 références natives.** Le bilan de la
+famille est de **20 propriétaires natifs sur 20 admissibles**
+(40 références C/F), sur 30 correspondances de graphe recensées. Les dix
+autres (20 références) restent en legacy sur les cartes 253, 259, 260
+et 295 : leurs corps correspondent, mais des sites de naissance sur
+ces cartes ne sont pas résolus. Leur traitement demanderait une preuve
+des cibles et de l’éligibilité réelle au chargement et à la naissance,
+pas une garde élargie. Les tests exercent les deux slots de chacun de
+ces dix propriétaires, les mauvais records et octets, ainsi que le
+différentiel des deux slots de chaque nouvelle paire. La carte 299
+compte **10 références natives sur 14 recensées**, pas une fermeture
+complète ni une preuve de couverture gameplay. Le compagnon reste requis.
+
+**Recette en jeu non exécutée (🧪).** Pour chacun des cinq records,
+vérifier le spawn et l’absence de dialogue sans interaction. Interagir :
+l’acteur s’oriente et seul son dialogue s’ouvre ; le héros ne retrouve
+le contrôle qu’à la fermeture. Si une boîte est déjà occupée, vérifier
+la nouvelle tentative après sa libération, sans rejouer l’orientation.
+Répéter après fermeture, puis après sortie et retour sur la carte :
+aucune demande antérieure ne doit déclencher le dialogue.
+
+### Prochain lot indépendant proposé
+
+Le même relevé dans les 748 paires locales trouve deux correspondances au
+graphe avec **pause d’un tick à la place de l’orientation** : carte 299,
+`Entities/3/C:132` et `F:132`, puis `Entities/5/C:134` et `F:134`. Leurs
+corps, flags temporaires distincts (3 et 5) et nœuds locaux ont été
+reconfirmés, sans site dynamique recensé sur la carte. F verrouille
+puis pose le flag ; C le consomme et rend la main **avant** la première
+tentative d’ouverture. Au prochain tick C éligible, il reprend
+directement à l’ouverture (respectivement offsets 95 et 127), sans
+retenter le flag ni changer la direction. Ensuite, les deux reprises
+sur boîte occupée puis sur fermeture sont distinctes. Ce lot pourrait
+traiter les quatre références restantes de la 299 sans dépendre de la
+résolution des naissances sur les autres cartes. Il n’est pas commencé.
 
 ## Reproduire sans publier le rapport brut
 
@@ -335,7 +389,7 @@ try {
 dotnet test .\Alundra.Tests\Alundra.Tests.csproj --no-build --filter '(FullyQualifiedName~CloseGatedDialogueTests|FullyQualifiedName~Map168InteractionTests|FullyQualifiedName~ShipIntroTests|FullyQualifiedName~ShipSailorInteractionTests|FullyQualifiedName~Sailor12PilotTests|FullyQualifiedName~EventTranslatorTests|FullyQualifiedName~DialogueOpcodeDispatchTests|FullyQualifiedName~DialogueSpeakerOpcodeTests)&FullyQualifiedName!~Corpus_The31Sites&FullyQualifiedName!~Choice_0x44_First'
 ```
 
-Pour contrôler les propriétaires T2.2.16–T2.2.17, relancer `--census` avec
+Pour contrôler les propriétaires T2.2.16–T2.2.18, relancer `--census` avec
 les ID du tableau comme avec `168` ci-dessus. Comparer les références C/F
 puis suivre séparément chaque corps avec les tailles d’instructions du
 dépôt, jusqu’à la fin de F et au saut arrière de C. Vérifier les deux

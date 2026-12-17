@@ -250,6 +250,13 @@ Faire du `.yarn` la seule source d'auteur des dialogues et remplacer les événe
 - Commit : `feat(gameplay): extend close-gated dialogue coverage`
 - Note de validation : [recensement complet, delta et exclusions](../../docs/event-entry-census.md#t2217--extension-bornée-et-reste-de-la-famille). Build réussi ; 293 tests synthétiques ciblés réussis, dont un différentiel par propriétaire. 15 des 20 propriétaires admissibles sont natifs ; restent cinq admissibles hors lot et dix correspondances exclues par le critère dynamique. Recette en jeu en attente ; compagnon conservé, T2.2 ouvert et T2.3 non commencé.
 
+#### 🧪 T2.2.18 — Porter les cinq paires admissibles restantes de la famille
+
+- Tuples exacts, carte `299`, calque `Entities` : `0/C:129 F:129`, `1/C:130 F:130`, `2/C:131 F:131`, `4/C:133 F:133`, `6/C:135 F:135`. Corps, flag et dialogue local reconfirmés dans l'export autorisé en lecture seule.
+- Réutiliser le comportement et la fixture T2.2.16. Vérifier les deux slots par propriétaire, les mauvais records/octets et les dix correspondances exclues. Ne porter ni les records 3 et 5 ni aucune autre famille ; garder le compagnon.
+- Commit : `feat(gameplay): complete eligible close-gated dialogue coverage`
+- Note de validation : [bilan, recette et lot distinct proposé](../../docs/event-entry-census.md#t2218--bilan-de-la-famille). Build réussi ; 324 tests synthétiques ciblés réussis, dont les deux slots des dix propriétaires exclus. 20 propriétaires admissibles natifs, dix exclus toujours legacy ; 10 références sur 14 natives en 299. Recette en jeu en attente ; compagnon conservé, T2.2 ouvert et T2.3 non commencé.
+
 ### ⏳ T2.3 — Porter les comportements IA restants par famille
 
 - Objectif : remplacer la part d'IA qui dépend encore des programmes PSX, sans réécrire les handlers natifs qui conviennent.
