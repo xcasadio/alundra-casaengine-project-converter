@@ -1,6 +1,7 @@
 #nullable enable
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using Alundra.Dialogues;
 using Alundra.Entities;
 using Alundra.Events;
@@ -22,13 +23,16 @@ public sealed class TemporaryInteractionSignalTests
     private const string NeighborDialogue = "Shared_S000";
     private const uint OtherControl = GameState.PlayerControlBits.ForcedWeapon, Lock = GameState.PlayerControlBits.ControlLocked;
     private const uint Neighbor = 1u << 7;
+    private const uint ChurchSceneSignal = 1u << 1;
 
     [Theory]
+    [InlineData(135, 28, 139, 135, 3, 127)]
     [InlineData(162, 4, 131, 130, 3, 2)]
     [InlineData(162, 13, 135, 134, 13, 7)]
     [InlineData(169, 0, 131, 129, 0, 4)]
     [InlineData(170, 3, 131, 132, 0, 0)]
     [InlineData(175, 1, 131, 130, 1, 2)]
+    [InlineData(176, 13, 131, 133, 13, 10)]
     [InlineData(183, 3, 135, 132, 8, 0)]
     [InlineData(183, 13, 136, 136, 13, 7)]
     [InlineData(194, 0, 129, 129, 0, 0)]
@@ -58,9 +62,11 @@ public sealed class TemporaryInteractionSignalTests
     public void NativePairMatchesLegacyThroughCloseAndMapReentry(
         int map, int record, int tickProgram, int interactProgram, int flag, int node)
     {
-        var legacy = new Scene(false, map, record, tickProgram, interactProgram, flag, node);
-        var native = new Scene(true, map, record, tickProgram, interactProgram, flag, node);
+        bool useProducer = map is 135 or 176;
+        var legacy = new Scene(false, map, record, tickProgram, interactProgram, flag, node, useProducer: useProducer);
+        var native = new Scene(true, map, record, tickProgram, interactProgram, flag, node, useProducer: useProducer);
         Scene[] scenes = [legacy, native];
+        PrepareActor(arm: true);
         OnBoth(s =>
         {
             s.GameState.PlayerControlFlags = OtherControl;
@@ -77,9 +83,10 @@ public sealed class TemporaryInteractionSignalTests
             s.Actor.BlockedByEntity = new Entity();
             s.OfferInteraction();
         });
+        int callsBeforeBlockedTick = native.Runner.ScriptRunCount;
         Step(C);
         Assert.Empty(legacy.Trace);
-        Assert.Equal(1, native.Runner.ScriptRunCount);
+        Assert.Equal(callsBeforeBlockedTick, native.Runner.ScriptRunCount);
         Assert.Equal((1, 2, 3, 4, 5), native.PlayerForces);
         Assert.False(native.Requested);
 
@@ -112,9 +119,9 @@ public sealed class TemporaryInteractionSignalTests
 
         OnBoth(s =>
         {
-            if (map == 162)
+            if (map is 135 or 162)
             {
-                s.RunNeighborBirthEvent();
+                s.RunNeighborEvent();
             }
             else
             {
@@ -159,7 +166,7 @@ public sealed class TemporaryInteractionSignalTests
         Assert.Equal((C, WaitPc), legacy.Trace[^1]);
         Assert.Equal(OtherControl, native.GameState.PlayerControlFlags);
         Assert.False(native.Requested);
-        Assert.Equal(Neighbor, native.GameState.GetFlag(0x8007));
+        Assert.Equal(Neighbor | (map == 135 ? ChurchSceneSignal : 0), native.GameState.GetFlag(0x8007));
         Assert.Equal(1u << flag, native.GameState.GetFlag((uint)flag));
 
         OnBoth(s => s.OfferInteraction());
@@ -170,9 +177,10 @@ public sealed class TemporaryInteractionSignalTests
         Assert.Equal(OtherControl, native.GameState.PlayerControlFlags);
 
         OnBoth(s => s.GameState.InstallForMapEntry());
-        legacy = new Scene(false, map, record, tickProgram, interactProgram, flag, node, legacy.GameState);
-        native = new Scene(true, map, record, tickProgram, interactProgram, flag, node, native.GameState);
+        legacy = new Scene(false, map, record, tickProgram, interactProgram, flag, node, legacy.GameState, useProducer);
+        native = new Scene(true, map, record, tickProgram, interactProgram, flag, node, native.GameState, useProducer);
         scenes = [legacy, native];
+        PrepareActor(arm: false);
         Step(C);
         Assert.Equal(new[] { (C, 0), (C, WaitPc) }, legacy.Trace);
         Assert.False(native.Requested);
@@ -192,6 +200,31 @@ public sealed class TemporaryInteractionSignalTests
         Step(C);
         Assert.Equal((C, WaitPc), legacy.Trace[^1]);
         Assert.Equal(OtherControl, native.GameState.PlayerControlFlags);
+
+        void PrepareActor(bool arm)
+        {
+            if (!useProducer)
+            {
+                return;
+            }
+
+            OnBoth(s =>
+            {
+                if (arm)
+                {
+                    s.SetBirthGate();
+                }
+
+                s.RunProducer(51, 59);
+                Assert.Equal(EntityStatus.Loaded, s.Actor.Status);
+                Assert.True(s.Actor.JoinsBirthTick);
+                s.Step();
+                Assert.Equal(EntityStatus.Normal, s.Actor.Status);
+                Assert.Equal(1, s.Runner.SpriteEventRunCount);
+                Assert.Equal(0, s.Runner.NativeHandlerRunCount);
+                Assert.Empty(s.Trace);
+            });
+        }
 
         void OnBoth(Action<Scene> action)
         {
@@ -218,6 +251,69 @@ public sealed class TemporaryInteractionSignalTests
                 Assert.Equal(new[] { (F, TriggerPc), (F, 27), (F, 28) }, legacy.Trace);
             }
         }
+    }
+
+    [Theory]
+    [InlineData(135, 28, 139, 135, 3, 127)]
+    [InlineData(176, 13, 131, 133, 13, 10)]
+    public void BirthIsGatedAndCannotRepeatUntilTheProducerRearms(
+        int map, int record, int tickProgram, int interactProgram, int flag, int node)
+    {
+        var legacy = new Scene(false, map, record, tickProgram, interactProgram, flag, node, useProducer: true);
+        var native = new Scene(true, map, record, tickProgram, interactProgram, flag, node, useProducer: true);
+        Scene[] scenes = [legacy, native];
+        Pass(0, 0, 0);
+        foreach (var scene in scenes)
+        {
+            scene.SetBirthGate();
+        }
+
+        Pass(51, 59, 0); // Completed B will not retry after the flag changes in bounds.
+        Pass(52, 59, 0);
+        Assert.Empty(native.Trace);
+        Pass(51, 59, 1);
+        var first = native.Actor;
+        if (map == 135)
+        {
+            Assert.Equal((12 << 16, 34 << 16, 8 << 16), (first.PosX, first.PosY, first.PosZ));
+        }
+
+        foreach (var scene in scenes)
+        {
+            scene.Step();
+            Assert.Equal(EntityStatus.Normal, scene.Actor.Status);
+        }
+
+        Pass(0, 0, 1);
+        Pass(51, 59, 1);
+        Pass(51, 60, 1);
+        Assert.Empty(native.Trace);
+        Pass(0, 0, 2);
+        Pass(0, 0, 2);
+        Assert.Same(first, native.Actor);
+        Assert.Equal(EntityStatus.Normal, first.Status);
+        Assert.NotSame(first, native.Spawned[^1]);
+        Assert.Equal(EntityStatus.Loaded, native.Spawned[^1].Status);
+        Assert.True(native.Spawned[^1].JoinsBirthTick);
+
+        void Pass(int x, int y, int count)
+        {
+            foreach (var scene in scenes)
+            {
+                scene.RunProducer(x, y);
+                Assert.Equal(count, scene.Spawned.Count(e => e.EntityRefId == record));
+                Assert.Equal(map == 135 ? count : 0, scene.Spawned.Skip(1).Count(e => e.EntityRefId == 0));
+                Assert.False(scene.Requested);
+                Assert.Equal(0u, scene.GameState.PlayerControlFlags);
+            }
+
+            Assert.Equal(legacy.Trace, native.Trace);
+            Assert.Equal(Snapshot(legacy), Snapshot(native));
+        }
+
+        static IEnumerable<(int, EntityStatus, bool, int, int, int, int, int)> Snapshot(Scene scene) =>
+            scene.Spawned.Skip(1).Select(e =>
+                (e.EntityRefId, e.Status, e.JoinsBirthTick, e.ProgramIndexes[C], e.ProgramIndexes[F], e.PosX, e.PosY, e.PosZ));
     }
 
     [Theory]
@@ -253,6 +349,15 @@ public sealed class TemporaryInteractionSignalTests
 
     [Theory]
     [InlineData(8, 9, 130, 131)]
+    [InlineData(135, 1, 130, 129)]
+    [InlineData(135, 2, 131, 129)]
+    [InlineData(135, 3, 132, 129)]
+    [InlineData(135, 4, 133, 129)]
+    [InlineData(135, 5, 132, 129)]
+    [InlineData(135, 6, 133, 129)]
+    [InlineData(135, 0, 139, 135)]
+    [InlineData(135, 28, 135, 139)]
+    [InlineData(135, 28, 11, 7)]
     [InlineData(162, 0, 132, 131)]
     [InlineData(162, 1, 133, 132)]
     [InlineData(162, 2, 134, 133)]
@@ -261,6 +366,9 @@ public sealed class TemporaryInteractionSignalTests
     [InlineData(169, 0, 129, 131)]
     [InlineData(170, 3, 132, 131)]
     [InlineData(175, 1, 130, 131)]
+    [InlineData(176, 14, 131, 133)]
+    [InlineData(176, 13, 133, 131)]
+    [InlineData(176, 13, 3, 5)]
     [InlineData(183, 3, 132, 135)]
     [InlineData(194, 1, 130, 130)]
     [InlineData(195, 3, 132, 132)]
@@ -272,37 +380,96 @@ public sealed class TemporaryInteractionSignalTests
     [InlineData(377, 0, 1, 1)]
     public void SwappedOctetsAndUnportedPairsStayInterpreted(int map, int record, int tickProgram, int interactProgram)
     {
-        var scene = new Scene(true, map, record, tickProgram, interactProgram, 0, 0);
+        var scene = new Scene(true, map, record, tickProgram, interactProgram, map == 135 ? 1 : 0, 0);
         scene.Step();
         Assert.Equal((C, 0), scene.Trace[0]);
         scene.OfferInteraction();
         scene.Step();
         Assert.Equal((F, TriggerPc), scene.Trace[0]);
+        Assert.True(scene.Requested);
+    }
+
+    [Fact]
+    public void ChurchRecord7StillUsesSpriteCAndLegacyFWithoutRequestingThePortedDialogue()
+    {
+        foreach (bool native in new[] { false, true })
+        {
+            var scene = new Scene(native, 135, 7, 128, 129, 1, 0);
+            scene.Step();
+            Assert.Equal(1, scene.Runner.SpriteEventRunCount);
+            Assert.Equal(0, scene.Runner.NativeHandlerRunCount);
+            Assert.Empty(scene.Trace);
+            scene.OfferInteraction();
+            scene.Step();
+            Assert.Equal(new[] { (F, TriggerPc), (F, 27), (F, 28) }, scene.Trace);
+            Assert.Equal(ChurchSceneSignal, scene.GameState.GetFlag(0x8003));
+            Assert.Empty(scene.Opens);
+        }
     }
 
     private sealed class Scene : IScriptHost, IEntityWorldContext
     {
         private readonly uint _temporaryFlag;
         private readonly List<EntityScriptProxy> _spawned;
+        private readonly (int Record, int TickProgram, int InteractProgram) _owner;
+        private readonly MapEvent? _producer;
+        private readonly uint _birthGate;
+        private EntityScriptProxy? _actor;
         private int _neighborDialogueOpens;
 
-        public Scene(bool native, int map, int record, int tickProgram, int interactProgram, int flag, int node, GameState? gameState = null)
+        public Scene(bool native, int map, int record, int tickProgram, int interactProgram, int flag, int node,
+            GameState? gameState = null, bool useProducer = false)
         {
             GameState = gameState ?? new GameState();
             _temporaryFlag = 0x8000u | (uint)flag;
-            Actor = new EntityScriptProxy { ScriptHost = this, Status = EntityStatus.Normal, EntityRefId = record, ForceX = 91, TargetDirection = 15 };
-            Actor.ProgramIndexes[C] = tickProgram;
-            Actor.ProgramIndexes[F] = interactProgram;
-            _spawned = [Player, Actor];
-            int count = Math.Max(Math.Max(tickProgram & 0x7f, interactProgram & 0x7f), NeighborEventProgram & 0x7f) + 1;
+            _owner = (record, tickProgram, interactProgram);
+            _spawned = [Player];
+            if (!useProducer)
+            {
+                _actor = CreateActor(EntityStatus.Normal);
+                _spawned.Add(_actor);
+            }
+
+            bool churchNeighbor = useProducer && map == 135;
+            bool useNeighborEvent = churchNeighbor || map == 162;
+            int producerProgram = useProducer ? (map == 135 ? 129 : 137) : 0;
+            int count = Math.Max(Math.Max(tickProgram & 0x7f, interactProgram & 0x7f),
+                Math.Max(NeighborEventProgram & 0x7f, producerProgram & 0x7f)) + 1;
             var ends = new int[count];
             var triggers = new int[count];
             Array.Fill(ends, EndPc);
             Array.Fill(triggers, TriggerPc);
             var mapEvents = (int[])ends.Clone();
-            if (map == 162)
+            if (useNeighborEvent)
             {
                 mapEvents[NeighborEventProgram & 0x7f] = BirthPc;
+            }
+
+            // Synthetic bodies with extra no-ops and distinct offsets.
+            int[] neighbor = churchNeighbor
+                ? [0x43, 0, 0x05, 1, 0x80, 0x0D, 0, 1, 0xFF]
+                : [0x01, 0x2D, 0, 0x2D, 1, 0x2D, 2, 0x0D, 0, 1, 0xFF];
+            int[] codes =
+            [
+                0x01, 0x36, flag, 0x80, 0x00, 0x06, flag, 0x80, 0x10, 0x27, 0x59, 0x81, 0, 0x01,
+                0x0D, 0x80 | node, 1, 0x39, 0x11, 0x02, 238, 255, 0xFF, 0xFF,
+                0x05, flag, 0x80, 0x01, 0xFF, 0xFF,
+                .. neighbor,
+            ];
+            if (useProducer)
+            {
+                _birthGate = map == 135 ? 203u : 1660u;
+                _producer = new MapEvent
+                {
+                    Id = map == 135 ? 0 : 8, X2 = 51, Y2 = 59,
+                    ProgramBMap = producerProgram, OriginalProgramBMap = producerProgram,
+                };
+                int[] births = map == 135
+                    ? [0x2D, 0, 0x8A, record, 12, 0, 34, 0, 8, 0, 0x00]
+                    : [0x2D, record];
+                mapEvents[producerProgram & 0x7f] = codes.Length;
+                codes = [.. codes, 0x01, 0x31, (int)(_birthGate & 255), (int)(_birthGate >> 8),
+                    5 + births.Length, 0, .. births, 0xFF];
             }
 
             string localNode = $"M{map}_S{node:000}";
@@ -315,26 +482,23 @@ public sealed class TemporaryInteractionSignalTests
                 EventCodesDTable = ends,
                 EventCodesETable = ends,
                 EventCodesFTable = triggers,
-                // Synthetic bodies with extra no-ops and distinct offsets.
-                Codes =
-                [
-                    0x01, 0x36, flag, 0x80, 0x00, 0x06, flag, 0x80, 0x10, 0x27, 0x59, 0x81, 0, 0x01,
-                    0x0D, 0x80 | node, 1, 0x39, 0x11, 0x02, 238, 255, 0xFF, 0xFF,
-                    0x05, flag, 0x80, 0x01, 0xFF, 0xFF,
-                    0x01, 0x2D, 0, 0x2D, 1, 0x2D, 2, 0x0D, 0, 1, 0xFF,
-                ],
+                Codes = codes,
             }, GameState, this)
             {
                 TemporaryInteractionDialoguesEnabled = native,
                 MapDialogueAsset = DialogueTestAssets.SinglePage("Fixture", "Synthetic", localNode),
-                SharedDialogueAsset = map == 162 ? DialogueTestAssets.SinglePage("Neighbor", "Synthetic", NeighborDialogue) : null,
+                SharedDialogueAsset = useNeighborEvent ? DialogueTestAssets.SinglePage("Neighbor", "Synthetic", NeighborDialogue) : null,
             };
             Runner.TraceSink = step => Trace.Add((step.ProgramSlot, step.CodeIndex));
             Dialogue = new FakeDialogueDirector
             {
                 OnOpenSpeaker = speaker =>
                 {
-                    if (!ReferenceEquals(Player, speaker))
+                    if (churchNeighbor && speaker?.EntityRefId == 0)
+                    {
+                        Assert.Same(_spawned.First(e => e.EntityRefId == 0 && !e.IsPlayer), speaker);
+                    }
+                    else if (!ReferenceEquals(Player, speaker))
                     {
                         Assert.Same(Actor, speaker);
                         Attempts.Add((Requested, GameState.PlayerControlFlags, Actor.TargetDirection, Player.TargetAnimationId));
@@ -362,8 +526,9 @@ public sealed class TemporaryInteractionSignalTests
         public EventProgramRunner Runner { get; }
         IEventProgramRunner IScriptHost.Runner => Runner;
         public GameState GameState { get; }
-        public EntityScriptProxy Actor { get; }
-        public EntityScriptProxy Player { get; } = new() { IsPlayer = true, PosY = 0x100000, TargetAnimationId = 42 };
+        public EntityScriptProxy Actor => _actor ?? throw new InvalidOperationException("The fixture's owner has not been born.");
+        public IReadOnlyList<EntityScriptProxy> Spawned => _spawned;
+            public EntityScriptProxy Player { get; } = new() { IsPlayer = true, EntityRefId = -1, PosY = 0x100000, TargetAnimationId = 42 };
         public FakeDialogueDirector Dialogue { get; }
         public List<(bool Requested, uint Control, uint Facing, uint Animation)> Attempts { get; } = new();
         public List<(string? Node, int Mode, bool Requested, uint Control)> Opens { get; } = new();
@@ -400,7 +565,18 @@ public sealed class TemporaryInteractionSignalTests
             Actor.TickPrograms();
         }
 
-        public void RunNeighborBirthEvent()
+        public void SetBirthGate() => GameState.AddFlag(_birthGate, 1u << (int)(_birthGate & 31));
+
+        public void RunProducer(int tileX, int tileY)
+        {
+            Player.TileX = tileX;
+            Player.TileY = tileY;
+            Trace.Clear();
+            WorldProxy.RunMapEventsPass(Player, [_producer ?? throw new InvalidOperationException("No fixture producer.")],
+                Runner, GameState.PlayerControlFlags);
+        }
+
+        public void RunNeighborEvent()
         {
             var mapEvent = new MapEvent
             {
@@ -410,13 +586,20 @@ public sealed class TemporaryInteractionSignalTests
             Trace.Clear();
             WorldProxy.RunMapEventsPass(Player, [mapEvent], Runner, GameState.PlayerControlFlags);
             Assert.All(Trace, step => Assert.Equal(B, step.Slot));
-            Assert.Equal(5, _spawned.Count);
-            for (var i = 0; i < 3; i++)
+            if (_producer == null)
             {
-                var newborn = _spawned[i + 2];
-                Assert.Equal(i, newborn.EntityRefId);
-                Assert.Equal(EntityStatus.Loaded, newborn.Status);
-                Assert.True(newborn.JoinsBirthTick);
+                Assert.Equal(5, _spawned.Count);
+                for (var i = 0; i < 3; i++)
+                {
+                    var newborn = _spawned[i + 2];
+                    Assert.Equal(i, newborn.EntityRefId);
+                    Assert.Equal(EntityStatus.Loaded, newborn.Status);
+                    Assert.True(newborn.JoinsBirthTick);
+                }
+            }
+            else
+            {
+                Assert.Equal(ChurchSceneSignal, GameState.GetFlag(0x8001) & ChurchSceneSignal);
             }
 
             Assert.Equal(1, _neighborDialogueOpens);
@@ -426,9 +609,28 @@ public sealed class TemporaryInteractionSignalTests
         EntityScriptProxy IEntityWorldContext.SpawnEntityByRecordId(EntityScriptProxy logicEntity, int entityRecordId)
         {
             Assert.Same(Player, logicEntity);
-            var newborn = new EntityScriptProxy { EntityRefId = entityRecordId, Status = EntityStatus.Loaded };
+            bool isOwnerBirth = _producer != null && entityRecordId == _owner.Record;
+            var newborn = isOwnerBirth
+                ? CreateActor(EntityStatus.Loaded)
+                : new EntityScriptProxy { EntityRefId = entityRecordId, Status = EntityStatus.Loaded };
+            if (isOwnerBirth)
+            {
+                _actor ??= newborn;
+            }
+
             _spawned.Add(newborn);
             return newborn;
+        }
+
+        private EntityScriptProxy CreateActor(EntityStatus status)
+        {
+            var actor = new EntityScriptProxy
+            {
+                ScriptHost = this, Status = status, EntityRefId = _owner.Record, ForceX = 91, TargetDirection = 15,
+            };
+            actor.ProgramIndexes[C] = _owner.TickProgram;
+            actor.ProgramIndexes[F] = _owner.InteractProgram;
+            return actor;
         }
 
         void IEntityWorldContext.SetForcedCameraLookAt(int x, int y, int z) => throw new NotSupportedException();

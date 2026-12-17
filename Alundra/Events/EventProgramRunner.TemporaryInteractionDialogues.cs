@@ -21,11 +21,13 @@ public sealed partial class EventProgramRunner
 
         return (_document?.MapIndex, owner.EntityRefId, slot, owner.ProgramIndexes[slot]) switch
         {
+            (135, 28, Tick, 139) or (135, 28, Interact, 135) => new(0x8003, 127),
             (162, 4, Tick, 131) or (162, 4, Interact, 130) => new(0x8003, 2),
             (162, 13, Tick, 135) or (162, 13, Interact, 134) => new(0x800D, 7),
             (169, 0, Tick, 131) or (169, 0, Interact, 129) => new(0x8000, 4),
             (170, 3, Tick, 131) or (170, 3, Interact, 132) => new(0x8000, 0),
             (175, 1, Tick, 131) or (175, 1, Interact, 130) => new(0x8001, 2),
+            (176, 13, Tick, 131) or (176, 13, Interact, 133) => new(0x800D, 10),
             (183, 3, Tick, 135) or (183, 3, Interact, 132) => new(0x8008, 0),
             (183, 13, Tick or Interact, 136) => new(0x800D, 7),
             (194, 0, Tick or Interact, 129) => new(0x8000, 0),

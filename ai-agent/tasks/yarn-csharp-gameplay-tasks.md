@@ -325,6 +325,14 @@ Faire du `.yarn` la seule source d'auteur des dialogues et remplacer les événe
 - Commit : `docs(gameplay): qualify map 135 and 176 dialogue owners`
 - Résultat : [rapport de qualification](../../docs/event-entry-census.md#t2225--qualification-des-cartes-135-et-176) validé avec le recensement ciblé, les graphes de l’export, les sources du runtime, les nœuds Yarn, les preuves versionnées A13/A15/A17 et 171 tests synthétiques. Seuls 135/28 et 176/13 sont admissibles au prochain lot ; les six couples à T1 restent en legacy, dont 135/2 sans naissance établie. Aucun port et aucune recette en jeu revendiquée.
 
+#### 🧪 T2.2.26 — Porter les deux couples qualifiés des cartes 135 et 176
+
+- Périmètre : `135/Entities/28/C:139 F:135` (T3, `M135_S127`) et `176/Entities/13/C:131 F:133` (T13, `M176_S010`), exclusivement.
+- Validation : reconfirmer les tuples dans l’export autorisé en lecture seule et traduire les deux F avec la CLI. Comparer naissance, réarmement borné, contention et reprise au legacy ; prouver les refus, dont les six couples à T1 et le F de 135/7.
+- Ne pas modifier les producteurs B, `135/7/C:128`, le moteur, la sauvegarde, l’export ou le compagnon. Ne pas entamer 10, 331 ou T2.3.
+- Commit : `feat(gameplay): port two qualified map 135 and 176 dialogue pairs`
+- Résultat : deux F traduits par la CLI et deux paires natives, sans autre port. Build solution et 755 tests ciblés réussis ; [différentiels et recette manuelle restante](../../docs/event-entry-census.md#t2226--deux-paires-natives-sur-les-cartes-135-et-176).
+
 ### ⏳ T2.3 — Porter les comportements IA restants par famille
 
 - Objectif : remplacer la part d'IA qui dépend encore des programmes PSX, sans réécrire les handlers natifs qui conviennent.

@@ -763,6 +763,52 @@ réarmement, naissances et contextes, indices et signal C/F).
 Les arcs à données réelles sont des preuves versionnées relues,
 pas des tests rejoués pour ce lot.
 
+## T2.2.26 : deux paires natives sur les cartes 135 et 176
+
+Le sélecteur réutilise le comportement C/F existant, uniquement pour
+`135/Entities/28/C:139 F:135` (T3, `M135_S127`) et
+`176/Entities/13/C:131 F:133` (T13, `M176_S010`). Le recensement et
+les corps de l’export autorisé en lecture seule reconfirment les octets
+exacts, les branches G203/G1660 et les deux producteurs. La CLI T2.1
+a traduit les deux F : une écriture temporaire suivie d’un retour
+dans chaque cas. Les brouillons ont été supprimés sans publication.
+
+Le [différentiel](../Alundra.Tests/Arcs/TemporaryInteractionSignalTests.cs)
+exécute un B synthétique par `RunMapEventsPass`, avec les mêmes
+drapeaux et les bornes de la grille. Sans drapeau il n’y a pas de
+naissance, et le poser après la fin de B ne relance pas B en zone.
+Les passages suivants en zone ne recréent pas l’acteur ; une sortie
+artificielle puis un retour peuvent le recréer alors que le premier
+existe encore. Le montage 135 couvre la naissance voisine de 0 et
+le placement `0x8A` de 28 ; le 176 couvre la naissance `0x2D` de 13.
+Une nouvelle carte de test conserve le drapeau persistant, efface
+la demande temporaire et rejoue A sur un nouvel acteur. Le faux
+monde ne rejoue ni tous les scripts des cartes ni leur physique.
+
+Après F, C garde la demande pendant le tick de pause, l’efface
+avant de verrouiller et d’essayer l’ouverture, puis ne retente
+que l’ouverture en cas de refus. Il rend le contrôle après la
+fermeture. La boîte concurrente en 135 vient du record 0 dans une
+scène synthétique qui pose aussi T1 ; ce bit n’est pas consommé
+par 28. En 176, le harnais injecte une boîte déjà ouverte.
+Les gardes excluent les six couples 135 à T1 ainsi que les octets
+échangés et les alias essayés. `135/7/C:128` reste au dispatch
+sprite et son F:129 interprété pose T1, pas T3.
+
+Le lot ajoute **2 références natives sur 47 en 135** et **2 sur 21
+en 176**. Quatre des 36 couples dynamiques recensés sont désormais
+portés (deux en 162, deux ici) ; douze restent écartés avec motif et
+vingt restent inventoriés. Ni les cartes ni le compagnon ne sont
+clos. Build solution réussi ; 755 tests ciblés passent sans export
+adjacent aux binaires.
+
+**Recette en jeu non exécutée (🧪).** En 135, sous G203, observer
+28 lors de la naissance avec 0, puis vérifier `M135_S127` après
+la scène voisine ; ne pas confondre son signal avec T1. En 176,
+sous G1660, confirmer la naissance de 13 et `M176_S010` après
+les séquences voisines. Pour les deux, vérifier la restitution
+du contrôle et refaire après une vraie revisite.
+
 ## Reproduire sans publier le rapport brut
 
 Dans PowerShell, depuis le dépôt, désigner l’export autorisé. Les
