@@ -1476,6 +1476,61 @@ accessibles sont confirmés. Rendement proposé : **quatre F sur quatre
 cartes**, avec A conservé en legacy. Ne pas inclure `202/Entities/2`,
 dont le A a un autre graphe.
 
+## T2.2.38 : quatre F locaux avec initialisation A interprétée
+
+Le relevé des `Entities` reconfirme **12 F locaux** qui ouvrent
+immédiatement un nœud de carte en mode 1 sans orientation. Le lot fait
+passer la couverture de **3 à 7 natifs sur 12**. Les nouveaux tuples
+sont `210/Entities/1/F:130`, `224/Entities/1/F:130`,
+`235/Entities/1/F:130` et `246/Entities/1/F:130`. Chacun ouvre
+`M{carte}_S004` ; l'autre slot, `A:130`, fixe l'animation 13 puis
+termine toujours en legacy malgré le même octet brut.
+
+Sur l'export en lecture seule, les quatre propriétaires sont activés au
+chargement sur toute la grille, portent exactement A et F, et leur
+préfab `EntityScriptProxy` n'a pas de programme sprite actif. Les
+programmes sprite voisins sont ceux des objets portables déjà qualifiés.
+Les corps de A et F et la première page de chaque nœud source et compilé
+concordent. Les racines recensées sont résolues ; aucune ne mène à
+`0x40`, `0x41`, `0x2D`, `0x8A` ni `0x8B`.
+
+Les **cinq exclus restent legacy** : `202/Entities/2/F:131` partage
+son entrée F avec le record 4 déjà natif, mais son A a un autre graphe ;
+`84/47`, `411/47`, `422/1` et `423/27` gardent les exclusions de
+T2.2.35 (naissance non prouvée et dépendances dynamiques et sprite).
+Le [harnais](../Alundra.Tests/Arcs/ImmediateLocalDialogueTests.cs)
+rejoue A puis F dans les deux modes de dispatch et recrée l'acteur et le
+runner avec le même état de jeu pour la revisite, alors qu'une boîte
+est encore ouverte. Il vérifie la trace A, l'animation 13, la direction
+inchangée, `MessageBox` distinct de `MenuOpen`, le refus sans
+continuation et l'ouverture après une nouvelle prise. Les cinq exclus
+et les voisins restent couverts. Build réussi, **614 tests sans
+export** et **206 tests sur export en lecture seule**.
+
+**Recette en jeu non exécutée (🧪).** Vérifier l'animation 13 au
+chargement et à la revisite des quatre cartes, la fenêtre du bon
+locuteur sans rotation, sa fermeture et la reprise du contrôle.
+Le moteur, l'export, le compagnon et la sauvegarde restent inchangés.
+
+**Prochain lot mesuré, non activé : un F sur une carte.**
+`202/Entities/2/F:131` est le seul des cinq exclus dont le propriétaire
+au chargement, le préfab, le nœud `M202_S004` et les racines sans site
+dynamique ont été reconfirmés. Son `A:129` relève sa propre position
+de quatre unités, fixe l'animation 13 et désactive la gravité avant de
+terminer. Le lot suivant doit garder ce A interprété et comparer ces
+trois effets au chargement et à la revisite avant F, avec les records
+2 et 4 côte à côte pour vérifier la résolution du locuteur, sans
+confondre l'identité du record et l'entrée F partagée.
+
+Dans la famille partagée, les deux candidats `199/4/F:131` et
+`231/4/F:132` restent non qualifiés. Le recensement ne trouve pas de
+site de naissance ou de réaffectation dynamique sur ces cartes, mais
+les records voisins `199/2` et `231/3` ont des A/C/F de carte qui
+priment sur les handlers des pickups. Avant un port, il faut rejouer
+ces slots legacy et prouver le cycle de vie du voisin et la remise
+du contrôle au joueur : leurs F posent un flag, verrouillent le héros,
+changent son animation et détruisent le voisin lui-même.
+
 ## Reproduire sans publier le rapport brut
 
 Dans PowerShell, depuis le dépôt, désigner l’export autorisé. Les

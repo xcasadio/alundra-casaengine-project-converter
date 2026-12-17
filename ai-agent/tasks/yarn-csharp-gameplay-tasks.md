@@ -477,6 +477,16 @@ Faire du `.yarn` la seule source d'auteur des dialogues et remplacer les événe
 - Résultat : 13 natifs sur 56 (contre neuf), 43 exclus interprétés. Build réussi, 610 tests sans export et 206 sur export. [Preuves, recette manuelle et prochain groupe local mode 1](../../docs/event-entry-census.md#t2237--quatre-f-partagés-avec-initialisation-a-interprétée).
 - Commit : `feat(gameplay): port four shared menus after legacy load`
 
+#### 🧪 T2.2.38 — Porter quatre F locaux avec initialisation A interprétée
+
+- Préconditions : base `48dc5377`, worktree `yarn-csharp-gameplay` et export autorisé en lecture seule. Aucun lancement du jeu ou de l’éditeur, aucune copie d’asset ni publication de rapport brut.
+- Reconfirmer et inscrire les tuples avant activation. Vérifier séparément le corps, le propriétaire et les nœuds locaux, ainsi que l’absence de sites dynamiques accessibles.
+- Périmètre reconfirmé : `210/Entities/1/F:130`, `224/Entities/1/F:130`, `235/Entities/1/F:130` et `246/Entities/1/F:130`, chacun vers `M{carte}_S004` en mode 1 sans orientation. Les quatre `A:130` restent interprétés ; `202/Entities/2/F:131` et les quatre autres exclus restent legacy.
+- Laisser A et son animation 13 au legacy, même lorsque son octet est identique à F. Comparer les quatre F au legacy après chargement et revisite ; conserver les exclusions.
+- Recompter la famille et qualifier la suite sans activation. Aucun changement moteur, sauvegarde, compagnon ou export ni début de T2.3.
+- Résultat : sept natifs sur douze (contre trois), cinq exclus interprétés. Build réussi, 614 tests sans export et 206 sur export. [Preuves, recette manuelle et lot 202 distinct proposé](../../docs/event-entry-census.md#t2238--quatre-f-locaux-avec-initialisation-a-interprétée).
+- Commit : `feat(gameplay): port four local messages after legacy load`
+
 ### ⏳ T2.3 — Porter les comportements IA restants par famille
 
 - Objectif : remplacer la part d'IA qui dépend encore des programmes PSX, sans réécrire les handlers natifs qui conviennent.

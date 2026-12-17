@@ -136,10 +136,18 @@ public sealed class ImmediateLocalDialogueTests
     [InlineData(283, 2, 129, 130)]
     [InlineData(294, 1, 130, 130)]
     public void ExportedEntrySharedMenuMatchesLegacyAfterLoadAndOnRevisit(int map, int record, int loadProgram, int program)
-        => CompareExported(map, record, program, node: 2, mode: 0, faceHero: false, shared: true, loadProgram);
+        => CompareExported(map, record, program, node: 2, mode: 0, faceHero: false, shared: true, onLoad: (loadProgram, 2));
+
+    [Theory]
+    [InlineData(210)]
+    [InlineData(224)]
+    [InlineData(235)]
+    [InlineData(246)]
+    public void ExportedEntryLocalMessageMatchesLegacyAfterLoadAndOnRevisit(int map)
+        => CompareExported(map, record: 1, program: 130, node: 4, mode: 1, faceHero: false, onLoad: (130, 13));
 
     private static void CompareExported(int map, int record, int program, int node, int mode, bool faceHero = true,
-        bool shared = false, int? loadProgram = null)
+        bool shared = false, (int Program, uint Animation)? onLoad = null)
     {
         var root = DialogueTestAssets.FindExportRoot();
         Compare(() =>
@@ -150,7 +158,7 @@ public sealed class ImmediateLocalDialogueTests
             Assert.Equal(body, document.Codes[entry..(entry + body.Length)]);
             var sharedAsset = shared ? DialogueTestAssets.LoadFromDisk(Path.Combine(root, "Dialogues", "Shared.dialogue")) : null;
             return (document, asset, sharedAsset);
-        }, record, program, shared ? $"Shared_S{node:000}" : $"M{map}_S{node:000}", mode, faceHero, synthetic: false, shared, loadProgram);
+        }, record, program, shared ? $"Shared_S{node:000}" : $"M{map}_S{node:000}", mode, faceHero, synthetic: false, shared, onLoad);
     }
 
     [Theory]
@@ -183,10 +191,6 @@ public sealed class ImmediateLocalDialogueTests
     [InlineData(358, 0, 130)]
     [InlineData(84, 47, 175)]
     [InlineData(202, 2, 131)]
-    [InlineData(210, 1, 130)]
-    [InlineData(224, 1, 130)]
-    [InlineData(235, 1, 130)]
-    [InlineData(246, 1, 130)]
     [InlineData(411, 47, 175)]
     [InlineData(422, 1, 129)]
     [InlineData(423, 27, 155)]
@@ -280,7 +284,8 @@ public sealed class ImmediateLocalDialogueTests
     }
 
     private static void Compare(Func<(EventProgramDocument Document, DialogueAsset MapAsset, DialogueAsset? SharedAsset)> load,
-        int record, int program, string title, int mode, bool faceHero, bool synthetic, bool shared, int? loadProgram = null)
+        int record, int program, string title, int mode, bool faceHero, bool synthetic, bool shared,
+        (int Program, uint Animation)? onLoad = null)
     {
         var director = DialogueDirector.Instance;
         uint openedBit = mode == 0 ? Menu : Box;
@@ -303,7 +308,7 @@ public sealed class ImmediateLocalDialogueTests
             director.ResetForTests();
 
             var scene = new Scene(native, record, program, document, mapAsset, director, sharedAsset);
-            if (loadProgram is null)
+            if (onLoad is null)
             {
                 return Visit(scene, document, native, leaveOpen: false);
             }
@@ -322,16 +327,16 @@ public sealed class ImmediateLocalDialogueTests
             Assert.False(director.IsOpen);
             Assert.Equal(OtherControl, scene.GameState.PlayerControlFlags);
 
-            if (loadProgram is int loadIndex)
+            if (onLoad is { } initialization)
             {
-                int aStart = document.EventCodesATable[loadIndex & 0x7f];
-                Assert.Equal(new[] { 0x1a, 2, 0xff }, document.Codes[aStart..(aStart + 3)]);
-                scene.Actor.ProgramIndexes[A] = loadIndex;
+                int aStart = document.EventCodesATable[initialization.Program & 0x7f];
+                Assert.Equal(new[] { 0x1a, (int)initialization.Animation, 0xff }, document.Codes[aStart..(aStart + 3)]);
+                scene.Actor.ProgramIndexes[A] = initialization.Program;
                 scene.Actor.TargetAnimationId = 7;
                 scene.Actor.Status = EntityStatus.Loaded;
                 scene.Step();
                 Assert.Equal(EntityStatus.Normal, scene.Actor.Status);
-                Assert.Equal(2u, scene.Actor.TargetAnimationId);
+                Assert.Equal(initialization.Animation, scene.Actor.TargetAnimationId);
                 Assert.Equal(15u, scene.Actor.TargetDirection);
                 Assert.Equal(new[] { (A, aStart), (A, aStart + 2) }, scene.Trace.Select(step => (step.ProgramSlot, step.CodeIndex)));
                 scene.Step();
@@ -499,6 +504,10 @@ public sealed class ImmediateLocalDialogueTests
     [InlineData(267, 1, F, 130)]
     [InlineData(276, 3, F, 130)]
     [InlineData(294, 1, F, 2)]
+    [InlineData(210, 2, F, 130)]
+    [InlineData(224, 1, F, 131)]
+    [InlineData(235, 1, F, 2)]
+    [InlineData(246, 1, C, 130)]
     public void OtherTuplesStayInterpreted(int map, int record, int slot, int program)
     {
         var scene = new Scene(true, record, program, SyntheticDocument(map, 0), null);
