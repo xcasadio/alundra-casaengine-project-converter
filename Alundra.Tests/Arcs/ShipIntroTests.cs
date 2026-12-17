@@ -785,13 +785,15 @@ public sealed partial class ShipIntroTests
         private (bool Flag, EntityStatus Status) _cabinCameraReturn;
         private int _tick;
 
-        public Fixture(bool native, int map = Map, bool useBlocks = false, bool useSailorRoutines = false, bool useGulls = false)
+        public Fixture(bool native, int map = Map, bool useBlocks = false, bool useSailorRoutines = false,
+            bool useGulls = false, bool useAmbience = false)
         {
             _useGulls = useGulls;
             SoundPlayer = Sound;
-            Runner = new EventProgramRunner(ShipIntroPrograms.Create(map, useGulls), State, this)
+            Runner = new EventProgramRunner(ShipIntroPrograms.Create(map, includeAmbientBody: useGulls || useAmbience), State, this)
             {
                 ShipIntroEnabled = native,
+                ShipAmbienceEnabled = native && useAmbience,
                 ShipCabinArrivalEnabled = native,
                 ShipCameraEnabled = native,
                 ShipBlocksEnabled = native && useBlocks,

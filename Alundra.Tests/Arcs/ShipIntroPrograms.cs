@@ -5,8 +5,23 @@ namespace Alundra.Tests.Arcs;
 
 internal static class ShipIntroPrograms
 {
+    internal const int ProgressionStart = 688;
+
+    internal static void WriteProgressionBody(int[] codes)
+    {
+        int[] gate =
+        [
+            0x00,
+            0x33, 93, 3, 94, 3, 95, 3, 96, 3, 0x4B,
+            0x33, 97, 3, 98, 3, 99, 3, 100, 3, 0x4B,
+            0x33, 101, 3, 101, 3, 101, 3, 101, 3, 0x4B,
+            0x05, 102, 3, 0xFF,
+        ];
+        gate.CopyTo(codes, ProgressionStart);
+    }
+
     // Opcode fixtures from docs/intro-programs-389.txt; unrelated entries are test sentinels.
-    internal static EventProgramDocument Create(int map, bool useGulls = false)
+    internal static EventProgramDocument Create(int map, bool includeAmbientBody = false)
     {
         var codes = Enumerable.Repeat(0xFF, 1676).ToArray();
         int[] mapIntro =
@@ -22,6 +37,7 @@ internal static class ShipIntroPrograms
             0x2D, 9, 0x37, 60, 0x37, 60, 0x00, 0x00, 0x00, 0x36, 92, 3, 0x11, 0xFF,
         ];
         mapIntro.CopyTo(codes, 300);
+        WriteProgressionBody(codes);
         codes[400] = codes[401] = 0x00;
         codes[132] = codes[228] = 0x17; // A:133 and A:138 both clear gravity before End.
 
@@ -175,7 +191,7 @@ internal static class ShipIntroPrograms
         {
             MapIndex = map,
             EventCodesATable = loadTable,
-            EventCodesBTable = [0, 300, 400, 0, 0, 0, 0, useGulls ? 724 : 401],
+            EventCodesBTable = [0, 300, 400, 0, 0, 0, ProgressionStart, includeAmbientBody ? 724 : 401],
             EventCodesCTable = tickTable,
             EventCodesFTable = interactTable,
             Codes = codes,

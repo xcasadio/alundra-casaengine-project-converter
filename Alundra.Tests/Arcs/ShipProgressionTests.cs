@@ -17,7 +17,7 @@ public sealed class ShipProgressionTests
     private const uint ProgressionComplete = 870;
     private const uint LaterEventObservedProgress = 900;
     private const int EarlierEventStart = 680;
-    private const int GateStart = 688;
+    private const int GateStart = ShipIntroPrograms.ProgressionStart;
     private const int LaterEventStart = 724;
     private const int EntityEventStart = 744;
 
@@ -225,19 +225,11 @@ public sealed class ShipProgressionTests
         public Scenario(bool native, int map = Map)
         {
             var codes = Enumerable.Repeat(0xFF, EntityEventStart + 1).ToArray();
-            int[] earlier = [0x00, 0x05, 95, 3, 0xFF];
             // Only the gate reproduces documented bytes; the neighbours expose scheduler order.
-            int[] gate =
-            [
-                0x00,
-                0x33, 93, 3, 94, 3, 95, 3, 96, 3, 0x4B,
-                0x33, 97, 3, 98, 3, 99, 3, 100, 3, 0x4B,
-                0x33, 101, 3, 101, 3, 101, 3, 101, 3, 0x4B,
-                0x05, 102, 3, 0xFF,
-            ];
+            int[] earlier = [0x00, 0x05, 95, 3, 0xFF];
             int[] later = [0x00, 0x30, 102, 3, 8, 0, 0x02, 0xFA, 0xFF, 0x05, 132, 3, 0xFF];
             earlier.CopyTo(codes, EarlierEventStart);
-            gate.CopyTo(codes, GateStart);
+            ShipIntroPrograms.WriteProgressionBody(codes);
             later.CopyTo(codes, LaterEventStart);
 
             var document = new EventProgramDocument

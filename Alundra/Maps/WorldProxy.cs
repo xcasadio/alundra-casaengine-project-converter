@@ -954,6 +954,7 @@ public class WorldProxy : GameplayProxy, IEntityWorldContext, IScriptHost
             ShipSailorsEnabled = true,
             ShipDoorsEnabled = true,
             ShipIntroEnabled = true,
+            ShipAmbienceEnabled = true,
             ShipCabinArrivalEnabled = true,
             ShipCameraEnabled = true,
             ShipBlocksEnabled = true,
@@ -3302,6 +3303,7 @@ public class WorldProxy : GameplayProxy, IEntityWorldContext, IScriptHost
                 mapEvent.ShipProgression = default;
                 mapEvent.ShipDoor = default;
                 mapEvent.ShipIntro = default;
+                mapEvent.ShipAmbience = default;
                 mapEvent.Entity = player;
                 mapEvent.ProgramBMap = mapEvent.OriginalProgramBMap;
                 continue;
@@ -4039,5 +4041,6 @@ internal sealed class MapEvent
     internal EventProgramRunner.ShipProgressionPhase ShipProgression;
     internal EventProgramRunner.ShipDoorProgress ShipDoor;
     internal EventProgramRunner.ShipIntroProgress ShipIntro;
+    internal EventProgramRunner.ShipAmbienceProgress ShipAmbience;
     public readonly EventProgramState EventData = new();
 }

@@ -55,6 +55,15 @@ public sealed partial class EventProgramRunner
             return true;
         }
 
+        if (ShipAmbienceEnabled && mapEvent.Id == ShipAmbienceRecord
+            && mapEvent.OriginalProgramBMap == ShipAmbienceLocalProgram
+            && mapEvent.ProgramBMap == ShipAmbienceLocalProgram)
+        {
+            BeginNativeMapEvent(player);
+            RunShipAmbience(ref mapEvent.ShipAmbience);
+            return true;
+        }
+
         return false;
     }
 

@@ -249,7 +249,7 @@ public sealed partial class ShipIntroTests
     }
 
     [Fact]
-    public void AmbientB135StillRunsItsLegacyWaitAndSoundWithGullsEnabled()
+    public void GullsEnabledWithoutAmbienceStillUseLegacyB135()
     {
         var pair = new Comparison(useGulls: true);
         var records = pair.Scenes.Select(scene => scene.NewRecord(6, 135)).ToArray();

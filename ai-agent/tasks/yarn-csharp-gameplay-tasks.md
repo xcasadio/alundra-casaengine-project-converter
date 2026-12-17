@@ -198,6 +198,14 @@ Faire du `.yarn` la seule source d'auteur des dialogues et remplacer les événe
 - Commit : `feat(gameplay): port ship gull loads and flights`
 - Note de validation : [contrat et recette](../../docs/ship-intro-389.md#chargements-et-vols-des-mouettes). 18 nouveaux cas (103 pour `ShipIntroTests`) comparent les deux branches des quatre propriétaires, l'ordre des sons, la naissance de revisite, les seuils et les 64 passes entre l'arrêt de montée et la reprise de descente. B:135 reste interprété, y compris sa première attente. Solution compilée ; 201 tests runtime ciblés, 20 du convertisseur et 114 du générateur passent sans asset original. Vols, placement en revisite, son audible et rendu restent à vérifier en jeu.
 
+#### 🧪 T2.2.11 — Porter B:135 et vérifier la couverture de la carte 389
+
+- Entrée : seul `MapEvents` record `6` sur la carte `389`, octets B d'origine et actif `135`. Sources : [désassemblage, offsets 724–771](../../docs/intro-programs-389.txt), [trace](../../docs/intro-trace-389.txt), [inventaire de la carte](../../docs/intro-roadmap.md#c-entités-et-map-events-de-la-map-389) et `WorldProxy.RunMapEventsPass`.
+- Dépendances : réutiliser le son brut `300` et l'ordonnanceur B. Préserver les sept attentes, les `Break`, la période de `794` passes éligibles, le gel et le réarmement ; pas de garde de revisite ni de changement audio, moteur ou formats.
+- Validation : comparer plusieurs boucles et reprises à l'interpréteur ; vérifier chaque référence connue par propriétaire et slot, distinguer dispatch, comportement synthétique et recette manuelle, et documenter le bootstrap et le prérequis corpus. Ne pas clôturer T2.2 global ni commencer T2.3.
+- Commit : `feat(gameplay): port ship ambience and verify map dispatch`
+- Note de validation : [contrat, couverture par record et recette locale](../../docs/ship-intro-389.md#ambiance-du-bateau--b135). Trois boucles à `794` passes éligibles, sortie gelée puis réarmement, ordre B:134 → B:135 et rechargement de `860` concordent avec le legacy ; les 44 références inventoriées sélectionnent le natif sans opcode interprété. Solution compilée ; 287 tests runtime ciblés, 20 du convertisseur et 114 du générateur passent sans asset original. Les sept tests d'intégration audio de la sélection élargie requièrent les exports `Maps`/`Sounds` absents ; son audible et recette en jeu restent à vérifier. Le bootstrap `.events.json` et le reste du corpus ne sont pas validés par cette fermeture.
+
 ### ⏳ T2.3 — Porter les comportements IA restants par famille
 
 - Objectif : remplacer la part d'IA qui dépend encore des programmes PSX, sans réécrire les handlers natifs qui conviennent.

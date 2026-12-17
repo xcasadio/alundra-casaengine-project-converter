@@ -1,4 +1,4 @@
-# Carte 389 — orchestration de l'intro (B:129)
+# Carte 389 — introduction, ambiance et couverture des événements
 
 Le port C# remplace uniquement le slot B du record `MapEvents` **0** de la
 carte **389**, si son octet d'origine et son octet actif valent tous deux
@@ -183,11 +183,29 @@ puis les `Break`), la descente commence : chaque essai réapplique
 Au passage suivant l'acceptation, le script annule la force, demande le
 son éventuel, puis garde l'animation `12` sans répéter les effets.
 
-## Preuves hors jeu et recette restante
+## Ambiance du bateau : B:135
 
-```powershell
-dotnet test .\Alundra.Tests\Alundra.Tests.csproj --filter FullyQualifiedName~ShipIntroTests
-```
+T2.2.11 porte le seul record `6` du calque `MapEvents`, avec octets B
+d'origine et actif `135` sur la carte `389`. Le bytecode (offsets
+`724–771` du [désassemblage](intro-programs-389.txt)) demande sept fois
+le son brut `300` via `PlaySound2`, sans condition sur `860`. Chaque
+demande arme une attente (`120, 10, 240, 120, 120, 50, 120`), puis un
+`Break` sépare la fin de l'attente de la prochaine demande. Le `Restart`
+à `766` demande le premier son de la boucle suivante dans la même passe ;
+les octets `767–771` ne sont pas atteints dans cette boucle.
+
+La [trace versionnée](intro-trace-389.txt) et la comparaison
+synthétique concordent : demandes aux passes `1, 123, 135, 377, 499,
+621, 673`, puis `795` ; période de **794 passes B éligibles**. Le
+compteur est propre au record et n'avance pas pendant un blocage de
+gameplay, même si le héros est alors hors zone. Le verrou de contrôle
+seul ne gèle pas B. La zone est inclusive (`0..51`, `0..59`) : une
+sortie éligible réarme le record, et une revisite ou un rechargement
+repart de la première demande. L'ordre de la liste B est inchangé :
+le son voit une écriture de `870` faite par le record `5` dans la
+même passe. La fixture observe les demandes, pas leur lecture audible.
+
+## Preuves complémentaires hors jeu
 
 Les cas utilisent des fixtures synthétiques et le vrai dispatch B pour
 comparer les deux exécutions, passage par passage : positions et remaps, caméra,
@@ -236,43 +254,95 @@ déplacement réel et ne sont pas des minuteries du script.
 Les fixtures des mouettes comparent les quatre vols passage par passage
 avec positions injectées ainsi que l'ordre des sons, du chargement et
 de la naissance du `7` à la revisite. Elles vérifient les deux
-branches, l'exclusivité et que B:135 exécute toujours sa boucle legacy.
+branches et l'exclusivité entre les slots. Sans l'option native
+d'ambiance, B:135 exécute toujours sa boucle legacy.
 La trace de nouvelle partie confirme les quatre départs ; elle ne
 constitue pas une recette de revisite ou du rendu des ombres.
 
-Sur un projet local autorisé, lancer une nouvelle partie : vérifier les
-plans caméra et le placement du héros, le trajet réel du bloc caméra
-(arrêt, descente, reprise du plan par B), la naissance des trois mouettes,
-le trajet réel des marins et l'écoutille (rendu, collision, son), puis le
-retour de la caméra sur le héros et du contrôle après l'arrivée du bloc
-au sol. Mettre en pause pendant l'intro et reprendre sans saut de séquence.
-Après la séquence, sauvegarder et recharger ou revenir sur la carte :
-le héros doit rester jouable, sans nouveau travelling, placement ou envol.
-Vérifier les positions et animations de revisite des marins `11–12`,
-l'absence du marin `15`, les allers-retours des marins `13–14` et leur
-reprise après interaction. La fixture ne valide pas leurs trajectoires
-ou le rendu des animations en jeu.
-Pour le bloc `5`, entrer dans le volume, en sortir puis y retourner :
-vérifier la franchissabilité réelle des deux rangées, la géométrie et
-l'absence de fuite du flag temporaire au rechargement. La fixture
-confirme les écritures dans `CellStore`, pas le passage réel du héros.
-Pour les mouettes, vérifier les montées, paliers, descentes, animations
-et sons en jeu, puis revoir le placement des records `6–7` et l'absence
-de redécollage à la revisite. Vérifier le rendu des ombres à part :
-le port réutilise l'écriture de taille existante, sans modifier le rendu.
-
-## Programmes encore interprétés sur la carte 389
+## Couverture du dispatch connu de la carte 389
 
 Périmètre : références des records de l'[inventaire de la carte](intro-roadmap.md#c-entités-et-map-events-de-la-map-389)
 et du [désassemblage](intro-programs-389.txt), pas l'ensemble du corpus.
 
-| Famille | Entrées encore interprétées |
-| --- | --- |
-| Ambiance | B:135 (`MapEvents` record `6` ; boucle de son temporisée). |
+**44 références non nulles, 44 sélections natives vérifiées** : A `18`,
+B `7`, C `12`, F `7`. Chaque cellule renseignée est l'octet local d'un
+slot et identifie une référence distincte avec son calque et son record.
+`—` désigne l'absence d'une référence recensée, pas l'absence d'un
+comportement moteur (p. ex. E après la désactivation du bloc caméra).
 
-Les autres références A (`133–145`), B (`129–134`),
-C (`133–143`, `146`) et F (`139–145`) ont des ports C# pour
-leurs propriétaires. Un slot à zéro
-n'est pas un programme PSX à porter ; le slot E du bloc caméra relève
-du runtime existant. La fixture de relais ne couvre pas les programmes
-restants ni les autres cartes.
+| Calque | Record | A | B | C | F | Dispatch natif et comportement exercé hors jeu |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | --- |
+| MapEvents | 0 | — | 129 | — | — | Intro : délais, caméra, naissances, relais, contrôle, revisite/rechargement. |
+| MapEvents | 1 | — | 130 | — | — | Écoutille `(18,38,8)` : refus, montée, copies, son et restitution du contrôle. |
+| MapEvents | 2 | — | 131 | — | — | Écoutille `(15,28,7)` : mêmes phases et effets avec son propre gabarit. |
+| MapEvents | 3 | — | 132 | — | — | Écoutille `(21,28,7)` : mêmes phases et effets avec son propre gabarit. |
+| MapEvents | 4 | — | 133 | — | — | Écoutille `(16,42,5)` : mêmes phases et effets, distincte du bloc C:133. |
+| MapEvents | 5 | — | 134 | — | — | Progression : chaque flag manquant, ordre, `870`, réarmement/sauvegarde. |
+| MapEvents | 6 | — | 135 | — | — | Ambiance : trois boucles, blocage/sortie/reprise, ordre, revisite et rechargement. |
+| Entities | 0 | 133 | — | — | — | Initialisation du bloc : gravité seule. |
+| Entities | 1 | 133 | — | — | — | Initialisation du bloc : gravité seule. |
+| Entities | 2 | 133 | — | — | — | Initialisation du bloc : gravité seule. |
+| Entities | 3 | 133 | — | — | — | Initialisation du bloc : gravité seule. |
+| Entities | 4 | 133 | — | — | — | Initialisation du bloc : gravité seule. |
+| Entities | 5 | 133 | — | 133 | — | Initialisation ; zone, flag `0x8005`, deux rangées et reprises. |
+| Entities | 6 | 134 | — | 134 | — | Initialisation et vol ouest ; sons, revisite et activation du `7`. |
+| Entities | 7 | 135 | — | 135 | — | Initialisation et vol est ; sons, revisite sans redécollage. |
+| Entities | 8 | 136 | — | 136 | — | Initialisation et vol ouest au seuil de montée `64`, sans son de vol. |
+| Entities | 9 | 137 | — | 137 | — | Initialisation et vol est au seuil de montée `64`, sans son de vol. |
+| Entities | 10 | 138 | — | 138 | — | Initialisation ; travelling, deux boîtes, pause et désactivation. |
+| Entities | 11 | 139 | — | 139 | 139 | Initialisation/revisite ; signal du relais ou patrouille ; dialogue et `861`. |
+| Entities | 12 | 140 | — | 140 | 140 | Initialisation/revisite ; marche, capture du choix, deux réponses, `863` et sauvegarde. |
+| Entities | 13 | 141 | — | 141 | 141 | Initialisation ; patrouille sur 180 px, détour et reprise ; dialogue et `862`. |
+| Entities | 14 | 142 | — | 142 | 142 | Initialisation ; patrouille sur 192 px et reprise ; dialogue et `864`. |
+| Entities | 15 | 143 | — | 143 | 143 | Destruction en revisite ; relais d'écoutille et cellules ; dialogue sans écriture de flag. |
+| Entities | 16 | 144 | — | — | 144 | Initialisation ; dialogue et `867`. |
+| Entities | 17 | 145 | — | — | 145 | Initialisation ; dialogue selon `870` et écriture conditionnelle de `868`. |
+| Entities | 18 | — | — | 146 | — | Relais de cabine : naissance, marche, contact injecté, `860` puis caméra et destruction. |
+
+La [fixture de fermeture](../Alundra.Tests/Arcs/ShipIntroTests.Coverage.cs)
+exerce séparément chaque référence : B via `RunMapEventsPass`, A/C/F
+via `RunScript`. Le document synthétique place un `Break` sentinelle à
+chaque entrée. Les options natives désactivées doivent le tracer ; avec
+les mêmes options que `WorldProxy.InitializeWithWorld`, une seule
+exécution est comptée et aucun opcode n'est tracé. Cette preuve porte
+sur le choix du chemin pour les références connues ; les tests
+différentiels associés portent sur les branches et effets, et n'ont
+pas tous lieu dans la même simulation.
+
+**Le compagnon `.events.json` reste requis au bootstrap.**
+`MapEventProgramLoader.Load` fournit notamment `MapIndex` au runner
+pour les gardes natives. Un document absent n'est pas l'équivalent d'une
+carte native, et les cartes/entrées non portées ont encore besoin des
+tables et du bytecode. Aucun fichier, format ni interpréteur n'est retiré.
+
+## Recette locale par scénario
+
+Depuis la racine, sans image du jeu ni asset original :
+
+```powershell
+dotnet test .\Alundra.Tests\Alundra.Tests.csproj --filter 'FullyQualifiedName~ShipIntroTests|FullyQualifiedName~ShipDoorTests|FullyQualifiedName~ShipProgressionTests|FullyQualifiedName~ShipSailorInteractionTests|FullyQualifiedName~Sailor12PilotTests'
+```
+
+Pour isoler un scénario, remplacer le filtre par le ou les sélecteurs
+`FullyQualifiedName~…` indiqués ci-dessous. La colonne manuelle est
+**en attente** et s'applique séparément à un projet local autorisé.
+
+| Scénario | Sélecteur et vérification synthétique | Vérification manuelle restante |
+| --- | --- | --- |
+| Nouvelle partie et pause | `NewIntroMatchesLegacy`, `IntroRelaysMatchLegacy`, `BlockedPassPausesWait` : ordre B/C, pauses, caméra et contrôle restitués après `860`. | Observer le placement, le trajet du bloc caméra et des marins, l'écoutille, la chute et le retour du contrôle ; reprendre d'une pause sans saut. |
+| Revisite et rechargement | `ReloadedV1Save`, `ReloadedIntroFlag`, `GullLoadMatchesOnNewGameAndRevisit` : garder `860`, ne pas relancer l'intro, retrouver les positions et animations prévues. | Sauvegarder/recharger puis revenir sur la carte : jouer immédiatement, vérifier les placements, l'absence du `15` et la reprise des patrouilles `13–14`. |
+| Bloc de zone et écoutilles | `BlockZone`, `ShipDoorTests` : franchir les limites injectées, vérifier les deux rangées, les refus, les gabarits et le flag temporaire. Voir [les quatre écoutilles](ship-doors-389.md). | Entrer, sortir puis rentrer dans le volume du bloc `5` ; confirmer collision/géométrie et franchissabilité sans fuite au rechargement. Ouvrir les quatre écoutilles et vérifier rendu, son et contrôle. |
+| Interactions et quête | `Sailor12PilotTests`, `ShipSailorInteractionTests`, `ShipProgressionTests` : deux choix, reprise de C après F, flags individuels et pose de `870` seulement après le dernier requis. Les producteurs de `865`, `866` et `869` ne sont pas établis par les dialogues portés. Voir [pilote](sailor-12-pilot.md), [interactions](ship-sailor-interactions-389.md) et [progression](ship-progression-389.md). | Déclencher les dialogues avec le héros, essayer chaque choix sur des sauvegardes distinctes, confirmer les lignes, le contrôle, la progression et la persistance de `863`. |
+| Mouettes et ambiance | `GullFlightMatches`, `Ambient` : caps, seuils, paliers, sons demandés, cadence B, blocage et redémarrage. | Observer vols, animations et ombres ; écouter plusieurs boucles et la reprise après une boîte ou le menu, puis vérifier la revisite. |
+| Propriétaires connus | `KnownMap389ReferenceDispatches`, `AmbientDispatchDoesNotCapture` : 44 sélections sans opcode interprété sur le chemin natif ; le chemin legacy reste observable chez les voisins. | Les tests de sélection ne valident ni les assets, ni les collisions ni les parcours réels ; conserver la recette par scénario ci-dessus. |
+
+**Prérequis pour le corpus :** établir l'inventaire par carte, calque,
+record, slot et octet local/global, y compris les naissances et la
+réaffectation d'entrées à l'exécution. Confirmer les corps et les
+dépendances (flags, dialogues, cellules, audio, physique, ordre de
+passe et sauvegarde) par désassemblage, traces de référence et recettes
+autorisées. Construire des fixtures différentielles sans assets par
+famille avant d'activer chaque lot ; garder l'interpréteur pour les
+entrées non prouvées. Démontrer séparément l'indépendance du bootstrap
+avant d'envisager de retirer un compagnon d'événements. T2.2 reste
+ouvert pour le corpus ; T2.3 n'est pas commencé par ce lot.
