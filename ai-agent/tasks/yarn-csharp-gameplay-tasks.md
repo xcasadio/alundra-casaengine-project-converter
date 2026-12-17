@@ -768,6 +768,13 @@ Faire du `.yarn` la seule source d'auteur des dialogues et remplacer les événe
 - Build et régressions ciblées, recomptage des exclusions, procédure et recette en jeu en attente. Rechercher une approche mesurable pour un panneau 6 ou 7, sans l'exercer ni l'activer.
 - Validation : build et 401 tests ciblés réussis. Comparaison directe des visites concordante hors du seul F aux trois prises, avec `B:129` et `C:129` tracés. Retombée sans collecte ni perte de PV ; 406 prédicats faux à la revisite. 25 natifs sur 56, 31 exclusions exactes. [Procédure et limites](../../docs/event-entry-census.md#t2277--seul-le-f-du-record-5-de-la-carte-20-devient-natif). Pose sud candidate `(1068,814,32)` pour le record 6, non exercée ; recette en jeu en attente.
 
+#### 🧪 T2.2.78 — Qualifier au pad le record 6 de la carte 20
+
+- Départ `6dadce81`. Confirmer `20/Entities/6/F:130 @668`, opérande `0x2E`, mode 0 sans rotation, et le nœud `Shared_S046` sur export autorisé en lecture seule.
+- Depuis la pose sud fournie `(1068,814,32)`, vérifier contact, latch et trace aux PC 668/671. Si la prise fonctionne, mesurer avant/après le lancer et la retraite nord de T2.2.74, puis à la revisite sans bombe. Relever les ticks, page, contrôle, direction, fermeture, retombée, état de l'herbe et PV.
+- Garder le différentiel natif du record 5 et les deux régressions autonomes. Aucun port, changement de production ou autre panneau exercé en plus du record 6. Documenter le premier écart s'il survient et ne proposer un différentiel distinct que si le replay le justifie.
+- Validation : build et 402 tests ciblés réussis ; contact et latch du seul record 6, PC 668/671 aux ticks 5/450/5, page identique et contrôle rendu. Après 30 ticks nord, naissance à 427, `0x8D=1` et fin de C à 444, retombée à l'échantillon 445 sans collecte ni perte de PV ; 406 prédicats faux à la revisite sans bombe. [Mesures, limites et capture](../../docs/event-entry-census.md#t2278--qualification-au-pad-du-record-6-de-la-carte-20). Différentiel distinct proposé, aucun port ; trajet continu et recette en jeu non confirmés.
+
 ### ⏳ T2.3 — Porter les comportements IA restants par famille
 
 - Objectif : remplacer la part d'IA qui dépend encore des programmes PSX, sans réécrire les handlers natifs qui conviennent.
