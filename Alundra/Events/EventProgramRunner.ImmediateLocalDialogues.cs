@@ -130,7 +130,7 @@ public sealed partial class EventProgramRunner
                 or (194, 4, 132) or (199, 4, 131) or (206, 3, 131) or (213, 3, 131)
                 or (220, 5, 133) or (227, 3, 131) or (231, 4, 132) or (238, 3, 131)
                 => (SharedMenuOperand, ImmediateMenuMode, FaceHero: false),
-            (267, 2, 130) or (276, 3, 131) or (283, 2, 130) or (294, 1, 130)
+            (267, 2, 130) or (276, 3, 131) or (283, 2, 130) or (290, 3, 132) or (294, 1, 130)
                 => (2, ImmediateMenuMode, FaceHero: false),
             _ => null,
         };

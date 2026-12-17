@@ -584,6 +584,13 @@ Faire du `.yarn` la seule source d'auteur des dialogues et remplacer les événe
 - Retirer l'activation avant le commit. Aucun port ni changement de 242 ; recette en jeu en attente.
 - Validation : build solution et 242 tests ciblés réussis après retrait. [Résultat et procédure](../../docs/event-entry-census.md#t2251--différentiel-natiflegacy-du-coffre-de-290) : quatre empreintes égales hors du seul F, acceptation directe et refus puis acceptation au pad ; `A:132` interprété dans les deux builds. Seul le port de ce F est proposé séparément.
 
+#### 🧪 T2.2.52 — Porter le menu du coffre du record 3 de 290
+
+- Départ `1d93cd96`. Activer seulement `290/Entities/3/F:132` pour `Shared_S002` en mode 0 sans rotation ; garder `A:132`, les autres emplacements et 242 inchangés.
+- Rejouer les deux parcours avec le vrai dispatch par défaut et la famille désactivée par le harnais dans le même build. Comparer les visites hors du seul F cible ; recompter la famille sur export en lecture seule.
+- Aucun changement moteur, compagnon, sauvegarde ou export ; pas de T2.3 ni de push. Recette en jeu en attente.
+- Validation : build solution et 242 tests ciblés réussis ; 18 natifs sur 56 et 38 exclusions exactes. [Procédure et limites](../../docs/event-entry-census.md#t2252--seul-le-f-du-coffre-de-290-devient-natif). Aucun port suivant proposé : le relais par explosion et les prises physiques restent à prouver sur les autres cartes à naissance unique, et 242 reste en attente après la marche sous verrou.
+
 ### ⏳ T2.3 — Porter les comportements IA restants par famille
 
 - Objectif : remplacer la part d'IA qui dépend encore des programmes PSX, sans réécrire les handlers natifs qui conviennent.

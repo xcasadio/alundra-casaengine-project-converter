@@ -2287,45 +2287,10 @@ le test vérifie la même page, le record 3, `MenuOpen` plutôt que
 `MessageBox`, la direction conservée et la fermeture par le pad
 avec restitution du contrôle et sans réouverture.
 
-### Rejouer le différentiel de 290
-
-Dans un worktree isolé et propre, reprendre `$export` de T2.2.46.
-`ALUNDRA_MAP290_EXPECT_NATIVE` règle **l'assertion** uniquement :
-le runner garde le dispatch de production par défaut dans les deux builds.
-
-```powershell
-function Get-Map290Digests([int]$expectNative) {
-    dotnet build .\Alundra.Tests --nologo -v:q --no-restore -clp:ErrorsOnly | Out-Host
-    if ($LASTEXITCODE) { throw 'Compilation échouée' }
-    $result = dotnet test .\Alundra.Tests --no-build `
-        -e "ALUNDRA_DIALOGUE_TEST_EXPORT=$export" `
-        -e "ALUNDRA_MAP290_EXPECT_NATIVE=$expectNative" `
-        --filter 'FullyQualifiedName~InoaNightChestQualificationTests' `
-        --logger 'console;verbosity=detailed'
-    if ($LASTEXITCODE) { $result | Out-Host; throw 'Différentiel échoué' }
-    $digests = @($result | ForEach-Object { $_.Trim() } |
-        Where-Object { $_ -match '^map290-(decline-then-accept|accept)-(first|revisit)=[A-F0-9]{64}$' })
-    if ($digests.Count -ne 4 -or @($digests -replace '=.*$' | Sort-Object -Unique).Count -ne 4) {
-        throw 'Empreintes des deux parcours et de leurs revisites manquantes'
-    }
-    $digests
-}
-
-$legacy = Get-Map290Digests 0
-```
-
-Ajouter temporairement `or (290, 3, 132)` au groupe qui retourne
-`(2, ImmediateMenuMode, FaceHero: false)` dans
-`Alundra/Events/EventProgramRunner.ImmediateLocalDialogues.cs`, sans
-modifier aucun autre tuple. Puis, dans la même session PowerShell :
-
-```powershell
-$native = Get-Map290Digests 1
-if (Compare-Object $legacy $native) { throw 'Différence hors du F cible' }
-```
-
-Retirer uniquement le tuple temporaire, vérifier le diff du sélecteur
-et rebâtir. Aucun crochet de production n'est nécessaire.
+La comparaison historique utilisait deux builds, avec puis sans un
+tuple temporaire. Sur la branche actuelle, utiliser le
+[différentiel permanent de T2.2.52](#t2252--seul-le-f-du-coffre-de-290-devient-natif)
+sans éditer le sélecteur ni fixer de variable d'attente.
 
 **Résultat :** les quatre empreintes concordent. Sur le binaire
 legacy, l'attente native seule échoue sur les instructions aux
@@ -2347,6 +2312,67 @@ le harnais, héros repositionné entre les zones, aucun contact du
 coffre établi sous verrou, trajet continu, véritable aller-retour,
 rendu et audio non vérifiés. Un refus suivi d'une acceptation est
 exercé, pas des refus répétés ni un abandon sur la boîte de choix.
+
+## T2.2.52 : seul le F du coffre de 290 devient natif
+
+Seul `290/Entities/3/F:132` rejoint l'autorisation `Shared_S002`,
+mode 0 sans rotation. Aucun B/C, `A:132` ni autre F n'est porté ;
+`242/Entities/4/F:131` reste interprété. Le rapprochement de
+`--census` sur l'export complet avec les racines `Entities/F` résolues
+de corps `0x0D, opérande partagé, 0x00, 0xFF` et le sélecteur confirme
+**18 natifs sur 56** et **38 exclusions exactes** (mêmes tuples et
+opérandes que les cas `ExportedEntryOutsideSharedMenuPortStaysInterpreted`).
+
+### Rejouer le différentiel de 290 dans un seul build
+
+Reprendre `$export` de T2.2.46, sans modifier l'export :
+
+```powershell
+dotnet build .\alundra-casaengine-project-converter.slnx --nologo -v:q --no-restore -clp:ErrorsOnly
+if ($LASTEXITCODE) { throw 'Compilation échouée' }
+dotnet test .\Alundra.Tests --no-build -e "ALUNDRA_DIALOGUE_TEST_EXPORT=$export" `
+    --filter 'FullyQualifiedName~InoaNightChestQualificationTests.Map290NativeChestMatchesLegacyAroundMeiasBirthAndOnRevisit'
+```
+
+Le test relance chaque parcours (acceptation directe ou refus puis
+acceptation par Droite et Croix) avec le dispatch de production par
+défaut et avec la famille désactivée avant le premier tick via
+`ArcRun.ConfigureImmediateDialogueDispatch`. Il exige les instructions
+legacy et leur absence native aux trois prises physiques. Les traces
+ordonnées sont comparées directement, hors du seul F cible aux
+ticks de prise. `A:132` doit toujours exécuter `0x1A` et `0xFF` aux
+deux chargements dans chaque dispatch. Le test compare aussi les
+prises (contact et record 3, page, `MenuOpen`, direction, fermeture au pad), les
+observations de scène et sous verrou, la naissance et la destruction
+de Meia, les choix et les signaux, `G115` sous verrou et le contrôle
+rendu. La revisite est reconstruite avec le `G115` observé et
+Meia ne renaît pas.
+
+Le build solution et **242 tests ciblés** passent, dont les deux
+parcours et le test exporté de `F:132` après `A:132`.
+
+**Recette en jeu en attente (🧪)** : le harnais fournit l'arrivée et
+repositionne le héros entre les zones ; il ne valide ni le trajet
+continu, ni un contact du coffre sous verrou, ni le vrai aller-retour,
+ni le rendu ou l'audio. En jeu, vérifier les prises avant et après
+la scène, le refus suivi d'une acceptation, puis quitter et revenir
+pour constater le saut de la scène et la réouverture du coffre.
+
+**Aucun lot suivant proposé.** Dix exclusions ont un seul site
+dynamique, sur 4, 9, 20, 242 et 407. Sur 242, il manque toujours la
+preuve que Septimus termine la marche à `B +86` et que le héros
+reprend la main avant de pouvoir sélectionner le record 4. Sur les
+quatre autres cartes, un `0x95` conditionne le `0x8B` : le census ne
+prouve ni le déclenchement ni son effet sur la sélection. Par
+exemple, sur 4, `Entities/17/C:145` attend une explosion dans le
+volume d'origine `(720, 368, 80)` et de dimensions `(72, 48, 72)`
+avant le `0x8B` (PC 1253 vers le record 18), distinct du panneau
+`4/Entities/19/F:129` (`Shared_S071`). Il faut d'abord rejouer le
+vrai lancer au pad dans ce volume et vérifier la naissance puis le
+contact avec le panneau. Le banc de bombe de la carte 10 et le
+chargement au repos de la carte 4 ne reconnaissent pas le résolveur
+explicite de l'export de ce worktree ; l'essai complémentaire
+s'arrête à la recherche de l'export et ne qualifie pas ce parcours.
 
 ## Reproduire sans publier le rapport brut
 

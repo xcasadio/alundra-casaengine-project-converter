@@ -1,10 +1,7 @@
 #nullable enable
-using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
-using System.Security.Cryptography;
-using System.Text.Json;
 using Alundra.Dialogues;
 using Alundra.Entities;
 using Alundra.Events;
@@ -15,13 +12,12 @@ using Alundra.Tests.Support;
 using CasaEngine.Framework.Assets;
 using CasaEngine.Framework.Assets.TileMap;
 using Xunit;
-using Xunit.Abstractions;
 using Control = Alundra.Session.GameState.PlayerControlBits;
 
 namespace Alundra.Tests.Arcs;
 
 [Collection(MusicPlayerSingletonCollection.Name)]
-public sealed class InoaNightChestQualificationTests(ITestOutputHelper output)
+public sealed class InoaNightChestQualificationTests
 {
     private const int A = ScriptHelper.ProgramALoad, B = ScriptHelper.ProgramBMap;
     private const int C = ScriptHelper.ProgramCTick, F = ScriptHelper.ProgramFInteract;
@@ -32,7 +28,7 @@ public sealed class InoaNightChestQualificationTests(ITestOutputHelper output)
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
-    public void Map290ChestDispatchAroundMeiasBirthAndOnRevisit(bool declineFirst)
+    public void Map290NativeChestMatchesLegacyAroundMeiasBirthAndOnRevisit(bool declineFirst)
     {
         var export = DialogueTestAssets.FindExportRoot();
         var (document, _) = DialogueTestAssets.LoadExportedMap(export, 290);
@@ -49,31 +45,46 @@ public sealed class InoaNightChestQualificationTests(ITestOutputHelper output)
         Assert.Contains("Shared_S002", global::Yarn.Program.Parser.ParseFrom(shared.ProgramBytes).Nodes.Keys);
         Assert.True(shared.TryGetLineText("line:Shared_S002_p0", out _));
 
-        bool expectNative = Environment.GetEnvironmentVariable("ALUNDRA_MAP290_EXPECT_NATIVE") == "1";
+        var legacy = RunVisits(export, declineFirst, native: false);
+        var native = RunVisits(export, declineFirst, native: true);
+        AssertSameVisit(legacy.First, native.First);
+        AssertSameVisit(legacy.Revisit, native.Revisit);
+        Assert.Equal(legacy.PersistentFlags, native.PersistentFlags);
+        Assert.Equal(legacy.Scene.BeforeBirth, native.Scene.BeforeBirth);
+        Assert.Equal(legacy.Scene.AfterBirth, native.Scene.AfterBirth);
+        Assert.Equal(legacy.Scene.States, native.Scene.States);
+        Assert.Equal(legacy.Scene.Boxes, native.Scene.Boxes);
+        Assert.Equal(legacy.Scene.Choices, native.Scene.Choices);
+    }
+
+    private static (Visit First, Visit Revisit, Scene Scene, int[] PersistentFlags) RunVisits(
+        string export, bool declineFirst, bool native)
+    {
         ChestTake before;
-        string firstDigest;
+        Visit first;
+        Scene scene;
         int[] carriedFlags;
         using (var arc = Enter(export, []))
         {
+            arc.ConfigureImmediateDialogueDispatch(native);
             var chest = FindChest(arc);
-            Assert.True(arc.Runner.ImmediateLocalDialoguesEnabled);
             Assert.False(HasFlag(Complete));
             Assert.Null(arc.EntityByRecord(MeiaRecord));
             Assert.Null(arc.EntityByRecord(1));
-            before = OpenChest(arc, chest, expectNative);
+            before = OpenChest(arc, chest, native);
             Assert.DoesNotContain(arc.Trace, t => t.Slot == B && t.ProgramStart == Producer);
-            var scene = ReplayScene(arc, chest, declineFirst);
+            scene = ReplayScene(arc, chest, declineFirst);
             Assert.Same(chest, FindChest(arc));
-            var after = OpenChest(arc, chest, expectNative);
+            var after = OpenChest(arc, chest, native);
             Assert.Equal(before.Page, after.Page);
             carriedFlags = new[] { Complete }.Where(HasFlag).ToArray();
             Assert.Equal(new[] { Complete }, carriedFlags);
-            firstDigest = VisitDigest(arc, [before, after], carriedFlags, scene);
+            first = CaptureVisit(arc, [before, after]);
         }
 
         using var revisit = Enter(export, carriedFlags);
+        revisit.ConfigureImmediateDialogueDispatch(native);
         var revisitedChest = FindChest(revisit);
-        Assert.True(revisit.Runner.ImmediateLocalDialoguesEnabled);
         Assert.True(HasFlag(Complete));
         Assert.False(HasFlag(StartMeia));
         Assert.False(HasFlag(MeiaDone));
@@ -82,11 +93,9 @@ public sealed class InoaNightChestQualificationTests(ITestOutputHelper output)
         Assert.Equal(new[] { 36, 141 }, revisit.Trace.Where(t => t.Slot == B && t.ProgramStart == Producer).Select(t => t.Pc));
         Assert.Equal(0u, ArcRun.State.PlayerControlFlags);
         Assert.Null(revisit.EntityByRecord(MeiaRecord));
-        var reopened = OpenChest(revisit, revisitedChest, expectNative);
+        var reopened = OpenChest(revisit, revisitedChest, native);
         Assert.Equal(before.Page, reopened.Page);
-        string branch = declineFirst ? "decline-then-accept" : "accept";
-        output.WriteLine($"map290-{branch}-first={firstDigest}");
-        output.WriteLine($"map290-{branch}-revisit={VisitDigest(revisit, [reopened], carriedFlags)}");
+        return (first, CaptureVisit(revisit, [reopened]), scene, carriedFlags);
     }
 
     private static Scene ReplayScene(ArcRun arc, EntityScriptProxy chest, bool declineFirst)
@@ -219,7 +228,7 @@ public sealed class InoaNightChestQualificationTests(ITestOutputHelper output)
         return new LockedPress(frame, position, latch?.EntityRefId, slot);
     }
 
-    private static ChestTake OpenChest(ArcRun arc, EntityScriptProxy chest, bool expectNative)
+    private static ChestTake OpenChest(ArcRun arc, EntityScriptProxy chest, bool native)
     {
         Assert.Equal(0u, ArcRun.State.PlayerControlFlags);
         arc.PlaceHero((chest.PosX >> 16) - 11, (chest.PosY >> 16) + 30, chest.PosZ >> 16);
@@ -245,7 +254,7 @@ public sealed class InoaNightChestQualificationTests(ITestOutputHelper output)
         Assert.Same(chest, ArcRun.State.InteractLatchEntity);
         Assert.Equal(F, chest.MapEventProgramId);
         Assert.Null(chest.LogicEntity);
-        Assert.Equal(expectNative ? [] : [(ChestF, ChestF, 0x0d), (ChestF, ChestF + 3, 0xff)],
+        Assert.Equal(native ? [] : [(ChestF, ChestF, 0x0d), (ChestF, ChestF + 3, 0xff)],
             arc.Trace.Where(t => t.Frame == frame && t.Slot == F).Select(t => (t.ProgramStart, t.Pc, t.Opcode)));
         Assert.Equal(direction, chest.TargetDirection);
         Assert.Equal(serial + 1, director.OpenSerial);
@@ -261,7 +270,7 @@ public sealed class InoaNightChestQualificationTests(ITestOutputHelper output)
         return new ChestTake(frame, closed, chest.EntityRefId, contact, contactBlocks, direction, page);
     }
 
-    private static string VisitDigest(ArcRun arc, ChestTake[] takes, int[] persistentFlags, Scene? scene = null)
+    private static Visit CaptureVisit(ArcRun arc, ChestTake[] takes)
     {
         Assert.Empty(arc.SkippedOrExceeded);
         Assert.Equal(new[] { (ChestA, 0x1a), (ChestA + 2, 0xff) },
@@ -269,19 +278,18 @@ public sealed class InoaNightChestQualificationTests(ITestOutputHelper output)
         bool IsChestF(ArcInstruction t) => t.Slot == F && t.ProgramStart == ChestF;
         bool IsTakeFrame(ArcInstruction t) => takes.Any(take => t.Frame == t.Frame);
         Assert.DoesNotContain(arc.Trace, t => IsChestF(t) && !IsTakeFrame(t));
-        var comparison = new
-        {
-            Trace = arc.Trace.Where(t => !(IsChestF(t) && IsTakeFrame(t))).ToArray(),
-            arc.Frame,
-            arc.Runner.ScriptRunCount,
-            Takes = takes,
-            PersistentFlags = persistentFlags,
-            Scene = scene,
-        };
-        var bytes = JsonSerializer.SerializeToUtf8Bytes(comparison, new JsonSerializerOptions { IncludeFields = true });
-        return Convert.ToHexString(SHA256.HashData(bytes));
+        return new Visit(takes, arc.Frame, arc.Runner.ScriptRunCount,
+            arc.Trace.Where(t => !(IsChestF(t) && IsTakeFrame(t))).ToArray());
     }
 
+    private static void AssertSameVisit(Visit legacy, Visit native)
+    {
+        Assert.Equal((legacy.Frame, legacy.ScriptRuns), (native.Frame, native.ScriptRuns));
+        Assert.Equal(legacy.Takes, native.Takes);
+        Assert.Equal(legacy.RemainingTrace, native.RemainingTrace);
+    }
+
+    private sealed record Visit(ChestTake[] Takes, int Frame, int ScriptRuns, ArcInstruction[] RemainingTrace);
     private sealed record ChestTake(int Frame, int ClosedFrame, int Owner, (int X, int Y, int Z) Contact,
         int ContactBlocks, uint Direction, string Page);
     private sealed record LockedPress(int Frame, (int X, int Y, int Z) Position, int? Latch, int Slot);

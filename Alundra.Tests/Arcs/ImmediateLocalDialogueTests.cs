@@ -138,6 +138,7 @@ public sealed class ImmediateLocalDialogueTests
     [InlineData(267, 2, 129, 130)]
     [InlineData(276, 3, 129, 131)]
     [InlineData(283, 2, 129, 130)]
+    [InlineData(290, 3, 132, 132)]
     [InlineData(294, 1, 130, 130)]
     public void ExportedEntrySharedMenuMatchesLegacyAfterLoadAndOnRevisit(int map, int record, int loadProgram, int program)
         => CompareExported(map, record, program, node: 2, mode: 0, faceHero: false, shared: true, onLoad: (loadProgram, 2));
@@ -324,7 +325,6 @@ public sealed class ImmediateLocalDialogueTests
     [InlineData(249, 6, 131, 9)]
     [InlineData(253, 7, 131, 9)]
     [InlineData(272, 11, 129, 9)]
-    [InlineData(290, 3, 132, 2)]
     [InlineData(298, 9, 136, 2)]
     [InlineData(302, 9, 136, 2)]
     [InlineData(331, 99, 141, 31)]
