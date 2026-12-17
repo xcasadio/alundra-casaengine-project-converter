@@ -142,6 +142,14 @@ Faire du `.yarn` la seule source d'auteur des dialogues et remplacer les événe
 - Commit : `feat(gameplay): port the four ship hatches`
 - Note de validation (2026-12-17) : [contrat et recette](../../docs/ship-doors-389.md). Les 14 cas du lot confirment les quatre configurations, les refus, les deux `Break`, les effets aux passages `t+1`, `t+10` et `t+26`, les réarmements, le rechargement JSON v1 et l'exclusivité avec B:134 et C:133. Solution compilée ; 225 tests runtime ciblés, 18 du convertisseur et 114 du générateur passent sans asset original. Recette manuelle et reste du corpus non validés.
 
+#### 🧪 T2.2.4 — Porter l'orchestration de l'intro B:129
+
+- Entrée : carte `389`, seul record MapEvents `0`, octet local B `129` à l'origine et en cours. Sources : [désassemblage, offsets 300–398](../../docs/intro-programs-389.txt), [trace](../../docs/intro-trace-389.txt) et `IntroTraceHarnessTests`. Port manuel ; le traducteur ne couvre pas B.
+- Dépendances : table des identifiants de sauvegarde, caméra, positions et activations existantes. Préserver la branche `860` déjà posé, les attentes et `Break`, la naissance des records `10`, `7–9`, le signal `0x83E8` pour C:139 et le retour du contrôle sur `860` depuis C:146, via les parcours C:139/C:140/C:143. Ces scripts et leurs mouvements restent hors portage.
+- Validation : comparer les parcours neuf et retour à l'interpréteur sur fixtures, dont les jalons et le blocage/réarmement, les échanges de flags dans l'ordre B puis C et le rechargement JSON v1 ; vérifier l'exclusivité du record. Recette réelle hors fixture.
+- Commit : `feat(gameplay): port the ship intro sequence`
+- Note de validation : [preuves et recette](../../docs/ship-intro-389.md). Les 12 cas du lot confirment les actions aux passages `1`, `2`, `370`, `554`, `555`, `678`, `801`, la garde finale à partir de `926`, le relais C et la restitution au passage suivant, la revisite, le blocage/réarmement, le rechargement JSON v1 et l'exclusivité. Solution compilée ; 95 tests runtime ciblés, 20 du convertisseur et 114 du générateur passent sans asset original. La recette en jeu et le reste du corpus ne sont pas validés.
+
 ### ⏳ T2.3 — Porter les comportements IA restants par famille
 
 - Objectif : remplacer la part d'IA qui dépend encore des programmes PSX, sans réécrire les handlers natifs qui conviennent.

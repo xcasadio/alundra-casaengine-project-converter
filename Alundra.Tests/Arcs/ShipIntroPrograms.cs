@@ -1,0 +1,96 @@
+using System.Linq;
+using Alundra.Events;
+
+namespace Alundra.Tests.Arcs;
+
+internal static class ShipIntroPrograms
+{
+    // Opcode fixtures from docs/intro-programs-389.txt; unrelated entries are test sentinels.
+    internal static EventProgramDocument Create(int map)
+    {
+        var codes = Enumerable.Repeat(0xFF, 1636).ToArray();
+        int[] mapIntro =
+        [
+            0x30, 92, 3, 98, 0, 0x38, 17, 0, 183, 1, 0x38, 55, 0, 187, 1, 0x67, 6, 0x10,
+            0x64, 128, 36, 3, 104, 3, 0, 0, 0x00,
+            0x64, 128, 188, 1, 152, 3, 80, 0,
+            0x37, 60, 0x37, 60, 0x37, 60, 0x37, 60, 0x37, 60, 0x37, 60, 0x00, 0x00,
+            0x8B, 6, 10, 0, 0, 64, 0, 48, 0, 0x37, 60, 0x37, 60, 0x37, 60, 0x00,
+            0x05, 232, 131, 0x67, 11, 0x00,
+            0x2D, 7, 0x37, 60, 0x37, 60, 0x00,
+            0x2D, 8, 0x37, 60, 0x37, 60, 0x00,
+            0x2D, 9, 0x37, 60, 0x37, 60, 0x00, 0x00, 0x00, 0x36, 92, 3, 0x11, 0xFF,
+        ];
+        mapIntro.CopyTo(codes, 300);
+        codes[400] = codes[401] = 0x00;
+
+        int[] cameraBlock =
+        [
+            0x67, 128, 0x5B, 128, 1, 66, 0x00, 0x07, 128, 18, 18, 0, 59, 20, 60, 0x04, 247, 255,
+            0x1A, 0, 0x00, 0x1B, 64, 255, 0x00, 0x07, 128, 15, 21, 32, 41, 11, 11, 0x04, 247, 255,
+            0x1B, 0, 0, 0x19, 0xFF,
+        ];
+        cameraBlock.CopyTo(codes, 1124);
+
+        int[] sailor11 =
+        [
+            0x30, 92, 3, 173, 0, 0x36, 232, 131, 0x09, 8, 0x37, 15, 0x09, 24, 0x37, 15,
+            0x09, 0, 0x37, 15, 0x09, 16, 0x37, 15, 0x00, 0x17, 0x09, 8, 0x1A, 1, 0x1F, 24, 0,
+            0x5B, 128, 0, 65, 0x00, 0x00, 0x00, 0x00, 0x1A, 2, 0x1B, 0, 255,
+            0x00, 0x07, 128, 18, 18, 36, 36, 12, 12, 0x04, 247, 255, 0x16, 0x5B, 128, 0, 64, 0x37, 8,
+            0x17, 0x5B, 128, 1, 67, 0x1F, 24, 0, 0x5B, 128, 1, 64, 0x1F, 32, 0, 0x1A, 2, 0x1B, 0, 255,
+            0x00, 0x07, 128, 19, 19, 38, 38, 9, 9, 0x04, 247, 255, 0x16, 0x5B, 128, 0, 64, 0x37, 8,
+            0x5B, 128, 1, 66, 0x1F, 24, 0, 0x5B, 128, 1, 64, 0x1F, 16, 0, 0x5B, 128, 1, 66, 0x1F, 48, 0,
+            0x5B, 128, 0, 65, 0x5A, 15, 64, 0x37, 60, 0x5B, 128, 1, 64, 0x1F, 16, 0, 0x05, 234, 131,
+            0x5B, 128, 1, 67, 0x1F, 168, 0, 0x1A, 0, 0x37, 15, 0x5B, 128, 0, 64, 0x5B, 12, 0, 65,
+            0x37, 60, 0x00, 0x5B, 128, 1, 65, 0x05, 233, 131, 0x00, 0x1E, 0, 1, 0x0A, 0x02, 251, 255,
+            0x00, 0x00, 0x00, 0x00, 0xFF,
+        ];
+        sailor11.CopyTo(codes, 1168);
+
+        // C:140's entry and walking branch; the inactive dialogue wait is genuine, its unused body is omitted.
+        new[] { 0x30, 92, 3, 9, 0, 0x02, 72, 0, 0x00, 0x36, 12, 128 }.CopyTo(codes, 1356);
+        int[] sailor12Walk =
+        [
+            0x36, 233, 131, 0x67, 12, 0x5B, 128, 1, 64, 0x1F, 16, 0, 0x5B, 128, 1, 66, 0x1F, 120, 0,
+            0x5B, 128, 1, 64, 0x1F, 16, 0, 0x5B, 128, 1, 66, 0x1F, 24, 0,
+            0x5B, 128, 1, 64, 0x1F, 96, 0, 0x5B, 128, 1, 67, 0x1E, 120, 0,
+            0x5B, 128, 1, 64, 0x1F, 48, 0, 0x5B, 128, 1, 66, 0x1F, 72, 0,
+            0x5B, 128, 0, 64, 0x2D, 18, 0x02, 121, 255, 0xFF,
+        ];
+        sailor12Walk.CopyTo(codes, 1433);
+
+        int[] hatch =
+        [
+            0x36, 234, 131, 0x5B, 128, 6, 64, 0x1F, 16, 0, 0x5B, 128, 6, 67, 0x1F, 48, 0,
+            0x5B, 128, 6, 65, 0x1F, 16, 0, 0x5B, 128, 5, 65, 0xBD, 61, 0,
+            0x85, 0, 23, 1, 2, 18, 37, 0x37, 8, 0x85, 0, 26, 1, 2, 18, 37, 0x37, 15,
+            0x64, 128, 12, 0, 56, 1, 0, 0, 0x00, 0x85, 0, 26, 1, 2, 18, 37, 0x37, 4,
+            0x85, 0, 23, 1, 2, 18, 37, 0x37, 4, 0x85, 0, 20, 1, 2, 18, 37, 0x2E, 128, 0xFF,
+        ];
+        hatch.CopyTo(codes, 1520);
+
+        int[] cabin =
+        [
+            0x67, 128, 0x17, 0x5B, 128, 1, 64, 0x1E, 48, 0, 0x1A, 0, 0x1B, 0, 255,
+            0x00, 0x70, 0x04, 254, 255, 0x05, 92, 3, 0x67, 129, 0x2E, 128, 0xFF,
+        ];
+        cabin.CopyTo(codes, 1608);
+
+        var tickTable = new int[19];
+        tickTable[1] = 400;
+        tickTable[10] = 1124;
+        tickTable[11] = 1168;
+        tickTable[12] = 1356;
+        tickTable[15] = 1520;
+        tickTable[18] = 1608;
+        return new EventProgramDocument
+        {
+            MapIndex = map,
+            EventCodesBTable = [0, 300, 400, 0, 0, 0, 0, 401],
+            EventCodesCTable = tickTable,
+            EventCodesFTable = [0, 400],
+            Codes = codes,
+        };
+    }
+}

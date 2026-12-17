@@ -953,6 +953,7 @@ public class WorldProxy : GameplayProxy, IEntityWorldContext, IScriptHost
             ShipProgressionEnabled = true,
             ShipSailorsEnabled = true,
             ShipDoorsEnabled = true,
+            ShipIntroEnabled = true,
         };
         InstallDialogueAssets(world, eventProgramRunner);
         EventProgramRunner = eventProgramRunner;
@@ -3294,6 +3295,7 @@ public class WorldProxy : GameplayProxy, IEntityWorldContext, IScriptHost
                 mapEvent.EventData.Result = 0;
                 mapEvent.ShipProgression = default;
                 mapEvent.ShipDoor = default;
+                mapEvent.ShipIntro = default;
                 mapEvent.Entity = player;
                 mapEvent.ProgramBMap = mapEvent.OriginalProgramBMap;
                 continue;
@@ -4030,5 +4032,6 @@ internal sealed class MapEvent
 
     internal EventProgramRunner.ShipProgressionPhase ShipProgression;
     internal EventProgramRunner.ShipDoorProgress ShipDoor;
+    internal EventProgramRunner.ShipIntroProgress ShipIntro;
     public readonly EventProgramState EventData = new();
 }

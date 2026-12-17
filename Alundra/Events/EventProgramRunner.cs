@@ -1140,7 +1140,7 @@ public sealed partial class EventProgramRunner : IEventProgramRunner
                        // (EntityEventHandlers.cs:1202-1207): MapIdToInternalMapIndexTable[v2<<8|v1] =
                        // v4<<8|v3. Real map-389 operand (docs/intro-programs-389.txt offset 305):
                        // params=[17,0,183,1] -> table[17] = 439.
-                SetSaveMapIdToInternalMapIndex(v);
+                SetSaveMapIdToInternalMapIndex((v[2] << 8) | v[1], (v[4] << 8) | v[3]);
                 return 5;
 
             case 0x0D: // Dialog - Script_OpenDialog_13_00D (E12.a, docs/plan-e12-dialogues.md): opens a
@@ -1322,7 +1322,8 @@ public sealed partial class EventProgramRunner : IEventProgramRunner
                 return 8;
 
             case 0x8B: // Spawn entity next to entity - Script_139_08B @ 0x8004033C
-                SpawnEntityNextToEntity(entity, v);
+                SpawnEntityNextToEntity(entity, v[1], v[2],
+                    (v[4] << 8) | v[3], (v[6] << 8) | v[5], (v[8] << 8) | v[7]);
                 return 9;
 
             case 0x62: // Set entities flags (low 16 bits) - Script_98_062
@@ -1334,7 +1335,8 @@ public sealed partial class EventProgramRunner : IEventProgramRunner
                 return 4;
 
             case 0x64: // Set entities position - Script_100_064
-                SetEntitiesPosition(entity, v);
+                SetEntitiesPosition(entity, v[1],
+                    (v[3] << 8) | v[2], (v[5] << 8) | v[4], (v[7] << 8) | v[6]);
                 return 8;
 
             case 0x65: // Add entities position offset - Script_101_065
@@ -2520,32 +2522,32 @@ public sealed partial class EventProgramRunner : IEventProgramRunner
     }
 
     /// <summary>Script_139_08B (0x8B SpawnEntityNextToEntity) - dynamic spawn by entity-record
-    /// id (v[2]), same notCheckSpawnZone=1 spawn path as 0x2D ActivateEntity, then positions the
-    /// NEW entity relative to the first entity matched by v[1]s search type: raw 16.16 offset
-    /// added to that match own PosX/PosY/PosZ. The original (EntityEventHandlers.cs:2557-2575)
+    /// id, same notCheckSpawnZone=1 spawn path as 0x2D ActivateEntity, then positions the
+    /// NEW entity relative to the first entity matched by the search type: pixel offsets
+    /// are shifted to 16.16 and added to that match's PosX/PosY/PosZ. The original (EntityEventHandlers.cs:2557-2575)
     /// dereferences the spawned entity unconditionally even when SpawnEntity returned null (a
     /// latent null-pointer bug it never hits in practice on real data) - this port null-checks
     /// instead and simply skips the position write when the spawn failed, logging once like 0x2D
     /// own ActivateEntity above (shares the same failed-activation log set).</summary>
-    private void SpawnEntityNextToEntity(EntityScriptProxy entity, int[] v)
+    private void SpawnEntityNextToEntity(EntityScriptProxy entity, int searchType, int recordId, int dx, int dy, int dz)
     {
-        var spawned = _worldContext.SpawnEntityByRecordId(entity, v[2]);
+        var spawned = _worldContext.SpawnEntityByRecordId(entity, recordId);
 
-        if (spawned == null && _loggedFailedActivations.Add(v[2]))
+        if (spawned == null && _loggedFailedActivations.Add(recordId))
         {
             Logs.WriteDebug(
-                $"EventProgramRunner: opcode 0x8B SpawnEntityNextToEntity({v[2]}) - spawn "
+                $"EventProgramRunner: opcode 0x8B SpawnEntityNextToEntity({recordId}) - spawn "
                 + "failed (record disabled/missing, or the spawn path threw) - the original "
                 + "breakpoints here instead.");
         }
 
-        var matches = EntitySearchService.GetMatchingEntitiesBySearchType(entity, v[1], _worldContext.SpawnedEntities, _worldContext.PlayerEntity);
+        var matches = EntitySearchService.GetMatchingEntitiesBySearchType(entity, searchType, _worldContext.SpawnedEntities, _worldContext.PlayerEntity);
 
         if (spawned != null && matches.Count != 0)
         {
-            spawned.PosX = matches[0].PosX + ((v[3] + v[4] * 0x100) << 16);
-            spawned.PosY = matches[0].PosY + ((v[5] + v[6] * 0x100) << 16);
-            spawned.PosZ = matches[0].PosZ + ((v[7] + v[8] * 0x100) << 16);
+            spawned.PosX = matches[0].PosX + (dx << 16);
+            spawned.PosY = matches[0].PosY + (dy << 16);
+            spawned.PosZ = matches[0].PosZ + (dz << 16);
             // E3.d: grep-routed Pos* write site (docs/plan-e3-collisions.md "DLL - propriete de la
             // racine par frame" item 4) - routes the new position to the root of a spawned prefab that
             // carries a controller (the camera block of map 476, E19.b); a no-op for a bare entity. Kept
@@ -2614,27 +2616,22 @@ public sealed partial class EventProgramRunner : IEventProgramRunner
         }
     }
 
-    /// <summary>Script_100_064 (0x64) - sets PosX/PosY/PosZ of every matched entity from the raw operand
-    /// bytes, packed as 16.16 fixed-point (PosZ does not get the original's own <c>+1</c> bias: the DLL's convention is binary - 1, E19.h1b1, D-E19-59). Transform
+    /// <summary>Script_100_064 (0x64) - sets PosX/PosY/PosZ of every matched entity from pixel positions
+    /// converted to 16.16 fixed-point (PosZ does not get the original's own <c>+1</c> bias: the DLL's convention is binary - 1, E19.h1b1, D-E19-59). Transform
     /// re-derivation onto the CasaEngine world position happens later, once per frame, in
     /// <see cref="WorldProxy"/>'s own per-frame pass - this handler only ever touches the logical
     /// fields, exactly like the original; E3.d's <see cref="EntityScriptProxy.PushLogicalPositionToRoot"/>
     /// (docs/plan-e3-collisions.md "DLL - propriete de la racine par frame" item 4) pushes it onto the
     /// root immediately instead, but only for a controller-driven entity - a no-op for every other
     /// match, keeping this handler's own behaviour exactly as before E3.d for them.</summary>
-    private void SetEntitiesPosition(EntityScriptProxy entity, int[] v)
+    private void SetEntitiesPosition(EntityScriptProxy entity, int searchType, int x, int y, int z)
     {
-        var x = ((v[3] << 8) | v[2]) << 16;
-        var y = ((v[5] << 8) | v[4]) << 16;
-        var z = ((v[7] << 8) | v[6]) << 16;
-
-        var matches = EntitySearchService.GetMatchingEntitiesBySearchType(entity, v[1], _worldContext.SpawnedEntities, _worldContext.PlayerEntity);
+        var matches = EntitySearchService.GetMatchingEntitiesBySearchType(entity, searchType, _worldContext.SpawnedEntities, _worldContext.PlayerEntity);
+        var position = (X: x << 16, Y: y << 16, Z: z << 16);
 
         foreach (var match in matches)
         {
-            match.PosX = x;
-            match.PosY = y;
-            match.PosZ = z;
+            (match.PosX, match.PosY, match.PosZ) = position;
             match.PushLogicalPositionToRoot();
         }
     }
@@ -3477,9 +3474,8 @@ public sealed partial class EventProgramRunner : IEventProgramRunner
     /// spans a full byte pair (0..65535) - out of range on real map-389 data (indices observed stay under
     /// 60), guarded here (logged once per offending index) rather than trusting every possible operand
     /// byte pair the way the original's raw array write implicitly would.</summary>
-    private void SetSaveMapIdToInternalMapIndex(int[] v)
+    private void SetSaveMapIdToInternalMapIndex(int index, int map)
     {
-        var index = (v[2] << 8) | v[1];
         var table = _gameState.MapIdToInternalMapIndexTable;
 
         if (index < 0 || index >= table.Length)
@@ -3494,7 +3490,7 @@ public sealed partial class EventProgramRunner : IEventProgramRunner
             return;
         }
 
-        table[index] = (ushort)((v[4] << 8) | v[3]);
+        table[index] = (ushort)map;
     }
 
     /// <summary>Shared shape of Script_90_05A (Turn entity) / Script_91_05B (Turn entity with anim) - for

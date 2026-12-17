@@ -117,9 +117,8 @@ public class IntroTraceHarnessTests
         // and this file's own report) from the real AnimSets/thresholds/Wait counts of programs 129
         // (B1)/139 (sailor 11)/140 (sailor 12)/146 (block 18), docs/intro-programs-389.txt, and cross-
         // checked against these exact numbers reproduced by the real interpreter here. Stop condition (a)
-        // - 0x11 dispatched on the player in map-event 0 - fires the SAME frame flag 860 does (B1's own
-        // 0x36 wait-on-860 is polled by RunMapEventsPass, which runs AFTER the entity pass that sets the
-        // flag, in the SAME frame - no extra frame of latency).
+        // - 0x11 dispatched on the player in map-event 0 - fires the frame after C:146 sets flag 860:
+        // RunMapEventsPass polls B1's wait before the entity pass writes that flag (E20.a).
         var flag83E8Frame = FindFirstFrame(sim.TraceLines, "opcode 0x05 Flag on | Implemented | params=[232,131]");
         var flag83EAFrame = FindFirstFrame(sim.TraceLines, "opcode 0x05 Flag on | Implemented | params=[234,131]");
         var flag83E9Frame = FindFirstFrame(sim.TraceLines, "opcode 0x05 Flag on | Implemented | params=[233,131]");
@@ -130,7 +129,7 @@ public class IntroTraceHarnessTests
         Assert.True(flag83E8Frame < flag83EAFrame, "0x83E8 must precede 0x83EA");
         Assert.True(flag83EAFrame < flag83E9Frame, "0x83EA must precede 0x83E9");
         Assert.True(flag83E9Frame < flag860Frame, "0x83E9 must precede flag 860");
-        Assert.True(flag860Frame <= opcode11Frame, "flag 860 must precede (or land the same frame as) 0x11");
+        Assert.True(flag860Frame < opcode11Frame, "flag 860 must precede 0x11");
 
         // 0x83E8 @ 554 - B1's own opening is pure 0x37 Wait(60)-driven (unchanged since before E4.e: no
         // kinematics on the critical path yet at this point in the intro).
@@ -194,11 +193,7 @@ public class IntroTraceHarnessTests
         // E20.a (D-E20-11): sailor 12's chain is one frame sooner (1704 -> 1703), and B1's wait on flag 860 (a MAP EVENT) now sees an ENTITY's write one tick later: 0x11 stays at 1704.
         Assert.Equal(1703, flag860Frame);
 
-        // 0x11 @ 1704 - B1's own g_playerControlFlags release: flag 860 set this SAME frame (see above,
-        // no extra latency) satisfies B1's long-suspended 0x36 wait, which then falls straight through to
-        // 0x11 within the same RunMapEventsPass call (no intervening suspend between them - both dispatch
-        // the same frame the flag was set, matching every other same-frame flag-release pattern in this
-        // trace).
+        // B1 sees the previous frame's flag at 0x36 and falls straight through to 0x11 in that same map pass.
         Assert.Equal(1704, opcode11Frame); // one frame after the flag now (the map events precede the entities: 0x8003C67C before 0x8003B388).
 
         // Trace still stops by condition (a) - 0x11 on map-event 0 - not condition (b)/(c).

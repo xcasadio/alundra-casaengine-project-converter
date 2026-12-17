@@ -30,6 +30,15 @@ public sealed partial class EventProgramRunner
             return false;
         }
 
+        if (ShipIntroEnabled && mapEvent.Id == ShipIntroRecord
+            && mapEvent.OriginalProgramBMap == ShipIntroLocalProgram
+            && mapEvent.ProgramBMap == ShipIntroLocalProgram)
+        {
+            BeginNativeMapEvent(player);
+            RunShipIntro(player.LogicEntity ?? player, ref mapEvent.ShipIntro);
+            return true;
+        }
+
         if (FindShipDoor(mapEvent) is { } door)
         {
             BeginNativeMapEvent(player);
