@@ -53,6 +53,7 @@ public sealed class EventProgramState
     internal EventProgramRunner.ShipCrewProgress ShipCrew;
     internal EventProgramRunner.Map168InteractionStage Map168Interaction;
     internal EventProgramRunner.CloseGatedDialogueStage CloseGatedDialogue;
+    internal EventProgramRunner.TemporaryInteractionDialogueStage TemporaryInteractionDialogue;
 
     public void CopyFrom(EventProgramState other)
     {
@@ -72,5 +73,6 @@ public sealed class EventProgramState
         ShipCrew = other.ShipCrew;
         Map168Interaction = other.Map168Interaction;
         CloseGatedDialogue = other.CloseGatedDialogue;
+        TemporaryInteractionDialogue = other.TemporaryInteractionDialogue;
     }
 }

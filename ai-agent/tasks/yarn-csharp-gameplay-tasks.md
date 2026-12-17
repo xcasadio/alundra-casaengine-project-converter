@@ -272,6 +272,14 @@ Faire du `.yarn` la seule source d'auteur des dialogues et remplacer les événe
 - Commit : `feat(gameplay): port verified temporary interaction signals`
 - Note de validation : [mesure, preuve T2.1, différentiels et recette](../../docs/event-entry-census.md#t2220--signaux-temporaires-f-validés-par-t21). Les 12 corps ont été générés et relus ; 12 références F natives, 12 C legacy. Build réussi ; 350 tests ciblés passent avec les régressions 168, 299 et 389. Recette en jeu restante, export inchangé, compagnon conservé, T2.2 ouvert et T2.3 non commencé.
 
+#### 🧪 T2.2.21 — Porter les douze consommateurs C des signaux F temporaires
+
+- Tuples exacts du calque `Entities` : `373/0/C:129`, `373/1/C:130`, `373/2/C:131` ; `374/0/C:129`, `374/1/C:130`, `374/2/C:131`, `374/3/C:132`, `374/4/C:133` ; `376/0/C:129`, `376/1/C:130`, `376/2/C:131`, `376/3/C:132`. Les F de mêmes octets sont déjà natifs et restent inchangés.
+- Graphe relu dans l'export autorisé en lecture seule pour chaque couple : attendre le bit temporaire du record, céder un tick, effacer le bit, verrouiller, orienter l'acteur, jouer l'animation de repos du héros, ouvrir le nœud local en mode 1, attendre la fermeture, libérer et revenir à l'attente. La reprise après la pause commence à l'effacement ; une boîte occupée bloque à l'ouverture et seule la fermeture autorise la libération. Nœuds, dans l'ordre des records : `0,1,2` en 373 ; `0,1,3,4,2` en 374 ; `0,1,2,3` en 376.
+- Validation : comparer les paires C/F au legacy à chaque reprise, y compris refus, boîte occupée, verrou et revisite ; vérifier les gardes et compter les références couvertes. Garder le compagnon, les autres familles et l'export intacts.
+- Commit : `feat(gameplay): port deferred temporary signal consumers`
+- Note de validation : [reprises, dispatch, candidat 377 et recette](../../docs/event-entry-census.md#t2221--fermeture-du-dispatch-connu-sur-373-374-et-376). Build réussi ; 612 tests ciblés passent. Toutes les références recensées de 373 (6), 374 (10) et 376 (8) sélectionnent le natif. Recette en jeu en attente, export inchangé et compagnon conservé ; 377 non activée et T2.3 non commencé.
+
 ### ⏳ T2.3 — Porter les comportements IA restants par famille
 
 - Objectif : remplacer la part d'IA qui dépend encore des programmes PSX, sans réécrire les handlers natifs qui conviennent.

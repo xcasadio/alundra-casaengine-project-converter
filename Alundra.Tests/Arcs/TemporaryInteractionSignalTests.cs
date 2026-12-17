@@ -32,7 +32,7 @@ public sealed class TemporaryInteractionSignalTests
     [InlineData(376, 1, 130, 1, 1)]
     [InlineData(376, 2, 131, 2, 2)]
     [InlineData(376, 3, 132, 3, 3)]
-    public void NativeSignalKeepsTheLegacyConsumerOnTheSameSchedule(int map, int record, int program, int flag, int node)
+    public void NativePairMatchesLegacyThroughCloseAndMapReentry(int map, int record, int program, int flag, int node)
     {
         var legacy = new Scene(false, map, record, program, flag, node);
         var native = new Scene(true, map, record, program, flag, node);
@@ -45,7 +45,7 @@ public sealed class TemporaryInteractionSignalTests
             s.Runner.SharedProgramStateForTests.Result = 41;
         });
         Step(C);
-        Assert.Equal((C, WaitPc), native.Trace[^1]);
+        Assert.Equal(new[] { (C, 0), (C, WaitPc) }, legacy.Trace);
         Assert.False(native.Requested);
 
         OnBoth(s =>
@@ -54,7 +54,7 @@ public sealed class TemporaryInteractionSignalTests
             s.OfferInteraction();
         });
         Step(C);
-        Assert.Empty(native.Trace);
+        Assert.Empty(legacy.Trace);
         Assert.Equal(1, native.Runner.ScriptRunCount);
         Assert.Equal((1, 2, 3, 4, 5), native.PlayerForces);
         Assert.False(native.Requested);
@@ -67,7 +67,7 @@ public sealed class TemporaryInteractionSignalTests
         });
         Step(F);
         Assert.Equal((F, TriggerPc), legacy.Trace[0]);
-        Assert.Equal(WaitPc, native.Actor.EventProgramState.CodeIndex);
+        Assert.Equal(WaitPc, legacy.Actor.EventProgramState.CodeIndex);
         Assert.True(native.Requested);
         Assert.Equal(Neighbor | (1u << flag), native.GameState.GetFlag(0x8007));
         Assert.Equal(1u << flag, native.GameState.GetFlag((uint)flag));
@@ -79,10 +79,12 @@ public sealed class TemporaryInteractionSignalTests
         Assert.Equal(41, native.Runner.SharedProgramStateForTests.Result);
 
         Step(C);
-        Assert.Equal(new[] { (C, WaitPc), (C, PausePc) }, native.Trace);
+        Assert.Equal(new[] { (C, WaitPc), (C, PausePc) }, legacy.Trace);
         Assert.True(native.Requested);
-        Assert.Equal(ClearPc, native.Actor.EventProgramState.CodeIndex);
+        Assert.Equal(ClearPc, legacy.Actor.EventProgramState.CodeIndex);
         Assert.Equal(OtherControl, native.GameState.PlayerControlFlags);
+        Assert.Equal(15u, native.Actor.TargetDirection);
+        Assert.Equal(42u, native.Player.TargetAnimationId);
 
         OnBoth(s =>
         {
@@ -90,33 +92,73 @@ public sealed class TemporaryInteractionSignalTests
             s.OfferInteraction();
         });
         Step(F);
-        Assert.Equal(ClearPc, native.Actor.EventProgramState.CodeIndex);
+        Assert.Equal(ClearPc, legacy.Actor.EventProgramState.CodeIndex);
         Step(C);
-        Assert.Equal((C, ClearPc), native.Trace[0]);
-        Assert.Equal((C, OpenPc), native.Trace[^1]);
+        Assert.Equal((C, ClearPc), legacy.Trace[0]);
+        Assert.Equal((C, OpenPc), legacy.Trace[^1]);
         Assert.False(native.Requested);
         Assert.Equal(OtherControl | Lock, native.GameState.PlayerControlFlags);
         Assert.Equal(0u, native.Player.TargetAnimationId);
         Assert.Empty(native.Opens);
+        uint facing = ScriptHelper.GetDirectionToTarget(native.Player.PosX - native.Actor.PosX, native.Player.PosY - native.Actor.PosY);
+        Assert.NotEqual(15u, facing);
+        Assert.Equal((false, OtherControl | Lock, facing, 0u), Assert.Single(native.Attempts));
 
-        OnBoth(s => s.Player.TargetAnimationId = 63);
+        OnBoth(s =>
+        {
+            s.Player.TargetAnimationId = 63;
+            s.Player.PosY = -s.Player.PosY;
+        });
         Step(C);
-        Assert.Equal((C, OpenPc), Assert.Single(native.Trace));
+        Assert.Equal((C, OpenPc), Assert.Single(legacy.Trace));
+        Assert.Equal((false, OtherControl | Lock, facing, 63u), native.Attempts[1]);
         Assert.Equal(63u, native.Player.TargetAnimationId);
         OnBoth(s => s.Dialogue.IsOpen = false);
         Step(C);
-        Assert.Equal(new[] { (C, OpenPc), (C, ClosePc) }, native.Trace);
+        Assert.Equal(new[] { (C, OpenPc), (C, ClosePc) }, legacy.Trace);
         Assert.Equal(($"M{map}_S{node:000}", 1, false, OtherControl | Lock), Assert.Single(native.Opens));
         Step(C);
-        Assert.Equal((C, ClosePc), Assert.Single(native.Trace));
+        Assert.Equal((C, ClosePc), Assert.Single(legacy.Trace));
+        Assert.Equal(3, native.Attempts.Count);
         Assert.Equal(OtherControl | Lock, native.GameState.PlayerControlFlags);
         OnBoth(s => s.Dialogue.IsOpen = false);
         Step(C);
-        Assert.Equal((C, WaitPc), native.Trace[^1]);
+        Assert.Equal((C, WaitPc), legacy.Trace[^1]);
         Assert.Equal(OtherControl, native.GameState.PlayerControlFlags);
         Assert.False(native.Requested);
         Assert.Equal(Neighbor, native.GameState.GetFlag(0x8007));
         Assert.Equal(1u << flag, native.GameState.GetFlag((uint)flag));
+
+        OnBoth(s => s.OfferInteraction());
+        Step(F);
+        Step(C);
+        Assert.Equal((C, PausePc), legacy.Trace[^1]);
+        Assert.True(native.Requested);
+        Assert.Equal(OtherControl, native.GameState.PlayerControlFlags);
+
+        OnBoth(s => s.GameState.InstallForMapEntry());
+        legacy = new Scene(false, map, record, program, flag, node, legacy.GameState);
+        native = new Scene(true, map, record, program, flag, node, native.GameState);
+        scenes = [legacy, native];
+        Step(C);
+        Assert.Equal(new[] { (C, 0), (C, WaitPc) }, legacy.Trace);
+        Assert.False(native.Requested);
+        Assert.Equal(0u, native.GameState.GetFlag(0x8007));
+        Assert.Equal(1u << flag, native.GameState.GetFlag((uint)flag));
+        Assert.Equal(OtherControl, native.GameState.PlayerControlFlags);
+        Assert.Empty(native.Attempts);
+
+        OnBoth(s => s.OfferInteraction());
+        Step(F);
+        Step(C);
+        Assert.True(native.Requested);
+        Assert.Empty(native.Attempts);
+        Step(C);
+        Assert.Equal(($"M{map}_S{node:000}", 1, false, OtherControl | Lock), Assert.Single(native.Opens));
+        OnBoth(s => s.Dialogue.IsOpen = false);
+        Step(C);
+        Assert.Equal((C, WaitPc), legacy.Trace[^1]);
+        Assert.Equal(OtherControl, native.GameState.PlayerControlFlags);
 
         void OnBoth(Action<Scene> action)
         {
@@ -135,14 +177,12 @@ public sealed class TemporaryInteractionSignalTests
             });
             Assert.Equal(legacy.Observe(), native.Observe());
             Assert.Equal(legacy.Opens, native.Opens);
+            Assert.Equal(legacy.Attempts, native.Attempts);
+            Assert.Equal(legacy.PlayerForces, native.PlayerForces);
+            Assert.Empty(native.Trace);
             if (slot == F)
             {
-                Assert.Empty(native.Trace);
                 Assert.Equal(new[] { (F, TriggerPc), (F, 27), (F, 28) }, legacy.Trace);
-            }
-            else
-            {
-                Assert.Equal(legacy.Trace, native.Trace);
             }
         }
     }
@@ -153,9 +193,21 @@ public sealed class TemporaryInteractionSignalTests
     [InlineData(374, 4, 5, F)]
     [InlineData(376, 3, 133, F)]
     [InlineData(377, 0, 129, F)]
+    [InlineData(377, 1, 131, F)]
+    [InlineData(377, 2, 130, F)]
     [InlineData(168, 2, 131, F)]
     [InlineData(389, 12, 140, F)]
     [InlineData(299, 3, 132, F)]
+    [InlineData(373, 0, 130, C)]
+    [InlineData(374, 5, 133, C)]
+    [InlineData(374, 4, 5, C)]
+    [InlineData(376, 3, 133, C)]
+    [InlineData(377, 0, 129, C)]
+    [InlineData(377, 1, 131, C)]
+    [InlineData(377, 2, 130, C)]
+    [InlineData(168, 2, 131, C)]
+    [InlineData(389, 12, 140, C)]
+    [InlineData(299, 3, 132, C)]
     [InlineData(374, 4, 133, ScriptHelper.ProgramALoad)]
     [InlineData(374, 4, 133, ScriptHelper.ProgramBMap)]
     [InlineData(374, 4, 133, ScriptHelper.ProgramDTouch)]
@@ -165,17 +217,18 @@ public sealed class TemporaryInteractionSignalTests
         var scene = new Scene(true, map, record, program, 0, 0);
         scene.Actor.ProgramIndexes[slot] = program;
         scene.Runner.RunScript(scene.Actor, slot);
-        Assert.Equal((slot, slot == F ? TriggerPc : EndPc), scene.Trace[0]);
+        Assert.Equal((slot, slot == C ? 0 : slot == F ? TriggerPc : EndPc), scene.Trace[0]);
     }
 
     private sealed class Scene : IScriptHost
     {
         private readonly uint _temporaryFlag;
 
-        public Scene(bool native, int map, int record, int program, int flag, int node)
+        public Scene(bool native, int map, int record, int program, int flag, int node, GameState? gameState = null)
         {
+            GameState = gameState ?? new GameState();
             _temporaryFlag = 0x8000u | (uint)flag;
-            Actor = new EntityScriptProxy { ScriptHost = this, Status = EntityStatus.Normal, EntityRefId = record, ForceX = 91 };
+            Actor = new EntityScriptProxy { ScriptHost = this, Status = EntityStatus.Normal, EntityRefId = record, ForceX = 91, TargetDirection = 15 };
             Actor.ProgramIndexes[C] = Actor.ProgramIndexes[F] = program;
             var world = new SpeakerRig.Context { PlayerEntity = Player };
             world.Spawned.AddRange([Player, Actor]);
@@ -203,12 +256,17 @@ public sealed class TemporaryInteractionSignalTests
                 ],
             }, GameState, world)
             {
-                TemporaryInteractionSignalsEnabled = native,
+                TemporaryInteractionDialoguesEnabled = native,
                 MapDialogueAsset = DialogueTestAssets.SinglePage("Fixture", "Synthetic", localNode),
             };
             Runner.TraceSink = step => Trace.Add((step.ProgramSlot, step.CodeIndex));
             Dialogue = new FakeDialogueDirector
             {
+                OnOpenSpeaker = speaker =>
+                {
+                    Assert.Same(Actor, speaker);
+                    Attempts.Add((Requested, GameState.PlayerControlFlags, Actor.TargetDirection, Player.TargetAnimationId));
+                },
                 OnOpen = (asset, title, mode) =>
                 {
                     Assert.Same(Runner.MapDialogueAsset, asset);
@@ -221,10 +279,11 @@ public sealed class TemporaryInteractionSignalTests
 
         public EventProgramRunner Runner { get; }
         IEventProgramRunner IScriptHost.Runner => Runner;
-        public GameState GameState { get; } = new();
+        public GameState GameState { get; }
         public EntityScriptProxy Actor { get; }
         public EntityScriptProxy Player { get; } = new() { IsPlayer = true, PosY = 0x100000, TargetAnimationId = 42 };
         public FakeDialogueDirector Dialogue { get; }
+        public List<(bool Requested, uint Control, uint Facing, uint Animation)> Attempts { get; } = new();
         public List<(string? Node, int Mode, bool Requested, uint Control)> Opens { get; } = new();
         public List<(int Slot, int Pc)> Trace { get; } = new();
         public EntityScriptProxy? ActiveCollisionEntity { get; set; }
@@ -233,9 +292,9 @@ public sealed class TemporaryInteractionSignalTests
         public bool Requested => (GameState.GetFlag(_temporaryFlag) & (1u << (int)(_temporaryFlag & 31))) != 0;
         public (int, int, int, int, int) PlayerForces => (Player.ForceStepY, Player.ForceStepX, Player.ForceY, Player.ForceX, Player.ForceZ);
 
-        public (uint TemporaryFlags, uint PersistentFlags, uint Control, int COffset, int Calls, uint Direction, uint PlayerAnimation) Observe() =>
+        public (uint TemporaryFlags, uint PersistentFlags, uint Control, int Calls, uint Direction, uint PlayerAnimation) Observe() =>
             (GameState.GetFlag(_temporaryFlag), GameState.GetFlag(_temporaryFlag & 31u),
-                GameState.PlayerControlFlags, Actor.EventProgramState.CodeIndex, Runner.ScriptRunCount,
+                GameState.PlayerControlFlags, Runner.ScriptRunCount,
                 Actor.TargetDirection, Player.TargetAnimationId);
 
         public void OfferInteraction()

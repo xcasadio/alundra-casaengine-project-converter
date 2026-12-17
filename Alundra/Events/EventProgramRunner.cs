@@ -202,7 +202,7 @@ public sealed partial class EventProgramRunner : IEventProgramRunner
         var shipInteraction = FindShipSailorInteraction(entity, programSlot);
         var map168Interaction = IsMap168Interaction(entity, programSlot);
         var closeGatedDialogue = FindCloseGatedDialogue(entity, programSlot);
-        var temporaryInteractionSignal = FindTemporaryInteractionSignal(entity, programSlot);
+        var temporaryInteractionDialogue = FindTemporaryInteractionDialogue(entity, programSlot);
         EventProgramState state;
         var resumed = false;
 
@@ -230,6 +230,7 @@ public sealed partial class EventProgramRunner : IEventProgramRunner
                     : shipCrewRelay.HasValue ? state.ShipCrew.Started
                     : map168Interaction ? state.Map168Interaction != Map168InteractionStage.Start
                     : closeGatedDialogue.HasValue ? state.CloseGatedDialogue != CloseGatedDialogueStage.Start
+                    : temporaryInteractionDialogue.HasValue ? state.TemporaryInteractionDialogue != TemporaryInteractionDialogueStage.Start
                     : state.Codes != null;
                 if (resumed && entity.MapEventProgramId != ScriptHelper.ProgramCTick)
                 {
@@ -266,7 +267,7 @@ public sealed partial class EventProgramRunner : IEventProgramRunner
 
         if (!nativeSailor && !nativeCabin && !nativeCamera && !nativeBlockLoad && !nativeBlockZone
             && !nativeSailorLoad && patrolDistance == 0 && shipGull == null && shipCrewRelay == null && shipInteraction == null
-            && !map168Interaction && !closeGatedDialogue.HasValue && !temporaryInteractionSignal.HasValue && !resumed)
+            && !map168Interaction && !closeGatedDialogue.HasValue && !temporaryInteractionDialogue.HasValue && !resumed)
         {
             InitializeEventData(entity, programSlot, state);
         }
@@ -392,9 +393,17 @@ public sealed partial class EventProgramRunner : IEventProgramRunner
             return;
         }
 
-        if (temporaryInteractionSignal is { } requestedFlag)
+        if (temporaryInteractionDialogue is { } temporaryDialogue)
         {
-            RunTemporaryInteractionSignal(state, requestedFlag);
+            if (programSlot == ScriptHelper.ProgramCTick)
+            {
+                RunTemporaryInteractionDialogueTick(entity.LogicEntity ?? entity, state, temporaryDialogue);
+            }
+            else
+            {
+                RunTemporaryInteractionSignal(state, temporaryDialogue.RequestFlag);
+            }
+
             return;
         }
 
@@ -645,6 +654,7 @@ public sealed partial class EventProgramRunner : IEventProgramRunner
         state.ShipCrew = default;
         state.Map168Interaction = default;
         state.CloseGatedDialogue = default;
+        state.TemporaryInteractionDialogue = default;
     }
 
     private void SetPlayerControlLocked(bool locked)

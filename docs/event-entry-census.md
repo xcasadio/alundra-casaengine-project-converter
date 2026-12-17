@@ -359,7 +359,7 @@ ni attente. Les brouillons ont été supprimés et ne font pas partie du
 runtime. Le port emploie la même action nommée que F:131 en 168, après
 le préambule F commun (prise du signal et forces horizontales du héros).
 
-C reste interprété. Il attend le bit, cède un tick **avant** de
+Dans ce lot, C reste interprété. Il attend le bit, cède un tick **avant** de
 l’effacer, puis verrouille, oriente l’acteur, sélectionne l’animation
 du héros et ouvre le dialogue local. Il reprend à l’ouverture si la
 boîte est occupée, puis à l’attente de fermeture, libère le verrou et
@@ -378,6 +378,61 @@ vérifier la pause avant les effets de C (par pas logique si nécessaire),
 le dialogue local attendu et le retour du contrôle après fermeture.
 Si possible, répéter avec une boîte occupée, puis après revisite.
 Le recensement et la fixture ne prouvent pas le rendu ni l’éligibilité en jeu.
+
+## T2.2.21 : fermeture du dispatch connu sur 373, 374 et 376
+
+Les douze C du tableau T2.2.20 ont été relus avec leur F dans l’export
+autorisé, y compris le retour à l’attente du bit, le sens du saut et
+les opérandes du catalogue Yarn. Le graphe est identique sur les trois
+cartes. Seuls le bit et le nœud local varient ; en 374, les records
+2, 3 et 4 ouvrent respectivement les nœuds d’index 3, 4 et 2.
+
+| Point de reprise de C | Effets avant la reprise suivante |
+| --- | --- |
+| Attente du bit (`+0`) | Bit absent : aucun effet ; bit présent : pause d’un tick sans effacement ni verrou. |
+| Après la pause (`+4`) | Effacer le bit, verrouiller, orienter l’acteur, mettre le héros au repos, puis tenter d’ouvrir le dialogue. |
+| Ouverture (`+12`) | Si la boîte est occupée, ne retenter que l’ouverture ; ne pas rejouer les effets précédents. |
+| Attente de fermeture (`+15`) | Tant que la boîte est ouverte, garder le verrou. À sa fermeture, libérer le contrôle puis revenir à l’attente du bit. |
+
+Les reprises sont désormais des états C# par acteur : aucun brouillon
+ni opcode n’est exécuté pour ces paires. F garde son contrat synchrone
+(signal sans verrou). Contrairement à 168, le bit est effacé avant
+l’ouverture et le contrôle n’est pas libéré à l’ouverture ; contrairement
+à la variante à pause de 299, la pause est **avant** l’effacement et
+l’orientation et l’animation de repos restent présentes.
+
+Le delta est de **+12 slots C**. Le recensement ne relève, sur ces trois
+cartes, ni référence manquante ou globale, ni autre slot, ni site de
+naissance ou de réaffectation non résolu. Les sélecteurs couvrent donc
+**6/6 références en 373, 10/10 en 374 et 8/8 en 376**. C’est une
+preuve de dispatch des références connues, pas une recette en jeu ni
+une preuve que le compagnon, toujours requis au bootstrap, est dispensable.
+
+Les 12 différentiels comparent les paires complètes avant, pendant et
+après le dialogue : acteur bloqué, signal répété pendant la pause,
+reprises sur boîte occupée, reprise après fermeture et retour du
+contrôle sans altérer les autres bits. La revisite synthétique recrée
+l’acteur et le runner avec la même session après `InstallForMapEntry` :
+le bit temporaire en attente disparaît, le bit persistant est conservé
+et une nouvelle interaction fonctionne. Les 24 cas de garde vérifient
+notamment les mauvais records, octets locaux/globaux, slots et cartes.
+
+**Prochain lot candidat, non activé :** 377 (`Entities/0/C:129 F:129`,
+`Entities/1/C:131 F:131`, `Entities/2/C:130 F:130`). Les six références
+de la carte sont locales et résolues sans diagnostic ni site dynamique ;
+les trois paires ont le graphe ci-dessus, avec bits et nœuds `0,2,1`
+dans l’ordre des records. Les trois F ont été confirmés aussi par le
+traducteur T2.1. Ce sont trois des 18 correspondances restées hors
+T2.2.20 : les 15 autres ne sont pas confirmées pour un port. Les paires
+de 377 restent entièrement interprétées dans ce lot.
+
+**Recette en jeu non exécutée (🧪).** Suivre la recette T2.2.20 sur
+chaque propriétaire. Confirmer en particulier que F ne verrouille pas,
+que la pause précède les effets de C (par pas logique si nécessaire)
+et que seul le dialogue fermé rend le contrôle. Si une autre boîte est
+déjà ouverte, vérifier que le nœud attendu ne s’ouvre qu’après sa fermeture.
+Après revisite, vérifier l’absence d’ouverture automatique et refaire
+l’interaction. La fixture ne reproduit ni le rendu ni le chargement complet.
 
 ## Reproduire sans publier le rapport brut
 
@@ -465,6 +520,12 @@ try {
 }
 dotnet test .\Alundra.Tests\Alundra.Tests.csproj --no-build --filter '(FullyQualifiedName~TemporaryInteractionSignalTests|FullyQualifiedName~CloseGatedDialogueTests|FullyQualifiedName~Map168InteractionTests|FullyQualifiedName~ShipIntroTests|FullyQualifiedName~ShipSailorInteractionTests|FullyQualifiedName~Sailor12PilotTests|FullyQualifiedName~EventTranslatorTests|FullyQualifiedName~DialogueOpcodeDispatchTests|FullyQualifiedName~DialogueSpeakerOpcodeTests)&FullyQualifiedName!~Corpus_The31Sites&FullyQualifiedName!~Choice_0x44_First'
 ```
+
+Pour inclure la suite du runner utilisée en T2.2.21, ajouter
+`|FullyQualifiedName~EventProgramRunnerTests` dans le groupe de suites,
+puis `&FullyQualifiedName!~RealHatchDoorProgram&FullyQualifiedName!~ChangeMap_0x53_DecodesMapIdTileEffectAndSfx_ExactValues`
+au filtre. Ces trois cas supplémentaires exigent eux aussi un export
+sous `alundra-project\Maps` au-dessus des binaires de test.
 
 Pour T2.2.20, appliquer la même commande de traduction F aux douze
 entrées du tableau, en résolvant le compagnon de chaque carte dans
