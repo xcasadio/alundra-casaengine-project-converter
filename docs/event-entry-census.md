@@ -1925,6 +1925,102 @@ préconditions de la sortie réelle et obtenir le contact post-séquence ;
 pas de différentiel présenté comme complet ni de port proposé. Le
 sélecteur de production reste inchangé.
 
+## T2.2.45 : différentiel natif/legacy du menu de 220
+
+Seul `220/Entities/5/F:133` est essayé en natif : `Shared_S009`, mode 0
+sans rotation. Le [test de scène](../Alundra.Tests/Arcs/SharedMenuSpawnQualificationTests.cs)
+rejoue deux visites à partir de l'export en lecture seule. Avant et après
+la naissance, le contact physique et Carré prennent le record 5, sans
+redirection. Les deux ouvertures par visite présentent la même première
+page, posent uniquement `MenuOpen` (pas `MessageBox`), ne tournent pas le
+locuteur et rendent le contrôle à la fermeture du présentateur. Le héros
+approche du sud avec un décalage : faire face au héros changerait
+effectivement la direction du locuteur.
+
+Le bloc engendré conserve son `F:132` automatique, pris séparément
+sans Carré. B attend encore dans le tick du contact ; le F place le bloc
+à `(960,192,32)` sans déplacer le héros, verrouille, et pose `0x8003`
+sans ouvrir de dialogue. B reprend au tick suivant, pose les persistants
+`0x0039/0x003A/0x003B`, puis demande le départ vers 358. La revisite
+reçoit les persistants observés, mais pas `0x8003`, et rejoue jusqu'à
+une seconde demande de départ. `0x0037` est fourni à la première
+installation ; son producteur sur 221 n'est pas rejoué. Ni le chargement
+de 358, ni le vrai retour sur 220, le rendu ou l'audio ne sont testés.
+La qualification de 242 reste celle de T2.2.44.
+
+### Rejouer le différentiel de 220
+
+Dans un worktree isolé et propre, reprendre `$export` de T2.2.43.
+`ALUNDRA_MAP220_EXPECT_NATIVE` change **seulement l'assertion du test** ;
+le runner utilise son vrai sélecteur par défaut. Le test exige à chacune
+des quatre prises `0x0D, 0xFF` dans le F legacy ou aucune instruction
+dans le F natif. Il refuse toute trace du F cible hors de ces prises.
+Les empreintes SHA-256 couvrent les instructions restantes dans l'ordre
+(avec tick, slot, début du programme, PC, opcode et résultat de dispatch),
+les ticks et données des prises, le nombre d'appels de scripts,
+les persistants pertinents et la demande de départ. Seul `F:133` est
+exclu, aux ticks des prises déjà contrôlées ; `F:132`, tous les B et le
+reste de la trace sont conservés.
+
+```powershell
+function Get-Map220Digests([int]$expectNative) {
+    dotnet build .\Alundra.Tests --nologo -v:q --no-restore | Out-Host
+    if ($LASTEXITCODE) { throw 'Compilation échouée' }
+    $result = dotnet test .\Alundra.Tests --no-build `
+        -e "ALUNDRA_DIALOGUE_TEST_EXPORT=$export" `
+        -e "ALUNDRA_MAP220_EXPECT_NATIVE=$expectNative" `
+        --filter 'FullyQualifiedName~Map220NewbornUsesItsOwnTouchProgramAndReturnsOnRevisit' `
+        --logger 'console;verbosity=detailed'
+    if ($LASTEXITCODE) { $result | Out-Host; throw 'Différentiel échoué' }
+    $digests = @($result | ForEach-Object { $_.Trim() } |
+        Where-Object { $_ -match '^map220-(first|revisit)=[A-F0-9]{64}$' })
+    if ($digests.Count -ne 2 -or @($digests | Where-Object { $_ -like 'map220-first=*' }).Count -ne 1) {
+        throw 'Empreintes des deux visites manquantes'
+    }
+    $digests
+}
+
+$legacy = Get-Map220Digests 0
+```
+
+Ajouter temporairement `or (220, 5, 133)` au groupe qui retourne
+`(SharedMenuOperand, ImmediateMenuMode, FaceHero: false)` dans
+`Alundra/Events/EventProgramRunner.ImmediateLocalDialogues.cs`, sans
+modifier aucun autre tuple. Puis, dans la même session PowerShell :
+
+```powershell
+$native = Get-Map220Digests 1
+if (Compare-Object $legacy $native) { throw 'Différence hors du F cible' }
+```
+
+Retirer uniquement le tuple temporaire, vérifier que le fichier du
+sélecteur ne contient aucun changement et rebâtir. Les tests de la
+branche non modifiée attendent le dispatch legacy ; la variable seule
+ne satisfait pas l'attente native. Aucun crochet de production n'est
+nécessaire.
+
+**Résultat :** les quatre tests ciblés passent dans les deux builds.
+Le témoin sans tuple échoue bien si l'on demande l'attente native :
+les opcodes `0x0D` et `0xFF` sont encore présents aux PC 268 et 271.
+Après activation temporaire, les deux empreintes concordent avec celles
+du build legacy :
+
+```text
+map220-first=50517EBE315A80DCA26107EE6B12108AC3D20AC4EE7291EB9668D82BCA49F033
+map220-revisit=8BA80D775536C9DAB74AC311E1ECB0A7247F91F2F5A16314884D664DF63D2A51
+```
+
+Après retrait du tuple : sélecteur inchangé, build solution réussi et
+**221 tests ciblés sur export en lecture seule** (T2.2.43 avec le
+harnais de T2.2.44).
+
+Le différentiel justifie de **proposer séparément le port du seul
+`220/Entities/5/F:133`** avec le sélecteur existant et de pérenniser la
+comparaison. La proposition est bornée à la progression fournie et à
+la demande de départ observée ; elle ne concerne ni le bloc, ni son F,
+ni les B, ni 242. Rien n'est activé dans ce lot. **Recette en jeu en
+attente (🧪)** selon T2.2.44.
+
 ## Reproduire sans publier le rapport brut
 
 Dans PowerShell, depuis le dépôt, désigner l’export autorisé. Les

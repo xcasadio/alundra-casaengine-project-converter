@@ -536,6 +536,13 @@ Faire du `.yarn` la seule source d'auteur des dialogues et remplacer les événe
 - Aucun port ni changement production, moteur, compagnon, sauvegarde ou export. Aucun début de T2.3.
 - Validation : build solution et 221 tests sur export en lecture seule. [Preuves et limites](../../docs/event-entry-census.md#t2244--naissances-voisines-en-220-et-242-sans-activation) : 220 rejoué jusqu'à la demande de départ et au contact sur revisite reconstruite (précondition de 221 fournie) ; 242 rejoué jusqu'à la marche de sortie sous verrou, sans preuve de la fin de séquence ni de la prise suivante. Recette en jeu en attente ; seul 220 justifie un différentiel isolé, sans activation.
 
+#### 🧪 T2.2.45 — Comparer les dispatchs du menu du record 5 de 220
+
+- Départ `439e7ac9`. Rejouer le même parcours avec le vrai dispatch legacy puis le vrai dispatch natif de `220/Entities/5/F:133` (activation temporaire, `Shared_S009` mode 0 sans rotation).
+- Vérifier la disparition du seul F cible ; comparer les traces restantes et les observations de contact, dialogue, naissance, relais et revisite reconstruite. Distinguer le flag d'entrée fourni et la demande de départ de la progression continue.
+- Retirer l'activation avant le commit tests/docs. Aucun changement de production, moteur, compagnon, sauvegarde ou export ; 242 inchangée, pas de T2.3.
+- Validation : quatre cas réussis dans chaque build, deux empreintes concordantes hors `F:133`, témoin natif négatif sans activation. Après retrait : build solution et 221 tests ciblés réussis. [Procédure et limites](../../docs/event-entry-census.md#t2245--différentiel-natiflegacy-du-menu-de-220) : seul le port de `220/Entities/5/F:133` est proposé séparément ; recette en jeu en attente.
+
 ### ⏳ T2.3 — Porter les comportements IA restants par famille
 
 - Objectif : remplacer la part d'IA qui dépend encore des programmes PSX, sans réécrire les handlers natifs qui conviennent.

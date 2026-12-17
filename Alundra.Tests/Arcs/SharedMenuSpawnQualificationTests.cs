@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Security.Cryptography;
 using System.Text.Json;
 using Alundra.Dialogues;
 using Alundra.Entities;
@@ -15,12 +16,13 @@ using Alundra.Transitions;
 using CasaEngine.Framework.Assets;
 using CasaEngine.Framework.Assets.TileMap;
 using Xunit;
+using Xunit.Abstractions;
 using Control = Alundra.Session.GameState.PlayerControlBits;
 
 namespace Alundra.Tests.Arcs;
 
 [Collection(MusicPlayerSingletonCollection.Name)]
-public sealed class SharedMenuSpawnQualificationTests
+public sealed class SharedMenuSpawnQualificationTests(ITestOutputHelper output)
 {
     private const int B = ScriptHelper.ProgramBMap, F = ScriptHelper.ProgramFInteract;
     private const uint InoaGate = 0x0037, InoaContact = 0x8003, SeptimusDone = 0x0120, SeptimusCue = 0x83e8;
@@ -55,38 +57,60 @@ public sealed class SharedMenuSpawnQualificationTests
     public void Map220NewbornUsesItsOwnTouchProgramAndReturnsOnRevisit()
     {
         var export = Load(220);
-        string page;
-        int[] carriedFlags;
-        using (var arc = Enter(export, [(int)InoaGate]))
-        {
-            var candidate = Find(arc, export.Candidate);
-            Assert.Null(arc.EntityByRecord(export.Newborn));
-            page = OpenCandidate(arc, export, candidate);
-            Assert.DoesNotContain(arc.Trace, t => t.Opcode == 0x2d);
-            var newcomer = TriggerBirth(arc, export);
-            Assert.True(HasFlag(InoaGate));
-            Assert.Equal(0u, ArcRun.State.PlayerControlFlags);
-            Assert.Equal(page, OpenCandidate(arc, export, candidate));
-            Assert.Same(newcomer, arc.EntityByRecord(export.Newborn));
+        bool expectNative = Environment.GetEnvironmentVariable("ALUNDRA_MAP220_EXPECT_NATIVE") == "1";
+        var first = RunMap220Visit(export, [(int)InoaGate], expectNative);
+        var revisit = RunMap220Visit(export, first.PersistentFlags, expectNative);
+        Assert.Equal(first.Page, revisit.Page);
+        output.WriteLine($"map220-first={first.Digest}");
+        output.WriteLine($"map220-revisit={revisit.Digest}");
+    }
 
-            TouchMap220Newborn(arc, export, newcomer);
-            arc.RunUntil(() => WarpDirector.Instance.HasPendingArrival, "birth relay requests departure");
-            Assert.Contains(arc.Trace, t => t.Slot == B && t.Pc == export.Producer + 33 && t.Opcode == 0x53);
-            Assert.Equal(358u, WarpDirector.Instance.ArrivalRecordForTests.MapIndex);
-            carriedFlags = new[] { (int)InoaGate, 0x0039, 0x003a, 0x003b }
-                .Where(flag => HasFlag((uint)flag))
-                .ToArray();
-            Assert.Equal(4, carriedFlags.Length);
-            Assert.Empty(arc.SkippedOrExceeded);
-        }
-
-        using var revisit = Enter(export, carriedFlags);
+    private static (string Page, int[] PersistentFlags, string Digest) RunMap220Visit(
+        Export export, int[] flags, bool expectNative)
+    {
+        using var arc = Enter(export, flags);
+        Assert.True(arc.Runner.ImmediateLocalDialoguesEnabled);
         Assert.False(HasFlag(InoaContact));
-        Assert.Null(revisit.EntityByRecord(export.Newborn));
-        Assert.Equal(page, OpenCandidate(revisit, export, Find(revisit, export.Candidate)));
-        var reborn = TriggerBirth(revisit, export);
-        Assert.Equal(page, OpenCandidate(revisit, export, Find(revisit, export.Candidate)));
-        TouchMap220Newborn(revisit, export, reborn);
+        Assert.Null(arc.EntityByRecord(export.Newborn));
+        var candidate = Find(arc, export.Candidate);
+        var before = OpenCandidate(arc, export, candidate, expectNative);
+        Assert.DoesNotContain(arc.Trace, t => t.Opcode == 0x2d);
+        var newcomer = TriggerBirth(arc, export);
+        Assert.True(HasFlag(InoaGate));
+        Assert.Equal(0u, ArcRun.State.PlayerControlFlags);
+        var after = OpenCandidate(arc, export, candidate, expectNative);
+        Assert.Equal(before.Page, after.Page);
+        Assert.Same(newcomer, arc.EntityByRecord(export.Newborn));
+
+        TouchMap220Newborn(arc, export, newcomer);
+        int resumeFrame = arc.Frame;
+        arc.RunUntil(() => WarpDirector.Instance.HasPendingArrival, "birth relay requests departure");
+        Assert.Contains(arc.Trace, t => t.Frame == resumeFrame && t.Slot == B && t.Pc == export.Producer + 9 && t.Opcode == 0x1a);
+        Assert.Contains(arc.Trace, t => t.Slot == B && t.Pc == export.Producer + 33 && t.Opcode == 0x53);
+        var arrival = WarpDirector.Instance.ArrivalRecordForTests;
+        Assert.Equal(358u, arrival.MapIndex);
+        int[] persistentFlags = new[] { (int)InoaGate, 0x0039, 0x003a, 0x003b }
+            .Where(flag => HasFlag((uint)flag))
+            .ToArray();
+        Assert.Equal(4, persistentFlags.Length);
+        Assert.Empty(arc.SkippedOrExceeded);
+
+        bool IsCandidateF(ArcInstruction t) => t.Slot == F && t.ProgramStart == export.CandidateF;
+        bool IsOpeningFrame(ArcInstruction t) => t.Frame == before.Frame || t.Frame == after.Frame;
+        Assert.DoesNotContain(arc.Trace, t => IsCandidateF(t) && !IsOpeningFrame(t));
+        var comparison = new
+        {
+            EntryFlags = flags,
+            Trace = arc.Trace.Where(t => !(IsCandidateF(t) && IsOpeningFrame(t))).ToArray(),
+            arc.Frame,
+            arc.Runner.ScriptRunCount,
+            BeforeBirth = before,
+            AfterBirth = after,
+            Arrival = arrival,
+            PersistentFlags = persistentFlags,
+        };
+        var bytes = JsonSerializer.SerializeToUtf8Bytes(comparison, new JsonSerializerOptions { IncludeFields = true });
+        return (before.Page, persistentFlags, Convert.ToHexString(SHA256.HashData(bytes)));
     }
 
     [Fact]
@@ -99,14 +123,14 @@ public sealed class SharedMenuSpawnQualificationTests
             Assert.NotNull(arc.Proxy.NavigationGrid);
             Assert.Null(arc.EntityByRecord(export.Newborn));
             var candidate = Find(arc, export.Candidate);
-            page = OpenCandidate(arc, export, candidate);
+            page = OpenCandidate(arc, export, candidate).Page;
             ReachMap242DepartureWalk(arc, export, TriggerBirth(arc, export));
         }
 
         using var revisit = Enter(export, []);
         Assert.False(HasFlag(SeptimusCue));
         Assert.Null(revisit.EntityByRecord(export.Newborn));
-        Assert.Equal(page, OpenCandidate(revisit, export, Find(revisit, export.Candidate)));
+        Assert.Equal(page, OpenCandidate(revisit, export, Find(revisit, export.Candidate)).Page);
         ReachMap242DepartureWalk(revisit, export, TriggerBirth(revisit, export));
     }
 
@@ -234,19 +258,31 @@ public sealed class SharedMenuSpawnQualificationTests
         return newborn;
     }
 
-    private static string OpenCandidate(ArcRun arc, Export export, EntityScriptProxy candidate)
+    private static MenuTake OpenCandidate(ArcRun arc, Export export, EntityScriptProxy candidate, bool expectNative = false)
     {
         Assert.Equal(export.Map == 220 ? 133 : 131, candidate.ProgramIndexes[F]);
-        Reach(arc, candidate, dx: 0, dy: 30, PadState.Up);
+        if (export.Map == 220)
+        {
+            Reach(arc, candidate, dx: -11, dy: 30, PadState.Up);
+            Assert.NotEqual(candidate.TargetDirection,
+                ScriptHelper.GetDirectionToTarget(arc.Hero.PosX - candidate.PosX, arc.Hero.PosY - candidate.PosY));
+        }
+        else
+        {
+            Reach(arc, candidate, dx: 0, dy: 30, PadState.Up);
+        }
+
         var director = DialogueDirector.Instance;
         long serial = director.OpenSerial;
         uint direction = candidate.TargetDirection;
         int frame = arc.Frame;
+        var contact = Position(arc.Hero);
         arc.Press(PadState.Square);
         Assert.Same(candidate, ArcRun.State.InteractLatchEntity);
+        Assert.Equal(F, candidate.MapEventProgramId);
         Assert.Null(candidate.LogicEntity);
-        Assert.Equal(new[] { (export.CandidateF, 0x0d), (export.CandidateF + 3, 0xff) },
-            arc.Trace.Where(t => t.Frame == frame && t.Slot == F).Select(t => (t.Pc, t.Opcode)));
+        Assert.Equal(expectNative ? [] : [(export.CandidateF, export.CandidateF, 0x0d), (export.CandidateF, export.CandidateF + 3, 0xff)],
+            arc.Trace.Where(t => t.Frame == frame && t.Slot == F).Select(t => (t.ProgramStart, t.Pc, t.Opcode)));
         Assert.Equal(direction, candidate.TargetDirection);
         Assert.Equal(serial + 1, director.OpenSerial);
         Assert.Equal(Control.MenuOpen, ArcRun.State.PlayerControlFlags);
@@ -254,9 +290,13 @@ public sealed class SharedMenuSpawnQualificationTests
         Assert.False(string.IsNullOrEmpty(text));
         director.NotifyPresenterClosed();
         arc.OneFrame();
+        Assert.False(director.IsOpen);
         Assert.Equal(0u, ArcRun.State.PlayerControlFlags);
-        return text!;
+        return new MenuTake(frame, arc.Frame, candidate.EntityRefId, contact, Position(candidate), direction, text!);
     }
+
+    private sealed record MenuTake(int Frame, int ClosedFrame, int Speaker, (int X, int Y, int Z) Contact,
+        (int X, int Y, int Z) SpeakerPosition, uint Direction, string Page);
 
     private static void Reach(ArcRun arc, EntityScriptProxy actor, int dx, int dy, uint pad)
     {
