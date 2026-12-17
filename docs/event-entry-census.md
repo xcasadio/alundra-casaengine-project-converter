@@ -6528,6 +6528,56 @@ et vérifier le relais est jusqu'à la demande. Le banc n'exerce ni
 chargement via `GameManager`, ni chargement de 358, coffre,
 sauvegarde ou trajet 357/359. Le port de 358/12 reste exclu.
 
+## T2.2.113 : premier contact sur le trajet sud de 358
+
+**Provenance.** Le banc rejoue la demande `220/B @105` issue de
+la progression 221 → 219 → 220 (T2.2.112), et la reconstruit dans
+un `ArcRun` distinct sur 358. Le héros adopté est exactement à
+`(900,168,32)`, tuile `(37,10,2)`, animation et direction 0, effet 0.
+Seuls `G0x0036/0037/0039/003A/003B` sont repris et restent inchangés.
+Ni `G0x0038` ni temporaire `T0x8003` ne sont importés ; les bancs
+T2.2.101 et T2.2.102 restent autonomes.
+
+**B observés.** Au tick neutre 0, le B local exécute `0x11 @52`
+sans verrou préalable, puis attend à `0x36 @53` sur `G0x0038`
+clair jusqu'au contact. Le B global teste `(39..40,8..10,0..3)`
+à `@168`, saute à `@175` hors zone puis termine à `@306` ;
+seul ce dernier PC se répète. Aucun C, F ou spawn des records
+1/2 n'est observé, ni dialogue ou verrou.
+
+**Une seule approche, pas de prise nord.** `358/Portals/0`
+est en `(5,18)` et vise 357 `(30,26,0)`, dans l'autre salle.
+Le trajet pédestre envisagé vers cette salle passe par
+`358/Portals/2`, de `(39,22)..(39,23)` vers 358 `(11,21,0)`
+(drapeaux `0xF007`). Avant tout pad sur 358, le champ de collision
+confirme un sol à Z32 sous l'empreinte dans l'allée sud de la
+colonne 38, puis à travers la rangée 18 jusqu'à la colonne 36.
+La descente de cette colonne est plate ; au raccord des rangées
+22 et 23, les pentes 37/38 descendent de Z32 à Z0 sans saut de
+plus d'un pixel par pixel vers le trou. Ce contrôle qualifie
+le terrain de l'itinéraire, pas le passage entre les entités.
+
+| Pad | Budget | Échantillon et pose mesurés |
+|---|---:|---|
+| Droite | 18 | 11, `(923.15625,168,32)`, aucun contact |
+| Bas | 86 | 22, `(924.375,185,32)`, tuile `(38,11,2)`, contact avec le record 0 à `(912,200,32)` |
+
+**Premier obstacle.** Le pas sud demandé de `1.625` pixels est
+réduit à `1.5625` par le corps du record 0. Arrêt sans autre
+entrée au pad : pas de latch, dialogue, désactivation du warp
+ni demande quelconque. Les segments vers la colonne 36 et la
+rampe ne sont pas exercés. Le prérequis de recette est de vérifier
+au pad un dégagement latéral autour du record 0 dans les rangées
+10–11, sans interaction ni substitution de la pose, avant de
+revendiquer l'accès au portail interne. Ce contact ne démontre
+pas une inaccessibilité générale.
+
+Build et 16 tests ciblés réussis (`Inoa221GateQualificationTests`,
+`SharedMenuSpawnQualificationTests`, `Inoa358ChestApproachTests`).
+**Recette en jeu en attente (🧪).** Aucun coffre, chargement
+de 357, trajet vers 359, sauvegarde, écriture de `G0x0038`,
+chargement via `GameManager` ou port du coffre 358/12.
+
 ## Reproduire sans publier le rapport brut
 
 Dans PowerShell, depuis le dépôt, désigner l’export autorisé. Les

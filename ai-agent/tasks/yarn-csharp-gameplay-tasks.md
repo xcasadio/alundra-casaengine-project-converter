@@ -1013,6 +1013,13 @@ Faire du `.yarn` la seule source d'auteur des dialogues et remplacer les événe
 - Conserver les bancs autonomes. Tests ciblés si le trajet est exercé ; recette en jeu séparée et un commit sans push ni changement de production.
 - Validation : l'arrivée reconstruite déclenche `B @72/73/76/78` au premier tick. Le pad rejoint le record 3, dont le F automatique pose `T0x8003`. `B @96/99/102` écrit `G0x0039/003A/003B`, puis `@105` demande 358 `(900,168,32)`, animation/direction/effet 0, avec `G0x0036/0037` conservés et `G0x0038` clair. Arrêt sans charger 358. Build et 15 tests ciblés réussis. [Recette en jeu en attente](../../docs/event-entry-census.md#t22112--demande-de-358-depuis-le-portail-interne-de-220).
 
+#### 🧪 T2.2.113 — Borner l'accès au portail de 358 depuis l'arrivée de 220
+
+- Départ `f1c6bf62`. Rejouer la demande `220/B @105` issue de la progression 221/219/220, puis reprendre l'arrivée exacte sur 358 dans un banc distinct avec ses seuls persistants mesurés.
+- Vérifier les B observables et borner au plus une route au portail 0 par le relief et l'empreinte du héros, sans répéter la prise nord de T2.2.102. Si aucune route continue ne se justifie, consigner le prérequis manuel.
+- Aucun coffre, chargement de 357, injection ou changement de production. Tests ciblés si le trajet est exercé ; recette en jeu séparée et un commit sans push.
+- Validation : arrivée reconstruite avec `G0x0036/0037/0039/003A/003B` seuls. La route sud bornée par le terrain s'arrête au contact du record 0 à l'échantillon 22, sans demande de portail. B local attend toujours `G0x0038`, B global a terminé hors zone. Build et 16 tests ciblés réussis. [Recette en jeu en attente](../../docs/event-entry-census.md#t22113--premier-contact-sur-le-trajet-sud-de-358).
+
 ### ⏳ T2.3 — Porter les comportements IA restants par famille
 
 - Objectif : remplacer la part d'IA qui dépend encore des programmes PSX, sans réécrire les handlers natifs qui conviennent.

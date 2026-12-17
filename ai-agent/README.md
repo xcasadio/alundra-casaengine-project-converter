@@ -69,6 +69,7 @@ T2.2.109 : [premier blocage sur 220 depuis le portail de 219](../docs/event-entr
 T2.2.110 : [reprise du relais ouest sur 220 par une entrée décalée](../docs/event-entry-census.md#t22110--reprise-du-relais-ouest-sur-220-par-la-colonne-14) ; le record 0 termine sa marche, pose `G0x0036` et B rend le contrôle. Le banc du premier contact reste autonome ; relais est, demande de 358 et coffre non exercés dans ce lot (🧪).
 T2.2.111 : [demande du portail interne de 220](../docs/event-entry-census.md#t22111--demande-du-portail-interne-de-220) ; depuis `B @67`, le pad atteint le portail 2 avec `G0x0036/0037` et demande 220 `(876,376,0)`. La demande reste en attente ; B est, record 3 et 358 non exercés (🧪).
 T2.2.112 : [demande de 358 depuis le portail interne de 220](../docs/event-entry-census.md#t22112--demande-de-358-depuis-le-portail-interne-de-220) ; l'arrivée reconstruite déclenche la naissance, le pad prend le F automatique, et B demande 358 avec `G0x0036/0037/0039/003A/003B` seuls. Aucun chargement de 358 ni coffre (🧪).
+T2.2.113 : [premier contact sur le trajet sud de 358](../docs/event-entry-census.md#t22113--premier-contact-sur-le-trajet-sud-de-358) ; après l'arrivée reconstruite de 220, le record 0 bloque le pad à l'échantillon 22. Aucun portail atteint, `G0x0038` clair (🧪).
 
 | Fichier | Sujet | Reste à faire |
 |---|---|---|
