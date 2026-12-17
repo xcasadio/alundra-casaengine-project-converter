@@ -789,6 +789,13 @@ Faire du `.yarn` la seule source d'auteur des dialogues et remplacer les événe
 - Build et régressions ciblées, recomptage des exclusions, procédure et recette en jeu en attente. Identifier seulement une approche candidate du record 7, sans l'exercer ni l'activer.
 - Validation : build et 401 tests ciblés réussis. Comparaison directe concordante hors du seul F aux trois prises, avec les quatre B et `C:129` tracés, retombée sans collecte ni perte de PV et 406 prédicats faux à la revisite. Aucun contact/latch des records 5 et 7 dans le parcours du 6. 26 natifs sur 56, 30 exclusions exactes. [Procédure et limites](../../docs/event-entry-census.md#t2280--seul-le-f-du-record-6-de-la-carte-20-devient-natif). Pose candidate `(588,552,400)` à l'est du record 7, non exercée ; recette en jeu en attente.
 
+#### 🧪 T2.2.81 — Qualifier au pad le record 7 de la carte 20
+
+- Départ `9c70d1bf`. Reconfirmer `20/Entities/7/F:131 @672`, opérande `0x2F`, mode 0 sans rotation, et le nœud `Shared_S047` sur export autorisé en lecture seule.
+- Depuis la pose est fournie `(588,552,400)`, vérifier contact, latch et trace aux PC 672/675 sans injection. Si la prise fonctionne, mesurer avant/après le lancer et la retraite nord de T2.2.74, puis à la revisite sans bombe. Relever les ticks, page, contrôle, direction, fermeture, retombée, état de l'herbe et PV.
+- Garder les différentiels des records 5 et 6 et les deux régressions autonomes. Si la prise échoue, documenter le premier écart sans changer de panneau. Aucun port, changement de production ni lancement du jeu ou de l'éditeur ; différentiel distinct à proposer seulement si le replay le justifie.
+- Validation : build et 402 tests ciblés réussis. Contact et latch du seul record 7 ; PC 672/675 aux ticks 3/384/3, même page et contrôle rendu. Après 30 ticks nord, naissance à 363, `0x8D=1` et fin de C à 380, retombée à l'échantillon 381 sans collecte ni perte de PV ; 404 prédicats faux à la revisite sans bombe. [Mesures, procédure et limites](../../docs/event-entry-census.md#t2281--qualification-au-pad-du-record-7-de-la-carte-20). Différentiel distinct proposé, aucun port ; trajet continu et recette en jeu non confirmés.
+
 ### ⏳ T2.3 — Porter les comportements IA restants par famille
 
 - Objectif : remplacer la part d'IA qui dépend encore des programmes PSX, sans réécrire les handlers natifs qui conviennent.

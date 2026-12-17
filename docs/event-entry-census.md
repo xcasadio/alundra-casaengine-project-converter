@@ -4326,6 +4326,78 @@ vers l'ouest. L'accès depuis l'entrée, le contact et le latch
 restent à prouver. Aucun essai ou activation du record 7,
 aucun jeu ni éditeur lancé.
 
+## T2.2.81 : qualification au pad du record 7 de la carte 20
+
+Sur l'export autorisé en lecture seule, `20/Entities/7/F:131`
+pointe à 672 sur `0D 2F 00 FF`. L'opérande `0x2F` ouvre
+`Shared_S047` en mode 0 sans rotation. Le nœud est présent
+dans `Shared.yarn` et dans le programme compilé de
+`Shared.dialogue` ; la page affichée correspond à
+`line:Shared_S047_p0` convertie en font 3.
+
+Depuis la pose est fournie `(588,552,400)`, trois ticks Gauche
+au vrai pad donnent un contact à `(584,552,400)` avec le
+record 7, situé à `(564,552,400)`. Le héros fait face à
+l'ouest (direction 8) et compte un tick de blocage. Carré
+arme le latch sur ce seul record ; le dispatch par défaut,
+sans injection, trace `0x0D @672` et `0xFF @675` au tick de
+chacune des trois prises. Aucun contact, latch ou F des
+records 5 ou 6 dans ce parcours.
+
+| Prise | Sélection et trace F | Fermeture au pad | Contrôle libre vérifié |
+|---|---:|---:|---:|
+| Avant le lancer | 3 | 72 | 73 |
+| Après la retombée et la fin de `C:129` | 384 | 453 | 454 |
+| Revisite reconstruite sans bombe | 3 | 72 | 73 |
+
+Page, contact et direction 0 du panneau sont identiques aux
+trois prises. Le contrôle passe à `MenuOpen=0x08`, sans
+`MessageBox=0x10`, puis revient à 0 après la fermeture,
+sans réouverture ni rotation.
+
+**Relais mesuré.** Après la première lecture, le banc fournit
+la pose de lancer `(1080,680,256)` de T2.2.74 et une bombe
+dans l'inventaire. Le pad relâche la bombe à 117 et termine
+les 30 ticks nord à 147 ; la mèche expire à 321, sans
+repositionnement pendant le relais.
+`0x62 @610` précède le premier `0x95 @614` au
+tick de trace 2 ; sur 266 contrôles après la prise, à partir
+de 73, seul celui de 338 réussit. `0x8B @633` engendre à
+363 le record 2 `Loaded`, sprite 66, enfant du bloc record 1.
+Après 15 faux, `0x8D @652` renvoie `1` à 380, puis
+`0x59 @657` et `0xFF @660` s'exécutent. À l'échantillon
+381, l'herbe est `Normal` et au sol à
+`(1100,0625 ; 678,25 ; 272)` ; elle reste présente après la seconde lecture.
+L'écart minimal sur Y pendant le relais est de
+`1,125 + 1/65536` pixel : aucun chevauchement ni collecte,
+inventaire d'herbe à 0 et PV à 10 tout au long du parcours.
+La revisite utilise une nouvelle instance `ArcRun`. Après
+la prise et 400 ticks neutres suivant la reprise du
+contrôle, le banc relève **404 prédicats faux** jusqu'à
+l'échantillon 473, sans bombe, naissance ni fin de C.
+
+Reprendre la [commande `Overworld20BombProbeTests` de
+T2.2.80](#t2280--seul-le-f-du-record-6-de-la-carte-20-devient-natif)
+avec le logger détaillé. Build et **402 tests ciblés** réussis
+avec le même filtre que T2.2.80. Les différentiels des
+panneaux 5 et 6 et les deux régressions autonomes passent
+séparément : collecte en vol et `C:129` non terminé sans
+retraite, retombée et fin de `C:129` avec retraite nord.
+Le replay justifie un **différentiel distinct** entre les
+vrais dispatchs legacy et natif pour le seul F du record 7.
+Le record 7 reste interprété ; le recensement et les autres
+cartes sont inchangés.
+
+**Recette en jeu en attente (🧪).** Les poses d'approche et
+de lancer sont fournies ; ni le trajet à pied depuis une
+vraie entrée entre ces poses ni la transition réelle de
+revisite ne sont établis. La collecte anticipée sans
+retraite est un résultat du banc, pas un bug confirmé en
+jeu. Relever les entrées, les poses, la page et le retour
+du contrôle, les volumes, la collecte ou la retombée, les
+PV et la trace de `C:129` si disponible lors de la recette.
+Aucun jeu ni éditeur lancé.
+
 ## Reproduire sans publier le rapport brut
 
 Dans PowerShell, depuis le dépôt, désigner l’export autorisé. Les
