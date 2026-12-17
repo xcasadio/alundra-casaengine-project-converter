@@ -2198,6 +2198,67 @@ parcours. Pour les autres opérandes, y compris le `F:132` du record 3 de
 290 à un seul site, il manque un replay du producteur puis de la
 sélection physique.
 
+## T2.2.50 : qualification du coffre de 290 sans activation
+
+Sur l'export autorisé, `--census $export 290` trouve quatre racines
+résolues sans diagnostic : `MapEvents/0/B:129` (PC 36),
+`Entities/0/C:129` (PC 144), `Entities/3/A:132` (PC 32) et
+`Entities/3/F:132` (PC 236). Le coffre d'Anzes du record 3 (sprite 227,
+prefab `4b0a376b-d8d0-5916-8c3e-779e91d4da05`) est présent dès le
+chargement ; il est solide et attend le bouton. Son F est
+`0x0D, 2, 0x00, 0xFF` : `Shared_S002` (titre dans `Shared.yarn`, nœud
+et première page dans `Shared.dialogue`), mode 0 sans rotation. Son A
+est distinct et reste inchangé.
+
+L'unique site dynamique est `MapEvents/0/B:129 +72` (PC 108,
+`0x2D 00`). Il fait naître Meia, record 0 (index sprite 46 sur la page
+locale, type runtime `0x12E`, prefab
+`84266cc1-7c5f-5aa9-b7e6-84f91fb0eef5`), pas le coffre. Le B
+repositionne et verrouille le héros, demande des effets de scène
+(fondu, son/musique, restauration PV/PM), puis donne le signal local
+`0x800A` (PC 112). Meia le consomme dans `C:129` (PC 147) ;
+son C la fait marcher et joue un dialogue à choix. Pour la première
+réponse, C passe par PC 199, poursuit les dialogues et la marche,
+puis donne `0x800B` (PC 231). Après ce signal, B reprend sa marche,
+exécute les recherches de destruction des records 0 et 1 (PC 133/135),
+pose `G115` (`0x0073`, PC 137) et rend la main (PC 140). Meia disparaît ;
+le record 1 n'était pas présent, donc sa destruction effective n'est
+pas démontrée. `G115` permet au B de sauter de PC 36 à PC 141.
+
+Le [test](../Alundra.Tests/Arcs/InoaNightChestQualificationTests.cs)
+rejoue ce B/C à partir de `G115` clair, sans fournir les signaux locaux.
+Avant et après la scène, le pad établit la collision avec le coffre
+puis Carré sélectionne exactement le record 3, sans injection de F.
+Le F interprète `0x0D` puis `0xFF`, ouvre `MenuOpen` plutôt que
+`MessageBox`, garde la direction et se referme au pad sans réouverture.
+Sous verrou, avant et après la naissance de Meia, Carré n'entraîne
+ni nouvelle prise ni F depuis la position de scène, où le coffre
+n'est pas au contact. La première réponse est fournie via le plan
+de pressions du pad du harnais. Sur la revisite reconstruite, seul
+`G115`, observé lors de la première visite, est reporté : B saute la
+scène, Meia ne renaît pas et le même coffre ouvre la même page.
+
+```powershell
+$census = dotnet run --no-build --project .\tools\AlundraEventTranslator -- --census $export 290
+if ($LASTEXITCODE) { throw 'Census de 290 échoué' }
+dotnet test .\Alundra.Tests --no-build -e "ALUNDRA_DIALOGUE_TEST_EXPORT=$export" `
+    --filter 'FullyQualifiedName~InoaNightChestQualificationTests'
+```
+
+Le build solution et **241 tests ciblés** passent.
+
+Le harnais fournit l'arrivée sur 290 et place le héros près du coffre
+ou dans la zone B (tuile 35,9) ; seuls les derniers pas de prise
+sont faits au pad. **Recette en jeu en attente (🧪)** : vérifier la vraie
+arrivée, les trajets continus jusqu'au coffre, le premier choix et la
+reprise de contrôle, le retour sur la carte, le rendu et l'audio. La
+réponse alternative n'a pas été rejouée. Le replay qualifie un
+**différentiel séparé** borné à `290/Entities/3/F:132` sur les trois
+prises physiques, avec conservation du B/C, des signaux, de la
+destruction et du saut à la revisite ; il ne justifie pas encore un
+port. Le sélecteur reste inchangé : 17 natifs sur 56 et 39 exclusions,
+dont 290 et 242. Pour 242, la fin de la marche à `B +86` reste à prouver.
+
 ## Reproduire sans publier le rapport brut
 
 Dans PowerShell, depuis le dépôt, désigner l’export autorisé. Les

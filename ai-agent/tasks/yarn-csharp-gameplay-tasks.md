@@ -571,6 +571,12 @@ Faire du `.yarn` la seule source d'auteur des dialogues et remplacer les événe
 - Aucun changement moteur, compagnon, sauvegarde ou export ; pas de T2.3 ni de push. Recette en jeu en attente.
 - Validation : build solution et 233 tests ciblés réussis ; 17 natifs sur 56 et 39 exclusions exactes. [Procédure et limites](../../docs/event-entry-census.md#t2249--seul-le-f-du-coffre-de-163-devient-natif). Aucun port suivant proposé : sur 242, il manque notamment la fin de la marche sous verrou à `B +86`, la reprise du contrôle et la prise physique du record 4.
 
+#### 🧪 T2.2.50 — Qualifier le menu partagé du record 3 de 290
+
+- Départ `97ea6fc1`. Relever les racines, le seul site de naissance et le propriétaire de `290/Entities/3/F:132` sur export autorisé en lecture seule.
+- Rejouer le producteur et la sélection physique si le harnais le permet ; distinguer les préconditions fournies, la revisite et la recette en jeu. Aucun port ; 242 reste en attente.
+- Validation : build solution et 241 tests ciblés réussis. [Preuves et limites](../../docs/event-entry-census.md#t2250--qualification-du-coffre-de-290-sans-activation) : quatre racines résolues, naissance unique de Meia, séquence jusqu'à `G115` et reprise de contrôle, trois prises du même coffre. Seul un différentiel de ce F est proposé ; recette en jeu en attente.
+
 ### ⏳ T2.3 — Porter les comportements IA restants par famille
 
 - Objectif : remplacer la part d'IA qui dépend encore des programmes PSX, sans réécrire les handlers natifs qui conviennent.
