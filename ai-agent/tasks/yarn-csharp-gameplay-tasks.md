@@ -591,6 +591,13 @@ Faire du `.yarn` la seule source d'auteur des dialogues et remplacer les événe
 - Aucun changement moteur, compagnon, sauvegarde ou export ; pas de T2.3 ni de push. Recette en jeu en attente.
 - Validation : build solution et 242 tests ciblés réussis ; 18 natifs sur 56 et 38 exclusions exactes. [Procédure et limites](../../docs/event-entry-census.md#t2252--seul-le-f-du-coffre-de-290-devient-natif). Aucun port suivant proposé : le relais par explosion et les prises physiques restent à prouver sur les autres cartes à naissance unique, et 242 reste en attente après la marche sous verrou.
 
+#### ✅ T2.2.53 — Raccorder les bancs de bombe et de repos à l'export explicite
+
+- Départ `fa60942d`. Reproduire le défaut de résolution du worktree, puis réutiliser l'override des tests de dialogue uniquement dans le banc de la carte 10 et le scénario de repos incluant la carte 4 et son témoin positif.
+- Conserver la recherche par défaut et le diagnostic d'un override invalide ; relancer les bancs et documenter la première divergence éventuelle sans modifier leurs assertions.
+- Aucun port ni qualification de la carte 4 ; 242 reste inchangée.
+- Validation : build solution, 26 cas des bancs et 42 régressions réussis ; diagnostic historique confirmé sans override et refus explicite des chemins invalides. [Procédure et étape mesurable](../../docs/event-entry-census.md#t2253--export-explicite-pour-les-bancs-de-bombe-et-de-repos).
+
 ### ⏳ T2.3 — Porter les comportements IA restants par famille
 
 - Objectif : remplacer la part d'IA qui dépend encore des programmes PSX, sans réécrire les handlers natifs qui conviennent.

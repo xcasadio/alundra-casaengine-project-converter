@@ -26,17 +26,25 @@ namespace Alundra.Tests.Support;
 /// </summary>
 internal static class DialogueTestAssets
 {
+    private const string ExportRootVariable = "ALUNDRA_DIALOGUE_TEST_EXPORT";
+
+    internal static string? FindConfiguredExportRoot()
+    {
+        var configured = Environment.GetEnvironmentVariable(ExportRootVariable);
+        if (configured is not null
+            && (!Path.IsPathFullyQualified(configured) || !File.Exists(Path.Combine(configured, "Maps", "world-index.json"))))
+        {
+            throw new InvalidOperationException(
+                $"{ExportRootVariable}='{configured}' must name an absolute export root containing Maps/world-index.json.");
+        }
+
+        return configured;
+    }
+
     internal static string FindExportRoot()
     {
-        const string variable = "ALUNDRA_DIALOGUE_TEST_EXPORT";
-        if (Environment.GetEnvironmentVariable(variable) is { } configured)
+        if (FindConfiguredExportRoot() is { } configured)
         {
-            if (!Path.IsPathFullyQualified(configured) || !File.Exists(Path.Combine(configured, "Maps", "world-index.json")))
-            {
-                throw new InvalidOperationException(
-                    $"{variable}='{configured}' must name an absolute export root containing Maps/world-index.json.");
-            }
-
             return configured;
         }
 
@@ -50,7 +58,7 @@ internal static class DialogueTestAssets
         }
 
         throw new InvalidOperationException(
-            $"No alundra-project/Maps found above '{AppContext.BaseDirectory}'. Set {variable} to the absolute export root.");
+            $"No alundra-project/Maps found above '{AppContext.BaseDirectory}'. Set {ExportRootVariable} to the absolute export root.");
     }
 
     internal static (EventProgramDocument Document, DialogueAsset Dialogue) LoadExportedMap(string root, int map)

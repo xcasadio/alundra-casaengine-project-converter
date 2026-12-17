@@ -2374,6 +2374,53 @@ chargement au repos de la carte 4 ne reconnaissent pas le résolveur
 explicite de l'export de ce worktree ; l'essai complémentaire
 s'arrête à la recherche de l'export et ne qualifie pas ce parcours.
 
+## T2.2.53 : export explicite pour les bancs de bombe et de repos
+
+Depuis le worktree Orca, les deux bancs échouaient avant le premier
+tick dans `SaveGameDirectorTestSupport.FindProjectRoot` : aucun dossier
+parent ne contient `alundra-project` avec `Maps/world-index.json` et
+`Data/items-properties.json`. Le chemin pourtant fourni par
+`ALUNDRA_DIALOGUE_TEST_EXPORT` n'arrivait pas à `ArcRun`.
+
+- [`BombRockMap10ArcTests`](../Alundra.Tests/Arcs/BombRockMap10ArcTests.cs)
+  transmet l'override au banc de la carte 10. Les 18 cas existants
+  passent, dont les lancers qui ouvrent le rocher via `0x95` et la
+  naissance `0x8B`, les témoins négatifs et le rechargement.
+- [`P3_TheTypesAtRestOfARealMap_NeverCallE2_In100Ticks_WhileAThrownObjectCallsItInTheSameCounter`](../Alundra.Tests/Ai/Objects/LiftableBreakProductionTests.cs)
+  transmet le même chemin à la visite et à son témoin positif
+  `BreakRun`. Les huit cas passent, dont la carte 4 (type 234 au
+  repos sans appel à E2 pendant les 100 ticks, puis trois appels
+  pour la caisse lancée dans le témoin sur 67).
+
+L'override réutilise la validation de `DialogueTestAssets`. Sans
+override, les deux bancs conservent leur ancienne recherche par
+ancêtre ; dans ce worktree, son diagnostic d'absence reste inchangé.
+Un chemin relatif ou un chemin absolu sans `Maps/world-index.json`
+échoue avec le diagnostic explicite existant, sans retomber sur la
+recherche par ancêtre. Aucun autre appelant de `ArcRun` ou `BreakRun`
+n'adopte automatiquement cet override.
+
+```powershell
+dotnet build .\alundra-casaengine-project-converter.slnx --nologo -v:q --no-restore -clp:ErrorsOnly
+if ($LASTEXITCODE) { throw 'Compilation échouée' }
+$benches = 'FullyQualifiedName~BombRockMap10ArcTests|FullyQualifiedName~LiftableBreakProductionTests.P3_TheTypesAtRestOfARealMap'
+dotnet test .\Alundra.Tests --no-build -e "ALUNDRA_DIALOGUE_TEST_EXPORT=$export" --filter $benches
+```
+
+Le build solution, les **26 cas** des deux bancs et **42 régressions
+ciblées** (dialogues sur export, scènes 220/242 et 290, prédicats
+d'attaque) passent. Aucun écart fonctionnel observé ni assertion modifiée.
+L'export n'a été ni copié ni modifié.
+
+**Étape mesurable, non exercée :** combiner le chargement de la carte 4
+avec le lancer au pad du banc de la carte 10, en plaçant l'explosion
+dans le volume de `Entities/17/C:145` mesuré en T2.2.52. Observer
+`0x95` puis `0x8B` et le record 18 réellement engendré avant de
+chercher le contact et la prise du panneau record 19. Le succès
+des deux bancs ne prouve pas ce parcours : aucun relais ni F de la
+carte 4 n'a été qualifié, et les 18 natifs et 38 exclusions (dont 242)
+restent inchangés.
+
 ## Reproduire sans publier le rapport brut
 
 Dans PowerShell, depuis le dépôt, désigner l’export autorisé. Les

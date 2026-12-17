@@ -171,9 +171,12 @@ public sealed class LiftableBreakProductionTests : IDisposable
     public void P3_TheTypesAtRestOfARealMap_NeverCallE2_In100Ticks_WhileAThrownObjectCallsItInTheSameCounter(int map, string zone, string world, int tileX, int tileY, string typeList)
     {
         var expected = typeList.Split(',').Select(int.Parse).ToArray();
+        var exportRoot = DialogueTestAssets.FindConfiguredExportRoot();
 
         // the rest: the real map, the production registry and the native handlers on, 100 frames of one tick, nothing pressed.
-        using (var arc = new ArcRun(new ArcSpec("E20g2b-p3-" + map, zone, world, Array.Empty<int>(), tileX, tileY, 0, 2000, RealController: true, Prefabs: true, Arrival: new ArcArrival((tileX * 24 + 12) << 16, (tileY * 16 + 8) << 16, 0, GameState.ResetAnimationId, 0))))
+        using (var arc = new ArcRun(new ArcSpec("E20g2b-p3-" + map, zone, world, Array.Empty<int>(), tileX, tileY, 0, 2000, RealController: true, Prefabs: true,
+            Arrival: new ArcArrival((tileX * 24 + 12) << 16, (tileY * 16 + 8) << 16, 0, GameState.ResetAnimationId, 0)),
+            exportRoot: exportRoot))
         {
             for (var i = 0; i < 4; i++)
             {
@@ -200,7 +203,7 @@ public sealed class LiftableBreakProductionTests : IDisposable
         }
 
         // the positive: a crate thrown by the hero, with the same null hook, makes the same counter reach three calls.
-        using var run = new BreakRun("p3-control-" + map, Mine, MineMap, 36, contents: 0, hook: false);
+        using var run = new BreakRun("p3-control-" + map, Mine, MineMap, 36, contents: 0, hook: false, exportRoot: exportRoot);
         run.Go(1, 40);
         Assert.Equal(3, At(run, 39).E2Calls);
     }

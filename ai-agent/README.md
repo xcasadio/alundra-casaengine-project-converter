@@ -9,6 +9,7 @@ T2.2.42–T2.2.43 : [les deux F de `Shared_S009` de 199 et 231](../docs/event-en
 T2.2.44 : [naissances rejouées en 220 et 242](../docs/event-entry-census.md#t2244--naissances-voisines-en-220-et-242-sans-activation). 242 non qualifié après la marche sous verrou. T2.2.45–T2.2.46 : [seul `F:133` de 220 devient natif](../docs/event-entry-census.md#t2246--seul-le-f-du-record-5-de-220-devient-natif), avec différentiel permanent ; 16 natifs sur 56. Recette en jeu en attente (🧪).
 T2.2.47–T2.2.49 : [seul le F du coffre du record 9 de 163 devient natif](../docs/event-entry-census.md#t2249--seul-le-f-du-coffre-de-163-devient-natif) ; différentiel A8 permanent, 17 natifs sur 56 et 39 exclusions. Recette en jeu en attente (🧪) ; aucun port suivant proposé.
 T2.2.50–T2.2.52 : [seul le F du coffre du record 3 de 290 devient natif](../docs/event-entry-census.md#t2252--seul-le-f-du-coffre-de-290-devient-natif) ; différentiel permanent sur les deux parcours, 18 natifs sur 56 et 38 exclusions. Recette en jeu en attente (🧪).
+T2.2.53 : [bancs de bombe et de repos relançables sur export explicite](../docs/event-entry-census.md#t2253--export-explicite-pour-les-bancs-de-bombe-et-de-repos) (✅) ; relais de la carte 4 non qualifié.
 
 | Fichier | Sujet | Reste à faire |
 |---|---|---|

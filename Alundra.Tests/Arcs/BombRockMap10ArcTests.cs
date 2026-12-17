@@ -76,7 +76,7 @@ public sealed class BombRockMap10ArcTests
             _walks = walks;
             var spec = new ArcSpec("h3e1-" + name, "Overworld", "Overworld 2,1-10", flags, 0, 0, 0, 3000, RealController: true, Prefabs: true,
                 Arrival: new ArcArrival(hx << 16, hy << 16, 0, GameState.ResetAnimationId, DirectionCode(dir)));
-            A = new ArcRun(spec);
+            A = new ArcRun(spec, exportRoot: DialogueTestAssets.FindConfiguredExportRoot());
             if (bomb)
             {
                 A.Give(BombItem);

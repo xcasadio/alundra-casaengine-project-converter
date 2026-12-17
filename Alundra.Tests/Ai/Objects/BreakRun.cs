@@ -95,10 +95,10 @@ internal sealed class BreakRun : IDisposable
     /// <paramref name="contents"/>: the item the crate holds (<see cref="EntityScriptProxy.ContentsItemId"/>, drawn at its creation) when the scenario fixes it, instead of the draw. <paramref name="restAt"/>: a second object of the same page born at rest on that pixel.
     /// </summary>
     internal BreakRun(
-        string name, string zone, string worldName, int index, Func<int, int, CutBench.Cell>? cell = null, int heroX = 109, int heroY = 100, int? targetX = null, bool hook = true, bool carry = true, int crateX = 0, int crateY = 0, uint? contents = null, (int X, int Y)? restAt = null)
+        string name, string zone, string worldName, int index, Func<int, int, CutBench.Cell>? cell = null, int heroX = 109, int heroY = 100, int? targetX = null, bool hook = true, bool carry = true, int crateX = 0, int crateY = 0, uint? contents = null, (int X, int Y)? restAt = null, string? exportRoot = null)
     {
         var spec = new ArcSpec("E20g2b-" + name, zone, worldName, Array.Empty<int>(), 8, 6, 0, 2000, RealController: true, Prefabs: true);
-        Arc = new ArcRun(spec);
+        Arc = new ArcRun(spec, exportRoot: exportRoot);
         try
         {
             _heroX = heroX;
