@@ -6676,6 +6676,65 @@ sans la couture de reconstruction. Aucun transport `GameManager`,
 chargement de 357, passage vers 359, coffre ou sauvegarde n'est
 qualifié ici.
 
+## T2.2.116 : premier verrou sur 357 depuis le portail ouest de 358
+
+**Deux preuves distinctes.** Le banc T2.2.115 reste autonome.
+Le nouveau rejoue la demande réelle de `358/Portals/0` à
+l'échantillon 180 : 357 `(732,424,0)`, animation `0x36`,
+direction et effet 0. Un autre `ArcRun` reconstruit ce record
+avec `G0x0036/0037/0039/003A/003B` seuls, sans temporaire.
+L'adoption relève le héros à `(732,424,160)`, tuile `(30,26,10)`,
+sans changer le Z0 demandé. Le contrôle est initialement libre
+et le warp autorisé.
+
+**Une route bornée avant le pad.** Le portail 1 occupe `(2,22)`
+et vise 359 `(38,25,0)` ; ses drapeaux `0x5001` demandent
+Haut, une direction d'arrivée d'indice 1 et l'effet 0.
+Le champ de collision confirme une sortie par l'ouest du
+portail d'arrivée, puis par le sud du record 11, sans longer
+le relief au nord des colonnes 29–30. L'enveloppe du héros
+(`21×15×32`, décalage `(0.5,0.5,16)`) passe par le plateau Z160
+jusqu'à la rangée 23, remonte l'escalier de la colonne 13
+vers Z208, puis rejoint la terrasse ouest par la colonne 10.
+Les volumes des deux Septimus sont pris en compte : le
+record 11 en `(684,432,160)` est contourné à l'est puis au sud,
+et le record 0 en `(60,392,208)` reste au sud de l'approche
+de la tuile `(2,22)`. Les quatre sondes doivent encore tenir
+sur cette tuile pour lire le bit sol ; seule la géométrie est
+vérifiée au-delà des premiers pas.
+
+**Premier obstacle, échantillon 2 (tick 1).** Gauche déplace
+d'abord le héros à `(730.78125,424,160)`, sans verrou. Sur le
+tick suivant, Gauche reste maintenue sans nouvel appui, mais
+`357/Entities/11/C:136` teste `G0x05FC` clair à `@1508`,
+verrouille le contrôle (`0x04`) à `@1513`, oriente le héros
+vers le bas avec l'animation cible 1 à `@1514`, puis attend
+à `@1518`. Arrêt en `(730.171875,424.8125,160)`, sans pas
+écourté ni contact. Le warp n'est pas désactivé globalement,
+mais le contrôle n'est plus libre ; aucune demande n'est
+armée. Aucun tick de plus n'est joué.
+
+Le **record 0** suit `A:129 @56 → @61 → @66 → @67 → @111` :
+`G0x0022` et `G0x0038` clairs le laissent se désactiver à `@66`.
+Son `C:129 @920` ne s'exécute pas ; le test de `G0x0022` et
+l'attente de `G0x0038 @925` de ce C sont des conditions lues
+dans l'export, non exercées. Les B observés démarrent en
+`@112/192/336/344/540/640/752/852` : `@112` attend `T0x8064`
+sur les deux ticks et `@344` revient à son attente après le test
+du pad à `@345` sous Gauche. Les cinq persistants restent
+inchangés ; pas de `G0x0022`, `G0x0038`, `G0x05FC`,
+`T0x8003` ou `T0x8064`, ni latch, F ou naissance.
+
+**Recette en jeu en attente (🧪).** Reprendre d'abord le relais
+du record 11 jusqu'à la restitution naturelle du contrôle
+(`C @1682` pose `G0x05FC`, `@1685` libère le contrôle selon
+l'export, non exercés), puis vérifier le trajet et le portail
+1. Le verrou mesuré ne démontre pas l'inaccessibilité du
+portail après le relais. Build et 20 tests ciblés réussis
+(`Inoa221GateQualificationTests`, `SharedMenuSpawnQualificationTests`,
+`Inoa358ChestApproachTests`). Aucun chargement de 359,
+preuve `GameManager`, coffre ou sauvegarde.
+
 ## Reproduire sans publier le rapport brut
 
 Dans PowerShell, depuis le dépôt, désigner l’export autorisé. Les

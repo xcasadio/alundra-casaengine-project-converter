@@ -1034,6 +1034,13 @@ Faire du `.yarn` la seule source d'auteur des dialogues et remplacer les événe
 - Aucun coffre, ni chargement de 357, injection, port ou changement de production. Tests ciblés, recette en jeu séparée et un commit sans push.
 - Validation : Droite maintenue arme le portail 2 à l'échantillon 200 vers 358 `(276,344,0)`. Dans l'`ArcRun` distinct, l'adoption relève Z à 47 et le pad atteint le portail 0 à l'échantillon 180 : première demande vers 357 `(732,424,0)` avant l'écourtement du pas du même tick. Les cinq persistants mesurés restent inchangés, sans `G0x0038`. Build et 19 tests ciblés réussis. [Recette en jeu en attente](../../docs/event-entry-census.md#t22115--demande-interne-et-portail-ouest-de-358).
 
+#### 🧪 T2.2.116 — Borner le portail de 357 vers 359
+
+- Départ `573177dc`. Garder les bancs autonomes, rejouer la demande de `358/Portals/0` et reconstruire seulement son arrivée mesurée sur 357 et ses cinq persistants.
+- Observer A/B/C et les conditions du record 0 sans injection. Borner une seule route par la géométrie et l'empreinte vers `357/Portals/1` ; au pad, arrêter à la première demande ou au premier obstacle, sans charger 359.
+- Tests ciblés si le trajet est exercé ; recette en jeu séparée et un commit sans push ni changement de production.
+- Validation : l'arrivée reconstruite de 358 est adoptée à Z160. Au deuxième échantillon sous Gauche, `357/Entities/11/C @1513` verrouille le contrôle ; c'est le premier obstacle, sans collision ni demande. Le record 0 s'est désactivé au tick précédent (`G0x0022/0038` clairs), et les cinq persistants sont préservés. Build et 20 tests ciblés réussis. [Recette en jeu en attente](../../docs/event-entry-census.md#t22116--premier-verrou-sur-357-depuis-le-portail-ouest-de-358).
+
 ### ⏳ T2.3 — Porter les comportements IA restants par famille
 
 - Objectif : remplacer la part d'IA qui dépend encore des programmes PSX, sans réécrire les handlers natifs qui conviennent.

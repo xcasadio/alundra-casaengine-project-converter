@@ -72,6 +72,7 @@ T2.2.112 : [demande de 358 depuis le portail interne de 220](../docs/event-entry
 T2.2.113 : [premier contact sur le trajet sud de 358](../docs/event-entry-census.md#t22113--premier-contact-sur-le-trajet-sud-de-358) ; après l'arrivée reconstruite de 220, le record 0 bloque le pad à l'échantillon 22. Aucun portail atteint, `G0x0038` clair (🧪).
 T2.2.114 : [de Jess au bord du portail interne de 358](../docs/event-entry-census.md#t22114--de-jess-au-bord-du-portail-interne-de-358) ; le pad dégage le record 0, puis rencontre le bord du portail 2 en `(949,367.875,0)`. Bit trou visible, aucune demande au premier arrêt ; suite non qualifiée (🧪).
 T2.2.115 : [demande interne et portail ouest de 358](../docs/event-entry-census.md#t22115--demande-interne-et-portail-ouest-de-358) ; le tick suivant arme le portail 2 et, après reconstruction distincte, le pad arme la demande du portail 0 vers 357 sans le charger (🧪).
+T2.2.116 : [premier verrou sur 357 depuis le portail ouest de 358](../docs/event-entry-census.md#t22116--premier-verrou-sur-357-depuis-le-portail-ouest-de-358) ; le record 11 verrouille le contrôle au deuxième échantillon sous Gauche ; la route bornée vers le portail 1 n'est pas qualifiée au-delà du verrou (🧪).
 
 | Fichier | Sujet | Reste à faire |
 |---|---|---|
