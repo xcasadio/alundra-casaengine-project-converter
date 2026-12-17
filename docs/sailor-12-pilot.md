@@ -166,7 +166,7 @@ touch/deactivate. The opcode trace stays empty for native C/F and remains
 active for nonpilot entries, including the same byte on another owner or slot.
 
 The tests do not replay actual ship movement/collision or controller input,
-record 18's lifecycle, B:134's completed gate, rendering, authored text,
+record 18's lifecycle, [B:134's completed gate](ship-progression-389.md), rendering, authored text,
 save-book UI, save validation/warp, or post-load interaction on the map. They
 do not establish a producer for 871 or validate the original frame timings.
 

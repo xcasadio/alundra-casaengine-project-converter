@@ -118,6 +118,14 @@ Faire du `.yarn` la seule source d'auteur des dialogues et remplacer les événe
 - Validation : aucun double déclenchement ; transitions, retours de carte et restaurations d'une sauvegarde historique concordent sur chaque lot. Avant l'exécution, inscrire un identifiant et un commit dédiés par lot confirmé dans le recensement.
 - Commit : `feat(gameplay): migrate a verified event and quest batch`
 
+#### 🧪 T2.2.1 — Évaluer la progression des marins sur la carte 389
+
+- Entrée : événement de carte record `5`, slot `B`, octet local `134` (`0x86`), et aucun autre propriétaire. Sources : [désassemblage, offsets 688–722](../../docs/intro-programs-389.txt), [recensement du pilote](../../docs/sailor-12-pilot.md), `WorldProxy.RunMapEventsPass`.
+- Dépendances : flags persistants `861–869`, dont `863` écrit par le marin 12. L'entrée ne produit que `870` ; elle garde l'attente initiale, contrôle à chaque passage éligible jusqu'à réussite, puis reste terminée tant que le record n'est pas réarmé. Réutiliser le scheduler et la sauvegarde actuels. Port manuel : le traducteur ne couvre ni B, ni `0x33`/`0x4B`.
+- Validation : comparer au legacy sur fixtures sans assets, chaque flag manquant, ordre, réarmement, rechargement de sauvegarde et exactitude du dispatch. La recette réelle et les autres lots demeurent hors de cette preuve.
+- Commit : `feat(gameplay): migrate a verified event and quest batch`
+- Note de validation (2026-12-17) : [contrat et recette](../../docs/ship-progression-389.md). La comparaison synthétique confirme chaque flag manquant, la pose unique de `870` par visite, l'ordre de la passe, le retour en zone et le rechargement JSON v1 avant/après réussite. Seul le record 5 de la carte 389 portant `B:134` quitte l'interpréteur. Solution compilée ; 209 tests runtime ciblés (dont 18 du lot), 17 du convertisseur et 114 du générateur sans disque passent. Aucun asset original utilisé ; recette manuelle et reste du corpus non validés.
+
 ### ⏳ T2.3 — Porter les comportements IA restants par famille
 
 - Objectif : remplacer la part d'IA qui dépend encore des programmes PSX, sans réécrire les handlers natifs qui conviennent.

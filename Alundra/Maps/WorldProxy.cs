@@ -947,7 +947,11 @@ public class WorldProxy : GameplayProxy, IEntityWorldContext, IScriptHost
         // failed to parse" and EventProgramRunner degrades to a counted no-op for slot A too, the
         // same shape as SpriteRecordCatalog's own degraded mode.
         var eventProgramDocument = MapEventProgramLoader.Load(EngineEnvironment.ProjectPath, world.Name);
-        var eventProgramRunner = new EventProgramRunner(eventProgramDocument, GameState, this) { Sailor12Enabled = true };
+        var eventProgramRunner = new EventProgramRunner(eventProgramDocument, GameState, this)
+        {
+            Sailor12Enabled = true,
+            ShipProgressionEnabled = true,
+        };
         InstallDialogueAssets(world, eventProgramRunner);
         EventProgramRunner = eventProgramRunner;
 
@@ -3286,6 +3290,7 @@ public class WorldProxy : GameplayProxy, IEntityWorldContext, IScriptHost
                 mapEvent.EventData.Codes = null;
                 mapEvent.EventData.CodeIndex = 0;
                 mapEvent.EventData.Result = 0;
+                mapEvent.ShipProgression = default;
                 mapEvent.Entity = player;
                 mapEvent.ProgramBMap = mapEvent.OriginalProgramBMap;
                 continue;
@@ -3304,7 +3309,10 @@ public class WorldProxy : GameplayProxy, IEntityWorldContext, IScriptHost
             player.LogicEntity = mapEvent.Entity ?? player;
             player.EventProgramState.CopyFrom(mapEvent.EventData);
 
-            runner.RunScript(player, ScriptHelper.ProgramBMap);
+            if (runner is not EventProgramRunner eventRunner || !eventRunner.TryRunNativeMapEvent(player, mapEvent))
+            {
+                runner.RunScript(player, ScriptHelper.ProgramBMap);
+            }
 
             mapEvent.EventData.CopyFrom(player.EventProgramState);
             mapEvent.Entity = player.LogicEntity;
@@ -4017,5 +4025,6 @@ internal sealed class MapEvent
     /// one frame to the next).</summary>
     public EntityScriptProxy? Entity;
 
+    internal EventProgramRunner.ShipProgressionPhase ShipProgression;
     public readonly EventProgramState EventData = new();
 }

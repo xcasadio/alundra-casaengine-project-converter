@@ -188,8 +188,8 @@ Références dans `alundra-datas-analyser/AlundraTools/AlundraEngine/`.
   renvoyant 0 ⇒ suspension (`:304-377`). `g_clearProgramState` remet `Codes = null` (`:345-363`,
   `:380-389`).
 - FAIT (annexe A, trace §0) : le programme B 129 est la cinématique ; B 130-133 sont les quatre portes
-  (0x3B zone joueur → 0x85 animation de tuiles → 0x11), B 134 vérifie les flags 861-868 (tous les marins
-  interrogés) pour poser 870, B 135 est la boucle d'ambiance sonore (`0xBD` 44 + attentes + `0x49`).
+  (0x3B zone joueur → 0x85 animation de tuiles → 0x11), [B 134 vérifie les flags 861–869](ship-progression-389.md)
+  pour poser 870, B 135 est la boucle d'ambiance sonore (`0xBD` 44 + attentes + `0x49`).
 
 ### 1.2 Ordre d'exécution d'une frame
 
@@ -430,7 +430,7 @@ Désassemblage complet dans `docs/intro-programs-389.txt` (linéaire, un bloc pa
 |---|---|---|---|
 | 129 | 300 | 0x30, 0x38, 0x67, 0x10, 0x64, 0x00, 0x37, 0x8B, 0x05, 0x2D, 0x36, 0x11 | **cinématique d'intro** (gardée par flag 860) |
 | 130-133 | 400 / 472 / 544 / 616 | 0x55, 0x85, 0x00, 0x3B, 0x04, 0x70, 0x2F, 0x1A, 0x10, 0xBD, 0x37, 0x54, 0x11 | 4 portes : joueur dans la zone → animation de tuiles → contrôle rendu |
-| 134 | 688 | 0x00, 0x33, 0x4B, 0x05 | flags 861-868 tous posés → flag 870 |
+| 134 | 688 | 0x00, 0x33, 0x4B, 0x05 | flags 861–869 tous posés → flag 870 |
 | 135 | 724 | 0xBD, 0x37, 0x00, 0x49 | boucle d'ambiance (son 44) |
 
 **Slot C (Tick)**, 12 programmes (ids 133-143, 146) :
