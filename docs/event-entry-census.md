@@ -7179,6 +7179,52 @@ et fermer sa page ; seul un futur essai hors axe peut
 vérifier le comportement de la direction. Aucun port,
 chargement de destination, revisite ou sauvegarde exercé.
 
+## T2.2.123 : lecture legacy hors axe du panneau 3 de la carte 16
+
+[`Map16SignQualificationTests`](../Alundra.Tests/Arcs/Map16SignQualificationTests.cs)
+adopte la seule pose hors axe bornée en
+[T2.2.122](#t22122--première-lecture-legacy-du-panneau-3-de-la-carte-16),
+`(282,287,64)`. Aucun état ni mouvement n'est imposé après
+l'arrivée. Haut seul : les cinq premiers pas sont libres ;
+au sixième, seul le panneau 3 écourte le pas H2 de `-1.625`
+à `-0.6875` px, sans obstacle H1 ni verrou. Le héros est
+en `(282,279,64)`, tuile `(11,17,4)`.
+
+Avant Carré, la direction actuelle et cible du panneau est
+`0`, mais la direction calculée vers le héros donne `0x1E`
+avec le vecteur `(6,15)`. Carré fixe le latch sur le seul
+panneau 3 ; au tick 6, `F 0x0D @572` et `F 0xFF @575`
+ouvrent `Shared_S040_p0` en `MenuOpen` sans `MessageBox`.
+Le panneau garde la direction `0` : contrairement à la
+prise alignée, celle-ci vérifie l'absence de rotation.
+Fermeture au pad à 95, contrôle libre au même échantillon,
+immobilité à 96, puis recul Bas à 97 jusqu'à
+`(282,279.8125,64)`, latch effacé et sans réouverture.
+Aucun des F voisins `@576/@580` ne part, même après le recul.
+
+Les A/B d'entrée concordent avec la prise alignée :
+`A:130 @74` du record 2 pose `T0x80B5`, seul changement de
+banque ; `B @320` efface à distance le bit de sol `(45,11)`
+(`0x90 → 0x10`). `B:130` reste à `@220` pendant les dix
+passages des ticks 0–6 et 94–96. Après le recul, **une
+seule attente neutre de 15 ticks** couvre les 12 passages
+manquants jusqu'à la pause `@222` (tick 108), puis les trois
+passages jusqu'au test du chien `@225` (tick 111). Chien
+absent : `@233` saute à l'effacement `@252` de `G0x01C6`,
+déjà clair, sans atteindre le test du héros `@236` ni
+l'écriture positive `@246`. Après le retour à `@223` dans
+le même tick, le banc s'arrête à 112 en
+`(282,280.21875,64)`. Aucun persistant changé, aucune
+naissance, demande de carte ou branche active exercée.
+
+Build solution et **28 tests ciblés** : prise hors axe,
+banc autonome aligné, différentiel permanent du panneau 4
+et 25 exclusions exactes, dont 358/12.
+**Recette en jeu en attente (🧪)** : rejoindre la pose
+hors axe depuis une vraie entrée, vérifier lecture,
+fermeture et reprise ; les branches actives, la revisite
+et la sauvegarde restent non exercées. Aucun port livré.
+
 ## Reproduire sans publier le rapport brut
 
 Dans PowerShell, depuis le dépôt, désigner l’export autorisé. Les

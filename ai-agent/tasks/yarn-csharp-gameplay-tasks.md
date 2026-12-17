@@ -1084,6 +1084,13 @@ Faire du `.yarn` la seule source d'auteur des dialogues et remplacer les événe
 - Tests/docs uniquement. Garder les 25 exclusions dont 358/12 ; recette en jeu séparée et un commit sans port ni push.
 - Validation : contact H2 exclusif à 6, F `@572/@575`, `Shared_S040_p0` avec `MenuOpen` seul, contrôle libre à la fermeture 95. Direction 0 déjà alignée ; une pose décalée de 6 px vers l'est est bornée, non jouée. `T0x80B5` est posé par A et `B @220` reste dans l'attente. Build et 27 tests ciblés réussis. [Recette en jeu en attente](../../docs/event-entry-census.md#t22122--première-lecture-legacy-du-panneau-3-de-la-carte-16).
 
+#### 🧪 T2.2.123 — Qualifier la lecture hors axe du panneau 3 de la carte 16
+
+- Départ `4c28d8cf`. Garder les bancs autonomes de 16/4 et de 16/3 aligné. Exercer seulement la pose hors axe `(282,287,64)`, Haut au plus 18 ticks, sans injection après l'arrivée.
+- Mesurer le premier contact ou obstacle, puis, si possible, la direction avant Carré, le F legacy, la page, les bits de contrôle et le recul. Prolonger ce seul banc par une attente neutre, bornée par les passages déjà observés de `B @220`, jusqu'au premier effet de son relais sans chercher les branches actives.
+- Tests/docs uniquement ; garder les 25 exclusions dont 358/12. Recette en jeu séparée et un commit sans port ni push.
+- Validation : contact exclusif à 6, direction 0 face à une direction calculée `0x1E`, F `@572/@575` et `Shared_S040_p0` en `MenuOpen` seul ; contrôle libre à la fermeture 95. L'attente neutre atteint `@222` au tick 108 et l'effacement de `G0x01C6` déjà clair au tick 111. Build et 28 tests ciblés réussis. [Recette en jeu en attente](../../docs/event-entry-census.md#t22123--lecture-legacy-hors-axe-du-panneau-3-de-la-carte-16).
+
 ### ⏳ T2.3 — Porter les comportements IA restants par famille
 
 - Objectif : remplacer la part d'IA qui dépend encore des programmes PSX, sans réécrire les handlers natifs qui conviennent.
