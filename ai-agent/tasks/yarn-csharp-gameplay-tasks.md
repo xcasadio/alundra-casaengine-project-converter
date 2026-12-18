@@ -1455,6 +1455,13 @@ Faire du `.yarn` la seule source d'auteur des dialogues et remplacer les événe
 - Relever acteurs, naissances, A/B/C/F, flags, effets, verrous, audio et transitions ; préserver les bancs 19/19 et 19/20 et les neuf exclusions. Build et tests ciblés, un commit tests/docs sans port ni push ; recette en jeu séparée.
 - Validation : `B @50` suit le héros depuis `(178,144)` et impose la marche nord au pad neutre. Contact physique avec le coffre à l'échantillon 7, arrêt au premier pas nul à 8 (`Y=135`, décalage 9 sur les 32 px requis). `B @50` reste suspendu sous `0x04`, sans détour, F ni dialogue. Seul le bouquet naît ; 56 instructions ordonnées, aucun flag de scénario modifié. Build et 335 tests ciblés réussis. [Décodage, mesures et limites](../../docs/event-entry-census.md#t22175--continuation-neutre-de-la-carte-372).
 
+#### 🧪 T2.2.176 — Recenser les arrivées exportées de la carte 372
+
+- Départ `08718b7c`. Vérifier les index, les portails entrants et les transitions résolues ; relever provenance, coordonnées, conditions et état démontré ou inconnu de `G0x00E9`.
+- Borner statiquement le corridor nord de `B @50` pour au plus une arrivée pertinente, sans rejeu et sans pose ou flag imposés. Si aucune suite n'est justifiée, conserver la borne de la pose mesurée et ne borner qu'un autre candidat au plus.
+- Documentation uniquement ; les deux bancs de la 372 et les neuf exclusions restent inchangés. Un commit plan/index/census sans lancement du jeu, port ni push.
+- Validation statique : sur 483 cartes, `371/Portals/9` et `186/MapEvents/0/B:129 @113` sont les deux accès extérieurs résolus ; quatre portails restent internes à 372. `G0x00E9` n'est pas établi à l'arrivée. Seule l'arrivée scriptée `(132,296,16)` est bornée : 32 px au nord sur sol brut plat, sans intersection des volumes exportés. Rien n'est rejoué ; le blocage mesuré à `Y=135` ne vaut que pour la pose précédente. [Provenance, conditions et limites](../../docs/event-entry-census.md#t22176--arrivées-exportées-de-la-carte-372).
+
 ### ⏳ T2.3 — Porter les comportements IA restants par famille
 
 - Objectif : remplacer la part d'IA qui dépend encore des programmes PSX, sans réécrire les handlers natifs qui conviennent.

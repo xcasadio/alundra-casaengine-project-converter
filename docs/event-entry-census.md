@@ -10678,6 +10678,95 @@ neuf exclusions exactes dont 372/8 et 358/12. Aucun port.
 suite active, restitution audio/visuelle, revisite ou sauvegarde
 validés par cette prise.
 
+## T2.2.176 : arrivées exportées de la carte 372
+
+`Maps/world-index.json` et `AssetInfos.json` désignent le même
+monde, `Maps\Inoa\Inoa (inner)-372\Inoa (inner)-372.world` ;
+son `.tileMap` porte `MapId=MapIndex=372`. `AlundraGame.json`
+démarre en 389 : le `PlayerStart` d'édition de 372 à
+`(624,480,0)` n'est pas une provenance d'arrivée en jeu.
+
+### Accès résolus et limites du relevé
+
+Lecture des **483 `.tileMap` indexés**, **3 316 records** dans leurs
+couches `Portals` (bornes `X1/Y1/X2/Y2`, pas les rectangles de
+rendu). Parcours hors ligne des tables A–F sur les mêmes cartes
+avec `EventEntryCensus.Read` et `EventProgramWalk.Walk`, comme
+[pour G0x0038](#t22103--producteurs-et-consommateurs-de-g0x0038) :
+17 577 parcours de racine, sans diagnostic de compagnon ou de
+balayage. Parmi 331 sites `0x53` distincts par carte/PC, un seul
+vise 372. Les deux provenances extérieures sont :
+
+| Source | Destination demandée | Conditions établies statiquement |
+|---|---|---|
+| `371/Portals/9` | Cellule `(5,18,0)`, soit `(132,296,0)` avant ajustement au sol. | Rectangle d'une cellule `(30,26)`, sol brut à Z160 avec `walkability=0`, propriété `0x80` (sol de portail). `Flags=0x5001` : Haut tenu et orientation Haut, arrivée Haut (`0x10`, animation de chargement `0x36`). La prise au pad requiert les coins qualifiés sur le sol de portail, les commandes libres, les warps autorisés et un `DestMapId=372` résolu vers l'index 372. |
+| `186/MapEvents/0/B:129 @68 → @113` | `53 74 01 05 12 01 00 00` : index 372, cellule `(5,18,1)`, soit `(132,296,16)`, effet et SFX 0. | Le B global attend `G0x00F7 @68`. Il efface les bits de sol `0x04/0x80` de `(30,26)` à `@72`, puis scrute la cellule `(30,26,10)` (`@80`), un déplacement ajusté (`@90`) et Haut tenu (`@94`). Sur cette branche, `@102` remappe l'ID 162 vers l'index 371, `@107` efface `G0x00CE` et `@110` pose `G0x00CF` avant la demande. Le warp doit être autorisé ; le `0x53` utilise l'index littéral et transporte l'animation et la direction courantes. `192/Entities/0/C:130 @52 → @188` pose `G0x00F7` après l'attente de fermeture `@184` sur sa branche ; le trajet de ce producteur jusqu'à la demande de 186 n'est pas établi. |
+
+Quatre records nomment également 372, mais **partent déjà de 372** :
+
+| Portail | Rectangle source | Cellules d'arrivée possibles avec table identité |
+|---|---|---|
+| 2 (`0xA007`) | `(37,50)..(37,51)` | `(13,50..51,0)` |
+| 3 (`0xF007`) | `(14,50)..(14,51)` | `(40,50..51,0)` |
+| 4 (`0xA007`) | `(10,21)..(10,22)` | `(36,22..23,0)` |
+| 5 (`0xF007`) | `(39,22)..(39,23)` | `(11,21..22,0)` |
+
+Ces cellules source ont le bit de trou `0x04` dans la walkability
+exportée. Si les coins valident le trou à la hauteur live,
+`PortalTrigger` n'exige ni touche ni orientation pour cette branche ;
+les warps doivent rester autorisés. L'arrivée reprend le décalage
+de rangée à l'intérieur du rectangle, avec direction Gauche pour
+`0xA007`, Droite pour `0xF007`. Les sorties `372/Portals/0` et `1`
+vers 371 ne sont pas des entrées supplémentaires : seul le retour à
+`371 (30,26)` correspond à `371/Portals/9` ; à `(31,34)`,
+`371/Portals/14` vise 258.
+
+La table des ID est initialement identité ; aucun des 82 sites
+décodés `0x38` ne nomme 372 comme ID à remapper ou comme index
+cible. `0x52` dépend du portail sous le héros ; aucun de ses
+38 sites décodés n'est en 371 ou 372. Les cibles dépendant d'un
+état de session ou de sauvegarde (dont une reprise de sauvegarde),
+les chemins hors frontières décodées, et les effets indirects non
+résolus par le parcours ne sont pas établis. Le relevé n'est pas
+une preuve d'absence de toute autre voie d'accès.
+
+**`G0x00E9` à l'arrivée : inconnu pour les deux voies extérieures.**
+Le relevé des opérandes de flag littéraux ne trouve ni test ni
+écriture de ce bit sur leur prise. Il trouve les tests en 10 et 331
+(`B:131 @653`) et, en 372, `B @40` (saut à `@140` si posé)
+et `B @124` (pose du bit après la scène). Un accès géométrique
+ne prouve donc ni le déclenchement de `@50`, ni une revisite.
+
+### Une seule borne géométrique : arrivée scriptée depuis 186
+
+Si `B @50` mémorise l'arrivée demandée `(132,296,16)`, son axe
+nord atteint le seuil à `Y=264`. En reprenant la boîte du héros
+déjà mesurée, le balayage de 32 px vaut
+`X=[122,143) × Y=[257,304) × Z=[16,48)` : colonne 5, rangées
+16–18. `AlundraCells` donne hauteur 1 (Z16), pente brute `0x04`
+(type 0, plat), walkability `0` et aucune pile de mur
+(`wall_tiles_offset=-1`) sur les trois cellules. Seule la rangée
+18 a la propriété de portail `0x80`, à l'arrivée, face à la
+sortie `372/Portals/0` qui exige Bas sur sol de portail.
+
+Les boîtes X/Y calculées par `EntityRecordMapper` et les offsets et
+tailles de `Data/sprite-records.json` n'intersectent le balayage
+pour aucun des 17 records. Le bloc 3 partage la bande Y, mais à
+`X=[216,240)` ; le record 2 partage la bande X, mais à
+`Y=[641,655)`. Jess 0, le bouquet 6 et le coffre 8 restent hors
+des deux bandes (`X≥168`, `Y<160`), y compris la naissance du
+bouquet à sa pose exportée. Il n'y a pas d'obstacle statique
+identifié sur ces 32 px, sans extrapoler aux volumes live.
+
+Restent inconnus le chargement effectif, le masque et les contacts
+live, le centre réellement mémorisé par `@50`, l'état des
+scripts et du bit persistant, les mouvements, naissances ou
+mutations ultérieurs et la levée du verrou. Rien n'a été rejoué.
+Le blocage au coffre à `Y=135` ne concerne que la pose mesurée
+`(178,144,16)` ; il ne démontre pas un blocage de l'entrée réelle.
+Les deux bancs sont inchangés, comme les neuf exclusions, dont
+372/8 et 358/12. **Recette en jeu en attente (🧪)** ; aucun port.
+
 ## Reproduire sans publier le rapport brut
 
 Dans PowerShell, depuis le dépôt, désigner l’export autorisé. Les
