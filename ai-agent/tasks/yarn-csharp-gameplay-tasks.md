@@ -1835,6 +1835,13 @@ Faire du `.yarn` la seule source d'auteur des dialogues et remplacer les événe
 - Préserver permanents et exclusions, sans injection, coffre, vrai chargement, activation, audio supposé, changement de production ou push. Un commit tests/census/plan/index, build et sélection ciblée.
 - Validation : build et 383 tests ciblés réussis. Ouverture à 1296 (mode 1, masque 3), deux fronts Carré isolés, reprise à 1899 en 604 ticks sur 663. `00 @276` suspend à PC 277 sous `0x04`, sans naissance ni mutation de stock ou de flags. [Mesures et limites](../../docs/event-entry-census.md#t22227--ouverture-et-reprise-de-m249_s001-en-249).
 
+#### 🧪 T2.2.228 — Borner les naissances de `@277` en 249
+
+- Départ `988b4d8e`. Préserver les dix-sept bancs et rejouer jusqu'à 1899. Décoder `@277` et la suite jusqu'à la première suspension; vérifier la provenance des records, racines A/C, volumes et dépendances.
+- Si la provenance suffit, jouer un seul neutre. Relever naissances, activations naturelles, poses et contacts, cadence des programmes et premier PC suspendu sans poursuivre. Sinon borner le manque sans injection.
+- Préserver permanents et exclusions, sans coffre, vrai chargement, activation du port, audio supposé, changement de production ou push. Un commit tests/census/plan/index, build et sélection ciblée.
+- Validation : build et 384 tests ciblés réussis. À 1900, records 2/3 aux slots 6/7, sans A/C. Le record 2 devient la cible caméra et logique, prend son premier pas ouest; B reste à `@296` (`ForceAdjusted=0`). Aucun autre tick, dialogue ni changement de contrôle, de flags ou d'inventaire. [Mesures et limites](../../docs/event-entry-census.md#t22228--naissances-de-277-en-249).
+
 ### ⏳ T2.3 — Porter les comportements IA restants par famille
 
 - Objectif : remplacer la part d'IA qui dépend encore des programmes PSX, sans réécrire les handlers natifs qui conviennent.

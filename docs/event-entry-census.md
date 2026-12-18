@@ -14053,6 +14053,69 @@ Build et **383 tests ciblés réussis**, incluant 248/249, les
 permanents 253/7, 302/9 et 372/8 et les six exclusions
 (50/56 références natives inchangées). Statut **🧪**.
 
+## T2.2.228 : naissances de `@277` en 249
+
+Le dix-huitième banc préserve les dix-sept précédents et
+rejoue jusqu'à 1899 : `M249_S001` fermée, B racine 140 à
+PC 277, héros et Jess fixes, gant 59 acquis, `G0x01E0`
+posé et contrôle `0x04`.
+
+**Provenance et bandes.** Les records 2 et 3 sont deux blocs
+transparents distincts du même prefab global `alundra_25`,
+résolu par les liens de la carte et le catalogue d'en-têtes.
+`IsEnabled=1`, `SpriteDirection=0` : ils sont absents au
+chargement, mais les deux opcodes de création ignorent la
+porte de zone. Leurs sélecteurs A/C sont zéro dans le record
+et l'en-tête (aucune racine A/C), `Contents=0` des deux côtés.
+Le volume est de `24 × 16 × 32`, décalage `(-12;-8;0)`.
+Les poses d'origine tirées des records sont `(348;264;48)`
+et `(108;256;32)`. Le balayage de 2 couvre sa pose relative,
+la troncature de la racine et un pas ouest de 2,4375 px
+(`X [324,5625;351,1875) × Y [246;262,875) × Z [48;80)`).
+Le volume fixe de 3 couvre
+`X [96;120) × Y [248;264) × Z [32;64)`. Terrain Z16,
+normale `+Z`, aucun acteur tiers ni portail dans les bandes.
+Aucune dépendance à un inventaire hérité : recherche d'acteur,
+records, animation et `ForceAdjusted`, sans test du gant.
+
+| PC B | Instruction | Observation au seul neutre (échantillon 1900) |
+|---|---|---|
+| 277 | `8B 81 02 00 00 20 00 20 00` | Crée le record **2**, slot **6**, à la position du héros (`0x81`) plus `(0;32;32)` : `(339,1875;254,875;48)`. Jess est le parent logique, distinct de la référence de pose. |
+| 286 | `2D 03` | Active naturellement le record **3**, slot **7**, parent Jess, pose `(108;256;32)`. |
+| 288 / 290 | `67 02` / `43 02` | Change la cible de suivi caméra du héros vers 2, puis choisit 2 comme entité logique de B à la place de Jess. |
+| 292 / 294 | `09 08` / `1A 03` | Oriente 2 vers l'ouest (`0x08`) et lui demande l'animation 3. |
+| **296** | `24` | Lit `ForceAdjusted=0` avant la physique, rend 0 et suspend à **PC 296**, marqueur 0, `Result=1`, retour `_34=267`. Pas de temporisation : le compteur hérité reste à 81. |
+
+**Physique et cadence.** Après B, les deux instances sont
+`Normal` (`Flags=0x6080`), présentes dans les collidables
+mais encore en attente d'intégration dans la liste moteur.
+2 prend la vitesse de l'animation demandée sans que son ID
+courant soit encore validé : `ForceX=FinalForceX=−159744`
+en 16.16. Sa racine est ramenée à `(339;254;48)` avant le
+pas de 2,4375 px et termine à `(336,5625;254;48)`, volume
+`(324,5625;246;48)–(348,5625;262;80)`. 3
+reste à `(108;256;32)`, force nulle. H1/H2 du contrôleur
+non intégré à zéro, aucun écrêtage signalé, pas de
+`XCollisionEntity` ni d'appui des blocs; `FloorHeight=16`.
+Ces zéros ne qualifient pas les collisions après intégration.
+Jess `(337,125;186,5;16)` et le héros `(339,1875;222,875;16)`
+ne bougent pas et restent en appui. Dix
+instructions B : les sept ci-dessus puis `FF @387/@427/@451`,
+sans A/C ni autre programme. Aucun dialogue, aucune autre
+naissance, aucun changement de contrôle, flag, inventaire,
+cellule, effet ou état BGM.
+
+**Arrêt et limites.** Pas de tick suivant, d'intégration
+moteur des blocs ni de reprise de `@296`. L'arrêt
+d'animation à `@297`, la demande SFX 61 à `@299` et
+l'attente à `@302` ne sont pas atteints. Aucun coffre 249/6,
+vrai chargement, activation du port, audio réel, visuel ou
+sauvegarde qualifié.
+
+Build et **384 tests ciblés réussis**, incluant 248/249, les
+permanents 253/7, 302/9 et 372/8 et les six exclusions
+(50/56 références natives inchangées). Statut **🧪**.
+
 ## Reproduire sans publier le rapport brut
 
 Dans PowerShell, depuis le dépôt, désigner l’export autorisé. Les

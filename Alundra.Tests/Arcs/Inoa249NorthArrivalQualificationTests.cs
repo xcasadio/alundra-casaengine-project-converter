@@ -10,6 +10,7 @@ using Alundra.Cells;
 using Alundra.Dialogues;
 using Alundra.Dialogues.Yarn;
 using Alundra.Entities;
+using Alundra.Entities.Spawning;
 using Alundra.Events;
 using Alundra.Hero;
 using Alundra.Items;
@@ -38,7 +39,7 @@ public sealed class Inoa249NorthArrivalQualificationTests(ITestOutputHelper outp
     {
         FirstNeutral, SecondNeutral, NorthLeg, EastLeg, SouthThreshold, LockedWalk, LockedNorth,
         JessWalk, JessTurn, JessSouth, JessMessage, JessLastSouth, JessLinkedRemoval, JessGloveMessage, JessGloveReturn,
-        JessPostGloveDelay, JessPostGloveMessage
+        JessPostGloveDelay, JessPostGloveMessage, JessBlockBirth
     }
 
     [Fact]
@@ -91,6 +92,9 @@ public sealed class Inoa249NorthArrivalQualificationTests(ITestOutputHelper outp
 
     [Fact]
     public void Map249ReconstructedNorthArrivalStopsAtBreakAfterPostGloveMessage() => MeasureArrival(ArrivalStop.JessPostGloveMessage);
+
+    [Fact]
+    public void Map249ReconstructedNorthArrivalStopsAtBlockBirthAndForceWait() => MeasureArrival(ArrivalStop.JessBlockBirth);
 
     private void MeasureArrival(ArrivalStop stop)
     {
@@ -439,7 +443,7 @@ public sealed class Inoa249NorthArrivalQualificationTests(ITestOutputHelper outp
                     or ArrivalStop.JessWalk or ArrivalStop.JessTurn or ArrivalStop.JessSouth
                     or ArrivalStop.JessMessage or ArrivalStop.JessLastSouth
                     or ArrivalStop.JessLinkedRemoval or ArrivalStop.JessGloveMessage or ArrivalStop.JessGloveReturn
-                    or ArrivalStop.JessPostGloveDelay or ArrivalStop.JessPostGloveMessage)
+                    or ArrivalStop.JessPostGloveDelay or ArrivalStop.JessPostGloveMessage or ArrivalStop.JessBlockBirth)
                     MeasureEastLeg(northExpected);
             }
 
@@ -505,7 +509,7 @@ public sealed class Inoa249NorthArrivalQualificationTests(ITestOutputHelper outp
                     or ArrivalStop.JessWalk or ArrivalStop.JessTurn or ArrivalStop.JessSouth
                     or ArrivalStop.JessMessage or ArrivalStop.JessLastSouth
                     or ArrivalStop.JessLinkedRemoval or ArrivalStop.JessGloveMessage or ArrivalStop.JessGloveReturn
-                    or ArrivalStop.JessPostGloveDelay or ArrivalStop.JessPostGloveMessage)
+                    or ArrivalStop.JessPostGloveDelay or ArrivalStop.JessPostGloveMessage or ArrivalStop.JessBlockBirth)
                     MeasureSouthThreshold(runningTrace);
 
                 bool NorthForcesZero() => hero.ForceY == 0 && hero.FinalForceY == 0
@@ -678,7 +682,7 @@ public sealed class Inoa249NorthArrivalQualificationTests(ITestOutputHelper outp
                     or ArrivalStop.JessWalk or ArrivalStop.JessTurn or ArrivalStop.JessSouth
                     or ArrivalStop.JessMessage or ArrivalStop.JessLastSouth
                     or ArrivalStop.JessLinkedRemoval or ArrivalStop.JessGloveMessage or ArrivalStop.JessGloveReturn
-                    or ArrivalStop.JessPostGloveDelay or ArrivalStop.JessPostGloveMessage)
+                    or ArrivalStop.JessPostGloveDelay or ArrivalStop.JessPostGloveMessage or ArrivalStop.JessBlockBirth)
                     MeasureLockedWalk(runningTrace);
 
                 bool EastForcesZero() => hero.ForceX == 0 && hero.FinalForceX == 0 && hero.TargetForceX == 0
@@ -828,7 +832,7 @@ public sealed class Inoa249NorthArrivalQualificationTests(ITestOutputHelper outp
                 if (stop is ArrivalStop.LockedNorth or ArrivalStop.JessWalk or ArrivalStop.JessTurn
                     or ArrivalStop.JessSouth or ArrivalStop.JessMessage or ArrivalStop.JessLastSouth
                     or ArrivalStop.JessLinkedRemoval or ArrivalStop.JessGloveMessage or ArrivalStop.JessGloveReturn
-                    or ArrivalStop.JessPostGloveDelay or ArrivalStop.JessPostGloveMessage)
+                    or ArrivalStop.JessPostGloveDelay or ArrivalStop.JessPostGloveMessage or ArrivalStop.JessBlockBirth)
                     MeasureLockedNorth(runningTrace);
 
                 string? Step()
@@ -970,7 +974,7 @@ public sealed class Inoa249NorthArrivalQualificationTests(ITestOutputHelper outp
                 if (stop is ArrivalStop.JessWalk or ArrivalStop.JessTurn or ArrivalStop.JessSouth
                     or ArrivalStop.JessMessage or ArrivalStop.JessLastSouth
                     or ArrivalStop.JessLinkedRemoval or ArrivalStop.JessGloveMessage or ArrivalStop.JessGloveReturn
-                    or ArrivalStop.JessPostGloveDelay or ArrivalStop.JessPostGloveMessage)
+                    or ArrivalStop.JessPostGloveDelay or ArrivalStop.JessPostGloveMessage or ArrivalStop.JessBlockBirth)
                     MeasureJessWalk();
 
                 string? Step()
@@ -1150,7 +1154,8 @@ public sealed class Inoa249NorthArrivalQualificationTests(ITestOutputHelper outp
 
                 if (stop is ArrivalStop.JessTurn or ArrivalStop.JessSouth or ArrivalStop.JessMessage
                     or ArrivalStop.JessLastSouth or ArrivalStop.JessLinkedRemoval
-                    or ArrivalStop.JessGloveMessage or ArrivalStop.JessGloveReturn or ArrivalStop.JessPostGloveDelay or ArrivalStop.JessPostGloveMessage)
+                    or ArrivalStop.JessGloveMessage or ArrivalStop.JessGloveReturn
+                    or ArrivalStop.JessPostGloveDelay or ArrivalStop.JessPostGloveMessage or ArrivalStop.JessBlockBirth)
                     MeasureJessTurn();
 
                 void MeasureJessTurn()
@@ -1307,7 +1312,7 @@ public sealed class Inoa249NorthArrivalQualificationTests(ITestOutputHelper outp
 
                     if (stop is ArrivalStop.JessSouth or ArrivalStop.JessMessage or ArrivalStop.JessLastSouth
                         or ArrivalStop.JessLinkedRemoval or ArrivalStop.JessGloveMessage or ArrivalStop.JessGloveReturn
-                        or ArrivalStop.JessPostGloveDelay or ArrivalStop.JessPostGloveMessage)
+                        or ArrivalStop.JessPostGloveDelay or ArrivalStop.JessPostGloveMessage or ArrivalStop.JessBlockBirth)
                         MeasureJessSouth(turnForceY);
                 }
 
@@ -1452,7 +1457,8 @@ public sealed class Inoa249NorthArrivalQualificationTests(ITestOutputHelper outp
                     Assert.Equal(((327.125d, 162d, 16d, 347.125d, 176d, 48d), (325d, 176d, 36d, 349d, 192d, 52d)),
                         (Bounds(jess), Bounds(born)));
                     if (stop is ArrivalStop.JessMessage or ArrivalStop.JessLastSouth or ArrivalStop.JessLinkedRemoval
-                        or ArrivalStop.JessGloveMessage or ArrivalStop.JessGloveReturn or ArrivalStop.JessPostGloveDelay or ArrivalStop.JessPostGloveMessage)
+                        or ArrivalStop.JessGloveMessage or ArrivalStop.JessGloveReturn
+                        or ArrivalStop.JessPostGloveDelay or ArrivalStop.JessPostGloveMessage or ArrivalStop.JessBlockBirth)
                         MeasureJessMessage(mapDialogue);
                 }
 
@@ -1567,7 +1573,8 @@ public sealed class Inoa249NorthArrivalQualificationTests(ITestOutputHelper outp
                     output.WriteLine($"Close trigger {closingStarted}, release {closedAt}, B resume {resumedAt}; "
                         + $"first south speed {firstSouthStep}, added trace {arc.Trace.Count - firstTrace}.");
                     if (stop is ArrivalStop.JessLastSouth or ArrivalStop.JessLinkedRemoval
-                        or ArrivalStop.JessGloveMessage or ArrivalStop.JessGloveReturn or ArrivalStop.JessPostGloveDelay or ArrivalStop.JessPostGloveMessage)
+                        or ArrivalStop.JessGloveMessage or ArrivalStop.JessGloveReturn
+                        or ArrivalStop.JessPostGloveDelay or ArrivalStop.JessPostGloveMessage or ArrivalStop.JessBlockBirth)
                         MeasureJessLastSouth(firstSouthStep);
 
                     void Advance(uint press = 0)
@@ -1781,7 +1788,7 @@ public sealed class Inoa249NorthArrivalQualificationTests(ITestOutputHelper outp
                     output.WriteLine($"Jess last south: {steps} neutrals, first physical {firstPhysical}, geometric {geometric}, "
                         + $"read {arc.Frame}, added instructions {arc.Trace.Count - firstTrace}.");
                     if (stop is ArrivalStop.JessLinkedRemoval or ArrivalStop.JessGloveMessage or ArrivalStop.JessGloveReturn
-                        or ArrivalStop.JessPostGloveDelay or ArrivalStop.JessPostGloveMessage)
+                        or ArrivalStop.JessPostGloveDelay or ArrivalStop.JessPostGloveMessage or ArrivalStop.JessBlockBirth)
                         MeasureLinkedRemoval();
                 }
 
@@ -1896,7 +1903,8 @@ public sealed class Inoa249NorthArrivalQualificationTests(ITestOutputHelper outp
                     Assert.Equal((0u, 0u, 0u), (state.TickPad.ButtonsHold, state.TickPad.ButtonsJustPressed, state.TickPad.ButtonsReleased));
                     AssertMapState(thresholdTaken: true);
                     Assert.Equal(0, PlayerManager.GetNumberOfItem(state, gloves));
-                    if (stop is ArrivalStop.JessGloveMessage or ArrivalStop.JessGloveReturn or ArrivalStop.JessPostGloveDelay or ArrivalStop.JessPostGloveMessage)
+                    if (stop is ArrivalStop.JessGloveMessage or ArrivalStop.JessGloveReturn
+                        or ArrivalStop.JessPostGloveDelay or ArrivalStop.JessPostGloveMessage or ArrivalStop.JessBlockBirth)
                         MeasureGloveMessage(linkedEntity, gloves);
                 }
 
@@ -2029,7 +2037,7 @@ public sealed class Inoa249NorthArrivalQualificationTests(ITestOutputHelper outp
                     Assert.Equal(432, Assert.Single(arc.SkippedOrExceeded).Pc);
                     output.WriteLine($"Wait: counter 30 at {counterThirtyAt}, exit/open at {arc.Frame}, {node} mode 1 mask 4, "
                         + $"return {observed[^1].ReturnPc}, PC {observed[^1].Next}, linked entity absent since 1074.");
-                    if (stop is ArrivalStop.JessGloveReturn or ArrivalStop.JessPostGloveDelay or ArrivalStop.JessPostGloveMessage)
+                    if (stop is ArrivalStop.JessGloveReturn or ArrivalStop.JessPostGloveDelay or ArrivalStop.JessPostGloveMessage or ArrivalStop.JessBlockBirth)
                         MeasureGloveReturn(linkedEntity, gloves, DialogueDirector.Tokenize(page));
                 }
 
@@ -2176,7 +2184,7 @@ public sealed class Inoa249NorthArrivalQualificationTests(ITestOutputHelper outp
                         (requested, typed, slide, closed, resumed, arc.Frame, arc.Trace.Count - firstTrace));
                     Assert.Equal(1, PlayerManager.GetNumberOfItem(state, gloves));
                     Assert.Equal(432, Assert.Single(arc.SkippedOrExceeded).Pc);
-                    if (stop is ArrivalStop.JessPostGloveDelay or ArrivalStop.JessPostGloveMessage)
+                    if (stop is ArrivalStop.JessPostGloveDelay or ArrivalStop.JessPostGloveMessage or ArrivalStop.JessBlockBirth)
                         MeasurePostGloveDelay(linkedEntity, grantedInventory);
                 }
 
@@ -2268,7 +2276,7 @@ public sealed class Inoa249NorthArrivalQualificationTests(ITestOutputHelper outp
                     Assert.Equal(432, Assert.Single(arc.SkippedOrExceeded).Pc);
                     output.WriteLine($"Delay @269: counter 80 at {counterEightyAt}, exit at {exitedAt}, "
                         + $"break to PC {reads[^1].Next}, return {reads[^1].ReturnPc}, no new dialogue.");
-                    if (stop == ArrivalStop.JessPostGloveMessage)
+                    if (stop is ArrivalStop.JessPostGloveMessage or ArrivalStop.JessBlockBirth)
                         MeasurePostGloveMessage(linkedEntity, grantedInventory);
                 }
 
@@ -2385,6 +2393,8 @@ public sealed class Inoa249NorthArrivalQualificationTests(ITestOutputHelper outp
                     Assert.Equal(432, Assert.Single(arc.SkippedOrExceeded).Pc);
                     output.WriteLine($"M249_S001: closing {closingStarted}, closed {closedAt}, resumed {resumedAt} at PC {reads[^1].Next}; "
                         + $"{arc.Frame - start} ticks, {arc.Trace.Count - firstTrace} B instructions.");
+                    if (stop == ArrivalStop.JessBlockBirth)
+                        MeasureBlockBirth(grantedInventory);
 
                     void Advance(bool pressSquare = false)
                     {
@@ -2460,6 +2470,183 @@ public sealed class Inoa249NorthArrivalQualificationTests(ITestOutputHelper outp
                         Assert.Null(warp.PendingWorldPathForTests);
                         Assert.Null(state.InteractLatchEntity);
                         AssertMapState(thresholdTaken: true, expectedInventory: grantedInventory);
+                    }
+                }
+
+                void MeasureBlockBirth(short[] grantedInventory)
+                {
+                    const int root = 140, tick = 1899, waitPc = 296;
+                    const uint locked = GameState.PlayerControlBits.ControlLocked;
+                    Assert.Equal(new[]
+                    {
+                        0x8B, 0x81, 2, 0, 0, 32, 0, 32, 0, 0x2D, 3, 0x67, 2, 0x43, 2, 0x09, 8, 0x1A, 3, 0x24,
+                        0x1A, 0, 0xBD, 0x3D, 0, 0x37, 0x14, 0,
+                    }, document.Codes[277..305]);
+                    Assert.Equal((tick, locked, false, (337.125d, 186.5d, 16d), heroStart),
+                        (arc.Frame, state.PlayerControlFlags, dialogue.IsOpen, Position(jess), Position(hero)));
+                    Assert.Same(hero, Assert.Single(EntitySearchService.GetMatchingEntitiesBySearchType(jess, 0x81, arc.Entities, hero)));
+                    AssertMapState(thresholdTaken: true, expectedInventory: grantedInventory);
+                    var entries = data.ObjectLayers.Single(layer => layer.Name == "Entities").Objects;
+                    var homes = new List<(double X, double Y, double Z)>();
+                    foreach (int recordId in new[] { 2, 3 })
+                    {
+                        Assert.Null(arc.EntityByRecord(recordId));
+                        var record = Assert.Single(entries, entry => entry.CustomProperties["Index"] == recordId.ToString(CultureInfo.InvariantCulture));
+                        int Read(string key) => int.Parse(record.CustomProperties[key], CultureInfo.InvariantCulture);
+                        Assert.Equal((1, 0, 25, 0, 0, 0),
+                            (Read("IsEnabled"), Read("SpriteDirection"), Read("SpriteTableIndex"), Read("Contents"),
+                                Read("EventCodesA_LoadIndex"), Read("EventCodesC_TickIndex")));
+                        Assert.False(EntitySpawnFactory.ShouldSpawnRecord(record, out _));
+                        Assert.True(EntitySpawnFactory.ShouldSpawnRecord(record, notCheckSpawnZone: true, out var reason), reason);
+                        Assert.True(EntitySpawnFactory.TryGetPrefabAssetId(record, out var prefabId));
+                        var manager = world.Game!.AssetContentManager;
+                        var prefab = Assert.IsType<AssetInfo>(manager.RuntimeContext?.ResolveAssetInfo?.Invoke(prefabId));
+                        Assert.True(File.Exists(manager.ResolveAssetFullPath(prefab.FileName)), $"Missing prefab for record {recordId}.");
+                        Assert.True(arc.Proxy.SpriteRecordCatalog.TryGet(prefabId, out var header), $"Missing sprite header for record {recordId}.");
+                        Assert.Equal((0, 0, 0, -12, -8, 0, 24, 16, 32),
+                            ((int)header.ProgramLoad, (int)header.ProgramTick, (int)header.Contents, header.OffsetX, header.OffsetY, header.OffsetZ,
+                                header.SizeX, header.SizeY, header.SizeZ));
+                        Assert.NotNull(header.AnimSets);
+                        Assert.Equal((0, 208), ((int)header.AnimSets[0].Speed, (int)header.AnimSets[3].Speed));
+                        homes.Add((Read("XPos") * 12 + 12, Read("YPos") * 8 + 8, Read("Height") * 8));
+                    }
+                    Assert.Equal(new[] { (348d, 264d, 48d), (108d, 256d, 32d) }, homes);
+
+                    var relativeBirth = (heroStart.X, Y: heroStart.Y + 32, Z: heroStart.Z + 32);
+                    double firstWest = AnimationTables.OffsetXList[8] * 208 / (double)one;
+                    Assert.Equal((-2.4375d, (short)0), (firstWest, AnimationTables.OffsetYList[8]));
+                    var allExisting = arc.Entities.ToArray();
+                    var preservedActors = allExisting.Select(ActorState).ToArray();
+                    var floors2 = ProbeBlock(relativeBirth, firstWest);
+                    var floors3 = ProbeBlock(homes[1], 0);
+                    Assert.Equal(new[] { 16f }, floors2);
+                    Assert.Equal(new[] { 16f }, floors3);
+
+                    var reads = new List<(int Pc, int Size, int Result, int ReturnPc, int LogicRecord, int? Camera, int? Slot2, int? Slot3,
+                        (double, double, double)? Pose2, (double, double, double)? Pose3, uint? Direction2, uint? Animation2, int? Adjusted2)>();
+                    (int Pc, int Marker, int Counter) suspension = default;
+                    arc.Runner.TraceSink += entry =>
+                    {
+                        if (entry.ProgramSlot != B || entry.CodeIndex is < 277 or > waitPc)
+                            return;
+                        var block2 = arc.EntityByRecord(2);
+                        var block3 = arc.EntityByRecord(3);
+                        reads.Add((entry.CodeIndex, entry.Size, entry.State.Result, entry.State._34, hero.LogicEntity?.EntityRefId ?? -1,
+                            arc.Proxy.EntityFollowedByCamera?.EntityRefId, block2?.Slot, block3?.Slot,
+                            block2 is null ? null : Position(block2), block3 is null ? null : Position(block3),
+                            block2?.TargetDirection, block2?.TargetAnimationId, block2?.ForceAdjusted));
+                        if (entry.CodeIndex == waitPc)
+                            suspension = (entry.State.CodeIndex, entry.State.Parameters[1], entry.State.Parameters[2]);
+                    };
+                    int traceStart = arc.Trace.Count, openings = dialogue.OpenSerial, firstPass = dialogue.PassCountForTests;
+                    linkedRan = false;
+                    breakPcs.Clear();
+                    arc.OneFrame(0.02f);
+
+                    output.WriteLine($"Birth preflight terrain: 2 [{string.Join(", ", floors2)}], 3 [{string.Join(", ", floors3)}].");
+                    output.WriteLine(string.Join("; ", reads));
+                    foreach (var instruction in arc.Trace.Skip(traceStart))
+                        output.WriteLine(instruction.ToString());
+                    ArcInstruction[] expected =
+                    [
+                        new(tick, B, root, 277, 0x8B, EventTraceKind.Implemented),
+                        new(tick, B, root, 286, 0x2D, EventTraceKind.Implemented),
+                        new(tick, B, root, 288, 0x67, EventTraceKind.Implemented),
+                        new(tick, B, root, 290, 0x43, EventTraceKind.Implemented),
+                        new(tick, B, root, 292, 0x09, EventTraceKind.Implemented),
+                        new(tick, B, root, 294, 0x1A, EventTraceKind.Implemented),
+                        new(tick, B, root, waitPc, 0x24, EventTraceKind.Implemented),
+                        new(tick, B, 380, 387, 0xFF, EventTraceKind.End),
+                        new(tick, B, 388, 427, 0xFF, EventTraceKind.End),
+                        new(tick, B, 428, 451, 0xFF, EventTraceKind.End),
+                    ];
+                    Assert.Equal(expected, arc.Trace.Skip(traceStart));
+                    Assert.Equal(new (int, int, int, int?, uint?, uint?)[]
+                    {
+                        (277, 9, 0, -1, 0, 0), (286, 2, 0, -1, 0, 0), (288, 2, 0, 2, 0, 0),
+                        (290, 2, 2, 2, 0, 0), (292, 2, 2, 2, 8, 0), (294, 2, 2, 2, 8, 3), (waitPc, 0, 2, 2, 8, 3),
+                    }, reads.Select(read => (read.Pc, read.Size, read.LogicRecord, read.Camera, read.Direction2, read.Animation2)));
+                    Assert.Equal((waitPc, 0, 81), suspension);
+                    Assert.All(reads, read => Assert.Equal((1, 267, (int?)6, ((double, double, double)?)relativeBirth, (int?)0),
+                        (read.Result, read.ReturnPc, read.Slot2, read.Pose2, read.Adjusted2)));
+                    Assert.Null(reads[0].Slot3);
+                    Assert.Null(reads[0].Pose3);
+                    Assert.All(reads.Skip(1), read => Assert.Equal(((int?)7, ((double, double, double)?)homes[1]), (read.Slot3, read.Pose3)));
+
+                    var two = Assert.IsType<EntityScriptProxy>(arc.EntityByRecord(2));
+                    var three = Assert.IsType<EntityScriptProxy>(arc.EntityByRecord(3));
+                    Assert.Equal((6, (336.5625d, 254d, 48d), (324.5625d, 246d, 48d, 348.5625d, 262d, 80d)),
+                        (two.Slot, Position(two), Bounds(two)));
+                    Assert.Equal((7, homes[1], (96d, 248d, 32d, 120d, 264d, 64d)), (three.Slot, Position(three), Bounds(three)));
+                    foreach (var (block, forceX, direction, anim) in new[] { (two, -159744, 8u, 3u), (three, 0, 0u, 0u) })
+                    {
+                        var owner = Assert.IsType<CasaEngine.Framework.Scene.Entities.Entity>(block.OwnerEntity);
+                        var body = Assert.IsType<CharacterControllerComponent>(block.Controller);
+                        output.WriteLine($"Record {block.EntityRefId} slot {block.Slot} type {block.SpriteType}: {Position(block)}, bounds {Bounds(block)}, "
+                            + $"{block.Status} flags 0x{block.Flags:X}, motion H1/H2 {Displacements(body)}, "
+                            + $"force {block.ForceX}/{block.ForceY}/{block.ForceZ} final {block.FinalForceX}/{block.FinalForceY}, adjusted {block.ForceAdjusted}, "
+                            + $"ground {block.IsOnGround}/{body.IsGrounded} Z {block.FloorHeight / (double)one}, collision {block.XCollisionEntity?.EntityRefId}, "
+                            + $"anim {block.CurrentAnimationId}/{block.TargetAnimationId} dir {block.CurrentDirection}/{block.TargetDirection}, "
+                            + $"queued {owner.World is null}, collidable {host.Collidables.Contains(block)}, root {owner.RootComponent?.LocalTransform.Position}.");
+                        Assert.Same(jess.OwnerEntity, block.ParentEntity);
+                        Assert.Same(owner, block.LogicContextEntity);
+                        Assert.Null(owner.World);
+                        Assert.DoesNotContain(owner, world.Entities);
+                        Assert.Contains(block, host.Collidables);
+                        var pose = Position(block);
+                        Assert.Equal(new Vector3((float)pose.X, (float)pose.Y, (float)pose.Z), owner.RootComponent!.LocalTransform.Position);
+                        Assert.Equal((25, 25u, 0, 0, 0, 0), (block.SpriteType, block.SpriteTableIndex, block.ProgramIndexes[A], block.ProgramIndexes[C],
+                            block.SpriteProgramIndexes[A], block.SpriteProgramIndexes[C]));
+                        Assert.Equal((EntityStatus.Normal, 0x6080u, direction, direction, ~0u, anim),
+                            (block.Status, block.Flags, block.CurrentDirection, block.TargetDirection, block.CurrentAnimationId, block.TargetAnimationId));
+                        Assert.Equal((forceX, 0, 0, forceX, 0, 0, 0, 0, z * one, false),
+                            (block.ForceX, block.ForceY, block.ForceZ, block.FinalForceX, block.FinalForceY, block.ForceAdjusted,
+                                block.CollidedWithEntityZ, block.IsOnGround, block.FloorHeight, body.IsGrounded));
+                        Assert.Equal((0f, 0f, 0f, 0f), Displacements(body));
+                        Assert.False(IsBlocked(block, body));
+                        Assert.Null(block.PlatformEntity);
+                    }
+                    Assert.Equal((tick + 1, locked, false, openings, firstPass + 1),
+                        (arc.Frame, state.PlayerControlFlags, dialogue.IsOpen, dialogue.OpenSerial, dialogue.PassCountForTests));
+                    Assert.Equal(preservedActors, arc.Entities.Where(actor => actor != two && actor != three).Select(ActorState));
+                    Assert.Equal(new[] { 2, 3 }, arc.Entities.Except(allExisting).Select(actor => actor.EntityRefId).Order());
+                    Assert.Same(two, arc.Proxy.EntityFollowedByCamera);
+                    Assert.Equal(432, Assert.Single(arc.SkippedOrExceeded).Pc);
+                    Assert.Null(arc.EntityByRecord(5));
+                    Assert.False(linkedRan);
+                    Assert.Empty(breakPcs);
+                    Assert.False(IsBlocked(jess, jessController));
+                    Assert.False(IsBlocked(hero, controller));
+                    Assert.True(jessController.IsGrounded);
+                    Assert.True(controller.IsGrounded);
+                    Assert.Equal((0f, 0f, 0f, 0f), Displacements(jessController));
+                    Assert.Equal((0f, 0f, 0f, 0f), Displacements(controller));
+                    Assert.Equal((false, false, false), (warp.HasPendingArrival, warp.IsTransitionInProgress, state.IsWarpDisabled));
+                    Assert.Null(warp.PendingWorldPathForTests);
+                    Assert.Null(state.InteractLatchEntity);
+                    Assert.Equal((0u, 0u, 0u), (state.TickPad.ButtonsHold, state.TickPad.ButtonsJustPressed, state.TickPad.ButtonsReleased));
+                    AssertMapState(thresholdTaken: true, expectedInventory: grantedInventory);
+
+                    float[] ProbeBlock((double X, double Y, double Z) pose, double dx)
+                    {
+                        double left = Math.Floor(pose.X) - 12 + Math.Min(dx, 0), right = pose.X + 12;
+                        double top = Math.Floor(pose.Y) - 8, bottom = pose.Y + 8;
+                        Assert.DoesNotContain(allExisting, actor =>
+                        {
+                            var bounds = Bounds(actor);
+                            return bounds.X0 < right && bounds.X1 > left && bounds.Y0 < bottom && bounds.Y1 > top
+                                && bounds.Z0 < pose.Z + 32 && bounds.Z1 > pose.Z;
+                        });
+                        var elevations = new HashSet<float>();
+                        for (int x = (int)Math.Floor(left); x < right; x++)
+                        for (int y = (int)Math.Floor(top); y < bottom; y++)
+                        {
+                            Assert.True(field.TrySampleGround(new Vector3(x, y, (float)pose.Z + 3f), float.MaxValue, mask, out var sample));
+                            Assert.Equal(Vector3.UnitZ, sample.Normal);
+                            Assert.Null(PortalScanner.FindPortalAtTile(host.Portals, x / 24, y / 16));
+                            elevations.Add(sample.GroundHeight);
+                        }
+                        return elevations.Order().ToArray();
                     }
                 }
 
