@@ -1546,6 +1546,13 @@ Faire du `.yarn` la seule source d'auteur des dialogues et remplacer les événe
 - Mettre à jour les gardes exactes, vérifier le census sur 483 cartes (48/56 natifs, huit exclusions dont 358/12), puis build et tests ciblés. Borner au plus un autre candidat statiquement, sans rejeu ni port. Un commit sans push ; vraie entrée, audio/XA, visuel, autres branches, revisite et sauvegarde hors preuve.
 - Validation : différentiel permanent identique hors de la paire F legacy `@348/@351` au tick 1328 ; menu fermé à 1476 et latch libéré au recul à 1477. Build et 346 tests ciblés réussis ; 483 cartes, 48/56 natifs et huit exclusions exactes. Seule l'approche sud de 358/12 est bornée statiquement, sans rejeu ni port. [Census et recette en jeu en attente](../../docs/event-entry-census.md#t22188--seul-le-f-du-coffre-8-de-la-carte-372-devient-natif).
 
+#### 🧪 T2.2.189 — Comparer les deux dispatchs du coffre 12 de la carte 358, hors scène
+
+- Départ `c27fcea4`. Même prise sud locale `(180,136,16)` qu'en T2.2.101, borne statique de T2.2.100 : 18 ticks Haut au plus, sans seed de `G0x0038` ni passage par 357/1. Vérifier sol, balayage et volumes live avant la prise ; aucun autre trajet en cas d'écart.
+- Deux vrais builds, seul écart temporaire `358/Entities/12/F:131 @440 → Shared_S009` (`0x09`, mode 0 sans rotation). Prouver la paire legacy et son absence native avant toute comparaison des états et traces jusqu'au recul, B local/global et F voisins compris.
+- Retirer le tuple et reconstruire ; si le différentiel a été atteint, vérifier que seule la garde native forcée échoue. Repasser la route 358, le permanent 372 et les huit exclusions. Un commit tests/plan/index/census sans activation ni push ; vraie entrée depuis 220, scène `G0x0038`, revisite, sauvegarde et rendu hors preuve.
+- Validation : deux ticks Haut précontrôlés, fermeture à 150 et recul à 152. Les deux builds concordent sur 153 états et 11 instructions après retrait de la seule paire F legacy `@440/@443` du tick 2. Après retrait du tuple, la garde native forcée échoue seule ; rebuild et 368 tests ciblés réussis avec l'attente legacy. [Comparaison et limites](../../docs/event-entry-census.md#t22189--différentiel-local-natiflegacy-du-coffre-12-de-la-carte-358).
+
 ### ⏳ T2.3 — Porter les comportements IA restants par famille
 
 - Objectif : remplacer la part d'IA qui dépend encore des programmes PSX, sans réécrire les handlers natifs qui conviennent.

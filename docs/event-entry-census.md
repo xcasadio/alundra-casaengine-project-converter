@@ -11492,6 +11492,82 @@ ne pas étendre cette pose locale à la scène derrière `G0x0038` ni
 à l'arrivée depuis 220. Aucun rejeu ni activation de ce candidat
 dans ce lot.
 
+## T2.2.189 : différentiel local natif/legacy du coffre 12 de la carte 358
+
+`Map358SouthChest12DispatchCapture` reprend la seule prise sud de
+[T2.2.101](#t22101--première-prise-legacy-du-coffre-12-de-la-carte-358)
+bornée en T2.2.100, depuis `(180,136,16)`. Pas de seed de `G0x0038`,
+de deuxième pose ni de passage par 357/1. Les deux vrais builds
+diffèrent uniquement par l'ajout temporaire de
+`358/Entities/12/F:131 @440 → Shared_S009` (`0x09`, mode 0,
+`FaceHero: false`).
+
+Avant le pad, le banc vérifie le balayage complet des deux
+pas demandés (borne inférieure Y=126.5625 de la boîte balayée,
+X dans `[170,191)`), sol plat Z=16, masque `0x10041`, marche 3.
+Le volume live de 12 (`[168,191) × [113,128) × [16,31)`) est
+seul dans le balayage, qui est libre jusqu'à l'affleurement
+`Y=135`. Le dernier pas entier demandé irait à `Y=133.5625`,
+où la sonde ne trouve que 12. La borne géométrique est donc
+de deux ticks sur les 18 autorisés ; aucun mouvement au-delà
+de cette borne n'est tenté. Le recul est aussi précontrôlé.
+
+| Échantillon | Observation commune |
+|---|---|
+| 1 | Haut : `(180,135.1875,16)`, sans contact. |
+| 2 | Haut : H2 applique `-0.1875 px` sur `-1.625 px` jusqu'à `(180,135,16)`, contact exclusif avec 12, aucun latch ni verrou. |
+| 3 | Un seul Carré hors menu. Le latch mémorise le coffre, les positions et la direction nord du héros. `Shared_S009_p0` ouvre un menu `0x08`, distinct de `MessageBox`, une page sans choix. |
+| 150–151 | Fermeture à 150, puis un échantillon neutre : contrôle libre, latch encore présent. |
+| 152 | Un pas Bas applique `+0.8125 px` sans obstacle et libère le latch à `(180,135.8125,16)`. Arrêt. |
+
+Avant tout masque, le legacy doit exécuter exactement
+`0x0D Implemented @440` et `0xFF End @443` (tailles 3 et 0,
+tick de trace **2**, échantillon **3**) et le natif ne doit
+émettre aucune instruction F. Aucun autre acteur ne passe en F
+et il n'y a qu'une ouverture. Directions actuelle, cible et
+vers le héros égales à 0 à la prise : `0D 09 00 FF` établit
+statiquement l'absence de rotation, pas une preuve hors axe.
+
+Après retrait de cette seule paire legacy, **153 états**
+(échantillons 0–152) et **11 instructions ordonnées** (13
+avant masque en legacy) sont identiques octet pour octet.
+SHA-256 commun :
+`533FEDF48353A35726D7CC192CE39787E757A0B54C63AE55E5716EF0D805B964`.
+Le B global part de `@168`, saute de `@175` à `@306` hors
+zone, puis ne fait que terminer ; `@306` est mesuré aux ticks
+0, 1, 2, 149, 150 et 151. Le B local `@52`, les F voisins
+`@424/@432` et les C ne partent pas. `A @36/@43/@48` est
+inchangé et les records 1/2 restent absents. Aucune variation
+de flags ou d'inventaire, écriture de cellule, transition
+ni effet actif ; BGM et fondu inactifs, sans lecteur SFX dans
+le banc.
+
+Pour reproduire, poser `ALUNDRA_DIALOGUE_TEST_EXPORT` sur
+l'export en lecture seule et cibler uniquement
+`FullyQualifiedName~Map358SouthChest12DispatchCapture`.
+Construire la solution sans le tuple puis lancer le test avec
+`ALUNDRA_MAP358_CHEST12_EXPECT_NATIVE=0` et un chemin temporaire
+`ALUNDRA_MAP358_CHEST12_CAPTURE`. Ajouter uniquement
+`(358, 12, 131) => (0x09, ImmediateMenuMode, FaceHero: false),`
+dans `EventProgramRunner.ImmediateLocalDialogues.cs`, reconstruire
+et capturer avec `ALUNDRA_MAP358_CHEST12_EXPECT_NATIVE=1` dans
+un second fichier. Comparer leurs octets sans afficher les
+captures. Les variables ne pilotent que la garde et la capture,
+pas le dispatch. Retirer le tuple, reconstruire et supprimer la
+variable de capture avant de lancer les régressions avec la garde
+forcée à `1`, puis avec l'attente legacy (`0`).
+
+Après retrait du tuple, la garde native forcée 358/12 échoue
+seule sur la paire legacy `@440/@443` du tick 2 (367 autres tests
+réussis). Avec l'attente legacy, build et **368 tests ciblés**
+réussissent, dont les bancs de route 358, le permanent 372/8 et
+les huit exclusions. Le sélecteur conserve 48 natifs sur 56.
+
+Cette parité locale ne justifie pas une activation : 358/12
+reste exclu. La vraie entrée depuis 220, la scène liée à
+`G0x0038`, le portail 357/1, la revisite, la sauvegarde et le
+rendu audio/visuel restent hors de ce différentiel (**🧪**).
+
 ## Reproduire sans publier le rapport brut
 
 Dans PowerShell, depuis le dépôt, désigner l’export autorisé. Les
