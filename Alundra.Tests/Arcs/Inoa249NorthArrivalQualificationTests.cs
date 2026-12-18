@@ -41,7 +41,8 @@ public sealed class Inoa249NorthArrivalQualificationTests(ITestOutputHelper outp
     {
         FirstNeutral, SecondNeutral, NorthLeg, EastLeg, SouthThreshold, LockedWalk, LockedNorth,
         JessWalk, JessTurn, JessSouth, JessMessage, JessLastSouth, JessLinkedRemoval, JessGloveMessage, JessGloveReturn,
-        JessPostGloveDelay, JessPostGloveMessage, JessBlockBirth, JessBlockForceWait, JessBlockContact, JessBlockDelay, SeptimusNorth, SeptimusEast
+        JessPostGloveDelay, JessPostGloveMessage, JessBlockBirth, JessBlockForceWait, JessBlockContact, JessBlockDelay,
+        SeptimusNorth, SeptimusEast, SeptimusBlockExit
     }
 
     [Fact]
@@ -113,9 +114,13 @@ public sealed class Inoa249NorthArrivalQualificationTests(ITestOutputHelper outp
     [Fact]
     public void Map249ReconstructedNorthArrivalStopsAtSeptimusEastThreshold() => MeasureArrival(ArrivalStop.SeptimusEast);
 
+    [Fact]
+    public void Map249ReconstructedNorthArrivalStopsAtBlockRemovalAndSeptimusMessage() => MeasureArrival(ArrivalStop.SeptimusBlockExit);
+
     private void MeasureArrival(ArrivalStop stop)
     {
-        bool measureSeptimusEast = stop == ArrivalStop.SeptimusEast;
+        bool measureSeptimusBlockExit = stop == ArrivalStop.SeptimusBlockExit;
+        bool measureSeptimusEast = stop == ArrivalStop.SeptimusEast || measureSeptimusBlockExit;
         bool measureSeptimus = stop == ArrivalStop.SeptimusNorth || measureSeptimusEast;
         bool measureBlockDelay = stop == ArrivalStop.JessBlockDelay || measureSeptimus;
         bool measureBlockContact = stop == ArrivalStop.JessBlockContact || measureBlockDelay;
@@ -3243,6 +3248,192 @@ public sealed class Inoa249NorthArrivalQualificationTests(ITestOutputHelper outp
                                     var wait = septimusReads[3];
                                     Assert.Equal((blockWalkPc, 0, 2, blockWalkPc, (int)(beforeBlock.X * one), (int)(beforeBlock.Y * one), 267, 1),
                                         (wait.Pc, wait.Size, wait.Logic, wait.Marker, wait.X, wait.Y, wait.Return, wait.Result));
+                                }
+                            }
+                            if (measureSeptimusBlockExit)
+                                MeasureBlockExit();
+
+                            void MeasureBlockExit()
+                            {
+                                const int begin = 2118, openPc = 346, waitPc = 349;
+                                const uint locked = GameState.PlayerControlBits.ControlLocked, message = locked | GameState.PlayerControlBits.MessageBox;
+                                const string node = "M249_S004";
+                                Assert.Equal(new[]
+                                {
+                                    0x0B, 3, blockReach, 0, 0x1A, 0, 0x67, 0x81, 0x43, 1, 0x2E, 2, 0x2E, 3, 0x0D, 0x84, 1, 0x39,
+                                }, document.Codes[blockWalkPc..(waitPc + 1)]);
+                                var origin = Position(block);
+                                var idlePose = Position(npc);
+                                var peerPose = Position(peer);
+                                var peerOwner = Assert.IsType<CasaEngine.Framework.Scene.Entities.Entity>(peer.OwnerEntity);
+                                Assert.Equal((begin, (278.25d, 254d, 48d), (280.6875d, 214.75d, 16d), (108d, 256d, 32d)),
+                                    (arc.Frame, origin, idlePose, peerPose));
+                                Assert.Equal((blockWalkPc, blockWalkPc, 275.8125d, 254d, 267, 1),
+                                    (scene.EventData.CodeIndex, scene.EventData.Parameters[1], scene.EventData.Parameters[2] / (double)one,
+                                        scene.EventData.Parameters[3] / (double)one, scene.EventData._34, scene.EventData.Result));
+                                Assert.Same(block, scene.Entity);
+                                Assert.Same(block, arc.Proxy.EntityFollowedByCamera);
+                                Assert.Equal((0u, 0u, 159744, 3u, 3u, 24u), (npc.CurrentAnimationId, npc.TargetAnimationId, npc.ForceX,
+                                    block.CurrentAnimationId, block.TargetAnimationId, block.TargetDirection));
+                                Assert.Equal((6, 7), (block.Slot, peer.Slot));
+                                Assert.Same(hero, Assert.Single(EntitySearchService.GetMatchingEntitiesBySearchType(block, 0x81, arc.Entities, hero)));
+                                Assert.Same(npc, Assert.Single(EntitySearchService.GetMatchingEntitiesBySearchType(block, 1, arc.Entities, hero)));
+                                Assert.Same(block, Assert.Single(EntitySearchService.GetMatchingEntitiesBySearchType(npc, 2, arc.Entities, hero)));
+                                Assert.Same(peer, Assert.Single(EntitySearchService.GetMatchingEntitiesBySearchType(npc, 3, arc.Entities, hero)));
+                                Assert.Null(block.PlatformEntity);
+                                Assert.Null(peer.PlatformEntity);
+                                Assert.Null(npc.RidingEntity);
+                                Assert.Null(PortalScanner.FindPortalAtTile(host.Portals, hero.TileX, hero.TileY));
+                                Assert.Equal(new[] { 1, 2, 3, 4 }, ZonesAt(hero.TileX, hero.TileY));
+
+                                Assert.True(dialogue.HasPresenter);
+                                Assert.False(dialogue.IsOpen);
+                                var asset = Assert.IsType<DialogueAsset>(arc.Runner.MapDialogueAsset);
+                                var program = global::Yarn.Program.Parser.ParseFrom(asset.ProgramBytes);
+                                Assert.True(program.Nodes.TryGetValue(node, out var compiled), $"Missing {node}.");
+                                Assert.Empty(program.InitialValues);
+                                Assert.Equal(new[]
+                                {
+                                    global::Yarn.Instruction.InstructionTypeOneofCase.RunLine,
+                                    global::Yarn.Instruction.InstructionTypeOneofCase.Return,
+                                }, compiled.Instructions.Select(instruction => instruction.InstructionTypeCase));
+                                const string lineId = "line:" + node + "_p0";
+                                Assert.Equal((lineId, 0), (compiled.Instructions[0].RunLine.LineID, compiled.Instructions[0].RunLine.SubstitutionCount));
+                                Assert.True(asset.TryGetLineText(lineId, out var rawPage), $"Missing {lineId}.");
+                                string expectedPage = DialogueCapturePresenter.ToFont3Text(YarnLineTextParser.Parse(rawPage));
+                                Assert.False(asset.LineTexts.ContainsKey("line:" + node + "_p1"));
+
+                                int exitBudget = (int)Math.Ceiling(blockReach / eastStep);
+                                Assert.Equal(20, exitBudget);
+                                Assert.InRange(exitBudget, 1, 24);
+                                ProbeEastLane(block, owner, body, exitBudget - 1, grounded: false);
+                                // Even the previous walking step would be clear; the now-current idle set requests zero.
+                                ProbeEastLane(npc, npcOwner, npcBody, 1, grounded: true);
+
+                                var survivors = arc.Entities.Where(actor => actor != block && actor != peer).Select(ActorState).ToArray();
+                                var terminalReads = new List<(int Pc, int Size, EntityScriptProxy? Logic, EntityScriptProxy? Camera,
+                                    uint Animation, EntityStatus Block, EntityStatus Peer, int Result, int Return)>();
+                                arc.Runner.TraceSink += entry =>
+                                {
+                                    if (entry.ProgramSlot == B && entry.State.Parameters[0] == rootPc && entry.CodeIndex is >= blockWalkPc and <= waitPc)
+                                        terminalReads.Add((entry.CodeIndex, entry.Size, hero.LogicEntity, arc.Proxy.EntityFollowedByCamera,
+                                            block.TargetAnimationId, block.Status, peer.Status, entry.State.Result, entry.State._34));
+                                };
+                                int initialPass = dialogue.PassCountForTests, serial = dialogue.OpenSerial;
+                                int move2 = block.MotionTickCount, move3 = peer.MotionTickCount, move1 = npc.MotionTickCount;
+                                for (int i = 1; i <= exitBudget; ++i)
+                                {
+                                    int tick = arc.Frame, firstTrace = arc.Trace.Count;
+                                    var before = Position(block);
+                                    int testedWidth = Math.Abs(scene.EventData.Parameters[2] - block.PosX) >> 16;
+                                    terminalReads.Clear();
+                                    septimusReads.Clear();
+                                    linkedRan = false;
+                                    breakPcs.Clear();
+                                    arc.OneFrame(0.02f);
+
+                                    bool last = i == exitBudget;
+                                    if (i == 1 || i >= exitBudget - 2 || IsBlocked(block, body))
+                                    {
+                                        output.WriteLine($"Block exit {arc.Frame}: prior {before}, distance {testedWidth}, "
+                                            + $"after {Position(block)}, force {block.ForceX}/{block.FinalForceX}, delta {block.LastTickDeltaX}, "
+                                            + $"motion {block.MotionTickCount - move2}/{peer.MotionTickCount - move3}, "
+                                            + $"status {block.Status}/{peer.Status}, queued {owner.ToBeRemoved}/{peerOwner.ToBeRemoved}, "
+                                            + $"camera {arc.Proxy.EntityFollowedByCamera?.EntityRefId}, "
+                                            + $"Septimus {Position(npc)} force {npc.ForceX}, dialogue {dialogue.IsOpen}, "
+                                            + $"name slot {dialogue.NameBox.NameId:X}/{dialogue.NameBox.IsSlotOpen}, portrait {dialogue.PortraitSpeaker?.EntityRefId}, "
+                                            + $"PC {scene.EventData.CodeIndex}, reads {string.Join("; ", terminalReads.Select(read => (read.Pc, read.Size, read.Result)))}.");
+                                    }
+                                    Assert.Equal((begin + i, initialPass + i, serial + (last ? 1 : 0), last, false, last ? message : locked),
+                                        (arc.Frame, dialogue.PassCountForTests, dialogue.OpenSerial, dialogue.IsOpen, dialogue.IsAwaitingChoice, state.PlayerControlFlags));
+                                    Assert.Equal((0u, 0u, 0u), (state.TickPad.ButtonsHold, state.TickPad.ButtonsJustPressed, state.TickPad.ButtonsReleased));
+                                    Assert.Equal(last, testedWidth >= blockReach);
+                                    Assert.Same(last ? npc : block, scene.Entity);
+                                    Assert.Same(last ? hero : block, arc.Proxy.EntityFollowedByCamera);
+                                    Assert.Equal(last ? waitPc : blockWalkPc, scene.EventData.CodeIndex);
+                                    Assert.Equal(survivors, arc.Entities.Where(actor => actor != block && actor != peer).Select(ActorState));
+                                    Assert.Equal(last ? survivors.Length : survivors.Length + 2, arc.Entities.Count);
+                                    Assert.Equal((idlePose, peerPose, move1 + i), (Position(npc), Position(peer), npc.MotionTickCount));
+                                    Assert.Equal((0, 0, 0, 0, 0, 1, true, z * one), (npc.ForceX, npc.FinalForceX, npc.ForceZ,
+                                        npc.LastTickDeltaX, npc.LastTickDeltaY, npc.IsOnGround, npcBody.IsGrounded, npc.FloorHeight));
+                                    Assert.False(IsBlocked(npc, npcBody));
+                                    Assert.False(IsBlocked(hero, controller));
+                                    Assert.False(IsBlocked(jess, jessController));
+                                    Assert.True(controller.IsGrounded);
+                                    Assert.True(jessController.IsGrounded);
+                                    Assert.Equal((false, false, false), (warp.HasPendingArrival, warp.IsTransitionInProgress, state.IsWarpDisabled));
+                                    Assert.Null(warp.PendingWorldPathForTests);
+                                    Assert.Null(state.InteractLatchEntity);
+                                    Assert.False(linkedRan);
+                                    Assert.Empty(breakPcs);
+                                    AssertMapState(thresholdTaken: true, expectedInventory: grantedInventory);
+
+                                    ArcInstruction[] expected =
+                                    [
+                                        new(tick, B, rootPc, blockWalkPc, 0x0B, EventTraceKind.Implemented),
+                                        ..(last ? new ArcInstruction[]
+                                        {
+                                            new(tick, B, rootPc, 336, 0x1A, EventTraceKind.Implemented),
+                                            new(tick, B, rootPc, 338, 0x67, EventTraceKind.Implemented),
+                                            new(tick, B, rootPc, 340, 0x43, EventTraceKind.Implemented),
+                                            new(tick, B, rootPc, 342, 0x2E, EventTraceKind.Implemented),
+                                            new(tick, B, rootPc, 344, 0x2E, EventTraceKind.Implemented),
+                                            new(tick, B, rootPc, openPc, 0x0D, EventTraceKind.Implemented),
+                                            new(tick, B, rootPc, waitPc, 0x39, EventTraceKind.Implemented),
+                                        } : []),
+                                        new(tick, B, 380, 387, 0xFF, EventTraceKind.End),
+                                        new(tick, B, 388, 427, 0xFF, EventTraceKind.End),
+                                        new(tick, B, 428, 451, 0xFF, EventTraceKind.End),
+                                    ];
+                                    Assert.Equal(expected, arc.Trace.Skip(firstTrace));
+                                    var read = terminalReads[0];
+                                    Assert.Equal((blockWalkPc, last ? 4 : 0, block, block, 3u, EntityStatus.Normal, EntityStatus.Normal, 1, 267), read);
+                                    if (!last)
+                                    {
+                                        Assert.Single(terminalReads);
+                                        AssertMove(block, body, origin, i, 0, 3);
+                                        Assert.False(IsBlocked(peer, peerBody));
+                                        Assert.Equal((move2 + i, move3 + i), (block.MotionTickCount, peer.MotionTickCount));
+                                        Assert.Same(block, arc.EntityByRecord(2));
+                                        Assert.Same(peer, arc.EntityByRecord(3));
+                                        Assert.Contains(block, host.Collidables);
+                                        Assert.Contains(peer, host.Collidables);
+                                        continue;
+                                    }
+
+                                    var normal = EntityStatus.Normal;
+                                    var marked = EntityStatus.FlagToDestroy;
+                                    Assert.Equal(new (int, int, EntityScriptProxy?, EntityScriptProxy?, uint, EntityStatus, EntityStatus, int, int)[]
+                                    {
+                                        (336, 2, block, block, 0u, normal, normal, 1, 267),
+                                        (338, 2, block, hero, 0u, normal, normal, 1, 267),
+                                        (340, 2, npc, hero, 0u, normal, normal, 1, 267),
+                                        (342, 2, npc, hero, 0u, marked, normal, 1, 267),
+                                        (344, 2, npc, hero, 0u, marked, marked, 1, 267),
+                                        (openPc, 3, npc, hero, 0u, marked, marked, 1, 267),
+                                        (waitPc, 0, npc, hero, 0u, marked, marked, 1, 267),
+                                    }, terminalReads.Skip(1));
+                                    Assert.Equal((before, move2 + i - 1, move3 + i - 1), (Position(block), block.MotionTickCount, peer.MotionTickCount));
+                                    // The removed block still carries its last executed step's fields.
+                                    Assert.Equal((159744, 159744, 159744), (block.ForceX, block.FinalForceX, block.LastTickDeltaX));
+                                    foreach (var removed in new[] { block, peer })
+                                    {
+                                        Assert.Equal((EntityStatus.Destroyed, -1, -1), (removed.Status, removed.Slot, removed.EntityRefId));
+                                        Assert.DoesNotContain(removed, host.Collidables);
+                                    }
+                                    Assert.Null(arc.EntityByRecord(2));
+                                    Assert.Null(arc.EntityByRecord(3));
+                                    Assert.True(owner.ToBeRemoved);
+                                    Assert.True(peerOwner.ToBeRemoved);
+                                    Assert.Contains(owner, world.Entities);
+                                    Assert.Contains(peerOwner, world.Entities);
+                                    Assert.Equal((0, 1, "slide-in", 3), (dialogue.PageIndexForTests, dialogue.PageCountForTests,
+                                        dialogue.Box.Phase, dialogue.CloseMaskForTests));
+                                    Assert.Equal((true, 0x10C), (dialogue.NameBox.IsSlotOpen, dialogue.NameBox.NameId));
+                                    Assert.Same(npc, dialogue.PortraitSpeaker);
+                                    Assert.NotNull(dialogue.PortraitSource);
+                                    Assert.Equal(npc.DialoguePortrait, dialogue.PortraitSource);
+                                    Assert.True(expectedPage == dialogue.CurrentLineForTests?.Text, $"Unexpected opening page for {node}.");
                                 }
                             }
 

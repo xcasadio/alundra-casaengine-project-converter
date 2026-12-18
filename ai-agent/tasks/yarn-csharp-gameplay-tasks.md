@@ -1877,6 +1877,13 @@ Faire du `.yarn` la seule source d'auteur des dialogues et remplacer les événe
 - Préserver permanents et exclusions, sans injection, coffre, vrai chargement, activation du port, audio supposé ou changement de production. Un commit tests/census/plan/index, build et sélection ciblée.
 - Validation : build et 389 tests ciblés réussis. Au 60e neutre (2118), B lit 146 px avant physique, demande l'arrêt de Septimus et suspend sur 2 à `@332`. Pas est résiduel de Septimus et pas entier de 2, suivi caméra inchangé, aucun contact ni tick de suite. Recette en jeu non exercée. [Mesures et limites](../../docs/event-entry-census.md#t22233--marches-est-et-sortie-de-324-en-249).
 
+#### 🧪 T2.2.234 — Qualifier la sortie de `@332` et sa première suspension en 249
+
+- Départ `ceb547bc`. Préserver les vingt-trois bancs et rejouer jusqu'à 2118. Décoder la sortie de `@332`, vérifier ses dépendances et borner la bande du bloc 2, le reliquat de Septimus et les ordres du tick terminal.
+- Au plus 24 neutres, arrêt au premier tick de reprise ou sur anomalie. Mesurer seuil avant physique, poses, forces, appuis, deltas, cibles et ordre d'exécution; laisser ouverte toute boîte du tick terminal.
+- Préserver permanents et exclusions, sans injection, coffre, vrai chargement, activation du port, audio supposé ou changement de production. Un commit tests/census/plan/index, build et sélection ciblée.
+- Validation : build et 390 tests ciblés réussis. Au 20e neutre (2138), B lit 48 px, rend la caméra au héros, recycle les blocs 2/3 avant leur physique et suspend à `@349` avec `M249_S004` ouvert sur Septimus. Aucun tick de suite. Recette en jeu non exercée. [Mesures et limites](../../docs/event-entry-census.md#t22234--sortie-de-332-retrait-des-blocs-et-message-de-septimus-en-249).
+
 ### ⏳ T2.3 — Porter les comportements IA restants par famille
 
 - Objectif : remplacer la part d'IA qui dépend encore des programmes PSX, sans réécrire les handlers natifs qui conviennent.

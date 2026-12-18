@@ -14427,6 +14427,67 @@ Build sans erreur et **389 tests ciblés réussis** : 248/249,
 permanents 253/7, 302/9 et 372/8 et six exclusions (50/56
 références natives inchangées). Recette en jeu non exercée : **🧪**.
 
+## T2.2.234 : sortie de `@332`, retrait des blocs et message de Septimus en 249
+
+Le vingt-quatrième banc préserve les vingt-trois précédents et rejoue
+jusqu'à **2118**. B (racine 140) conserve `@332`, marqueur 332,
+origine `(275,8125;254)`, `_34=267`, `Result=1`. Le bloc 2 est
+à `(278,25;254;48)`, animation 3 est et cible de B et de la
+caméra. Septimus est en `(280,6875;214,75;16)`, animation 0
+désormais courante mais force X résiduelle `159744`. Le bloc 3
+reste en `(108;256;32)`.
+
+**Bande et borne avant le pad.** Le bloc 2 parcourt `2,4375` px
+par tick, de X278,25 à X324,5625 en 19 pas. Balayage moteur du
+volume `24×16×32` sur la bande `[266,25;336,5625)×[246;262)×[48;80)`,
+masques terrain `0x40` et moteur `0xFFFFFFFF`, sans tiers ni
+portail; terrain praticable et plat à Z16, mais toujours sans
+appui pour le bloc. L'enveloppe de Septimus (volume `20×12×32`,
+Y `[208,75;220,75)`, Z `[16;48)`) est libre même en sondant un
+pas est de marge. Son animation 0 courante ne porte ni mouvement
+ni impulsion : au premier neutre la force résiduelle disparaît
+sans delta; l'appui Z16 reste intact. Le héros demeure hors
+portail en tuile `(14;13)` dans les zones B 1–4. Le 20e pas
+depuis l'origine de `@332` porte l'écart de 46,3125 à 48,75 px.
+B le lit au **20e neutre** de ce banc, dans la borne de 24.
+
+| Échantillon (trace) | Écart entier lu avant physique | Bloc 2 après le tick |
+|---|---|---|
+| 2119 (2118) | 2, reste à `@332` | X280,6875, delta `+2,4375` |
+| 2137 (2136) | 46, reste à `@332` | X324,5625, delta `+2,4375` |
+| **2138 (2137)** | **48**, `@332` avance | X324,5625, aucun nouveau pas |
+
+**Chemin terminal et ordonnancement.** `1A 00 @336` cible
+l'animation 0 du bloc 2; `67 81 @338` rend le suivi au héros
+sans encore changer B. `43 01 @340` trouve Septimus à partir de
+2 et lui passe B. `2E 02 @342` puis `2E 03 @344`, depuis
+Septimus, marquent les deux blocs (`Result=1` à chaque appel).
+Cette destruction simple ne produit ni butin ni effet de
+casse. Les blocs sont recyclés avant physique/C : leurs slots
+6 et 7 sont libérés et leurs volumes sortent des collidables.
+CasaEngine les conserve encore dans sa liste brute, marqués
+`ToBeRemoved`. Le compteur de mouvement ne progresse plus
+pour eux; `ForceX`, `FinalForceX` et `LastTickDeltaX` de 2
+restent à `159744` sur l'objet retiré, valeurs du pas précédent
+et non preuve d'un déplacement au tick de retrait.
+
+`0D 84 01 @346` résout le nœud local `M249_S004` (une page,
+aucune commande Yarn avant celle-ci), avec Septimus pour
+locuteur : nom `0x10C`, portrait accepté. La boîte mode 1
+s'ouvre en `slide-in`, masque par défaut 3, contrôle héros
+`0x04 → 0x14`, sans choix. `39 @349` suspend avec
+`_34=267`, `Result=1`; les autres B terminent ensuite à
+`FF @387/@427/@451`, sans A/C, nouvelle racine ni naissance.
+Le chemin d'ouverture appelle le son 6 si un lecteur est
+attaché; il n'y en a pas dans ce banc, et aucun audio n'est
+qualifié. Gant 59, `G0x01E0`, autres flags, cellules et port
+inchangés; aucun warp, coffre ou chargement réel. La boîte
+reste ouverte; aucun tick après 2138.
+
+Build sans erreur et **390 tests ciblés réussis** : 248/249,
+permanents 253/7, 302/9 et 372/8 et six exclusions (50/56
+références natives inchangées). Recette en jeu non exercée : **🧪**.
+
 ## Reproduire sans publier le rapport brut
 
 Dans PowerShell, depuis le dépôt, désigner l’export autorisé. Les
