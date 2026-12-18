@@ -14740,6 +14740,59 @@ Build sans erreur et **395 tests ciblés réussis** : 248/249,
 permanents 253/7, 302/9 et 372/8 et six exclusions (50/56
 références natives inchangées). Recette en jeu non exercée : **🧪**.
 
+## T2.2.240 : approche au pad sans contact du coffre 249/6
+
+Le trentième banc préserve les vingt-neuf précédents et rejoue
+jusqu'à **3079** : héros à `(339,1875;222,875;16)`, forces nulles,
+contrôle `0x00`, caméra sur le héros; B retient `FF @379`.
+`G0x01E0/G0x01E1` sont posés, `G0x01E5` est clair et le gant 59
+est acquis. Aucun équipement de bottes (niveau 0), aucun objet en
+cours d'utilisation; le gant ne modifie ni le pas ni le masque
+dans ce trajet sans Carré. Le masque marche `0x10041` et le seuil
+de 3 px restent constants.
+
+**Budget.** En marche, les pas pleins NS/EO valent
+`1,625/2,4375` px à 50 Hz. Avec le décalage d'accélération 1,
+le premier pas est un demi-pas, puis le premier neutre d'Idle
+rend le demi-pas résiduel; le second annule les forces. Un
+segment freiné parcourt donc exactement le nombre de maintiens
+fois le pas plein. Il faut 11 Bas pour atteindre Y240 au
+freinage et 66 Gauche pour placer toute l'empreinte X dans
+`[168,191)` (le centre doit être dans `[178,180]`). Depuis ce
+second pivot, il faut 61 Haut pour atteindre Y144 ou moins, sans
+frein final : `11+2+66+2+61 = 142` ticks, sous le plafond de 180.
+
+Avant chaque segment, la pose réelle et l'annulation des deux
+axes fixent le départ de la sonde. Les bandes englobant
+l'empreinte, les pivots et le frein résiduel sont libres
+(balayage `0xFFFFFFFF`, aucun acteur ni portail); appui Z16
+plan et propre, marche brute et propriété de sol à 0, zones B
+1 à 4 stables sur chaque bande. Le segment Haut est sondé
+jusqu'au premier pas admissible, pas jusqu'au coffre.
+
+| Échantillon | Entrée et pose `(X;Y;Z)` | Force finale X/Y (16.16) |
+|---|---|---|
+| 3090 | Dernier Bas : `(339,1875;239,9375;16)` | `0 / 106496` |
+| 3091 → **3092** | Deux neutres : `(339,1875;240,75;16)` dès le premier; pivot après annulation. | `0 / 53248` → `0 / 0` |
+| 3158 | Dernier Gauche : `(179,53125;240,75;16)` | `-159744 / 0` |
+| 3159 → **3160** | Deux neutres : `(178,3125;240,75;16)` dès le premier; pivot après annulation. | `-79872 / 0` → `0 / 0` |
+| **3221 (trace 3220)** | 61e Haut : `(178,3125;142,4375;16)`, premier arrêt admissible. | `0 / -106496` |
+
+L'empreinte finale `[168,3125;189,3125) × [135,4375;150,4375) ×
+[16;48)` s'aligne entièrement en X avec le coffre. La séparation
+passe de **9,0625 à 7,4375 px** au dernier pas, sans écrêtage,
+contact ni latch. Aucun neutre de suite : la force nord reste
+non nulle. Chaque tick trace seulement les fins B `@379/@387/@427/@451`
+(**568** instructions), ni A, C ni F, avec une passe dialogue
+sans boîte. Jess, Septimus et les autres acteurs gardent leurs poses;
+caméra, contrôle, flags, gant, cellules et portails sont inchangés.
+Aucun Carré, contact avec 249/6, vrai chargement, activation de
+portail ou audio qualifié.
+
+Build sans erreur et **396 tests ciblés réussis** : 248/249,
+permanents 253/7, 302/9 et 372/8 et six exclusions (50/56
+références natives inchangées). Recette en jeu non exercée : **🧪**.
+
 ## Reproduire sans publier le rapport brut
 
 Dans PowerShell, depuis le dépôt, désigner l’export autorisé. Les

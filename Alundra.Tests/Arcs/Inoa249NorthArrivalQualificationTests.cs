@@ -44,7 +44,7 @@ public sealed class Inoa249NorthArrivalQualificationTests(ITestOutputHelper outp
         JessWalk, JessTurn, JessSouth, JessMessage, JessLastSouth, JessLinkedRemoval, JessGloveMessage, JessGloveReturn,
         JessPostGloveDelay, JessPostGloveMessage, JessBlockBirth, JessBlockForceWait, JessBlockContact, JessBlockDelay,
         SeptimusNorth, SeptimusEast, SeptimusBlockExit, SeptimusMessageResume, SeptimusJessMessage, SeptimusSecondMessage,
-        SeptimusSecondMessageResume, SeptimusSceneEnd
+        SeptimusSecondMessageResume, SeptimusSceneEnd, ChestApproach
     }
 
     [Fact]
@@ -134,9 +134,13 @@ public sealed class Inoa249NorthArrivalQualificationTests(ITestOutputHelper outp
     [Fact]
     public void Map249ReconstructedNorthArrivalStopsWhenSceneReturnsControl() => MeasureArrival(ArrivalStop.SeptimusSceneEnd);
 
+    [Fact]
+    public void Map249ReconstructedNorthArrivalStopsBeforeTouchingChest() => MeasureArrival(ArrivalStop.ChestApproach);
+
     private void MeasureArrival(ArrivalStop stop)
     {
-        bool measureSeptimusSceneEnd = stop == ArrivalStop.SeptimusSceneEnd;
+        bool measureChestApproach = stop == ArrivalStop.ChestApproach;
+        bool measureSeptimusSceneEnd = stop == ArrivalStop.SeptimusSceneEnd || measureChestApproach;
         bool measureSeptimusSecondMessageResume = stop == ArrivalStop.SeptimusSecondMessageResume || measureSeptimusSceneEnd;
         bool measureSeptimusSecondMessage = stop == ArrivalStop.SeptimusSecondMessage || measureSeptimusSecondMessageResume;
         bool measureSeptimusJessMessage = stop == ArrivalStop.SeptimusJessMessage || measureSeptimusSecondMessage;
@@ -3580,6 +3584,9 @@ public sealed class Inoa249NorthArrivalQualificationTests(ITestOutputHelper outp
                                     if (measureSeptimusSceneEnd)
                                         MeasureSceneEnd();
 
+                                    if (measureChestApproach)
+                                        MeasureChestApproach();
+
                                     void MeasureJessMessageResume()
                                     {
                                         const int openedAt = 2490, switchPc = 357, nextOpenPc = 359, nextWaitPc = 362;
@@ -4020,6 +4027,23 @@ public sealed class Inoa249NorthArrivalQualificationTests(ITestOutputHelper outp
                                     var (x, y, _) = Position(hero);
                                     Assert.Equal((339.1875d, 222.875d), (x, y));
                                     var path = new[] { (x, y), (x, 240d), (180d, 240d), (180d, 144d) };
+                                    double length = 0;
+                                    for (int i = 1; i < path.Length; ++i)
+                                    {
+                                        var (ax, ay) = path[i - 1];
+                                        var (bx, by) = path[i];
+                                        length += Math.Abs(bx - ax) + Math.Abs(by - ay);
+                                        ProbeChestLeg(i, path[i - 1], path[i], (x, y));
+                                    }
+                                    double clearance = path[^1].Item2 + Bounds(hero).Y0 - y - Bounds(chest).Y1;
+                                    Assert.Equal((272.3125d, 9d), (length, clearance));
+                                    output.WriteLine($"Static chest approach {string.Join(" -> ", path)}, {length}px, "
+                                        + $"masks 0x{controller.Settings.WalkabilityMask:X}/0x{controller.Settings.GetSweepChannelMask():X}, clearance {clearance}px.");
+                                }
+
+                                void ProbeChestLeg(int leg, (double X, double Y) start, (double X, double Y) end,
+                                    (double X, double Y) origin, bool requirePlainGround = false)
+                                {
                                     var bounds = Bounds(hero);
                                     uint walkMask = controller.Settings.WalkabilityMask;
                                     Assert.Equal(mask, walkMask);
@@ -4032,38 +4056,188 @@ public sealed class Inoa249NorthArrivalQualificationTests(ITestOutputHelper outp
                                     {
                                         Size = box.Size - new Vector3(2f * controller.Settings.SkinWidth),
                                     }, Vector3.One);
-                                    double length = 0;
-                                    for (int i = 1; i < path.Length; ++i)
+                                    var (ax, ay) = start;
+                                    var (bx, by) = end;
+                                    Assert.False(physics.ShapeSweep(shape, Matrix.CreateTranslation(new Vector3((float)ax, (float)ay, z) + offset),
+                                        Matrix.CreateTranslation(new Vector3((float)bx, (float)by, z) + offset), out _,
+                                        controller.Settings.GetSweepChannelMask(), controller.Settings.HitTriggers, collision), $"Static leg {leg} hits a fixture.");
+                                    double left = Math.Min(ax, bx) + bounds.X0 - origin.X, right = Math.Max(ax, bx) + bounds.X1 - origin.X;
+                                    double top = Math.Min(ay, by) + bounds.Y0 - origin.Y, bottom = Math.Max(ay, by) + bounds.Y1 - origin.Y;
+                                    foreach (var actor in host.Collidables.Where(actor => actor != hero))
                                     {
-                                        var (ax, ay) = path[i - 1];
-                                        var (bx, by) = path[i];
-                                        length += Math.Abs(bx - ax) + Math.Abs(by - ay);
-                                        Assert.False(physics.ShapeSweep(shape, Matrix.CreateTranslation(new Vector3((float)ax, (float)ay, z) + offset),
-                                            Matrix.CreateTranslation(new Vector3((float)bx, (float)by, z) + offset), out _,
-                                            controller.Settings.GetSweepChannelMask(), controller.Settings.HitTriggers, collision), $"Static leg {i} hits a fixture.");
-                                        double left = Math.Min(ax, bx) + bounds.X0 - x, right = Math.Max(ax, bx) + bounds.X1 - x;
-                                        double top = Math.Min(ay, by) + bounds.Y0 - y, bottom = Math.Max(ay, by) + bounds.Y1 - y;
-                                        foreach (var actor in host.Collidables.Where(actor => actor != hero))
-                                        {
-                                            var other = Bounds(actor);
-                                            Assert.False(other.X0 < right && other.X1 > left && other.Y0 < bottom && other.Y1 > top
-                                                && other.Z0 < bounds.Z1 && other.Z1 > bounds.Z0, $"Static leg {i} overlaps record {actor.EntityRefId}.");
-                                        }
-                                        for (int px = (int)Math.Floor(left); px < right; ++px)
-                                        for (int py = (int)Math.Floor(top); py < bottom; ++py)
-                                        {
-                                            var point = new Vector3(px, py, z + controller.Settings.StepHeight);
-                                            Assert.True(field.TrySampleGround(point, float.MaxValue, walkMask, out var support));
-                                            Assert.True(support.GroundHeight == z && support.Normal == Vector3.UnitZ && support.IsWalkable,
-                                                $"Static leg {i} ground at ({px},{py}): {support.GroundHeight}, {support.Normal}, mask 0x{walkMask:X}.");
-                                            Assert.Null(PortalScanner.FindPortalAtTile(host.Portals, px / 24, py / 16));
-                                            Assert.Equal(new[] { 1, 2, 3, 4 }, ZonesAt(px / 24, py / 16));
-                                        }
+                                        var other = Bounds(actor);
+                                        Assert.False(other.X0 < right && other.X1 > left && other.Y0 < bottom && other.Y1 > top
+                                            && other.Z0 < bounds.Z1 && other.Z1 > bounds.Z0, $"Static leg {leg} overlaps record {actor.EntityRefId}.");
                                     }
-                                    double clearance = path[^1].Item2 + bounds.Y0 - y - Bounds(chest).Y1;
-                                    Assert.Equal((272.3125d, 9d), (length, clearance));
-                                    output.WriteLine($"Static chest approach {string.Join(" -> ", path)}, {length}px, "
-                                        + $"masks 0x{walkMask:X}/0x{controller.Settings.GetSweepChannelMask():X}, clearance {clearance}px.");
+                                    for (int px = (int)Math.Floor(left); px < right; ++px)
+                                    for (int py = (int)Math.Floor(top); py < bottom; ++py)
+                                    {
+                                        var point = new Vector3(px, py, z + controller.Settings.StepHeight);
+                                        Assert.True(field.TrySampleGround(point, float.MaxValue, walkMask, out var support));
+                                        Assert.True(support.GroundHeight == z && support.Normal == Vector3.UnitZ && support.IsWalkable,
+                                            $"Static leg {leg} ground at ({px},{py}): {support.GroundHeight}, {support.Normal}, mask 0x{walkMask:X}.");
+                                        if (requirePlainGround)
+                                            Assert.Equal((0, 0), (field.SampleRawWalkability(point), field.SampleGroundProperty(point)));
+                                        Assert.Null(PortalScanner.FindPortalAtTile(host.Portals, px / 24, py / 16));
+                                        Assert.Equal(new[] { 1, 2, 3, 4 }, ZonesAt(px / 24, py / 16));
+                                    }
+                                    if (requirePlainGround)
+                                        output.WriteLine($"Live leg {leg}: swept bounds [{left},{right}) x [{top},{bottom}) at Z{z}, mask 0x{walkMask:X}.");
+                                }
+
+                                void MeasureChestApproach()
+                                {
+                                    const int start = 3079, hardCap = 180, sceneEnd = 379, gloveItem = 0x3B;
+                                    const uint south = 0, west = 8;
+                                    const double targetY = 240, arrivalGap = 9;
+                                    var (x, y, _) = Position(hero);
+                                    var bounds = Bounds(hero);
+                                    var chest = Assert.IsType<EntityScriptProxy>(arc.EntityByRecord(6));
+                                    var chestBounds = Bounds(chest);
+                                    var animations = Assert.IsAssignableFrom<IReadOnlyDictionary<int, AnimSetEntry>>(hero.AnimSetsByAnim);
+                                    int walkShift = animations[1].Acceleration & 0xF, idleShift = animations[0].Acceleration & 0xF;
+                                    int speedY = AnimationTables.OffsetYList[south] * animations[1].Speed;
+                                    int speedX = -AnimationTables.OffsetXList[west] * animations[1].Speed;
+                                    int brakeTicks = 1 << idleShift;
+                                    Assert.Equal((1, 2, 0, 106496, 159744),
+                                        (walkShift, brakeTicks, animations[0].Speed, speedY, speedX));
+                                    Assert.Equal((-speedY, 0, 0, 0), (AnimationTables.OffsetYList[north] * animations[1].Speed,
+                                        AnimationTables.OffsetXList[south], AnimationTables.OffsetYList[west], AnimationTables.OffsetXList[north]));
+                                    int pressSouth = (int)Math.Ceiling((targetY - y) * one / speedY);
+                                    double stoppedY = y + pressSouth * speedY / (double)one;
+                                    double alignmentRight = chestBounds.X1 - (bounds.X1 - x);
+                                    int pressWest = (int)Math.Ceiling((x - alignmentRight) * one / speedX);
+                                    double stoppedX = x - pressWest * speedX / (double)one;
+                                    Assert.InRange(stoppedX, chestBounds.X0 - (bounds.X0 - x), alignmentRight);
+                                    double limitY = chestBounds.Y1 + arrivalGap - (bounds.Y0 - y);
+                                    int pressNorth = (int)Math.Ceiling(((stoppedY - limitY) * one + (speedY >> walkShift)) / speedY);
+                                    double finalY = stoppedY - (pressNorth * speedY - (speedY >> walkShift)) / (double)one;
+                                    int budget = pressSouth + pressWest + pressNorth + 2 * brakeTicks;
+                                    Assert.Equal((start, sceneEnd, 0, 2, 0, 267, 0u), (arc.Frame, scene.EventData.CodeIndex,
+                                        scene.EventData.Parameters[1], scene.EventData.Parameters[2], scene.EventData.Result, scene.EventData._34, state.PlayerControlFlags));
+                                    Assert.InRange(budget, 1, hardCap);
+                                    var stable = Actors().Select(ActorState).ToArray();
+                                    var collidables = host.Collidables.ToArray();
+                                    var clocks = (hero.MotionTickCount, jess.MotionTickCount, npc.MotionTickCount);
+                                    var heroState = (hero.Status, hero.Flags);
+                                    var bystanders = new[] { (jess, jessController), (npc, npcBody) };
+                                    int pass = dialogue.PassCountForTests, serial = dialogue.OpenSerial, first = arc.Trace.Count;
+                                    double priorGap = 0;
+                                    AssertEquipment();
+
+                                    WalkLeg(1, PadState.Down, south, 0, speedY, pressSouth, (x, stoppedY), brake: true);
+                                    WalkLeg(2, PadState.Left, west, -speedX, 0, pressWest, (stoppedX, stoppedY), brake: true);
+                                    WalkLeg(3, PadState.Up, north, 0, -speedY, pressNorth, (stoppedX, finalY), brake: false);
+
+                                    Assert.Equal((start + budget, first + 4 * budget), (arc.Frame, arc.Trace.Count));
+                                    Assert.True(InChestBand());
+                                    Assert.True(priorGap > arrivalGap);
+                                    output.WriteLine($"Chest halt at {arc.Frame}, {budget}/{hardCap} ticks, pose {Position(hero)}, volume {Bounds(hero)}, "
+                                        + $"clearance {priorGap} -> {Bounds(hero).Y0 - chestBounds.Y1}, forces {hero.FinalForceX}/{hero.FinalForceY}.");
+
+                                    void WalkLeg(int leg, uint pad, uint direction, int fx, int fy, int heldTicks, (double X, double Y) end, bool brake)
+                                    {
+                                        Assert.Equal((0, 0, 0, 0, 0, 0, 0, 0, 0, 0), (hero.ForceX, hero.ForceY, hero.TargetForceX, hero.TargetForceY,
+                                            hero.AdjustedForceX, hero.AdjustedForceY, hero.FinalForceX, hero.FinalForceY, hero.PreviousAdjustedForceX, hero.PreviousAdjustedForceY));
+                                        var (ax, ay, _) = Position(hero);
+                                        ProbeChestLeg(leg, (ax, ay), end, (ax, ay), requirePlainGround: true);
+                                        arc.HoldDirections(pad);
+                                        try
+                                        {
+                                            for (int i = 1; i <= heldTicks; ++i)
+                                            {
+                                                Step(pad, i == 1 ? pad : 0u, 0u, direction, fx, fy,
+                                                    i == 1 ? fx / 2 : fx, i == 1 ? fy / 2 : fy);
+                                                if (InChestBand())
+                                                {
+                                                    Assert.Equal((3, heldTicks), (leg, i));
+                                                    break;
+                                                }
+                                                priorGap = Bounds(hero).Y0 - chestBounds.Y1;
+                                            }
+                                        }
+                                        finally
+                                        {
+                                            arc.ReleaseDirections();
+                                        }
+                                        output.WriteLine($"Leg {leg}: {heldTicks} held, sample {arc.Frame}, pose {Position(hero)}, force {hero.FinalForceX}/{hero.FinalForceY}.");
+                                        if (brake)
+                                        {
+                                            for (int i = 1; i <= brakeTicks; ++i)
+                                            {
+                                                Step(0, 0, i == 1 ? pad : 0u, direction, 0, 0, i == 1 ? fx / 2 : 0, i == 1 ? fy / 2 : 0);
+                                                Assert.False(InChestBand());
+                                                output.WriteLine($"Leg {leg} brake {i}: sample {arc.Frame}, pose {Position(hero)}, force {hero.FinalForceX}/{hero.FinalForceY}.");
+                                            }
+                                        }
+                                        Assert.Equal((end.X, end.Y, (double)z), Position(hero));
+                                    }
+
+                                    void Step(uint held, uint pressed, uint released, uint direction, int targetX, int targetY, int dx, int dy)
+                                    {
+                                        int tick = arc.Frame, traceStart = arc.Trace.Count;
+                                        Assert.InRange(tick - start, 0, budget - 1);
+                                        int xBefore = hero.PosX, yBefore = hero.PosY;
+                                        linkedRan = false;
+                                        breakPcs.Clear();
+                                        arc.OneFrame(0.02f);
+
+                                        Assert.Equal(new ArcInstruction[]
+                                        {
+                                            new(tick, B, rootPc, sceneEnd, 0xFF, EventTraceKind.End),
+                                            new(tick, B, 380, 387, 0xFF, EventTraceKind.End),
+                                            new(tick, B, 388, 427, 0xFF, EventTraceKind.End),
+                                            new(tick, B, 428, 451, 0xFF, EventTraceKind.End),
+                                        }, arc.Trace.Skip(traceStart));
+                                        Assert.Equal((sceneEnd, 0, 2, 0, 267), (scene.EventData.CodeIndex, scene.EventData.Parameters[1],
+                                            scene.EventData.Parameters[2], scene.EventData.Result, scene.EventData._34));
+                                        Assert.Same(hero, scene.Entity);
+                                        Assert.Same(hero, arc.Proxy.EntityFollowedByCamera);
+                                        Assert.Equal((tick + 1, pass + tick + 1 - start), (arc.Frame, dialogue.PassCountForTests));
+                                        AssertNoTransitionOrDialogue(expectedSerial: serial);
+                                        Assert.Equal((held, pressed, released), (state.TickPad.ButtonsHold, state.TickPad.ButtonsJustPressed, state.TickPad.ButtonsReleased));
+                                        Assert.Equal((xBefore + dx, yBefore + dy, z * one), (hero.PosX, hero.PosY, hero.PosZ));
+                                        var (hx, hy, _) = Position(hero);
+                                        Assert.Equal((bounds.X0 + hx - x, bounds.Y0 + hy - y, bounds.Z0, bounds.X1 + hx - x,
+                                            bounds.Y1 + hy - y, bounds.Z1), Bounds(hero));
+                                        Assert.Equal(heroState, (hero.Status, hero.Flags));
+                                        Assert.Equal((dx, dy, targetX, targetY, dx, dy, dx, dy, 0, 0, 0, 0, dx, dy, direction),
+                                            (hero.ForceX, hero.ForceY, hero.TargetForceX, hero.TargetForceY, hero.AdjustedForceX, hero.AdjustedForceY,
+                                                hero.FinalForceX, hero.FinalForceY, hero.PreviousAdjustedForceX, hero.PreviousAdjustedForceY, hero.ForceZ,
+                                                hero.FinalForceZ, hero.LastTickDeltaX, hero.LastTickDeltaY, hero.TargetDirection));
+                                        Assert.Equal((1, z * one, true, Vector3.UnitZ, 0u), (hero.IsOnGround, hero.FloorHeight, controller.IsGrounded,
+                                            controller.GroundNormal, hero.CombinedVramFlagsOR));
+                                        Assert.False(IsBlocked(hero, controller));
+                                        Assert.Null(hero.PlatformEntity);
+                                        Assert.Null(PortalScanner.FindPortalAtTile(host.Portals, hero.TileX, hero.TileY));
+                                        Assert.Equal(stable, Actors().Select(ActorState));
+                                        Assert.Equal(collidables, host.Collidables);
+                                        foreach (var (actor, mover) in bystanders)
+                                        {
+                                            Assert.Equal((0, 0, 0, 0, 0, 0, 0, 0), (actor.ForceX, actor.ForceY, actor.ForceZ,
+                                                actor.FinalForceX, actor.FinalForceY, actor.FinalForceZ, actor.LastTickDeltaX, actor.LastTickDeltaY));
+                                            Assert.Equal((1, z * one, true), (actor.IsOnGround, actor.FloorHeight, mover.IsGrounded));
+                                            Assert.False(IsBlocked(actor, mover));
+                                        }
+                                        int elapsed = arc.Frame - start;
+                                        Assert.Equal((clocks.Item1 + elapsed, clocks.Item2 + elapsed, clocks.Item3 + elapsed),
+                                            (hero.MotionTickCount, jess.MotionTickCount, npc.MotionTickCount));
+                                        Assert.False(linkedRan);
+                                        Assert.Empty(breakPcs);
+                                        AssertMapState(thresholdTaken: true, expectedInventory: grantedInventory, sceneComplete: true);
+                                        AssertEquipment();
+                                    }
+
+                                    void AssertEquipment() => Assert.Equal((1, 0, 0u, mask, 3f),
+                                        (PlayerManager.GetNumberOfItem(state, gloveItem), PlayerManager.BootsLevelOf(state), hero.ItemInUse,
+                                            controller.Settings.WalkabilityMask, controller.Settings.StepHeight));
+
+                                    bool InChestBand()
+                                    {
+                                        var body = Bounds(hero);
+                                        double gap = body.Y0 - chestBounds.Y1;
+                                        return gap > 0 && gap <= arrivalGap && body.X0 >= chestBounds.X0 && body.X1 <= chestBounds.X1;
+                                    }
                                 }
 
                                 void MeasureMessageResume()

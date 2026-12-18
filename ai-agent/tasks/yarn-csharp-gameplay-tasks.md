@@ -1919,6 +1919,13 @@ Faire du `.yarn` la seule source d'auteur des dialogues et remplacer les événe
 - Préserver permanents et exclusions, sans vrai chargement, activation du port, audio supposé ou changement de production. Un commit tests/census/plan/index, build et sélection ciblée.
 - Validation : build et 395 tests ciblés réussis. À 3079, après trois neutres, B a lu `A8=0` sans lecteur, pose `G0x01E1`, recible le héros, rend le contrôle et termine à `@379`. Approche statique de 272,3125 px, arrêt proposé à 9 px du coffre; aucun tick après 3079 ni recette en jeu. [Mesures et limites](../../docs/event-entry-census.md#t22239--sortie-de-363-et-retour-du-contrôle-en-249).
 
+#### 🧪 T2.2.240 — Qualifier l'approche au pad du coffre 249/6 sans contact
+
+- Départ `2d582d50`. Préserver les vingt-neuf bancs et rejouer jusqu'à 3079. Vérifier les racines qui reprennent, le contrôle, les flags, le gant et les dépendances de déplacement.
+- Rejouer uniquement les trois segments vers Y240, X180 et Y144, avec un budget dérivé des vitesses et du freinage (180 ticks au plus). Sonder chaque bande réelle avant de jouer, mesurer l'annulation des forces aux pivots et arrêter au premier échantillon aligné et séparé du coffre de 9 px au plus, ou plus tôt sur anomalie.
+- Aucun pas suivant, contact, Carré/F, autre route, vrai chargement, activation de port, audio supposé ou changement de production. Un commit tests/census/plan/index, build et sélection ciblée.
+- Validation : build et 396 tests ciblés réussis. En 142 ticks, deux pivots à forces nulles puis arrêt à 3221, empreinte X entièrement alignée et marge de 7,4375 px. Aucun contact, tick suivant ni recette en jeu. [Mesures et limites](../../docs/event-entry-census.md#t22240--approche-au-pad-sans-contact-du-coffre-2496).
+
 ### ⏳ T2.3 — Porter les comportements IA restants par famille
 
 - Objectif : remplacer la part d'IA qui dépend encore des programmes PSX, sans réécrire les handlers natifs qui conviennent.
