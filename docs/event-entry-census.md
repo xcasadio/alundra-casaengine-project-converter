@@ -12702,6 +12702,68 @@ restent inchangées. **🧪 Hors preuve :** vrai chargement par
 `GameManager`, rechargement du flag, trajet et interaction
 avec 253/7, recette en jeu.
 
+## T2.2.206 : première approche du coffre 253/7 sans interaction
+
+`Map253ReconstructedNorthArrivalStopsAtTheChest7ApproachWithoutInteracting`
+rejoue les **2509 échantillons** de
+[T2.2.205](#t22205--premier-retour-du-contrôle-sur-253-et-approche-statique-du-coffre).
+Les neuf bancs 252/253 précédents conservent leurs arrêts.
+Il s'agit toujours de la seule arrivée reconstruite via
+`ArcArrival` `(132,296,0, animation 0x36, direction 0x10)`,
+sans seed, bottes, remappage ni autre pose. Après `G0x0047`
+et le retour du contrôle à 2509, le héros part de
+`(133,199,16)` dans **la même visite**, sans repositionnement.
+Une seule suite de directions réelles à 50 Hz : Droite,
+neutre, Haut. Aucun Carré après 2509.
+
+**Contrôles avant chaque segment.** L'empreinte du héros
+s'étend de −10 à +11 sur X, de −7 à +8 sur Y et de Z16
+à Z48; masque `0x10041`, seuil de marche 3 px. Les trois
+enveloppes ci-dessous sont échantillonnées sur le terrain
+live : Z16, normale `+Z`, marche et propriété de sol brutes
+nulles. Aucun autre volume dans les balayages est et neutre.
+Dans l'enveloppe nord prolongée à titre de marge, seul le
+coffre 7 empiète, à sa face sud (`Y=128`). Une fois à l'arrêt,
+le volume réel tient dans la colonne `[168,192)` avec
+**1,3125 px à gauche**, **1,6875 px à droite** et
+**5,20947265625 px vers le volume de C0** sur X. Le test
+vérifie sa force nulle et la bande de racine `X=178..181`
+avant de tourner au nord. Le rebord en `Y=192` interdit
+toujours un départ directement au nord depuis `X=133`;
+aucun détour ni seconde approche.
+
+| Segment et enveloppe live | Mesure |
+|---|---|
+| Droite, `[123,192) × [192,207) × [16,48)`, **19 ticks max.** | 2510–2528, direction `0x18`, animation 1. H1 `+1,21875` puis `+2,4375` px/tick, demandés et réalisés; H2 nul. Première entrée dans la bande à 2528 : `(178,09375;199;16)`. |
+| Neutre, `[168,09375;190,3125) × [192,207) × [16,48)`, **2 ticks max.** | À 2529, relâchement de Droite, Idle, direction `0x18`; résidu H1 `+1,21875` jusqu'à `(179,3125;199;16)`. À 2530, même position et forces courantes et cibles XY nulles. |
+| Haut, `[169,3125;190,3125) × [126,375;207) × [16,48)`, **42 ticks max.** | 2531–2569, direction `0x10`, animation 1, X stable. H2 `−0,8125` puis `−1,625` px/tick, demandés et réalisés; H1 nul. À 2568, `Y=138,0625` est encore hors de la bande d'approche `135..136,625`. À 2569, premier échantillon dans la bande : `(179,3125;136,4375;16)`, bord nord de l'empreinte à `Y=129,4375`, à **1,4375 px** de la face du coffre. |
+
+Le banc s'arrête après **60 des 63 ticks autorisés**, au
+premier seuil d'approche, sans contact, latch ou tentative F.
+Le dernier tick mesuré porte encore la force nord `−1,625`;
+aucun tick de freinage, de contact ou d'interaction n'est
+exécuté après l'arrêt. Le coffre garde son volume
+`[168,191) × [113,128) × [16,31)` et sa racine exclue
+`F:131 @320` (`Shared_S009`), jamais appelée.
+
+À chaque tick du trajet : B `@85` termine, puis C0 `@177`
+et C1 `@248` attendent; ni A ni F ne passent. Le contrôle
+reste `0x00`, `G0x0047` posé et le mot temporaire `0x0F`
+inchangé. Aucun écrêtage, blocage d'entité, changement
+d'appui ou de Z; les autres acteurs gardent leurs volumes.
+Aucune naissance, destruction, boîte, activité d'effet,
+variation d'état BGM, écriture de cellule ou modification
+d'inventaire, de portail ou de table de cartes. Aucun
+nouveau warp ou fondu.
+
+Build solution et **363 tests ciblés réussis**, dont les neuf
+bancs 252/253 précédents, 301/302, 358/372, `PortalDetectionTests`
+et `ImmediateLocalDialogueTests` avec les sept exclusions.
+Les **49/56** références natives, dont 302/9 et 372/8,
+restent inchangées. **🧪 Hors preuve :** contact et interaction
+avec 253/7, vrai chargement depuis 252 par `GameManager`,
+persistance sur disque et recette en jeu.
+
 ## Reproduire sans publier le rapport brut
 
 Dans PowerShell, depuis le dépôt, désigner l’export autorisé. Les

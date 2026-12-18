@@ -1679,6 +1679,14 @@ Faire du `.yarn` la seule source d'auteur des dialogues et remplacer les événe
 - Build et sélection ciblée, dont les huit bancs et les sept exclusions. Un commit tests/plan/index/census sans modification de production, activation, lancement du jeu ni push.
 - Validation : build et 362 tests ciblés réussis. À 2509, seul tick neutre après le relais, B lit `T0x8002`, pose `G0x0047` et rend le contrôle (`0x04 → 0x00`) sans mouvement du héros. Une approche est/neutre/nord vers 253/7 est bornée à 63 ticks dans les données, sans la jouer. Aucun vrai chargement, trajet ni interaction. [Mesures et limites](../../docs/event-entry-census.md#t22205--premier-retour-du-contrôle-sur-253-et-approche-statique-du-coffre).
 
+#### 🧪 T2.2.206 — Suivre le seul corridor borné vers le coffre 253/7
+
+- Départ `edc0ff70`. Conserver les neuf bancs 252/253 et rejouer les 2509 échantillons de la seule arrivée reconstruite, sans seed.
+- Depuis `(133,199,16)` dans la même visite, suivre uniquement l'approche auditée : Droite au plus 19 ticks, neutre au plus 2, Haut au plus 42. Avant chaque segment, vérifier masque, empreinte, sol, volumes et marge; ne tourner que dans la bande, à force nulle.
+- Arrêter à la première approche bornée, au premier contact exclusif avec 7, ou à tout obstacle, écart, verrou, attente non qualifiée ou fin de budget; ni autre itinéraire ni Carré. Mesurer positions, contacts, directions, scripts, flags, effets, audio et transitions.
+- Build et sélection ciblée, dont les neuf bancs et les sept exclusions. Un commit tests/plan/index/census sans modification de production, activation, lancement du jeu ni push.
+- Validation : build et 363 tests ciblés réussis. Droite 19, neutre 2 jusqu'aux forces nulles, Haut 39; arrêt à 2569 à `(179,3125;136,4375;16)`, 1,4375 px avant la face du coffre, sans contact ni Carré. Contrôle et flags inchangés. Interaction, vrai chargement et recette en jeu non exercés. [Mesures et limites](../../docs/event-entry-census.md#t22206--première-approche-du-coffre-2537-sans-interaction).
+
 ### ⏳ T2.3 — Porter les comportements IA restants par famille
 
 - Objectif : remplacer la part d'IA qui dépend encore des programmes PSX, sans réécrire les handlers natifs qui conviennent.
