@@ -196,6 +196,139 @@ public sealed class Inoa372ChestQualificationTests
         }
     }
 
+    [Fact]
+    public void Map372NeutralContinuationStallsAtTheSameRadiusWait()
+    {
+        const int one = 1 << 16;
+        const int A = ScriptHelper.ProgramALoad, B = ScriptHelper.ProgramBMap, C = ScriptHelper.ProgramCTick;
+        double[] expectedY = [143.1875, 141.5625, 139.9375, 138.3125, 136.6875, 135.0625, 135, 135];
+        var export = DialogueTestAssets.FindExportRoot();
+        var (document, _) = DialogueTestAssets.LoadExportedMap(export, 372);
+        Assert.Equal(40, document.EventCodesBTable[1]);
+        Assert.Equal(new[]
+        {
+            0x09, 0x10, 0x0b, 0x01, 0x20, 0x00, 0x1a, 0x00, 0x00,
+            0x05, 0x00, 0x80, 0x35, 0x00, 0x80, 0x00
+        }, document.Codes[48..64]);
+
+        using var arc = new ArcRun(new ArcSpec("Inoa372-NeutralLoadingLock", "Inoa", "Inoa (inner)-372", [],
+            0, 0, 0, expectedY.Length, RealController: true, Prefabs: true,
+            Arrival: new ArcArrival(178 * one, 144 * one, 16 * one, GameState.ResetAnimationId, 0)),
+            beforeInitialize: world =>
+                world.Game!.AssetContentManager.RegisterAssetLoader(typeof(TileSetData), new AssetLoader<TileSetData>()),
+            exportRoot: export);
+        var hero = arc.Hero;
+        var chest = Assert.IsType<EntityScriptProxy>(arc.EntityByRecord(8));
+        var jess = Assert.IsType<EntityScriptProxy>(arc.EntityByRecord(0));
+        var controller = Assert.IsType<CharacterControllerComponent>(hero.Controller);
+        var state = ArcRun.State;
+        var host = (IScriptHost)arc.Proxy;
+        var director = DialogueDirector.Instance;
+        long serial = director.OpenSerial;
+        var known = arc.Entities.ToHashSet();
+        var effects = Assert.IsType<EffectStage>(arc.Proxy.EffectStage).Reservoir;
+        var writes = new List<int>();
+        Assert.IsType<CellStore>(arc.Proxy.CellMutator).CellsMutated += writes.AddRange;
+        var gameFlags = state.GameFlags.ToArray();
+        var temporaryFlags = state.TemporaryFlags.ToArray();
+        var portals = host.Portals.Select(portal => portal.Flags).ToArray();
+        Assert.Equal((178d, 144d, 16d), Position(hero));
+        Assert.Equal(0, PlayerManager.BootsLevelOf(state));
+        Assert.Equal(0u, state.PlayerControlFlags);
+        Assert.Equal(0u, state.GetFlag(0x00e9) & (1u << (0xe9 & 31)));
+        Assert.Equal(0u, state.GetFlag(0x8000) & 1u);
+        Assert.Null(arc.EntityByRecord(6));
+
+        arc.Runner.TraceSink += step =>
+        {
+            if (step.ProgramSlot == B && step.CodeIndex == 50)
+            {
+                Assert.Same(hero, hero.LogicEntity);
+                Assert.Equal((0, 50, 178 * one, 144 * one),
+                    (step.Size, step.State.Parameters[1], step.State.Parameters[2], step.State.Parameters[3]));
+            }
+        };
+
+        arc.Press(PadState.Up);
+        var bouquet = Assert.Single(arc.Entities, actor => !known.Contains(actor));
+        Assert.Equal((6, EntityStatus.Normal, 129, 132),
+            (bouquet.EntityRefId, bouquet.Status, bouquet.ProgramIndexes[A], bouquet.ProgramIndexes[C]));
+        var bouquetStart = Position(bouquet);
+        Assert.Equal(129, jess.ProgramIndexes[C]);
+        for (int tick = 0; tick < expectedY.Length; tick++)
+        {
+            if (tick != 0)
+            {
+                arc.OneFrame();
+            }
+
+            Assert.Equal((178d, expectedY[tick], 16d), Position(hero));
+            Assert.Equal((1u, 1u, 0x10u, 0x10u),
+                (hero.TargetAnimationId, hero.CurrentAnimationId, hero.TargetDirection, hero.CurrentDirection));
+            Assert.Equal(Control.ControlLocked, state.PlayerControlFlags);
+            Assert.Equal((204d, 136d, 16d), Position(jess));
+            Assert.Equal(bouquetStart, Position(bouquet));
+            Assert.Same(bouquet, Assert.Single(arc.Entities, actor => !known.Contains(actor)));
+            Assert.Null(arc.EntityByRecord(3));
+            Assert.Null(arc.EntityByRecord(4));
+            Assert.Null(arc.EntityByRecord(5));
+            Assert.Null(hero.WalkDetourPath);
+            Assert.False(hero.WalkDetourAttempted);
+
+            var motion = controller.LastContact;
+            float requested = tick == 0 ? -0.8125f : -1.625f;
+            float actual = tick switch { 6 => -0.0625f, 7 => 0f, _ => requested };
+            Assert.Equal((0f, 0f, requested, actual),
+                (motion.RequestedH1Amount, motion.ActualH1Amount, motion.RequestedH2Amount, motion.ActualH2Amount));
+            Assert.Same(tick < 6 ? null : chest.OwnerEntity, motion.H2Obstacle);
+            Assert.Same(tick < 6 ? null : chest, hero.XCollisionEntity);
+            Assert.Equal(tick == 7 ? 1 : 0, hero.ForceAdjusted);
+            Assert.Null(state.InteractLatchEntity);
+            Assert.False(director.IsOpen);
+            Assert.Equal(serial, director.OpenSerial);
+            Assert.False(WarpDirector.Instance.HasPendingArrival);
+            Assert.False(WarpDirector.Instance.IsTransitionInProgress);
+            Assert.Empty(effects.ActiveSlots);
+            Assert.Equal(gameFlags, state.GameFlags);
+            Assert.Equal(temporaryFlags, state.TemporaryFlags);
+            Assert.Equal(portals, host.Portals.Select(portal => portal.Flags));
+        }
+
+        var expectedTrace = new List<ArcInstruction>
+        {
+            new(0, B, 40, 40, 0x30, EventTraceKind.Implemented),
+            new(0, B, 40, 45, 0x10, EventTraceKind.Implemented),
+            new(0, B, 40, 46, 0x2d, EventTraceKind.Implemented),
+            new(0, B, 40, 48, 0x09, EventTraceKind.Implemented),
+            new(0, B, 40, 50, 0x0b, EventTraceKind.Implemented),
+            new(0, A, 36, 36, 0x00, EventTraceKind.Break)
+        };
+        for (int tick = 1; tick < expectedY.Length; tick++)
+        {
+            expectedTrace.Add(new(tick, B, 40, 50, 0x0b, EventTraceKind.Implemented));
+            if (tick is 3 or 5 or 7)
+            {
+                expectedTrace.Add(new(tick, C, 144, 144, 0x37, EventTraceKind.Implemented));
+                foreach (int pc in new[] { 146, 151, 156, 161 })
+                {
+                    expectedTrace.Add(new(tick, C, 144, pc, 0x30, EventTraceKind.Implemented));
+                }
+
+                expectedTrace.Add(new(tick, C, 144, 166, 0x02, EventTraceKind.Implemented));
+            }
+
+            expectedTrace.Add(new(tick, C, 144, 144, 0x37, EventTraceKind.Implemented));
+            expectedTrace.Add(new(tick, C, 280, 280, 0x36, EventTraceKind.Implemented));
+            expectedTrace.Add(new(tick, C, 304, 304, 0x36, EventTraceKind.Implemented));
+            expectedTrace.Add(tick == 1
+                ? new(tick, C, 328, 328, 0x00, EventTraceKind.Break)
+                : new(tick, C, 328, 329, 0xff, EventTraceKind.End));
+        }
+
+        Assert.Equal(expectedTrace, arc.Trace);
+        Assert.Empty(writes);
+    }
+
     private static (double X0, double Y0, double Z0, double X1, double Y1, double Z1) Bounds(EntityScriptProxy entity)
     {
         const double one = 65536d;

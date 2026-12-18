@@ -1448,6 +1448,13 @@ Faire du `.yarn` la seule source d'auteur des dialogues et remplacer les événe
 - Tests/docs uniquement ; préserver les bancs de 19/19 et 19/20 et les neuf exclusions dont 372/8 et 358/12. Recette en jeu séparée et un commit sans port ni push.
 - Validation : sol plat à Z16 sous `0x10041`. Le premier pas de `0.8125 px` atteint `Y=143.1875`, à `8.1875 px` du contact théorique, avant arrêt sur le verrou `0x04`. Seul le bouquet 6 naît (`B @46` puis `A @36`), hors balayage ; Jess est hors trajet, les blocs 4/5 restent absents. Ni collision, ni C/F, ni interaction exercée. Build et 334 tests ciblés réussis. [Mesures et recette en jeu en attente](../../docs/event-entry-census.md#t22174--la-prise-sud-de-3728-sarrête-au-verrou-de-chargement).
 
+#### 🧪 T2.2.175 — Borner la continuation neutre du verrou de la carte 372
+
+- Départ `c370431f`. Décoder `B:129 @50`, son acteur et son centre de suivi, puis les conditions de la prochaine attente ou du déverrouillage.
+- Conserver le banc du premier pas. Sur la même pose, un seul tick Haut suivi de ticks neutres au rythme normal si le décodage permet une borne ; arrêter au premier nouveau point d'attente stable ou au retour naturel du contrôle. Ne forcer aucune condition ni poursuivre vers le coffre.
+- Relever acteurs, naissances, A/B/C/F, flags, effets, verrous, audio et transitions ; préserver les bancs 19/19 et 19/20 et les neuf exclusions. Build et tests ciblés, un commit tests/docs sans port ni push ; recette en jeu séparée.
+- Validation : `B @50` suit le héros depuis `(178,144)` et impose la marche nord au pad neutre. Contact physique avec le coffre à l'échantillon 7, arrêt au premier pas nul à 8 (`Y=135`, décalage 9 sur les 32 px requis). `B @50` reste suspendu sous `0x04`, sans détour, F ni dialogue. Seul le bouquet naît ; 56 instructions ordonnées, aucun flag de scénario modifié. Build et 335 tests ciblés réussis. [Décodage, mesures et limites](../../docs/event-entry-census.md#t22175--continuation-neutre-de-la-carte-372).
+
 ### ⏳ T2.3 — Porter les comportements IA restants par famille
 
 - Objectif : remplacer la part d'IA qui dépend encore des programmes PSX, sans réécrire les handlers natifs qui conviennent.

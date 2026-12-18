@@ -10598,6 +10598,86 @@ inchangés. Aucun port.
 **Recette en jeu en attente (🧪)** : accès depuis une vraie entrée,
 rendus audio et visuel, branches actives, revisite et sauvegarde.
 
+## T2.2.175 : continuation neutre de la carte 372
+
+### Décodage avant rejeu
+
+Le seul record `MapEvents` de l'export 372 couvre les cellules
+`X=0..51`, `Y=0..59` et sélectionne `B:129 @40`. `RunMapEventsPass`
+prend le héros comme acteur logique initial ; `B @46` crée le
+bouquet sans changer cet acteur. `B @48` (`09 10`) oriente le héros
+au nord. À `@50`, `0B 01 20 00` fixe l'animation cible à 1 à chaque
+appel. `WalkUntilBeyondRadius` mémorise le X/Y de l'acteur au premier
+appel et suspend. Ensuite, il avance si l'écart absolu tronqué sur
+**l'un** des deux axes atteint 32 px : ni distance euclidienne, ni
+chronomètre, ni attente d'une entrée au pad. Le verrou `0x04`
+coupe la commande du joueur, pas `TickPlayer` : l'animation et la
+direction scriptées continuent à produire du mouvement. Un contact
+d'entité ne fait ni sortir de `@50` ni engager le détour de cellules.
+
+Si le seuil était atteint, `B @54` mettrait l'animation à 0,
+`@56` céderait un tick, puis `@57` poserait le temporaire `0x8000`.
+La prochaine attente de `B` serait `@60` (`35 00 80`), qui ne
+reprend que si ce flag est effacé. Jess prendrait alors la branche
+`C @146 → @242`, avec quatre marches à seuil (`@244/@250/@256/@262`),
+puis dialogue et attente de fermeture `@269/@272` avant d'effacer
+le flag à `@273`.
+
+Le déverrouillage final de `B` n'est pas la sortie de `@50`.
+Après `@60`, la suite passe par `0x8001` (`B @64`, naissances
+3/4 `@67/@69`, mouvement et attentes de `ForceAdjusted @75/@82`,
+attente du flag clair `@88` ; branche de Jess `@151 → @212` avec
+naissance 5 et effacement `@235`). Elle attend ensuite `0x8002`
+clair à `B @95` (posé à `@92`, effacé par Jess `C @205` après
+dialogue). Le propre dialogue de `B` et son attente de fermeture
+`@101/@114` précèdent la pose de `G0x00E9 @124` et le
+déverrouillage `0x11 @127`. Aucune de ces branches n'a été jouée.
+Si `G0x00E9` est déjà posé à l'entrée, `B @40` va directement à
+`@140`, sans prendre le verrou ; ce cas n'a pas été joué non plus.
+
+### Borne observée
+
+Le banc `Map372NeutralContinuationStallsAtTheSameRadiusWait` conserve
+la pose `(178,144,16)` sans bottes, fait un seul tick Haut et poursuit
+au pad neutre à 50 Hz. La vitesse cible de `1.625 px/tick` et le
+seuil de 32 px permettent une borne d'observation de 24 ticks
+en marche libre, pas une prédiction de durée sous collision.
+Le banc du premier pas de T2.2.174 reste indépendant et inchangé.
+
+| Échantillon | Y du héros | Mesure |
+|---|---:|---|
+| 1 | `143.1875` | `B @50` a mémorisé `(178,144)` **avant** le déplacement du tick 0. |
+| 2–6 | `141.5625 → 135.0625` | Marche autonome au nord (`0x10`, animation 1), `1.625 px` par tick neutre. |
+| 7 | `135` | Premier contact physique : le coffre 8 écourte H2 de `-1.625` à `-0.0625 px`. |
+| 8 | `135` | Premier pas sans progrès : H2 demande `-1.625 px`, obtient `0`, même obstacle, `ForceAdjusted=1`, aucun détour. |
+
+Arrêt à l'échantillon 8, sans autre tick : `B @50` rend encore
+`0` sous verrou `0x04`. Le héros, toujours à X178 et Z16, a
+parcouru 9 px depuis le centre mémorisé ; il manque donc 23 px
+au seuil. Aucun latch, F ni menu : c'est un contact dû au script,
+pas une interaction ou une reprise vers le coffre.
+
+**56 instructions ordonnées** : 12 B (`@40/@45/@46/@48` puis
+`@50` à chaque tick), un A (`@36`, arrêt du programme du bouquet)
+et 43 C. Jess 0 reste à `(204,136,16)` : `C:129 @144` scrute
+ses temporaires encore clairs (`@146/@151/@156/@161` puis retour
+`@166` aux ticks 3, 5 et 7). Les records 1 et 2 attendent
+respectivement `0x8004` à `C @280` et `0x8005` à `C @304`.
+Le bouquet 6 est la seule naissance, au tick 0 ; immobile, il
+exécute `C @328` au tick 1 puis reste sur la fin `@329`. Ni bloc
+3/4/5 ni autre naissance. Aucun changement de flags persistants,
+temporaires ou de portail, aucune écriture de cellule, aucun effet
+actif ni transition. La trace ne contient aucune demande audio
+scriptée ; sans lecteurs audio dans ce montage, les sons d'animation
+et leur rendu ne sont pas qualifiés.
+
+Build solution et **335 tests ciblés** sur la sélection de T2.2.174,
+dont les deux bancs de la 372, les bancs 19/19 et 19/20 et les
+neuf exclusions exactes dont 372/8 et 358/12. Aucun port.
+**Recette en jeu en attente (🧪)** : aucune vraie entrée, dialogue,
+suite active, restitution audio/visuelle, revisite ou sauvegarde
+validés par cette prise.
+
 ## Reproduire sans publier le rapport brut
 
 Dans PowerShell, depuis le dépôt, désigner l’export autorisé. Les
