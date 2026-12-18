@@ -1663,6 +1663,14 @@ Faire du `.yarn` la seule source d'auteur des dialogues et remplacer les événe
 - Build et sélection ciblée, dont les six bancs et les sept exclusions. Un commit tests/plan/index/census sans modification de production, activation, lancement du jeu ni push.
 - Validation : build et 360 tests ciblés réussis. À 1081, contact terrain seul à `Y=432` : H2 `+1 → +0,5`, sans `ForceAdjusted`. À 1082, pas nul et `ForceAdjusted=1`; `C0 @213` rend 1 à 1083. Arrêt à 1114 à l'ouverture de `0x182` (`0x14`), sans frappe, fermeture ni nouveau relais. Vrai chargement et recette en jeu non exercés. [Mesures et limites](../../docs/event-entry-census.md#t22203--contact-sud-de-c0-et-troisième-message-sur-253).
 
+#### 🧪 T2.2.204 — Fermer les trois pages de `0x182` et suivre C0 au neutre sur 253
+
+- Départ `2d740f33`. Conserver les sept bancs 252/253 et rejouer les 1114 échantillons de la seule arrivée reconstruite, sans seed.
+- Vérifier les trois pages et la fermeture par les fronts du vrai pad à 50 Hz, frappe naturelle et glissement bornés; décoder C0 `@221` jusqu'à `T0x8002` et la reprise de B `@78`.
+- Avant chaque marche, vérifier sol, volumes et borne; mesurer ordre B/C, verrous, flags et effets. Arrêter au premier nouveau dialogue, à la première attente stable, au premier obstacle imprévu ou en fin de borne, ou au premier échantillon de retour du contrôle.
+- Build et sélection ciblée, dont les sept bancs et les sept exclusions. Un commit tests/plan/index/census sans modification de production, activation, lancement du jeu ni push.
+- Validation : build et 361 tests ciblés réussis. Les trois pages se ferment à 2101 après trois fronts réels. C0 vérifie son contact nord, puis atteint le seuil ouest dans la ligne balayée. `T0x8002` est posé à 2508 et C0 suspend sur `@177`; arrêt avant que B reteste `@78`, verrou `0x04` maintenu. Retour du contrôle, vrai chargement et recette en jeu non exercés. [Mesures et limites](../../docs/event-entry-census.md#t22204--fermeture-de-la-troisième-boîte-et-relais-t8002-sur-253).
+
 ### ⏳ T2.3 — Porter les comportements IA restants par famille
 
 - Objectif : remplacer la part d'IA qui dépend encore des programmes PSX, sans réécrire les handlers natifs qui conviennent.

@@ -31,7 +31,7 @@ namespace Alundra.Tests.Arcs;
 [Collection(MusicPlayerSingletonCollection.Name)]
 public sealed partial class Inoa253NorthArrivalQualificationTests(ITestOutputHelper output)
 {
-    private enum ArrivalStop { Lock, FirstMessage, SecondMessage, C0Wait, BSecondFlag, ThirdMessage }
+    private enum ArrivalStop { Lock, FirstMessage, SecondMessage, C0Wait, BSecondFlag, ThirdMessage, C0SecondRelay }
 
     [Fact]
     public void Map253ReconstructedNorthArrivalStopsAtTheFirstLoadScriptLock() => RunNorthArrival(ArrivalStop.Lock);
@@ -50,6 +50,9 @@ public sealed partial class Inoa253NorthArrivalQualificationTests(ITestOutputHel
 
     [Fact]
     public void Map253ReconstructedNorthArrivalReleasesC0OnTerrainAndStopsAtTheThirdMessage() => RunNorthArrival(ArrivalStop.ThirdMessage);
+
+    [Fact]
+    public void Map253ReconstructedNorthArrivalClosesTheThirdMessageAndStopsAtC0SecondRelay() => RunNorthArrival(ArrivalStop.C0SecondRelay);
 
     private void RunNorthArrival(ArrivalStop stop)
     {
@@ -73,7 +76,8 @@ public sealed partial class Inoa253NorthArrivalQualificationTests(ITestOutputHel
             ArrivalStop.SecondMessage => 282,
             ArrivalStop.C0Wait => 690,
             ArrivalStop.BSecondFlag => 796,
-            _ => 1115,
+            ArrivalStop.ThirdMessage => 1115,
+            _ => 2540,
         };
         using var arc = new ArcRun(new ArcSpec("Inoa253-NorthLock", "Inoa", "Inoa (inner)-253", [],
             0, 0, 0, frameLimit, RealController: true, Prefabs: true, Arrival: arrival),
@@ -193,15 +197,17 @@ public sealed partial class Inoa253NorthArrivalQualificationTests(ITestOutputHel
 
         if (stop != ArrivalStop.Lock)
             ContinueToFirstMessage(arc, document);
-        if (stop is ArrivalStop.SecondMessage or ArrivalStop.C0Wait or ArrivalStop.BSecondFlag or ArrivalStop.ThirdMessage)
+        if (stop is ArrivalStop.SecondMessage or ArrivalStop.C0Wait or ArrivalStop.BSecondFlag or ArrivalStop.ThirdMessage or ArrivalStop.C0SecondRelay)
         {
             var secondPage = CloseFirstMessageAndStopAtSecond(arc, document);
-            if (stop is ArrivalStop.C0Wait or ArrivalStop.BSecondFlag or ArrivalStop.ThirdMessage)
+            if (stop is ArrivalStop.C0Wait or ArrivalStop.BSecondFlag or ArrivalStop.ThirdMessage or ArrivalStop.C0SecondRelay)
                 CloseSecondMessageAndStopAtC0Wait(arc, document, secondPage);
-            if (stop is ArrivalStop.BSecondFlag or ArrivalStop.ThirdMessage)
+            if (stop is ArrivalStop.BSecondFlag or ArrivalStop.ThirdMessage or ArrivalStop.C0SecondRelay)
                 ContinueC0WalkAndStopAtBSecondFlag(arc, document);
-            if (stop == ArrivalStop.ThirdMessage)
+            if (stop is ArrivalStop.ThirdMessage or ArrivalStop.C0SecondRelay)
                 ContinueC0SouthToThirdMessage(arc, document);
+            if (stop == ArrivalStop.C0SecondRelay)
+                CloseThirdMessageAndStopAtC0SecondRelay(arc, document);
         }
 
         void AssertSupport()

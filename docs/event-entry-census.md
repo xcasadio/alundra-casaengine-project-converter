@@ -12541,6 +12541,95 @@ restent inchangées. **🧪 Hors preuve :** fermeture de
 contrôle, trajet vers 253/7, vrai chargement par `GameManager`
 et recette en jeu.
 
+## T2.2.204 : fermeture de la troisième boîte et relais T8002 sur 253
+
+`Map253ReconstructedNorthArrivalClosesTheThirdMessageAndStopsAtC0SecondRelay`
+rejoue les **1114 échantillons** de
+[T2.2.203](#t22203--contact-sud-de-c0-et-troisième-message-sur-253).
+Les sept bancs 252/253 précédents conservent leurs arrêts.
+Il s'agit toujours de la seule arrivée reconstruite via
+`ArcArrival` `(132,296,0, animation 0x36, direction 0x10)`,
+sans seed, bottes, remappage ni autre pose.
+
+**Trois pages de `0x182`.** Le banc compare les pages
+`M253_S002_p0` à `p2` à l'export, dans l'ordre et sans choix.
+Les 210 glyphes sont émis au rythme neutre; le marqueur voix 0
+de `p0` ne coûte pas de pas, et le glyphe marqué de `p2` est
+compté. La borne alloue 4 passes par jeton et au curseur ou à
+la fin, 18 pour le premier glissement, puis jusqu'à 8 pour
+la transition de page et 10 + 8 par saut de ligne pouvant
+défiler sur les deux dernières pages. À 50 Hz, le banc
+attend chaque curseur ou fin de frappe, donne un seul front
+Carré puis relâche au tick suivant, où la boîte consomme le
+front. Aucun maintien pendant la frappe et pas de fermeture
+par le minuteur de `CloseMode=3`.
+
+| Page | Glyphes / sauts de ligne | Borne de frappe | Premier glyphe → prête | Front → relâchement |
+|---|---:|---:|---|---|
+| 0 | 59 / 1 | 266 ticks | 1133 → 1373 | 1374 → 1375 : page 1. |
+| 1 | 69 / 2 | 332 ticks | 1379 → 1697 | 1698 → 1699 : page 2, défilement. |
+| 2 | 82 / 2 | 384 ticks | 1711 → 2081 | 2082 → 2083 : glissement de sortie. |
+
+**Reprise décodée et bornée.** À 2101, après 18 ticks de
+glissement, la boîte ferme, le contrôle passe de `0x14` à
+`0x04`, C0 quitte `39 @221` et entre dans `37 1E @222`.
+`00 @224` cède à la fin du délai; au tick suivant,
+`09 10 @225` et `1A 01 @227` demandent la marche nord,
+`24 @229` attend `ForceAdjusted`. `09 08 @230` tourne à
+l'ouest; `1E 78 00 @232` attend au moins 120 px. Au seuil,
+`09 00 @235` et `1A 00 @237` demandent le sud et Idle;
+`00 @239` cède, puis `05 02 80 @240` pose `T0x8002`.
+`02 BE FF @243` saute de −66 à `36 0A 80 @177`, qui
+attend `T0x800A` : c'est la première nouvelle attente
+stable. B, qui s'exécute avant C0, est encore sur `@78` au
+tick du signal. La suite de B est décodée (`@78` libéré
+par `T0x8002`, `@81` pose `G0x0047`, `@84` lève le verrou,
+`@85` termine) mais **aucun tick supplémentaire n'est joué**.
+
+Avant le nord, le volume de C0 balayé est
+`[317,337) × [127,432) × [16,48)`, masque `0x40`, seuil
+de marche 3 px. Terrain plat Z16 jusqu'au rebord `Y=128`;
+au-delà au nord, sol à Z32. Aucun autre volume dans le
+couloir. Borne de **295 ticks** pour 290 px à 1 px/tick,
+deux ticks de rampe et trois de marge pour le départ et le
+blocage. Avant l'ouest, le test balaie le résidu nord du
+virage sur `[315,5;337) × [127,142) × [16,48)`, puis
+le couloir ouest `[192,5;337) × [128,144) × [16,48)`.
+Celui-ci reste plat à Z16, sans autre volume, et inclut le
+dépassement du seuil et l'inertie au passage à Idle. Le
+contact résiduel au virage amorce un seul calcul de chemin
+par `@232`; ses points restent sur la ligne 8, dans l'ordre
+ouest. Les directions `0x07` à `0x09` ont une vitesse ouest
+de `1,470703125` à `1,5` px/tick : **86 ticks** couvrent
+120 px à la plus faible de ces vitesses, la rampe et la
+marge, sans suivre le chemin au-delà du seuil de l'opcode.
+Borne globale : **2540 échantillons**.
+
+| Échantillon (trace = échantillon − 1) | Résultat observé |
+|---|---|
+| 2133 | C0 démarre vers le nord depuis `(327;425;16)`, animation 1. |
+| 2424 → 2425 | Terrain seul : H2 `−1 → −0,5` jusqu'à `(327;135;16)`, puis `−1 → 0` et `ForceAdjusted=1`. |
+| 2426 → 2438 | `@229` libère C0 à 2426. Au virage, X avance de `−0,75` et le résidu H2 `−0,5` est bloqué par le même terrain. `@232` engage le chemin à 2427; à 2438, première correction sur Y (`+0,09765625`) sans quitter le couloir ni autre contact. |
+| 2506 → 2507 | Seuil ouest à `(206,27197265625;135,146484375;16)`, axes `(−1,5;0)`. Au passage à Idle, dernier pas `(−0,75;+0,5)`. |
+| 2508 | B `@78` passe avant C0; C0 pose `T0x8002` (`11 → 15` dans le mot temporaire) et suspend à `@177`, puis C1 `@248`. Arrêt sur cette attente, C0 immobile et contrôle `0x04`. |
+
+A ne repasse pas et C1 reste à `@248`. Le héros ne quitte
+pas `(133,199,16)` ni Idle. Aucun changement de `G0x0047`
+ni des autres flags, des volumes des autres acteurs, de
+l'inventaire, des portails ou de la table des cartes.
+Aucune naissance, destruction, écriture de cellule ou
+activité d'effet; pas de changement BGM, nouveau warp ni
+fondu. Le marqueur voix et la fermeture n'établissent pas
+de lecture audible en harnais.
+
+Build solution et **361 tests ciblés réussis**, dont les sept
+bancs 252/253 précédents, 301/302, 358/372, `PortalDetectionTests`
+et `ImmediateLocalDialogueTests` avec les sept exclusions.
+Les **49/56** références natives, dont 302/9 et 372/8,
+restent inchangées. **🧪 Hors preuve :** reprise effective de
+B, retour du contrôle et suite de la gate, trajet vers 253/7,
+vrai chargement par `GameManager` et recette en jeu.
+
 ## Reproduire sans publier le rapport brut
 
 Dans PowerShell, depuis le dépôt, désigner l’export autorisé. Les
