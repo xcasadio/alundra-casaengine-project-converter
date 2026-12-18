@@ -14687,6 +14687,59 @@ Build sans erreur et **394 tests ciblés réussis** : 248/249,
 permanents 253/7, 302/9 et 372/8 et six exclusions (50/56
 références natives inchangées). Recette en jeu non exercée : **🧪**.
 
+## T2.2.239 : sortie de `@363` et retour du contrôle en 249
+
+Le vingt-neuvième banc préserve les vingt-huit précédents et rejoue
+jusqu'à **3076** : `M249_S005` est fermé (série 6), la racine B 140
+cible Septimus à `@363`, marqueur 363, compteur 0, `Result=1`,
+`_34=267`. La caméra suit le héros, encore verrouillé (`0x04`).
+`G0x01E0` est posé, `G0x01E1/G0x01E5` sont clairs, le gant 59 est
+acquis et le héros est hors portail, dans les zones 1 à 4.
+
+**Budget décodé : trois neutres à 50 Hz.** Pour `37 01 @363`,
+le compteur déjà initialisé est comparé à 1 avant incrément :
+deux appels jusqu'à l'avance, puis un neutre pour franchir la
+rupture `00 @370`. `A8 @365` écrit explicitement 0 dans `Result`,
+même si le test précédent valait 1. `03 FD FF @366` ne prend donc
+pas son retour de −3 à `@363`; la branche vraie n'est pas exercée.
+`A5 @369` atteint le directeur BGM : l'indice initial est 0, le
+fondu est désarmé et le banc n'a ni service audio ni lecteur SFX
+ou musique. Le chemin de restauration du volume et de `PlaySequence`
+n'a pas de sortie audio dans ces conditions; aucun changement d'état
+BGM mesuré. Ce n'est pas une preuve de lecture, ni de fin de
+chargement audio réel.
+
+| Échantillon (trace) | Observation |
+|---|---|
+| 3077 (3076) | `37 @363` suspend, compteur 1. |
+| 3078 (3077) | `37` avance, compteur 2 puis marqueur remis à 0; `A8 @365` donne 0, `03 @366` tombe à `A5 @369`, puis `00 @370` suspend à PC 371. Septimus reste cible B et le contrôle vaut `0x04`. |
+| **3079 (3078)** | `05 @371` confirme `G0x01E0`, `05 @374` pose `G0x01E1`, `42 @377` recible B sur le héros, `11 @378` rend le contrôle (`0x00`), `FF @379` termine l'appel. Arrêt sans rejouer la racine. |
+
+Une passe dialogue par tick et **20 instructions B** (4, 8 et 8,
+dont `FF @387/@427/@451` à chaque tick); ni A, C ni F. Aucune
+nouvelle boîte, naissance, destruction ou demande de warp. Héros,
+Jess et Septimus gardent leurs poses, volumes et appuis à Z16,
+forces et deltas nuls. La caméra ne change pas de cible, les blocs
+restent évincés, l'inventaire, les autres flags, les cellules et les
+portails ne changent pas.
+
+**Approche du coffre, statique seulement.** Au retour du contrôle,
+une seule polyligne est sondée à Z16, depuis la pose live du héros :
+`(339,1875;222,875) → (339,1875;240) → (180;240) → (180;144)`,
+longueur **272,3125 px**. Les bandes des trois segments respectent
+le masque `0x10041`, l'appui est plan et franchissable; aucune
+intersection avec un volume d'acteur ou un portail, aucun obstacle
+au balayage (`0xFFFFFFFF`). Le record 6 est
+à `(180;120;16)`, volume `[168,191) × [113,128) × [16,31)` et F
+legacy `@480`. La pose d'arrêt proposée laisse **9 px** entre
+volumes : aucun déplacement joué, aucun contact, latch ou F.
+Pas de tick après 3079, de vrai chargement, d'activation du port
+ni de recette en jeu.
+
+Build sans erreur et **395 tests ciblés réussis** : 248/249,
+permanents 253/7, 302/9 et 372/8 et six exclusions (50/56
+références natives inchangées). Recette en jeu non exercée : **🧪**.
+
 ## Reproduire sans publier le rapport brut
 
 Dans PowerShell, depuis le dépôt, désigner l’export autorisé. Les
