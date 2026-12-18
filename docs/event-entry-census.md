@@ -14793,6 +14793,75 @@ Build sans erreur et **396 tests ciblés réussis** : 248/249,
 permanents 253/7, 302/9 et 372/8 et six exclusions (50/56
 références natives inchangées). Recette en jeu non exercée : **🧪**.
 
+## T2.2.241 : coffre legacy 249/6 et libération du latch
+
+Le trente-et-unième banc préserve les trente précédents et rejoue
+jusqu'à **3221** : héros à `(178,3125;142,4375;16)`, force nord
+`−1,625`, séparation de `7,4375` px, contrôle `0x00`, gant 59 et
+`G0x01E0/G0x01E1` posés. Le coffre 6 (`SpriteTableIndex=227`,
+`Contents=0`) est à `(180;120;16)`, avec le bit d'interaction par
+bouton; les entrées A/C/D sont nulles. Le seul saut d'opcode non
+porté hérité est la demande XA `B9 @432` à la trace 1072,
+déjà recensée et sans audio qualifié.
+
+**Derniers Haut.** Le pas plein borne le premier contact à cinq
+ticks. La bande sondée est `[168,3125;189,3125) ×
+[127,3125;150,4375) × [16;48)`, appui plat à Z16, masque
+`0x10041`, marche et propriété de sol brutes nulles, sans
+portail. La boîte du coffre est le seul recouvrement de proxy.
+Le balayage réduit des fixtures ne donne pas de hit dans cette
+bande; la sonde de mouvement trouve `Y=135` libre et désigne
+le coffre seul à la pose demandée `Y=134,3125`. Au cinquième
+Haut, à **3226**, H1 est nul; H2 demande `−1,625` et réalise
+`−0,9375` jusqu'à `(178,3125;135;16)`. Contact exclusif avec 6,
+compteur de blocage incrémenté une fois, `ForceAdjusted=0`,
+aucun latch ni F à ce tick. Haut s'arrête sur ce contact.
+
+**Un seul F legacy.** Au front Carré de **3227**, quatre fins
+B (`@379/@387/@427/@451`) précèdent `F:131 @480`
+(`0D 09 00` : opérande partagé `0x09`, mode 0) et `FF @483`,
+sans C. `Shared_S009_p0` ouvre `MenuOpen=0x08`, distinct de
+`MessageBox=0x10`, sans choix, masque 3. Le latch mémorise le
+coffre, sa pose et `Index2=0`, la pose affleurante du héros et son
+nord `0x10`; le contact disparaît et les forces du héros sont
+annulées. La racine ne contient aucun ordre de rotation.
+Le `SpriteDirection` exporté `0x40` donne une cible `0x00` à
+l'adoption, puis `5A 82 08 @315` inclut 6 dans la rotation de
+groupe à **2058** (trace 2057). À la prise, direction courante et
+cible restent `0x08`, alors que la direction calculée vers le
+héros est `0x00` : cette pose distingue une rotation du coffre
+vers le héros de l'absence de rotation observée.
+
+**Budget de fermeture.** Le nœud compilé ne contient qu'un
+`RunLine` sans substitution puis `Return`. Les 108 jetons
+comptent 105 glyphes, deux sauts occupant des pas, et un
+marqueur de voix gratuit. Trois lignes tiennent sans scroll,
+sans ralentissement ni attente intermédiaire. Borne depuis
+l'ouverture : **`18 + [1 + (105 + 2) × 4] + 2 + 18 = 467` ticks**
+à 50 Hz (9,34 s logiques), sans texte publié.
+
+| Échantillon | Observation |
+|---|---|
+| 3246 / 3670 / 3674 | Premier / dernier glyphe / page prête; pad neutre, aucun défilement. |
+| 3675 / 3676 | Front Carré à page prête, puis relâchement et début du glissement de fermeture. Aucune réouverture. |
+| **3694** | Boîte fermée, contrôle `0x00`, forces XY nulles, latch encore présent. Les quatre fins B reprennent au même tick. |
+| **3695** | Premier Bas après sonde libre sur `[168,3125;189,3125) × [128;143,8125) × [16;48)` ; H2 `+0,8125` demandé et réalisé, H1 nul. Héros à `(178,3125;135,8125;16)`, orientation sud `0x00`, animation 1, latch libéré. Arrêt sans autre tick. |
+
+Extension de **474 ticks** (`5 + 1 + 467 + 1`). Une passe
+dialogue par tick; 32 instructions B sur huit ticks
+hors gel et deux instructions F au seul tick de prise. Ni A/C
+ni autre F. Le coffre et les autres acteurs gardent leurs poses,
+appuis, animation et direction; la caméra suit toujours le
+héros. Inventaire, flags, état BGM, effets, cellules et portails
+inchangés. Aucun vrai chargement, activation de port, audio
+qualifié, revisite ou comparaison native temporaire.
+
+Build sans erreur et **397 tests ciblés réussis** : 248/249,
+gardes permanentes 253/7, 302/9 et 372/8 et six exclusions
+10/116, 242/4, 249/6, 298/9, 331/116 et 358/12.
+**50/56 références natives inchangées**; recette manuelle en
+jeu non effectuée (🧪).
+
 ## Reproduire sans publier le rapport brut
 
 Dans PowerShell, depuis le dépôt, désigner l’export autorisé. Les

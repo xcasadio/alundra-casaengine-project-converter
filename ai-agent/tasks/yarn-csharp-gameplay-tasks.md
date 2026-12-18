@@ -1926,6 +1926,13 @@ Faire du `.yarn` la seule source d'auteur des dialogues et remplacer les événe
 - Aucun pas suivant, contact, Carré/F, autre route, vrai chargement, activation de port, audio supposé ou changement de production. Un commit tests/census/plan/index, build et sélection ciblée.
 - Validation : build et 396 tests ciblés réussis. En 142 ticks, deux pivots à forces nulles puis arrêt à 3221, empreinte X entièrement alignée et marge de 7,4375 px. Aucun contact, tick suivant ni recette en jeu. [Mesures et limites](../../docs/event-entry-census.md#t22240--approche-au-pad-sans-contact-du-coffre-2496).
 
+#### 🧪 T2.2.241 — Qualifier le coffre legacy 249/6 jusqu'à la libération du latch
+
+- Départ `f3463c8f`. Préserver les trente bancs et rejouer jusqu'à 3221. Sonder le dernier balayage et jouer au plus cinq Haut, jusqu'au premier contact exclusif avec 249/6.
+- Depuis ce contact, jouer un seul front Carré, vérifier le F legacy, le menu, la rotation et le latch. Borner la page à 50 Hz par ses métadonnées, fermer sur page prête et arrêter au premier recul Bas qui libère le latch, ou plus tôt sur anomalie.
+- Aucun pas suivant, réouverture, revisite, comparaison temporaire, vrai chargement, activation de port, audio supposé ou changement de production. Un commit tests/census/plan/index, build et sélection ciblée.
+- Validation : build et 397 tests ciblés réussis, avec 248/249, les gardes permanentes et les six exclusions. Contact à 3226, unique F legacy à 3227, fermeture après 467 ticks et libération du latch au premier Bas à 3695. Aucun tick suivant ni recette en jeu. [Mesures et limites](../../docs/event-entry-census.md#t22241--coffre-legacy-2496-et-libération-du-latch).
+
 ### ⏳ T2.3 — Porter les comportements IA restants par famille
 
 - Objectif : remplacer la part d'IA qui dépend encore des programmes PSX, sans réécrire les handlers natifs qui conviennent.
