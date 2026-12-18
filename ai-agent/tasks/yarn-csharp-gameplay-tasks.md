@@ -1968,6 +1968,13 @@ Faire du `.yarn` la seule source d'auteur des dialogues et remplacer les événe
 - Build et sélection ciblée, census et un commit ; pas d'activation, de changement de production, de chargement réel, de lancement du jeu ni de push.
 - Validation : deux neutres supplémentaires, premier relais C local vers C4 puis reprise des cinq attentes au neutre 3. Cinq `B2` sautés avec `Result=0` et groupe porté vide ; aucune nouvelle branche de dialogue. Une route sondée sur 13 cellules jusqu'à 5 px du coffre, sans déplacement ni contact. Build et 401 tests ciblés réussis ; 14/28 références sur 297/298 sans diagnostic. Trajet en jeu et branches ultérieures hors preuve. [Mesures et limites](../../docs/event-entry-census.md#t22246--première-reprise-des-attentes-sur-298).
 
+#### 🧪 T2.2.247 — Borner au pad la route nord de 298 avant le coffre
+
+- Départ `d1f1df5b`. Préserver les trois bancs autonomes et rejouer les trois neutres à l'identique. Vérifier la bande obtenue, ses appuis, volumes, portails et lectures B/C avant chaque segment de la seule polyligne sondée, sans modifier l'état de boutique.
+- Haut vers Y216 en colonne 5, Droite vers X180, Haut vers Y140 ; freiner jusqu'aux forces nulles avant chaque pivot, sans correction de pose. Déduire les bornes des vitesses mesurées (130 ticks au plus). Arrêter à la première pose alignée à plus de 0 et au plus 5 px du coffre, ou au premier écart de sécurité.
+- Relever pivots, forces, séparation, ordre et premier écart des boucles, acteurs, sol et mutations. Aucun pas de plus, contact, Carré/F, autre route, changement de production, activation, vrai chargement, lancement du jeu ni push.
+- Validation : pivots naturels à `(132;216,375;16)` et `(180,75;216,375;16)`, rangée 14 vérifiée avant Droite ; arrêt image 124 à `4,1875` px du coffre, sans contact. Les boucles alternent sans nouvel embranchement, 300 `B2` sautés à zéro restent visibles. Build et 402 tests ciblés réussis ; 14/28 références 297/298 sans diagnostic. Chargement réel, coffre et recette en jeu hors preuve. [Mesures et limites](../../docs/event-entry-census.md#t22247--trajet-au-pad-jusquavant-le-coffre-2989).
+
 ### ⏳ T2.3 — Porter les comportements IA restants par famille
 
 - Objectif : remplacer la part d'IA qui dépend encore des programmes PSX, sans réécrire les handlers natifs qui conviennent.

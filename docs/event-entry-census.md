@@ -15204,6 +15204,75 @@ prouvés au relevé statique. Aucune activation.
 et F du coffre, reprise ultérieure, autres branches de
 boutique, `B2` non vide, rendu, audio et sauvegarde.
 
+## T2.2.247 : trajet au pad jusqu'avant le coffre 298/9
+
+`Map298ReconstructedNorthArrivalStopsShortOfTheChestOnTheProbedRoute`
+préserve les trois bancs autonomes et exige leur préfixe jusqu'au
+troisième neutre. Il joue seulement Haut, Droite, Haut sur la
+polyligne de T2.2.246. Aucun objet, compteur ou flag n'est injecté.
+Les positions ci-dessous sont celles du contrôleur réel, sans
+recentrage. L'image compte les échantillons ; le tick de trace
+vaut l'image moins un.
+
+| Segment | Profil mesuré et arrêt |
+|---|---|
+| Haut, colonne 5 vers Y216 | Rampe `0,8125`, vitesse `1,625` px/tick. **49 Haut + 2 neutres** : le premier neutre parcourt encore `0,8125` px, le second immobilise. Pivot image **54**, `(132;216,375;16)`, forces brutes, cibles, ajustées et finales nulles. |
+| Droite vers X180 | Rampe `1,21875`, vitesse `2,4375` px/tick. **20 Droite + 2 neutres** : d'abord `1,21875` px de dérive, puis arrêt. Pivot image **76**, `(180,75;216,375;16)`, forces nulles sur les deux axes. |
+| Haut vers Y140 | Même profil nord. **48 Haut** pour atteindre la première pose alignée à moins de 5 px : image **124**, `(180,75;139,1875;16)`. La pose précédente laissait `5,8125` px ; la dernière laisse **`4,1875` px** : l'empreinte commence à `Y132,1875` face au bord sud du coffre à `Y128`. Direction `0x10`, animation de marche 1, force Y brute, cible et finale `−106496` en 16.16 (`−1,625` px/tick). Aucun neutre ni pas suivant. |
+
+Les rampes et vitesses obtenues recalculent les bornes :
+pour chaque pivot, 2 neutres bornent la dérive (un demi-pas
+puis zéro) ; le nombre de pas tenus est l'arrondi du trajet
+visé divisé par la vitesse. Au dernier segment, le nombre
+est `1 + plafond((distance jusqu'à Y140 − rampe) / vitesse)`.
+Soit **121 ticks de corridor, 124 images avec l'ancre**,
+sous le plafond dur de 130.
+
+**Bande réelle et portails.** Avant chaque segment, les
+sondes balayent l'empreinte continue avec les pivots
+fractionnaires effectivement obtenus. Le premier segment
+couvre `(5,13..18)` ; à `Y216,375` le bord sud de l'empreinte
+atteint `224,375`, d'où les rangées **13 et 14** sur les
+colonnes 5 à 7 à l'est, au lieu de la seule rangée 13 du
+relevé entier. Le dernier Haut couvre `(7,8..14)`.
+Sol Z16, normale `+Z`, pente `0x04`, marche 0, aucune pile
+de mur, masque `0x10041`, marche de 3 px. Les douze volumes
+restent stables et hors bande, y compris le coffre ; aucun
+écrêtage ni contact. Le seul portail couvert est 298/0, qui
+exige Bas au sud. AND/OR passent de `0x8000/0x8000` à
+`0/0x8000` à l'image 5 (`Y293,5625`), puis à `0/0`
+à l'image 14 (`Y278,9375`) sans perte d'appui ni warp.
+
+**Boucles et état.** Les huit B globaux couvrent tous les
+centres sondés, jamais les B locaux est et sud-ouest.
+Premier changement de phase au tick de trace 3 : cinq `37`
+immobiles, puis `FF @1255`, la boucle sud
+`30/3B/04/00 @1262/1267/1274/1261`, `FF @1307` et les C
+`31/00 @1565/1564` puis `@1589/1588`. Le tick 4 reprend
+dans l'ordre `@196/320/448/576/724` puis réarme les attentes
+comme au troisième neutre. Les deux phases alternent sans
+nouveau PC ni changement de branche jusqu'à l'arrêt :
+**61 × 15 + 60 × 42 = 3 435 instructions locales** après
+l'ancre. Les `07` restent faux, les `8D` ne sont pas atteints.
+Les **300 `B2` sautés** restent dans la trace avec
+`Result=0` et groupe porté vide ; aucune conclusion n'est
+tirée pour un groupe non vide. Les articles restent en
+C4, 10/11 en C23 au repos, le livre en C72 état 0 ; pas
+de nouveau A ni F. `T8000/T8001` restent clairs. Acteurs,
+contrôle `0x00`, caméra, inventaire nul, flags de jeu,
+portails et BGM sont stables ; aucun dialogue, latch, effet,
+ni nouvelle notification cellule après celle de `(5,46)`.
+
+Build et **402 tests ciblés réussis**, incluant 297/298,
+249/6, 253/7, 302/9, 372/8 et les cinq exclusions. Census
+297/298 : 14/28 références sans diagnostic de compagnon ou
+de balayage ; les sept sites statiques non prouvés de 298
+restent distincts. Aucune activation.
+
+**🧪 Hors preuve :** chargement réel, approche jusqu'au contact et
+interaction avec 298/9, autres routes, achat, rendu, audio,
+revisite et sauvegarde.
+
 ## Reproduire sans publier le rapport brut
 
 Dans PowerShell, depuis le dépôt, désigner l’export autorisé. Les
