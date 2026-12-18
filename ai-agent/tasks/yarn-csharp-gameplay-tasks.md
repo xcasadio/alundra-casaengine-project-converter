@@ -1758,6 +1758,13 @@ Faire du `.yarn` la seule source d'auteur des dialogues et remplacer les événe
 - Préserver permanents et exclusions, sans suite de scène, coffre, vrai chargement, changement de production ou push. Un commit tests/plan/index/census, build et sélection ciblée.
 - Validation : build et 372 tests ciblés réussis. Cinq neutres : première entrée physique en colonne 14 à 159, lecture vraie de `B @207` à 160, ordre nord à `@217` puis suspension à PC 222. Déplacement terminal `(+1,21875;−0,8125)` jusqu'à `(339,1875;337,4375;16)`, sans écrêtage, blocage ni mutation de contrôle. Aucun tick suivant. [Mesures et limites](../../docs/event-entry-census.md#t22216--première-marche-forcée-en-249).
 
+#### 🧪 T2.2.217 — Borner la marche nord verrouillée en 249
+
+- Départ `0d972104`. Préserver les six bancs et rejouer le préfixe jusqu'à 160. Décoder `B @222` et sa suite immédiate; sonder le balayage avec reliquat est et vérifier les dépendances.
+- Au plus 80 neutres jusqu'au premier vrai `@222` ou à la première interruption. Distinguer franchissement en ligne 13 et lecture B; relever l'ordre, les PC, H1/H2, l'appui et les mutations du tick terminal.
+- Préserver permanents et exclusions, sans suite de scène, coffre, vrai chargement, changement de production ou push. Un commit tests/plan/index/census, build et sélection ciblée.
+- Validation : build et 373 tests ciblés réussis. En 71 neutres, ligne 13 atteinte à 230, `B @222` vrai à 231 et ordre Idle; reste `−0,8125 px/tick` en Y à `(339,1875;222,875;16)`, sans écrêtage. PC 235, verrou `0x04`, `G0x01E0` stable, attente concurrente `@420` au compteur 153. Aucun tick suivant ni marche de Jess. [Mesures et limites](../../docs/event-entry-census.md#t22217--marche-nord-verrouillée-en-249).
+
 ### ⏳ T2.3 — Porter les comportements IA restants par famille
 
 - Objectif : remplacer la part d'IA qui dépend encore des programmes PSX, sans réécrire les handlers natifs qui conviennent.

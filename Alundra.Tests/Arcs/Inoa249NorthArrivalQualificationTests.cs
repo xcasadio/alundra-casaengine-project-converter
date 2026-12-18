@@ -28,7 +28,7 @@ namespace Alundra.Tests.Arcs;
 [Collection(MusicPlayerSingletonCollection.Name)]
 public sealed class Inoa249NorthArrivalQualificationTests(ITestOutputHelper output)
 {
-    private enum ArrivalStop { FirstNeutral, SecondNeutral, NorthLeg, EastLeg, SouthThreshold, LockedWalk }
+    private enum ArrivalStop { FirstNeutral, SecondNeutral, NorthLeg, EastLeg, SouthThreshold, LockedWalk, LockedNorth }
 
     [Fact]
     public void Map249ReconstructedNorthArrivalStopsAfterOneNeutralTick() => MeasureArrival(ArrivalStop.FirstNeutral);
@@ -47,6 +47,9 @@ public sealed class Inoa249NorthArrivalQualificationTests(ITestOutputHelper outp
 
     [Fact]
     public void Map249ReconstructedNorthArrivalStopsAtFirstLockedWalkBoundary() => MeasureArrival(ArrivalStop.LockedWalk);
+
+    [Fact]
+    public void Map249ReconstructedNorthArrivalStopsAtLockedRowThirteen() => MeasureArrival(ArrivalStop.LockedNorth);
 
     private void MeasureArrival(ArrivalStop stop)
     {
@@ -391,7 +394,7 @@ public sealed class Inoa249NorthArrivalQualificationTests(ITestOutputHelper outp
                 AssertNoTransitionOrDialogue();
                 Assert.Empty(arc.SkippedOrExceeded);
 
-                if (stop is ArrivalStop.EastLeg or ArrivalStop.SouthThreshold or ArrivalStop.LockedWalk)
+                if (stop is ArrivalStop.EastLeg or ArrivalStop.SouthThreshold or ArrivalStop.LockedWalk or ArrivalStop.LockedNorth)
                     MeasureEastLeg(northExpected);
             }
 
@@ -453,7 +456,7 @@ public sealed class Inoa249NorthArrivalQualificationTests(ITestOutputHelper outp
                 Assert.True(NorthForcesZero());
                 Assert.Empty(arc.SkippedOrExceeded);
 
-                if (stop is ArrivalStop.SouthThreshold or ArrivalStop.LockedWalk)
+                if (stop is ArrivalStop.SouthThreshold or ArrivalStop.LockedWalk or ArrivalStop.LockedNorth)
                     MeasureSouthThreshold(runningTrace);
 
                 bool NorthForcesZero() => hero.ForceY == 0 && hero.FinalForceY == 0
@@ -622,7 +625,7 @@ public sealed class Inoa249NorthArrivalQualificationTests(ITestOutputHelper outp
                 Assert.Equal((328.21875d, 338.25d, 16d), Position(hero));
                 Assert.Empty(arc.SkippedOrExceeded);
 
-                if (stop == ArrivalStop.LockedWalk)
+                if (stop is ArrivalStop.LockedWalk or ArrivalStop.LockedNorth)
                     MeasureLockedWalk(runningTrace);
 
                 bool EastForcesZero() => hero.ForceX == 0 && hero.FinalForceX == 0 && hero.TargetForceX == 0
@@ -769,6 +772,9 @@ public sealed class Inoa249NorthArrivalQualificationTests(ITestOutputHelper outp
                 Assert.Equal((420, 420, 82, 0), nextWait);
                 Assert.Empty(arc.SkippedOrExceeded);
 
+                if (stop == ArrivalStop.LockedNorth)
+                    MeasureLockedNorth(runningTrace);
+
                 string? Step()
                 {
                     int traceStart = arc.Trace.Count, counter = nextWait.Counter;
@@ -851,6 +857,142 @@ public sealed class Inoa249NorthArrivalQualificationTests(ITestOutputHelper outp
                     Assert.Equal((forceX, forceY, forceX, forceY, forceX / (float)one, forceY / (float)one, Vector3.Zero),
                         (hero.ForceX, hero.ForceY, hero.FinalForceX, hero.FinalForceY, motion.ActualH1Amount, motion.ActualH2Amount, controller.Velocity));
                     Assert.Equal((direction, direction, predicate ? 1 : 3, 1u, 1u),
+                        (hero.CurrentDirection, hero.TargetDirection, hero.AnimationDirection, hero.CurrentAnimationId, hero.TargetAnimationId));
+                    return predicate ? "predicate" : null;
+                }
+            }
+
+            void MeasureLockedNorth((int Slot, int Root, int Pc, int Opcode, EventTraceKind Kind)[] runningTrace)
+            {
+                const int neutralBudget = 80, requiredRow = 13, rowEdge = (requiredRow + 1) * 16;
+                Assert.Equal(new[] { 0x3B, 4, 15, 13, 13, 1, 1, 0x04, 0xF8, 0xFF,
+                    0x1A, 0, 0x00, 0x43, 0, 0x09, 0x18, 0x0B, 0x09, 0xE4, 0 }, document.Codes[222..243]);
+                Assert.Equal(new[] { 0x37, 0xB4, 0x02, 0xE7, 0xFF }, document.Codes[420..425]);
+                Assert.Equal((420, 420, 82, 0), nextWait);
+                AssertMapState(thresholdTaken: true);
+                AssertNoTransitionOrDialogue(GameState.PlayerControlBits.ControlLocked);
+                Assert.Equal(0, PlayerManager.BootsLevelOf(state));
+
+                var start = Position(hero);
+                var animations = Assert.IsAssignableFrom<IReadOnlyDictionary<int, AnimSetEntry>>(hero.AnimSetsByAnim);
+                int northForce = AnimationTables.OffsetYList[north] * animations[1].Speed;
+                Assert.Equal((-106496, 79872, -53248, 0, 1), (northForce, hero.FinalForceX, hero.FinalForceY,
+                    animations[0].Speed, animations[0].Acceleration & 0xF));
+                int west = (int)Math.Floor(start.X);
+                int eastBound = (int)Math.Ceiling(start.X + hero.FinalForceX / (double)one);
+                int northBound = rowEdge - (int)Math.Ceiling(-2 * northForce / (double)one);
+                for (int x = west; x <= eastBound; x++)
+                for (int y = northBound; y <= Math.Ceiling(start.Y); y++)
+                    ProbeCorridor(x, y, allowReciprocal: false);
+                Assert.Equal((160, start), (arc.Frame, Position(hero)));
+
+                var actors = Actors().Select(ActorState).ToArray();
+                var decisions = new List<(int Pc, int Value, int Advance, int Column, int Row, int Height, double Y, int Adjusted)>();
+                arc.Runner.TraceSink += entry =>
+                {
+                    if (entry.ProgramSlot == B && entry.CodeIndex is 222 or 229)
+                        decisions.Add((entry.CodeIndex, entry.State.Result, entry.Size, hero.TileX, hero.TileY, hero.TileZ,
+                            Position(hero).Y, hero.ForceAdjusted));
+                };
+                int neutral = 0;
+                (int Frame, double FromY, double ToY)? crossing = null;
+                string? stopReason = null;
+                while (neutral < neutralBudget && stopReason is null)
+                {
+                    neutral++;
+                    stopReason = Step();
+                }
+                output.WriteLine($"Locked north stop {stopReason ?? "budget"} after {neutral} neutrals, sample {arc.Frame}, crossing {crossing}, position {Position(hero)}.");
+                Assert.Equal("predicate", stopReason);
+                Assert.Equal((71, 231, (339.1875d, 222.875d, 16d)), (neutral, arc.Frame, Position(hero)));
+                Assert.Equal((230, 225.3125d, 223.6875d), crossing);
+                Assert.Equal((329.1875d, 215.875d, 16d, 350.1875d, 230.875d, 48d), Bounds(hero));
+                Assert.Equal((420, 420, 153, 0), nextWait);
+                Assert.Equal(0, hero.TargetForceY);
+                Assert.Empty(arc.SkippedOrExceeded);
+
+                string? Step()
+                {
+                    int traceStart = arc.Trace.Count, counter = nextWait.Counter;
+                    var previous = Position(hero);
+                    breakPcs.Clear();
+                    decisions.Clear();
+                    arc.OneFrame(0.02f);
+                    var current = Position(hero);
+                    var motion = controller.LastContact;
+                    var trace = arc.Trace.Skip(traceStart).ToArray();
+                    bool predicate = decisions.Exists(decision => decision is { Pc: 222, Value: 1 });
+                    if (hero.TileY == requiredRow)
+                        crossing ??= (arc.Frame, previous.Y, current.Y);
+                    output.WriteLine($"Locked north sample {arc.Frame}: {current}, H1 {motion.RequestedH1Amount}/{motion.ActualH1Amount}, "
+                        + $"H2 {motion.RequestedH2Amount}/{motion.ActualH2Amount}, force {hero.ForceX}/{hero.ForceY}, "
+                        + $"final {hero.FinalForceX}/{hero.FinalForceY}, adjusted {hero.ForceAdjusted}, "
+                        + $"direction {hero.CurrentDirection:X}/{hero.TargetDirection:X}, animation {hero.CurrentAnimationId}/{hero.TargetAnimationId}, "
+                        + $"control {state.PlayerControlFlags:X}, wait {nextWait}, decisions {string.Join("; ", decisions)}.");
+                    if (predicate)
+                        foreach (var step in trace)
+                            output.WriteLine($"Trace {step.Frame}/{step.Slot}:{step.ProgramStart} {step.Opcode:X2}@{step.Pc}:{step.Kind}");
+                    if (motion.RequestedH1Amount != motion.ActualH1Amount || motion.RequestedH2Amount != motion.ActualH2Amount
+                        || motion.H1Curtailed || motion.H2Curtailed || motion.SweepHit || motion.H1Obstacle is not null || motion.H2Obstacle is not null
+                        || motion.WalkMeshObstacles.Count != 0 || hero.XCollisionEntity is not null || hero.ForceAdjusted != 0)
+                        return "contact";
+                    if (!controller.IsGrounded || hero.IsOnGround != 1 || hero.PosZ != z * one || hero.FloorHeight != z * one)
+                        return "support";
+                    if (warp.HasPendingArrival || warp.IsTransitionInProgress)
+                        return "warp";
+                    if (dialogue.IsOpen || serial != dialogue.OpenSerial || state.InteractLatchEntity is not null)
+                        return "dialogue";
+                    if (state.PlayerControlFlags != GameState.PlayerControlBits.ControlLocked || state.IsWarpDisabled)
+                        return "control";
+                    if (nextWait.Advance != 0 || !trace.Any(step => step.ProgramStart == 388 && step.Pc == 420))
+                        return "competing wait exit";
+                    if (!actors.Select(actor => actor.Actor).SequenceEqual(Actors()))
+                        return "actor set changed";
+                    if (hero.TargetDirection != north || (!predicate && hero.TargetAnimationId != 1))
+                        return "new movement order";
+
+                    Assert.Equal((0u, 0u, 0u), (state.TickPad.ButtonsHold, state.TickPad.ButtonsJustPressed, state.TickPad.ButtonsReleased));
+                    Assert.Equal((previous.X + motion.ActualH1Amount, previous.Y + motion.ActualH2Amount, (double)z), current);
+                    Assert.Equal((0u, 0u), (hero.CombinedVramFlagsAND, hero.CombinedVramFlagsOR));
+                    Assert.Equal(Vector3.UnitZ, controller.GroundNormal);
+                    Assert.Null(controller.GroundCollider);
+                    Assert.Null(hero.PlatformEntity);
+                    AssertMapState(thresholdTaken: true);
+                    AssertNoTransitionOrDialogue(GameState.PlayerControlBits.ControlLocked);
+                    Assert.Equal(actors, Actors().Select(ActorState));
+                    Assert.Equal(Actors(), host.Collidables.Where(actor => actor != hero));
+                    Assert.Equal((420, 420, counter + 1, 0), nextWait);
+
+                    int rowBefore = (int)previous.Y / 16;
+                    Assert.Equal(predicate, rowBefore == requiredRow);
+                    int result = predicate ? 1 : 0;
+                    Assert.Equal(new[]
+                    {
+                        (222, result, 7, 14, rowBefore, 1, previous.Y, 0),
+                        (229, result, predicate ? 3 : -8, 14, rowBefore, 1, previous.Y, 0),
+                    }, decisions);
+                    if (predicate)
+                        Assert.Equal((339.1875d, 223.6875d, 16d), previous);
+
+                    (int Slot, int Root, int Pc, int Opcode, EventTraceKind Kind)[] lead = predicate
+                        ? [(B, 140, 232, 0x1A, EventTraceKind.Implemented), (B, 140, 234, 0x00, EventTraceKind.Break)]
+                        : [(B, 140, 221, 0x00, EventTraceKind.Break)];
+                    (int Slot, int Root, int Pc, int Opcode, EventTraceKind Kind)[] expected =
+                    [
+                        (B, 140, 222, 0x3B, EventTraceKind.Implemented),
+                        (B, 140, 229, 0x04, EventTraceKind.Implemented),
+                        ..lead,
+                        ..runningTrace.Skip(3).Select(step => step.Pc == 410 ? (B, 388, 420, 0x37, EventTraceKind.Implemented) : step),
+                    ];
+                    Assert.Equal(expected.Select(step => new ArcInstruction(arc.Frame - 1, step.Slot, step.Root, step.Pc, step.Opcode, step.Kind)), trace);
+                    Assert.Equal(new[] { predicate ? 235 : 222, 462 }, breakPcs);
+
+                    int forceY = predicate ? northForce / 2 : northForce;
+                    uint animation = predicate ? 0u : 1u;
+                    Assert.Equal((start.X, 0, forceY, 0, forceY, 0f, forceY / (float)one, Vector3.Zero),
+                        (current.X, hero.ForceX, hero.ForceY, hero.FinalForceX, hero.FinalForceY,
+                            motion.ActualH1Amount, motion.ActualH2Amount, controller.Velocity));
+                    Assert.Equal((north, north, 1, animation, animation),
                         (hero.CurrentDirection, hero.TargetDirection, hero.AnimationDirection, hero.CurrentAnimationId, hero.TargetAnimationId));
                     return predicate ? "predicate" : null;
                 }

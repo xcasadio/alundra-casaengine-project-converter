@@ -13388,6 +13388,65 @@ trajet et retour du contrôle, coffre 249/6 (toujours exclu),
 vrai chargement, continuité de l'inventaire, audio, visuel,
 revisite et sauvegarde. Aucun changement de production.
 
+## T2.2.217 : marche nord verrouillée en 249
+
+Les six bancs précédents restent autonomes. Le septième rejoue
+leur préfixe jusqu'à l'échantillon 160 : héros à
+`(339,1875;337,4375;16)`, ordre nord, verrou `0x04`, `G0x01E0`
+posé, PC 222, forces finales `79872/−53248` en 16.16 et
+attente `@420` au compteur 82. Le pad reste ensuite neutre.
+
+**Décodage avant le pad.** `3B @222` teste le héros dans la
+boîte inclusive de cases `X=4..15, Y=13, Z=1`.
+`04 @229` saute de `−8` à `00 @221` si faux; ce dernier
+laisse le PC à 222. Si vrai, `1A 00 @232` demande Idle puis
+`00 @234` suspend à **PC 235**. La suite immédiate non
+exécutée sélectionne Jess (`43 00 @235`), l'oriente à l'est
+(`09 18 @237`) et lancerait `0B 09 E4 00 @239`, attente de
+déplacement de 228 px avec animation 9. Ni la branche mesurée
+ni l'attente `37 B4 @420` (180 ticks) ne lisent l'inventaire;
+le héros reste sans bottes, aucun état n'est injecté.
+
+**Balayage sondé.** La bande tient compte du reliquat est et
+de deux pas nord conservatoires au-delà de Y224 (entrée puis
+lecture de B). Ancrages `X [339;341] × Y [220;338]`, volume
+total sondé `X [329;352) × Y [213;346) × Z [16;48)`.
+Sol walkable à Z16, normale `+Z`, masque `0x10041`, sans
+intersection avec les acteurs mesurés ni sol de portail.
+Les records 0 et 5 restent hors de la bande.
+
+| Échantillon (trace) | Lecture de B avant physique | H1 demandé/réalisé ; H2 demandé/réalisé | Pose après physique (X339,1875, Z16) |
+|---|---|---|---|
+| 161 (160), premier neutre | Case `(14;21;1)`, faux | `0/0 ; −1,625/−1,625` | Y335,8125, force est déjà nulle |
+| 229 (228) | Ligne 14, faux | `0/0 ; −1,625/−1,625` | Y225,3125 |
+| 230 (229) | Y225,3125, ligne 14, faux | `0/0 ; −1,625/−1,625` | Y223,6875, première entrée physique en ligne 13 |
+| **231 (230), 71e neutre** | **Y223,6875, case `(14;13;1)`, vrai** | `0/0 ; −0,8125/−0,8125` | **Y222,875**, Idle, arrêt du banc |
+
+Au premier ordre Idle, la force cible nord tombe à 0, mais
+`ForceY/FinalForceY` valent encore `−53248` en 16.16. Le héros
+reste orienté nord `0x10`, ancré sans plateforme; volume final
+`X [329,1875;350,1875) × Y [215,875;230,875) × Z [16;48)`.
+Aucun écrêtage ou blocage; `ForceAdjusted` reste nul avant
+et après la physique. Un tick sépare l'entrée géométrique de
+la lecture vraie. Aucun tick de freinage supplémentaire.
+
+Les 70 premiers neutres répètent **6 B puis 3 C**. Au dernier,
+**7 B puis 3 C** : B `@222/@229/@232/@234`, `FF @387`,
+`37 @420` suspendu au compteur 153, puis `FF @451`.
+C `@462/@452/@461` laisse PC 462 et la pose du record 5 stable.
+**640 instructions** ajoutées, aucun A/F, naissance, dialogue,
+warp ni changement de contrôle, de flags, d'inventaire, de
+cellules, de portails, de volume d'acteur ou d'indicateurs BGM.
+
+Build et **373 tests ciblés réussis**, incluant 248/249, les
+précédents, les permanents 253/7, 302/9 et 372/8 et les six
+exclusions (50/56 références natives inchangées).
+**🧪 Hors preuve :** `@235` et la marche de Jess, freinage
+complet, suite de scène et retour du contrôle, coffre 249/6
+(toujours exclu), vrai chargement, continuité de l'inventaire,
+audio, visuel, revisite et sauvegarde. Aucun changement de
+production.
+
 ## Reproduire sans publier le rapport brut
 
 Dans PowerShell, depuis le dépôt, désigner l’export autorisé. Les
