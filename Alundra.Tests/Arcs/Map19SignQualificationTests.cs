@@ -1,7 +1,6 @@
 #nullable enable
 using System;
 using System.Collections.Generic;
-using System.IO;
 using System.Linq;
 using System.Text.Json;
 using Alundra.Cells;
@@ -33,6 +32,8 @@ namespace Alundra.Tests.Arcs;
 public sealed class Map19SignQualificationTests
 {
     private const int SignPc = 1308;
+    private const int Sign20Pc = 1312;
+    private const int Sign20ContactSample = 7;
 
     [Fact]
     public void Map19Sign19BoundedSouthApproachStopsShortWithoutBoots()
@@ -503,23 +504,41 @@ public sealed class Map19SignQualificationTests
     [Fact]
     public void Map19Sign20BoundedSouthApproach()
     {
+        var native = ReplaySign20();
+        var legacy = ReplaySign20(native: false);
+
+        const int F = ScriptHelper.ProgramFInteract;
+        ArcInstruction[] legacyTake =
+        [
+            new(Sign20ContactSample, F, Sign20Pc, Sign20Pc, 0x0d, EventTraceKind.Implemented),
+            new(Sign20ContactSample, F, Sign20Pc, Sign20Pc + 3, 0xff, EventTraceKind.End)
+        ];
+        Assert.Equal(legacyTake, legacy.Trace.Where(step => step.Slot == F));
+        Assert.DoesNotContain(native.Trace, step => step.Slot == F);
+
+        Assert.Equal(413, native.Trace.Length);
+        Assert.Equal(legacy.Trace.Where(step => !legacyTake.Contains(step)), native.Trace);
+        Assert.Equal(127, native.Frames.Count);
+        Assert.Equal(native.Frames.Count, legacy.Frames.Count);
+        for (int sample = 0; sample < native.Frames.Count; sample++)
+        {
+            Assert.True(legacy.Frames[sample].AsSpan().SequenceEqual(native.Frames[sample]),
+                $"Native and legacy state diverged at sample {sample}.");
+        }
+    }
+
+    private static Replay ReplaySign20(bool native = true)
+    {
         const int A = ScriptHelper.ProgramALoad, B = ScriptHelper.ProgramBMap, C = ScriptHelper.ProgramCTick,
             F = ScriptHelper.ProgramFInteract;
-        const int record = 20, program = 130, pc = 1312;
+        const int record = 20, program = 130;
         const int one = 1 << 16, x = 178, startY = 752, z = 32, approachBudget = 12, dialogueBudget = 600;
-        const int contactSample = 7, closeSample = 124, retreatSample = 126;
-        bool expectNative = Environment.GetEnvironmentVariable("ALUNDRA_MAP19_SIGN20_EXPECT_NATIVE") switch
-        {
-            "1" => true,
-            null or "0" => false,
-            _ => throw new InvalidOperationException("ALUNDRA_MAP19_SIGN20_EXPECT_NATIVE must be 0 or 1.")
-        };
-        var capturePath = Environment.GetEnvironmentVariable("ALUNDRA_MAP19_SIGN20_CAPTURE");
-        var frames = new List<JsonElement>();
+        const int closeSample = 124, retreatSample = 126;
+        var frames = new List<byte[]>();
         var export = DialogueTestAssets.FindExportRoot();
         var (document, _) = DialogueTestAssets.LoadExportedMap(export, 19);
-        Assert.Equal(pc, document.EventCodesFTable[program & 0x7f]);
-        Assert.Equal(new[] { 0x0d, 0x2c, 0, 0xff }, document.Codes[pc..(pc + 4)]);
+        Assert.Equal(Sign20Pc, document.EventCodesFTable[program & 0x7f]);
+        Assert.Equal(new[] { 0x0d, 0x2c, 0, 0xff }, document.Codes[Sign20Pc..(Sign20Pc + 4)]);
 
         using var arc = new ArcRun(new ArcSpec("Map19-SouthSign20", "Overworld", "Overworld 4,2-19", [],
             0, 0, 0, approachBudget + dialogueBudget + 3, RealController: true, Prefabs: true,
@@ -527,6 +546,11 @@ public sealed class Map19SignQualificationTests
             beforeInitialize: world =>
                 world.Game!.AssetContentManager.RegisterAssetLoader(typeof(TileSetData), new AssetLoader<TileSetData>()),
             exportRoot: export);
+        if (!native)
+        {
+            arc.ConfigureImmediateDialogueDispatch(native: false);
+        }
+
         var hero = arc.Hero;
         var sign = Assert.IsType<EntityScriptProxy>(arc.EntityByRecord(record));
         var block = Assert.IsType<EntityScriptProxy>(arc.EntityByRecord(26));
@@ -629,7 +653,7 @@ public sealed class Map19SignQualificationTests
         }
         arc.ReleaseDirections();
 
-        Assert.Equal(contactSample, arc.Frame);
+        Assert.Equal(Sign20ContactSample, arc.Frame);
         Assert.Equal(new[] { 751.1875, 749.5625, 747.9375, 746.3125, 744.6875, 743.0625, 743 }, approach);
         Assert.False(IsLocked());
         Assert.Same(sign, hero.XCollisionEntity);
@@ -650,7 +674,7 @@ public sealed class Map19SignQualificationTests
         var page = DialogueCapturePresenter.ToFont3Text(YarnLineTextParser.Parse(rawPage));
         Assert.False(string.IsNullOrEmpty(page));
         arc.Press(PadState.Square);
-        Assert.Equal(contactSample + 1, arc.Frame);
+        Assert.Equal(Sign20ContactSample + 1, arc.Frame);
         Assert.Same(sign, state.InteractLatchEntity);
         Assert.Equal(F, sign.MapEventProgramId);
         Assert.True(director.IsOpen);
@@ -680,23 +704,6 @@ public sealed class Map19SignQualificationTests
         Assert.Equal((0u, 0u), (sign.CurrentDirection, sign.TargetDirection));
         Assert.Equal(serial + 1, director.OpenSerial);
 
-        ArcInstruction[] legacyTake =
-        [
-            new(contactSample, F, pc, pc, 0x0d, EventTraceKind.Implemented),
-            new(contactSample, F, pc, pc + 3, 0xff, EventTraceKind.End)
-        ];
-        var observedF = arc.Trace.Where(step => step.Slot == F).ToArray();
-        if (expectNative)
-        {
-            Assert.Empty(observedF);
-        }
-        else
-        {
-            Assert.Equal(legacyTake, observedF);
-        }
-        var trace = expectNative ? arc.Trace.ToArray() : arc.Trace.Where(step => !legacyTake.Contains(step)).ToArray();
-        Assert.Equal(413, trace.Length);
-        Assert.Equal(127, frames.Count);
         Assert.Empty(Roots(A));
         Assert.Equal(new[] { 128, 152, 176, 252, 256, 276, 300, 324, 368, 452, 468, 608, 988, 1044 }, Roots(B));
         Assert.Equal(new[] { 1188, 1220, 1252 }, Roots(C));
@@ -724,11 +731,7 @@ public sealed class Map19SignQualificationTests
                 step.Opcode == 0xbf ? ReadWord(step.Pc + 3) : -1)));
         Assert.Equal(audio, arc.Trace.Where(step => step.Kind == EventTraceKind.Degraded));
         Assert.Empty(arc.SkippedOrExceeded);
-
-        if (capturePath is not null)
-        {
-            File.WriteAllBytes(capturePath, JsonSerializer.SerializeToUtf8Bytes(new { Frames = frames, Trace = trace }));
-        }
+        return new Replay(arc.Trace.ToArray(), frames);
 
         int ReadWord(int index) => document.Codes[index] | (document.Codes[index + 1] << 8);
 
@@ -751,8 +754,8 @@ public sealed class Map19SignQualificationTests
             Assert.True(state.InteractLatchEntity is null || state.InteractLatchEntity == sign);
             Assert.True(host.ActiveCollisionEntity is null || host.ActiveCollisionEntity == sign);
             Assert.DoesNotContain(arc.Entities, actor => actor != sign && actor.MapEventProgramId == F);
-            Assert.Equal(serial + (arc.Frame > contactSample ? 1 : 0), director.OpenSerial);
-            Assert.Equal(arc.Frame > contactSample && arc.Frame < closeSample ? Control.MenuOpen : 0, state.PlayerControlFlags);
+            Assert.Equal(serial + (arc.Frame > Sign20ContactSample ? 1 : 0), director.OpenSerial);
+            Assert.Equal(arc.Frame > Sign20ContactSample && arc.Frame < closeSample ? Control.MenuOpen : 0, state.PlayerControlFlags);
             var liveBlock = Bounds(block);
             Assert.Equal((216d, 752d, 240d, 768d, 32d),
                 (liveBlock.X0, liveBlock.Y0, liveBlock.X1, liveBlock.Y1, liveBlock.Z1 - liveBlock.Z0));
@@ -764,7 +767,7 @@ public sealed class Map19SignQualificationTests
                     && other.Y0 < heroBox.Y1 && other.Y1 > northEdge && other.Z0 < heroBox.Z1 && other.Z1 > heroBox.Z0,
                     $"record {actor.EntityRefId} overlaps the swept footprint");
             }
-            frames.Add(JsonSerializer.SerializeToElement(SampleSignFrame(arc, serial, cellWrites, z, [45, 46, 47], [7])));
+            frames.Add(JsonSerializer.SerializeToUtf8Bytes(SampleSignFrame(arc, serial, cellWrites, z, [45, 46, 47], [7])));
         }
     }
 

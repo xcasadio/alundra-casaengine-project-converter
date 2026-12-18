@@ -10431,7 +10431,10 @@ transition. Les branches non prises ne sont pas couvertes.
 
 ### Rejouer le différentiel de 19/20
 
-Sur le test de T2.2.172, reprendre `$export` et `$full` de la
+Cette procédure historique s'applique à `3466797b`. Sur la branche
+actuelle, utiliser le [différentiel permanent de T2.2.173](#t22173--seul-le-f-du-panneau-20-de-la-carte-19-devient-natif).
+
+Sur `3466797b`, reprendre `$export` et `$full` de la
 [sélection de T2.2.169](#rejouer-le-différentiel-de-1919). Les
 variables ne règlent que les assertions et captures du test,
 pas le dispatch du build.
@@ -10476,6 +10479,66 @@ crochet de dispatch livré.
 
 **Recette en jeu en attente (🧪)** : accès depuis une vraie entrée,
 rendus audio et visuel, branches actives, revisite et sauvegarde.
+
+## T2.2.173 : seul le F du panneau 20 de la carte 19 devient natif
+
+Seul `19/Entities/20/F:130 @1312 → Shared_S044` rejoint le
+sélecteur (`0x2C`, mode 0 sans rotation). Le [recensement de T2.2.56](#t2256--seul-le-f-du-panneau-de-la-carte-4-devient-natif)
+donne **483 cartes lisibles**, sans diagnostic de compagnon ou de
+balayage, et **47 natifs sur 56**. Les **neuf exclusions** sont
+exactement les tuples et opérandes de `ExportedEntryOutsideSharedMenuPortStaysInterpreted`.
+Seul 19/20 en sort ; 358/12 et 372/8 restent interprétés.
+
+[`Map19SignQualificationTests`](../Alundra.Tests/Arcs/Map19SignQualificationTests.cs)
+conserve le banc autonome de sept pas et le différentiel 19/19.
+Le banc 19/20 rejoue dans le même build la prise sud depuis
+`(178,752,32)`, natif par défaut puis legacy via
+`ArcRun.ConfigureImmediateDialogueDispatch(native: false)` avant
+le premier tick. Le test exige `0x0D @1312` puis `0xFF @1315` au
+tick 7 en legacy et l'absence de tout F en natif. Après retrait
+de cette seule paire, il compare directement les **127 états**
+(échantillons 0–126) et les **413 instructions ordonnées**, sans
+variable de comparaison, fichier ni nouveau crochet.
+
+Dans les deux modes, contact exclusif à `Y=743` au septième pas ;
+le bloc 26 descend sans couper le trajet et le cœur 27 ne naît pas.
+Carré pose le latch de 20 et ouvre `Shared_S044_p0` à 8 sous
+`MenuOpen`, sans `MessageBox`. Directions courante et cible `0/0`,
+contre `0x01` vers le héros. La fermeture rend le contrôle à 124
+et le recul à 126 libère contact et latch. Aucun A, quatorze B,
+trois C, seul `G0x02BD` change au bilan, sept demandes audio
+dégradées ; ni autre F, naissance, effet de réservoir, écriture de
+cellule ou transition.
+
+Build solution et **333 tests ciblés** sur la sélection de T2.2.172,
+dont les trois bancs de la carte 19, les permanents 10/99 et 331/99
+et les neuf exclusions exactes.
+
+**Recette en jeu en attente (🧪)** : accès depuis une vraie entrée,
+rendus audio et visuel, branches actives, revisite et sauvegarde.
+
+**Seul candidat suivant, borné statiquement et non rejoué :**
+`372/Entities/8/F:133 @348 → Shared_S009` (`0D 09 00 FF`).
+Le Coffre d’Anzes est un record activé et marqué pour le chargement,
+sans autre racine que F. `XPos=14`, `YPos=14`, `Height=2` donnent
+`(180,120,16)` avant ajustement runtime. La boîte exportée de
+`23×15×15` centrée localement en `(-0.5,0.5,7.5)` donne une
+empreinte théorique `[168,191) × [113,128) × [16,31)`.
+
+Une seule prise proposée : `(178,144,16)` sans bottes, au plus
+douze ticks Haut, arrêt au premier obstacle, verrou ou contact
+exclusif. Avec le volume du héros des bancs précédents,
+l'affleurement théorique est à `Y=135`. Pour un plafond de
+`1.625 px/tick` à vérifier, l'empreinte conservatrice est
+`X=[168,189) × Y=[117.5,152) × Z=[16,48)`, colonne 7, rangées
+7–9. Hauteur brute 1, pente brute `0x04`, walkability et propriété
+nulles sur ces trois cellules. Avant le pad, vérifier le masque,
+le sol effectif, la vitesse, les volumes et les verrous, dont ceux
+des voisins Jess (0), du bouquet (6) et des blocs (4 et 5).
+Les sites `B:129 @46/@67/@69` et `C:129 @212` visent
+respectivement 6/3/4 et 5, pas le coffre ; leurs branches et
+leurs effets runtime ne sont pas établis. Aucun rejeu ni autre
+port.
 
 ## Reproduire sans publier le rapport brut
 
