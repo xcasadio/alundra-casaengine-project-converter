@@ -1560,6 +1560,14 @@ Faire du `.yarn` la seule source d'auteur des dialogues et remplacer les événe
 - Ne pas rouvrir 242/4, 10/116, 331/116 ni 358/12 ; 48/56 et huit exclusions inchangés. Un commit plan/index/census sans port, changement de production ni push.
 - Validation : 483 cartes lisibles sans diagnostic de compagnon ou de balayage. Les quatre F, leurs propriétaires et les arrivées sont recensés. Seul 302/9 offre un banc proposé depuis le vrai portail nord 301/0, avec pose dérivée de l'export, corridor et arrêts bornés sans injection ; la charge, les volumes live et le trajet restent à mesurer. [Comparaison et limites](../../docs/event-entry-census.md#t22190--quatre-coffres-exclus-comparés-sur-export).
 
+#### 🧪 T2.2.191 — Mesurer la prise du portail nord de 301 vers 302
+
+- Départ `a6165a9c`. Identifier d'abord si un harnais headless existant exerce la consommation réelle par `GameManager` et `WarpDirector`, sans raccourci de transition.
+- Depuis la seule pose exportée `(732,424,160)`, sans bottes, flag ni remappage forcé, vérifier le sol, les volumes, le contrôle, les bits de portail, la table et les effets B. Au plus huit ticks Haut pour observer la demande `(132,296,0)`.
+- Si le chargement réel est disponible, au plus 300 ticks neutres jusqu'à la pose stabilisée de 302 ; sinon distinguer la demande observée de sa consommation non testée. Arrêt au premier obstacle, verrou ou écart ; ni seconde pose ni approche du coffre.
+- Build et sélection ciblée incluant les huit exclusions. Un commit tests/plan/index/census sans modification de production, activation, lancement du jeu ni push.
+- Validation : build et 386 tests ciblés, huit exclusions incluses. Le deuxième tick Haut arme la demande `(132,296,0)` vers 302 au premier mouvement tronqué, sans autre tick. `ArcRun` ne fait pas tourner `GameManager.UpdateWorld` : pas de preuve de consommation ni d'état sur 302. [Mesures et limite du montage](../../docs/event-entry-census.md#t22191--le-portail-nord-de-301-demande-302).
+
 ### ⏳ T2.3 — Porter les comportements IA restants par famille
 
 - Objectif : remplacer la part d'IA qui dépend encore des programmes PSX, sans réécrire les handlers natifs qui conviennent.

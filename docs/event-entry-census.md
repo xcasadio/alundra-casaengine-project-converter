@@ -11743,6 +11743,67 @@ Il n'établirait ni l'entrée scénarisée depuis 361, ni les autres
 branches, revisite, sauvegarde ou rendu. Aucun rejeu, port ou autre
 candidat proposé dans ce lot.
 
+## T2.2.191 : le portail nord de 301 demande 302
+
+**Limite du harnais.** `ArcRun.OneFrame` appelle le vrai `World.Update`
+puis `WorldProxy.Update` : le contrôleur et `WarpDirector` tournent, mais
+pas `GameManager.UpdateWorld`. `SaveScreenTestWorlds.WorldWithUIView`
+installe un `GameManager` non initialisé pour porter la vue; `ArcRun`
+monte les couches de la carte source et sert les prefabs sans textures
+GPU. Les [tests de départ](../Alundra.Tests/Transitions/WarpDepartureTests.cs)
+peuvent atteindre `SetWorldToLoad` et lire le nom en attente; les
+[tests d'arrivée](../Alundra.Tests/Transitions/WarpArrivalTests.cs)
+consomment un record via `InitializeWithWorld` sur une destination montée
+séparément. Aucun de ces montages ne relie ces deux étapes au chargement
+de l'export par `GameManager.UpdateWorld`. Ce dernier charge une copie
+du `.world` depuis le catalogue puis appelle `World.LoadContent` :
+contexte physique, références, contrôleurs et chargement des textures du
+tileset sont requis. Une initialisation manuelle de 302 ne testerait
+pas ce chemin; elle n'a pas été utilisée.
+
+Le [banc source](../Alundra.Tests/Arcs/Inoa301PortalQualificationTests.cs)
+charge seulement 301, avec ses prefabs et le vrai contrôleur. La seule
+pose est le centre exporté de `301/0`, `(732,424,160)`, sans record
+d'arrivée injecté, bottes, flag ni remappage. Au tick neutre initial
+(échantillon 1), la pose ne bouge pas. Le héros est appuyé; son volume
+logique est `[722,743) × [417,432) × [160,192)` et la sonde ne trouve
+pas de volume bloquant. Sous toute l'empreinte avant le pad : plan à
+Z160, normale `UnitZ`, hauteur brute 10, walkability 0, propriété
+`0x80`, masque `0x10041`, marche 3. OR et AND valent `0x8000`,
+sans bit de trou. Contrôle et warp libres, aucun latch ni acteur autre
+que le héros; le portail `0x5001` requiert Haut et la table résout
+`302 → 302`.
+
+Les racines B observées sont `@24/28/32/36/56`. `A2 @36/@44` crée au
+tick de trace 0 deux effets du record 0, à `(732,424,160 + 1/65536)`
+et `(756,552,128 + 1/65536)`. L'effet à l'ancre n'est pas un volume
+bloquant. `B @56` boucle sur ses sondes, sans atteindre le dialogue
+`@97`. Aucun verrou, autre warp scripté, naissance d'acteur ni
+changement des flags globaux/locaux ou de la table d'ID.
+
+| Échantillon | Pad | Héros et demande |
+|---|---|---|
+| 2 | Haut 1 | `(732,423.1875,160)`, orientation d'indice 1, AND `0x8000`; pas de demande ni de mouvement tronqué. |
+| 3 | Haut 2 | `(732,423,160)`, AND `0x8000`; le bord nord tronque H2 de `−1.625` à `−0.1875`, sans objet heurté. Au même tick, le journal confirme le départ par `301/0` vers 302 et `WarpDirector` arme la demande. Arrêt immédiat, sans troisième tick Haut. |
+
+Le record **en attente dans `WarpDirector`** est
+`(302,132,296,0,animation 0x36,direction 0x10,effet 0)`; le chemin
+`Maps\Inoa\Inoa (inner, destroyed)-302\Inoa (inner, destroyed)-302.world`
+est résolu et le fondu n'est pas stabilisé; le banc s'arrête avant
+`GameManager.SetWorldToLoad`. Pas de fenêtre de 300 ticks après la prise : ni
+consommation par le moteur, ni Z, direction, animation, flags ou
+naissances **observés sur 302**. La pose d'arrivée, le trajet vers le
+coffre et la recette en jeu restent hors preuve (**🧪**).
+
+Build solution réussi et **386 tests ciblés** en succès : le nouveau
+banc, `PortalDetectionTests`, `WarpDepartureTests`, `WarpArrivalTests`,
+`ImmediateLocalDialogueTests` (dont les huit exclusions), les routes
+`Inoa221GateQualificationTests` et les bancs 358/372. Le premier passage
+avait 19 échecs de résolution d'export des tests départ/arrivée qui
+ignorent `ALUNDRA_DIALOGUE_TEST_EXPORT`. Le même filtre est passé avec une
+jonction temporaire `alundra-project` dans le dossier du binaire,
+supprimée ensuite; l'export n'a pas été modifié.
+
 ## Reproduire sans publier le rapport brut
 
 Dans PowerShell, depuis le dépôt, désigner l’export autorisé. Les
