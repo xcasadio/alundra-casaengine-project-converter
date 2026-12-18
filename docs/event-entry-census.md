@@ -9451,7 +9451,79 @@ masque supposé `0x10041`. Avant le pad, vérifier le champ, le masque
 live, la vitesse, le balayage complet et les volumes au chargement
 puis après toute naissance. Arrêter au premier obstacle, verrou,
 contact exclusif ou à sept ticks Haut. Aucun accès ni contact en
-jeu n'est établi ; ni rejeu ni port de 2/29.
+jeu n'est établi par ce relevé statique. Le rejeu est traité
+séparément en [T2.2.158](#t22158--la-prise-sud-du-panneau-29-de-la-carte-2-atteint-le-contact).
+
+## T2.2.158 : la prise sud du panneau 29 de la carte 2 atteint le contact
+
+[`Map2SignQualificationTests`](../Alundra.Tests/Arcs/Map2SignQualificationTests.cs)
+rejoue uniquement l'arrivée `(1210,848,32)`, au plus sept ticks Haut.
+Avant le pad, 2/29 est chargé et collidable en `(1212,824,32)` :
+boîte `[1202,1222) × [818,832) × [32,60)`. La boîte du héros
+mesure `21×15×32`, avec décalage `(-10,-7,0)` et fixture centrée en
+`(0.5,0.5,16)` relativement au héros. Le contact théorique est
+à `Y=839`, à 9 px. La sonde est libre au départ et à l'affleurement ;
+elle ne donne que le panneau juste au-delà et à `Y=836.625`.
+
+Le plafond est de `1.625 px/tick` ; un premier pas à demi-vitesse
+donne un budget de sept ticks. Pour sept pas entiers, le balayage
+`X=1200..1221`, `Y=829.625..856`, `Z=32..64` couvre la colonne 50,
+rangées 51–53. Sous le masque live `0x10041`, avec hauteur de pas
+3, le terrain est praticable et plat à Z32 (hauteur brute 2,
+walkability nulle, propriété de sol `0/0/0x10`). Hors panneau,
+aucun volume collidable ne coupe le balayage ; le terrain et
+les volumes restants sont revérifiés avant chaque pas suivant.
+
+Les rochers 18, 19 et 20 sont déjà chargés et collidables en
+`(1152,840,32)`, `(1152,872,32)` et `(1152,800,80)`, respectivement.
+Leurs boîtes `48×32×32` ont le décalage `(-24,-16,0)` ; leur bord
+est s'arrête à `X=1176`, en dehors du balayage. Ils passent de
+`Loaded` à `Normal` à l'échantillon 1, sans déplacement jusqu'au
+recul. Aucun verrou ni nouvelle entité n'est observé au chargement
+ou pendant l'approche.
+
+Le premier pas avance de `0.8125 px`, puis cinq pas de `1.625 px`
+mènent à `Y=839.0625`. Au septième, H2 demande `-1.625` et applique
+`-0.0625` : **premier contact exclusif en `(1210,839,32)`**,
+sans obstacle H1 ni verrou. Aucun repositionnement ni injection.
+
+`2/Entities/29/F:130 @1388` ouvre `Shared_S022_p0` (`0D 16 00 FF`).
+Carré pose le latch et ouvre le menu (`MenuOpen`, sans `MessageBox`)
+par la seule paire F legacy `0x0D @1388`, `0xFF @1391` au tick 7
+(échantillon 8). La direction courante passe de `0xFFFFFFFF` à `0`,
+la cible reste à `0`, contre `0x01` vers le héros ; pas de rotation
+à l'ouverture. À 98 le menu ferme et rend le contrôle avec le
+latch encore présent. Après un tick neutre, Bas recule le héros
+à `(1210,839.8125,32)` à 100 et libère le latch sans réouverture.
+
+La trace compte 199 instructions, dont quatre racines A
+(`@208/@224/@240/@276`), cinq B (`@284/@304/@396/@468/@508`) et
+cinq C (`@780/@812/@1244/@1296/@1328`). Au tick 0, `B @468`
+(`0x55`) efface les bits `0x04/0x80` de walkability/propriété de
+sol en `(20,28)`. `A:149 @240`, partagé par les rochers 18 et 20,
+pose deux fois le bit de sol `0x10` dans les cinq cellules de
+la colonne 47, rangées 51–55 (`0x54 @240/@245/@250/@255/@260`).
+Onze écritures touchent donc six cellules hors du balayage ;
+trois changent effectivement de valeur.
+
+L'effet de carte du record 2 (effet 0, animation 0) est observé
+en `(1080,888,32)` à l'échantillon 1, sans opcode de création
+d'effet, et sans autre génération observée. Aucun changement
+net des flags persistants, temporaires ou de portail, aucune
+demande audio scriptée ni transition. Le réservoir d'effets ne
+prouve pas le rendu. `B @508` et les quatre premières racines
+C restent sur leur attente de flag ; la branche suivant `C @1330`
+qui créerait le record 34 à `@1349`, ainsi que les dix autres
+sites de naissance recensés, ne sont pas exercés.
+
+Build solution et **333 tests ciblés** : ajouter
+`FullyQualifiedName~Map2SignQualificationTests` à la sélection
+de T2.2.157. Les différentiels 6/34 et 6/35, les bancs 7/8/12/15/16
+et les 14 exclusions exactes dont 2/29 et 358/12 restent inchangés.
+Aucun port ni changement de production.
+
+**Recette en jeu en attente (🧪)** : accès depuis une vraie entrée,
+rendus audio et visuel, branches actives, revisite et sauvegarde.
 
 ## Reproduire sans publier le rapport brut
 

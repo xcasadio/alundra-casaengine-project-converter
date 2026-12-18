@@ -1329,6 +1329,13 @@ Faire du `.yarn` la seule source d'auteur des dialogues et remplacer les événe
 - Préserver le différentiel 6/34 et les bancs 7/8/12/15/16. Build et tests ciblés, recette en jeu séparée et un commit sans push ; au plus une prochaine prise statique, sans rejeu ni autre port.
 - Validation : 98 états et 417 instructions ordonnées concordent après le seul masque `F @2428/@2431` au tick 7, naissance distante du record 31 comprise. Build et 332 tests ciblés réussis ; 483 cartes, 42/56 natifs et 14 exclusions exactes dont 358/12. Seule une prise sud de 2/29 est bornée statiquement, sans rejeu. [Recette en jeu en attente](../../docs/event-entry-census.md#t22157--seul-le-f-du-panneau-35-de-la-carte-6-devient-natif).
 
+#### 🧪 T2.2.158 — Qualifier la prise sud du panneau 29 de la carte 2
+
+- Départ `05c5d1a4`. Rejouer uniquement `(1210,848,32)`, au plus sept ticks Haut. Vérifier avant le pad le masque live, le terrain, l'empreinte complète, les volumes, la vitesse et la distance au contact. Observer les rochers 18/19/20, leurs mouvements, les naissances et les verrous ; arrêter au premier obstacle, verrou, contact exclusif ou à la borne, sans autre pose ni injection.
+- Si contact, relever `F @1388/@1391`, les directions, le latch, le menu, la fermeture, la reprise et le recul. Distinguer traces, effets, cellules, flags, demandes audio, naissances et transitions observés des branches non exercées.
+- Tests/docs uniquement. Préserver les différentiels 6/34 et 6/35, les bancs 7/8/12/15/16 et les 14 exclusions dont 2/29 et 358/12 ; recette en jeu séparée et un commit sans port ni push.
+- Validation : balayage complet jusqu'à `Y=836.625`, rochers 18/19/20 immobiles, contact exclusif à `Y=839` au septième pas sans verrou. F legacy `@1388/@1391` au tick 7, fermeture à 98 et recul à 100. Quatre A, cinq B et cinq C, un effet de chargement et onze écritures sur six cellules hors du trajet ; aucun changement net de flag, opcode audio, nouvelle entité ou transition. Build et 333 tests ciblés réussis. [Recette en jeu en attente](../../docs/event-entry-census.md#t22158--la-prise-sud-du-panneau-29-de-la-carte-2-atteint-le-contact).
+
 ### ⏳ T2.3 — Porter les comportements IA restants par famille
 
 - Objectif : remplacer la part d'IA qui dépend encore des programmes PSX, sans réécrire les handlers natifs qui conviennent.
