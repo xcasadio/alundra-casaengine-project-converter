@@ -13089,6 +13089,65 @@ continuité de l'inventaire, suite de la scène, autres branches,
 trajet et interaction du coffre 249/6 (toujours exclu), audio,
 visuel, revisite et sauvegarde. Aucun tick supplémentaire.
 
+## T2.2.212 : deuxième neutre de l'arrivée reconstruite sur 249
+
+Le banc d'un neutre de T2.2.211 reste autonome. Le nouveau banc
+rejoue la même demande 248/0, la même adoption et les mêmes
+13 instructions du premier neutre, puis ne donne qu'un neutre
+supplémentaire. Aucun inventaire n'est copié. Les scripts
+exécutés sur ce tick lisent la position du héros, `Result`,
+`G0x01E0`, les états de script et la position d'un acteur, pas
+l'inventaire. La locomotion consulte les bottes : les slots
+`0x1A..0x1C` ne sont possédés dans aucun des deux bancs. Le pad
+ne sollicite ni arme ni objet. La différence d'inventaire ne
+bloque donc pas cette mesure, sans établir sa continuité.
+
+**Seuil B.** `3B @188` teste le héros, pas Jess ni le record 5.
+Le prédicat écrit `Result=1` si ses trois coordonnées de case
+sont dans la boîte inclusive `X=10..13, Y=21..22, Z=1..3`
+(pixels `X∈[240,336)`, `Y∈[336,368)`, `Z∈[16,64)`).
+À `(132;296;16)`, case `(5;18;1)`, `Result=0`. `04 @195`
+prend le saut signé `−8` en cas de faux, donc `@187`, dont le
+`00` laisse de nouveau le PC à `188`. Le chemin vrai continuerait
+à `@198` pour poser `G0x01E0`, puis au verrou `@201`; ni l'un ni
+l'autre n'est atteint.
+
+| Ordre au tick 1 (échantillon 2) | Reprise observée |
+|---|---|
+| `B @140` | `3B @188 → 04 @195 → 00 @187`, premier arrêt, contrôle libre. |
+| `B @380` | Encore sur `FF @387`, sans relire le flag ni arrêter de nouveau le BGM. |
+| `B @388` | `3B @389` teste `(39..40;8..10;2..3)` : faux, donc `4A @396` ne redémarre pas. `30 @397` lit `G0x01E0` clair, puis `BD @402` et `BF @405` demandent le son `0x1E` et son mix `0x3C/0x3C`. Sans lecteur, ces deux instructions sont dégradées; `37 @410` initialise l'attente `0x4B`, compteur 0, PC 410. |
+| `B @428` | Encore sur `FF @451`. `B @40` reste hors zone. |
+| `C @452` du record 5 | Premier passage : `89 @452` prend le record 0 comme référence et place le record 5 à son décalage `(0;16;20)`. `00 @461` s'arrête avec PC 462; aucun redémarrage `49 @462` exercé. |
+
+**11 B, puis 2 C**, aucun A ni F. Le seul changement de volume
+est celui du record 5, de Z `[32,48)` à `[36,52)`, aux mêmes
+`X [96,120)` et `Y [144,160)`. Il reste `Normal`, flags
+`0x230080`. Les autres acteurs restent `Normal` et conservent
+leurs volumes et flags; aucune naissance.
+Le héros reste au nord, Idle, posé sur Z16, contrôle `0x00`.
+Pas de dialogue, latch, écriture de cellule ou mutation des
+flags, de l'inventaire local, de la table de cartes ou des
+portails. Pas de warp ni d'effet actif; indicateurs BGM stables.
+
+**Un seul corridor statique**, sondé sans pad ni déplacement :
+`(132;296;16) → (132;264;16) → (324;264;16) → (324;336;16)`.
+Depuis 249/0, il remonte en colonne 5, traverse la ligne 16
+vers la colonne 13 et descend jusqu'à la première ligne du seuil
+(case `(13;21;1)`). Le volume du héros translaté le long de ce
+tracé échantillonne un sol walkable plat à Z16, normale `+Z`,
+masque `0x10041`; la sonde ne trouve aucun obstacle d'acteur
+et l'ancre ne traverse aucun autre portail. Le seuil n'a pas été franchi en jeu;
+ce relevé ne prouve ni le trajet au pad ni la branche vraie.
+
+Build et **368 tests ciblés réussis**, incluant 248/249, les
+précédents, les permanents 253/7, 302/9 et 372/8 et les six
+exclusions (50/56 références natives inchangées).
+**🧪 Hors preuve :** vrai chargement par `GameManager`, continuité
+de l'inventaire, troisième tick, branche vraie, verrou et suite
+de scène, contact avec le coffre 249/6 (toujours exclu), audio,
+visuel, revisite et sauvegarde. Aucun changement de production.
+
 ## Reproduire sans publier le rapport brut
 
 Dans PowerShell, depuis le dépôt, désigner l’export autorisé. Les

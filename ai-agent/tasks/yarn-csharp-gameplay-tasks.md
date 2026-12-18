@@ -1723,6 +1723,13 @@ Faire du `.yarn` la seule source d'auteur des dialogues et remplacer les événe
 - Conserver les gardes permanentes et les six exclusions. Un commit tests/plan/index/census, build et sélection ciblée sans changement de production ni push.
 - Validation : build et 367 tests ciblés réussis. L'arrivée issue de 248/0 adopte Z16, puis un seul neutre confirme `B @140/@145 → @177/@179 → @187`, naissance du record 5, déplacement du record 0 et contrôle libre. Trace 11 B puis 2 A, aucun C/F ni mutation de flags. Pas de seed ni reprise de l'inventaire source; vrai chargement, suite de la scène et recette en jeu hors preuve. [Mesures et limites](../../docs/event-entry-census.md#t22211--premier-neutre-de-larrivée-reconstruite-sur-249).
 
+#### 🧪 T2.2.212 — Borner le deuxième neutre de l'arrivée reconstruite sur 249
+
+- Départ `a2b02b11`. Préserver le banc d'un neutre, décoder `B @188/@195` et les reprises concurrentes avant d'avancer; ne pas injecter l'inventaire.
+- Jouer au plus un neutre supplémentaire. Mesurer la branche, la cadence et l'état; si un déplacement est requis, relever un seul corridor statique sans le parcourir. Ni contact avec 249/6, ni transition réelle.
+- Conserver les permanents et les six exclusions. Un commit tests/plan/index/census, build et sélection ciblée sans changement de production ni push.
+- Validation : build et 368 tests ciblés réussis. Au deuxième neutre, `B @188` est faux et `@195` revient à `@187`; 11 B puis 2 C, seul le record 5 passe de Z32 à Z36. Aucun verrou ni mutation de flags. Corridor statique jusqu'à la case `(13;21;1)` vérifié sans le parcourir; aucune suite de scène ni transition réelle. [Mesures et limites](../../docs/event-entry-census.md#t22212--deuxième-neutre-de-larrivée-reconstruite-sur-249).
+
 ### ⏳ T2.3 — Porter les comportements IA restants par famille
 
 - Objectif : remplacer la part d'IA qui dépend encore des programmes PSX, sans réécrire les handlers natifs qui conviennent.
