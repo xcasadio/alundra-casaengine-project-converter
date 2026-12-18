@@ -1800,6 +1800,13 @@ Faire du `.yarn` la seule source d'auteur des dialogues et remplacer les événe
 - Préserver permanents et exclusions, sans poursuivre le nouveau jalon, coffre, vrai chargement, activation, changement de production ou push. Un commit tests/census/plan/index, build et sélection ciblée.
 - Validation : build et 378 tests ciblés réussis. En 18 neutres, premier demi-pas à 1055, seuil physique à 1071, retour de `@255` à 1072. `@259` donne Idle, `@261` suspend à PC 262; Jess termine à Y186,5 après un pas de 1 px sans écrêtage, même sous Idle. Aucun tick suivant. [Mesures et limites](../../docs/event-entry-census.md#t22222--fin-de-la-marche-sud-de-jess-en-249).
 
+#### 🧪 T2.2.223 — Borner le retrait du record 5 et la reprise de B en 249
+
+- Départ `a5f12443`. Préserver les douze bancs et rejouer jusqu'à 1072. Décoder `@262` et sa continuation jusqu'au prochain point de suspension; vérifier la provenance et les volumes.
+- Jouer un neutre au plus. Observer retrait, forces et appuis, traitement de C et effets naturels jusqu'au premier arrêt du tick. Ne pas injecter de dépendance ni poursuivre le jalon.
+- Préserver permanents et exclusions, sans suite de scène, coffre, vrai chargement, activation, changement de production ou push. Un commit tests/census/plan/index, build et sélection ciblée.
+- Validation : build et 379 tests ciblés réussis. À 1073, `@262` marque le record 5, recyclé sans C; l'attribution d'objet attend le retour du sous-programme et la demande XA `@432` est ignorée. Arrêt à `@434`, attente initialisée au compteur 0; force de Jess annulée sans déplacement. [Mesures et limites](../../docs/event-entry-census.md#t22223--retrait-du-record-5-et-première-attente-en-249).
+
 ### ⏳ T2.3 — Porter les comportements IA restants par famille
 
 - Objectif : remplacer la part d'IA qui dépend encore des programmes PSX, sans réécrire les handlers natifs qui conviennent.

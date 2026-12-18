@@ -13794,6 +13794,66 @@ physique après Idle, déverrouillage, coffre 249/6 (toujours
 exclu), vrai chargement, inventaire hérité, audio, visuel,
 revisite et sauvegarde. Aucun changement de production.
 
+## T2.2.223 : retrait du record 5 et première attente en 249
+
+Le treizième banc conserve les douze précédents et rejoue
+jusqu'à 1072. B racine 140 est prête à reprendre à `@262`.
+Jess est Idle au sud à `(337,125;186,5;16)`, force sud
+`65536` en 16.16. Le record 5 est à `(337;201;36)`, état
+`Normal`, C à PC 462. Le héros reste immobile à
+`(339,1875;222,875;16)` sous `0x04`, `G0x01E0` posé.
+
+**Provenance et bandes.** Le record 5 est le gant visible
+né à `@177` dans le préfixe, et non un objet d'inventaire
+injecté. Son export indique `Contents=0`, A/C 129 et E 0.
+Les sondes couvrent la force résiduelle possible de Jess
+(`X [327;348) × Y [179;195) × Z [16;48)`) et le placement
+encore possible de 5 (`X [325;350) × Y [193;211) × Z [36;52)`).
+Sol à Z16, normale `+Z`, terrain walkable pour Jess,
+propriété de sol 0, sans tiers ni portail. 5 reste sans
+appui logique à Z36 jusqu'au retrait.
+
+| PC B | Instruction | Observation au neutre unique (trace 1072) |
+|---|---|---|
+| 262 | `2E 05` | Recherche du record 5, état `FlagToDestroy`, `Result=1`; aucun butin ni effet de casse dans cette voie de destruction. |
+| 264 | `78 A8 00` | Mémorise le retour 267 et saute de +168 à 432. |
+| 432 | `B9 0B` | Demande de piste XA 11, opcode non porté : `UnknownSkipped`, avance de 2 sans audio ni changement de `Result`. |
+| **434** | `37 1E` | Initialise l'attente de 30, marqueur 434, compteur 0; rend 0 et suspend à **PC 434**. |
+
+Le saut ne passe pas par `82 3B @267`, qui tenterait
+l'attribution de l'objet 59 après le retour de la sous-routine.
+Le `7D @449` est ce retour, mais jamais atteint par ce banc.
+Ni lecture ni attribution d'inventaire, aucun dialogue ni
+changement de verrou ou de flag sur le tick mesuré. La
+lacune XA ne bloque pas cette attente; aucune piste n'est
+injectée. Le dialogue de `@436` reste non exécuté.
+
+**Échantillon 1073.** Le record 5 passe de `FlagToDestroy`
+(encore présent pendant B) à `Destroyed`, identifiant et
+slot `−1`. Il quitte la liste des acteurs et des collidables
+avant tout C; sa dernière pose et son ancien PC 462 restent
+inchangés sur le proxy. Dans la liste brute de CasaEngine,
+l'entité est encore présente, désactivée et marquée
+`ToBeRemoved`; l'évacuation de cette liste n'est pas exercée.
+Jess annule son reliquat sud (`65536 → 0`) sans bouger;
+H1/H2 demandés et réalisés à zéro, `ForceAdjusted` reste
+à zéro, appui à Z16 maintenu, aucun propriétaire H2 ni
+`XCollisionEntity`.
+
+**7 B, aucun C** : B `@262/@264/@432/@434`, puis
+`FF @387`, `FF @427`, `FF @451`. Aucun A/E/F, naissance,
+dialogue, warp, effet ni mutation d'inventaire, de contrôle,
+de flag, de cellule, de portail ou d'indicateur BGM. Aucun
+tick de reprise de `@434`.
+
+Build et **379 tests ciblés réussis**, incluant 248/249, les
+précédents, les permanents 253/7, 302/9 et 372/8 et les six
+exclusions (50/56 références natives inchangées).
+**🧪 Hors preuve :** piste XA réelle, suite de l'attente,
+dialogue et attribution de l'objet, déverrouillage, coffre
+249/6 (toujours exclu), vrai chargement, inventaire hérité,
+visuel, revisite et sauvegarde. Aucun changement de production.
+
 ## Reproduire sans publier le rapport brut
 
 Dans PowerShell, depuis le dépôt, désigner l’export autorisé. Les
