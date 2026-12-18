@@ -9850,7 +9850,89 @@ masque `0x10041` mesuré en 10/99, sans prouver le masque live de 331.
 Avant le pad, vérifier le masque, le sol, l'empreinte complète,
 les volumes, la vitesse, les naissances et les verrous ; arrêter
 au premier obstacle, verrou, contact exclusif ou à la borne.
-Aucun accès, contact ou port n'est établi pour 331/99.
+Aucun accès, contact ou port n'est établi par ce relevé statique.
+Le rejeu est traité séparément en
+[T2.2.164](#t22164--la-prise-sud-du-panneau-99-de-la-carte-331-atteint-le-contact).
+
+## T2.2.164 : la prise sud du panneau 99 de la carte 331 atteint le contact
+
+[`Map331SignQualificationTests`](../Alundra.Tests/Arcs/Map331SignQualificationTests.cs)
+rejoue uniquement l'arrivée `(394,816,0)` avec au plus sept ticks
+Haut. Avant le pad, le contrôleur de 331 utilise le masque live
+`0x10041` et une hauteur de pas de 3. La boîte du héros mesure
+`21×15×32`, décalage `(-10,-7,0)` et fixture centrée en
+`(0.5,0.5,16)` relativement au héros. Le panneau chargé et
+collidable est à `(396,792,0)`, boîte
+`[386,406) × [786,800) × [0,28)`. La vitesse plafond mesurée
+est `1.625 px/tick` ; avec le premier pas à demi-vitesse, il
+faut sept ticks pour l'affleurement à `Y=807`, à 9 px.
+
+Aux sept pas entiers, le balayage conservateur couvre `X=384..405`,
+`Y=797.625..824`, `Z=0..32`, colonne 16 et rangées 49–51. Les
+échantillons runtime donnent une hauteur Z0, une normale verticale,
+une propriété de sol nulle et une walkability brute `0/0x02/0`.
+La cellule `(16,50)` à `0x02`, distincte du relevé de 10/99, est
+praticable sous le masque mesuré ; `Slope_18c` reste nul. La
+sonde est libre au départ et à l'affleurement ; elle ne rencontre
+que le panneau juste au-delà et à la borne géométrique `Y=804.625`.
+Aucun autre volume collidable ne coupe l'empreinte, revérifiée
+avant chaque pas suivant.
+
+Au tick 0, cinq `0x2D` font apparaître les records suivants.
+Ils sont visibles à l'échantillon 1, hors du balayage et sans verrou :
+
+| Racine et instruction | Record | Position |
+|---|---:|---|
+| `B:133 @889` | 8 | `(1044,248,48)` |
+| `B:133 @891` | 23 | `(1068,248,48)` |
+| `B:134 @956` | 32 | `(732,504,16)` |
+| `B:138 @1304` | 106 | `(1068,480,64)` |
+| `B:138 @1341` | 35 | `(852,504,16)` |
+
+Après un pas de `0.8125 px` puis cinq de `1.625 px`, le héros est
+à `Y=807.0625`. Au septième, H2 demande `-1.625` et applique
+`-0.0625` : **premier contact exclusif en `(394,807,0)`**, sans
+obstacle H1 ni verrou. Aucun repositionnement ni injection.
+
+Carré pose le latch de 331/99 et ouvre `Shared_S031_p0` sous
+`MenuOpen`, sans `MessageBox`, par la seule paire F legacy
+`0x0D @6780`, `0xFF @6783` au tick 7 (échantillon 8).
+La direction courante passe de `0xFFFFFFFF` au chargement à `0`
+au contact, la cible reste à `0`, contre `0x01` vers le héros ;
+pas de rotation à l'ouverture. À 94, le menu ferme et rend le
+contrôle avec le latch encore présent. Après un tick neutre, Bas
+recule le héros à `(394,807.8125,0)` à 96 et libère le latch
+sans réouverture.
+
+La trace compte 503 instructions : deux racines A (`@296/@372`),
+vingt-deux B (`MapEvents/0..21`, `B:129..150`) et trois C
+(`@6376/@6412/@2828`), en plus de F. L'unique écriture, `B @421`
+(`0x55`, tick 0), laisse la walkability à 0 et change la
+propriété de sol de `0x90` à `0x10` en `(30,48)`, hors du trajet ;
+elle ne touche pas `(16,50)`.
+
+Trois effets de carte sont observés : le record 4 de chargement
+en `(1116,744,16)` et le record 5 en `(108,360,112)` demandé par
+`B @2689` apparaissent à l'échantillon 1. Le record 0 en
+`(1056,232,48)` vient de `C:135 @2828` du record 8 au tick 1
+(échantillon 2). Seules ces deux demandes `0x90` sont
+scriptées. Aucun changement net de flags persistants, temporaires
+ou de portail, aucune demande audio scriptée, autre naissance ou
+transition. `C @2830` reste en attente de `T0x8064` sans atteindre
+le verrou suivant ; `C @6418` teste l'attaque et reboucle par
+`@6428` sans atteindre la branche de succès. Les cent autres sites
+de naissance recensés pour 331 ne sont pas atteints. Ce relevé
+ne transfère pas de preuve aux autres branches ou aux propriétaires
+dynamiques de 10/331.
+
+Build solution et **333 tests ciblés** : ajouter
+`FullyQualifiedName~Map331SignQualificationTests` à la sélection
+de T2.2.163. Les différentiels natifs, dont 10/99, et les 12
+exclusions exactes dont 331/99 et 358/12 restent inchangés. Aucun
+port ni changement de production.
+
+**Recette en jeu en attente (🧪)** : accès depuis une vraie entrée,
+rendus audio et visuel, branches actives, revisite et sauvegarde.
 
 ## Reproduire sans publier le rapport brut
 
