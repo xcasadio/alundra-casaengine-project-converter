@@ -1616,6 +1616,14 @@ Faire du `.yarn` la seule source d'auteur des dialogues et remplacer les événe
 - Conserver 302/9, 372/8 et les sept exclusions. Build et sélection ciblée, un commit tests/plan/index/census sans modification de production, activation, lancement du jeu ni push.
 - Validation : build et 354 tests ciblés réussis. Au deuxième tick Haut, le héros atteint le rebord à `(732,423,160)` et `WarpDirector` demande 253 à `(132,296,0)`. Les six racines B et quinze effets sont relevés sans prise F ni changement de flags. Consommation, arrivée réelle et gate `G0x0047` restent à tester. [Mesures et limites](../../docs/event-entry-census.md#t22197--le-portail-nord-de-252-demande-253).
 
+#### 🧪 T2.2.198 — Borner l'arrivée nord reconstruite sur 253
+
+- Départ `ea50b467`. Conserver le banc source 252/0 et reconstruire sa seule demande dans un ArcRun distinct, sans consommation par `GameManager`, bottes, seed, remappage ni autre pose.
+- Décoder `B:129 @28` et les acteurs chargés jusqu'au premier verrou ou point d'attente avec `G0x0047` naturellement clair. Relever chronologie A/B/C, naissances, flags, effets, audio et transitions, ainsi que masque, appuis, volumes, pose et animation effective.
+- N'avancer qu'au neutre avec une borne justifiée. Arrêter au premier verrou, dialogue, point d'attente stable, obstacle ou fin de borne, sans départ vers le coffre ni franchissement de la gate.
+- Build et sélection ciblée, dont le banc 252 et les sept exclusions. Un commit tests/plan/index/census sans modification de production, activation, lancement du jeu ni push.
+- Validation : build et 355 tests ciblés réussis. Au seul tick neutre, `B @33` verrouille puis charge 2/3/4/5 avant le `Break @46`; la reprise `@47`, les C et la suite de la gate ne sont pas exercés. Le héros reste à `(132,296,16)`. Consommation par `GameManager` et arrivée réelle restent à tester. [Mesures et limites](../../docs/event-entry-census.md#t22198--larrivée-nord-reconstruite-sur-253-se-verrouille).
+
 ### ⏳ T2.3 — Porter les comportements IA restants par famille
 
 - Objectif : remplacer la part d'IA qui dépend encore des programmes PSX, sans réécrire les handlers natifs qui conviennent.

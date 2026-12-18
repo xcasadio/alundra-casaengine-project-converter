@@ -12124,6 +12124,83 @@ de 253, l'arrivée stabilisée, les B de destination et la gate
 recette audio/visuelle en jeu ne sont exercés. Aucun contournement de
 la gate ni chargement de secours.
 
+## T2.2.198 : l'arrivée nord reconstruite sur 253 se verrouille
+
+**Montage distinct.** `Map253ReconstructedNorthArrivalStopsAtTheFirstLoadScriptLock`
+reprend uniquement la [demande de T2.2.197](#t22197--le-portail-nord-de-252-demande-253)
+`(253,132,296,0, animation 0x36, direction 0x10, effet 0)` via
+`ArcRun.Arrival`. L'ArcRun ouvre directement l'export 253 et fournit
+la demande à l'adoption du pion; il ne joue ni le départ de 252 ni
+la consommation par `GameManager`. Pas de bottes, seed de flags,
+remappage ni autre pose. `G0x0047` est naturellement clair dans
+cet état de départ; aucune conclusion sur sa valeur en partie.
+
+**Branche testée et borne.** Dans l'export, `MapEvents/0` couvre
+`(0,6)..(19,29)` et `B:129` résout `@28`. `30 47 00 39 00 @28`
+saute de `0x39` si `G0x0047` est posé; clair, il tombe sur `10 @33`
+qui verrouille. `0x39` est ici un opérande, pas une attente de
+dialogue. L'autre zone (`B:130 @88`, `(23,6)..(44,31)`) est hors
+de l'ancre `(5,18)`. Le verrou est donc attendu au premier tick;
+la borne est **un seul tick neutre**, sans attente supplémentaire.
+Le retour `253/0 → 252` présent sous le héros demande Bas, jamais
+pressé dans ce banc.
+
+À l'adoption, le Z demandé 0 est relevé à **Z16**, sur la case
+`(5,18)` de hauteur brute 1, pente `0x04`, walkability 0, propriété
+`0x80`, sans pile de mur. Le masque `0x10041` et la hauteur de
+marche 3 donnent un appui plat à Z16, normale `+Z`, sur toute
+l'empreinte `[122,143) × [289,304) × [16,48)`. Le contrôleur ne
+publie son appui qu'au tick neutre : alors `FloorHeight=16`,
+`AND/OR=0x8000/0x8000`, sans plateforme ni contact. La pose ne
+bouge pas. À l'adoption, direction courante/cible `0xFFFFFFEF/0x10`,
+animation courante/cible `0xFFFFFFC9/0` : le harnais remplace la
+cible d'animation de reset `0x36` par Idle. Après B `09 18 @42`
+et `1A 00 @44`, direction courante/cible `0x18/0x18`, indice
+d'animation directionnelle 3 et animation `0/0`. L'animation
+de warp n'est donc pas jouée dans ce banc.
+
+Six acteurs sont `Loaded` à l'adoption. Au verrou `@33`, ils sont
+encore seuls. Les `2D @34/@36/@38/@40` chargent ensuite 2/3/4/5
+dans la même invocation B. Tous sont encore `Loaded` au
+`Break 00 @46`; dans le passage d'entités du même tick, ils
+passent à `Normal` par le slot A. Aucun A local n'est défini; le
+banc compte dix appels sprite, dont aucun au handler du SaveBook
+(son A sprite vaut 254). Aucun C interprété ou F n'est exécuté
+dans ce tick. Les C locaux de 0 (`C:129 @172`), 1 (`C:130 @248`)
+et 2 (`C:131 @264`) restent non exercés. Le compteur B reste à
+`@47`, avant `1A 01 @47`, l'attente `37 0A @49` et la suite
+des signaux : ne pas confondre le `Break` avec une attente stable.
+
+| Acteur | Naissance | Volume collidable à l'arrêt, min inclus / max exclu `(X,Y,Z)` |
+|---|---|---|
+| 0 | Chargement | `(194,129,16)..(214,143,48)` |
+| 1 | Chargement | `(122,641,16)..(142,655,48)` |
+| 6 | Chargement | `(864,128,48)..(888,144,64)` |
+| 7 | Chargement | `(168,113,16)..(191,128,31)` |
+| 8 | Chargement | `(242,385,16)..(263,400,32)` |
+| 9 | Chargement | `(266,385,16)..(287,400,32)` |
+| 2 | `B @34` | `(194,161,16)..(214,175,48)` |
+| 3 | `B @36` | `(336,352,16)..(360,368,48)` |
+| 4 | `B @38` | `(312,176,16)..(336,192,48)` |
+| 5 | `B @40` | `(336,336,16)..(360,352,48)` |
+
+Aucun de ces volumes n'intersecte le héros. Le seul bit de
+contrôle posé est `0x04`; aucun dialogue, latch, départ ou
+nouveau warp, fondu d'entrée encore non stabilisé. Aucun effet
+actif ou opcode audio, pas de lecteur sonore attaché ni changement
+d'état BGM. Flags globaux et locaux, inventaire, table de cartes et
+flags de portails inchangés; aucune écriture de cellule. Le banc
+s'arrête au premier tick verrouillé, sans avancer le script
+d'un tick de plus, se diriger vers le coffre ou presser Carré.
+
+Build solution et **355 tests ciblés réussis**, dont le banc source
+252, les bancs 301/302 et 358/372, `PortalDetectionTests` et
+`ImmediateLocalDialogueTests` avec les sept exclusions. Les
+**49/56** références natives, dont 302/9 et 372/8, restent inchangées.
+**🧪 Hors preuve :** consommation réelle et entrée par `GameManager`,
+progression jusqu'à 252, suite ou franchissement de la gate
+`G0x0047`, accès à 253/7 et recette en jeu (audio/visuel compris).
+
 ## Reproduire sans publier le rapport brut
 
 Dans PowerShell, depuis le dépôt, désigner l’export autorisé. Les
