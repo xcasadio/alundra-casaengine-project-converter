@@ -15,6 +15,7 @@ using Alundra.Session;
 using Alundra.Tests.Audio;
 using Alundra.Tests.Support;
 using Alundra.Transitions;
+using CasaEngine.Framework.AI.Navigation;
 using CasaEngine.Framework.Assets;
 using CasaEngine.Framework.Assets.TileMap;
 using CasaEngine.Framework.Dialogue.Assets;
@@ -717,7 +718,11 @@ public sealed class Inoa372ChestQualificationTests
 
     [Fact]
     public void Map372DocumentedDestinationBoundsFirstTwoHeroContacts() =>
-        ReplayJessFirstDialogue(arc => BoundFirstRelay(arc, BoundHeroContacts));
+        ReplayJessFirstDialogue(arc => BoundFirstRelay(arc, run => BoundHeroContacts(run)));
+
+    [Fact]
+    public void Map372DocumentedDestinationBoundsJessSecondFlagRelay() =>
+        ReplayJessFirstDialogue(arc => BoundFirstRelay(arc, run => BoundHeroContacts(run, BoundSecondFlagRelay)));
 
     private static void ReplayJessFirstDialogue(Action<ArcRun>? continuation = null)
     {
@@ -1132,7 +1137,7 @@ public sealed class Inoa372ChestQualificationTests
         }
     }
 
-    private static void BoundHeroContacts(ArcRun arc)
+    private static void BoundHeroContacts(ArcRun arc, Action<ArcRun>? continuation = null)
     {
         const int one = 1 << 16, A = ScriptHelper.ProgramALoad, B = ScriptHelper.ProgramBMap, C = ScriptHelper.ProgramCTick;
         const uint east = 0x18, north = 0x10;
@@ -1195,7 +1200,8 @@ public sealed class Inoa372ChestQualificationTests
         Sweep(jess, jessController, jbox.X0, jbox.Y0, jbox.X1 + jessTurnX - j0.X, jbox.Y1);
 
         var trace = new List<(int Slot, int Pc, int Size)>();
-        arc.Runner.TraceSink += step =>
+        arc.Runner.TraceSink += RecordContacts;
+        void RecordContacts(EventTraceRecord step)
         {
             trace.Add((step.ProgramSlot, step.CodeIndex, step.Size));
             if (step.ProgramSlot == B && step.CodeIndex is 75 or 82)
@@ -1208,7 +1214,7 @@ public sealed class Inoa372ChestQualificationTests
                 Assert.Equal((216, 129 * one, (int)(234.5 * one)),
                     (step.State.Parameters[1], step.State.Parameters[2], step.State.Parameters[3]));
             }
-        };
+        }
         for (int sample = arc.Frame + 1; sample <= stop; sample++)
         {
             var h = Position(hero);
@@ -1304,6 +1310,8 @@ public sealed class Inoa372ChestQualificationTests
         Assert.Equal((EntityStatus.Normal, EntityStatus.Normal), (block5.Status, bouquet.Status));
         Assert.Equal(new[] { (A, 1), (B, 582), (C, 2326) },
             arc.Trace.GroupBy(i => i.Slot).OrderBy(g => g.Key).Select(g => (g.Key, g.Count())));
+        arc.Runner.TraceSink -= RecordContacts;
+        continuation?.Invoke(arc);
 
         static double Speed(EntityScriptProxy actor, uint direction, bool xAxis)
         {
@@ -1344,6 +1352,269 @@ public sealed class Inoa372ChestQualificationTests
             Assert.Equal((hitX != null, hitY != null), (motion.H1Curtailed, motion.H2Curtailed));
             Assert.Same(hitX?.OwnerEntity, motion.H1Obstacle);
             Assert.Same(hitY?.OwnerEntity, motion.H2Obstacle);
+        }
+    }
+
+    private static void BoundSecondFlagRelay(ArcRun arc)
+    {
+        const int one = 1 << 16, A = ScriptHelper.ProgramALoad, B = ScriptHelper.ProgramBMap, C = ScriptHelper.ProgramCTick;
+        const uint south = 0, north = 0x10, east = 0x18;
+        var export = DialogueTestAssets.FindExportRoot();
+        var (document, _) = DialogueTestAssets.LoadExportedMap(export, 372);
+        Assert.Equal(new[] { 0x35, 1, 0x80, 0, 0x05, 2, 0x80, 0x35, 2, 0x80 }, document.Codes[88..98]);
+        Assert.Equal(new[] { 0x24, 0x09, 0x18, 0x0b, 1, 0x30, 0, 0x1a, 0, 0x09, 0, 0x2e, 5, 0x06, 1, 0x80, 0x02, 0xa2, 0xff },
+            document.Codes[222..241]);
+        Assert.Equal(new[] { 0x0d, 0x81, 1, 0x39 }, document.Codes[201..205]);
+
+        var hero = arc.Hero;
+        var jess = Assert.IsType<EntityScriptProxy>(arc.EntityByRecord(0));
+        var block5 = Assert.IsType<EntityScriptProxy>(arc.EntityByRecord(5));
+        var bouquet = Assert.IsType<EntityScriptProxy>(arc.EntityByRecord(6));
+        var controller = Assert.IsType<CharacterControllerComponent>(jess.Controller);
+        var field = Assert.IsType<CellsCollisionField>(arc.RealWorld?.CollisionField);
+        var host = (IScriptHost)arc.Proxy;
+        var state = ArcRun.State;
+        var director = DialogueDirector.Instance;
+        int serial = director.OpenSerial;
+        var gameFlags = state.GameFlags.ToArray();
+        var temporaryFlags = state.TemporaryFlags.ToArray();
+        var portalFlags = host.Portals.Select(portal => portal.Flags).ToArray();
+        var initial = arc.Entities.ToHashSet();
+        var effects = Assert.IsType<EffectStage>(arc.Proxy.EffectStage).Reservoir;
+        var writes = new List<int>();
+        var cellStore = Assert.IsType<CellStore>(arc.Proxy.CellMutator);
+        cellStore.CellsMutated += writes.AddRange;
+        Assert.Equal((562, 2u), (arc.Frame, temporaryFlags[0] & 7));
+        Assert.Null(arc.EntityByRecord(3));
+        Assert.Null(arc.EntityByRecord(4));
+        Assert.Equal((168d, 80d, 16d, 192d, 96d, 48d), Bounds(block5));
+        Assert.Equal((0x40u, 3f), (controller.Settings.WalkabilityMask, controller.Settings.StepHeight));
+        var mapAsset = Assert.IsType<DialogueAsset>(arc.Runner.MapDialogueAsset);
+        Assert.True(mapAsset.TryGetLineText("line:M372_S001_p0", out var rawPage));
+        var firstPage = DialogueCapturePresenter.ToFont3Text(YarnLineTextParser.Parse(rawPage));
+        Assert.False(string.IsNullOrEmpty(firstPage));
+
+        var anim = Assert.IsAssignableFrom<IReadOnlyDictionary<int, AnimSetEntry>>(jess.AnimSetsByAnim);
+        Assert.Equal((128, 1, 0, 0), ((int)anim[1].Speed, (int)anim[1].Acceleration, (int)anim[0].Speed, (int)anim[0].Acceleration));
+        double northSpeed = -AnimationTables.OffsetYList[north] * anim[1].Speed / (double)one;
+        double eastSpeed = AnimationTables.OffsetXList[east] * anim[1].Speed / (double)one;
+        double southSpeed = AnimationTables.OffsetYList[south] * anim[1].Speed / (double)one;
+        Assert.Equal((1d, 1.5d, 1d), (northSpeed, eastSpeed, southSpeed));
+        var start = Position(jess);
+        var box = Bounds(jess);
+        const int ledgeY = 128;
+        double contactY = start.Y + ledgeY - box.Y0;
+        int northContact = arc.Frame + (int)Math.Ceiling((start.Y - contactY) / northSpeed) + 1;
+        int turn = northContact + 1;
+        double angledEast = Math.Min(AnimationTables.OffsetXList[east - 1], AnimationTables.OffsetXList[east + 1])
+            * anim[1].Speed / (double)one;
+        int eastBudget = 1 + (int)Math.Ceiling((48 - eastSpeed / 2) / angledEast);
+        // Half-step acceleration bounds the cumulative X speed deficit by the initial gap plus fixed-point rounding.
+        Assert.True(eastSpeed / 2 + eastBudget * angledEast - (angledEast - eastSpeed / 2) - eastBudget / (double)one >= 48);
+        int clearFlag = turn + eastBudget + 1;
+        int stop = clearFlag + 2;
+        bool reachedRadius = false;
+        Assert.Equal((135d, 596, 597, 34), (contactY, northContact, turn, eastBudget));
+        CheckSweep(box.X0, ledgeY - northSpeed, box.X1, box.Y1, touchesLedge: true);
+
+        var trace = new List<(int Slot, int Pc, int Size)>();
+        arc.Runner.TraceSink += RecordRelay;
+        void RecordRelay(EventTraceRecord step)
+        {
+            trace.Add((step.ProgramSlot, step.CodeIndex, step.Size));
+            uint flags = state.TemporaryFlags[0] & 7;
+            if (step.ProgramSlot == B && step.CodeIndex == 88)
+            {
+                Assert.Equal((step.Size == 0 ? 2u : 0u), flags);
+            }
+            if (step.ProgramSlot == B && step.CodeIndex == 95)
+            {
+                Assert.Equal((0, 4u), (step.Size, flags));
+            }
+            if (step.ProgramSlot == C && step.CodeIndex == 222)
+            {
+                Assert.Equal(jess.ForceAdjusted == 0 ? 0 : 1, step.Size);
+            }
+            if (step.ProgramSlot == C && step.CodeIndex == 225)
+            {
+                Assert.Same(jess.EventProgramState, step.State);
+                Assert.Equal((225, (int)(start.X * one), (int)(contactY * one)),
+                    (step.State.Parameters[1], step.State.Parameters[2], step.State.Parameters[3]));
+            }
+            if (step.ProgramSlot == C && step.CodeIndex is 233 or 235 or 201)
+            {
+                Assert.Equal(step.CodeIndex switch { 233 => 2u, 235 => 0u, _ => 4u }, flags);
+            }
+        }
+        int? navigationAttempt = null;
+        Point[] waypoints = [];
+        var terrainContacts = new List<(int Sample, float Requested, float Actual)>();
+        for (int sample = arc.Frame + 1; sample <= stop; sample++)
+        {
+            var before = Position(jess);
+            if (sample > turn && !reachedRadius && before.X - start.X >= 48)
+            {
+                clearFlag = sample;
+                stop = sample + 2;
+                reachedRadius = true;
+            }
+            Assert.True(sample != clearFlag || reachedRadius, $"Jess did not reach 48 px within {eastBudget} east ticks");
+            if (sample == turn + 1)
+            {
+                var grid = Assert.IsType<NavigationGrid2D>(arc.Proxy.NavigationGrid);
+                Assert.True(grid.TryFindPath(grid.GetWorldPosition(6, 8), grid.GetWorldPosition(9, 8), new NavigationQuery(), out var path));
+                waypoints = path.Points.Select(WaypointPixels).ToArray();
+                Assert.Equal(new[] { new Point(156, 136), new Point(180, 136), new Point(204, 136), new Point(228, 136) }, waypoints);
+            }
+
+            uint direction = sample switch
+            {
+                _ when sample < turn => north,
+                _ when sample == turn => east,
+                _ when sample < clearFlag => NextEastDirection(waypoints),
+                _ => south
+            };
+            var (dx, requestY) = sample <= clearFlag ? MovingStep(direction) : (0d, 0d);
+            var currentBox = Bounds(jess);
+            double left = currentBox.X0 + dx;
+            double right = currentBox.X1 + dx;
+            bool touchesLedge = requestY < 0 && currentBox.Y0 + requestY < ledgeY && left >= 144 && right <= 168;
+            double dy = touchesLedge ? Math.Max(requestY, ledgeY - currentBox.Y0) : requestY;
+            // Preflight H1 first, then H2 from the shifted box, as the live controller does.
+            CheckSweep(currentBox.X0, currentBox.Y0, right, currentBox.Y1);
+            CheckSweep(left, currentBox.Y0 + Math.Min(0, requestY), right,
+                currentBox.Y1 + Math.Max(0, requestY), touchesLedge);
+            (int, int, int)[] map = sample switch
+            {
+                _ when sample <= clearFlag => [(B, 88, 0)],
+                _ when sample == clearFlag + 1 => [(B, 88, 3), (B, 91, 1)],
+                _ => [(B, 92, 3), (B, 95, 0)]
+            };
+            (int, int, int)[] npc = sample switch
+            {
+                _ when sample < turn => [(C, 222, 0)],
+                _ when sample == turn => [(C, 222, 1), (C, 223, 2), (C, 225, 0)],
+                _ when sample < clearFlag => [(C, 225, 0)],
+                _ when sample == clearFlag => [(C, 225, 4), (C, 229, 2), (C, 231, 2), (C, 233, 2), (C, 235, 3), (C, 238, -94), (C, 144, 0)],
+                _ when sample == clearFlag + 1 => [(C, 144, 0)],
+                _ => [(C, 144, 2), (C, 146, 5), (C, 151, 5), (C, 156, 45), (C, 201, 3), (C, 204, 0)]
+            };
+
+            trace.Clear();
+            arc.OneFrame();
+            if (jess.WalkDetourAttempted && navigationAttempt == null)
+            {
+                var path = Assert.IsType<NavigationPath>(jess.WalkDetourPath);
+                Assert.Equal(waypoints, path.Points.Select(WaypointPixels));
+                navigationAttempt = sample;
+            }
+            Assert.Equal((0u, 0u), (state.TickPad.ButtonsHold, state.TickPad.ButtonsJustPressed));
+            Assert.True((before.X + dx, before.Y + dy, before.Z) == Position(jess),
+                $"Jess at {sample}: before {before}, expected {(before.X + dx, before.Y + dy, before.Z)}, measured {Position(jess)}; "
+                + $"H2 {controller.LastContact.RequestedH2Amount}/{controller.LastContact.ActualH2Amount}, direction {jess.TargetDirection}, nav={arc.Proxy.NavigationGrid != null}");
+            var motion = controller.LastContact;
+            Assert.Equal((dx, dx, requestY, dy),
+                (motion.RequestedH1Amount, motion.ActualH1Amount, motion.RequestedH2Amount, motion.ActualH2Amount));
+            Assert.Equal((false, requestY != dy), (motion.H1Curtailed, motion.H2Curtailed));
+            if (motion.H2Curtailed)
+            {
+                terrainContacts.Add((sample, motion.RequestedH2Amount, motion.ActualH2Amount));
+            }
+            Assert.Null(motion.H1Obstacle);
+            Assert.Null(motion.H2Obstacle);
+            Assert.Null(jess.XCollisionEntity);
+            Assert.Equal(requestY == dy ? 0 : 1, jess.ForceAdjusted);
+            Assert.Equal(direction, jess.CurrentDirection);
+            Assert.Equal(map.Concat(npc).Concat(new[] { (C, 280, 0), (C, 304, 0), (C, 329, 0) }), trace);
+            Assert.Equal((205d, 182.1875d, 16d), Position(hero));
+            Assert.Equal((0, 0, north, 0u), (hero.ForceX, hero.ForceY, hero.CurrentDirection, hero.CurrentAnimationId));
+            Assert.True(arc.Entities.ToHashSet().SetEquals(initial.Where(actor => actor != block5 || sample <= clearFlag)));
+            Assert.Equal(sample < clearFlag ? EntityStatus.Normal : sample == clearFlag ? EntityStatus.FlagToDestroy : EntityStatus.Destroyed,
+                block5.Status);
+            Assert.Same(bouquet, arc.EntityByRecord(6));
+            Assert.Equal(Control.ControlLocked | (sample == stop ? Control.MessageBox : 0u), state.PlayerControlFlags);
+            Assert.Equal(serial + (sample == stop ? 1 : 0), director.OpenSerial);
+            Assert.Equal(sample == stop, director.IsOpen);
+            Assert.Null(state.InteractLatchEntity);
+            Assert.False(WarpDirector.Instance.HasPendingArrival);
+            Assert.False(WarpDirector.Instance.IsTransitionInProgress);
+            Assert.Equal(gameFlags, state.GameFlags);
+            if (sample == clearFlag)
+            {
+                temporaryFlags[0] &= ~2u;
+            }
+            if (sample == stop)
+            {
+                temporaryFlags[0] |= 4;
+            }
+            Assert.Equal(temporaryFlags, state.TemporaryFlags);
+            Assert.Equal(portalFlags, host.Portals.Select(portal => portal.Flags));
+            Assert.Empty(effects.ActiveSlots);
+            Assert.Empty(writes);
+        }
+
+        arc.Runner.TraceSink -= RecordRelay;
+        cellStore.CellsMutated -= writes.AddRange;
+        Assert.Equal(new[] { (596, -1f, 0f), (597, -0.5f, 0f) }, terrainContacts);
+        Assert.Equal((598, 630, 632), (navigationAttempt, clearFlag, arc.Frame));
+        Assert.Equal((203.97802734375d, 135.646484375d, 16d), Position(jess));
+        Assert.Equal((south, 0u, 0, 0), (jess.CurrentDirection, jess.CurrentAnimationId, jess.ForceX, jess.ForceY));
+        Assert.Equal((4, 0), (director.PageCountForTests, director.PageIndexForTests));
+        Assert.Equal(firstPage, director.CurrentLineForTests?.Text);
+        Assert.Equal(new[] { (A, 1), (B, 654), (C, 2619) },
+            arc.Trace.GroupBy(i => i.Slot).OrderBy(g => g.Key).Select(g => (g.Key, g.Count())));
+
+        static Point WaypointPixels(Vector3 p) => new((int)p.X * 24 + 12, (int)p.Z * 16 + 8);
+
+        uint NextEastDirection(Point[] path)
+        {
+            int index = jess.WalkDetourPath?.CurrentPointIndex ?? 0;
+            Assert.InRange(index, 0, path.Length - 1);
+            var point = path[index];
+            var (x, y, _) = Position(jess);
+            double dx = point.X - x, dy = point.Y - y;
+            if (dx * dx + dy * dy <= 64)
+            {
+                Assert.True(++index < path.Length, "navigation finished before the east walk reached its threshold");
+                point = path[index];
+            }
+            uint next = ScriptHelper.GetDirectionToTarget((point.X * one) - jess.PosX, (point.Y * one) - jess.PosY);
+            Assert.InRange(next, east - 1, east + 1);
+            return next;
+        }
+
+        (double X, double Y) MovingStep(uint direction)
+        {
+            if (direction == jess.CurrentDirection)
+            {
+                return (ScriptedMotion.IncrementForce(jess.ForceX, jess.TargetForceX, jess.ForceStepX) / (double)one,
+                    ScriptedMotion.IncrementForce(jess.ForceY, jess.TargetForceY, jess.ForceStepY) / (double)one);
+            }
+
+            int x = AnimationTables.OffsetXList[direction] * anim[1].Speed;
+            int y = AnimationTables.OffsetYList[direction] * anim[1].Speed;
+            return (ScriptedMotion.IncrementForce(jess.ForceX, x, Math.Abs(x - jess.ForceX) >> 1) / (double)one,
+                ScriptedMotion.IncrementForce(jess.ForceY, y, Math.Abs(y - jess.ForceY) >> 1) / (double)one);
+        }
+
+        void CheckSweep(double left, double top, double right, double bottom, bool touchesLedge = false)
+        {
+            for (int px = (int)left; px < right; px++)
+            for (int py = (int)top; py < bottom; py++)
+            {
+                var point = new Vector3((float)Math.Max(px, left), (float)Math.Max(py, top), 16 + controller.Settings.StepHeight);
+                bool raised = touchesLedge && point.Y < ledgeY;
+                Assert.True(field.TrySampleGround(point, float.MaxValue, controller.Settings.WalkabilityMask, out var ground));
+                Assert.Equal((raised ? 32f : 16f, Vector3.UnitZ, raised ? 2 : 1, raised ? 1 : 0),
+                    (ground.GroundHeight, ground.Normal, field.SampleRawCellHeight(point), field.SampleRawWalkability(point)));
+                Assert.True(ground.IsWalkable);
+            }
+            foreach (var actor in host.Collidables.Where(actor => actor != jess))
+            {
+                var other = Bounds(actor);
+                Assert.False(other.X0 < right && other.X1 > left && other.Y0 < bottom && other.Y1 > top
+                    && other.Z0 < box.Z1 && other.Z1 > box.Z0, $"record {actor.EntityRefId} overlaps Jess's sweep at {arc.Frame}");
+            }
         }
     }
 

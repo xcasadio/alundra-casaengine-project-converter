@@ -1497,6 +1497,13 @@ Faire du `.yarn` la seule source d'auteur des dialogues et remplacer les événe
 - Conserver les six bancs et les neuf exclusions. Build et sélection ciblée, un commit tests/plan/index/census sans port ni push ; recette en jeu séparée.
 - Validation : les blocs 3 et 4 annulent respectivement le pas est à 509 et le pas nord à 560 ; `@75/@82` rendent 1 aux ticks suivants. Arrêt à 562 sur la première suspension `B @88`, `T0x8001` et verrou `0x04` maintenus ; Jess reste dans `C @222`. Build et 340 tests ciblés réussis ; [bornes et recette en jeu en attente](../../docs/event-entry-census.md#t22181--deux-contacts-du-héros-jusquà-la-première-attente-b-88).
 
+#### 🧪 T2.2.182 — Borner la sortie de C @222 et la première attente B @95
+
+- Départ `7a0ab9d9`. Rejouer les 562 échantillons de la seule reconstruction `(132,296,16)` sans seed, puis exclusivement au neutre.
+- Décoder `C @222` jusqu'à l'effacement de `T0x8001` et `B @88` jusqu'à `@95`. Mesurer les balayages live, le contact, les gardes et l'ordre des effets ; arrêter à la première borne non qualifiée ou à la première suspension de `@95`, sans reprise ni fermeture de dialogue.
+- Préserver les sept bancs et les neuf exclusions. Build et sélection ciblée, un commit tests/plan/index/census sans port ni push ; recette en jeu séparée.
+- Validation : le ressaut annule H2 à 596, puis `C @222` rend 1 à 597. La marche est avec navigation live atteint le seuil à 630 ; C marque le bloc 5 et efface `T0x8001`, avant le recyclage à 631. Arrêt à 632 : `B @95` suspend sur `T0x8002`, puis `C @201` ouvre `M372_S001` et `@204` suspend sous `0x14`, sans reprise ni fermeture. Build et 341 tests ciblés réussis ; [bornes et vraie arrivée depuis 186 non exercée](../../docs/event-entry-census.md#t22182--contact-de-jess-et-première-attente-b-95).
+
 ### ⏳ T2.3 — Porter les comportements IA restants par famille
 
 - Objectif : remplacer la part d'IA qui dépend encore des programmes PSX, sans réécrire les handlers natifs qui conviennent.

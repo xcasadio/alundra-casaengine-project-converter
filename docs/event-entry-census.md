@@ -11077,6 +11077,73 @@ bancs 372 précédents, les bancs 19/19 et 19/20 et les neuf
 exclusions exactes (372/8 et 358/12 inclus). Aucun port ni
 changement de production ; **recette en jeu en attente (🧪)**.
 
+## T2.2.182 : contact de Jess et première attente B @95
+
+`Map372DocumentedDestinationBoundsJessSecondFlagRelay` rejoue
+les 562 échantillons et les assertions de T2.2.181 avant de
+continuer au neutre à 50 Hz. Le banc reconstruit uniquement
+`(132,296,16)` dans un `ArcRun` neuf sans seed ; ni le trajet
+depuis 186, ni la consommation de cette arrivée par
+`GameManager`, ni les flags à la vraie entrée ne sont validés.
+
+`24 @222` lit `ForceAdjusted` avant la physique. `09 18 @223`
+oriente Jess à l'est ; `0B 01 30 00 @225` mémorise le centre
+`(154.5,135)`, demande l'animation 1 et attend un déplacement
+absolu tronqué d'au moins 48 px sur un axe. À la sortie,
+`@229` demande l'arrêt, `@231` oriente au sud, `@233` marque
+le bloc 5 pour destruction, `@235` efface `T0x8001` et `@238`
+revient de 94 octets vers l'attente `@144`. Côté carte,
+`35 01 80 @88` attend l'effacement ; `@91` cède le tick,
+`05 02 80 @92` pose `T0x8002` et `35 02 80 @95` attend son
+effacement. Dans le même tick, C atteint `0D 81 01 @201`
+(message local `M372_S001`, mode 1), puis suspend à `39 @204`.
+
+Le balayage nord de Jess couvre `X [144.5,164.5)`, `Y [127,175)`
+et `Z [16,48)`. Avec le masque `0x40` et une hauteur de marche
+de 3, le sol à Z16 est praticable ; au nord de Y128, la marche
+à Z32 (hauteur brute 2, marchabilité brute 1) reste autorisée
+par le masque mais trop haute de 16 px. Le bloc 5 est hors
+du balayage ; aucun volume d'acteur ne le recoupe. À `-1 px/tick`,
+le budget nord est de 33 pas jusqu'à Y135, un pas annulé et
+un tick de lecture de la garde. Le test vérifie les volumes
+et le sol live avant chaque déplacement, H1 puis H2.
+
+Le demi-pas du virage vaut `+0.75 px` sur X ; le cap est donne
+`1.5 px/tick` en X. Le résidu nord annulé sur le virage entraîne
+la navigation automatique de `@225` au tick suivant, sans
+injection : la grille live donne les centres `(156,136)`,
+`(180,136)`, `(204,136)`, `(228,136)`. Le banc contrôle les
+caps `0x17–0x19`, avec une vitesse cible est d'au moins
+`1.470703125 px/tick` et une composante Y d'au plus
+`0.1953125 px/tick` en valeur absolue. La borne est de 34 pas
+après le demi-pas (accélération par demi-écart comprise),
+puis lecture du seuil et jusqu'à deux ticks de relais.
+
+| Échantillon | Observation |
+|---|---|
+| 595–596 | La boîte atteint le bord Y128 à l'ancre Y135 ; H2 demande ensuite `-1 px` et avance de 0. Le rapport H2 est écourté sans propriétaire d'entité et `XCollisionEntity` reste nul : le ressaut est la cause de `ForceAdjusted = 1`. |
+| 597 | B attend encore. `C @222` rend 1, `@223` tourne à l'est et `@225` suspend. H1 fait `+0.75 px` ; sur le même ressaut, H2 demande `-0.5 px` et avance de 0, maintenant `ForceAdjusted = 1`. |
+| 598 | `@225` reste suspendu et engage son chemin de grille live ; aucun nouvel ajustement physique. |
+| 630 | B voit toujours `T0x8001`. C franchit le seuil est, rend 4 à `@225`, marque le bloc 5 `FlagToDestroy` et efface `T0x8001`. `@144` suspend ; le pas résiduel du virage vers le sud est libre. |
+| 631 | `B @88` rend 3 puis `@91` cède. Le bloc 5 est recyclé avant C, qui reste suspendu à `@144`. |
+| 632 | B pose `T0x8002` puis suspend pour la première fois à `@95`. Après B, `C @144` rend 2, `@146/@151` avancent et `@156` saute à `@201`. La première page `line:M372_S001_p0` est ouverte, `@204` suspend. Aucun tick de reprise ou de fermeture ; les trois autres pages ne sont pas jouées. |
+
+Après ces **70 ticks neutres**, le héros reste immobile au nord
+à `(205,182.1875,16)` et Jess est à
+`(203.97802734375,135.646484375,16)`, immobile au sud.
+Verrou final `0x14` (contrôle `0x04`, message `0x10`).
+Le bouquet 6 reste présent ; pas d'autre naissance ou retrait.
+`C @280/@304/@329` restent suspendus. La trace complète contient
+**3 274 instructions : un A, 654 B et 2 619 C**, aucun F.
+Aucune mutation de flag persistant, de portail ou de cellule,
+aucun effet visuel actif, latch, départ ou arrivée en attente
+observés.
+
+Build solution et **341 tests ciblés réussis**, dont les sept
+bancs 372 précédents, les bancs 19/19 et 19/20 et les neuf
+exclusions exactes (372/8 et 358/12 inclus). Aucun port ni
+changement de production ; **recette en jeu en attente (🧪)**.
+
 ## Reproduire sans publier le rapport brut
 
 Dans PowerShell, depuis le dépôt, désigner l’export autorisé. Les
