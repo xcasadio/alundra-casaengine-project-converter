@@ -1793,6 +1793,13 @@ Faire du `.yarn` la seule source d'auteur des dialogues et remplacer les événe
 - Préserver permanents et exclusions, sans poursuivre la nouvelle marche, coffre, vrai chargement, activation, changement de production ou push. Un commit tests/census/plan/index, build et sélection ciblée.
 - Validation : build et 377 tests ciblés réussis. Borne de 765 ticks à 50 Hz, 695 joués et deux fronts Carré isolés. Fermeture déclenchée à 1036, effective à 1054; `@254` reprend sur ce même tick, `@255` suspend avec animation 1 vers le sud, forces et déplacement nuls. Aucun tick suivant. [Mesures et limites](../../docs/event-entry-census.md#t22221--première-fermeture-et-reprise-de-jess-en-249).
 
+#### 🧪 T2.2.222 — Borner les 16 derniers pixels sud de Jess en 249
+
+- Départ `bcb8a4c3`. Préserver les onze bancs, rejouer jusqu'à 1054 et vérifier `@255/@259/@261`, le balayage des deux volumes et les dépendances.
+- Au plus 22 neutres. Arrêter au premier retour de `@255` ou à la première interruption; l'écrêtage par 5 ne permet de continuer qu'avec progression et appui. Mesurer la première physique, le seuil, les forces et les effets du tick terminal.
+- Préserver permanents et exclusions, sans poursuivre le nouveau jalon, coffre, vrai chargement, activation, changement de production ou push. Un commit tests/census/plan/index, build et sélection ciblée.
+- Validation : build et 378 tests ciblés réussis. En 18 neutres, premier demi-pas à 1055, seuil physique à 1071, retour de `@255` à 1072. `@259` donne Idle, `@261` suspend à PC 262; Jess termine à Y186,5 après un pas de 1 px sans écrêtage, même sous Idle. Aucun tick suivant. [Mesures et limites](../../docs/event-entry-census.md#t22222--fin-de-la-marche-sud-de-jess-en-249).
+
 ### ⏳ T2.3 — Porter les comportements IA restants par famille
 
 - Objectif : remplacer la part d'IA qui dépend encore des programmes PSX, sans réécrire les handlers natifs qui conviennent.

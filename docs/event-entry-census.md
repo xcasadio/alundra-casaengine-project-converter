@@ -13731,6 +13731,69 @@ de scène et déverrouillage, coffre 249/6 (toujours exclu),
 vrai chargement, inventaire hérité, audio, visuel, revisite
 et sauvegarde. Aucun changement de production.
 
+## T2.2.222 : fin de la marche sud de Jess en 249
+
+Le douzième banc conserve les onze précédents et rejoue
+jusqu'à 1054. `M249_S000` est fermée, le héros reste
+immobile à `(339,1875;222,875;16)` sous `0x04`, `G0x01E0`
+posé. Jess, au sud et en animation 1, est à
+`(337,125;169;16)` sans force. Le record 5 est lié à
+`(337;185;36)`.
+
+**Avant le pad.** `0B 01 10 00 @255` attend un écart entier
+d'au moins 16 px sur l'un des axes depuis `(337,125;169)`.
+Si l'attente avance, `1A 00 @259` demande Idle puis
+`00 @261` suspend à **PC 262**. `2E 05 @262` est hors
+jalon et n'est pas joué. Aucun des chemins exécutés ni le
+suivi C ne lit l'inventaire; les objets de 248 ne sont pas
+hérités par ce banc de destination.
+
+**Balayage sondé.** Les deux masques sont `0x40`. La bande
+de Jess couvre `X [327;348) × Y [162;194) × Z [16;48)`,
+celle de 5 `X [325;350) × Y [177;211) × Z [36;52)`. La
+marge couvre le dépassement du seuil par un pas de 1 px et
+le pas du tick où B lit le seuil. Sol à Z16, normale `+Z`,
+terrain walkable pour Jess, propriété de sol 0, ni portail
+ni tiers. Jess garde l'appui à Z16; 5 reste à Z36 sans
+gravité ni appui logique.
+
+| Échantillon (trace) | B avant physique | Jess après physique | H1 demandé/réalisé ; H2 demandé/réalisé |
+|---|---|---|---|
+| 1055 (1054), première physique utile | Y169, écart 0 | Y169,5 | `0/0 ; +0,5/+0,5` |
+| 1056 (1055) | Y169,5, écart entier 0 | Y170,5 | `0/0 ; +1/+1` |
+| 1071 (1070), seuil géométrique | Y184,5, écart entier 15 | Y185,5 | `0/0 ; +1/+1` |
+| **1072 (1071), 18e neutre** | **Y185,5, écart entier 16** : retour, Idle, **PC 262** | **Y186,5** | **`0/0 ; +1/+1`** |
+
+`ForceY/FinalForceY` passent à `32768` en 16.16 au premier
+tick, puis à `65536`; elles gardent cette valeur au tick
+terminal malgré Idle courant et cible (`0/0`). Force X
+et `ForceAdjusted` avant/après restent nuls. Aucun écrêtage
+ou obstacle H2 ni `XCollisionEntity`. C garde le décalage
+`(0;16;20)` par rapport à la pose préphysique de Jess. Dès
+1056, `(337,125;185,5;36)` est écrit dans C puis restitué
+`(337;185;36)`; au dernier tick, `(337,125;201,5;36)` est
+restitué `(337;201;36)`. Les volumes resynchronisés ont
+une intersection de 0,5 px en Y au dernier échantillon,
+sans contact signalé par le contrôleur. H1/H2 et forces
+de 5 restent nuls.
+
+Les 17 premiers neutres exécutent **4 B puis 3 C**. Le
+dernier fait **6 B puis 3 C** : B `@255/@259/@261`,
+`FF @387`, `FF @427`, `FF @451`, puis C `@462/@452/@461`
+(PC 462). **128 instructions** ajoutées, aucun A/F, dialogue,
+naissance, warp, effet ni mutation de contrôle, de flag,
+d'inventaire, de cellule, de portail ou d'indicateur BGM.
+Le héros reste immobile et verrouillé; aucun tick après
+le `Break`.
+
+Build et **378 tests ciblés réussis**, incluant 248/249, les
+précédents, les permanents 253/7, 302/9 et 372/8 et les six
+exclusions (50/56 références natives inchangées).
+**🧪 Hors preuve :** `@262` et la suite de scène, arrêt
+physique après Idle, déverrouillage, coffre 249/6 (toujours
+exclu), vrai chargement, inventaire hérité, audio, visuel,
+revisite et sauvegarde. Aucun changement de production.
+
 ## Reproduire sans publier le rapport brut
 
 Dans PowerShell, depuis le dépôt, désigner l’export autorisé. Les
