@@ -1947,6 +1947,13 @@ Faire du `.yarn` la seule source d'auteur des dialogues et remplacer les événe
 - Conserver les 31 bancs et gardes permanentes, vérifier les cinq exclusions exactes et le census attendu des 483 cartes, 51/56 natifs. Build et sélection ciblée, un commit sans lancement du jeu ni push.
 - Validation : 3 696 états et 16 680 instructions identiques hors de la seule paire F legacy au tick 3226 ; non-rotation hors axe et latch libéré au premier Bas à 3695. Build et 398 tests ciblés réussis ; 483 cartes sans diagnostic, 51/56 natifs et cinq exclusions. Vrai chargement, audio, visuel, autres branches, revisite et sauvegarde restent à tester. [Census et limites](../../docs/event-entry-census.md#t22243--seul-le-f-du-coffre-2496-devient-natif).
 
+#### 🧪 T2.2.244 — Borner la demande du portail nord 297/0 vers 298
+
+- Départ `750576a2`. Vérifier sur l'export 297 la provenance de T2.2.190, la résolution de 298, l'ancre, le masque, le sol et le corridor du portail nord, sans transposer les mesures des autres cartes.
+- Monter uniquement 297 dans `ArcRun`, sans bottes, seed, remappage ni autre pose. Mesurer B et les effets au neutre, puis au plus huit Haut si le corridor et le contrôle le permettent. Arrêter au premier warp, obstacle, verrou, sortie sans prise ou fin de borne.
+- Build et sélection ciblée avec les permanents 249/6, 253/7, 302/9, 372/8 et les cinq exclusions. Aucun chargement de 298, contournement de la boutique, changement de production, lancement du jeu ni push.
+- Validation : cinq racines B et quatre effets à l'ancre ; premier warp au deuxième Haut à `(732;423;160)`, requête 298 en attente sans passage au `GameManager`. Build et 399 tests ciblés réussis ; 14 références sur 297 sans diagnostic. Chargement, boutique et recette en jeu hors preuve. [Mesures et limites](../../docs/event-entry-census.md#t22244--le-portail-nord-2970-demande-298).
+
 ### ⏳ T2.3 — Porter les comportements IA restants par famille
 
 - Objectif : remplacer la part d'IA qui dépend encore des programmes PSX, sans réécrire les handlers natifs qui conviennent.

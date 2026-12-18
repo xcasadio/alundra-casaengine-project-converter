@@ -14980,6 +14980,77 @@ exclusions.
 audio audible, rendu visuel, autres branches, revisite,
 sauvegarde et rechargement. Aucun autre port n'est activé.
 
+## T2.2.244 : le portail nord 297/0 demande 298
+
+[T2.2.190](#t22190--quatre-coffres-exclus-comparés-sur-export)
+identifie la source ; le banc
+`Map297NorthPortalStopsAtTheFirstWarpOrObstacleFromTheExportedCenter`
+monte uniquement `Inoa (destroyed)-297` avec les préfabriqués
+et le contrôleur réels, sans bottes, seed de progression,
+remappage ni déplacement de l'ancre. Les données et la trace
+ci-dessous sont celles de 297, pas celles de 248/252/301.
+
+**Avant le pad.** `world-index.json` résout 297 et 298 vers
+deux fichiers distincts. Dans `map_297.json`, `Portals/0`
+couvre uniquement `(30,26)` (`Flags=0x5001`) et vise
+`298/(5,18,0)`. Haut vaut `0x1000`, avec un indice de prise
+et d'arrivée de 1 et une direction `0x10`. La table
+de résolution reste à `297 → 297`, `298 → 298`. L'ancre
+`(732;424;160)` provient de la hauteur brute 10, pente
+`0x04`, marche 0, propriété `0x80`, sans pile de mur
+au centre. L'empreinte `[722;743) × [417;432) × [160;192)`
+est à Z160, normale `+Z`, masque `0x10041`, marche de 3 px.
+Le sol de portail reste plat sur la bande utile jusqu'à
+`Y=416`. Au nord, `(30,25)` a hauteur brute 16, pente
+`0x67`, propriété `0x10` et pile à l'offset 1200. En
+`Y=415`, la sonde mesure Z242..256 sous l'empreinte, au-delà
+de la marche possible. Les volumes des records 0, 1, 2 et
+13 ne recouvrent pas la bande ; la sonde d'entités reste
+libre jusqu'à la pose affleurante calculée à `Y=423`.
+
+**Scripts et effets à l'ancre.** Au neutre, les cinq zones
+globales B passent dans l'ordre `@84/@88/@92/@96/@132`.
+Les trois premières suspendent sur `00`. `B @96` exécute
+quatre `A2 @96/@104/@112/@120`, puis finit `@128`.
+Les quatre effets du record 0 (animation 0) sont à
+`(492;296;160)`, `(732;424;160)`, `(756;552;128)` et
+`(132;728;48)`, chacun avec `+1` en Z fixe 16.16. `B @132`
+saute à `FF @252` et `A @80` exécute `41`, puis `FF @83`.
+Aux deux Haut, les cinq B ne tracent plus que leurs fins
+`@85/@89/@93/@128/@252`. `C @288` attend toujours
+`T0x8002` (clair) ; `C @304` suspend au premier Haut puis
+appelle `@194` au deuxième. Le test de volume `AD` ne
+prend pas le retour conditionnel `@203`, la routine passe
+par `58 @204`, `5A @218` et `7D @221`. `31 @308` relance
+`@304` sur `T0x808C` clair. Aucun F, warp scripté, verrou,
+écriture de cellule, ni opcode inconnu ou dégradé.
+
+| Échantillon, à 50 Hz | Pad et arrêt |
+|---|---|
+| 1 | Neutre, centre inchangé, direction `0x00`, animation 0. Contrôle `0x00`, sol AND/OR `0x8000`, aucun latch, menu ni warp. |
+| 2 | Premier Haut : H2 `−0,8125` demandé et réalisé, position `(732;423,1875;160)`, direction `0x10`, animation 1. Pas de demande. |
+| 3 | Deuxième Haut tenu : H2 `−1,625` demandé, `−0,1875` réalisé, tronqué uniquement par le rebord. H1 nul, aucun obstacle d'entité. À `(732;423;160)`, même direction et animation, le portail 0 arme la première demande. Arrêt, **2 Haut sur 8**. |
+
+La demande en attente vise
+`Maps\Inoa\Inoa (inner, destroyed)-298\Inoa (inner, destroyed)-298.world` :
+`(132;296;0)`, animation `0x36`, direction `0x10`, effet de
+transition 0. Fondu non stabilisé, aucun chargement demandé
+au `GameManager`. Le héros reste sur le sol de 297 avec
+contrôle `0x00`. Inventaire initial inchangé (compteurs
+3, 35 et 51 à 1), flags globaux et temporaires nuls, mêmes
+acteurs, volumes, portails et effets. L'état BGM est inchangé
+et il n'y a pas de lecteur de son.
+
+Le recensement de 297 donne **14 références** (1 A, 5 B, 4 C
+et 4 F), sans diagnostic de compagnon ni de balayage.
+Build et **399 tests ciblés réussis**, dont les permanents
+249/6, 253/7, 302/9 et 372/8 et les cinq exclusions.
+Le sélecteur reste inchangé à **51/56 références natives**.
+
+**🧪 Hors preuve :** consommation de la demande, chargement
+de 298, état et hauteur d'arrivée, boutique et coffre 298/9,
+audio et recette en jeu. Aucun contournement ni activation.
+
 ## Reproduire sans publier le rapport brut
 
 Dans PowerShell, depuis le dépôt, désigner l’export autorisé. Les
