@@ -40,7 +40,7 @@ public sealed class Inoa249NorthArrivalQualificationTests(ITestOutputHelper outp
     {
         FirstNeutral, SecondNeutral, NorthLeg, EastLeg, SouthThreshold, LockedWalk, LockedNorth,
         JessWalk, JessTurn, JessSouth, JessMessage, JessLastSouth, JessLinkedRemoval, JessGloveMessage, JessGloveReturn,
-        JessPostGloveDelay, JessPostGloveMessage, JessBlockBirth, JessBlockForceWait
+        JessPostGloveDelay, JessPostGloveMessage, JessBlockBirth, JessBlockForceWait, JessBlockContact
     }
 
     [Fact]
@@ -100,9 +100,13 @@ public sealed class Inoa249NorthArrivalQualificationTests(ITestOutputHelper outp
     [Fact]
     public void Map249ReconstructedNorthArrivalBoundsBlockForceWait() => MeasureArrival(ArrivalStop.JessBlockForceWait);
 
+    [Fact]
+    public void Map249ReconstructedNorthArrivalStopsAtBlockContactWaitResume() => MeasureArrival(ArrivalStop.JessBlockContact);
+
     private void MeasureArrival(ArrivalStop stop)
     {
-        bool measureBlockForceWait = stop == ArrivalStop.JessBlockForceWait;
+        bool measureBlockContact = stop == ArrivalStop.JessBlockContact;
+        bool measureBlockForceWait = stop == ArrivalStop.JessBlockForceWait || measureBlockContact;
         if (measureBlockForceWait)
             stop = ArrivalStop.JessBlockBirth;
         const int one = 1 << 16, column = 5, row = 18, height = 1, z = height * 16;
@@ -2661,7 +2665,7 @@ public sealed class Inoa249NorthArrivalQualificationTests(ITestOutputHelper outp
 
                 void MeasureBlockForceWait(EntityScriptProxy block, EntityScriptProxy peer, short[] grantedInventory)
                 {
-                    const int start = 1900, bound = 64, waitPc = 296;
+                    const int start = 1900, bound = 64, contactBound = 24, waitPc = 296;
                     const float step = 2.4375f;
                     Assert.Equal(start, arc.Frame);
                     Assert.Equal(new[] { 0x24, 0x1A, 0, 0xBD, 0x3D, 0, 0x37, 0x14 }, document.Codes[waitPc..304]);
@@ -2748,18 +2752,23 @@ public sealed class Inoa249NorthArrivalQualificationTests(ITestOutputHelper outp
                     var peerBefore = Position(peer);
                     var peerOwner = Assert.IsType<CasaEngine.Framework.Scene.Entities.Entity>(peer.OwnerEntity);
                     var peerBody = Assert.IsType<CharacterControllerComponent>(peer.Controller);
-                    var readings = new List<(int Pc, int Size, int Flag, int Logic, int Opcode, int Result, int Return, int Marker, int Counter, bool Integrated)>();
+                    var readings = new List<(int Pc, int Size, int Flag, int Logic, int Opcode, int Result, int Return, int Marker, int Counter,
+                        bool Integrated, uint TargetAnimation)>();
                     arc.Runner.TraceSink += entry =>
                     {
                         if (entry.ProgramSlot != B || entry.State.Parameters[0] != rootPc)
                             return;
                         readings.Add((entry.State.CodeIndex, entry.Size, block.ForceAdjusted, hero.LogicEntity?.EntityRefId ?? -1, entry.State.Sp,
-                            entry.State.Result, entry.State._34, entry.State.Parameters[1], entry.State.Parameters[2], owner.World == world));
+                            entry.State.Result, entry.State._34, entry.State.Parameters[1], entry.State.Parameters[2], owner.World == world, block.TargetAnimationId));
                     };
                     int opening = dialogue.OpenSerial, pass = dialogue.PassCountForTests;
-                    for (int i = 1; i <= bound; ++i)
+                    int firstClip = 0, firstZero = 0, firstFlag = 0;
+                    for (int i = 1; i <= bound + (measureBlockContact ? contactBound : 0); ++i)
                     {
+                        if (i == bound + 1)
+                            ProbeContactBand();
                         int tick = arc.Frame, firstTrace = arc.Trace.Count;
+                        int beforeFlag = block.ForceAdjusted, beforeBlocks = block.EntityBlockCount;
                         readings.Clear();
                         linkedRan = false;
                         breakPcs.Clear();
@@ -2768,7 +2777,7 @@ public sealed class Inoa249NorthArrivalQualificationTests(ITestOutputHelper outp
 
                         var moved = Position(block);
                         var contact = body.LastContact;
-                        if (i == 1 || i == bound || IsBlocked(block, body) || readings.Count != 1)
+                        if (i == 1 || i == bound || i == bound + contactBound || IsBlocked(block, body) || readings.Count != 1)
                         {
                             output.WriteLine($"Sample {arc.Frame}: {before} -> {moved}, H1/H2 {Displacements(body)}, "
                                 + $"flag {block.ForceAdjusted}, force {block.ForceX}/{block.FinalForceX}, floor {block.FloorHeight / (double)one}, "
@@ -2807,28 +2816,122 @@ public sealed class Inoa249NorthArrivalQualificationTests(ITestOutputHelper outp
                         Assert.Empty(breakPcs);
                         AssertMapState(thresholdTaken: true, expectedInventory: grantedInventory);
 
-                        Assert.False(IsBlocked(block, body), $"Unexpected contact in the predicted clear band at {arc.Frame}: {Displacements(body)}.");
                         // The airborne support pass calls Move(0) after XY and resets the controller report.
                         Assert.Equal((0f, 0f, 0f, 0f), Displacements(body));
-                        Assert.Equal((-159744, 0, z * one), (block.LastTickDeltaX, block.LastTickDeltaY, block.FloorHeight));
-                        Assert.Equal(((double)(initial.X - i * step), (double)initial.Y, (double)initial.Z), moved);
+                        Assert.Equal((0, z * one), (block.LastTickDeltaY, block.FloorHeight));
+                        Assert.Equal(((double)initial.Y, (double)initial.Z), (moved.Y, moved.Z));
                         Assert.Equal(new Vector3((float)moved.X, (float)moved.Y, (float)moved.Z), root.Position);
-                        Assert.Equal((-159744, 0, 0, -159744, 0, 0, 0), (block.ForceX, block.ForceY, block.ForceZ,
-                            block.FinalForceX, block.FinalForceY, block.ForceAdjusted, block.CollidedWithEntityZ));
-                        Assert.Equal((8u, 8u, 3u, 3u, 0, false), (block.CurrentDirection, block.TargetDirection, block.CurrentAnimationId,
+                        Assert.Equal((-159744, 0, 0, -159744, 0, 0), (block.ForceX, block.ForceY, block.ForceZ,
+                            block.FinalForceX, block.FinalForceY, block.CollidedWithEntityZ));
+                        bool resumed = beforeFlag != 0;
+                        uint anim = resumed ? 0u : 3u;
+                        Assert.Equal((8u, 8u, anim, anim, 0, false), (block.CurrentDirection, block.TargetDirection, block.CurrentAnimationId,
                             block.TargetAnimationId, block.IsOnGround, body.IsGrounded));
                         Assert.Null(body.LastContact.GroundCollider);
                         Assert.Null(block.PlatformEntity);
                         Assert.Null(block.RidingEntity);
-                        Assert.Equal((waitPc, 0, 0, 2, 0x24, 1, 267, 0, 81, true), Assert.Single(readings));
+                        if (i < firstPeerStep)
+                        {
+                            Assert.False(IsBlocked(block, body), $"Unexpected contact before X132 at sample {arc.Frame}.");
+                            Assert.Equal(-159744, block.LastTickDeltaX);
+                            Assert.Equal(initial.X - i * step, moved.X);
+                            Assert.Equal(beforeBlocks, block.EntityBlockCount);
+                        }
+                        else
+                        {
+                            Assert.Same(peer, block.XCollisionEntity);
+                            Assert.Equal(beforeBlocks + 1, block.EntityBlockCount);
+                            Assert.Equal((132d, 254d, 48d), moved);
+                            Assert.Equal((120d, 246d, 48d, 144d, 262d, 80d), Bounds(block));
+                            Assert.Equal(i == firstPeerStep ? -147456 : 0, block.LastTickDeltaX);
+                            Assert.Equal(block.LastTickDeltaX / (double)one, moved.X - before.X);
+                            if (firstClip == 0)
+                                firstClip = arc.Frame;
+                            if (block.LastTickDeltaX == 0 && firstZero == 0)
+                                firstZero = arc.Frame;
+                            if (block.ForceAdjusted != 0 && firstFlag == 0)
+                                firstFlag = arc.Frame;
+                        }
+
+                        if (resumed)
+                        {
+                            Assert.Equal(new (int, int, int, int, int, int, int, int, int, bool, uint)[]
+                            {
+                                (waitPc, 1, 1, 2, 0x24, 1, 267, 0, 81, true, 3),
+                                (297, 2, 1, 2, 0x1A, 1, 267, 0, 81, true, 0),
+                                (299, 3, 1, 2, 0xBD, 1, 267, 0, 81, true, 0),
+                                (302, 0, 1, 2, 0x37, 1, 267, 302, 0, true, 0),
+                            }, readings);
+                        }
+                        else
+                            Assert.Equal((waitPc, 0, 0, 2, 0x24, 1, 267, 0, 81, true, 3u), Assert.Single(readings));
                         ArcInstruction[] expected =
                         [
                             new(tick, B, rootPc, waitPc, 0x24, EventTraceKind.Implemented),
+                            ..(resumed ? new ArcInstruction[]
+                            {
+                                new(tick, B, rootPc, 297, 0x1A, EventTraceKind.Implemented),
+                                new(tick, B, rootPc, 299, 0xBD, EventTraceKind.Degraded),
+                                new(tick, B, rootPc, 302, 0x37, EventTraceKind.Implemented),
+                            } : []),
                             new(tick, B, 380, 387, 0xFF, EventTraceKind.End),
                             new(tick, B, 388, 427, 0xFF, EventTraceKind.End),
                             new(tick, B, 428, 451, 0xFF, EventTraceKind.End),
                         ];
                         Assert.Equal(expected, arc.Trace.Skip(firstTrace));
+                        if (resumed)
+                            break;
+                    }
+
+                    if (measureBlockContact)
+                    {
+                        output.WriteLine($"Contact milestones: first clip {firstClip}, exact zero {firstZero}, physical flag {firstFlag}; stopped {arc.Frame}.");
+                        Assert.Equal((1984, 1985, 1985, 1986), (firstClip, firstZero, firstFlag, arc.Frame));
+                    }
+
+                    void ProbeContactBand()
+                    {
+                        Assert.Equal((1964, (180.5625d, 254d, 48d), (108d, 256d, 32d), -159744, 0),
+                            (arc.Frame, Position(block), Position(peer), block.ForceX, block.ForceAdjusted));
+                        Assert.Same(world, owner.World);
+                        Assert.Same(world, peerOwner.World);
+                        Assert.Same(block, arc.Proxy.EntityFollowedByCamera);
+                        Assert.Equal((0x40u, uint.MaxValue), (body.Settings.WalkabilityMask, channelMask));
+                        Assert.Equal((0x40u, uint.MaxValue), (peerBody.Settings.WalkabilityMask, peerBody.Settings.GetSweepChannelMask()));
+                        var peerCollision = Assert.IsType<CollisionComponent>(peerOwner.GetComponent<CollisionComponent>());
+                        var peerFixture = Assert.Single(peerCollision.Fixtures);
+                        Assert.Equal(box.Size, Assert.IsType<Box>(peerFixture.Shape).Size);
+                        Assert.Equal(offset, peerCollision.Position - peerOwner.RootComponent!.Position + peerFixture.LocalPosition);
+                        Assert.Equal((96d, 248d, 32d, 120d, 264d, 64d), Bounds(peer));
+
+                        var from = root.Position;
+                        var flush = new Vector3(132f, from.Y, from.Z);
+                        Assert.False(probe.TryFindObstacle(owner, flush, out _));
+                        Assert.True(probe.TryFindObstacle(owner, new Vector3(MathF.BitDecrement(flush.X), from.Y, from.Z), out var obstacle));
+                        Assert.Same(peerOwner, obstacle);
+                        Assert.False(physics.ShapeSweep(shape, Matrix.CreateTranslation(from), Matrix.CreateTranslation(flush),
+                            out _, channelMask, body.Settings.HitTriggers, collision));
+                        var fullEnd = from - Vector3.UnitX * (contactBound * step);
+                        if (physics.ShapeSweep(shape, Matrix.CreateTranslation(flush), Matrix.CreateTranslation(fullEnd),
+                            out var hit, channelMask, body.Settings.HitTriggers, collision))
+                            Assert.Same(peerCollision, hit.Collider);
+                        Assert.DoesNotContain(host.Collidables, actor =>
+                        {
+                            if (actor == block || actor == peer)
+                                return false;
+                            var other = Bounds(actor);
+                            return other.X0 < from.X + half.X && other.X1 > fullEnd.X - half.X && other.Y0 < extents.Y1 && other.Y1 > extents.Y0
+                                && other.Z0 < extents.Z1 && other.Z1 > extents.Z0;
+                        });
+                        for (int x = (int)MathF.Floor(from.X + half.X); x >= MathF.Floor(fullEnd.X - half.X); --x)
+                        for (int y = (int)extents.Y0; y < extents.Y1; ++y)
+                        {
+                            var point = new Vector3(x, y, reach);
+                            Assert.True(field.TrySampleGround(point, float.MaxValue, walkMask, out var sample));
+                            Assert.Equal((16f, Vector3.UnitZ, true), (sample.GroundHeight, sample.Normal, sample.IsWalkable));
+                            Assert.Null(PortalScanner.FindPortalAtTile(host.Portals, x / 24, y / 16));
+                            Assert.Equal(new[] { 1, 2, 3, 4 }, ZonesAt(x / 24, y / 16));
+                        }
                     }
 
                     IEnumerable<int> ZonesAt(int x, int y)

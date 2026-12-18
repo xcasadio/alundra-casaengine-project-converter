@@ -14188,6 +14188,66 @@ Build sans erreur et **385 tests ciblés réussis** : 248/249,
 permanents 253/7, 302/9 et 372/8 et six exclusions (50/56
 références natives inchangées). Statut **🧪**.
 
+## T2.2.230 : contact des blocs et reprise de `@296` en 249
+
+Le vingtième banc préserve les dix-neuf précédents et rejoue
+jusqu'à 1964 : 2 à `(180,5625;254;48)`, force ouest
+`−159744` en 16.16, cible caméra et logique de B; 3 à
+`(108;256;32)`. Les deux blocs sont intégrés, `ForceAdjusted=0`,
+et B attend à `@296`.
+
+**Sonde sur les blocs intégrés.** Les deux boîtes mesurent
+`24×16×32`, centrées à `+16` en Z, masque de cellules
+`0x40` et canaux de balayage `0xFFFFFFFF`. Les 24 pas
+autorisés donneraient X122,0625 sans obstacle. La bande
+du bloc 2 est `X [110,0625;192,5625) × Y [246;262) × Z [48;80)`.
+À Z51 (pied 48 + marche 3), terrain praticable Z16,
+normale `+Z`, sans portail ni tiers dans le volume. Elle
+reste dans les zones B 1–4, sélectionnées par la tuile
+inchangée du héros. Le balayage moteur est libre jusqu'à
+la racine X132 incluse. Le probe d'acteurs reste libre à
+X132 et désigne le record 3 dès `X=132−1/65536` : la face
+ouest de 2 entre dans l'empreinte de 3
+`[96;120) × [248;264) × [32;64)`.
+
+| Échantillon (trace) | B avant physique | Mesure physique du bloc 2 |
+|---|---|---|
+| 1965–1983 | `24 @296` lit 0, reste à 296 | 19 pas complets de `−2,4375 px`, de X180,5625 à X134,25; pas de propriétaire de contact. |
+| **1984 (1983)** | Lit 0, reste à 296 | Premier écrêtage : X134,25 → X132, `ΔX=−2,25 px` (`−147456` en 16.16). `XCollisionEntity=3`, `ForceAdjusted=0` car le pas avance. |
+| **1985 (1984)** | Lit encore 0, reste à 296 | Premier pas nul à X132, propriétaire 3. La physique pose pour la première fois `ForceAdjusted=1`. |
+| **1986 (1985)** | Lit 1 et avance à 297 | X132 inchangé, propriétaire 3 et `ForceAdjusted=1` en fin de tick; `ForceX=FinalForceX=−159744` malgré la nouvelle cible d'animation. |
+
+Au contact, la boîte de 2 est
+`[120;144) × [246;262) × [48;80)`. Le bloc 3 reste fixe;
+Y254 et Z48 de 2 ne changent pas, forces Y/Z nulles,
+plancher Z16 et aucun appui. L'appel `Move(0)` de la
+passe de support écrase H1/H2 en fin de tick, y compris
+au contact. Le delta réel, les empreintes, le propriétaire
+X (record 3) et le compteur de contacts incrémenté une fois
+par tick bloqué distinguent l'écrêtage et le pas nul.
+
+**Reprise et arrêt.** À 1986, les sept instructions B
+sont `24 @296` (taille retournée 1), `1A 00 @297`
+(demande d'animation 0), `BD 3D 00 @299` (demande de
+SFX 61, trace dégradée sans `SoundPlayer`), `37 14 @302`
+(suspension, marqueur 302, compteur 0), puis `FF @387/@427/@451`.
+Sur les ticks précédents, seuls `@296` et ces trois
+terminateurs tournent. Ni A, ni C. `_34=267`, `Result=1`;
+animation 0 validée en fin de tick, après la physique qui
+utilise encore l'animation 3. Suivi caméra et logique
+sur 2, héros et Jess fixes, gant 59 acquis, `G0x01E0`
+inchangé, contrôle `0x04`, aucun dialogue, naissance, warp,
+effet ou changement de cellule.
+
+Arrêt après 22 neutres sur la suspension à `@302`, sans
+tick suivant. Pas de sortie de l'attente de 20 ticks,
+de coffre, de chargement réel, d'activation du port, de
+lecture audio, de visuel ni de sauvegarde qualifiés.
+
+Build sans erreur et **386 tests ciblés réussis** : 248/249,
+permanents 253/7, 302/9 et 372/8 et six exclusions (50/56
+références natives inchangées). Statut **🧪**.
+
 ## Reproduire sans publier le rapport brut
 
 Dans PowerShell, depuis le dépôt, désigner l’export autorisé. Les
