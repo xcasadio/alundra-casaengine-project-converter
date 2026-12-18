@@ -31,7 +31,10 @@ namespace Alundra.Tests.Arcs;
 [Collection(MusicPlayerSingletonCollection.Name)]
 public sealed partial class Inoa253NorthArrivalQualificationTests(ITestOutputHelper output)
 {
-    private enum ArrivalStop { Lock, FirstMessage, SecondMessage, C0Wait, BSecondFlag, ThirdMessage, C0SecondRelay, ControlReturned, ChestApproach }
+    private enum ArrivalStop
+    {
+        Lock, FirstMessage, SecondMessage, C0Wait, BSecondFlag, ThirdMessage, C0SecondRelay, ControlReturned, ChestApproach, ChestLatchReleased,
+    }
 
     [Fact]
     public void Map253ReconstructedNorthArrivalStopsAtTheFirstLoadScriptLock() => RunNorthArrival(ArrivalStop.Lock);
@@ -60,6 +63,9 @@ public sealed partial class Inoa253NorthArrivalQualificationTests(ITestOutputHel
     [Fact]
     public void Map253ReconstructedNorthArrivalStopsAtTheChest7ApproachWithoutInteracting() => RunNorthArrival(ArrivalStop.ChestApproach);
 
+    [Fact]
+    public void Map253ReconstructedNorthArrivalTakesChest7OnceAndStopsAtLatchRelease() => RunNorthArrival(ArrivalStop.ChestLatchReleased);
+
     private void RunNorthArrival(ArrivalStop stop)
     {
         const int one = 1 << 16, x = 132, y = 296, z = 16;
@@ -84,6 +90,7 @@ public sealed partial class Inoa253NorthArrivalQualificationTests(ITestOutputHel
             ArrivalStop.BSecondFlag => 796,
             ArrivalStop.ThirdMessage => 1115,
             ArrivalStop.ChestApproach => 2572,
+            ArrivalStop.ChestLatchReleased => 3082,
             _ => 2540,
         };
         using var arc = new ArcRun(new ArcSpec("Inoa253-NorthLock", "Inoa", "Inoa (inner)-253", [],
@@ -209,16 +216,18 @@ public sealed partial class Inoa253NorthArrivalQualificationTests(ITestOutputHel
             var secondPage = CloseFirstMessageAndStopAtSecond(arc, document);
             if (stop != ArrivalStop.SecondMessage)
                 CloseSecondMessageAndStopAtC0Wait(arc, document, secondPage);
-            if (stop is ArrivalStop.BSecondFlag or ArrivalStop.ThirdMessage or ArrivalStop.C0SecondRelay or ArrivalStop.ControlReturned or ArrivalStop.ChestApproach)
+            if (stop >= ArrivalStop.BSecondFlag)
                 ContinueC0WalkAndStopAtBSecondFlag(arc, document);
-            if (stop is ArrivalStop.ThirdMessage or ArrivalStop.C0SecondRelay or ArrivalStop.ControlReturned or ArrivalStop.ChestApproach)
+            if (stop >= ArrivalStop.ThirdMessage)
                 ContinueC0SouthToThirdMessage(arc, document);
-            if (stop is ArrivalStop.C0SecondRelay or ArrivalStop.ControlReturned or ArrivalStop.ChestApproach)
+            if (stop >= ArrivalStop.C0SecondRelay)
                 CloseThirdMessageAndStopAtC0SecondRelay(arc, document);
-            if (stop is ArrivalStop.ControlReturned or ArrivalStop.ChestApproach)
+            if (stop >= ArrivalStop.ControlReturned)
                 ConfirmControlReturnedAndReadChestCorridor(arc, document);
-            if (stop == ArrivalStop.ChestApproach)
+            if (stop >= ArrivalStop.ChestApproach)
                 WalkChestCorridorToFirstApproach(arc);
+            if (stop == ArrivalStop.ChestLatchReleased)
+                TakeChest7AndStopAtLatchRelease(arc, document);
         }
 
         void AssertSupport()

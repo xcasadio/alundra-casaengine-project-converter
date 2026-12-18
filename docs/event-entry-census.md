@@ -12764,6 +12764,70 @@ restent inchangées. **🧪 Hors preuve :** contact et interaction
 avec 253/7, vrai chargement depuis 252 par `GameManager`,
 persistance sur disque et recette en jeu.
 
+## T2.2.207 : une prise au pad et libération du latch de 253/7
+
+`Map253ReconstructedNorthArrivalTakesChest7OnceAndStopsAtLatchRelease`
+rejoue à l'identique les **2569 échantillons** de
+[T2.2.206](#t22206--première-approche-du-coffre-2537-sans-interaction),
+sans seed ni repositionnement. Les dix bancs 252/253 précédents
+gardent leurs arrêts. Le nouveau segment reste dans la même visite
+reconstruite, au vrai pad à 50 Hz.
+
+**Un seul Haut.** À `(179,3125;136,4375;16)`, la force nord
+`−1,625` demande `Y=134,8125`. Le balayage entier du héros
+`[169,3125;190,3125) × [127,8125;144,4375) × [16,48)`
+repose sur un sol plat Z16 (`+Z`, marche et propriété brutes
+nulles, masque `0x10041`, seuil 3 px). Seul le coffre 7 empiète
+sur ce balayage; la sonde live trouve la pose affleurante
+`Y=135` libre et désigne le coffre seul à la pose demandée.
+À **2570**, H1 reste nul et libre; H2 passe de `−1,625`
+demandé à `−1,4375` réalisé, tronqué uniquement par le coffre.
+`XCollisionEntity` désigne 7, `ForceAdjusted=0`; le héros est
+à `(179,3125;135;16)`, encore au nord (`0x10`), sans latch ni F.
+
+**Une seule prise.** Carré à **2571**, après relâchement de
+Haut. Le latch capture le coffre `(180;120;16)`, orientation
+`Index2=0`, ainsi que la pose du héros et sa direction `0x10`.
+Ordre observé : B `@85`, C0 `@177`, C1 `@248`, puis
+`F:131 @320` (`0D 09 00` : `Shared_S009`, mode 0) et
+`FF @323`. Le menu porte `MenuOpen=0x08`, pas
+`MessageBox=0x10`. Le coffre reste à la direction courante et
+cible `0x00` et à l'animation 0; la direction calculée vers
+le héros est déjà `0x00`, donc cette approche ne distingue
+pas une rotation automatique d'une absence de rotation.
+Une seule page (`Shared_S009_p0`), sans choix, masque de
+fermeture 3 : 108 jetons dont 105 glyphes, deux sauts de
+ligne, aucun défilement observé. Le plafond de frappe
+est de **490 ticks** : 18 d'entrée, au plus `4 × (108+1)`
+pour les jetons et la fin, plus `2 × 18` par précaution
+pour les sauts de ligne. L'extension entière est bornée à 3082.
+
+| Échantillon | Observation |
+|---|---|
+| 2590 | Premier glyphe; frappe naturelle, pad neutre. |
+| 3018 | Page complète, en attente de fermeture, après 447 ticks neutres. |
+| 3019–3020 | Un front Carré à 3019; consommé par le dialogue à 3020, au relâchement. |
+| 3038 | Fermeture après 18 ticks de glissement. Contrôle `0x00`, forces XY nulles, latch encore présent. Les scripts, gelés durant le menu, reprennent avec B `@85`, C0 `@177`, C1 `@248`. |
+| 3039 | Un seul Bas après contrôle du balayage `[169,3125;190,3125) × [128;143,8125) × [16,48)` sans obstacle. H2 `+0,8125` demandé et réalisé, H1 nul. Héros à `(179,3125;135,8125;16)`, direction `0x00`, animation 1. Arrêt au premier échantillon sans latch. |
+
+Sur l'extension : A absent, B quatre passages, C huit,
+F deux instructions au seul tick de prise. Aucun autre
+contact, mouvement du coffre, changement d'appui, naissance
+ou retrait d'acteur. `G0x0047` reste posé (`0x80`), mot
+temporaire `0x0F`; inventaire, autres flags, portails et
+table de cartes inchangés. Pas d'effet actif, écriture de
+cellule, warp ni fondu. État BGM stable (index 0, aucune
+voix active, reset ou fondu BGM); le banc sans lecteur audio
+ne prouve pas l'absence de son audible dans le jeu.
+
+Build solution et **364 tests ciblés réussis**, dont les dix
+bancs 252/253 précédents et les sept exclusions. Le coffre
+253/7 reste exclu, sur le programme historique; les **49/56**
+références natives restent inchangées. **🧪 Hors preuve :**
+vrai chargement depuis 252 par `GameManager`, revisite,
+persistance sur disque et recette en jeu. Aucun succès de
+chargement ou gain d'inventaire n'est déduit de cette prise.
+
 ## Reproduire sans publier le rapport brut
 
 Dans PowerShell, depuis le dépôt, désigner l’export autorisé. Les

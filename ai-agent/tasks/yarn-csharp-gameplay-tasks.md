@@ -1687,6 +1687,14 @@ Faire du `.yarn` la seule source d'auteur des dialogues et remplacer les événe
 - Build et sélection ciblée, dont les neuf bancs et les sept exclusions. Un commit tests/plan/index/census sans modification de production, activation, lancement du jeu ni push.
 - Validation : build et 363 tests ciblés réussis. Droite 19, neutre 2 jusqu'aux forces nulles, Haut 39; arrêt à 2569 à `(179,3125;136,4375;16)`, 1,4375 px avant la face du coffre, sans contact ni Carré. Contrôle et flags inchangés. Interaction, vrai chargement et recette en jeu non exercés. [Mesures et limites](../../docs/event-entry-census.md#t22206--première-approche-du-coffre-2537-sans-interaction).
 
+#### 🧪 T2.2.207 — Qualifier un contact, une prise et un retrait au coffre 253/7
+
+- Départ `121cc0e9`. Conserver les dix bancs 252/253 et rejouer les 2569 échantillons de la seule arrivée reconstruite, sans seed.
+- Revalider le balayage complet du seul prochain Haut; ne le jouer que si seul le coffre 7 peut tronquer H2. Arrêter si le contact n'est pas exclusif.
+- Avec ce seul contact, mesurer une prise au pad (`F:131 @320/@323`, page `Shared_S009`, direction, latch et `MenuOpen` distinct de `MessageBox`), puis borner fermeture et recul jusqu'à libération du latch ou premier écart. Ni repositionnement, autre trajet, revisite, mutation ou injection.
+- Build et sélection ciblée, dont les dix bancs et les sept exclusions. Un commit tests/plan/index/census sans modification de production, activation, lancement du jeu ni push.
+- Validation : build et 364 tests ciblés réussis. H2 tronqué uniquement par 7 à 2570 (`−1,4375` sur `−1,625` px); un seul Carré à 2571, F après B/C, `Shared_S009` fermée à 3038, latch libéré au premier Bas à 3039, à `(179,3125;135,8125;16)`. Aucun gain d'inventaire; vrai chargement, revisite et recette en jeu non exercés. [Mesures et limites](../../docs/event-entry-census.md#t22207--une-prise-au-pad-et-libération-du-latch-de-2537).
+
 ### ⏳ T2.3 — Porter les comportements IA restants par famille
 
 - Objectif : remplacer la part d'IA qui dépend encore des programmes PSX, sans réécrire les handlers natifs qui conviennent.
