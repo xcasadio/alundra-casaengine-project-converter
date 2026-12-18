@@ -1336,6 +1336,13 @@ Faire du `.yarn` la seule source d'auteur des dialogues et remplacer les événe
 - Tests/docs uniquement. Préserver les différentiels 6/34 et 6/35, les bancs 7/8/12/15/16 et les 14 exclusions dont 2/29 et 358/12 ; recette en jeu séparée et un commit sans port ni push.
 - Validation : balayage complet jusqu'à `Y=836.625`, rochers 18/19/20 immobiles, contact exclusif à `Y=839` au septième pas sans verrou. F legacy `@1388/@1391` au tick 7, fermeture à 98 et recul à 100. Quatre A, cinq B et cinq C, un effet de chargement et onze écritures sur six cellules hors du trajet ; aucun changement net de flag, opcode audio, nouvelle entité ou transition. Build et 333 tests ciblés réussis. [Recette en jeu en attente](../../docs/event-entry-census.md#t22158--la-prise-sud-du-panneau-29-de-la-carte-2-atteint-le-contact).
 
+#### 🧪 T2.2.159 — Comparer les deux dispatchs du panneau 29 de la carte 2
+
+- Départ `1d1c8930`. Comparer deux vrais builds de la même prise sud depuis `(1210,848,32)` ; ajouter temporairement le seul tuple `2/Entities/29/F:130 @1388 → Shared_S022` (`0x16`, mode 0 sans rotation).
+- Comparer les états complets et les instructions ordonnées jusqu'au recul. Prouver d'abord la paire `F @1388/@1391` au tick 7 en legacy et l'absence de tout F en natif ; masquer seulement cette paire. Aucune autre interaction F native.
+- Retirer le tuple et reconstruire ; vérifier l'échec de la seule garde native 2/29, puis repasser les différentiels 6/34 et 6/35, les bancs 7/8/12/15/16 et les 14 exclusions. Recette en jeu séparée et un commit tests/docs sans port ni push.
+- Validation : les deux builds concordent sur 101 états et 197 instructions ordonnées après retrait de la seule paire F au tick 7, effet de chargement et onze écritures de cellules compris. Après retrait du tuple, la garde native forcée 2/29 échoue seule sur cette paire ; avec l'attente legacy, 333 tests passent dont les 14 exclusions exactes. [Différentiel et recette en jeu en attente](../../docs/event-entry-census.md#t22159--différentiel-natiflegacy-du-panneau-29-de-la-carte-2).
+
 ### ⏳ T2.3 — Porter les comportements IA restants par famille
 
 - Objectif : remplacer la part d'IA qui dépend encore des programmes PSX, sans réécrire les handlers natifs qui conviennent.
