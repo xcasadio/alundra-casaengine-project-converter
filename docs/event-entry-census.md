@@ -13447,6 +13447,82 @@ complet, suite de scène et retour du contrôle, coffre 249/6
 audio, visuel, revisite et sauvegarde. Aucun changement de
 production.
 
+## T2.2.218 : première marche de Jess en 249
+
+Les sept bancs précédents restent autonomes. Le huitième rejoue
+leur préfixe jusqu'à l'échantillon 231, sans reprendre un état
+injecté : héros Idle à `(339,1875;222,875;16)`, force nord
+résiduelle `−53248` en 16.16, verrou `0x04`, `G0x01E0` posé,
+PC 235 et attente concurrente `@420` au compteur 153.
+
+**Décodage avant le pad.** `43 00 @235` sélectionne Jess
+(record 0) comme entité logique de B; `09 18 @237` lui donne
+l'est. `0B 09 E4 00 @239` demande l'animation 9, mémorise le
+PC et la pose de départ `(108;136)` en 16.16, puis suspend.
+À chaque reprise, l'attente mesure l'écart absolu en X ou Y
+avant physique, tronqué en pixels, et avance de 4 si l'un des
+deux atteint 228 px. Elle ne compte pas les ticks. En sortie,
+`09 00 @243` demanderait le sud, puis `0B 09 20 00 @245`
+attendrait 32 px; ni ces ordres ni le dialogue suivant ne sont
+joués par ce banc. `37 B4 @420` incrémente son compteur et
+avance de 2 si sa valeur **avant** incrément vaut au moins
+180. `02 E7 FF @422` saute de −25 à `30 E0 01 1E 00 @397`;
+le flag déjà posé provoque le saut de +30 à `FF @427`, fin
+du programme B de racine 388. Aucun de ces chemins ni C
+`@462/@452/@461` ne lit l'inventaire. Les objets des slots
+3, 35 et 51 observés en 248 ne sont pas hérités par ce
+chargement séparé; les quantités de 249 restent à zéro.
+
+**Bandes sondées avant avance.** Le pas est maximal de Jess
+vaut 159744 en 16.16, soit `2,4375 px/tick`. Pour 28 neutres,
+les ancrages jusqu'à X177 couvrent ses cases `X=4..8, Y=8`
+et celles du record 5 `X=4..8, Y=9`. Volumes balayés
+`X [98;187) × Y [129;143) × Z [16;48)` pour Jess et
+`X [96;189) × Y [144;160) × Z [36;52)` pour 5. Aucun
+acteur ni portail ne coupe ces bandes; leurs volumes sont
+séparés de 1 px en Y. Normale `+Z`, propriété de sol 0.
+Jess reste appuyée sur le sol walkable Z16, sans plateforme.
+Le record 5 reste à Z36, sans gravité ni appui logique :
+sondes à Z16 et Z32 sous son volume, hauteur de sol mesurée
+32 au départ et 16 à l'arrêt. Le contrôleur le signale
+ancré au départ, pas à l'arrêt; son Z logique ne change pas.
+La bande du reliquat nord du héros est également libre.
+
+| Échantillon (trace) | B avant physique | Jess après physique | Record 5 après physique |
+|---|---|---|---|
+| 232 (231), premier neutre | `@235/@237/@239`, origine `(108;136)`, `@420` 153→154 | `(108;136;16)`, H1/H2 `0/0`, aucun déplacement | `(108;152;36)` |
+| 233 (232), premier pas | `@239` lit encore X108 | `(110,4375;136;16)`, H1 demandé/réalisé `+2,4375/+2,4375`, H2 `0/0` | `(108;152;36)` |
+| 258 (257) | `@239` attend; `@420` 179→180 reste suspendu | `(171,375;136;16)` | `(168;152;36)` |
+| **259 (258), 28e neutre** | `@239` lit **63 px** (X171,375), attend; **`@420` 180→181 sort** | **`(173,8125;136;16)`**, 65 px entiers depuis l'origine; même H1/H2, est et animation 9 | **`(171;152;36)`** |
+
+Le héros annule sa force nord dès 232, sans autre déplacement :
+H1/H2 demandés et réalisés nuls, Idle et orienté nord. Pour 5,
+C `89 @452` écrit la pose préphysique de Jess + `(0;16;20)`;
+au dernier tick, X171,375 est visible dans C puis la
+resynchronisation du contrôleur restitue X171. H1/H2 et forces
+de 5 restent nuls : ce n'est pas une marche indépendante.
+Aucun des trois acteurs ne subit d'écrêtage, blocage ou
+`ForceAdjusted`; pas de changement de support anormal.
+
+Le premier neutre donne **6 B puis 3 C**, les 26 suivants
+**4 B puis 3 C**. Au dernier, **7 B puis 3 C** :
+`@239`, `FF @387`, `@420/@422/@397/FF @427`, `FF @451`,
+puis `C @462/@452/@461` (PC 462). B de racine 140
+reste à **PC 239**; la racine 388 rend la main sur `FF @427`
+(pas d'incrément à 428). **201 instructions** ajoutées,
+aucun A/F, naissance, dialogue, warp, changement de verrou,
+écriture de flags, d'inventaire, de cellules ou de portails,
+effet ou changement d'indicateurs BGM. Aucun tick suivant.
+
+Build et **374 tests ciblés réussis**, incluant 248/249, les
+précédents, les permanents 253/7, 302/9 et 372/8 et les six
+exclusions (50/56 références natives inchangées).
+**🧪 Hors preuve :** fin de `@239`, retour de la racine 388
+au tick suivant, suite de scène et déverrouillage, coffre
+249/6 (toujours exclu), vrai chargement, inventaire hérité,
+audio, visuel, revisite et sauvegarde. Aucun changement de
+production.
+
 ## Reproduire sans publier le rapport brut
 
 Dans PowerShell, depuis le dépôt, désigner l’export autorisé. Les

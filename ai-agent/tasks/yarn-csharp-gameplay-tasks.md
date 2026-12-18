@@ -1765,6 +1765,13 @@ Faire du `.yarn` la seule source d'auteur des dialogues et remplacer les événe
 - Préserver permanents et exclusions, sans suite de scène, coffre, vrai chargement, changement de production ou push. Un commit tests/plan/index/census, build et sélection ciblée.
 - Validation : build et 373 tests ciblés réussis. En 71 neutres, ligne 13 atteinte à 230, `B @222` vrai à 231 et ordre Idle; reste `−0,8125 px/tick` en Y à `(339,1875;222,875;16)`, sans écrêtage. PC 235, verrou `0x04`, `G0x01E0` stable, attente concurrente `@420` au compteur 153. Aucun tick suivant ni marche de Jess. [Mesures et limites](../../docs/event-entry-census.md#t22217--marche-nord-verrouillée-en-249).
 
+#### 🧪 T2.2.218 — Borner la première marche de Jess en 249
+
+- Départ `4ab301f0`. Préserver les sept bancs et rejouer le préfixe jusqu'à 231. Vérifier la provenance, les attentes `@239/@420`, les bandes, supports et volumes de Jess et du record 5.
+- Au plus 28 neutres jusqu'au premier jalon ou à la première interruption. Mesurer B/C, départ et forces de Jess, pose relative du record 5, freinage du héros et tick terminal.
+- Préserver permanents et exclusions, sans suite de scène, coffre, vrai chargement, changement de production ou push. Un commit tests/census/plan/index, build et sélection ciblée.
+- Validation : build et 374 tests ciblés réussis. En 28 neutres, arrêt à 259 sur `@420` (180→181, retour `@422/@397/FF @427`); Jess avance jusqu'à `(173,8125;136;16)`, `@239` lit 63 px sur 228 et reste suspendu. Le héros s'arrête dès 232; le record 5 suit la pose préphysique de Jess, X ramené au pixel entier. Aucun tick suivant. [Mesures et limites](../../docs/event-entry-census.md#t22218--première-marche-de-jess-en-249).
+
 ### ⏳ T2.3 — Porter les comportements IA restants par famille
 
 - Objectif : remplacer la part d'IA qui dépend encore des programmes PSX, sans réécrire les handlers natifs qui conviennent.
