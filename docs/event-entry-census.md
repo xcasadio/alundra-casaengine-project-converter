@@ -11914,6 +11914,45 @@ Le contact seul n'établit ni Carré, ni ouverture, ni prise du coffre,
 ni consommation réelle du warp, ni progression jusqu'à 301 ou
 depuis 361 (**🧪**).
 
+## T2.2.194 : une prise legacy de 302/9 sur le trajet reconstruit
+
+Le [nouveau test de 302](../Alundra.Tests/Arcs/Inoa302NorthArrivalQualificationTests.cs)
+rejoue avec les mêmes assertions les 122 échantillons de
+T2.2.193, jusqu'à `(180.75,135,16)`. Les bancs 301/0 et 302
+conservent leurs arrêts précédents. Dans cette seule visite, le
+contact de l'axe Y désigne uniquement 9, sans latch avant Carré.
+Le héros est tourné au nord (`0x10`); le coffre à `(180,120,16)`
+est dirigé au sud (cible et courant `0x00`), qui est aussi sa
+direction calculée vers le héros. Ces directions sont vérifiées
+avant la prise; le coffre ne tourne ni pendant le menu ni au recul.
+
+| Échantillon | Observation |
+|---|---|
+| 123 | Un front Carré, sans nouveau mouvement. Au tick de trace 122, 11 B, puis **F:136 `@688` (`0D 02 00`), `@691` (`FF`)**, puis cinq C. Le latch désigne 9 et enregistre la pose et le cap du héros. |
+| 142 → 290 | Premier glyphe, puis fin de la seule page `Shared_S002` (38 jetons, 37 glyphes, sans retour à la ligne ni choix). La frappe neutre est bornée à 192 ticks d'après la glissade, la cadence et la marge de défilement; aucune autre entrée. `MenuOpen` est seul posé, jamais `MessageBox`. |
+| 291 → 310 | Un second front Carré, dédié à la fermeture de la page (masque 3), est consommé au tick suivant. Après 18 ticks de glissade de sortie, le menu est fermé et B/C reprennent. Le héros est immobile, Idle, et le latch est encore posé. |
+| 311 | Un tick Bas après vérification du volume de recul : déplacement entier de `0.8125` à `(180.75,135.8125,16)`, sans collision. Latch libéré, pas de réouverture; aucun tick supplémentaire. |
+
+Une seule ouverture est comptée. Le coffre garde l'animation 2
+issue de `A @116`. Trace de la visite : **14 A, 1 383 B, 625 C,
+2 F**. Aucune instruction pendant le menu bloquant; seules les
+passes ordinaires de 11 B et cinq attentes C reviennent à la
+fermeture et au recul. Après les cinq naissances de chargement
+déjà mesurées, les dix acteurs restent inchangés, comme les flags
+locaux, globaux et de portail, l'inventaire et la table des cartes.
+Pas d'effet actif, de copie de cellule, ni de transition ou fondu
+au menu et au recul. Dans ce harnais, `SoundPlayer` est absent;
+l'index musical reste à 0, sans voix vivante, demande de reset ni
+fondu BGM armé. Cela ne valide pas la restitution du son en jeu.
+
+Build réussi et **337 tests ciblés** passent, dont les bancs
+301/302, `PortalDetectionTests` et `ImmediateLocalDialogueTests`
+avec les huit exclusions. **48/56** restent natifs : aucun
+changement du sélecteur. Ce rejeu legacy borne le menu et son
+recul, pas une attribution d'objet, une revisite, une sauvegarde,
+le chargement réel par `GameManager`, ni la progression jusqu'à
+301 ou depuis 361 (**🧪**).
+
 ## Reproduire sans publier le rapport brut
 
 Dans PowerShell, depuis le dépôt, désigner l’export autorisé. Les

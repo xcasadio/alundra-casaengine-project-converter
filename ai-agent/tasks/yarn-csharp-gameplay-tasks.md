@@ -1584,6 +1584,14 @@ Faire du `.yarn` la seule source d'auteur des dialogues et remplacer les événe
 - Build et sélection ciblée incluant les deux bancs et les huit exclusions. Un commit tests/plan/index/census sans activation, changement de production, lancement du jeu ni push.
 - Validation : build et 336 tests ciblés réussis. Après les 58 échantillons, 20 ticks Droite jusqu'à `(179.53125,205,16)` puis 44 Haut jusqu'au premier contact exclusif avec 9 à `(180.75,135,16)`. Aucun latch, F, dialogue ou warp; 302/9 reste exclu. [Balayages, inertie et limites](../../docs/event-entry-census.md#t22193--premier-contact-exclusif-avec-3029).
 
+#### 🧪 T2.2.194 — Qualifier une prise du coffre 302/9 sur le trajet reconstruit
+
+- Départ `0ddb1862`. Conserver les bancs 301 et 302 et rejouer les 122 échantillons de la seule arrivée reconstruite, jusqu'au contact exclusif avec 9 dans la même visite.
+- Une seule prise Carré au pad, sans repositionnement : vérifier le cap et la direction vers le héros, le latch, F `@688/@691` vers `Shared_S002` et le menu distinct de `MessageBox`.
+- Borner les pages, la fermeture au pad et le recul après reprise jusqu'à libération du latch. Mesurer ticks, états, A/B/C/F, flags et inventaire, naissances, audio, effets et transitions; arrêter au premier écart non qualifié.
+- Build et sélection ciblée incluant les huit exclusions. Un commit tests/plan/index/census sans activation, changement de production, injection, revisite, lancement du jeu ni push. Le rejeu ne prouve ni la consommation du warp ni la progression jusqu'à 301 ou depuis 361.
+- Validation : build et 337 tests ciblés réussis. Une seule ouverture par F `@688/@691` à l'échantillon 123; la page est tapée à 290, fermée au pad à 310 et le latch se libère au premier tick Bas (311). Aucun effet de progression, pas de recette en jeu. [Trace et bornes](../../docs/event-entry-census.md#t22194--une-prise-legacy-de-3029-sur-le-trajet-reconstruit).
+
 ### ⏳ T2.3 — Porter les comportements IA restants par famille
 
 - Objectif : remplacer la part d'IA qui dépend encore des programmes PSX, sans réécrire les handlers natifs qui conviennent.
