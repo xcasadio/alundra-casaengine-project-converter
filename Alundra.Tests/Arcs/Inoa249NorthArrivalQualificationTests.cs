@@ -43,7 +43,7 @@ public sealed class Inoa249NorthArrivalQualificationTests(ITestOutputHelper outp
         FirstNeutral, SecondNeutral, NorthLeg, EastLeg, SouthThreshold, LockedWalk, LockedNorth,
         JessWalk, JessTurn, JessSouth, JessMessage, JessLastSouth, JessLinkedRemoval, JessGloveMessage, JessGloveReturn,
         JessPostGloveDelay, JessPostGloveMessage, JessBlockBirth, JessBlockForceWait, JessBlockContact, JessBlockDelay,
-        SeptimusNorth, SeptimusEast, SeptimusBlockExit, SeptimusMessageResume, SeptimusJessMessage
+        SeptimusNorth, SeptimusEast, SeptimusBlockExit, SeptimusMessageResume, SeptimusJessMessage, SeptimusSecondMessage
     }
 
     [Fact]
@@ -124,9 +124,13 @@ public sealed class Inoa249NorthArrivalQualificationTests(ITestOutputHelper outp
     [Fact]
     public void Map249ReconstructedNorthArrivalStopsAtJessMessageAfterSeptimus() => MeasureArrival(ArrivalStop.SeptimusJessMessage);
 
+    [Fact]
+    public void Map249ReconstructedNorthArrivalStopsAtSeptimusMessageAfterJess() => MeasureArrival(ArrivalStop.SeptimusSecondMessage);
+
     private void MeasureArrival(ArrivalStop stop)
     {
-        bool measureSeptimusJessMessage = stop == ArrivalStop.SeptimusJessMessage;
+        bool measureSeptimusSecondMessage = stop == ArrivalStop.SeptimusSecondMessage;
+        bool measureSeptimusJessMessage = stop == ArrivalStop.SeptimusJessMessage || measureSeptimusSecondMessage;
         bool measureSeptimusMessageResume = stop == ArrivalStop.SeptimusMessageResume || measureSeptimusJessMessage;
         bool measureSeptimusBlockExit = stop == ArrivalStop.SeptimusBlockExit || measureSeptimusMessageResume;
         bool measureSeptimusEast = stop == ArrivalStop.SeptimusEast || measureSeptimusBlockExit;
@@ -3557,6 +3561,183 @@ public sealed class Inoa249NorthArrivalQualificationTests(ITestOutputHelper outp
                                     AssertMapState(thresholdTaken: true, expectedInventory: grantedInventory);
                                     output.WriteLine($"{jessNode}: sample {arc.Frame}, B targets record {scene.Entity?.EntityRefId}, "
                                         + $"camera remains on hero, PC {scene.EventData.CodeIndex}, serial {dialogue.OpenSerial}, mode 1 mask {dialogue.CloseMaskForTests}.");
+
+                                    if (measureSeptimusSecondMessage)
+                                        MeasureJessMessageResume();
+
+                                    void MeasureJessMessageResume()
+                                    {
+                                        const int openedAt = 2490, switchPc = 357, nextOpenPc = 359, nextWaitPc = 362;
+                                        const int slidePasses = 18, stepDelay = 4;
+                                        const string nextNode = "M249_S005", nextLine = "line:" + nextNode + "_p0";
+                                        Assert.Equal(new[] { 0x39, 0x43, 1, 0x0D, 0x85, 1, 0x39 }, document.Codes[jessWaitPc..(nextWaitPc + 1)]);
+                                        Assert.Equal((openedAt, jessWaitPc, 0, 267, 1, message, true, false), (arc.Frame, scene.EventData.CodeIndex,
+                                            scene.EventData.Parameters[1], scene.EventData._34, scene.EventData.Result, state.PlayerControlFlags,
+                                            dialogue.IsOpen, dialogue.IsAwaitingChoice));
+                                        Assert.Same(jess, scene.Entity);
+                                        Assert.Same(hero, arc.Proxy.EntityFollowedByCamera);
+                                        Assert.Null(PortalScanner.FindPortalAtTile(host.Portals, hero.TileX, hero.TileY));
+                                        Assert.True(jess.IsLoadedNormalOrDeactivated);
+                                        Assert.Same(npc, Assert.Single(EntitySearchService.GetMatchingEntitiesBySearchType(jess, 1, arc.Entities, hero)));
+                                        Assert.NotNull(npc.DialoguePortrait);
+                                        Assert.True(program.Nodes.TryGetValue(nextNode, out var nextCompiled), $"Missing {nextNode}.");
+                                        Assert.Equal(new[]
+                                        {
+                                            global::Yarn.Instruction.InstructionTypeOneofCase.RunLine,
+                                            global::Yarn.Instruction.InstructionTypeOneofCase.Return,
+                                        }, nextCompiled.Instructions.Select(instruction => instruction.InstructionTypeCase));
+                                        Assert.Equal((nextLine, 0), (nextCompiled.Instructions[0].RunLine.LineID, nextCompiled.Instructions[0].RunLine.SubstitutionCount));
+                                        Assert.True(asset.TryGetLineText(nextLine, out var nextRaw), $"Missing {nextLine}.");
+                                        Assert.False(asset.LineTexts.ContainsKey("line:" + nextNode + "_p1"));
+                                        var nextPage = YarnLineTextParser.Parse(nextRaw);
+                                        Assert.All(DialogueDirector.Tokenize(nextPage), token => Assert.True(token.Kind is DialogueTokenKind.Character
+                                            or DialogueTokenKind.MarkedGlyph or DialogueTokenKind.NewLine or DialogueTokenKind.Voice));
+
+                                        int marks = jessTokens.Count(token => token.Kind == DialogueTokenKind.MarkedGlyph);
+                                        int letters = jessTokens.Count(token => token.Kind == DialogueTokenKind.Character);
+                                        int slows = jessTokens.Count(token => token.Kind == DialogueTokenKind.Slow);
+                                        int voices = jessTokens.Count(token => token.Kind == DialogueTokenKind.Voice);
+                                        int lineBreaks = jessTokens.Count(token => token.Kind == DialogueTokenKind.NewLine);
+                                        Assert.Equal((25, 2, 3, 1, 0), (letters, marks, slows, voices, lineBreaks));
+                                        int budget = 2 * slidePasses + 1 + (letters + marks + 2 * slows) * stepDelay + 2;
+                                        Assert.Equal(171, budget);
+                                        var expectedGlyphFrames = new List<int>();
+                                        int nextStep = openedAt + slidePasses + 1;
+                                        foreach (var token in jessTokens)
+                                        {
+                                            if (token.Kind == DialogueTokenKind.Voice)
+                                                continue;
+                                            if (token.Kind != DialogueTokenKind.Slow)
+                                                expectedGlyphFrames.Add(nextStep);
+                                            nextStep += token.Kind == DialogueTokenKind.Slow ? 2 * stepDelay : stepDelay;
+                                        }
+                                        int expectedReady = nextStep;
+                                        Assert.Equal(openedAt + budget - slidePasses - 2, expectedReady);
+                                        var box = dialogue.Box;
+                                        Assert.Equal(("slide-in", 3, 3, 3), (box.Phase, box.TextFlags, box.ScrollMode, box.CloseMode));
+                                        int oldSerial = dialogue.OpenSerial, oldPass = dialogue.PassCountForTests, routeStart = arc.Trace.Count;
+                                        int glyphStart = box.GlyphCount;
+                                        int readyAt = 0, edgeAt = 0, closingAt = 0, resumedAt = 0;
+                                        var glyphFrames = new List<int>();
+                                        var resume = new List<(int Pc, int Size, EntityScriptProxy? Logic, EntityScriptProxy? Camera, bool Open,
+                                            uint Control, int Serial, int Marker, int Result, int Return)>();
+                                        arc.Runner.TraceSink += entry =>
+                                        {
+                                            if (entry.ProgramSlot == B && entry.State.Parameters[0] == rootPc && entry.CodeIndex is >= jessWaitPc and <= nextWaitPc)
+                                                resume.Add((entry.CodeIndex, entry.Size, hero.LogicEntity, arc.Proxy.EntityFollowedByCamera,
+                                                    dialogue.IsOpen, state.PlayerControlFlags, dialogue.OpenSerial, entry.State.Parameters[1],
+                                                    entry.State.Result, entry.State._34));
+                                        };
+                                        for (int i = 1; i <= budget; ++i)
+                                        {
+                                            int tick = arc.Frame, traceStart = arc.Trace.Count, previousGlyphs = box.GlyphCount;
+                                            uint held = state.TickPad.ButtonsHold;
+                                            resume.Clear();
+                                            opening.Clear();
+                                            septimusReads.Clear();
+                                            linkedRan = false;
+                                            breakPcs.Clear();
+                                            bool press = readyAt != 0 && edgeAt == 0;
+                                            if (press)
+                                            {
+                                                Assert.True(box.IsWaitingForPress && box.IsTypingDone && (box.CloseMode & 2) != 0);
+                                                Assert.Equal(0u, held);
+                                                arc.Press(PadState.Square, 0.02f);
+                                                edgeAt = arc.Frame;
+                                            }
+                                            else
+                                            {
+                                                arc.OneFrame(0.02f);
+                                            }
+
+                                            Assert.NotEmpty(resume);
+                                            bool advanced = resume[0].Size != 0;
+                                            ArcInstruction[] expected =
+                                            [
+                                                new(tick, B, rootPc, jessWaitPc, 0x39, EventTraceKind.Implemented),
+                                                ..(advanced ? new ArcInstruction[]
+                                                {
+                                                    new(tick, B, rootPc, switchPc, 0x43, EventTraceKind.Implemented),
+                                                    new(tick, B, rootPc, nextOpenPc, 0x0D, EventTraceKind.Implemented),
+                                                    new(tick, B, rootPc, nextWaitPc, 0x39, EventTraceKind.Implemented),
+                                                } : []),
+                                                new(tick, B, 380, 387, 0xFF, EventTraceKind.End),
+                                                new(tick, B, 388, 427, 0xFF, EventTraceKind.End),
+                                                new(tick, B, 428, 451, 0xFF, EventTraceKind.End),
+                                            ];
+                                            Assert.Equal(expected, arc.Trace.Skip(traceStart));
+                                            Assert.Equal(advanced ? 4 : 1, resume.Count);
+                                            Assert.Equal((jessWaitPc, advanced ? 1 : 0, jess, hero, !advanced, advanced ? locked : message,
+                                                oldSerial, 0, 1, 267), resume[0]);
+                                            Assert.Equal((openedAt + i, oldPass + i, oldSerial + (advanced ? 1 : 0), message, true, false),
+                                                (arc.Frame, dialogue.PassCountForTests, dialogue.OpenSerial, state.PlayerControlFlags,
+                                                    dialogue.IsOpen, dialogue.IsAwaitingChoice));
+                                            Assert.Same(advanced ? npc : jess, scene.Entity);
+                                            Assert.Same(hero, arc.Proxy.EntityFollowedByCamera);
+                                            Assert.Equal(advanced ? nextWaitPc : jessWaitPc, scene.EventData.CodeIndex);
+                                            uint pressed = press ? PadState.Square : 0u;
+                                            Assert.Equal((pressed, pressed, press ? 0u : held), (state.TickPad.ButtonsHold,
+                                                state.TickPad.ButtonsJustPressed, state.TickPad.ButtonsReleased));
+                                            Assert.Equal(preserved, arc.Entities.Select(ActorState));
+                                            Assert.Equal(collisions, host.Collidables);
+                                            Assert.Equal((jessClock + 1 + i, septimusClock + 1 + i), (jess.MotionTickCount, npc.MotionTickCount));
+                                            Assert.DoesNotContain(owner, world.Entities);
+                                            Assert.DoesNotContain(peerOwner, world.Entities);
+                                            foreach (var (actor, mover) in new[] { (hero, controller), (jess, jessController), (npc, npcBody) })
+                                            {
+                                                Assert.Equal((0, 0, 0, 0, 0, 0, 0), (actor.ForceX, actor.ForceY, actor.ForceZ,
+                                                    actor.FinalForceX, actor.FinalForceY, actor.LastTickDeltaX, actor.LastTickDeltaY));
+                                                Assert.True(mover.IsGrounded);
+                                                Assert.False(IsBlocked(actor, mover));
+                                            }
+                                            Assert.Equal((false, false, false), (warp.HasPendingArrival, warp.IsTransitionInProgress, state.IsWarpDisabled));
+                                            Assert.Null(warp.PendingWorldPathForTests);
+                                            Assert.Null(state.InteractLatchEntity);
+                                            Assert.False(linkedRan);
+                                            Assert.Empty(breakPcs);
+                                            AssertMapState(thresholdTaken: true, expectedInventory: grantedInventory);
+                                            Assert.Equal(0, box.ScrollPixels);
+                                            Assert.InRange(box.GlyphCount - previousGlyphs, 0, 1);
+                                            if (box.GlyphCount != previousGlyphs)
+                                                glyphFrames.Add(arc.Frame);
+                                            if (readyAt == 0 && box.IsWaitingForPress)
+                                            {
+                                                Assert.True(box.IsTypingDone);
+                                                Assert.Equal("typed", box.Phase);
+                                                Assert.Equal(letters + marks, box.GlyphCount - glyphStart);
+                                                readyAt = arc.Frame;
+                                            }
+                                            if (closingAt == 0 && box.IsClosing)
+                                            {
+                                                Assert.Equal(edgeAt + 1, arc.Frame);
+                                                closingAt = arc.Frame;
+                                            }
+                                            if (!advanced)
+                                                continue;
+
+                                            Assert.Equal(new (int, int, EntityScriptProxy?, EntityScriptProxy?, bool, uint, int, int, int, int)[]
+                                            {
+                                                (switchPc, 2, npc, hero, false, locked, oldSerial, 0, 1, 267),
+                                                (nextOpenPc, 3, npc, hero, true, message, oldSerial + 1, 0, 1, 267),
+                                                (nextWaitPc, 0, npc, hero, true, message, oldSerial + 1, 0, 1, 267),
+                                            }, resume.Skip(1));
+                                            Assert.Equal((0, 1, "slide-in", 3), (dialogue.PageIndexForTests, dialogue.PageCountForTests, box.Phase, box.CloseMode));
+                                            Assert.True(DialogueCapturePresenter.ToFont3Text(nextPage) == dialogue.CurrentLineForTests?.Text,
+                                                $"Unexpected opening page for {nextNode}.");
+                                            Assert.Equal((true, 0x10C), (dialogue.NameBox.IsSlotOpen, dialogue.NameBox.NameId));
+                                            Assert.Same(npc, dialogue.PortraitSpeaker);
+                                            Assert.Equal(npc.DialoguePortrait, dialogue.PortraitSource);
+                                            resumedAt = arc.Frame;
+                                            break;
+                                        }
+                                        Assert.Equal(expectedGlyphFrames, glyphFrames);
+                                        Assert.Equal((expectedReady, expectedReady + 1, expectedReady + 2, openedAt + budget),
+                                            (readyAt, edgeAt, closingAt, resumedAt));
+                                        Assert.Equal(4 * budget + 3, arc.Trace.Count - routeStart);
+                                        output.WriteLine($"{jessNode}: first/last glyph {glyphFrames[0]}/{glyphFrames[^1]}, "
+                                            + $"ready/edge/closing/closed {readyAt}/{edgeAt}/{closingAt}/{resumedAt}, {budget} ticks at 50 Hz; "
+                                            + $"{nextNode} open at PC {scene.EventData.CodeIndex}, serial {dialogue.OpenSerial}.");
+                                    }
                                 }
 
                                 void MeasureMessageResume()

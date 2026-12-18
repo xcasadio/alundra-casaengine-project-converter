@@ -1898,6 +1898,13 @@ Faire du `.yarn` la seule source d'auteur des dialogues et remplacer les événe
 - Préserver permanents et exclusions, sans injection, coffre, vrai chargement, activation du port, audio supposé ou changement de production. Un commit tests/census/plan/index, build et sélection ciblée.
 - Validation : build et 392 tests ciblés réussis. À 2490, `43 00` recible B sur Jess (record 0), puis `M249_S002` s'ouvre et suspend B à `@356`. La caméra reste sur le héros; aucun mouvement ni tick suivant. Recette en jeu non exercée. [Mesures et limites](../../docs/event-entry-census.md#t22236--reprise-de-pc-351-et-message-de-jess-en-249).
 
+#### 🧪 T2.2.237 — Qualifier la fermeture de `M249_S002` et la reprise de `@356` en 249
+
+- Départ `2f1488eb`. Préserver les vingt-six bancs et rejouer jusqu'à 2490. Borner la page à 50 Hz par ses jetons, ralentissements et défilement; décoder et vérifier le chemin terminal avant le pad.
+- Jouer des neutres et un front Carré isolé sur page prête. Arrêter à la première reprise de B, sauf simple rupture documentée autorisant un seul neutre supplémentaire. Mesurer fermeture, cibles, forces, cadence, inventaire, drapeaux et contrôle; laisser ouverte toute nouvelle boîte.
+- Préserver permanents et exclusions, sans injection, coffre, vrai chargement, activation du port, audio supposé ou changement de production. Un commit tests/census/plan/index, build et sélection ciblée.
+- Validation : build et 393 tests ciblés réussis. À 2661, dans la borne de 171 ticks, la fermeture reprend B à `@356` et ouvre `M249_S005` sur Septimus avant suspension à `@362`. Aucun neutre supplémentaire ni recette en jeu. [Mesures et limites](../../docs/event-entry-census.md#t22237--fermeture-de-m249_s002-et-ouverture-de-m249_s005-en-249).
+
 ### ⏳ T2.3 — Porter les comportements IA restants par famille
 
 - Objectif : remplacer la part d'IA qui dépend encore des programmes PSX, sans réécrire les handlers natifs qui conviennent.

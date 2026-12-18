@@ -14581,6 +14581,60 @@ Build sans erreur et **392 tests ciblés réussis** : 248/249,
 permanents 253/7, 302/9 et 372/8 et six exclusions (50/56
 références natives inchangées). Recette en jeu non exercée : **🧪**.
 
+## T2.2.237 : fermeture de `M249_S002` et ouverture de `M249_S005` en 249
+
+Le vingt-septième banc préserve les vingt-six précédents et
+rejoue jusqu'à **2490**. `M249_S002` est ouvert sur Jess,
+mode 1, masque 3, contrôle `0x14`. La zone B (racine 140)
+conserve Jess, PC 356, marqueur 0, `_34=267`, `Result=1`;
+la caméra suit le héros.
+
+**Borne à 50 Hz, sans texte.** L'unique page de `M249_S002`
+compte 27 glyphes (25 ordinaires, 2 marqués), 1 marqueur
+de voix gratuit et 3 ralentissements. Aucun saut de ligne,
+donc pas de défilement. Les ralentissements prennent chacun
+un pas d'interprétation puis portent le délai du pas suivant
+de 4 à 8 passes. Le premier pas prend une passe; la fin
+du texte demande son propre pas. En comptant 18 passes
+par glissement de boîte et deux passes pour le front et sa
+lecture décalée, la borne est
+**`18 + [1 + (27 + 3 + 3) × 4] + 2 + 18 = 171` ticks**
+(3,42 s logiques). Les 27 instants d'apparition correspondent
+au calendrier dérivé des jetons. Aucun appui avant que la
+page soit prête; le temporisateur autonome n'est pas exercé.
+
+**Dépendances et chemin terminal.** `39 @356` ne lit que
+l'ouverture de la boîte. À sa fermeture, `43 01 @357`
+part de Jess et sélectionne l'unique record 1 chargé,
+Septimus. `0D 85 01 @359` résout `M249_S005` dans l'asset
+local (une page, aucune commande Yarn), puis `39 @362`
+suspend; le locuteur, le nom `0x10C` et le portrait sont
+ceux de Septimus. Le héros reste hors portail. Aucun
+ordre physique dans ce chemin, donc aucun nouveau
+balayage; il n'y a pas de rupture à franchir.
+
+| Échantillon | Observation |
+|---|---|
+| 2509 / 2637 | Premier / dernier glyphe de `M249_S002`, sans défilement. |
+| 2641 | Page prête, phase `typed`. |
+| 2642 / 2643 | Un seul front Carré, puis neutre : la passe suivante commence la fermeture. B attend encore à `@356`. |
+| **2661 (trace 2660)** | `M249_S002` est fermé avant B (`0x04` lu à `@356` et `@357`). B ouvre `M249_S005` en mode 1, masque 3, `slide-in` (`0x14` de nouveau), puis suspend à **`@362`**. `_34=267`, `Result=1`, marqueur 0. |
+
+Une passe dialogue par tick et **687 instructions B**,
+dont les fins des autres zones `FF @387/@427/@451`; ni A
+ni C. B cible désormais Septimus, la caméra reste sur le
+héros. Héros, Jess et Septimus immobiles et à l'appui,
+forces et deltas nuls. Gant 59, `G0x01E0`, autres flags,
+cellules et port inchangés; aucun effet de jeu, naissance
+ou warp. Les sons d'ouverture et de fermeture sont
+conditionnés par un lecteur absent du banc. `M249_S005`
+reste ouvert, sans tick suivant, coffre, activation du port,
+chargement réel ou audio qualifié.
+
+Build sans erreur et **393 tests ciblés réussis** : 248/249,
+permanents 253/7, 302/9 et 372/8 et six exclusions (50/56
+références natives inchangées). Recette en jeu non exercée : **🧪**.
+
 ## Reproduire sans publier le rapport brut
 
 Dans PowerShell, depuis le dépôt, désigner l’export autorisé. Les
