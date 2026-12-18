@@ -123,6 +123,7 @@ T2.2.163 : [seul le F du panneau 99 de la carte 10 devient natif](../docs/event-
 T2.2.164 : [prise sud de 331/99 qualifiée](../docs/event-entry-census.md#t22164--la-prise-sud-du-panneau-99-de-la-carte-331-atteint-le-contact) ; cellule `0x02` praticable, cinq naissances distantes sans verrou, contact exclusif au tick 7, menu legacy, fermeture à 94 et recul à 96. Aucun port ; 12 exclusions préservées et recette en jeu en attente (🧪).
 T2.2.165 : [différentiel du panneau 99 de la carte 331](../docs/event-entry-census.md#t22165--différentiel-natiflegacy-du-panneau-99-de-la-carte-331) ; 97 états et 501 instructions concordent, seule la garde native 331/99 échoue après retrait du tuple. Aucun port ; 12 exclusions préservées et recette en jeu en attente (🧪).
 T2.2.166 : [seul le F du panneau 99 de la carte 331 devient natif](../docs/event-entry-census.md#t22166--seul-le-f-du-panneau-99-de-la-carte-331-devient-natif) ; différentiel permanent, 45 natifs sur 56 et 11 exclusions dont 358/12. Seule une prise sud de 19/19 est bornée, sans rejeu ; recette en jeu en attente (🧪).
+T2.2.167 : [prise sud de 19/19 arrêtée sans contact](../docs/event-entry-census.md#t22167--la-prise-sud-de-1919-sarrête-à-la-borne-sans-contact) ; sans bottes, sept ticks laissent 3.3125 px jusqu'à l'affleurement. Aucun F ni port ; 11 exclusions préservées et recette en jeu en attente (🧪).
 
 | Fichier | Sujet | Reste à faire |
 |---|---|---|

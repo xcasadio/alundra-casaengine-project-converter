@@ -10061,7 +10061,72 @@ masque `0x10041` de 331/99, mais ni le masque de 19 ni l'effet
 de ce sol sur le mouvement n'ont été mesurés. Vérifier masque,
 sol, empreinte, volumes, vitesse, naissances et verrous avant de
 poursuivre ; arrêter au premier obstacle, verrou, contact exclusif
-ou à la borne. Aucun accès, contact ou port n'est établi pour 19/19.
+ou à la borne. Aucun accès, contact ou port n'est établi par ce
+relevé statique. Le rejeu est traité séparément en
+[T2.2.167](#t22167--la-prise-sud-de-1919-sarrête-à-la-borne-sans-contact).
+
+## T2.2.167 : la prise sud de 19/19 s'arrête à la borne sans contact
+
+[`Map19SignQualificationTests`](../Alundra.Tests/Arcs/Map19SignQualificationTests.cs)
+rejoue uniquement `(70,320,64)`, sans bottes, avec au plus sept
+ticks Haut. Avant le pad, le masque live est `0x10041` et la hauteur
+de pas est 3. La boîte du héros mesure `21×15×32`, décalage
+`(-10,-7,0)` et fixture centrée en `(0.5,0.5,16)` relativement au
+héros. Le panneau chargé et collidable est en `(72,296,64)`, boîte
+`[62,82) × [290,304) × [64,92)`. Le bloc transparent 21 est
+collidable et immobile en `(108,280,80)`, boîte
+`[96,120) × [272,288) × [80,96)`, hors empreinte.
+
+L'affleurement théorique est à `Y=311`, à 9 px. Les quatre coins
+au repos et tout le corridor jusqu'à cet affleurement sont à
+Z64, normale verticale, walkability `0x18` et propriété `0x06`
+(praticables sous le masque mesuré). Les sondes aux coins donnent
+la pente logique 3 (sable) et les bits `0x0618` ; le héros les
+porte dès le premier tick. La marche nominale donne
+`1.625 px/tick`, le premier incrément vaut `0.8125` et le bit
+`0x08` divise la force cible par deux sans bottes. Ensuite,
+`0.8125 px/tick` est aussi le plafond et la vitesse mesurée.
+Il faudrait théoriquement douze ticks pour l'affleurement ; seuls
+les sept autorisés sont joués.
+
+L'empreinte complète des sept pas couvre `X=[60,81)`,
+`Y=[307.3125,328)`, `Z=[64,96)`, colonnes 2–3 et rangées
+19–20. La cellule sèche `(2,18)` du balayage statique sans
+ralentissement n'est pas atteinte. Aucune autre boîte ne coupe
+le corridor vérifié et la sonde est libre au départ, à la borne
+et à l'affleurement ; juste après, elle ne détecte que le panneau.
+
+**Premier arrêt : borne atteinte, sans obstacle, verrou ni contact.**
+H2 demande et applique `-0.8125 px` à chacun des sept ticks.
+Le héros s'arrête à `(70,314.3125,64)`, soit **3.3125 px** avant
+l'affleurement. Aucun Carré, aucun F `@1308/@1311`, aucune
+ouverture ni latch ; direction d'interaction, menu, fermeture,
+reprise et recul ne sont donc pas qualifiés. Aucun tick de plus,
+repositionnement, équipement ou injection.
+
+Les sept ticks donnent 236 instructions : aucune racine A,
+quatorze B et trois C (`@1188/@1220/@1252`). Aucun effet de
+réservoir, écriture de cellule, naissance ou transition. `B @476`
+pose le flag persistant `G0x02BC` au tick 0 ; `B @591` l'efface
+et `B @572` le repose au tick 2. C'est l'unique changement net ;
+flags temporaires et de portail inchangés. Le tick 0 demande
+`0xBD` pour `0x39` à `@252` puis pour `0xD8` à `@468`, et le
+mix `0xBF` de `0xD8` à `@471` (gauche/droite `0/0`). Le mix
+se répète à `@610` aux ticks 2, 4 et 6. Ces six instructions
+sont dégradées dans le banc sans système audio : ce sont des
+demandes scriptées, pas du son rendu. Les trois sites de
+naissance statiques et les branches au-delà de cette borne ne
+sont pas exercés.
+
+Build solution et **333 tests ciblés** : ajouter
+`FullyQualifiedName~Map19SignQualificationTests` à la sélection de
+T2.2.166. Les différentiels natifs dont 10/99 et 331/99 ainsi que
+les 11 exclusions exactes dont 19/19 et 358/12 restent inchangés.
+Aucun port ni changement de production.
+
+**Recette en jeu en attente (🧪)** : accès depuis une vraie entrée,
+prise du panneau, rendus audio et visuel, branches actives,
+revisite et sauvegarde.
 
 ## Reproduire sans publier le rapport brut
 
