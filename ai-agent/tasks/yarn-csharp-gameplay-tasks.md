@@ -1671,6 +1671,14 @@ Faire du `.yarn` la seule source d'auteur des dialogues et remplacer les événe
 - Build et sélection ciblée, dont les sept bancs et les sept exclusions. Un commit tests/plan/index/census sans modification de production, activation, lancement du jeu ni push.
 - Validation : build et 361 tests ciblés réussis. Les trois pages se ferment à 2101 après trois fronts réels. C0 vérifie son contact nord, puis atteint le seuil ouest dans la ligne balayée. `T0x8002` est posé à 2508 et C0 suspend sur `@177`; arrêt avant que B reteste `@78`, verrou `0x04` maintenu. Retour du contrôle, vrai chargement et recette en jeu non exercés. [Mesures et limites](../../docs/event-entry-census.md#t22204--fermeture-de-la-troisième-boîte-et-relais-t8002-sur-253).
 
+#### 🧪 T2.2.205 — Vérifier le retour du contrôle et borner une approche statique de 253/7
+
+- Départ `ab7db7f0`. Conserver les huit bancs 252/253 et rejouer les 2508 échantillons de la seule arrivée reconstruite, sans seed.
+- Au neutre, vérifier B `@78/@81/@84` et arrêter au premier retour de contrôle ou écart non qualifié. Mesurer positions, ordre B/C, verrous, flags, acteurs et effets sans faire marcher le héros.
+- Si le retour est observé, borner dans les seules données de 253 au plus une approche pad vers le coffre 7, sans la jouer; distinguer sol, volumes, virages, budgets, arrêts et incertitudes.
+- Build et sélection ciblée, dont les huit bancs et les sept exclusions. Un commit tests/plan/index/census sans modification de production, activation, lancement du jeu ni push.
+- Validation : build et 362 tests ciblés réussis. À 2509, seul tick neutre après le relais, B lit `T0x8002`, pose `G0x0047` et rend le contrôle (`0x04 → 0x00`) sans mouvement du héros. Une approche est/neutre/nord vers 253/7 est bornée à 63 ticks dans les données, sans la jouer. Aucun vrai chargement, trajet ni interaction. [Mesures et limites](../../docs/event-entry-census.md#t22205--premier-retour-du-contrôle-sur-253-et-approche-statique-du-coffre).
+
 ### ⏳ T2.3 — Porter les comportements IA restants par famille
 
 - Objectif : remplacer la part d'IA qui dépend encore des programmes PSX, sans réécrire les handlers natifs qui conviennent.

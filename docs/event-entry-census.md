@@ -11631,6 +11631,9 @@ ni `Contents=0` ne prouvent les états live du contrôleur ou de l'inventaire.
   ce verrou; les `0x24 @51/@56` en B et `@213/@229` en C sont des
   résultats du modèle, pas une scène rejouée. Le `0x53` entrant
   arrive à l'est et ne justifie pas un départ au sud du coffre.
+  Depuis, [T2.2.205](#t22205--premier-retour-du-contrôle-sur-253-et-approche-statique-du-coffre)
+  mesure la libération de B sur l'arrivée reconstruite, pas sur
+  un vrai chargement, et ne joue aucun trajet jusqu'au coffre.
 - **298/9 — boutique avec B globaux.** Les records 3/4/5 sont
   chargeables sans naissance; 6/8 ont le bit `0x40` clair.
   `MapEvents/1..4 B:130..133 @196/320/448/576` surveillent des zones
@@ -12629,6 +12632,75 @@ Les **49/56** références natives, dont 302/9 et 372/8,
 restent inchangées. **🧪 Hors preuve :** reprise effective de
 B, retour du contrôle et suite de la gate, trajet vers 253/7,
 vrai chargement par `GameManager` et recette en jeu.
+
+## T2.2.205 : premier retour du contrôle sur 253 et approche statique du coffre
+
+`Map253ReconstructedNorthArrivalReturnsControlOnTheFirstTickAfterT8002`
+rejoue les **2508 échantillons** de
+[T2.2.204](#t22204--fermeture-de-la-troisième-boîte-et-relais-t8002-sur-253).
+Les huit bancs 252/253 précédents conservent leurs arrêts.
+Il s'agit de la seule arrivée reconstruite via `ArcArrival`
+`(132,296,0, animation 0x36, direction 0x10)`, sans seed,
+bottes, remappage ni autre pose. Après 2508, le budget est
+**un seul tick neutre** à 50 Hz : le décodage ne contient
+aucune autre suspension entre la lecture de `T0x8002` et
+la fin de B lorsque ce bit est posé.
+
+| Échantillon (trace = échantillon − 1) | Résultat observé |
+|---|---|
+| 2508 | B est encore sur `@78`, verrou `0x04`, `G0x0047` clair. C0 a posé `T0x8002` et suspend à `@177`. |
+| 2509 | B `36 02 80 @78` lit le mot temporaire `0x0F` et rend 3, contrôle toujours `0x04`; `05 47 00 @81` pose `G0x0047` (mot global `0x00 → 0x80`) sans toucher au verrou; `11 @84` rend le contrôle (`0x04 → 0x00`) et B termine à `FF @85`. C0 `@177` et C1 `@248` passent ensuite, sans reprise. Arrêt sur ce premier échantillon libre. |
+
+Le héros reste immobile à `(133,199,16)`, direction `0x10`,
+Idle, axes nuls, masque `0x10041`, appui plat à Z16, sans
+contact, plateforme ni latch. C0 reste à
+`(205,52197265625;135,646484375;16)` et C1 à `(132,648,16)`.
+Les six records `0,1,6,7,8,9` gardent leurs volumes; A ne
+repasse pas. Seul `G0x0047` change : aucune naissance,
+destruction, boîte, activité d'effet, variation BGM, écriture
+de cellule, modification d'inventaire, de portail ou de table
+des cartes. Pas de warp ni de nouveau fondu. Le bit est
+observé dans la banque persistante en mémoire, sans vérifier
+son écriture sur disque ni son rechargement.
+
+**Une seule approche candidate, non jouée.** Dans les données
+de 253, le coffre 7 est ancré à `(180,120,16)`; son volume
+mesuré à l'arrêt est `[168,191) × [113,128) × [16,31)`.
+Sa racine reste `F:131 @320`, `0D 09 00 FF` (`Shared_S009`),
+non appelée. Depuis `[123,144) × [192,207) × [16,48)`, partir
+plein nord n'est pas admissible : le sol à `(133,191)` monte
+à Z32 pour un seuil de marche de 3 px. Les deux enveloppes
+ci-dessous sont à Z16, normales `+Z`, valeurs brutes de
+marche et propriété de sol nulles avec masque `0x10041`.
+La première n'intersecte aucun autre acteur; la seconde
+n'intersecte que le coffre à l'extrémité sud de son volume.
+Elles restent dans `MapEvents/0 B:129` (cellules `0..19,
+6..29`), hors `MapEvents/1` et de tous les portails. Si B
+était réévalué avec le bit global conservé, `30 47 00 39 00
+@28` branche vers `@85`; ce nouveau passage n'a pas été joué.
+
+| Segment envisagé | Volume balayé en lecture seule et borne | Point d'arrêt à vérifier avant de poursuivre |
+|---|---|---|
+| Droite, depuis `(133,199,16)` | `[123,192) × [192,207) × [16,48)`. Animation marche : vitesse est 2,4375 px/tick, rampe de deux ticks. **Au plus 19 ticks**; estimation d'un premier demi-pas puis 18 pleins : `X=178,09375`. | Relâcher à la première entrée dans `X=178..181` ou au budget; arrêter avant tout pas qui sortirait de l'enveloppe, au premier obstacle, ou si Y/Z changent. |
+| Neutre, puis virage | Idle vitesse 0, rampe de deux ticks : **au plus deux ticks** pour annuler la force est; résidu estimé de 1,21875 px, soit `X=179,3125`. | Pas de diagonale. N'engager Haut que si la force est nulle et que `X=178..181`, `Y=199`, `Z=16` et la nouvelle empreinte ont été confirmés. Sinon arrêter sans corriger par un autre itinéraire. |
+| Haut, vers la face sud du coffre | `[168,192) × [126,375;207) × [16,48)`, un pas de marge à travers le plan `Y=128`. Vitesse nord 1,625 px/tick, rampe de deux ticks; **au plus 42 ticks** pour 64 px de racine vers `Y=135`, marge comprise. | Arrêter à la première approche `Y=135..136,625`, au premier contact (seul le coffre 7 sur H2 correspond au contact prévu), à toute perte d'appui, déviation ou fin de borne. Aucun Carré. |
+
+La marge latérale est étroite : vers l'ouest `(167,127)`
+est à Z32; vers l'est `(192,152)` est à Z32. Le modèle
+de pas est déduit des animations et du sol de ce montage;
+l'adoption du pad, le freinage, le volume live au moment
+du virage, un éventuel déplacement des acteurs après
+2509 et le contact ou le latch du coffre restent
+à vérifier. Aucun de ces segments (budget cumulé maximal
+de **63 ticks**) n'a été exécuté, ni déduit de 302.
+
+Build solution et **362 tests ciblés réussis**, dont les huit
+bancs 252/253 précédents, 301/302, 358/372, `PortalDetectionTests`
+et `ImmediateLocalDialogueTests` avec les sept exclusions.
+Les **49/56** références natives, dont 302/9 et 372/8,
+restent inchangées. **🧪 Hors preuve :** vrai chargement par
+`GameManager`, rechargement du flag, trajet et interaction
+avec 253/7, recette en jeu.
 
 ## Reproduire sans publier le rapport brut
 

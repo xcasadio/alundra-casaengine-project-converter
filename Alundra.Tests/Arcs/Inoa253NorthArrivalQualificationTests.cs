@@ -31,7 +31,7 @@ namespace Alundra.Tests.Arcs;
 [Collection(MusicPlayerSingletonCollection.Name)]
 public sealed partial class Inoa253NorthArrivalQualificationTests(ITestOutputHelper output)
 {
-    private enum ArrivalStop { Lock, FirstMessage, SecondMessage, C0Wait, BSecondFlag, ThirdMessage, C0SecondRelay }
+    private enum ArrivalStop { Lock, FirstMessage, SecondMessage, C0Wait, BSecondFlag, ThirdMessage, C0SecondRelay, ControlReturned }
 
     [Fact]
     public void Map253ReconstructedNorthArrivalStopsAtTheFirstLoadScriptLock() => RunNorthArrival(ArrivalStop.Lock);
@@ -53,6 +53,9 @@ public sealed partial class Inoa253NorthArrivalQualificationTests(ITestOutputHel
 
     [Fact]
     public void Map253ReconstructedNorthArrivalClosesTheThirdMessageAndStopsAtC0SecondRelay() => RunNorthArrival(ArrivalStop.C0SecondRelay);
+
+    [Fact]
+    public void Map253ReconstructedNorthArrivalReturnsControlOnTheFirstTickAfterT8002() => RunNorthArrival(ArrivalStop.ControlReturned);
 
     private void RunNorthArrival(ArrivalStop stop)
     {
@@ -197,17 +200,19 @@ public sealed partial class Inoa253NorthArrivalQualificationTests(ITestOutputHel
 
         if (stop != ArrivalStop.Lock)
             ContinueToFirstMessage(arc, document);
-        if (stop is ArrivalStop.SecondMessage or ArrivalStop.C0Wait or ArrivalStop.BSecondFlag or ArrivalStop.ThirdMessage or ArrivalStop.C0SecondRelay)
+        if (stop is not (ArrivalStop.Lock or ArrivalStop.FirstMessage))
         {
             var secondPage = CloseFirstMessageAndStopAtSecond(arc, document);
-            if (stop is ArrivalStop.C0Wait or ArrivalStop.BSecondFlag or ArrivalStop.ThirdMessage or ArrivalStop.C0SecondRelay)
+            if (stop != ArrivalStop.SecondMessage)
                 CloseSecondMessageAndStopAtC0Wait(arc, document, secondPage);
-            if (stop is ArrivalStop.BSecondFlag or ArrivalStop.ThirdMessage or ArrivalStop.C0SecondRelay)
+            if (stop is ArrivalStop.BSecondFlag or ArrivalStop.ThirdMessage or ArrivalStop.C0SecondRelay or ArrivalStop.ControlReturned)
                 ContinueC0WalkAndStopAtBSecondFlag(arc, document);
-            if (stop is ArrivalStop.ThirdMessage or ArrivalStop.C0SecondRelay)
+            if (stop is ArrivalStop.ThirdMessage or ArrivalStop.C0SecondRelay or ArrivalStop.ControlReturned)
                 ContinueC0SouthToThirdMessage(arc, document);
-            if (stop == ArrivalStop.C0SecondRelay)
+            if (stop is ArrivalStop.C0SecondRelay or ArrivalStop.ControlReturned)
                 CloseThirdMessageAndStopAtC0SecondRelay(arc, document);
+            if (stop == ArrivalStop.ControlReturned)
+                ConfirmControlReturnedAndReadChestCorridor(arc, document);
         }
 
         void AssertSupport()
