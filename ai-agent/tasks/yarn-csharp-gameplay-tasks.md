@@ -1709,6 +1709,13 @@ Faire du `.yarn` la seule source d'auteur des dialogues et remplacer les événe
 - Mettre à jour les gardes exactes et vérifier le census des 483 cartes, 50/56 natifs et six exclusions. Un commit avec build et sélection ciblée, sans push.
 - Validation : 3 040 états et 8 457 instructions identiques hors de la seule paire F legacy au tick 2570. Build et 365 tests ciblés réussis; census de 483 cartes sans diagnostic, 50/56 natifs et six exclusions exactes dont 358/12. Aucun autre candidat borné. Vrai chargement, audio, visuel, autres branches, revisite et sauvegarde restent à tester. [Census et limites](../../docs/event-entry-census.md#t22209--seul-le-f-du-coffre-2537-devient-natif).
 
+#### 🧪 T2.2.210 — Borner la demande du portail nord 248/0
+
+- Départ `5fd8d7fc`. Vérifier dans l'export la provenance, la hauteur, le sol, le masque, les volumes, Haut et la résolution de 248/0 vers 249, indépendamment de 252.
+- Banc `ArcRun` sur 248 uniquement : mesurer B et les effets à l'ancre, au plus huit Haut si le corridor et le contrôle le permettent; arrêt au premier warp, obstacle, verrou, sortie sans prise ou fin de borne.
+- Conserver les permanents 253/7, 302/9 et 372/8 et les six exclusions. Build et sélection ciblée, un commit tests/plan/index/census sans chargement de 249, changement de production ni push.
+- Validation : build et 366 tests ciblés réussis. Après le neutre à `(732;424;160)`, le deuxième Haut atteint `(732;423;160)` et arme la demande vers 249 au premier contact de terrain. Le relais `B @428` reste en attente et les dix effets restent stables. Aucun chargement de 249 ni interaction avec 249/6. [Mesures et limites](../../docs/event-entry-census.md#t22210--le-portail-nord-2480-demande-249).
+
 ### ⏳ T2.3 — Porter les comportements IA restants par famille
 
 - Objectif : remplacer la part d'IA qui dépend encore des programmes PSX, sans réécrire les handlers natifs qui conviennent.

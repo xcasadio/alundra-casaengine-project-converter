@@ -12948,6 +12948,79 @@ autres branches, revisite et sauvegarde/rechargement.
 ne qualifie pas les B concurrents et leurs conditions à l'arrivée
 sur 298/9. Aucun autre rejeu ni activation.
 
+## T2.2.210 : le portail nord 248/0 demande 249
+
+`Map248NorthPortalStopsAtTheFirstWarpOrObstacleFromTheExportedCenter`
+qualifie uniquement la source de l'entrée vers 249/6 identifiée
+en [T2.2.190](#t22190--quatre-coffres-exclus-comparés-sur-export).
+`world-index.json` résout 248 en `Inoa-248.world` et 249 en
+`Inoa (inner)-249.world`; seul 248 est monté dans `ArcRun`,
+avec contrôleur réel, préfabriqués et scripts de la source.
+Pas de bottes, seed, remappage ni autre pose. Les coordonnées
+et mesures sont celles de 248, pas une reprise des mesures de
+252.
+
+**Avant le pad.** Dans l'export `map_248.json` / `Inoa-248.tileMap`,
+`Portals/0` est le seul portail à `(30,26)`, monocellule :
+`Flags=0x5001`, destination logique 249, cellule `(5,18,0)`,
+Haut (`0x1000`, index 1), arrivée d'indice 1 (`0x10`).
+La table d'ID résout encore `248 → 248` et `249 → 249` après
+le neutre d'ancrage et avant chaque entrée Haut. Le centre
+source `(732,424,160)` vient de `Height=10` en unités de
+16 px, pente brute 4 (bas deux bits nuls), marche brute 0,
+propriété de sol `0x80`. L'empreinte
+`[722,743) × [417,432) × [160,192)` repose à Z160, normale
+`+Z`, masque `0x10041`, seuil de marche 3 px. Le sol de
+portail est confirmé sur toute la bande utile jusqu'à
+`Y=416`. Au nord, la cellule `(30,25)` a `Height=16`,
+pente brute 7; la première rangée au-delà du bord mesure
+Z242..256 sous la largeur du héros. Le seul autre volume
+collidable est celui du record 0,
+`[626,646) × [865,879) × [16,48)`, hors des balayages;
+la sonde live reste libre jusqu'à la pose affleurante
+`Y=423`. Après le neutre : contrôle `0x00`, pas de latch,
+boîte ou demande; bits de terrain AND/OR `0x8000`. Le
+fondu logique d'entrée de 248 n'est pas encore terminé
+mais ne verrouille pas le pad.
+
+**Scripts et effets à l'ancre.** Au neutre, les onze racines
+B `@52/@176/@304/@336/@372/@396/@428/@488/@588/@700/@800`
+passent. Le relais `B:135 @428` attend `T0x8065` (clair) :
+seul `0x36 @428` est tracé, sur les trois ticks, sans
+remappage ni `0x53`. `B @488/@588` trace `BD/BF` dégradés
+à `488/491/588/591`, puis attend; aucun opcode inconnu
+ni garde de boucle. Les quinze acteurs présents passent
+de `Loaded` à `Normal`; `A @48/@51` passe pour les deux
+records à programme A. Six effets de chargement (records
+0–4 et 6) et quatre `A2 @800/@808/@816/@824` du record 5
+donnent **dix effets actifs**, tous animation 0. Les quatre
+`A2` placent leurs effets à `(732;424;160)`,
+`(1116;344;160)`, `(300;536;160)` et `(636;872;16)`, chacun
+avec `+1` en Z fixe 16.16. Ensemble inchangé jusqu'à l'arrêt.
+`B @52` refait ses tests de zone aux ticks Haut; C `@860`
+reprend à `@861` sur le deuxième. Aucun F ni warp scripté.
+
+| Échantillon, à 50 Hz | Pad et arrêt |
+|---|---|
+| 1 | Neutre, héros immobile à `(732;424;160)`, direction `0x00`, Idle. |
+| 2 | Premier Haut, direction `0x10` (index 1), animation 1. H2 `−0,8125` demandé et réalisé, jusqu'à `(732;423,1875;160)`. Aucun contact ni demande. |
+| 3 | Deuxième Haut tenu : H2 `−1,625` demandé, `−0,1875` réalisé, tronqué uniquement par le rebord du terrain. H1 nul, aucun obstacle d'entité. À `(732;423;160)`, même direction et animation, le portail 0 arme la **première demande vers 249** et le fondu de départ. Arrêt immédiat, 2 Haut sur 8 au plus. |
+
+La demande en attente résout
+`Maps\Inoa\Inoa (inner)-249\Inoa (inner)-249.world` et
+transporte `(132,296,0, animation 0x36, direction 0x10)`,
+effet de transition 0. Au départ, le héros reste sur 248,
+avec `0x8000` en AND/OR et contrôle `0x00`. Aucun changement
+d'inventaire, de flag global/temporaire, de cellule, d'acteur
+ou de portail; état BGM inchangé, sans lecteur de son.
+
+Build solution et **366 tests ciblés réussis**, dont les
+permanents 253/7, 302/9 et 372/8 et les six exclusions,
+dont 249/6 et 358/12 (**50/56** références natives inchangées).
+**🧪 Hors preuve :** consommation de la demande par
+`GameManager`, chargement de 249, hauteur stabilisée,
+scène et interaction de 249/6, audio et recette en jeu.
+
 ## Reproduire sans publier le rapport brut
 
 Dans PowerShell, depuis le dépôt, désigner l’export autorisé. Les
