@@ -1399,6 +1399,13 @@ Faire du `.yarn` la seule source d'auteur des dialogues et remplacer les événe
 - Tests/docs uniquement ; préserver les différentiels 10/99 et 331/99 et les 11 exclusions dont 19/19 et 358/12. Recette en jeu séparée et un commit sans port ni push.
 - Validation : sol plat à Z64, `0x18/0x06` praticable sous `0x10041`, pente logique 3 et marche ralentie à `0.8125 px/tick` sans bottes. Arrêt à la borne, à `Y=314.3125`, encore à 3.3125 px du contact, sans obstacle ni verrou. Aucun F, aucune naissance, six demandes audio scriptées non rendues et seul `G0x02BC` modifié au bilan. Build et 333 tests ciblés réussis. [Recette en jeu en attente](../../docs/event-entry-census.md#t22167--la-prise-sud-de-1919-sarrête-à-la-borne-sans-contact).
 
+#### 🧪 T2.2.168 — Prolonger la prise sud du panneau 19 de la carte 19
+
+- Départ `d2731b1a`. Préserver le banc autonome de sept pas. Rejouer uniquement `(70,320,64)` sans bottes, puis autoriser au plus cinq ticks Haut supplémentaires sans repositionnement ni injection.
+- Valider avant le pad le balayage jusqu'au pas entier à `Y=310.25` sous le masque live, le sol et les volumes dont le bloc 21 ; revérifier avant la prolongation. Arrêter au premier obstacle, verrou, contact exclusif ou fin de borne.
+- Si contact, relever `F @1308/@1311`, directions, latch, menu, fermeture, reprise, recul et les effets observés sur la prise prolongée. Sinon consigner le premier arrêt. Tests/docs uniquement ; préserver les différentiels existants et les 11 exclusions, recette en jeu séparée et un commit sans port ni push.
+- Validation : balayage entier praticable sous `0x10041`, bloc 21 hors corridor ; contact exclusif à `Y=311` au douzième pas. `F @1308/@1311` au tick 12, menu à l'échantillon 13, fermeture à 111 et latch libéré au recul à 113. Sur 525 instructions : dix demandes audio non rendues et seul `G0x02BC` modifié au bilan ; ni naissance, effet de réservoir, écriture de cellule ou transition. Build et 334 tests ciblés réussis, banc de sept pas inchangé. [Recette en jeu en attente](../../docs/event-entry-census.md#t22168--la-prise-sud-de-1919-atteint-le-contact-au-douzième-pas).
+
 ### ⏳ T2.3 — Porter les comportements IA restants par famille
 
 - Objectif : remplacer la part d'IA qui dépend encore des programmes PSX, sans réécrire les handlers natifs qui conviennent.

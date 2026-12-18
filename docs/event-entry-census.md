@@ -10128,6 +10128,63 @@ Aucun port ni changement de production.
 prise du panneau, rendus audio et visuel, branches actives,
 revisite et sauvegarde.
 
+## T2.2.168 : la prise sud de 19/19 atteint le contact au douzième pas
+
+Le [banc autonome de sept pas](#t22167--la-prise-sud-de-1919-sarrête-à-la-borne-sans-contact)
+reste inchangé. Un second test de
+[`Map19SignQualificationTests`](../Alundra.Tests/Arcs/Map19SignQualificationTests.cs)
+repart de la même pose `(70,320,64)` sans bottes et ajoute au
+plus cinq ticks Haut, sans autre pose, repositionnement ni injection.
+
+Avant le pad, l'empreinte du douzième pas entier, qui amènerait le
+centre à `Y=310.25`, est `X=[60,81) × Y=[303.25,328) × Z=[64,96)`.
+Tout le sol est praticable sous le masque live `0x10041`, à Z64
+(hauteur brute 4, normale verticale, hauteur de pas 3). La bande
+de rangée 18 inclut `(2,18)` à `0x00/0x00` (walkability/propriété)
+et `(3,18)` à `0x18/0x06`, comme les quatre cellules des rangées
+19–20. Le bloc 21 garde sa boîte `[96,120) × [272,288) × [80,96)`,
+hors du corridor comme les autres volumes ; au-delà de
+l'affleurement, la sonde ne trouve que le panneau. Le balayage
+restant est revérifié au septième pas, avec 3.3125 px à parcourir.
+
+**Premier arrêt : contact exclusif au douzième pas, à `(70,311,64)`.**
+Sans verrou ni naissance, les échantillons 8 à 11 donnent
+`Y=313.5, 312.6875, 311.875, 311.0625`. H2 demande
+`-0.8125 px/tick` (pente logique 3 et bits `0x0618`) ;
+seul le dernier pas est tronqué, à `-0.0625 px`. La boîte du
+héros affleure `Y=304` et ne pénètre donc pas la rangée 18
+du balayage théorique.
+
+Carré exécute la seule paire F au tick 12 : `0x0D @1308` puis
+`0xFF @1311` (`F:129`, `Shared_S043_p0`, mode 0 sans rotation).
+Le latch désigne 19 et la page s'ouvre à l'échantillon 13 sous
+`MenuOpen`, sans `MessageBox`. Les directions courante et cible
+restent `0/0`, contre `0x01` vers le héros. La fermeture rend le
+contrôle à 111 ; le neutre de 112 conserve la pose et le latch.
+Bas à 113 recule jusqu'à `Y=311.8125`, libère contact et latch,
+et ne rouvre pas le menu.
+
+Sur cette prise prolongée, **525 instructions** : aucune racine A,
+14 B, trois C (`@1188/@1220/@1252`) et la seule paire F ci-dessus.
+Ni naissance, effet de réservoir, écriture de cellule ou transition.
+Le seul changement net est `G0x02BC` : posé à `B @476` au tick 0,
+effacé à `B @591` puis reposé à `B @572` au tick 2. Les effacements
+de `G0x02BD` à `G0x02C0` aux ticks 0 et 2 ne changent pas le bilan ;
+flags temporaires et de portail inchangés. **Dix demandes audio** :
+au tick 0, `0xBD @252` pour `0x39`, `0xBD @468` pour `0xD8`, puis
+`0xBF @471` pour `0xD8` (mix `0/0`). Le mix `0xBF @610` se répète
+aux ticks 2, 4, 6, 8, 10, 12 et 111. Toutes sont dégradées sans
+système audio ; aucun son rendu n'est établi. Les trois sites de
+naissance statiques et les autres branches ne sont pas exercés.
+
+Build solution et **334 tests ciblés** sur la sélection de T2.2.167,
+dont les deux bancs de 19/19, les différentiels permanents 10/99
+et 331/99 et les **11 exclusions exactes** dont 19/19 et 358/12.
+Aucun port ni changement de production.
+
+**Recette en jeu en attente (🧪)** : accès depuis une vraie entrée,
+rendus audio et visuel, branches actives, revisite et sauvegarde.
+
 ## Reproduire sans publier le rapport brut
 
 Dans PowerShell, depuis le dépôt, désigner l’export autorisé. Les
