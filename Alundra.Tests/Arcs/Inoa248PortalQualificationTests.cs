@@ -9,6 +9,7 @@ using Alundra.Dialogues;
 using Alundra.Entities;
 using Alundra.Events;
 using Alundra.Hero;
+using Alundra.Items;
 using Alundra.Maps;
 using Alundra.Physics;
 using Alundra.Rendering.Effects;
@@ -30,11 +31,13 @@ public sealed class Inoa248PortalQualificationTests(ITestOutputHelper output)
     [Fact]
     public void Map248NorthPortalStopsAtTheFirstWarpOrObstacleFromTheExportedCenter() => MeasureNorthDeparture(output);
 
-    internal sealed record NorthDeparture(ArcArrival Arrival, string WorldPath, uint[] GameFlags, short[] Inventory, ushort[] MapTable);
+    internal sealed record NorthDeparture(ArcArrival Arrival, string WorldPath, uint[] GameFlags, short[] Inventory, ushort[] MapTable,
+        bool NewGameInventoryInitialized, int? GloveCapacity, int? GloveDropField3, bool LocalGate8065);
 
     internal static NorthDeparture MeasureNorthDeparture(ITestOutputHelper output)
     {
         const int one = 1 << 16, column = 30, row = 26, upBudget = 8;
+        const int gloveId = 59, capacityColumn = 3;
         const int A = ScriptHelper.ProgramALoad, B = ScriptHelper.ProgramBMap, C = ScriptHelper.ProgramCTick;
         const uint floorBit = 0x8000, mask = 0x10041, north = 0x10;
         const string source = @"Maps\Inoa\Inoa-248\Inoa-248.world";
@@ -221,7 +224,9 @@ public sealed class Inoa248PortalQualificationTests(ITestOutputHelper output)
                 .Select(step => (step.Frame, step.Opcode)));
         Assert.DoesNotContain(arc.Trace, step => step.Opcode is 0x10 or 0x30 or 0x38 or 0x52 or 0x53 or 0x9B or 0x9C);
         return new NorthDeparture(new ArcArrival(arrival.PosX, arrival.PosY, arrival.PosZ, arrival.AnimationId, arrival.DirectionId),
-            worldPath, state.GameFlags.ToArray(), state.NumberOfItems.ToArray(), state.MapIdToInternalMapIndexTable.ToArray());
+            worldPath, state.GameFlags.ToArray(), state.NumberOfItems.ToArray(), state.MapIdToInternalMapIndexTable.ToArray(),
+            state.NewGameInventoryInitialized, host.ItemTables?.ItemsProperties[gloveId * ItemTables.ItemColumnCount + capacityColumn],
+            host.ItemTables?.DropField3[gloveId], (state.GetFlag(0x8065) & (1u << 5)) != 0);
 
         void AssertResolution()
         {

@@ -13901,6 +13901,62 @@ Build et **380 tests ciblés réussis**, incluant 248/249, les
 permanents 253/7, 302/9 et 372/8 et les six exclusions
 (50/56 références natives inchangées). Statut **🧪**.
 
+## T2.2.225 : fermeture scriptée et attribution du gant en 249
+
+Le quinzième banc préserve les quatorze précédents et rejoue
+jusqu'à 1104 : `M249_S007` ouverte sous `0x14`, masque 4,
+B racine 140 à PC 443, retour mémorisé `_34=267`, record 5
+déjà absent des acteurs, collidables et entités moteur.
+
+**Provenance.** Le banc source 248 initialise l'inventaire
+New Game via l'adoption du héros : seuls les compteurs 3, 35
+et 51 sont non nuls. Pour l'objet 59, le `Field3` lu par cette
+initialisation vaut 0 (`Data/item-drop-properties.json`, ligne 59,
+colonne 2), donc le bit de dotation `0x80` est clair. Le banc 249,
+recréé avec la demande mesurée, ne transporte pas ces compteurs
+et n'exécute pas cette initialisation. Avant l'attribution, les
+cases 118/119 sont à zéro et le plafond **1** est vérifié dans
+les deux bancs contre `Data/items-properties.json`, ligne 59,
+colonne 3 (indices à partir de zéro). `82 3B` lit le compteur 119 et le plafond :
+si différents, il incrémente ce compteur et renvoie le succès.
+Il n'y a pas de test de drapeau d'appropriation, de stock de
+coffre ou de slot d'équipement pour cette attribution. Le bit
+local `T0x8065`, lu sans avancer par `@428` du banc 248,
+est clair dans les deux bancs et n'est pas relu sur ce
+segment 249; `G0x01E0` a été posé par le préfixe 249, sans
+mutation supplémentaire. Le `Result` de `@444` vient seulement
+du stub CD `@443`, pas d'une piste XA ou d'un flag injecté.
+
+**Borne avant pad.** Métadonnées de `M249_S007` : une page,
+18 glyphes, zéro saut de ligne, un marqueur `voice`, sans
+substitution ni commande Yarn. Avec le texte et le scroll en
+mode 3, la borne à 50 Hz est `2 × 18 + (18 + 1) × 4 +
+(10 + 8) + 1 = 131` neutres (2,62 s), incluant une marge
+de scroll. Aucun scroll requis par cette page, aucun bouton.
+
+| Échantillon | Observation |
+|---|---|
+| 1105 | `BA @443` répond faux (le port ne charge pas depuis un CD). `03 FE FF @444` ne prend pas le retour à 443. `51 @447` demande la fermeture via le masque 4. `39 @448` suspend sur la boîte encore ouverte. |
+| 1195 | Frappe terminée (`IsTypingDone`), boîte encore ouverte. |
+| 1196 | La demande est consommée : début de la coulisse de fermeture, toujours sous `0x14`. |
+| **1214** | Après 18 passes, fermeture effective avant B; contrôle **`0x04`**. `39 @448` avance, `7D @449` saute de −182 à `_34=267`, sans effacer ce retour. `82 3B @267` porte le compteur 119 de 0 à 1 et `Result` à 1; `37 50 @269` suspend à **PC 269**, marqueur 269, compteur 0 (délai de 80 non rejoué). |
+
+**Cadence et état.** 110 neutres (2,20 s), 446 instructions B,
+aucun A/C/E/F. Trois `FF @387/@427/@451` suivent B racine 140
+à chaque tick; entre demande et retour, cette racine n'exécute
+que `@448`. Jess reste à `(337,125;186,5;16)`, le héros à
+`(339,1875;222,875;16)`, appuis conservés, sans forces ni
+contacts. Aucun mouvement ou recyclage supplémentaire de 5.
+Le compteur 119 est **la seule mutation d'inventaire**; flags,
+cellules, portails, effets et état BGM inchangés. Aucun
+dialogue supplémentaire, poursuite de l'attente `@269`,
+coffre 249/6, vrai chargement, activation, audio réel,
+inventaire hérité, visuel ou sauvegarde n'est qualifié.
+
+Build et **381 tests ciblés réussis**, incluant 248/249, les
+permanents 253/7, 302/9 et 372/8 et les six exclusions
+(50/56 références natives inchangées). Statut **🧪**.
+
 ## Reproduire sans publier le rapport brut
 
 Dans PowerShell, depuis le dépôt, désigner l’export autorisé. Les

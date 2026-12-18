@@ -1814,6 +1814,13 @@ Faire du `.yarn` la seule source d'auteur des dialogues et remplacer les événe
 - Préserver permanents et exclusions, sans attribution forcée, coffre, vrai chargement, activation, audio supposé, changement de production ou push. Un commit tests/census/plan/index, build et sélection ciblée.
 - Validation : build et 380 tests ciblés réussis. Éviction de 5 de la liste moteur à 1074; compteur 30 encore bloqué à 1103. Au 31e neutre (1104), B ouvre `M249_S007` sous `0x14`, masque 4, puis suspend à PC 443, retour 267. Boîte laissée ouverte sans attribution ni tick suivant. [Mesures et limites](../../docs/event-entry-census.md#t22224--sortie-de-lattente-434-en-249).
 
+#### 🧪 T2.2.225 — Borner la fermeture scriptée et le retour de B en 249
+
+- Départ `ef2370bb`. Préserver les quatorze bancs et rejouer jusqu'à 1104. Décoder `@443/@444/@447/@448/@449`, puis le chemin immédiat depuis `@267`; vérifier la provenance des entrées utiles, y compris les conditions et le plafond du gant si lus.
+- Mesurer les métadonnées de page, déduire une borne à 50 Hz et jouer uniquement des neutres. Distinguer demande, coulisse, fermeture effective et retour. Arrêter à la première suspension du tick de retour, ou avant si une dépendance manque ou si survient un événement inattendu.
+- Préserver permanents et exclusions, sans injection, coffre, vrai chargement, activation, audio supposé, changement de production ou push. Un commit tests/census/plan/index, build et sélection ciblée.
+- Validation : build et 381 tests ciblés réussis. Demande à 1105, coulisse à 1196, fermeture et retour à 1214 (110 neutres sur 131). `@267` accorde naturellement le gant (0 → 1, plafond 1), puis B suspend à `@269`, compteur 0, contrôle `0x04`, sans autre mutation d'inventaire ni flag. [Mesures et limites](../../docs/event-entry-census.md#t22225--fermeture-scriptée-et-attribution-du-gant-en-249).
+
 ### ⏳ T2.3 — Porter les comportements IA restants par famille
 
 - Objectif : remplacer la part d'IA qui dépend encore des programmes PSX, sans réécrire les handlers natifs qui conviennent.

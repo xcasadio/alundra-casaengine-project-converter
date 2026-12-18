@@ -2,7 +2,9 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
+using System.IO;
 using System.Linq;
+using System.Text.Json;
 using Alundra.Audio;
 using Alundra.Cells;
 using Alundra.Dialogues;
@@ -10,6 +12,7 @@ using Alundra.Dialogues.Yarn;
 using Alundra.Entities;
 using Alundra.Events;
 using Alundra.Hero;
+using Alundra.Items;
 using Alundra.Maps;
 using Alundra.Physics;
 using Alundra.Rendering.Effects;
@@ -34,7 +37,7 @@ public sealed class Inoa249NorthArrivalQualificationTests(ITestOutputHelper outp
     private enum ArrivalStop
     {
         FirstNeutral, SecondNeutral, NorthLeg, EastLeg, SouthThreshold, LockedWalk, LockedNorth,
-        JessWalk, JessTurn, JessSouth, JessMessage, JessLastSouth, JessLinkedRemoval, JessGloveMessage
+        JessWalk, JessTurn, JessSouth, JessMessage, JessLastSouth, JessLinkedRemoval, JessGloveMessage, JessGloveReturn
     }
 
     [Fact]
@@ -78,6 +81,9 @@ public sealed class Inoa249NorthArrivalQualificationTests(ITestOutputHelper outp
 
     [Fact]
     public void Map249ReconstructedNorthArrivalStopsAtGloveMessageOpening() => MeasureArrival(ArrivalStop.JessGloveMessage);
+
+    [Fact]
+    public void Map249ReconstructedNorthArrivalStopsAtGloveGrantAndWaitAfterScriptClose() => MeasureArrival(ArrivalStop.JessGloveReturn);
 
     private void MeasureArrival(ArrivalStop stop)
     {
@@ -424,7 +430,8 @@ public sealed class Inoa249NorthArrivalQualificationTests(ITestOutputHelper outp
 
                 if (stop is ArrivalStop.EastLeg or ArrivalStop.SouthThreshold or ArrivalStop.LockedWalk or ArrivalStop.LockedNorth
                     or ArrivalStop.JessWalk or ArrivalStop.JessTurn or ArrivalStop.JessSouth
-                    or ArrivalStop.JessMessage or ArrivalStop.JessLastSouth or ArrivalStop.JessLinkedRemoval or ArrivalStop.JessGloveMessage)
+                    or ArrivalStop.JessMessage or ArrivalStop.JessLastSouth
+                    or ArrivalStop.JessLinkedRemoval or ArrivalStop.JessGloveMessage or ArrivalStop.JessGloveReturn)
                     MeasureEastLeg(northExpected);
             }
 
@@ -488,7 +495,8 @@ public sealed class Inoa249NorthArrivalQualificationTests(ITestOutputHelper outp
 
                 if (stop is ArrivalStop.SouthThreshold or ArrivalStop.LockedWalk or ArrivalStop.LockedNorth
                     or ArrivalStop.JessWalk or ArrivalStop.JessTurn or ArrivalStop.JessSouth
-                    or ArrivalStop.JessMessage or ArrivalStop.JessLastSouth or ArrivalStop.JessLinkedRemoval or ArrivalStop.JessGloveMessage)
+                    or ArrivalStop.JessMessage or ArrivalStop.JessLastSouth
+                    or ArrivalStop.JessLinkedRemoval or ArrivalStop.JessGloveMessage or ArrivalStop.JessGloveReturn)
                     MeasureSouthThreshold(runningTrace);
 
                 bool NorthForcesZero() => hero.ForceY == 0 && hero.FinalForceY == 0
@@ -659,7 +667,8 @@ public sealed class Inoa249NorthArrivalQualificationTests(ITestOutputHelper outp
 
                 if (stop is ArrivalStop.LockedWalk or ArrivalStop.LockedNorth
                     or ArrivalStop.JessWalk or ArrivalStop.JessTurn or ArrivalStop.JessSouth
-                    or ArrivalStop.JessMessage or ArrivalStop.JessLastSouth or ArrivalStop.JessLinkedRemoval or ArrivalStop.JessGloveMessage)
+                    or ArrivalStop.JessMessage or ArrivalStop.JessLastSouth
+                    or ArrivalStop.JessLinkedRemoval or ArrivalStop.JessGloveMessage or ArrivalStop.JessGloveReturn)
                     MeasureLockedWalk(runningTrace);
 
                 bool EastForcesZero() => hero.ForceX == 0 && hero.FinalForceX == 0 && hero.TargetForceX == 0
@@ -808,7 +817,7 @@ public sealed class Inoa249NorthArrivalQualificationTests(ITestOutputHelper outp
 
                 if (stop is ArrivalStop.LockedNorth or ArrivalStop.JessWalk or ArrivalStop.JessTurn
                     or ArrivalStop.JessSouth or ArrivalStop.JessMessage or ArrivalStop.JessLastSouth
-                    or ArrivalStop.JessLinkedRemoval or ArrivalStop.JessGloveMessage)
+                    or ArrivalStop.JessLinkedRemoval or ArrivalStop.JessGloveMessage or ArrivalStop.JessGloveReturn)
                     MeasureLockedNorth(runningTrace);
 
                 string? Step()
@@ -948,7 +957,8 @@ public sealed class Inoa249NorthArrivalQualificationTests(ITestOutputHelper outp
                 Assert.Empty(arc.SkippedOrExceeded);
 
                 if (stop is ArrivalStop.JessWalk or ArrivalStop.JessTurn or ArrivalStop.JessSouth
-                    or ArrivalStop.JessMessage or ArrivalStop.JessLastSouth or ArrivalStop.JessLinkedRemoval or ArrivalStop.JessGloveMessage)
+                    or ArrivalStop.JessMessage or ArrivalStop.JessLastSouth
+                    or ArrivalStop.JessLinkedRemoval or ArrivalStop.JessGloveMessage or ArrivalStop.JessGloveReturn)
                     MeasureJessWalk();
 
                 string? Step()
@@ -1127,7 +1137,7 @@ public sealed class Inoa249NorthArrivalQualificationTests(ITestOutputHelper outp
                 Assert.Empty(arc.SkippedOrExceeded);
 
                 if (stop is ArrivalStop.JessTurn or ArrivalStop.JessSouth or ArrivalStop.JessMessage
-                    or ArrivalStop.JessLastSouth or ArrivalStop.JessLinkedRemoval or ArrivalStop.JessGloveMessage)
+                    or ArrivalStop.JessLastSouth or ArrivalStop.JessLinkedRemoval or ArrivalStop.JessGloveMessage or ArrivalStop.JessGloveReturn)
                     MeasureJessTurn();
 
                 void MeasureJessTurn()
@@ -1283,7 +1293,7 @@ public sealed class Inoa249NorthArrivalQualificationTests(ITestOutputHelper outp
                     Assert.False(linkedController.IsGrounded);
 
                     if (stop is ArrivalStop.JessSouth or ArrivalStop.JessMessage or ArrivalStop.JessLastSouth
-                        or ArrivalStop.JessLinkedRemoval or ArrivalStop.JessGloveMessage)
+                        or ArrivalStop.JessLinkedRemoval or ArrivalStop.JessGloveMessage or ArrivalStop.JessGloveReturn)
                         MeasureJessSouth(turnForceY);
                 }
 
@@ -1427,7 +1437,8 @@ public sealed class Inoa249NorthArrivalQualificationTests(ITestOutputHelper outp
                     Assert.Equal(((337.125d, 169d, 16d), (337d, 184d, 36d)), (Position(jess), Position(born)));
                     Assert.Equal(((327.125d, 162d, 16d, 347.125d, 176d, 48d), (325d, 176d, 36d, 349d, 192d, 52d)),
                         (Bounds(jess), Bounds(born)));
-                    if (stop is ArrivalStop.JessMessage or ArrivalStop.JessLastSouth or ArrivalStop.JessLinkedRemoval or ArrivalStop.JessGloveMessage)
+                    if (stop is ArrivalStop.JessMessage or ArrivalStop.JessLastSouth or ArrivalStop.JessLinkedRemoval
+                        or ArrivalStop.JessGloveMessage or ArrivalStop.JessGloveReturn)
                         MeasureJessMessage(mapDialogue);
                 }
 
@@ -1541,7 +1552,7 @@ public sealed class Inoa249NorthArrivalQualificationTests(ITestOutputHelper outp
                     Assert.Equal((255, 255, (int)(jessPhaseStart.X * one), (int)(jessPhaseStart.Y * one), 0, 0u, 1u), nextSouthWait);
                     output.WriteLine($"Close trigger {closingStarted}, release {closedAt}, B resume {resumedAt}; "
                         + $"first south speed {firstSouthStep}, added trace {arc.Trace.Count - firstTrace}.");
-                    if (stop is ArrivalStop.JessLastSouth or ArrivalStop.JessLinkedRemoval or ArrivalStop.JessGloveMessage)
+                    if (stop is ArrivalStop.JessLastSouth or ArrivalStop.JessLinkedRemoval or ArrivalStop.JessGloveMessage or ArrivalStop.JessGloveReturn)
                         MeasureJessLastSouth(firstSouthStep);
 
                     void Advance(uint press = 0)
@@ -1754,7 +1765,7 @@ public sealed class Inoa249NorthArrivalQualificationTests(ITestOutputHelper outp
                         (Bounds(jess), Bounds(born)));
                     output.WriteLine($"Jess last south: {steps} neutrals, first physical {firstPhysical}, geometric {geometric}, "
                         + $"read {arc.Frame}, added instructions {arc.Trace.Count - firstTrace}.");
-                    if (stop is ArrivalStop.JessLinkedRemoval or ArrivalStop.JessGloveMessage)
+                    if (stop is ArrivalStop.JessLinkedRemoval or ArrivalStop.JessGloveMessage or ArrivalStop.JessGloveReturn)
                         MeasureLinkedRemoval();
                 }
 
@@ -1869,7 +1880,7 @@ public sealed class Inoa249NorthArrivalQualificationTests(ITestOutputHelper outp
                     Assert.Equal((0u, 0u, 0u), (state.TickPad.ButtonsHold, state.TickPad.ButtonsJustPressed, state.TickPad.ButtonsReleased));
                     AssertMapState(thresholdTaken: true);
                     Assert.Equal(0, PlayerManager.GetNumberOfItem(state, gloves));
-                    if (stop == ArrivalStop.JessGloveMessage)
+                    if (stop is ArrivalStop.JessGloveMessage or ArrivalStop.JessGloveReturn)
                         MeasureGloveMessage(linkedEntity, gloves);
                 }
 
@@ -2002,6 +2013,153 @@ public sealed class Inoa249NorthArrivalQualificationTests(ITestOutputHelper outp
                     Assert.Equal(432, Assert.Single(arc.SkippedOrExceeded).Pc);
                     output.WriteLine($"Wait: counter 30 at {counterThirtyAt}, exit/open at {arc.Frame}, {node} mode 1 mask 4, "
                         + $"return {observed[^1].ReturnPc}, PC {observed[^1].Next}, linked entity absent since 1074.");
+                    if (stop == ArrivalStop.JessGloveReturn)
+                        MeasureGloveReturn(linkedEntity, gloves, DialogueDirector.Tokenize(page));
+                }
+
+                void MeasureGloveReturn(CasaEngine.Framework.Scene.Entities.Entity linkedEntity, int gloves,
+                    IReadOnlyList<DialogueToken> tokens)
+                {
+                    const int root = 140, openedAt = 1104, returnPc = 267, firstWait = 269;
+                    const int slideTicks = 18, stepTicks = 4, scrollWaitTicks = 10, scrollTicks = 8;
+                    const uint locked = GameState.PlayerControlBits.ControlLocked, message = locked | GameState.PlayerControlBits.MessageBox;
+                    Assert.Equal(new[] { 0xBA, 0x03, 0xFE, 0xFF, 0x51, 0x39, 0x7D, 0 }, document.Codes[443..451]);
+                    Assert.Equal(new[] { 0x82, gloves, 0x37, 0x50, 0, 0x0D, 0x81, 1, 0x39 }, document.Codes[returnPc..276]);
+                    int countSlot = gloves * 2 + 1;
+                    int capacityIndex = gloves * ItemTables.ItemColumnCount + 3;
+                    var tables = Assert.IsType<ItemTables>(host.ItemTables);
+                    using var properties = JsonDocument.Parse(File.ReadAllText(Path.Combine(export, "Data", "items-properties.json")));
+                    Assert.Equal(ItemTables.ItemRowCount, properties.RootElement.GetArrayLength());
+                    Assert.Equal(ItemTables.ItemColumnCount, properties.RootElement[gloves].GetArrayLength());
+                    Assert.Equal(1, properties.RootElement[gloves][3].GetInt32());
+                    using var dropProperties = JsonDocument.Parse(File.ReadAllText(Path.Combine(export, "Data", "item-drop-properties.json")));
+                    Assert.Equal(ItemTables.DropRecordCount, dropProperties.RootElement.GetArrayLength());
+                    Assert.Equal(0, dropProperties.RootElement[gloves][2].GetInt32());
+                    Assert.Equal((true, (int?)1, (int?)0, false, (short)0, (short)0),
+                        (departure.NewGameInventoryInitialized, departure.GloveCapacity, departure.GloveDropField3, departure.LocalGate8065,
+                            departure.Inventory[countSlot - 1], departure.Inventory[countSlot]));
+                    Assert.Equal((false, 1, (short)0, (short)0, 0u),
+                        (state.NewGameInventoryInitialized, (int)tables.ItemsProperties[capacityIndex],
+                            inventory[countSlot - 1], inventory[countSlot], state.GetFlag(0x8065) & (1u << 5)));
+                    AssertMapState(thresholdTaken: true);
+
+                    var box = dialogue.Box;
+                    Assert.Equal((openedAt, message, "slide-in", 3, 3, 4),
+                        (arc.Frame, state.PlayerControlFlags, box.Phase, box.TextFlags, box.ScrollMode, box.CloseMode));
+                    Assert.All(tokens, token => Assert.True(token.Kind is DialogueTokenKind.Character or DialogueTokenKind.MarkedGlyph
+                        or DialogueTokenKind.NewLine or DialogueTokenKind.Voice));
+                    int glyphs = tokens.Count(token => token.Kind is DialogueTokenKind.Character or DialogueTokenKind.MarkedGlyph);
+                    int breaks = tokens.Count(token => token.Kind == DialogueTokenKind.NewLine);
+                    int budget = 2 * slideTicks + (glyphs + breaks + 1) * stepTicks + (breaks + 1) * (scrollWaitTicks + scrollTicks) + 1;
+                    Assert.Equal((18, 0, 131), (glyphs, breaks, budget));
+                    output.WriteLine($"M249_S007: {glyphs} glyphs, {breaks} breaks, neutral bound {budget} at 50 Hz.");
+
+                    var grantedInventory = inventory.ToArray();
+                    grantedInventory[countSlot] = 1;
+                    var preservedActors = Actors().Select(ActorState).ToArray();
+                    var preservedHero = ActorState(hero);
+                    var linkedPose = Position(born);
+                    int openingSerial = dialogue.OpenSerial, firstPass = dialogue.PassCountForTests, firstTrace = arc.Trace.Count;
+                    var bStates = new List<(int Pc, int Size, int Result, int Return, int Marker, int Counter, bool Open, int Count)>();
+                    arc.Runner.TraceSink += entry =>
+                    {
+                        if (entry.ProgramSlot == B && entry.CodeIndex is 443 or 444 or 447 or 448 or 449 or returnPc or firstWait)
+                            bStates.Add((entry.CodeIndex, entry.Size, entry.State.Result, entry.State._34, entry.State.Parameters[1],
+                                entry.State.Parameters[2], dialogue.IsOpen, PlayerManager.GetNumberOfItem(state, gloves)));
+                    };
+                    int requested = 0, slide = 0, closed = 0, resumed = 0, typed = 0;
+                    for (int step = 1; step <= budget; step++)
+                    {
+                        int tick = arc.Frame, traceStart = arc.Trace.Count;
+                        bStates.Clear();
+                        linkedRan = false;
+                        breakPcs.Clear();
+                        arc.OneFrame(0.02f);
+
+                        bool returned = bStates.Any(entry => entry.Pc == 449);
+                        Assert.Equal(step == 1 || returned ? 4 : 1, bStates.Count);
+                        var expectedTrace = new List<ArcInstruction>();
+                        if (step == 1)
+                        {
+                            expectedTrace.Add(new(tick, B, root, 443, 0xBA, EventTraceKind.Implemented));
+                            expectedTrace.Add(new(tick, B, root, 444, 0x03, EventTraceKind.Implemented));
+                            expectedTrace.Add(new(tick, B, root, 447, 0x51, EventTraceKind.Implemented));
+                            Assert.Equal(new[]
+                            {
+                                (443, 1, 0, returnPc, 0, 31, true, 0),
+                                (444, 3, 0, returnPc, 0, 31, true, 0),
+                                (447, 1, 0, returnPc, 0, 31, true, 0),
+                            }, bStates.Take(3));
+                            Assert.False(box.IsClosing);
+                            requested = arc.Frame;
+                        }
+                        expectedTrace.Add(new(tick, B, root, 448, 0x39, EventTraceKind.Implemented));
+                        Assert.Equal((448, returned ? 1 : 0, 0, returnPc, 0, 31, !returned, 0), bStates[step == 1 ? 3 : 0]);
+                        if (returned)
+                        {
+                            expectedTrace.Add(new(tick, B, root, 449, 0x7D, EventTraceKind.Implemented));
+                            expectedTrace.Add(new(tick, B, root, returnPc, 0x82, EventTraceKind.Implemented));
+                            expectedTrace.Add(new(tick, B, root, firstWait, 0x37, EventTraceKind.Implemented));
+                            Assert.Equal(new[]
+                            {
+                                (449, returnPc - 449, 0, returnPc, 0, 31, false, 0),
+                                (returnPc, 2, 1, returnPc, 0, 31, false, 1),
+                                (firstWait, 0, 1, returnPc, firstWait, 0, false, 1),
+                            }, bStates.Skip(1));
+                            resumed = arc.Frame;
+                        }
+                        expectedTrace.Add(new(tick, B, 380, 387, 0xFF, EventTraceKind.End));
+                        expectedTrace.Add(new(tick, B, 388, 427, 0xFF, EventTraceKind.End));
+                        expectedTrace.Add(new(tick, B, 428, 451, 0xFF, EventTraceKind.End));
+                        Assert.Equal(expectedTrace, arc.Trace.Skip(traceStart));
+                        Assert.Empty(breakPcs);
+
+                        if (typed == 0 && box.IsTypingDone)
+                            typed = arc.Frame;
+                        if (slide == 0 && box.IsClosing)
+                        {
+                            Assert.True(box.IsTypingDone);
+                            slide = arc.Frame;
+                        }
+                        if (!dialogue.IsOpen)
+                            closed = arc.Frame;
+                        Assert.Equal(returned, closed != 0);
+                        Assert.Equal((openedAt + step, firstPass + step, returned ? locked : message, openingSerial, !returned, false),
+                            (arc.Frame, dialogue.PassCountForTests, state.PlayerControlFlags, dialogue.OpenSerial, dialogue.IsOpen, dialogue.IsAwaitingChoice));
+                        if (!returned)
+                            Assert.Equal(4, box.CloseMode);
+                        Assert.Equal(preservedActors, Actors().Select(ActorState));
+                        Assert.Equal(preservedHero, ActorState(hero));
+                        Assert.Equal(Actors(), host.Collidables.Where(actor => actor != hero));
+                        Assert.Equal((EntityStatus.Destroyed, -1, -1, linkedPose, 462),
+                            (born.Status, born.EntityRefId, born.Slot, Position(born), born.EventProgramState.CodeIndex));
+                        Assert.DoesNotContain(linkedEntity, world.Entities);
+                        Assert.False(linkedRan);
+                        Assert.Equal((0, 0, 0, 0), (jess.ForceX, jess.ForceY, jess.FinalForceX, jess.FinalForceY));
+                        Assert.Equal((0, 0, 0, 0), (hero.ForceX, hero.ForceY, hero.FinalForceX, hero.FinalForceY));
+                        Assert.Equal((0f, 0f, 0f, 0f), Displacements(jessController));
+                        Assert.Equal((0f, 0f, 0f, 0f), Displacements(controller));
+                        Assert.True(jessController.IsGrounded);
+                        Assert.True(controller.IsGrounded);
+                        Assert.False(IsBlocked(jess, jessController));
+                        Assert.False(IsBlocked(hero, controller));
+                        Assert.False(state.IsWarpDisabled);
+                        Assert.False(warp.HasPendingArrival);
+                        Assert.False(warp.IsTransitionInProgress);
+                        Assert.Null(warp.PendingWorldPathForTests);
+                        Assert.Null(state.InteractLatchEntity);
+                        Assert.Equal((0u, 0u, 0u), (state.TickPad.ButtonsHold, state.TickPad.ButtonsJustPressed, state.TickPad.ButtonsReleased));
+                        AssertMapState(thresholdTaken: true, expectedInventory: returned ? grantedInventory : inventory);
+                        if (returned)
+                            break;
+                    }
+
+                    output.WriteLine($"Glove: close request {requested}, typed {typed}, slide {slide}, closed {closed}, return {resumed}, "
+                        + $"neutrals {arc.Frame - openedAt}, B instructions {arc.Trace.Count - firstTrace}.");
+                    Assert.Equal((1105, 1195, 1196, 1214, 1214, 1214, 446),
+                        (requested, typed, slide, closed, resumed, arc.Frame, arc.Trace.Count - firstTrace));
+                    Assert.Equal(1, PlayerManager.GetNumberOfItem(state, gloves));
+                    Assert.Equal(432, Assert.Single(arc.SkippedOrExceeded).Pc);
                 }
 
                 string? Step()
@@ -2213,7 +2371,7 @@ public sealed class Inoa249NorthArrivalQualificationTests(ITestOutputHelper outp
             Assert.Null(controller.GroundCollider);
         }
 
-        void AssertMapState(bool thresholdTaken = false)
+        void AssertMapState(bool thresholdTaken = false, short[]? expectedInventory = null)
         {
             Assert.Equal((thresholdTaken, false, false), ScenarioFlags());
             var expectedFlags = departure.GameFlags;
@@ -2223,7 +2381,7 @@ public sealed class Inoa249NorthArrivalQualificationTests(ITestOutputHelper outp
                 expectedFlags[g01e0 >> 5] |= 1u << (int)(g01e0 & 31);
             }
             Assert.Equal(expectedFlags, state.GameFlags);
-            Assert.Equal(inventory, state.NumberOfItems);
+            Assert.Equal(expectedInventory ?? inventory, state.NumberOfItems);
             Assert.Equal(departure.MapTable, state.MapIdToInternalMapIndexTable);
             Assert.Equal(locals, state.TemporaryFlags);
             Assert.Equal(portalFlags, host.Portals.Select(entry => entry.Flags));
