@@ -10956,6 +10956,69 @@ bancs 372 précédents, les bancs 19/19 et 19/20 et les neuf exclusions
 exactes (372/8 et 358/12 inclus). Aucun port ni changement de
 production ; **recette en jeu en attente (🧪)**.
 
+## T2.2.180 : fermeture du premier message de Jess et première attente B @75
+
+`Map372DocumentedDestinationClosesJessMessageAndBoundsFirstRelay`
+utilise le même rejeu et les mêmes assertions que le banc de
+T2.2.179 jusqu'à l'échantillon 174 inclus. Seule la destination
+`(132,296,16)` est reconstruite, dans un `ArcRun` neuf sans
+seed ; le trajet depuis 186, son animation, sa direction et l'état
+réel de `G0x00E9` restent non vérifiés.
+
+Le nœud local `M372_S000` a deux pages (`p0/p1`), 217 jetons
+dont quatre retours à la ligne, et aucun jeton de flag. Le
+mode de fermeture 3 accepte le front de Carré ou le timer
+de 360 passes une fois la frappe terminée. Le banc tient
+Carré pendant la frappe et relâche puis réappuie aux attentes
+de bouton via le pad réel, sans modifier la vitesse des ticks.
+Il relâche pendant le glissement de sortie et revient au neutre.
+La borne de 351 ticks après 174 compte une passe par jeton,
+jusqu'à 18 par retour à la ligne ou changement de page, deux
+glissements de 18 et huit passes pour les fronts et la fin de frappe.
+Le directeur consomme le pad du tick précédent ; les deux
+transitions suivantes sont attribuées à des fronts vérifiés, pas
+au timer.
+
+| Échantillon | Dialogue, slots et flags |
+|---|---|
+| 312 | Le front de Carré échantillonné à 311 livre la deuxième page, vérifiée dans l'asset local. `B @60` et `C @272` suspendent toujours. |
+| 458 | Le front échantillonné à 457 déclenche la fermeture après la frappe ; la boîte glisse encore, donc `C @272` attend toujours. |
+| 476 | La boîte est libérée et enlève `MessageBox` (`0x14 → 0x04`). B passe avant C et suspend encore à `@60` avec `T0x8000` posé. Puis `C @272` rend 1, `06 00 80 @273` efface `T0x8000` et `@276` ramène à `@144`, qui initialise son délai et suspend. |
+| 477 | Au neutre, `35 00 80 @60` rend 3 car `T0x8000` est clair ; `00 @63` cède le tick. `C @144` suspend encore. |
+| 478 | Au neutre, `05 01 80 @64` pose `T0x8001`, `2D 03 @67` et `2D 04 @69` font naître les blocs, `09 18 @71` oriente le héros à l'est et `1A 01 @73` demande la marche. `24 @75` suspend : il ne teste que `ForceAdjusted`, à 0, sans timeout ni test de distance. |
+
+Au dernier tick, B exécute `@75` **avant** que Jess ne lise
+`T0x8001` : `C @144/@146/@151 → @212` active le bloc 5, puis
+`@214/@216` oriente Jess à l'est et mémorise le centre de la
+marche suivante d'un seuil de 24 px. `@216` suspend au premier
+appel. C'est l'effet du même tick, sans reprise de `@216`
+ni pas de cette marche : l'animation de marche n'est que
+publiée en fin de tick. Jess reste à `(129,234.5,16)`.
+
+Le héros reste immobile à `(132,261.875,16)` jusqu'à
+l'échantillon 477. Pour le seul tick restant, le masque live
+`0x10041` et la hauteur de marche 3 donnent un sol plat à Z16
+sur `[122,144.21875) × [254.875,269.875)`, sans volume
+collidable avant ou après les naissances. Le premier pas
+à l'est de `1.21875 px` est exécuté intégralement, sans
+obstacle ni déviation. Arrêt à `(133.21875,261.875,16)`,
+animation 1 et verrou résiduel `0x04`. Les trois nouveaux
+blocs observés sont 3 `Normal` à `(228,264,16)`, 4 `Normal`
+à `(204,168,16)` et 5 `Loaded` à `(180,88,16)` ; le
+bouquet 6 demeure. Aucun tick de reprise de `B @75` ni suite
+des relais.
+
+La trace complète compte **2 480 instructions : 491 B,
+un A et 1 988 C**, aucun F. `C @280/@304/@329` restent
+sur leurs bornes. Aucun autre flag temporaire ou persistant,
+portail ou cellule ne change ; aucun effet visuel actif,
+latch, demande d'arrivée ou transition observée.
+
+Build solution et **339 tests ciblés réussis**, dont les cinq
+bancs 372 précédents, les bancs 19/19 et 19/20 et les neuf
+exclusions exactes (372/8 et 358/12 inclus). Aucun port ni
+changement de production ; **recette en jeu en attente (🧪)**.
+
 ## Reproduire sans publier le rapport brut
 
 Dans PowerShell, depuis le dépôt, désigner l’export autorisé. Les
