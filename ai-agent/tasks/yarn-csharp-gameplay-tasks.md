@@ -1905,6 +1905,13 @@ Faire du `.yarn` la seule source d'auteur des dialogues et remplacer les événe
 - Préserver permanents et exclusions, sans injection, coffre, vrai chargement, activation du port, audio supposé ou changement de production. Un commit tests/census/plan/index, build et sélection ciblée.
 - Validation : build et 393 tests ciblés réussis. À 2661, dans la borne de 171 ticks, la fermeture reprend B à `@356` et ouvre `M249_S005` sur Septimus avant suspension à `@362`. Aucun neutre supplémentaire ni recette en jeu. [Mesures et limites](../../docs/event-entry-census.md#t22237--fermeture-de-m249_s002-et-ouverture-de-m249_s005-en-249).
 
+#### 🧪 T2.2.238 — Qualifier la fermeture de `M249_S005` et la reprise de `@362` en 249
+
+- Départ `2024098b`. Préserver les vingt-sept bancs et rejouer jusqu'à 2661. Borner la page à 50 Hz par ses métadonnées et décoder le chemin terminal avant le pad.
+- Jouer des neutres et des fronts Carré isolés sur page prête. Arrêter à la première suspension naturelle après fermeture, sauf simple rupture documentée autorisant un seul neutre supplémentaire. Mesurer boîte, contrôle, cible B, caméra, forces, cadence, inventaire et drapeaux; laisser ouverte toute nouvelle boîte.
+- Préserver permanents et exclusions, sans coffre, vrai chargement, activation du port, audio supposé ou changement de production. Un commit tests/census/plan/index, build et sélection ciblée.
+- Validation : build et 394 tests ciblés réussis. À 3076, dans la borne de 415 ticks avec un seul front Carré, `M249_S005` se ferme et B suspend à `37 01 @363` avec marqueur 363, compteur 0 et contrôle `0x04`. Aucun tick suivant ni recette en jeu. [Mesures et limites](../../docs/event-entry-census.md#t22238--fermeture-de-m249_s005-et-attente-363-en-249).
+
 ### ⏳ T2.3 — Porter les comportements IA restants par famille
 
 - Objectif : remplacer la part d'IA qui dépend encore des programmes PSX, sans réécrire les handlers natifs qui conviennent.

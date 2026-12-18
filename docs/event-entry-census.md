@@ -14635,6 +14635,58 @@ Build sans erreur et **393 tests ciblés réussis** : 248/249,
 permanents 253/7, 302/9 et 372/8 et six exclusions (50/56
 références natives inchangées). Recette en jeu non exercée : **🧪**.
 
+## T2.2.238 : fermeture de `M249_S005` et attente `@363` en 249
+
+Le vingt-huitième banc préserve les vingt-sept précédents et rejoue
+jusqu'à **2661** : `M249_S005` est ouvert sur Septimus (record 1,
+mode 1, masque 3, série 6), B est à `@362`, contrôle `0x14` et
+caméra sur le héros. Le nœud local est celui vérifié au banc
+précédent (une page, sans substitution ni commande Yarn).
+
+**Budget à 50 Hz, sans texte.** La page compte 92 glyphes
+(91 ordinaires, 1 marqué), un marqueur de voix gratuit et
+deux sauts de ligne. Ils tiennent dans les trois lignes du
+tampon : ni défilement, ni ralentissement, ni attente de curseur.
+Chaque saut coûte un pas comme un glyphe. Le premier pas prend
+une passe, les suivants et la fin de texte quatre chacun.
+Avec les deux glissements et le front lu à la passe suivante :
+**`18 + [1 + (92 + 2) × 4] + 2 + 18 = 415` ticks** (8,30 s
+logiques). Le calendrier des 92 glyphes est vérifié sans
+publier le texte.
+
+**Chemin terminal et provenance.** `39 @362` ne lit que l'état
+de la boîte. Une fois la boîte fermée, il avance d'un octet
+et `37 01 @363` ouvre une attente temporisée : le marqueur
+hérité vaut 0 et ne correspond pas au PC, donc le compteur
+hérité de `@332` (X `275,8125` en 16.16, soit `18075648`) n'est
+pas lu comme durée. L'attente pose marqueur 363 et compteur 0
+et suspend sans avancer. `Result=1` et `_34=267` restent
+inchangés. Le tick n'ordonne aucun effet ni mouvement : la
+sonde aux volumes en place ne trouve pas d'obstacle, le héros
+est hors portail et aucun nouveau balayage n'est requis.
+
+| Échantillon | Observation |
+|---|---|
+| 2680 / 3052 | Premier / dernier glyphe, aucun défilement. |
+| 3056 | Page prête (`typed`). |
+| 3057 / 3058 | Seul front Carré, puis neutre : la passe suivante entame la fermeture. B attend encore à `@362`. |
+| **3076 (trace 3075)** | La boîte et le nom se ferment. `39 @362` lit la boîte fermée et le contrôle est `0x04`; `37 01 @363` suspend au même tick. Aucune nouvelle boîte. |
+
+Une passe dialogue par tick et **1661 instructions B** (quatre
+par tick ordinaire, cinq au terminal, dont `FF @387/@427/@451`);
+ni A ni C. B garde Septimus et la caméra reste sur le héros.
+Héros, Jess et Septimus gardent leurs poses et volumes, l'appui
+à Z16 et des forces et deltas nuls. Les blocs restent évincés.
+Gant 59, `G0x01E0`, autres flags, cellules et port inchangés.
+Le contrôle reste verrouillé (`0x04`). Aucun tick suivant :
+l'attente n'est pas consommée et le test de son `A8 @365` n'est
+pas exécuté. Ni temporisateur autonome de boîte, coffre,
+chargement réel, activation du port ni audio qualifié.
+
+Build sans erreur et **394 tests ciblés réussis** : 248/249,
+permanents 253/7, 302/9 et 372/8 et six exclusions (50/56
+références natives inchangées). Recette en jeu non exercée : **🧪**.
+
 ## Reproduire sans publier le rapport brut
 
 Dans PowerShell, depuis le dépôt, désigner l’export autorisé. Les
