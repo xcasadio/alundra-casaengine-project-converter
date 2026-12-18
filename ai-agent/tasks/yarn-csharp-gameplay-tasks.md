@@ -1553,6 +1553,13 @@ Faire du `.yarn` la seule source d'auteur des dialogues et remplacer les événe
 - Retirer le tuple et reconstruire ; si le différentiel a été atteint, vérifier que seule la garde native forcée échoue. Repasser la route 358, le permanent 372 et les huit exclusions. Un commit tests/plan/index/census sans activation ni push ; vraie entrée depuis 220, scène `G0x0038`, revisite, sauvegarde et rendu hors preuve.
 - Validation : deux ticks Haut précontrôlés, fermeture à 150 et recul à 152. Les deux builds concordent sur 153 états et 11 instructions après retrait de la seule paire F legacy `@440/@443` du tick 2. Après retrait du tuple, la garde native forcée échoue seule ; rebuild et 368 tests ciblés réussis avec l'attente legacy. [Comparaison et limites](../../docs/event-entry-census.md#t22189--différentiel-local-natiflegacy-du-coffre-12-de-la-carte-358).
 
+#### ✅ T2.2.190 — Comparer quatre exclusions sur le seul export statique
+
+- Départ `94464c1f`. Comparer seulement 249/6, 253/7, 298/9 et 302/9 : corps F exact, racines et chargement, propriétaires et sites dynamiques, flags, dialogues, arrivées exportées et preuves déjà présentes.
+- Retenir au plus un candidat pour une future qualification headless : pose justifiée, corridor et volumes, préconditions et arrêts bornés ; distinguer les données statiques des inconnues runtime. Aucun rejeu dans ce lot.
+- Ne pas rouvrir 242/4, 10/116, 331/116 ni 358/12 ; 48/56 et huit exclusions inchangés. Un commit plan/index/census sans port, changement de production ni push.
+- Validation : 483 cartes lisibles sans diagnostic de compagnon ou de balayage. Les quatre F, leurs propriétaires et les arrivées sont recensés. Seul 302/9 offre un banc proposé depuis le vrai portail nord 301/0, avec pose dérivée de l'export, corridor et arrêts bornés sans injection ; la charge, les volumes live et le trajet restent à mesurer. [Comparaison et limites](../../docs/event-entry-census.md#t22190--quatre-coffres-exclus-comparés-sur-export).
+
 ### ⏳ T2.3 — Porter les comportements IA restants par famille
 
 - Objectif : remplacer la part d'IA qui dépend encore des programmes PSX, sans réécrire les handlers natifs qui conviennent.

@@ -11568,6 +11568,181 @@ reste exclu. La vraie entrée depuis 220, la scène liée à
 `G0x0038`, le portail 357/1, la revisite, la sauvegarde et le
 rendu audio/visuel restent hors de ce différentiel (**🧪**).
 
+## T2.2.190 : quatre coffres exclus comparés sur export
+
+Relevé sans exécution des cartes : census du traducteur, racines et branches
+des `.events.json`, `Portals` et zones de chargement des `.tmj`,
+`AlundraCells` des `.tileMap`, prefab et métadonnées Yarn. Les **483 cartes**
+sont lisibles, sans diagnostic de compagnon ou de balayage. Le
+[rapprochement des corps F et du sélecteur](#t2256--seul-le-f-du-panneau-de-la-carte-4-devient-natif)
+confirme **48/56 natifs**, avec les huit exclusions de
+`ExportedEntryOutsideSharedMenuPortStaysInterpreted` inchangées. Cette
+garde vérifie le dispatch et les octets, pas l'arrivée ni les collisions.
+
+| Record | Racine F locale et corps exact | Autre racine du coffre |
+|---|---|---|
+| `249/Entities/6` | `F:131 @480`, `0D 09 00 FF` → `Shared_S009` | Aucune |
+| `253/Entities/7` | `F:131 @320`, `0D 09 00 FF` → `Shared_S009` | Aucune |
+| `298/Entities/9` | `F:136 @1652`, `0D 02 00 FF` → `Shared_S002` | `A:133 @108`, `1A 02 FF` |
+| `302/Entities/9` | `F:136 @688`, `0D 02 00 FF` → `Shared_S002` | `A:133 @116`, `1A 02 FF` |
+
+`Shared.yarn` et `Shared.dialogue` ont une page pour chacun des deux nœuds,
+sans commande ni choix Yarn. Chaque F est en mode 0, sans opcode de
+rotation, écriture de flag ni attribution d'objet. Sur 298/302, A fixe
+l'animation cible à 2, pas l'orientation. Les quatre records de sprite 227
+(`Coffre d’Anzes`, prefab `4b0a376b-d8d0-5916-8c3e-779e91d4da05`) ont
+`IsEnabled=1`, `SpriteDirection=0x40`, une zone de chargement couvrant
+`(0,0)..(51,59)` et `Contents=0`. Aucun site de naissance ou de
+réaffectation A–F recensé ne vise le coffre lui-même. Les données de
+record `(14,14,2)` donnent l'ancre brute `(180,120,16)` par
+`EntityRecordMapper`, pas le rectangle d'édition `(168,96,24,16)`.
+La boîte du prefab `23×15×15`, centrée en `(-0.5,0.5,7.5)`, donne
+`[168,191) × [113,128) × [16,31)` avant ajustement au sol. Ni cette boîte
+ni `Contents=0` ne prouvent les états live du contrôleur ou de l'inventaire.
+
+### Dépendances et preuves antérieures
+
+- **249/6 — scène sur le corridor.** `MapEvents/1 B:130 @140` couvre
+  `(0,6)..(19,29)`, donc l'arrivée nord et le coffre. Selon `G0x01E5`,
+  `G0x01E0`, `G0x01E1`, il peut terminer, déplacer Jess (0) et activer
+  puis déplacer le voisin 1, ou activer 5 (`@177`), poser `G0x01E0` et
+  verrouiller le héros (`@198/@201`). La scène active 3 (`@286`) et crée
+  2 par `0x8B @277`; 5 porte `A:129 @32` et `C:129 @452` (positionnement
+  relatif). Elle enchaîne les dialogues locaux `0x180..0x185` selon les
+  branches, puis pose `G0x01E0/G0x01E1` et rend le contrôle
+  (`@371/@374/@378`). Les F voisins 0/1 portent `0x183/0x186`,
+  distincts de `0x09`. `B:131 @380` et `B:132 @388` dépendent aussi de
+  `G0x01E0`; `B:129 @40`, à l'est, couvre l'arrivée scriptée, verrouille
+  à `@50`, ouvre `0x0E4` et remappe `0x00A2` vers 248 à `@128`.
+  T2.2.32 constate la naissance du **record 1**, pas du coffre 6.
+  Le modèle des `0x24` signale l'attente `@296` du bloc 2 sans position
+  déductible. Rien ne qualifie un trajet qui traverse cette scène.
+- **253/7 — verrou de chargement déjà identifié.** `MapEvents/0 B:129 @28`
+  couvre le même rectangle nord-ouest. Si `G0x0047` est clair, `@33`
+  verrouille, `@34/36/38/40` activent 2/3/4/5 et `@57/59/61`
+  détruisent 3/4/5. Le local `0x8000` lance `Entities/2 C:131 @264`
+  (dialogues `0x180/0x181`), qui relaie via `0x8001` à
+  `Entities/0 C:129 @172`; ses deux signaux `0x8003/0x8002` libèrent
+  les attentes B avant l'écriture `G0x0047 @81` et le retour du
+  contrôle `@84`. Les F voisins 0/1 déclenchent `0x800A/0x800B`;
+  leurs C ouvrent `0x183/0x184`. À l'est, `MapEvents/1 B:130 @88`
+  est un autre verrou sous `G0x06AA`, avec `0x084` et restitution du
+  contrôle à `@169`. T2.2.119 avait déjà écarté l'approche sud pour
+  ce verrou; les `0x24 @51/@56` en B et `@213/@229` en C sont des
+  résultats du modèle, pas une scène rejouée. Le `0x53` entrant
+  arrive à l'est et ne justifie pas un départ au sud du coffre.
+- **298/9 — boutique avec B globaux.** Les records 3/4/5 sont
+  chargeables sans naissance; 6/8 ont le bit `0x40` clair.
+  `MapEvents/1..4 B:130..133 @196/320/448/576` surveillent des zones
+  et un état de sol d'entité, puis peuvent verrouiller, relayer
+  `0x81F4/0x8064`, ouvrir des dialogues de choix et recréer 3/4/5/6
+  (`@247/371/499/627`). Ces acteurs et 8 partagent `A:131 @88`
+  (`0x41`, slot sprite A) et `C:132 @1540`, qui réassigne le C sprite
+  (`@1556`) puis efface le C local (`@1559`). `B:134 @724` peut
+  modifier la propriété de `(5,46)` (`@1157`), choisir une sortie via
+  `G0x00C9..G0x00E0` et `G0x0586`, ou ouvrir `0x191/0x182` avant
+  destruction de 8 et pose de `G0x0587`; `B:136 @1256` agit aussi
+  sur `(5,46)`. `B:135 @1248` et `B:137 @1300` remettent 8 ou 6
+  en jeu si `G0x0587` ou `G0x02C4` est clair. Les F de 0/1/2
+  écrivent `0x8000/0x8001`; les C de 1/2 peuvent verrouiller et
+  ouvrir `0x181/0x180`. Le B local `@112` est à l'est
+  (`G0x06A5`, dialogue `0x083`); celui du sud-ouest `@1308` copie
+  des cellules vers `(8,30)`. Le
+  [recensement boutique](plan-e20-annexe/e20-g2c1-disc/shop/report-main.md)
+  traite les articles, pas un trajet vers le coffre qui observe ces
+  B concurrents et leurs effets.
+- **302/9 — cadeaux au sud, pas de verrou nord identifié.** Les B
+  `@120/128/136/156/196` activent respectivement 3/4/5/8/6 si
+  `G0x06F6/G0x06F7/G0x06F8/G0x0587/G0x02C4` sont clairs. Ces
+  records ont `0x40` clair, `A:131 @96` (décalage X de −2) et des
+  couples C/F propres, sauf F de 8 partagé avec 0. Leurs F relaient
+  `0x8007/0x8004/0x800A/0x8002/0x800B`; leurs C attendent ces
+  flags avant dialogues et remises, puis écrivent le G correspondant
+  et détruisent leur acteur en cas de succès. 8/6 peuvent verrouiller
+  et ouvrir `0x183/0x184` avec choix et XA; 3/4/5 ont les dialogues
+  `0x080/0x081/0x082`. `B:136 @164` ne sort vers 301 (`@186`)
+  que depuis la zone sud `(5,46,1)` avec Bas et le prédicat de
+  collision. `B:138 @204` copie vers `(8,30)` depuis la zone
+  sud-ouest `(0,37)..(18,59)`, hors du trajet nord. Le
+  [relevé de `0x82`](plan-e19-g3d-annexe/discovery/verify/verify.md)
+  couvre le don de 6, pas le coffre. Le modèle
+  [`0x24`](census-0x24-waits.md) classe `298 @1356` et `302 @252`
+  dormants dans ses racines; ce n'est pas une mesure de la visite.
+
+### Arrivées vérifiables statiquement
+
+Les portails entrants non internes `248/0 → 249`, `252/0 → 253`,
+`297/0 → 298`, `301/0 → 302` partent de `(30,26)` vers `(5,18,0)`.
+`297/1 → 298` et `301/1 → 302` partent de `(31,34)` vers `(5,46,0)`.
+Les cases source ont la propriété `0x80`; les portails monocellules
+ont `Flags=0x5001` (Haut à la prise et orientation d'arrivée d'indice 1).
+`WarpDirector` centre les destinations à `(132,296,0)` et `(132,744,0)`
+si la table d'ID résout la carte attendue. Ces coordonnées sont celles
+de la demande de warp, pas le Z stabilisé du héros. Les portails
+internes ne prouvent pas une première entrée.
+
+Sur les racines locales exportées suivies, les `0x53` entrants sont
+`138/Entities/2 C:130 @1093` et `198/MapEvents/1 B:130 @332` vers
+249 à `(39,8,3)` → `(948,136,48)`, `248/MapEvents/6 B:135 @478`
+vers 253 à `(38,9,2)` → `(924,152,32)`, et
+`361/MapEvents/0 B:129 @457` vers 302 à `(38,10,2)` → `(924,168,32)`.
+Aucun vers 298 dans ce relevé. Ces destinations sont des **indices**
+internes, indépendants du remappage des portails. Le relais de 248
+attend `0x8065`, verrouille et remappe `0x00A2 → 252`; celui de 361
+pose notamment `G0x00E0` et remappe `0x00A2 → 301`. Un site de bytecode
+ne prouve ni son déclenchement dans une partie ni son état d'arrivée.
+
+### Seul candidat de qualification future : 302/9 par l'entrée nord
+
+L'export permet de proposer un départ **sur la carte source** : ancre
+du portail `301/0`, centre de `(30,26)` à `(732,424,160)` d'après
+la hauteur brute 10, pente `0x04`, walkability `0`, propriété `0x80`,
+sans pile de mur. Cela ne prétend pas reconstituer la progression
+jusqu'à 301. Dans un futur banc headless legacy, charger 301 avec les
+prefabs et le contrôleur réels, sans bottes, seed de flag ni remappage
+forcé. Avant le pad, vérifier le sol et les volumes au centre,
+`IsWarpDisabled=false`, contrôle libre, bit de portail combiné
+`0x8000` et table lue telle quelle (`302 → 302`). Laisser les B de
+301 vivre, dont les effets de `B:132`
+près de l'entrée; `B:133` a ses sondes en `(20,18)` et `(5,45)`, pas
+sur `301/0`. Utiliser Haut au plus huit ticks, arrêter dès la prise
+ou à la sortie de la case sans warp. Laisser au plus 300 ticks
+neutres pour la transition et la stabilisation : exiger le vrai
+passage `301/0 → 302`, la pose demandée `(132,296,0)` et mesurer la
+pose stabilisée, attendue à Z16 d'après la hauteur brute 1. Pas de
+chargement direct de secours. Le portail retour `302/0` demande Bas
+sur cette case, non Haut.
+
+Après l'arrivée, vérifier le contrôle, la fin de transition, le
+masque de marche, les appuis et les volumes live; relever sans les
+modifier les flags, les naissances de chargement et `A @116`.
+Seul corridor, au plus **240 ticks de déplacement** : Haut dans la
+colonne 5, de Y296 vers Y `[201,206]`, Droite jusqu'à X `[178,181)`,
+puis Haut dans la colonne 7 jusqu'au contact sud. Les cellules balayées
+avec l'empreinte du héros des bancs précédents (`[X−10,X+11)`,
+`[Y−7,Y+8)`, hauteur 32, à confirmer live) restent dans la colonne 5
+rangées 12–18, les colonnes 5–7 rangées 12–13, puis la colonne 7
+rangées 7–13. L'export donne hauteur brute 1, pente `0x04`, walkability
+`0`, sans pile de mur; seule la case d'arrivée a la propriété
+`0x80`. À Z16, le balayage doit couvrir Z `[16,48)` et l'affleurement
+théorique avec le coffre est vers Y135. Les ancres des acteurs
+conditionnels 3/4/5/6/8 (`Y632..696`, même après leur A) et du
+voisin 0 (`Y680`) sont loin de ce corridor; cela ne remplace ni
+l'inventaire des volumes actifs ni leur balayage pendant la visite.
+
+Arrêt au premier écart de pose ou de sol, sortie du corridor, volume
+non résolu, obstacle, verrou, autre transition ou prise concurrente,
+ou à Y130 sans contact exclusif. Si le contact et le latch désignent
+uniquement 9, observer sur Carré `F @688/@691` en legacy et
+`Shared_S002`, fermer au pad (au plus 600 ticks), puis vérifier en
+reculant au plus huit ticks que le latch se libère sans réouverture.
+Ce parcours relierait le portail nord, le A du coffre et la prise F
+dans la même visite, en laissant les B de naissance agir selon leur
+état réel.
+Il n'établirait ni l'entrée scénarisée depuis 361, ni les autres
+branches, revisite, sauvegarde ou rendu. Aucun rejeu, port ou autre
+candidat proposé dans ce lot.
+
 ## Reproduire sans publier le rapport brut
 
 Dans PowerShell, depuis le dépôt, désigner l’export autorisé. Les
