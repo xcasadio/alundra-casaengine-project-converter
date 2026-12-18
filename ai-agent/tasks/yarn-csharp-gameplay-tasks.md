@@ -1779,6 +1779,13 @@ Faire du `.yarn` la seule source d'auteur des dialogues et remplacer les événe
 - Préserver permanents et exclusions, sans poursuivre le nouveau jalon, coffre, vrai chargement, activation, changement de production ou push. Un commit tests/census/plan/index, build et sélection ciblée.
 - Validation : build et 375 tests ciblés réussis. En 68 neutres, arrêt à 327 : `@239` lit 229 px à X337,125 après le franchissement de X336 à 326, ordonne le sud et suspend à `@245`. H2 `+1,625/+1` est écrêté par le record 5 malgré `ForceAdjusted=0`; aucun tick de la suite. [Mesures et limites](../../docs/event-entry-census.md#t22219--premier-virage-de-jess-en-249).
 
+#### 🧪 T2.2.220 — Borner la reprise sud de Jess et son premier arrêt en 249
+
+- Départ `99d5ced0`. Préserver les neuf bancs et rejouer jusqu'à 327. Vérifier les bandes balayées, le placement de 5 par C, le seuil de `@245` et les dépendances avant le prochain arrêt.
+- Au plus 40 neutres. Ne continuer qu'avec progression et appui, le seul écrêtage autorisé venant de 5. Arrêter au premier retour de `@245` ou à la première interruption, sans fermer une éventuelle boîte.
+- Préserver permanents et exclusions, sans suite de scène, coffre, vrai chargement, activation, changement de production ou push. Un commit tests/census/plan/index, build et sélection ciblée.
+- Validation : build et 376 tests ciblés réussis. Chaque neutre fait avancer Jess de 1 px malgré l'écrêtage H2 par 5, sans `ForceAdjusted`. Seuil physique à 358, lecture vraie de `@245` à 359; la première page locale s'ouvre en mode `0x14` et B reste à `@254`, sans fermer la boîte ni avancer d'un tick. [Mesures et limites](../../docs/event-entry-census.md#t22220--reprise-sud-de-jess-et-première-boîte-en-249).
+
 ### ⏳ T2.3 — Porter les comportements IA restants par famille
 
 - Objectif : remplacer la part d'IA qui dépend encore des programmes PSX, sans réécrire les handlers natifs qui conviennent.

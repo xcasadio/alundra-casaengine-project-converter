@@ -13590,6 +13590,72 @@ scène et déverrouillage, coffre 249/6 (toujours exclu), vrai
 chargement, inventaire hérité, audio, visuel, revisite et
 sauvegarde. Aucun changement de production.
 
+## T2.2.220 : reprise sud de Jess et première boîte en 249
+
+Le dixième banc conserve les neuf précédents et rejoue leur
+préfixe jusqu'à 327. Jess se trouve à `(337,125;137;16)`,
+orientée sud; `@245` attend 32 px depuis `(337,125;136)`.
+Le record 5 est à `(337;152;36)`, responsable du premier
+écrêtage H2 `+1,625/+1`, sans `ForceAdjusted`. Le héros est
+immobile à `(339,1875;222,875;16)`, verrou `0x04`, `G0x01E0`
+posé; la racine 388 est toujours sur `FF @427`.
+
+**Avant le pad.** `0B 09 20 00 @245` demande l'animation 9
+et avance de 4 si l'écart absolu entier en X ou Y atteint
+32. `1A 00 @249` demande Idle; `0D 80 01 @251` ouvre
+`M249_S000` en mode MessageBox avec Jess comme entité
+logique. `39 @254` attend la fermeture. Le banc précharge
+la première page depuis l'export, sans modifier l'asset;
+le nœud contient deux pages et ne demande pas l'inventaire.
+Ni les instructions atteintes ni le suivi C ne lisent les
+objets des slots 3, 35 et 51 observés en 248 et absents de
+ce chargement séparé. La marche suivante à `@255` reste
+non exécutée.
+
+**Balayage sondé.** Avec les masques `0x40` et une marge
+d'un pas demandé au-delà de Y168, la bande de Jess couvre
+`X [327;348) × Y [130;177) × Z [16;48)`; celle de 5,
+`X [325;350) × Y [144;194) × Z [36;52)`. Sol walkable et
+plat à Z16, normale `+Z`, propriété de sol 0, sans portail
+ni tiers. Jess garde son appui à Z16; 5 reste sans gravité
+ni appui logique à Z36. C réaffecte 5 avant chaque pas à la
+pose de Jess + `(0;16;20)`, ce qui recrée 1 px de jeu en Y.
+Le pas complet recouvrirait ce volume de 0,625 px; le
+contrôleur accepte le premier pixel et refuse le reste.
+
+| Échantillon (trace) | Lecture de B avant physique | Jess après physique | Record 5 : pose dans C → pose resynchronisée |
+|---|---|---|---|
+| 328 (327), première reprise | Y137, écart 1; `@245` suspend | Y138 | `(337,125;153;36)` → `(337;153;36)` |
+| 358 (357) | Y167, écart 31; `@245` suspend | Y168, seuil géométrique atteint | `(337,125;183;36)` → `(337;183;36)` |
+| **359 (358), 32e neutre** | **Y168, écart 32**; `@245` avance, Idle, boîte, **PC 254** | **Y169**, même dernier pas écrêté | `(337,125;184;36)` → `(337;184;36)` |
+
+Sur les 32 ticks, Jess conserve X337,125 et Z16, H1 demandé
+et réalisé nuls, H2 `+1,625/+1`. Le propriétaire H2 et
+`XCollisionEntity` désignent toujours 5; `ForceAdjusted`
+reste nul avant et après le pas, et les forces finales X/Y
+restent `0/106496` en 16.16. Au tick terminal, l'animation
+courante et cible sont Idle (`0/0`), mais la physique réalise
+ce dernier pas. 5 ne marche pas :
+forces et H1/H2 nuls, X entier après resynchronisation.
+Les volumes finissent jointifs à Y176, sans chevauchement.
+
+Les 31 premiers neutres exécutent **4 B puis 3 C**. Au
+dernier, **7 B puis 3 C** : B `@245/@249/@251/@254`,
+`FF @387`, `FF @427`, `FF @451`, puis C `@462/@452/@461`
+(PC 462). **227 instructions** ajoutées. Une seule ouverture,
+première page locale affichée et laissée ouverte, contrôle
+`0x04 → 0x14` (`MessageBox` ajouté au verrou). Aucun A/F,
+naissance, warp, effet, changement de flag, d'inventaire,
+de cellule, de portail ou d'indicateur BGM. Aucun tick suivant.
+
+Build et **376 tests ciblés réussis**, incluant 248/249, les
+précédents, les permanents 253/7, 302/9 et 372/8 et les six
+exclusions (50/56 références natives inchangées).
+**🧪 Hors preuve :** deuxième page, fermeture, reprise de
+`@254` et suite de scène, coffre 249/6 (toujours exclu),
+vrai chargement, inventaire hérité, audio, visuel, revisite
+et sauvegarde. Aucun changement de production.
+
 ## Reproduire sans publier le rapport brut
 
 Dans PowerShell, depuis le dépôt, désigner l’export autorisé. Les
