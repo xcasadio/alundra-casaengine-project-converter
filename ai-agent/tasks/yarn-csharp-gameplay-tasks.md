@@ -1884,6 +1884,13 @@ Faire du `.yarn` la seule source d'auteur des dialogues et remplacer les événe
 - Préserver permanents et exclusions, sans injection, coffre, vrai chargement, activation du port, audio supposé ou changement de production. Un commit tests/census/plan/index, build et sélection ciblée.
 - Validation : build et 390 tests ciblés réussis. Au 20e neutre (2138), B lit 48 px, rend la caméra au héros, recycle les blocs 2/3 avant leur physique et suspend à `@349` avec `M249_S004` ouvert sur Septimus. Aucun tick de suite. Recette en jeu non exercée. [Mesures et limites](../../docs/event-entry-census.md#t22234--sortie-de-332-retrait-des-blocs-et-message-de-septimus-en-249).
 
+#### 🧪 T2.2.235 — Qualifier la fermeture de `M249_S004` et la reprise de `@349` en 249
+
+- Départ `e9c3d813`. Préserver les vingt-quatre bancs et rejouer jusqu'à 2138. Borner la page à 50 Hz par ses métadonnées et décoder la reprise jusqu'à la première suspension; vérifier les dépendances avant le pad.
+- Jouer des neutres et un front Carré isolé seulement sur une page prête. Mesurer fermeture, éviction moteur des blocs, acteurs, forces, cadence, cibles, effets et contrôle; s'arrêter à la première reprise de B, ou plus tôt sur anomalie ou fin de borne.
+- Préserver permanents et exclusions, sans injection, coffre, vrai chargement, activation du port, audio supposé ou changement de production. Un commit tests/census/plan/index, build et sélection ciblée.
+- Validation : build et 391 tests ciblés réussis. Éviction moteur des blocs à 2139; page prête à 2469, front Carré à 2470 et fermeture à 2489 (351 ticks). B suspend à PC 351 au tick de fermeture, caméra sur le héros et contrôle revenu à `0x04`, sans autre boîte ni tick de suite. Recette en jeu non exercée. [Mesures et limites](../../docs/event-entry-census.md#t22235--fermeture-de-m249_s004-et-reprise-de-349-en-249).
+
 ### ⏳ T2.3 — Porter les comportements IA restants par famille
 
 - Objectif : remplacer la part d'IA qui dépend encore des programmes PSX, sans réécrire les handlers natifs qui conviennent.

@@ -14488,6 +14488,57 @@ Build sans erreur et **390 tests ciblés réussis** : 248/249,
 permanents 253/7, 302/9 et 372/8 et six exclusions (50/56
 références natives inchangées). Recette en jeu non exercée : **🧪**.
 
+## T2.2.235 : fermeture de `M249_S004` et reprise de `@349` en 249
+
+Le vingt-cinquième banc préserve les vingt-quatre précédents et
+rejoue jusqu'à **2138**. `M249_S004` est ouvert sur Septimus
+en mode 1, masque 3, contrôle `0x14`. La zone B (racine 140)
+conserve Septimus, PC 349, marqueur 0, `_34=267`, `Result=1`;
+la caméra suit le héros. Les blocs 2/3 ont déjà quitté les
+collidables et attendent leur éviction de la liste de CasaEngine.
+
+**Borne à 50 Hz, sans texte.** L'unique page compilée
+`line:M249_S004_p0` contient 76 glyphes dont 4 marqués,
+2 sauts de ligne et 1 marqueur de voix consommé sans délai.
+Les deux sauts tiennent sur trois rangées, donc aucun
+défilement. Les octets de B ne changent ni la cadence du texte
+ni le masque de fermeture. Les 18 passes d'entrée, puis le
+premier pas de l'interpréteur suivi de 78 intervalles de
+4 passes (fin de texte comprise), la passe du front et sa
+lecture décalée, puis les 18 passes de sortie donnent
+**`18 + (1 + 78 × 4) + 2 + 18 = 351` ticks** (7,02 s
+logiques). Le masque 3 autorise un front sur page entièrement
+affichée; le temporisateur autonome n'est pas exercé.
+
+**Provenance de la reprise.** `39 @349` ne lit que l'ouverture
+de la boîte. À sa fermeture, il avance d'un octet; `00 @350`
+efface le marqueur et cède à **PC 351**. `43 00 @351` n'est
+pas exécuté : aucun ordre physique à sonder au tick terminal.
+Le héros reste hors portail; aucun nouvel acteur ou
+déplacement n'est nécessaire au chemin de reprise.
+
+| Échantillon | Observation |
+|---|---|
+| 2139 | Les blocs sont évincés de la liste moteur avant B; `@349` attend toujours. |
+| 2157 / 2465 | Premier / dernier glyphe, aucun défilement. |
+| 2469 | Page prête, phase `typed`. |
+| 2470 / 2471 | Un seul front Carré, puis neutre : la passe suivante lit le front, commence la fermeture et le retour du nom/portrait. B attend toujours. |
+| **2489 (trace 2488)** | La boîte est libérée avant B; le nom est fermé et le portrait au repos. B avance de `@349` à `00 @350`, puis suspend à **351**. Contrôle `0x14 → 0x04`. |
+
+Une passe dialogue par tick et **1 405 instructions B** sur la
+borne, sans A/C : la racine 140 précède toujours les `FF`
+`@387/@427/@451`. La caméra reste sur le héros; héros, Jess
+et Septimus restent à l'appui, forces et deltas nuls. Aucun
+effet de jeu, nouvelle boîte, naissance, mutation de cellule
+ou warp; gant 59 et `G0x01E0` conservés. Le chemin de fermeture
+appelle le son 7 si un lecteur est attaché; aucun audio n'est
+qualifié. Aucun tick après 2489, coffre, activation du port
+ou chargement réel.
+
+Build sans erreur et **391 tests ciblés réussis** : 248/249,
+permanents 253/7, 302/9 et 372/8 et six exclusions (50/56
+références natives inchangées). Recette en jeu non exercée : **🧪**.
+
 ## Reproduire sans publier le rapport brut
 
 Dans PowerShell, depuis le dépôt, désigner l’export autorisé. Les
