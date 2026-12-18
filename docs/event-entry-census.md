@@ -13656,6 +13656,81 @@ exclusions (50/56 références natives inchangées).
 vrai chargement, inventaire hérité, audio, visuel, revisite
 et sauvegarde. Aucun changement de production.
 
+## T2.2.221 : première fermeture et reprise de Jess en 249
+
+Le onzième banc conserve les dix précédents et rejoue jusqu'à
+359 : première page de `M249_S000` en ouverture, B racine 140
+à `@254`, contrôle `0x14`, Jess à `(337,125;169;16)` et record
+5 à `(337;184;36)`. Le héros est immobile à
+`(339,1875;222,875;16)`, `G0x01E0` posé.
+
+**Avant le pad.** `39 @254` suspend tant que la boîte est
+ouverte, puis avance de 1. `0B 01 10 00 @255` demande
+l'animation 1 et suspend à son premier appel en mémorisant
+l'origine d'une marche de 16 px. Il ne réécrit pas la
+direction : Jess reste orientée sud. `1A @259` et la rupture
+`@261` sont au-delà de l'arrêt. Ni les deux pages (aucun
+marqueur de flag ni commande d'inventaire), ni ce chemin B
+ni le suivi C ne requièrent un objet hérité de 248. Le pas
+sud nominal de l'animation 1 est de 1 px à 50 Hz; les bandes
+de sécurité de Jess et de 5, avec le reliquat de 359, restent
+sur sol plat Z16, sans portail ni tiers.
+
+**Borne fixée avant le premier neutre : 765 ticks à 50 Hz.**
+Le mode de texte, de scroll et de fermeture vaut `3` :
+pas de texte cadencé toutes les 4 passes en neutre, scroll
+par bouton ou délai, fermeture par Carré ou délai de
+360 passes après la dernière page. La borne additionne
+18 passes par coulisse, quatre passes pour les deux fronts
+et leurs relâchements, une marge d'une passe pour la reprise
+et, par page, `4 × (glyphes + retours + 1)` plus
+`(10 + 8) × (retours + 1)` pour le scroll. Cela donne
+398 et 326 passes hors coulisse et pad. Le marqueur vocal
+de la page 0 ne coûte pas de pas de texte; le glyphe marqué
+de la page 1 est compté comme un glyphe. Aucun texte reproduit.
+
+| Page | Glyphes / retours | Premier / dernier glyphe | Attente de scroll / scroll | Prête / Carré / front consommé |
+|---|---:|---|---|---|
+| 0 | 83 / 2 | 378 / 714 | 0 / 0 | 718 / 719 / 720 |
+| 1 | 65 / 2 | 732 / 1009 | 18 / 24 | 1034 / 1035 / 1036 |
+
+La coulisse d'ouverture prend 18 passes, puis le premier
+glyphe paraît à 378. Seuls deux fronts Carré sont envoyés,
+chacun sur une page prête et relâché au tick suivant. Le
+premier passe à la page 1 sur le neutre de 720. La page 1
+compte trois scrolls de 8 passes, le premier démarrant à la
+suite du changement de page, les deux autres précédés de
+9 passes sans déplacement. Le second front déclenche la
+coulisse de fermeture à 1036, bien avant l'échéance du
+minuteur. La fenêtre est **effectivement fermée à 1054**.
+
+La fermeture effective retire `MessageBox` (`0x14 → 0x04`)
+avant B. Sur **ce même tick 1054** (trace 1053), `@254`
+rend 1 et `@255` rend 0 au **PC 255**, ancré à
+`(337,125;169)`. Jess a l'animation 1, cible et courante, mais
+H1/H2 demandés et réalisés et les forces restent nuls; la
+pose ne bouge pas. Dès 360, le reliquat de 359 est annulé
+sans déplacement : le contact H2 avec 5 et `XCollisionEntity`
+disparaissent et `ForceAdjusted` reste nul. C place 5 à
+`(337,125;185;36)` avant physique, restitué à
+`(337;185;36)` dès 360 et jusqu'à l'arrêt.
+
+**695 ticks, 4 866 instructions.** Les 694 premiers ticks
+font **4 B puis 3 C**. Le dernier fait **5 B puis 3 C** :
+`@254/@255`, `FF @387`, `FF @427`, `FF @451`, puis
+`C @462/@452/@461` (PC 462). Aucun nouveau dialogue, A/F,
+choix, warp, naissance, écriture de flag, d'inventaire, de
+cellule ou de portail, effet ou changement d'indicateur BGM.
+Le héros reste immobile et sous verrou `0x04` à l'arrêt.
+
+Build et **377 tests ciblés réussis**, incluant 248/249, les
+précédents, les permanents 253/7, 302/9 et 372/8 et les six
+exclusions (50/56 références natives inchangées).
+**🧪 Hors preuve :** premier pas effectif après `@255`, suite
+de scène et déverrouillage, coffre 249/6 (toujours exclu),
+vrai chargement, inventaire hérité, audio, visuel, revisite
+et sauvegarde. Aucun changement de production.
+
 ## Reproduire sans publier le rapport brut
 
 Dans PowerShell, depuis le dépôt, désigner l’export autorisé. Les

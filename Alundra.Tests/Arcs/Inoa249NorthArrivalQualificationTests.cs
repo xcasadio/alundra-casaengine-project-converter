@@ -31,7 +31,10 @@ namespace Alundra.Tests.Arcs;
 [Collection(MusicPlayerSingletonCollection.Name)]
 public sealed class Inoa249NorthArrivalQualificationTests(ITestOutputHelper output)
 {
-    private enum ArrivalStop { FirstNeutral, SecondNeutral, NorthLeg, EastLeg, SouthThreshold, LockedWalk, LockedNorth, JessWalk, JessTurn, JessSouth }
+    private enum ArrivalStop
+    {
+        FirstNeutral, SecondNeutral, NorthLeg, EastLeg, SouthThreshold, LockedWalk, LockedNorth, JessWalk, JessTurn, JessSouth, JessMessage
+    }
 
     [Fact]
     public void Map249ReconstructedNorthArrivalStopsAfterOneNeutralTick() => MeasureArrival(ArrivalStop.FirstNeutral);
@@ -62,6 +65,9 @@ public sealed class Inoa249NorthArrivalQualificationTests(ITestOutputHelper outp
 
     [Fact]
     public void Map249ReconstructedNorthArrivalStopsAtJessFirstSouthWalkMessage() => MeasureArrival(ArrivalStop.JessSouth);
+
+    [Fact]
+    public void Map249ReconstructedNorthArrivalStopsAtJessFirstMessageResume() => MeasureArrival(ArrivalStop.JessMessage);
 
     private void MeasureArrival(ArrivalStop stop)
     {
@@ -407,7 +413,7 @@ public sealed class Inoa249NorthArrivalQualificationTests(ITestOutputHelper outp
                 Assert.Empty(arc.SkippedOrExceeded);
 
                 if (stop is ArrivalStop.EastLeg or ArrivalStop.SouthThreshold or ArrivalStop.LockedWalk or ArrivalStop.LockedNorth
-                    or ArrivalStop.JessWalk or ArrivalStop.JessTurn or ArrivalStop.JessSouth)
+                    or ArrivalStop.JessWalk or ArrivalStop.JessTurn or ArrivalStop.JessSouth or ArrivalStop.JessMessage)
                     MeasureEastLeg(northExpected);
             }
 
@@ -470,7 +476,7 @@ public sealed class Inoa249NorthArrivalQualificationTests(ITestOutputHelper outp
                 Assert.Empty(arc.SkippedOrExceeded);
 
                 if (stop is ArrivalStop.SouthThreshold or ArrivalStop.LockedWalk or ArrivalStop.LockedNorth
-                    or ArrivalStop.JessWalk or ArrivalStop.JessTurn or ArrivalStop.JessSouth)
+                    or ArrivalStop.JessWalk or ArrivalStop.JessTurn or ArrivalStop.JessSouth or ArrivalStop.JessMessage)
                     MeasureSouthThreshold(runningTrace);
 
                 bool NorthForcesZero() => hero.ForceY == 0 && hero.FinalForceY == 0
@@ -639,7 +645,8 @@ public sealed class Inoa249NorthArrivalQualificationTests(ITestOutputHelper outp
                 Assert.Equal((328.21875d, 338.25d, 16d), Position(hero));
                 Assert.Empty(arc.SkippedOrExceeded);
 
-                if (stop is ArrivalStop.LockedWalk or ArrivalStop.LockedNorth or ArrivalStop.JessWalk or ArrivalStop.JessTurn or ArrivalStop.JessSouth)
+                if (stop is ArrivalStop.LockedWalk or ArrivalStop.LockedNorth
+                    or ArrivalStop.JessWalk or ArrivalStop.JessTurn or ArrivalStop.JessSouth or ArrivalStop.JessMessage)
                     MeasureLockedWalk(runningTrace);
 
                 bool EastForcesZero() => hero.ForceX == 0 && hero.FinalForceX == 0 && hero.TargetForceX == 0
@@ -786,7 +793,7 @@ public sealed class Inoa249NorthArrivalQualificationTests(ITestOutputHelper outp
                 Assert.Equal((420, 420, 82, 0), nextWait);
                 Assert.Empty(arc.SkippedOrExceeded);
 
-                if (stop is ArrivalStop.LockedNorth or ArrivalStop.JessWalk or ArrivalStop.JessTurn or ArrivalStop.JessSouth)
+                if (stop is ArrivalStop.LockedNorth or ArrivalStop.JessWalk or ArrivalStop.JessTurn or ArrivalStop.JessSouth or ArrivalStop.JessMessage)
                     MeasureLockedNorth(runningTrace);
 
                 string? Step()
@@ -925,7 +932,7 @@ public sealed class Inoa249NorthArrivalQualificationTests(ITestOutputHelper outp
                 Assert.Equal(0, hero.TargetForceY);
                 Assert.Empty(arc.SkippedOrExceeded);
 
-                if (stop is ArrivalStop.JessWalk or ArrivalStop.JessTurn or ArrivalStop.JessSouth)
+                if (stop is ArrivalStop.JessWalk or ArrivalStop.JessTurn or ArrivalStop.JessSouth or ArrivalStop.JessMessage)
                     MeasureJessWalk();
 
                 string? Step()
@@ -1103,7 +1110,7 @@ public sealed class Inoa249NorthArrivalQualificationTests(ITestOutputHelper outp
                     (Bounds(jess), Bounds(born)));
                 Assert.Empty(arc.SkippedOrExceeded);
 
-                if (stop is ArrivalStop.JessTurn or ArrivalStop.JessSouth)
+                if (stop is ArrivalStop.JessTurn or ArrivalStop.JessSouth or ArrivalStop.JessMessage)
                     MeasureJessTurn();
 
                 void MeasureJessTurn()
@@ -1258,7 +1265,7 @@ public sealed class Inoa249NorthArrivalQualificationTests(ITestOutputHelper outp
                     Assert.Equal(z * one, born.FloorHeight);
                     Assert.False(linkedController.IsGrounded);
 
-                    if (stop == ArrivalStop.JessSouth)
+                    if (stop is ArrivalStop.JessSouth or ArrivalStop.JessMessage)
                         MeasureJessSouth(turnForceY);
                 }
 
@@ -1402,6 +1409,204 @@ public sealed class Inoa249NorthArrivalQualificationTests(ITestOutputHelper outp
                     Assert.Equal(((337.125d, 169d, 16d), (337d, 184d, 36d)), (Position(jess), Position(born)));
                     Assert.Equal(((327.125d, 162d, 16d, 347.125d, 176d, 48d), (325d, 176d, 36d, 349d, 192d, 52d)),
                         (Bounds(jess), Bounds(born)));
+                    if (stop == ArrivalStop.JessMessage)
+                        MeasureJessMessage(mapDialogue);
+                }
+
+                void MeasureJessMessage(DialogueAsset asset)
+                {
+                    const int openedAt = 359, slideTicks = 18, stepTicks = 4, scrollTicks = 8, scrollWaitTicks = 10;
+                    const uint locked = GameState.PlayerControlBits.ControlLocked, message = locked | GameState.PlayerControlBits.MessageBox;
+                    Assert.Equal(new[] { 0x39, 0x0B, 1, 16, 0, 0x1A, 0, 0, 0x2E, 5, 0x78, 0xA8, 0 },
+                        document.Codes[254..267]);
+                    var box = dialogue.Box;
+                    Assert.Equal((openedAt, message, "slide-in", 3, 3, 3, 3),
+                        (arc.Frame, state.PlayerControlFlags, box.Phase, box.TextFlags, box.ScrollMode, box.CloseMode, dialogue.CloseMaskForTests));
+                    var pages = Enumerable.Range(0, 2).Select(index =>
+                    {
+                        string id = $"line:M249_S000_p{index}";
+                        Assert.True(asset.TryGetLineText(id, out var rawPage), $"Missing {id}.");
+                        var page = YarnLineTextParser.Parse(rawPage);
+                        var tokens = DialogueDirector.Tokenize(page);
+                        Assert.All(tokens, token => Assert.True(token.Kind is DialogueTokenKind.Character or DialogueTokenKind.MarkedGlyph
+                            or DialogueTokenKind.NewLine or DialogueTokenKind.Voice));
+                        int breaks = tokens.Count(token => token.Kind == DialogueTokenKind.NewLine);
+                        int glyphs = tokens.Count(token => token.Kind is DialogueTokenKind.Character or DialogueTokenKind.MarkedGlyph);
+                        int bound = (glyphs + breaks + 1) * stepTicks + (breaks + 1) * (scrollWaitTicks + scrollTicks);
+                        return (Page: DialogueCapturePresenter.ToFont3Text(page), Glyphs: glyphs, Breaks: breaks, Bound: bound,
+                            Voices: tokens.Count(token => token.Kind == DialogueTokenKind.Voice),
+                            Marked: tokens.Count(token => token.Kind == DialogueTokenKind.MarkedGlyph));
+                    }).ToArray();
+                    int padBudget = 2 * slideTicks + pages.Sum(page => page.Bound) + 4 + 1;
+                    Assert.Equal(new[] { (83, 2, 1, 0, 398), (65, 2, 0, 1, 326) },
+                        pages.Select(page => (page.Glyphs, page.Breaks, page.Voices, page.Marked, page.Bound)));
+                    Assert.Equal(765, padBudget);
+                    output.WriteLine($"Pad budget at 50 Hz: {padBudget}; pages "
+                        + string.Join("; ", pages.Select(page => (page.Glyphs, page.Breaks, page.Voices, page.Marked, page.Bound))));
+                    var jessPhaseStart = Position(jess);
+                    var linkedIdlePose = (337d, 185d, 36d);
+                    linkedGround.Clear();
+                    var nextWalk = Assert.IsAssignableFrom<IReadOnlyDictionary<int, AnimSetEntry>>(jess.AnimSetsByAnim)[1];
+                    double firstSouthStep = AnimationTables.OffsetYList[0] * nextWalk.Speed / (double)one;
+                    Assert.Equal(1d, firstSouthStep);
+                    int sweepEnd = (int)Math.Ceiling(jessPhaseStart.Y + Math.Max(0, jess.FinalForceY) / (double)one + firstSouthStep);
+                    ProbeActorBand(jess, (int)Math.Ceiling(jessPhaseStart.X), onGround: true, toY: sweepEnd, movingPeer: born);
+                    ProbeActorBand(born, (int)Math.Ceiling(jessPhaseStart.X), onGround: false, toY: sweepEnd + 16, movingPeer: jess);
+                    Assert.Equal(new[] { 16f }, linkedGround.Order());
+
+                    (int Pc, int Advance, bool Open, uint Control) releaseWait = default;
+                    (int Pc, int Marker, int X, int Y, int Advance, uint Direction, uint Animation) nextSouthWait = default;
+                    arc.Runner.TraceSink += entry =>
+                    {
+                        if (entry.ProgramSlot != B)
+                            return;
+                        if (entry.CodeIndex == 254)
+                            releaseWait = (entry.State.CodeIndex, entry.Size, dialogue.IsOpen, state.PlayerControlFlags);
+                        if (entry.CodeIndex == 255)
+                            nextSouthWait = (entry.State.CodeIndex, entry.State.Parameters[1], entry.State.Parameters[2], entry.State.Parameters[3],
+                                entry.Size, jess.TargetDirection, jess.TargetAnimationId);
+                    };
+                    int closedAt = 0, resumedAt = 0, glyphTotal = box.GlyphCount, edges = 0;
+                    int firstTrace = arc.Trace.Count;
+                    for (int pageIndex = 0; pageIndex < pages.Length; pageIndex++)
+                    {
+                        var page = pages[pageIndex];
+                        Assert.Equal(pageIndex, dialogue.PageIndexForTests);
+                        Assert.True(page.Page == dialogue.CurrentLineForTests?.Text, $"Unexpected page {pageIndex}.");
+                        int firstGlyph = 0, lastGlyph = 0, waitPasses = 0, scrollPasses = 0, openSlidePasses = 0;
+                        int limit = arc.Frame + page.Bound + (pageIndex == 0 ? slideTicks : 0);
+                        while (!box.IsWaitingForPress && arc.Frame < limit)
+                        {
+                            int previousGlyphs = box.GlyphCount;
+                            string phase = box.Phase;
+                            Advance();
+                            Assert.Equal(pageIndex, dialogue.PageIndexForTests);
+                            Assert.InRange(box.GlyphCount - previousGlyphs, 0, 1);
+                            if (phase == "slide-in")
+                                openSlidePasses++;
+                            if (phase == "scroll-wait" && box.ScrollPixels == 0)
+                                waitPasses++;
+                            if (box.ScrollPixels > 0)
+                                scrollPasses++;
+                            if (box.GlyphCount > previousGlyphs)
+                            {
+                                if (firstGlyph == 0)
+                                    firstGlyph = arc.Frame;
+                                lastGlyph = arc.Frame;
+                            }
+                        }
+                        glyphTotal += page.Glyphs;
+                        Assert.Equal(glyphTotal, box.GlyphCount);
+                        Assert.True(box.IsWaitingForPress);
+                        Assert.Equal(pageIndex == 1, box.IsTypingDone);
+                        Assert.Equal(pageIndex == 1 ? "typed" : "wait-A", box.Phase);
+                        int ready = arc.Frame;
+                        Advance(PadState.Square);
+                        Assert.Equal(pageIndex, dialogue.PageIndexForTests);
+                        Assert.False(box.IsClosing);
+                        int edge = arc.Frame;
+                        Advance();
+                        Assert.Equal(1, dialogue.PageIndexForTests);
+                        Assert.Equal(pageIndex == 1, box.IsClosing);
+                        Assert.Equal(glyphTotal, box.GlyphCount);
+                        Assert.Equal(pageIndex == 0 ? (18, 378, 714, 0, 0, 718, 719, 720) : (0, 732, 1009, 18, 24, 1034, 1035, 1036),
+                            (openSlidePasses, firstGlyph, lastGlyph, waitPasses, scrollPasses, ready, edge, arc.Frame));
+                        output.WriteLine($"Page {pageIndex}: open slide {openSlidePasses}, first/last glyph {firstGlyph}/{lastGlyph}, "
+                            + $"scroll waiting/moving {waitPasses}/{scrollPasses}, ready/edge/accepted {ready}/{edge}/{arc.Frame}, phase {box.Phase}.");
+                    }
+                    int closingStarted = arc.Frame;
+                    while (resumedAt == 0 && arc.Frame < openedAt + padBudget)
+                        Advance();
+                    Assert.Equal((2, 1054, 1054, 4866), (edges, closedAt, resumedAt, arc.Trace.Count - firstTrace));
+                    Assert.Equal(closingStarted + slideTicks, closedAt);
+                    Assert.Equal((254, 1, false, locked), releaseWait);
+                    Assert.Equal((255, 255, (int)(jessPhaseStart.X * one), (int)(jessPhaseStart.Y * one), 0, 0u, 1u), nextSouthWait);
+                    output.WriteLine($"Close trigger {closingStarted}, release {closedAt}, B resume {resumedAt}; "
+                        + $"first south speed {firstSouthStep}, added trace {arc.Trace.Count - firstTrace}.");
+
+                    void Advance(uint press = 0)
+                    {
+                        Assert.True(arc.Frame < openedAt + padBudget, "Dialogue exceeded the precomputed pad budget.");
+                        Assert.Equal(0, resumedAt);
+                        bool wasOpen = dialogue.IsOpen;
+                        uint held = state.TickPad.ButtonsHold;
+                        var before = Position(jess);
+                        var previousObstacle = jess.XCollisionEntity;
+                        int traceStart = arc.Trace.Count, pass = dialogue.PassCountForTests;
+                        linkedRan = false;
+                        breakPcs.Clear();
+                        if (press == PadState.Square)
+                        {
+                            Assert.True(box.IsWaitingForPress);
+                            Assert.Equal(0u, held);
+                            edges++;
+                            arc.Press(press, 0.02f);
+                        }
+                        else
+                        {
+                            Assert.Equal(0u, press);
+                            arc.OneFrame(0.02f);
+                        }
+                        if (wasOpen && !dialogue.IsOpen)
+                            closedAt = arc.Frame;
+                        if (releaseWait.Advance != 0)
+                            resumedAt = arc.Frame;
+                        if (arc.Frame <= openedAt + 3 || resumedAt != 0)
+                        {
+                            output.WriteLine($"Sample {arc.Frame}: Jess {before} -> {Position(jess)}, force {jess.ForceX}/{jess.ForceY}, "
+                                + $"final {jess.FinalForceX}/{jess.FinalForceY}; H1/H2 {Displacements(jessController)}, "
+                                + $"owner {jess.XCollisionEntity?.EntityRefId}, adjusted {jess.ForceAdjusted}, "
+                                + $"current/target animation {jess.CurrentAnimationId}/{jess.TargetAnimationId}, "
+                                + $"C {linkedAtC} -> {Position(born)}, B {releaseWait}/{nextSouthWait}.");
+                        }
+                        Assert.Equal(pass + 1, dialogue.PassCountForTests);
+                        Assert.Equal((press, press, press == 0 ? held : 0), (state.TickPad.ButtonsHold, state.TickPad.ButtonsJustPressed,
+                            state.TickPad.ButtonsReleased));
+                        Assert.Equal((serial + 1, false, dialogue.IsOpen ? message : locked),
+                            (dialogue.OpenSerial, dialogue.IsAwaitingChoice, state.PlayerControlFlags));
+                        Assert.Equal((254, resumedAt == 0 ? 0 : 1, dialogue.IsOpen, state.PlayerControlFlags), releaseWait);
+                        AssertMapState(thresholdTaken: true);
+                        Assert.Equal((false, false, false), (warp.HasPendingArrival, warp.IsTransitionInProgress, state.IsWarpDisabled));
+                        Assert.Null(warp.PendingWorldPathForTests);
+                        Assert.Null(state.InteractLatchEntity);
+                        Assert.Equal(actorSet, Actors());
+                        Assert.Equal(stableOtherActors, Actors().Where(actor => actor != jess && actor != born).Select(ActorState));
+                        Assert.Equal(Actors(), host.Collidables.Where(actor => actor != hero));
+                        Assert.Equal((heroStart, 0, 0, 0, 0), (Position(hero), hero.ForceX, hero.ForceY, hero.FinalForceX, hero.FinalForceY));
+                        Assert.Equal((0f, 0f, 0f, 0f), Displacements(controller));
+                        Assert.Equal((jessPhaseStart, 0, 0, 0, 0), (Position(jess), jess.ForceX, jess.ForceY, jess.FinalForceX, jess.FinalForceY));
+                        Assert.Equal((0f, 0f, 0f, 0f), Displacements(jessController));
+                        Assert.Equal(arc.Frame == openedAt + 1 ? born : null, previousObstacle);
+                        Assert.False(IsBlocked(jess, jessController));
+                        Assert.False(IsBlocked(born, linkedController));
+                        Assert.Equal((0u, 0u, resumedAt == 0 ? 0u : 1u, resumedAt == 0 ? 0u : 1u),
+                            (jess.CurrentDirection, jess.TargetDirection, jess.CurrentAnimationId, jess.TargetAnimationId));
+                        Assert.Equal((jessFlags, stableLinkedState with { Volume = Bounds(born) }), ((jess.Status, jess.Flags), ActorState(born)));
+                        Assert.True(linkedRan);
+                        Assert.Equal((before.X, before.Y + 16, before.Z + 20), linkedAtC);
+                        Assert.Equal((linkedIdlePose, 0, 0, 0, 0), (Position(born), born.ForceX, born.ForceY, born.FinalForceX, born.FinalForceY));
+                        Assert.Equal((0f, 0f, 0f, 0f), Displacements(linkedController));
+                        Assert.Equal((z * one, 1, z * one, 1, z * one, 0), (hero.FloorHeight, hero.IsOnGround,
+                            jess.FloorHeight, jess.IsOnGround, born.FloorHeight, born.IsOnGround));
+                        Assert.True(jessController.IsGrounded);
+                        Assert.Null(jess.PlatformEntity);
+                        Assert.Null(born.PlatformEntity);
+                        Assert.Empty(arc.SkippedOrExceeded);
+                        int tick = arc.Frame - 1;
+                        ArcInstruction[] expected =
+                        [
+                            new(tick, B, 140, 254, 0x39, EventTraceKind.Implemented),
+                            ..(resumedAt != 0 ? new ArcInstruction[] { new(tick, B, 140, 255, 0x0B, EventTraceKind.Implemented) } : []),
+                            new(tick, B, 380, 387, 0xFF, EventTraceKind.End),
+                            new(tick, B, 388, 427, 0xFF, EventTraceKind.End),
+                            new(tick, B, 428, 451, 0xFF, EventTraceKind.End),
+                            new(tick, C, 452, 462, 0x49, EventTraceKind.Implemented),
+                            new(tick, C, 452, 452, 0x89, EventTraceKind.Implemented),
+                            new(tick, C, 452, 461, 0x00, EventTraceKind.Break),
+                        ];
+                        Assert.Equal(expected, arc.Trace.Skip(traceStart));
+                        Assert.Equal(new[] { 462 }, breakPcs);
+                    }
                 }
 
                 string? Step()

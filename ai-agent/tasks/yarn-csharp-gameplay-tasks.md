@@ -1786,6 +1786,13 @@ Faire du `.yarn` la seule source d'auteur des dialogues et remplacer les événe
 - Préserver permanents et exclusions, sans suite de scène, coffre, vrai chargement, activation, changement de production ou push. Un commit tests/census/plan/index, build et sélection ciblée.
 - Validation : build et 376 tests ciblés réussis. Chaque neutre fait avancer Jess de 1 px malgré l'écrêtage H2 par 5, sans `ForceAdjusted`. Seuil physique à 358, lecture vraie de `@245` à 359; la première page locale s'ouvre en mode `0x14` et B reste à `@254`, sans fermer la boîte ni avancer d'un tick. [Mesures et limites](../../docs/event-entry-census.md#t22220--reprise-sud-de-jess-et-première-boîte-en-249).
 
+#### 🧪 T2.2.221 — Borner la première fermeture et la reprise de Jess en 249
+
+- Départ `41be516b`. Préserver les dix bancs, rejouer jusqu'à 359 et relever les deux pages de `M249_S000` sans publier leur texte. Décoder `@254` et le premier arrêt de sa suite.
+- Calculer une borne à 50 Hz avant le pad. Utiliser uniquement des fronts isolés Carré sur pages prêtes et des neutres; arrêter au premier retour de `@254` après fermeture ou à la première interruption inattendue.
+- Préserver permanents et exclusions, sans poursuivre la nouvelle marche, coffre, vrai chargement, activation, changement de production ou push. Un commit tests/census/plan/index, build et sélection ciblée.
+- Validation : build et 377 tests ciblés réussis. Borne de 765 ticks à 50 Hz, 695 joués et deux fronts Carré isolés. Fermeture déclenchée à 1036, effective à 1054; `@254` reprend sur ce même tick, `@255` suspend avec animation 1 vers le sud, forces et déplacement nuls. Aucun tick suivant. [Mesures et limites](../../docs/event-entry-census.md#t22221--première-fermeture-et-reprise-de-jess-en-249).
+
 ### ⏳ T2.3 — Porter les comportements IA restants par famille
 
 - Objectif : remplacer la part d'IA qui dépend encore des programmes PSX, sans réécrire les handlers natifs qui conviennent.
