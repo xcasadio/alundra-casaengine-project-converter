@@ -1,7 +1,9 @@
 #nullable enable
 using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
+using System.Text.Json;
 using Alundra.Cells;
 using Alundra.Dialogues;
 using Alundra.Dialogues.Yarn;
@@ -242,6 +244,14 @@ public sealed class Map19SignQualificationTests
         const int record = 19, program = 129, pc = 1308;
         const int one = 1 << 16, x = 70, startY = 320, z = 64;
         const int shortBudget = 7, extraBudget = 5, approachBudget = shortBudget + extraBudget, dialogueBudget = 600;
+        bool expectNative = Environment.GetEnvironmentVariable("ALUNDRA_MAP19_SIGN19_EXPECT_NATIVE") switch
+        {
+            "1" => true,
+            null or "0" => false,
+            _ => throw new InvalidOperationException("ALUNDRA_MAP19_SIGN19_EXPECT_NATIVE must be 0 or 1.")
+        };
+        var capturePath = Environment.GetEnvironmentVariable("ALUNDRA_MAP19_SIGN19_CAPTURE");
+        var frames = new List<JsonElement>();
         var export = DialogueTestAssets.FindExportRoot();
         var (document, _) = DialogueTestAssets.LoadExportedMap(export, 19);
         Assert.Equal(pc, document.EventCodesFTable[program & 0x7f]);
@@ -387,12 +397,23 @@ public sealed class Map19SignQualificationTests
         Assert.Equal((0u, 0u), (sign.CurrentDirection, sign.TargetDirection));
         Assert.Equal(serial + 1, director.OpenSerial);
 
-        Assert.Equal(525, arc.Trace.Count);
-        Assert.Equal(new ArcInstruction[]
-        {
+        ArcInstruction[] legacyTake =
+        [
             new(12, F, pc, pc, 0x0d, EventTraceKind.Implemented),
             new(12, F, pc, pc + 3, 0xff, EventTraceKind.End)
-        }, arc.Trace.Where(step => step.Slot == F));
+        ];
+        var observedF = arc.Trace.Where(step => step.Slot == F).ToArray();
+        if (expectNative)
+        {
+            Assert.Empty(observedF);
+        }
+        else
+        {
+            Assert.Equal(legacyTake, observedF);
+        }
+        var trace = expectNative ? arc.Trace.ToArray() : arc.Trace.Where(step => !legacyTake.Contains(step)).ToArray();
+        Assert.Equal(523, trace.Length);
+        Assert.Equal(114, frames.Count);
         Assert.Empty(Roots(A));
         Assert.Equal(new[] { 128, 152, 176, 252, 256, 276, 300, 324, 368, 452, 468, 608, 988, 1044 }, Roots(B));
         Assert.Equal(new[] { 1188, 1220, 1252 }, Roots(C));
@@ -423,6 +444,11 @@ public sealed class Map19SignQualificationTests
         Assert.Equal(audio, arc.Trace.Where(step => step.Kind == EventTraceKind.Degraded));
         Assert.Empty(arc.SkippedOrExceeded);
 
+        if (capturePath is not null)
+        {
+            File.WriteAllBytes(capturePath, JsonSerializer.SerializeToUtf8Bytes(new { Frames = frames, Trace = trace }));
+        }
+
         int ReadWord(int index) => document.Codes[index] | (document.Codes[index + 1] << 8);
 
         IEnumerable<int> Roots(int slot) => arc.Trace.Where(step => step.Slot == slot).Select(step => step.ProgramStart).Distinct();
@@ -438,6 +464,85 @@ public sealed class Map19SignQualificationTests
             Assert.False(WarpDirector.Instance.IsTransitionInProgress);
             Assert.Equal((96d, 272d, 80d, 120d, 288d, 96d), Bounds(block));
             Assert.Contains(block, host.Collidables);
+            Assert.True(hero.XCollisionEntity is null || hero.XCollisionEntity == sign);
+            Assert.True(state.InteractLatchEntity is null || state.InteractLatchEntity == sign);
+            Assert.True(host.ActiveCollisionEntity is null || host.ActiveCollisionEntity == sign);
+            Assert.DoesNotContain(arc.Entities, actor => actor != sign && actor.MapEventProgramId == F);
+            Assert.Equal(serial + (arc.Frame > approachBudget ? 1 : 0), director.OpenSerial);
+            Assert.Equal(arc.Frame > approachBudget && arc.Frame < 111 ? Control.MenuOpen : 0, state.PlayerControlFlags);
+            frames.Add(SampleFrame());
+        }
+
+        JsonElement SampleFrame()
+        {
+            var motion = controller.LastContact;
+            uint walkabilityMask = controller.Settings.WalkabilityMask;
+            return JsonSerializer.SerializeToElement(new
+            {
+                arc.Frame,
+                state.PlayerStats.Hp,
+                Latch = state.InteractLatchEntity?.EntityRefId,
+                state.InteractLatchEntityX, state.InteractLatchEntityY, state.InteractLatchEntityZ,
+                state.InteractLatchPlayerX, state.InteractLatchPlayerY, state.InteractLatchPlayerZ,
+                state.InteractLatchFacing,
+                state.InteractLatchDirection,
+                ActiveCollision = host.ActiveCollisionEntity?.EntityRefId,
+                state.PlayerControlFlags,
+                director.IsOpen,
+                Opens = director.OpenSerial - serial,
+                Page = director.CurrentLineForTests?.Text,
+                PageIndex = director.PageIndexForTests,
+                director.Box.IsWaitingForPress,
+                director.Box.IsSliding,
+                state.GameFlags,
+                state.TemporaryFlags,
+                PortalFlags = host.Portals.Select(portal => portal.Flags).ToArray(),
+                CellWrites = cellWrites,
+                SweptCells = from row in Enumerable.Range(18, 3)
+                             from column in Enumerable.Range(2, 2)
+                             let point = new Vector3(column * 24, row * 16, z + controller.Settings.StepHeight)
+                             let sampled = field.TrySampleGround(point, float.MaxValue, walkabilityMask, out var ground)
+                                 ? ground : throw new InvalidOperationException($"Missing ground at ({column}, {row}).")
+                             select new
+                             {
+                                 column, row, sampled.IsWalkable, sampled.GroundHeight,
+                                 Normal = new { sampled.Normal.X, sampled.Normal.Y, sampled.Normal.Z },
+                                 RawHeight = field.SampleRawCellHeight(point),
+                                 Walkability = field.SampleRawWalkability(point),
+                                 GroundProperty = field.SampleGroundProperty(point)
+                             },
+                WarpDirector.Instance.HasPendingArrival,
+                WarpDirector.Instance.IsTransitionInProgress,
+                Actors = arc.Entities.Select(actor => new
+                {
+                    actor.Slot, actor.EntityRefId, actor.Status, actor.PosX, actor.PosY, actor.PosZ, actor.FloorHeight,
+                    actor.ModX, actor.ModY, actor.ModZ, actor.Width, actor.Height, actor.Depth,
+                    actor.Flags, actor.TargetAnimationId, actor.CurrentDirection, actor.TargetDirection,
+                    actor.MapEventProgramId, Contact = actor.XCollisionEntity?.EntityRefId, actor.EntityBlockCount
+                }).ToArray(),
+                Collidables = host.Collidables.Select(actor => actor.Slot).ToArray(),
+                Boots = PlayerManager.BootsLevelOf(state),
+                hero.CombinedVramFlagsOR,
+                hero.Slope_18c,
+                hero.ForceX,
+                hero.ForceY,
+                hero.PreviousAdjustedForceX,
+                hero.PreviousAdjustedForceY,
+                Riding = (hero.RidingEntity?.GameplayProxy as EntityScriptProxy)?.EntityRefId,
+                Platform = (hero.PlatformEntity?.GameplayProxy as EntityScriptProxy)?.EntityRefId,
+                WalkabilityMask = walkabilityMask,
+                controller.Settings.StepHeight,
+                motion.RequestedUpAmount,
+                motion.RequestedH1Amount,
+                motion.RequestedH2Amount,
+                motion.ActualUpAmount,
+                motion.ActualH1Amount,
+                motion.ActualH2Amount,
+                motion.H1Curtailed,
+                motion.H2Curtailed,
+                H1Obstacle = (motion.H1Obstacle?.GameplayProxy as EntityScriptProxy)?.EntityRefId,
+                H2Obstacle = (motion.H2Obstacle?.GameplayProxy as EntityScriptProxy)?.EntityRefId
+            });
         }
 
         void AssertSweepClear(double south)

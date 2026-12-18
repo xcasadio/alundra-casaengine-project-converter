@@ -1406,6 +1406,13 @@ Faire du `.yarn` la seule source d'auteur des dialogues et remplacer les événe
 - Si contact, relever `F @1308/@1311`, directions, latch, menu, fermeture, reprise, recul et les effets observés sur la prise prolongée. Sinon consigner le premier arrêt. Tests/docs uniquement ; préserver les différentiels existants et les 11 exclusions, recette en jeu séparée et un commit sans port ni push.
 - Validation : balayage entier praticable sous `0x10041`, bloc 21 hors corridor ; contact exclusif à `Y=311` au douzième pas. `F @1308/@1311` au tick 12, menu à l'échantillon 13, fermeture à 111 et latch libéré au recul à 113. Sur 525 instructions : dix demandes audio non rendues et seul `G0x02BC` modifié au bilan ; ni naissance, effet de réservoir, écriture de cellule ou transition. Build et 334 tests ciblés réussis, banc de sept pas inchangé. [Recette en jeu en attente](../../docs/event-entry-census.md#t22168--la-prise-sud-de-1919-atteint-le-contact-au-douzième-pas).
 
+#### 🧪 T2.2.169 — Comparer les deux dispatchs du panneau 19 de la carte 19
+
+- Départ `06c3f587`. Comparer deux vrais builds de la même prise sur sable sans bottes depuis `(70,320,64)` ; seul écart temporaire : `19/Entities/19/F:129 @1308 → Shared_S043` (`0x2B`, mode 0 sans rotation).
+- Vérifier la paire `F @1308/@1311` au tick 12 en legacy et l'absence de tout F en natif avant de masquer seulement cette paire. Comparer les états complets et les instructions ordonnées jusqu'au recul.
+- Retirer le tuple et reconstruire ; vérifier que seule la garde native forcée 19/19 échoue, puis repasser le banc autonome de sept pas, les différentiels existants et les 11 exclusions. Recette en jeu séparée ; un commit tests/docs sans production, crochet, port ni push.
+- Validation : les captures des deux builds concordent exactement sur 114 états et 523 instructions ordonnées après retrait de la seule paire F legacy au tick 12. Après retrait du tuple, la garde native forcée 19/19 échoue seule sur cette paire (333 réussites) ; les 334 tests passent avec l'attente legacy, dont le banc de sept pas, les permanents 10/99 et 331/99 et les 11 exclusions. [Différentiel et recette en jeu en attente](../../docs/event-entry-census.md#t22169--différentiel-natiflegacy-du-panneau-19-de-la-carte-19).
+
 ### ⏳ T2.3 — Porter les comportements IA restants par famille
 
 - Objectif : remplacer la part d'IA qui dépend encore des programmes PSX, sans réécrire les handlers natifs qui conviennent.

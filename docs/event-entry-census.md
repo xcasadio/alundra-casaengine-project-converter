@@ -10185,6 +10185,89 @@ Aucun port ni changement de production.
 **Recette en jeu en attente (🧪)** : accès depuis une vraie entrée,
 rendus audio et visuel, branches actives, revisite et sauvegarde.
 
+## T2.2.169 : différentiel natif/legacy du panneau 19 de la carte 19
+
+Deux builds de production rejouent la même prise de T2.2.168,
+depuis `(70,320,64)` sur sable sans bottes. Leur seul écart est
+le tuple temporaire `19/Entities/19/F:129 @1308 → Shared_S043`
+(`0x2B`, mode 0 sans rotation). Avant tout masque, le build legacy
+doit exécuter au tick 12 exactement `0x0D Implemented @1308` puis
+`0xFF End @1311` ; le build natif ne doit exécuter aucun opcode F.
+Le test exclut tout autre acteur en F et vérifie une seule ouverture
+de dialogue. Seule la paire prouvée côté legacy est retirée.
+
+Les captures UTF-8 sont **identiques intégralement** : **114 états**
+(échantillons 0–113) et **523 instructions ordonnées** (525 avant
+masque en legacy). SHA-256 commun :
+`71647FC725B146AFE56ECF262BAA384796CE38F4EBE2B808FE00BCBF4AB0DAE7`.
+La capture inclut acteurs et collidables, contacts et mouvement,
+sol des six cellules balayées sous le masque live `0x10041`, latch,
+menu, contrôle, flags, écritures de cellules et état de transition.
+Le bloc 21 reste hors trajectoire ; le contact exclusif reste à
+`Y=311`. Le latch du panneau et `Shared_S043_p0` sous `MenuOpen`
+apparaissent à 13, sans `MessageBox`. Directions courante et cible
+`0/0`, contre `0x01` vers le héros ; fermeture à 111, neutre à 112,
+recul et libération du latch à 113.
+
+Dans les deux modes : aucune racine A, quatorze B, trois C, seul
+`G0x02BC` change au bilan, et dix demandes audio scriptées sont
+dégradées faute de système audio. Aucune naissance, aucun effet de
+réservoir, aucune écriture de cellule ou transition. Les branches
+non prises ne sont pas couvertes par la comparaison.
+
+### Rejouer le différentiel de 19/19
+
+À partir du test de T2.2.169, utiliser l'export autorisé en lecture
+seule. Les variables ci-dessous n'agissent que sur l'attente et la
+capture du test, jamais sur le dispatch de production.
+
+```powershell
+$export = 'D:\development\repo\alundra-casaengine-project-converter\alundra-project'
+$sign = 'FullyQualifiedName~Map19Sign19BoundedTwelveStepApproach'
+$classes = 'Map19SignQualificationTests', 'Map331SignQualificationTests',
+    'Map10SignQualificationTests', 'Map2SignQualificationTests', 'Map6SignQualificationTests',
+    'Map7SignQualificationTests', 'Map8SignQualificationTests', 'Map12SignQualificationTests',
+    'Map15SignQualificationTests', 'Map16SignQualificationTests', 'ImmediateLocalDialogueTests'
+$full = ($classes | ForEach-Object { "FullyQualifiedName~$_" }) -join '|'
+$legacy = [IO.Path]::GetTempFileName()
+$native = [IO.Path]::GetTempFileName()
+function Replay-Map19Sign19($expected, $filter, $capture) {
+    dotnet build .\alundra-casaengine-project-converter.slnx --nologo -v:q
+    if ($LASTEXITCODE) { throw 'Compilation échouée' }
+    $argsTest = @('-e', "ALUNDRA_DIALOGUE_TEST_EXPORT=$export", '-e', "ALUNDRA_MAP19_SIGN19_EXPECT_NATIVE=$expected")
+    if ($capture) { $argsTest += @('-e', "ALUNDRA_MAP19_SIGN19_CAPTURE=$capture") }
+    dotnet test .\Alundra.Tests --no-build --filter $filter @argsTest --logger 'console;verbosity=detailed'
+}
+```
+
+Exécuter `Replay-Map19Sign19 0 $sign $legacy`, puis ajouter la
+seule ligne `(19, 19, 129) => (0x2b, ImmediateMenuMode, FaceHero: false),`
+dans `Alundra/Events/EventProgramRunner.ImmediateLocalDialogues.cs`
+et exécuter `Replay-Map19Sign19 1 $sign $native`. Vérifier que les
+deux tests réussissent avant de comparer et supprimer les captures
+locales sans les publier :
+
+```powershell
+if (!(Get-Item -LiteralPath $legacy).Length -or !(Get-Item -LiteralPath $native).Length) { throw 'Capture manquante' }
+if (![string]::Equals([IO.File]::ReadAllText($legacy), [IO.File]::ReadAllText($native), [StringComparison]::Ordinal)) {
+    throw 'Captures différentes'
+}
+Get-FileHash -LiteralPath $legacy, $native
+Remove-Item -LiteralPath $legacy, $native
+```
+
+Retirer cette seule ligne et vérifier `git diff --exit-code 06c3f587 -- Alundra`.
+`Replay-Map19Sign19 1 $full` reconstruit alors le build restauré :
+**333 réussites et un seul échec**, la garde `Assert.Empty` native
+de 19/19 sur la paire F du tick 12. `Replay-Map19Sign19 0 $full`
+repasse les **334 tests**, dont le banc autonome des sept pas, les
+différentiels permanents 10/99 et 331/99 et les **11 exclusions**
+exactes dont 19/19 et 358/12. Aucun port, changement de production
+ou nouveau crochet de dispatch livré.
+
+**Recette en jeu en attente (🧪)** : accès depuis une vraie entrée,
+rendus audio et visuel, branches actives, revisite et sauvegarde.
+
 ## Reproduire sans publier le rapport brut
 
 Dans PowerShell, depuis le dépôt, désigner l’export autorisé. Les
