@@ -127,6 +127,7 @@ T2.2.167 : [prise sud de 19/19 arrêtée sans contact](../docs/event-entry-censu
 T2.2.168 : [prise sud de 19/19 prolongée jusqu'au contact](../docs/event-entry-census.md#t22168--la-prise-sud-de-1919-atteint-le-contact-au-douzième-pas) ; contact au douzième pas, menu legacy à l'échantillon 13, fermeture à 111 et recul à 113. Aucun port ; 11 exclusions préservées et recette en jeu en attente (🧪).
 T2.2.169 : [différentiel du panneau 19 de la carte 19](../docs/event-entry-census.md#t22169--différentiel-natiflegacy-du-panneau-19-de-la-carte-19) ; 114 états et 523 instructions concordent, seule la garde native 19/19 échoue après retrait du tuple. Aucun port ; 11 exclusions préservées et recette en jeu en attente (🧪).
 T2.2.170 : [seul le F du panneau 19 de la carte 19 devient natif](../docs/event-entry-census.md#t22170--seul-le-f-du-panneau-19-de-la-carte-19-devient-natif) ; différentiel permanent, 46 natifs sur 56 et dix exclusions dont 358/12. Seule une prise sud de 19/20 est bornée, sans rejeu ; recette en jeu en attente (🧪).
+T2.2.171 : [prise sud de 19/20 qualifiée](../docs/event-entry-census.md#t22171--la-prise-sud-de-1920-atteint-le-contact) ; contact au septième pas à `Y=743`, bloc 26 hors trajet et aucune naissance du cœur 27. Menu legacy à 8, fermeture à 124 et recul à 126. Aucun port ; dix exclusions préservées et recette en jeu en attente (🧪).
 
 | Fichier | Sujet | Reste à faire |
 |---|---|---|

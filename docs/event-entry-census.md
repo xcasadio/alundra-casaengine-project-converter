@@ -10332,6 +10332,74 @@ effectif, le masque, la vitesse, le balayage et les volumes,
 dont le bloc 26 et toute naissance 27. Ne pas extrapoler le
 ralentissement de 19/19 ; aucune pose ni prise n'a été rejouée.
 
+## T2.2.171 : la prise sud de 19/20 atteint le contact
+
+[`Map19SignQualificationTests`](../Alundra.Tests/Arcs/Map19SignQualificationTests.cs)
+rejoue uniquement `(178,752,32)` sans bottes, avec au plus douze
+ticks Haut, sans repositionnement, équipement ni injection.
+
+Avant le pad, masque live `0x10041`, hauteur de pas 3. Le balayage
+conservateur de douze pas entiers au plafond de `1.625 px/tick`
+couvre `X=[168,189) × Y=[725.5,760) × Z=[32,64)`. Sur toute
+cette empreinte, le sol effectif est plat à Z32 (hauteur brute 2,
+normale verticale), praticable et de walkability `0x00`. La
+propriété vaut `0x10` aux rangées 45–46 et `0x00` à la rangée 47.
+Les sondes aux coins donnent la pente logique 0 et les bits
+`0x1000`, repris par le héros dès le premier tick. Pas de bit
+`0x08` : la force cible n'est pas réduite comme pour 19/19.
+Le premier incrément vaut `0.8125 px`, puis la marche demande
+`1.625 px/tick`.
+
+Le panneau chargé est à `(180,728,32)` avec la boîte
+`[170,190) × [722,736) × [32,60)`. La boîte du bloc 26,
+collidable comme le panneau, garde `X=[216,240)` et `Y=[752,768)`.
+Elle descend de `Z=[160,192)` au départ à `[152.5,184.5)` au
+contact, puis `[141,173)` au recul, sans jamais entrer dans
+l'empreinte. Aucun cœur 27 n'est présent au départ ni ne naît
+durant la prise. La sonde est libre au départ et à l'affleurement ;
+juste au-delà, elle ne trouve que le panneau.
+
+**Premier arrêt : contact exclusif sans verrou au septième pas,
+à `(178,743,32)`.** Les positions Y sont `751.1875`, `749.5625`,
+`747.9375`, `746.3125`, `744.6875`, `743.0625`, puis `743`. Le
+dernier mouvement transversal H2 applique `-0.0625 px` au lieu
+des `-1.625 px` demandés. Aucun tick Haut de plus.
+
+Carré exécute la seule paire F au tick 7, `0x0D @1312` puis
+`0xFF @1315` (`F:130`, `Shared_S044_p0`, mode 0 sans rotation).
+Le latch désigne 20 et le menu s'ouvre à l'échantillon 8 sous
+`MenuOpen`, sans `MessageBox`. Directions courante et cible `0/0`,
+contre `0x01` vers le héros. La fermeture rend le contrôle à 124 ;
+le neutre à 125 conserve pose et latch. Bas à 126 recule jusqu'à
+`Y=743.8125` et libère contact et latch sans rouvrir le menu.
+
+**415 instructions** : aucune racine A, quatorze B, trois C
+(`@1188/@1220/@1252`) et la seule paire F ci-dessus. Ni naissance,
+effet de réservoir, écriture de cellule ou transition. Le bloc 26
+passe par le test d'attaque `C @1258` mais pas par
+`0x8B @1277` vers le cœur 27 ; les deux sites de naissance B ne
+sont pas exercés non plus. `B @476` pose `G0x02BC` au tick 0, puis
+`B @591` l'efface aux ticks 2, 4, 6, 123 et 125. Aux mêmes cinq
+ticks `B @594` efface `G0x02BD` avant que `B @563` le pose :
+**seul `G0x02BD` change au bilan**. Les flags temporaires et de
+portail restent inchangés.
+
+**Sept demandes audio dégradées** : au tick 0, `0xBD @252` pour
+`0x39`, `0xBD @468` pour `0xD8`, puis `0xBF @471` pour `0xD8`
+(mix `0/0`). Pour `0xD8`, le tick 2 demande `@610` (`0/0`)
+puis `@630` (`2/2`), le tick 5 `@637` (`4/4`) et le tick 123
+`@644` (`6/6`). Ce sont des demandes scriptées, pas du son rendu.
+Les autres branches, dont le chemin de `B @572` mesuré pour
+19/19, ne sont pas exercées par cette prise.
+
+Build solution et **334 tests ciblés** sur la sélection de T2.2.170,
+dont le banc autonome de sept pas, le différentiel 19/19, les
+permanents 10/99 et 331/99 et les **dix exclusions** dont 19/20 et
+358/12. Aucun port ni changement de production.
+
+**Recette en jeu en attente (🧪)** : accès depuis une vraie entrée,
+rendus audio et visuel, branches actives, revisite et sauvegarde.
+
 ## Reproduire sans publier le rapport brut
 
 Dans PowerShell, depuis le dépôt, désigner l’export autorisé. Les
