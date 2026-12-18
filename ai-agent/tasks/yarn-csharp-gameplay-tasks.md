@@ -1702,6 +1702,13 @@ Faire du `.yarn` la seule source d'auteur des dialogues et remplacer les événe
 - Retirer le tuple, reconstruire et vérifier que seule la garde native forcée 253/7 échoue. Repasser les onze bancs 252/253 et les sept exclusions. Un commit tests/plan/index/census sans activation ni changement de production.
 - Validation : deux DLL distinctes, 3 040 états et 8 457 instructions identiques après retrait de la seule paire F legacy `@320/@323` (tick 2570). DLL legacy restaurée; seule la garde native forcée échoue, puis 365 tests ciblés réussissent. Vrai chargement, revisite, sauvegarde, audio et recette en jeu hors preuve. [Comparaison et reproduction](../../docs/event-entry-census.md#t22208--différentiel-natiflegacy-du-coffre-2537).
 
+#### 🧪 T2.2.209 — Activer seulement le coffre 253/7
+
+- Départ `34d8915a`. Activer exclusivement `253/Entities/7/F:131 @320`, `Shared_S009` (`0x09`, mode 0, sans rotation).
+- Conserver les onze bancs 252/253. Remplacer la capture de deux builds par un différentiel en mémoire dans le même build, natif par défaut et legacy avant le premier tick via `ConfigureImmediateDialogueDispatch(native: false)`. Prouver la paire F legacy et son absence native avant toute comparaison.
+- Mettre à jour les gardes exactes et vérifier le census des 483 cartes, 50/56 natifs et six exclusions. Un commit avec build et sélection ciblée, sans push.
+- Validation : 3 040 états et 8 457 instructions identiques hors de la seule paire F legacy au tick 2570. Build et 365 tests ciblés réussis; census de 483 cartes sans diagnostic, 50/56 natifs et six exclusions exactes dont 358/12. Aucun autre candidat borné. Vrai chargement, audio, visuel, autres branches, revisite et sauvegarde restent à tester. [Census et limites](../../docs/event-entry-census.md#t22209--seul-le-f-du-coffre-2537-devient-natif).
+
 ### ⏳ T2.3 — Porter les comportements IA restants par famille
 
 - Objectif : remplacer la part d'IA qui dépend encore des programmes PSX, sans réécrire les handlers natifs qui conviennent.

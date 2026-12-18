@@ -12868,7 +12868,7 @@ fermeture à **3038**, même recul jusqu'à libération du latch
 autres flags, cellules, effets, indicateurs BGM et transitions
 ne divergent pas.
 
-**Reproduction.** Sur l'export autorisé en lecture seule
+**Reproduction historique (`34d8915a`).** Sur l'export autorisé en lecture seule
 (`ALUNDRA_DIALOGUE_TEST_EXPORT`), construire sans le tuple
 et exécuter `FullyQualifiedName~Map253NorthChest7DispatchCapture`
 avec `ALUNDRA_MAP253_CHEST7_EXPECT_NATIVE=0` et
@@ -12894,6 +12894,59 @@ Le sélecteur conserve **49/56** références natives.
 Aucun tuple ni crochet de production ne reste. **🧪 Hors
 preuve :** vrai chargement depuis 252, revisite,
 sauvegarde, audio audible et recette en jeu.
+
+## T2.2.209 : seul le F du coffre 253/7 devient natif
+
+Seul `253/Entities/7/F:131 @320 → Shared_S009` est activé
+(`0x09`, mode 0, `FaceHero: false`).
+`ExportedEntryMap253ChestSharedMenuMatchesLegacy` garde le tuple
+et seule l'exclusion correspondante est retirée. Le recensement
+de [T2.2.56](#t2256--seul-le-f-du-panneau-de-la-carte-4-devient-natif)
+confirme **483 cartes indexées et lisibles**, sans diagnostic
+de compagnon ni de balayage, et **50/56 références natives**.
+Les six exclusions concordent avec les gardes exactes :
+`10/116/F:150`, `242/4/F:131`, `249/6/F:131`, `298/9/F:136`,
+`331/116/F:150` et `358/12/F:131`.
+
+`Map253NorthChest7NativeMatchesLegacyThroughTheRetreat` remplace
+la capture historique par un différentiel permanent dans le même
+build. Il rejoue la même arrivée et le même pad en natif par
+défaut, puis en legacy via
+`ArcRun.ConfigureImmediateDialogueDispatch(native: false)` avant
+le premier tick, sans variable de comparaison, fichier ni nouveau
+crochet. Les onze bancs 252/253 précédents, dont la prise legacy
+autonome, sont conservés.
+
+Le banc exige d'abord les seules instructions legacy
+`0D 09 00 @320` (`Implemented`, taille 3) et `FF @323`
+(`End`, taille 0) au **tick 2570**, échantillon **2571**, et
+l'absence de F interprété en natif. Après retrait de cette seule
+paire, les **3 040 états** (0–3039) et **8 457 instructions**
+(2 599 B, 5 858 C) concordent en mémoire octet pour octet,
+tailles, opérandes et états d'interprétation observés compris.
+Même naissance des acteurs, verrou initial, messages et relais
+de la scène; `G0x0047` est posé et le contrôle revient à **2509**.
+Même corridor jusqu'au contact exclusif à **2570**, même latch
+et `MenuOpen` distinct de `MessageBox` à **2571**, même fermeture
+à **3038**, puis libération du latch au premier Bas à **3039**
+en `(179,3125;135,8125;16)`. Aucun autre acteur, flag, inventaire,
+effet ou indicateur de transition ne diverge.
+
+Le coffre et la direction vers le héros valent tous deux `0`.
+Le corps `0D 09 00 FF` sans opcode de rotation et
+`FaceHero: false` établissent l'absence de rotation
+statiquement, pas une preuve dynamique hors axe.
+
+Build solution et **365 tests ciblés réussis**, dont les onze
+bancs 252/253 précédents, le différentiel permanent, 301/302,
+358/372, `PortalDetectionTests` et `ImmediateLocalDialogueTests`
+avec les six exclusions. **Recette en jeu en attente (🧪)** :
+vrai chargement depuis 252 par `GameManager`, audio, visuel,
+autres branches, revisite et sauvegarde/rechargement.
+**Aucun nouveau candidat borné** : le
+[relevé de T2.2.190](#t22190--quatre-coffres-exclus-comparés-sur-export)
+ne qualifie pas les B concurrents et leurs conditions à l'arrivée
+sur 298/9. Aucun autre rejeu ni activation.
 
 ## Reproduire sans publier le rapport brut
 
