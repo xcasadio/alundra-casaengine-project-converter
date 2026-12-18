@@ -9934,6 +9934,72 @@ port ni changement de production.
 **Recette en jeu en attente (🧪)** : accès depuis une vraie entrée,
 rendus audio et visuel, branches actives, revisite et sauvegarde.
 
+## T2.2.165 : différentiel natif/legacy du panneau 99 de la carte 331
+
+Deux builds de la prise sud de T2.2.164 depuis `(394,816,0)`,
+limitée à sept ticks Haut avant Carré : d'abord le sélecteur
+d'origine, puis le même sélecteur avec le seul ajout
+`331/Entities/99/F:141 @6780 → Shared_S031` (`0x1F`, mode 0 sans
+rotation). Aucun autre F, aucune injection ni modification des
+propriétaires dynamiques de 10/331.
+
+Avant le masque, le test exige la paire legacy exacte au tick 7,
+`0x0D Implemented @6780` puis `0xFF End @6783`, et une trace F
+vide en natif. Seules ces deux instructions du legacy sont
+retirées. Les **97 états** (échantillons 0–96) et les **501
+instructions ordonnées** restantes (503 avant masque en legacy)
+ont les mêmes SHA-256 dans les deux builds :
+
+| Capture | SHA-256 |
+|---|---|
+| États | `E640DCEE6125343148A784F670538358354C1C22CDDF86787D31236FA15AACB9` |
+| Instructions après masque | `F23A991C4A880F056763E7F89DF2A9A2500D90BE35B11A91D02D951ED77F592C` |
+
+Concordent l'état de la cellule `(16,50)` (`0x02`, praticable sous
+le masque live `0x10041`, sol plat à Z0), le contact exclusif à
+`Y=807`, le latch de 331/99 et `Shared_S031_p0` sous `MenuOpen`
+sans `MessageBox`. Le panneau conserve ses directions courante et
+cible à `0`, contre `0x01` vers le héros. Le contrôle revient à
+94 et le recul libère le latch à 96. Les deux modes conservent
+cinq naissances distantes sans verrou, deux racines A, vingt-deux
+B et trois C, trois effets et une écriture hors trajet en
+`(30,48)`. Aucun changement net de flags, opcode audio ni transition.
+
+### Rejouer le différentiel de 331/99
+
+Sur ce lot, utiliser l'export autorisé en lecture seule. Exécuter
+`Replay-Map331Sign99 0 $sign`, ajouter la seule ligne
+`(331, 99, 141) => (0x1f, ImmediateMenuMode, FaceHero: false),`
+dans `Alundra/Events/EventProgramRunner.ImmediateLocalDialogues.cs`,
+exécuter `Replay-Map331Sign99 1 $sign` puis comparer les deux
+empreintes imprimées. La variable ne règle que l'assertion du
+test ; le dispatch est celui du build de production.
+
+```powershell
+$export = 'D:\development\repo\alundra-casaengine-project-converter\alundra-project'
+$sign = 'FullyQualifiedName~Map331SignQualificationTests'
+$full = $sign + '|FullyQualifiedName~Map10SignQualificationTests|FullyQualifiedName~Map2SignQualificationTests|FullyQualifiedName~Map6SignQualificationTests|FullyQualifiedName~Map7SignQualificationTests|FullyQualifiedName~Map8SignQualificationTests|FullyQualifiedName~Map12SignQualificationTests|FullyQualifiedName~Map15SignQualificationTests|FullyQualifiedName~Map16SignQualificationTests|FullyQualifiedName~ImmediateLocalDialogueTests'
+function Replay-Map331Sign99($expected, $filter) {
+    dotnet build .\alundra-casaengine-project-converter.slnx --nologo -v:q
+    if ($LASTEXITCODE) { throw 'Compilation échouée' }
+    dotnet test .\Alundra.Tests --no-build --filter $filter `
+        -e "ALUNDRA_DIALOGUE_TEST_EXPORT=$export" `
+        -e "ALUNDRA_MAP331_SIGN99_EXPECT_NATIVE=$expected" `
+        --logger 'console;verbosity=detailed'
+}
+```
+
+Retirer cette seule ligne et vérifier `git diff --exit-code e5f93911 -- Alundra`.
+`Replay-Map331Sign99 1 $full` reconstruit alors le build restauré :
+**332 réussites et un seul échec**, la garde `Assert.Empty` native
+de 331/99 sur la paire F du tick 7. `Replay-Map331Sign99 0 $full`
+repasse les **333 tests**, dont le différentiel permanent 10/99
+et les 12 exclusions exactes, 331/99 et 358/12 compris. Aucun
+port, changement de production ni crochet de dispatch livré.
+
+**Recette en jeu en attente (🧪)** : accès depuis une vraie entrée,
+rendus audio et visuel, branches actives, revisite et sauvegarde.
+
 ## Reproduire sans publier le rapport brut
 
 Dans PowerShell, depuis le dépôt, désigner l’export autorisé. Les
