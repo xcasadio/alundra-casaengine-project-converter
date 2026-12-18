@@ -10657,9 +10657,9 @@ parcouru 9 px depuis le centre mémorisé ; il manque donc 23 px
 au seuil. Aucun latch, F ni menu : c'est un contact dû au script,
 pas une interaction ou une reprise vers le coffre.
 
-**56 instructions ordonnées** : 12 B (`@40/@45/@46/@48` puis
+**59 instructions ordonnées** : 12 B (`@40/@45/@46/@48` puis
 `@50` à chaque tick), un A (`@36`, arrêt du programme du bouquet)
-et 43 C. Jess 0 reste à `(204,136,16)` : `C:129 @144` scrute
+et 46 C. Jess 0 reste à `(204,136,16)` : `C:129 @144` scrute
 ses temporaires encore clairs (`@146/@151/@156/@161` puis retour
 `@166` aux ticks 3, 5 et 7). Les records 1 et 2 attendent
 respectivement `0x8004` à `C @280` et `0x8005` à `C @304`.
@@ -10766,6 +10766,64 @@ Le blocage au coffre à `Y=135` ne concerne que la pose mesurée
 `(178,144,16)` ; il ne démontre pas un blocage de l'entrée réelle.
 Les deux bancs sont inchangés, comme les neuf exclusions, dont
 372/8 et 358/12. **Recette en jeu en attente (🧪)** ; aucun port.
+
+## T2.2.177 : destination de 186 jusqu'à la première attente B @60
+
+`Map372DocumentedDestinationReachesFirstTemporaryFlagWait` reprend
+uniquement `(132,296,16)`, la destination documentée de `186/B @113`,
+dans un `ArcRun` neuf sans seed de flags. L'animation de reset
+`0x36` et la direction 0 sont celles du montage, pas des valeurs
+mesurées à la sortie de 186. **`G0x00E9` est clair ici ; son état
+à l'arrivée réelle reste inconnu.** Ni le trajet depuis 186, ni la
+demande consommée par `GameManager` ne sont exercés.
+
+Avant le premier tick, masque live `0x10041`, hauteur de marche 3,
+pas de bottes. Le balayage des 32 px est
+`X=[122,143) × Y=[257,304) × Z=[16,48)` ; le contrôle de sol et de
+volumes descend même jusqu'à `Y=252.125` pour couvrir le dépassement
+du seuil et les deux ticks qui suivent. Dans toute cette bande, sol
+marchable et plat à Z16 (`UnitZ`), hauteur brute 1, walkability 0 ;
+la propriété `0x80` ne concerne que la rangée 18. Aucun volume
+collidable ne recoupe la bande. Jess 0
+(`[194,214) × [129,143) × [16,48)`) et le coffre 8
+(`[168,191) × [113,128) × [16,31)`) sont hors trajet. Le bouquet
+6 est absent au départ ; sa naissance donne un volume collidable
+`[192,216) × [144,160) × [32,48)`, également hors trajet.
+
+Le banc utilise exclusivement des ticks neutres à 50 Hz. Le jeu
+d'animation de marche donne `0.8125 px` au premier pas puis
+`1.625 px/tick`, valeurs vérifiées sur H2. Le budget de **23 ticks**
+couvre le premier pas, vingt pas à la vitesse cible pour franchir
+32 px, puis deux ticks pour sortir de `@50` et atteindre `@60`.
+`B @50` suit le héros et mémorise `(132,296)` avant le premier
+déplacement ; `B @48` l'oriente au nord (`0x10`) et `@50` lui
+donne l'animation 1.
+
+| Échantillon | Y du héros | B et mouvement |
+|---|---:|---|
+| 1 | `295.1875` | Verrou `0x04` et premier pas de `0.8125 px`. |
+| 20 | `264.3125` | Seuil de 32 px encore à `0.3125 px`. |
+| 21 | `262.6875` | Seuil dépassé (`33.3125 px` parcourus). |
+| 22 | `261.875` | Tick 21 : `@50` rend 4, `@54` met l'animation à 0, `@56` cède le tick ; freinage de `0.8125 px`. |
+| 23 | `261.875` | Tick 22 : `@57` pose `T0x8000`, puis `@60` rend 0 au premier appel. Aucun déplacement, verrou `0x04` maintenu ; arrêt du banc. |
+
+La trace ordonnée compte **179 instructions : 30 B, un A et 148 C**.
+Le bouquet 6 est la seule naissance (`B @46`, `A @36`, puis
+`C @328/@329`). Jess 0 reste à `(204,136,16)` sur son cycle
+de `C @144` : le dernier appel reste suspendu sur le délai, sans
+atteindre le test de `T0x8000 @146` à cet échantillon. Les C
+`@280/@304` restent en attente. Aucun bloc ne naît et aucun F
+n'est exécuté. Seul `T0x8000` change ; aucune collision,
+déviation, écriture de cellule, modification persistante ou de
+portail, effet actif, demande audio scriptée ni transition.
+Aucun latch ni dialogue. Le rendu audio et visuel, le réveil
+de Jess, les relais suivants et le déverrouillage ne sont pas
+qualifiés ; aucun tick au-delà de cette première suspension.
+
+Build solution et **336 tests ciblés** sur la sélection de T2.2.174,
+dont les deux bancs inchangés de `(178,144,16)` et les neuf
+exclusions exactes, 372/8 et 358/12 inclus. **Recette en jeu en
+attente (🧪)** ; aucun port.
 
 ## Reproduire sans publier le rapport brut
 

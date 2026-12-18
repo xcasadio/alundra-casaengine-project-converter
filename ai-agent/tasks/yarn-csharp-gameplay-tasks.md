@@ -1453,7 +1453,7 @@ Faire du `.yarn` la seule source d'auteur des dialogues et remplacer les événe
 - Départ `c370431f`. Décoder `B:129 @50`, son acteur et son centre de suivi, puis les conditions de la prochaine attente ou du déverrouillage.
 - Conserver le banc du premier pas. Sur la même pose, un seul tick Haut suivi de ticks neutres au rythme normal si le décodage permet une borne ; arrêter au premier nouveau point d'attente stable ou au retour naturel du contrôle. Ne forcer aucune condition ni poursuivre vers le coffre.
 - Relever acteurs, naissances, A/B/C/F, flags, effets, verrous, audio et transitions ; préserver les bancs 19/19 et 19/20 et les neuf exclusions. Build et tests ciblés, un commit tests/docs sans port ni push ; recette en jeu séparée.
-- Validation : `B @50` suit le héros depuis `(178,144)` et impose la marche nord au pad neutre. Contact physique avec le coffre à l'échantillon 7, arrêt au premier pas nul à 8 (`Y=135`, décalage 9 sur les 32 px requis). `B @50` reste suspendu sous `0x04`, sans détour, F ni dialogue. Seul le bouquet naît ; 56 instructions ordonnées, aucun flag de scénario modifié. Build et 335 tests ciblés réussis. [Décodage, mesures et limites](../../docs/event-entry-census.md#t22175--continuation-neutre-de-la-carte-372).
+- Validation : `B @50` suit le héros depuis `(178,144)` et impose la marche nord au pad neutre. Contact physique avec le coffre à l'échantillon 7, arrêt au premier pas nul à 8 (`Y=135`, décalage 9 sur les 32 px requis). `B @50` reste suspendu sous `0x04`, sans détour, F ni dialogue. Seul le bouquet naît ; 59 instructions ordonnées, aucun flag de scénario modifié. Build et 335 tests ciblés réussis. [Décodage, mesures et limites](../../docs/event-entry-census.md#t22175--continuation-neutre-de-la-carte-372).
 
 #### 🧪 T2.2.176 — Recenser les arrivées exportées de la carte 372
 
@@ -1461,6 +1461,13 @@ Faire du `.yarn` la seule source d'auteur des dialogues et remplacer les événe
 - Borner statiquement le corridor nord de `B @50` pour au plus une arrivée pertinente, sans rejeu et sans pose ou flag imposés. Si aucune suite n'est justifiée, conserver la borne de la pose mesurée et ne borner qu'un autre candidat au plus.
 - Documentation uniquement ; les deux bancs de la 372 et les neuf exclusions restent inchangés. Un commit plan/index/census sans lancement du jeu, port ni push.
 - Validation statique : sur 483 cartes, `371/Portals/9` et `186/MapEvents/0/B:129 @113` sont les deux accès extérieurs résolus ; quatre portails restent internes à 372. `G0x00E9` n'est pas établi à l'arrivée. Seule l'arrivée scriptée `(132,296,16)` est bornée : 32 px au nord sur sol brut plat, sans intersection des volumes exportés. Rien n'est rejoué ; le blocage mesuré à `Y=135` ne vaut que pour la pose précédente. [Provenance, conditions et limites](../../docs/event-entry-census.md#t22176--arrivées-exportées-de-la-carte-372).
+
+#### 🧪 T2.2.177 — Vérifier le corridor neutre de la destination documentée de 186
+
+- Départ `6632b8c5`. Reconstituer uniquement `(132,296,16)` dans un `ArcRun` neuf sans seed de flags ; distinguer la pose, l'animation et la direction du montage de la vraie arrivée.
+- Vérifier avant le premier tick le masque live, le sol et les volumes du balayage de 32 px. Si libre, vérifier le centre et la marche, puis n'avancer qu'au pad neutre jusqu'au premier obstacle, écart ou à `B @60` suspendu après pose de `0x8000`, dans un budget dérivé de la vitesse.
+- Ne pas exercer la suite des relais ni un dialogue. Préserver les deux bancs de la pose bloquée et les neuf exclusions. Build et sélection ciblée, un commit tests/plan/index/census, sans port ni push ; recette en jeu séparée.
+- Validation : masque `0x10041`, corridor plat et volumes hors trajet depuis `(132,296,16)`. `B @50` mémorise `(132,296)` ; au pad neutre, 21 ticks de marche, un freinage et arrêt à la première suspension `B @60`, échantillon 23 à `Y=261.875`, sous verrou `0x04`. Seul le bouquet naît et `T0x8000` change ; aucune collision, transition ni interaction. Build et 336 tests ciblés réussis ; [limites et recette en jeu en attente](../../docs/event-entry-census.md#t22177--destination-de-186-jusquà-la-première-attente-b-60).
 
 ### ⏳ T2.3 — Porter les comportements IA restants par famille
 
