@@ -14361,6 +14361,72 @@ Build sans erreur et **388 tests ciblés réussis** : 248/249,
 permanents 253/7, 302/9 et 372/8 et six exclusions (50/56
 références natives inchangées). Recette en jeu non exercée : **🧪**.
 
+## T2.2.233 : marches est et sortie de `@324` en 249
+
+Le vingt-troisième banc préserve les vingt-deux précédents et rejoue
+jusqu'à **2058**. Septimus (record 1) est en `(134,4375;214,75;16)`,
+animation 9 est, appui moteur et logique. Le bloc 2 a publié l'animation
+3 vers l'est sans encore bouger de `(132;254;48)`; il reste la cible
+caméra. Le bloc 3 est fixe en `(108;256;32)`.
+
+**Provenance et première suspension.** La zone B de racine 140
+conserve sa propre cible et son état entre ticks : ce n'est pas le
+`LogicEntity` résiduel du héros après les autres zones B. À 2058 cette
+zone reprend à `0B 09 90 00 @324`, marqueur 324, origine
+`(132;214,75)`, `_34=267`, `Result=1`. L'attente lit l'écart entier
+absolu sur X ou Y avant physique, sans attendre une fin d'animation.
+La sortie `1A 00 @328` cible l'animation 0 sur Septimus;
+`43 02 @330` part de Septimus, trouve le bloc 2 chargé et recible
+cette zone B (`Result=1`) sans reciblage caméra. `0B 03 30 00 @332`
+réitère l'animation 3 de 2 et mémorise son origine pour une attente
+de 48 px. `1A 00 @336` n'est pas exécuté.
+
+**Balayage avant le pad.** Les animations courantes 9 et 3
+(vitesse 208, accélération logique et impulsion Z nulles) donnent
+chacune `+2,4375` px par tick, soit `159744` en 16.16. Aucun
+des deux acteurs n'a le marqueur de Z logique; l'animation d'arrêt
+de Septimus ne remplace donc pas la marche dans la physique du
+tick terminal. La sonde moteur, au masque `0xFFFFFFFF` avec la
+marge (`SkinWidth`) des contrôleurs, ne trouve pas d'obstacle sur les
+deux bandes, pas terminal inclus :
+
+| Acteur | Intervalle X balayé | Empreinte Y | Volume Z et appui |
+|---|---|---|---|
+| Septimus | `[124,4375;290,6875)` | `[208,75;220,75)` | `[16;48)`, appui terrain Z16 |
+| Bloc 2 | `[120;290,25)` | `[246;262)` | `[48;80)`, plancher Z16 sans appui |
+
+Terrain plat et franchissable au masque `0x40`, sans glisse ni
+portail sur ces bandes. Le bloc 3 est à fleur du bord ouest de 2
+au départ, sans pénétration et en séparation dès le premier pas;
+les bandes des marcheurs sont disjointes en Y et sans tiers.
+Zones 1–4 et héros immobile en tuile `(14;13)` hors portail. Le
+premier pas de Septimus est déjà acquis à 2058; le 60e pas depuis
+l'origine franchit 144 px et B le lit au **60e neutre** de ce banc,
+dans la borne de 64.
+
+| Échantillon (trace) | Écart lu par B avant physique | X Septimus / bloc 2 après physique |
+|---|---|---|
+| 2059 (2058) | `2` px tronqués, toujours `@324` | `136,875 / 134,4375` |
+| 2117 (2116) | `143` px tronqués, toujours `@324` | `278,25 / 275,8125` |
+| **2118 (2117)** | `146` px tronqués; `@328`, `@330`, puis `@332` suspend avec origine `(275,8125;254)` | `280,6875 / 278,25` |
+
+Un passage physique par acteur et par neutre. Pour Septimus,
+H1 demandé/réalisé `+2,4375`, H2 nul, puis animation 0 publiée
+à 2118 après le pas résiduel. Pour 2, `Move(0)` d'appui peut
+écraser le rapport H1/H2 de fin de tick : le delta X logique et
+la pose mesurée établissent le pas entier à chaque tick. Aucun
+propriétaire X, écrêtage ni `ForceAdjusted`. La caméra reste sur
+2, qui conserve l'animation 3 et prend aussi la cible de B au
+dernier tick. Les autres B terminent à `FF @387/@427/@451`; ni A
+ni C. Contrôle `0x04`, gant 59, `G0x01E0`, autres flags, cellules
+et port inchangés. Aucun dialogue, naissance, effet ou opcode de
+son. Aucun tick après la suspension `@332`, coffre, activation
+du port, chargement réel ou audio qualifié.
+
+Build sans erreur et **389 tests ciblés réussis** : 248/249,
+permanents 253/7, 302/9 et 372/8 et six exclusions (50/56
+références natives inchangées). Recette en jeu non exercée : **🧪**.
+
 ## Reproduire sans publier le rapport brut
 
 Dans PowerShell, depuis le dépôt, désigner l’export autorisé. Les

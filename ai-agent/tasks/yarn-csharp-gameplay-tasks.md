@@ -1870,6 +1870,13 @@ Faire du `.yarn` la seule source d'auteur des dialogues et remplacer les événe
 - Préserver permanents et exclusions, sans fermer de nouvelle boîte, injecter d'état, ouvrir de coffre, effectuer de vrai chargement, activer le port, supposer l'audio ou modifier la production. Un commit tests/census/plan/index, build et sélection ciblée.
 - Validation : build et 388 tests ciblés réussis. Septimus naît à 2008 (slot 8, parent 2), prend B sans déplacer la cible caméra, puis parcourt la bande nord sans contact. Le 51e neutre (2058) lit le seuil et suspend à `@324` après un pas est de Septimus, sans déplacement des blocs. Recette en jeu non exercée. [Mesures et limites](../../docs/event-entry-census.md#t22232--naissance-de-septimus-et-marche-nord-en-249).
 
+#### 🧪 T2.2.233 — Qualifier les deux marches est jusqu'à la sortie de `@324` en 249
+
+- Départ `cf85643c`. Préserver les vingt-deux bancs, rejouer jusqu'à 2058 et décoder la sortie de `@324` jusqu'à sa première suspension. Vérifier la provenance des états lus et les bandes synchrones de Septimus et du bloc 2, y compris les ordres du tick terminal.
+- Au plus 64 neutres. Mesurer appuis, forces, deltas, seuil lu avant physique, poses, cibles, cadence, contrôle, gant, drapeaux et effets. Arrêter au premier tick de reprise ou plus tôt sur événement inattendu ou dépendance non reconstruite. Ne fermer aucune nouvelle boîte.
+- Préserver permanents et exclusions, sans injection, coffre, vrai chargement, activation du port, audio supposé ou changement de production. Un commit tests/census/plan/index, build et sélection ciblée.
+- Validation : build et 389 tests ciblés réussis. Au 60e neutre (2118), B lit 146 px avant physique, demande l'arrêt de Septimus et suspend sur 2 à `@332`. Pas est résiduel de Septimus et pas entier de 2, suivi caméra inchangé, aucun contact ni tick de suite. Recette en jeu non exercée. [Mesures et limites](../../docs/event-entry-census.md#t22233--marches-est-et-sortie-de-324-en-249).
+
 ### ⏳ T2.3 — Porter les comportements IA restants par famille
 
 - Objectif : remplacer la part d'IA qui dépend encore des programmes PSX, sans réécrire les handlers natifs qui conviennent.

@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
 using System.Linq;
+using System.Reflection;
 using System.Text.Json;
 using Alundra.Audio;
 using Alundra.Cells;
@@ -40,7 +41,7 @@ public sealed class Inoa249NorthArrivalQualificationTests(ITestOutputHelper outp
     {
         FirstNeutral, SecondNeutral, NorthLeg, EastLeg, SouthThreshold, LockedWalk, LockedNorth,
         JessWalk, JessTurn, JessSouth, JessMessage, JessLastSouth, JessLinkedRemoval, JessGloveMessage, JessGloveReturn,
-        JessPostGloveDelay, JessPostGloveMessage, JessBlockBirth, JessBlockForceWait, JessBlockContact, JessBlockDelay, SeptimusNorth
+        JessPostGloveDelay, JessPostGloveMessage, JessBlockBirth, JessBlockForceWait, JessBlockContact, JessBlockDelay, SeptimusNorth, SeptimusEast
     }
 
     [Fact]
@@ -109,9 +110,13 @@ public sealed class Inoa249NorthArrivalQualificationTests(ITestOutputHelper outp
     [Fact]
     public void Map249ReconstructedNorthArrivalStopsAtSeptimusNorthThreshold() => MeasureArrival(ArrivalStop.SeptimusNorth);
 
+    [Fact]
+    public void Map249ReconstructedNorthArrivalStopsAtSeptimusEastThreshold() => MeasureArrival(ArrivalStop.SeptimusEast);
+
     private void MeasureArrival(ArrivalStop stop)
     {
-        bool measureSeptimus = stop == ArrivalStop.SeptimusNorth;
+        bool measureSeptimusEast = stop == ArrivalStop.SeptimusEast;
+        bool measureSeptimus = stop == ArrivalStop.SeptimusNorth || measureSeptimusEast;
         bool measureBlockDelay = stop == ArrivalStop.JessBlockDelay || measureSeptimus;
         bool measureBlockContact = stop == ArrivalStop.JessBlockContact || measureBlockDelay;
         bool measureBlockForceWait = stop == ArrivalStop.JessBlockForceWait || measureBlockContact;
@@ -2972,14 +2977,14 @@ public sealed class Inoa249NorthArrivalQualificationTests(ITestOutputHelper outp
                         ProbeLane(birthX - 10, birthX + 10, endNorth - 6, birthY + 6);
                         ProbeLane(birthX - 10, birthX + 10 + eastStep, endNorth - 6, endNorth + 6);
 
-                        var northReads = new List<(int Pc, int Size, int Logic, int Marker, int X, int Y, int Return, int Result,
+                        var septimusReads = new List<(int Pc, int Size, int Logic, int Marker, int X, int Y, int Return, int Result,
                             (double, double, double)? Pose, uint? Direction, uint? Animation)>();
                         arc.Runner.TraceSink += entry =>
                         {
                             if (entry.ProgramSlot != B || entry.State.Parameters[0] != rootPc)
                                 return;
                             var npc = arc.EntityByRecord(1);
-                            northReads.Add((entry.CodeIndex, entry.Size, hero.LogicEntity?.EntityRefId ?? -1, entry.State.Parameters[1],
+                            septimusReads.Add((entry.CodeIndex, entry.Size, hero.LogicEntity?.EntityRefId ?? -1, entry.State.Parameters[1],
                                 entry.State.Parameters[2], entry.State.Parameters[3], entry.State._34, entry.State.Result,
                                 npc is null ? null : Position(npc), npc?.TargetDirection, npc?.TargetAnimationId));
                             if (entry.CodeIndex == 315)
@@ -2994,7 +2999,7 @@ public sealed class Inoa249NorthArrivalQualificationTests(ITestOutputHelper outp
                         for (int i = 1; i <= budget; ++i)
                         {
                             int frame = arc.Frame, firstTrace = arc.Trace.Count;
-                            northReads.Clear();
+                            septimusReads.Clear();
                             linkedRan = false;
                             breakPcs.Clear();
                             arc.OneFrame(0.02f);
@@ -3010,7 +3015,7 @@ public sealed class Inoa249NorthArrivalQualificationTests(ITestOutputHelper outp
                                     + $"delta {septimus.LastTickDeltaX}/{septimus.LastTickDeltaY}, contact {septimus.XCollisionEntity?.EntityRefId}, "
                                     + $"H1/H2 {Displacements(npcBody)}, block 2 {block.CurrentAnimationId}/{block.TargetAnimationId}, "
                                     + $"block force {block.ForceX}/{block.ForceY}/{block.ForceZ}, "
-                                    + $"reads {string.Join("; ", northReads)}, trace {string.Join("; ", arc.Trace.Skip(firstTrace))}.");
+                                    + $"reads {string.Join("; ", septimusReads)}, trace {string.Join("; ", arc.Trace.Skip(firstTrace))}.");
                             }
                             Assert.Equal((first + i, (uint)heroLocked, false, serial, initialPass + i),
                                 (arc.Frame, state.PlayerControlFlags, dialogue.IsOpen, dialogue.OpenSerial, dialogue.PassCountForTests));
@@ -3102,23 +3107,205 @@ public sealed class Inoa249NorthArrivalQualificationTests(ITestOutputHelper outp
                                 new(frame, B, 428, 451, 0xFF, EventTraceKind.End),
                             ];
                             Assert.Equal(expected, arc.Trace.Skip(firstTrace));
-                            var read = Assert.Single(northReads, entry => entry.Pc == walkPc);
+                            var read = Assert.Single(septimusReads, entry => entry.Pc == walkPc);
                             Assert.Equal((last ? 4 : 0, 1, walkPc, birthX * one, birthY * one, 267, 1, (uint?)16, (uint?)9),
                                 (read.Size, read.Logic, read.Marker, read.X, read.Y, read.Return, read.Result, read.Direction, read.Animation));
                             if (i == 1)
                             {
-                                var born = Assert.Single(northReads, entry => entry.Pc == 305);
+                                var born = Assert.Single(septimusReads, entry => entry.Pc == 305);
                                 Assert.Equal((2, (birthX, birthY, birthZ), 24u, 0u), (born.Logic,
                                     ((int)born.Pose!.Value.Item1, (int)born.Pose.Value.Item2, (int)born.Pose.Value.Item3),
                                     born.Direction!.Value, born.Animation!.Value));
-                                Assert.Equal(1, Assert.Single(northReads, entry => entry.Pc == 307).Logic);
+                                Assert.Equal(1, Assert.Single(septimusReads, entry => entry.Pc == 307).Logic);
                             }
                             if (last)
                             {
-                                var east = Assert.Single(northReads, entry => entry.Pc == eastPc);
+                                var east = Assert.Single(septimusReads, entry => entry.Pc == eastPc);
                                 Assert.Equal((0, 1, eastPc, (int)(read.Pose!.Value.Item1 * one), (int)(read.Pose.Value.Item2 * one),
                                     267, 1, (uint?)24, (uint?)9),
                                     (east.Size, east.Logic, east.Marker, east.X, east.Y, east.Return, east.Result, east.Direction, east.Animation));
+                            }
+                        }
+                        if (measureSeptimusEast)
+                            MeasureSeptimusEast(Assert.IsType<EntityScriptProxy>(septimus));
+
+                        void MeasureSeptimusEast(EntityScriptProxy npc)
+                        {
+                            const int start = 2058, reach = 144, blockWalkPc = 332, blockReach = 48;
+                            Assert.Equal(new[] { 0x0B, 9, reach, 0, 0x1A, 0, 0x43, 2, 0x0B, 3, blockReach, 0 },
+                                document.Codes[eastPc..336]);
+                            var npcBody = Assert.IsType<CharacterControllerComponent>(npc.Controller);
+                            var npcOwner = Assert.IsType<CasaEngine.Framework.Scene.Entities.Entity>(npc.OwnerEntity);
+                            var npcStart = Position(npc);
+                            var blockStart = Position(block);
+                            Assert.Equal((start, (134.4375d, 214.75d, 16d), (132d, 254d, 48d), (108d, 256d, 32d)),
+                                (arc.Frame, npcStart, blockStart, Position(peer)));
+                            Assert.Equal((0, 1, eastPc, 132 * one, (int)(npcStart.Y * one), 267, 1),
+                                (septimusReads[^1].Size, septimusReads[^1].Logic, septimusReads[^1].Marker, septimusReads[^1].X,
+                                    septimusReads[^1].Y, septimusReads[^1].Return, septimusReads[^1].Result));
+                            var mapEvents = Assert.IsType<List<MapEvent>>(typeof(WorldProxy)
+                                .GetField("_mapEvents", BindingFlags.Instance | BindingFlags.NonPublic)?.GetValue(arc.Proxy));
+                            var scene = Assert.Single(mapEvents, entry => document.EventCodesBTable[entry.OriginalProgramBMap & 0x7F] == rootPc);
+                            Assert.Same(npc, scene.Entity);
+                            Assert.Equal(eastPc, scene.EventData.CodeIndex);
+                            Assert.Same(block, arc.Proxy.EntityFollowedByCamera);
+                            Assert.True(npc.IsLoadedNormalOrDeactivated);
+                            Assert.Same(block, Assert.Single(EntitySearchService.GetMatchingEntitiesBySearchType(npc, 2, arc.Entities, hero)));
+                            Assert.Equal((24u, 24u, 9u, 9u, 3u, 3u, false, false, 0, 0, 0),
+                                (npc.TargetDirection, block.TargetDirection, npc.CurrentAnimationId, npc.TargetAnimationId,
+                                    block.CurrentAnimationId, block.TargetAnimationId, npc.HasLogicalZ, block.HasLogicalZ,
+                                    block.ForceX, block.ForceZ, block.ForceAdjusted));
+                            var blockWalk = block.AnimSetsByAnim[3];
+                            Assert.Equal((208, 0, 0, 0), (blockWalk.Speed, blockWalk.Acceleration & 0xF, blockWalk.IsZForceApplied, blockWalk.Sfx));
+                            Assert.Equal((0, 0), (npc.SlideEffectId, block.SlideEffectId));
+
+                            int eastBudget = (int)Math.Ceiling(reach / eastStep);
+                            Assert.Equal(60, eastBudget);
+                            Assert.InRange(eastBudget, 1, 64);
+                            Assert.True((eastBudget - 1) * eastStep < reach && eastBudget * eastStep >= reach);
+                            // Septimus has already taken one step. The idle request still leaves one last step on anim 9.
+                            Assert.True(Bounds(npc).Y1 < Bounds(block).Y0);
+                            ProbeEastLane(npc, npcOwner, npcBody, eastBudget, grounded: true);
+                            ProbeEastLane(block, owner, body, eastBudget, grounded: false);
+
+                            var live = arc.Entities.ToArray();
+                            var stationary = live.Where(actor => actor != npc && actor != block).Select(ActorState).ToArray();
+                            var collidables = host.Collidables.ToArray();
+                            int passBefore = dialogue.PassCountForTests, serialBefore = dialogue.OpenSerial;
+                            int npcClock = npc.MotionTickCount, blockClock = block.MotionTickCount;
+                            int blockContacts = block.EntityBlockCount, npcContacts = npc.EntityBlockCount;
+                            for (int i = 1; i <= eastBudget; ++i)
+                            {
+                                int frame = arc.Frame, firstTrace = arc.Trace.Count;
+                                var beforeNpc = Position(npc);
+                                var beforeBlock = Position(block);
+                                septimusReads.Clear();
+                                linkedRan = false;
+                                breakPcs.Clear();
+                                arc.OneFrame(0.02f);
+
+                                bool last = i == eastBudget;
+                                if (i == 1 || i >= eastBudget - 2 || IsBlocked(npc, npcBody) || IsBlocked(block, body))
+                                {
+                                    output.WriteLine($"East sample {arc.Frame}: Septimus {Position(npc)}, block 2 {Position(block)}, "
+                                        + $"H1/H2 {Displacements(npcBody)}/{Displacements(body)}, "
+                                        + $"forces X {npc.ForceX}/{block.ForceX}, B {string.Join("; ", septimusReads)}.");
+                                }
+                                Assert.Equal((start + i, 4u, false, serialBefore, passBefore + i),
+                                    (arc.Frame, state.PlayerControlFlags, dialogue.IsOpen, dialogue.OpenSerial, dialogue.PassCountForTests));
+                                Assert.Equal((0u, 0u, 0u), (state.TickPad.ButtonsHold, state.TickPad.ButtonsJustPressed, state.TickPad.ButtonsReleased));
+                                Assert.Same(block, arc.Proxy.EntityFollowedByCamera);
+                                Assert.Same(last ? block : npc, scene.Entity);
+                                Assert.Equal(last ? blockWalkPc : eastPc, scene.EventData.CodeIndex);
+                                Assert.Equal(live, arc.Entities);
+                                Assert.Equal(collidables, host.Collidables);
+                                Assert.Equal(stationary, live.Where(actor => actor != npc && actor != block).Select(ActorState));
+                                Assert.Equal((npcClock + i, blockClock + i), (npc.MotionTickCount, block.MotionTickCount));
+                                Assert.Equal((blockContacts, npcContacts), (block.EntityBlockCount, npc.EntityBlockCount));
+                                AssertMove(npc, npcBody, npcStart, i, 1, last ? 0u : 9u);
+                                AssertMove(block, body, blockStart, i, 0, 3);
+                                Assert.Equal((eastStep, eastStep, 0f, 0f), Displacements(npcBody));
+                                Assert.False(IsBlocked(peer, peerBody));
+                                Assert.False(IsBlocked(hero, controller));
+                                Assert.False(IsBlocked(jess, jessController));
+                                Assert.Equal((false, false, false), (warp.HasPendingArrival, warp.IsTransitionInProgress, state.IsWarpDisabled));
+                                Assert.Null(warp.PendingWorldPathForTests);
+                                Assert.Null(state.InteractLatchEntity);
+                                Assert.False(linkedRan);
+                                Assert.Empty(breakPcs);
+                                AssertMapState(thresholdTaken: true, expectedInventory: grantedInventory);
+
+                                ArcInstruction[] expected =
+                                [
+                                    new(frame, B, rootPc, eastPc, 0x0B, EventTraceKind.Implemented),
+                                    ..(last ? new ArcInstruction[]
+                                    {
+                                        new(frame, B, rootPc, 328, 0x1A, EventTraceKind.Implemented),
+                                        new(frame, B, rootPc, 330, 0x43, EventTraceKind.Implemented),
+                                        new(frame, B, rootPc, blockWalkPc, 0x0B, EventTraceKind.Implemented),
+                                    } : []),
+                                    new(frame, B, 380, 387, 0xFF, EventTraceKind.End),
+                                    new(frame, B, 388, 427, 0xFF, EventTraceKind.End),
+                                    new(frame, B, 428, 451, 0xFF, EventTraceKind.End),
+                                ];
+                                Assert.Equal(expected, arc.Trace.Skip(firstTrace));
+                                var read = septimusReads[0];
+                                int distance = ((int)((beforeNpc.X - 132) * one)) >> 16;
+                                Assert.Equal(last, distance >= reach);
+                                Assert.Equal((eastPc, last ? 4 : 0, 1, eastPc, 132 * one, (int)(npcStart.Y * one), 267, 1,
+                                    ((double, double, double)?)beforeNpc, (uint?)24, (uint?)9), read);
+                                if (last)
+                                {
+                                    Assert.Equal((328, 2, 1, (uint?)0), (septimusReads[1].Pc, septimusReads[1].Size,
+                                        septimusReads[1].Logic, septimusReads[1].Animation));
+                                    Assert.Equal((330, 2, 2, 1), (septimusReads[2].Pc, septimusReads[2].Size,
+                                        septimusReads[2].Logic, septimusReads[2].Result));
+                                    var wait = septimusReads[3];
+                                    Assert.Equal((blockWalkPc, 0, 2, blockWalkPc, (int)(beforeBlock.X * one), (int)(beforeBlock.Y * one), 267, 1),
+                                        (wait.Pc, wait.Size, wait.Logic, wait.Marker, wait.X, wait.Y, wait.Return, wait.Result));
+                                }
+                            }
+
+                            void AssertMove(EntityScriptProxy actor, CharacterControllerComponent controller, (double X, double Y, double Z) initial,
+                                int tick, int grounded, uint animation)
+                            {
+                                Assert.False(IsBlocked(actor, controller), $"Unexpected contact for record {actor.EntityRefId} at sample {arc.Frame}.");
+                                Assert.Equal((initial.X + tick * (double)eastStep, initial.Y, initial.Z), Position(actor));
+                                Assert.Equal((159744, 0, 0, 159744, 0, 24u, animation, animation),
+                                    (actor.ForceX, actor.ForceY, actor.ForceZ, actor.LastTickDeltaX, actor.LastTickDeltaY,
+                                        actor.CurrentDirection, actor.CurrentAnimationId, actor.TargetAnimationId));
+                                Assert.Equal((z * one, grounded, grounded != 0), (actor.FloorHeight, actor.IsOnGround, controller.IsGrounded));
+                                Assert.Null(actor.RidingEntity);
+                                Assert.Null(actor.PlatformEntity);
+                            }
+
+                            void ProbeEastLane(EntityScriptProxy actor, CasaEngine.Framework.Scene.Entities.Entity actorOwner,
+                                CharacterControllerComponent controller, int steps, bool grounded)
+                            {
+                                var position = Position(actor);
+                                var bounds = Bounds(actor);
+                                double right = bounds.X1 + steps * eastStep;
+                                Assert.Same(world, actorOwner.World);
+                                Assert.Equal(0x40u, controller.Settings.WalkabilityMask);
+                                Assert.Equal(CellsCollisionField.WalkabilityMaskFor(actor.Flags), controller.Settings.WalkabilityMask);
+                                var collision = Assert.IsType<CollisionComponent>(actorOwner.GetComponent<CollisionComponent>());
+                                var fixture = Assert.Single(collision.Fixtures);
+                                var box = Assert.IsType<Box>(fixture.Shape);
+                                var root = actorOwner.RootComponent!;
+                                var offset = collision.Position - root.Position + fixture.LocalPosition;
+                                Assert.Equal((new Vector3((float)(bounds.X1 - bounds.X0), (float)(bounds.Y1 - bounds.Y0),
+                                        (float)(bounds.Z1 - bounds.Z0)), new Vector3(0, 0, 16)),
+                                    (box.Size, offset));
+                                Assert.Equal(new Vector3((float)position.X, (float)position.Y, (float)position.Z), root.Position);
+                                Assert.DoesNotContain(host.Collidables, other =>
+                                {
+                                    if (other == actor)
+                                        return false;
+                                    var obstacle = Bounds(other);
+                                    return obstacle.X0 < right && obstacle.X1 > bounds.X0 && obstacle.Y0 < bounds.Y1
+                                        && obstacle.Y1 > bounds.Y0 && obstacle.Z0 < bounds.Z1 && obstacle.Z1 > bounds.Z0;
+                                });
+                                for (int tick = 0; tick <= steps; ++tick)
+                                    Assert.False(probe.TryFindObstacle(actorOwner, root.Position + Vector3.UnitX * (tick * eastStep), out _));
+                                for (int x = (int)Math.Floor(bounds.X0); x < right; ++x)
+                                for (int y = (int)Math.Floor(bounds.Y0); y < bounds.Y1; ++y)
+                                {
+                                    var point = new Vector3(x, y, (float)bounds.Z0 + controller.Settings.StepHeight);
+                                    Assert.True(field.TrySampleGround(point, float.MaxValue, controller.Settings.WalkabilityMask, out var cell));
+                                    Assert.True(cell.IsWalkable && cell.GroundHeight == z && cell.Normal == Vector3.UnitZ,
+                                        $"Unexpected terrain for record {actor.EntityRefId} at ({x}, {y}): {cell.GroundHeight}, {cell.Normal}, {field.SampleRawWalkability(point):X}.");
+                                    Assert.Equal(0, field.SampleGroundProperty(point) & 0xf);
+                                    Assert.Null(PortalScanner.FindPortalAtTile(host.Portals, x / 24, y / 16));
+                                    Assert.Equal(new[] { 1, 2, 3, 4 }, ZonesAt(x / 24, y / 16));
+                                }
+                                Assert.Equal(grounded, bounds.Z0 == z);
+                                var physics = world.PhysicsWorld;
+                                using var shape = physics.CreateQueryShape(new Box { Size = box.Size - new Vector3(2f * controller.Settings.SkinWidth) }, Vector3.One);
+                                var from = root.Position + offset;
+                                var mask = controller.Settings.GetSweepChannelMask();
+                                Assert.False(physics.ShapeSweep(shape, Matrix.CreateTranslation(from), Matrix.CreateTranslation(from + Vector3.UnitX * (steps * eastStep)),
+                                    out _, mask, controller.Settings.HitTriggers, collision));
+                                output.WriteLine($"East probe {actor.EntityRefId}: {bounds} to right {right}, floor Z{z}, mask 0x40/0x{mask:X}.");
                             }
                         }
 
