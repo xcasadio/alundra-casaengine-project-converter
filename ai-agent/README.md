@@ -119,6 +119,7 @@ T2.2.159 : [différentiel du panneau 29 de la carte 2](../docs/event-entry-censu
 T2.2.160 : [seul le F du panneau 29 de la carte 2 devient natif](../docs/event-entry-census.md#t22160--seul-le-f-du-panneau-29-de-la-carte-2-devient-natif) ; différentiel permanent, 43 natifs sur 56 et 13 exclusions dont 358/12. Seule une prise sud de 10/99 est bornée, sans rejeu ; recette en jeu en attente (🧪).
 T2.2.161 : [prise sud de 10/99 qualifiée](../docs/event-entry-census.md#t22161--la-prise-sud-du-panneau-99-de-la-carte-10-atteint-le-contact) ; cinq naissances distantes sans verrou, contact exclusif au tick 7, menu legacy, fermeture à 94 et recul à 96. Aucun port ; 13 exclusions préservées et recette en jeu en attente (🧪).
 T2.2.162 : [différentiel du panneau 99 de la carte 10](../docs/event-entry-census.md#t22162--différentiel-natiflegacy-du-panneau-99-de-la-carte-10) ; 97 états et 501 instructions concordent, seule la garde native 10/99 échoue après retrait du tuple. Aucun port ; 13 exclusions préservées et recette en jeu en attente (🧪).
+T2.2.163 : [seul le F du panneau 99 de la carte 10 devient natif](../docs/event-entry-census.md#t22163--seul-le-f-du-panneau-99-de-la-carte-10-devient-natif) ; différentiel permanent, 44 natifs sur 56 et 12 exclusions dont 358/12. Seule une prise sud de 331/99 est bornée, sans rejeu ; recette en jeu en attente (🧪).
 
 | Fichier | Sujet | Reste à faire |
 |---|---|---|

@@ -9759,7 +9759,10 @@ changement net de flags, opcode audio ni transition.
 
 ### Rejouer le différentiel de 10/99
 
-Pour reproduire la comparaison sur ce lot, utiliser l'export
+Cette procédure historique s'applique à `27c85dc6`. Sur la branche
+actuelle, utiliser le [différentiel permanent de T2.2.163](#t22163--seul-le-f-du-panneau-99-de-la-carte-10-devient-natif).
+
+Pour reproduire la comparaison sur `27c85dc6`, utiliser l'export
 autorisé en lecture seule. Exécuter `Replay-Map10Sign99 0 $sign`,
 ajouter la seule ligne
 `(10, 99, 141) => (0x1f, ImmediateMenuMode, FaceHero: false),`
@@ -9792,6 +9795,62 @@ port, changement de production ni crochet de dispatch livré.
 
 **Recette en jeu en attente (🧪)** : accès depuis une vraie entrée,
 rendus audio et visuel, branches actives, revisite et sauvegarde.
+
+## T2.2.163 : seul le F du panneau 99 de la carte 10 devient natif
+
+Seul `10/Entities/99/F:141 @6780 → Shared_S031` rejoint le
+sélecteur (`0x1F`, mode 0 sans rotation). Le [recensement de T2.2.56](#t2256--seul-le-f-du-panneau-de-la-carte-4-devient-natif)
+donne **483 cartes lisibles**, sans diagnostic de compagnon ou de
+balayage, et **44 natifs sur 56**. Les **12 exclusions** correspondent
+exactement aux tuples et opérandes de `ExportedEntryOutsideSharedMenuPortStaysInterpreted`.
+Seul 10/99 en sort ; 10/116, 331/99 et 358/12 restent interprétés.
+Aucun propriétaire dynamique de la carte 10 n'est modifié.
+
+[`Map10SignQualificationTests`](../Alundra.Tests/Arcs/Map10SignQualificationTests.cs)
+rejoue la même prise sud depuis `(394,816,0)` dans un seul build :
+natif par défaut, puis legacy via `ArcRun.ConfigureImmediateDialogueDispatch(native: false)`
+avant le premier tick. Le test exige la paire legacy
+`0x0D @6780`, `0xFF @6783` au tick 7 et une trace F vide en natif.
+Après retrait de cette seule paire, il compare directement les
+**97 états** (échantillons 0–96) et les **501 instructions
+ordonnées**, sans variable, empreinte ni nouveau crochet.
+
+Les deux modes atteignent le contact exclusif à `Y=807` au septième
+pas. Carré pose le latch et ouvre `Shared_S031_p0` sous `MenuOpen`,
+sans `MessageBox`. Le panneau conserve ses directions courante et
+cible à `0`, contre `0x01` vers le héros. Le contrôle revient à 94
+et le recul à 96 libère le latch. Les cinq naissances distantes
+sans verrou, deux racines A, vingt-deux B, trois C, trois effets et
+l'unique écriture hors trajet en `(30,48)` concordent. Aucun
+changement net de flags, opcode audio, autre F ni transition.
+
+Build solution et **332 tests ciblés** sur la sélection de T2.2.162,
+dont les bancs 2/6/7/8/12/15/16 et les 12 exclusions exactes.
+
+**Recette en jeu en attente (🧪)** : accès depuis une vraie entrée,
+rendus audio et visuel, branches actives, revisite et sauvegarde.
+
+**Seul candidat suivant, borné statiquement et non rejoué :**
+`331/Entities/99/F:141 @6780 → Shared_S031` (`0D 1F 00 FF`).
+Record activé, même préfabriqué et mêmes coordonnées brutes que
+10/99 (`XPos=32`, `YPos=98`, `Height=0`), F pour seule racine.
+Aucun des 105 sites de naissance recensés ne cible le record 99
+et aucun autre record n'est placé dans son voisinage brut de
+±6 unités en X et Y. Cela ne borne pas les volumes runtime ni
+les naissances effectives.
+
+Une seule prise possible à vérifier : `(394,816,0)`, au plus sept
+ticks Haut. En reportant uniquement la géométrie mesurée en 10/99,
+l'affleurement est à `Y=807` (9 px) pour un plafond de `1.625 px/tick`.
+Le balayage conservateur `X=384..405`, `Y=797.625..824` couvre la
+colonne 16, rangées 49–51. Les trois cellules de 331 sont à hauteur
+brute 0, pente `0x04`, propriété de sol 0. La walkability est
+`0/0x02/0`, contre `0/0/0` en 10/99 : `0x02` n'intersecte pas le
+masque `0x10041` mesuré en 10/99, sans prouver le masque live de 331.
+Avant le pad, vérifier le masque, le sol, l'empreinte complète,
+les volumes, la vitesse, les naissances et les verrous ; arrêter
+au premier obstacle, verrou, contact exclusif ou à la borne.
+Aucun accès, contact ou port n'est établi pour 331/99.
 
 ## Reproduire sans publier le rapport brut
 

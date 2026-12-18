@@ -308,7 +308,6 @@ public sealed class ImmediateLocalDialogueTests
     }
 
     [Theory]
-    [InlineData(10, 99, 141, 31)]
     [InlineData(10, 116, 150, 70)]
     [InlineData(19, 19, 129, 43)]
     [InlineData(19, 20, 130, 44)]

@@ -1364,6 +1364,13 @@ Faire du `.yarn` la seule source d'auteur des dialogues et remplacer les événe
 - Retirer le tuple et reconstruire ; vérifier l'échec de la seule garde native 10/99, puis repasser les différentiels 2/6/7/8/12/15/16 et les 13 exclusions. Recette en jeu séparée et un commit tests/docs sans port ni push.
 - Validation : 97 états et 501 instructions ordonnées concordent après retrait de la seule paire F au tick 7. Après retrait du tuple, la garde native forcée 10/99 échoue seule sur cette paire ; avec l'attente legacy, 333 tests passent dont les 13 exclusions exactes. [Différentiel et recette en jeu en attente](../../docs/event-entry-census.md#t22162--différentiel-natiflegacy-du-panneau-99-de-la-carte-10).
 
+#### 🧪 T2.2.163 — Activer seulement le panneau 99 de la carte 10
+
+- Départ `27c85dc6`. Activer uniquement `10/Entities/99/F:141 @6780 → Shared_S031` (`0x1F`, mode 0 sans rotation), supprimer sa seule exclusion et recompter les 56 entrées résolues sur l'export en lecture seule.
+- Comparer les 97 états et 501 instructions ordonnées dans le même build, natif par défaut et contretémoin interprété. Masquer seulement les deux F du tick 7 après preuve de leur présence exacte en legacy et de leur absence en natif. Aucun changement des propriétaires dynamiques.
+- Préserver les bancs 2/6/7/8/12/15/16. Build et tests ciblés, recette en jeu séparée et un commit sans push ; au plus une prochaine prise statique, sans rejeu ni autre port.
+- Validation : 97 états et 501 instructions ordonnées concordent après le seul masque `F @6780/@6783` au tick 7, cinq naissances distantes, trois effets et une écriture hors trajet compris. Build et 332 tests ciblés réussis ; 483 cartes, 44/56 natifs et 12 exclusions exactes dont 358/12. Seule une prise sud de 331/99 est bornée statiquement, sans rejeu. [Recette en jeu en attente](../../docs/event-entry-census.md#t22163--seul-le-f-du-panneau-99-de-la-carte-10-devient-natif).
+
 ### ⏳ T2.3 — Porter les comportements IA restants par famille
 
 - Objectif : remplacer la part d'IA qui dépend encore des programmes PSX, sans réécrire les handlers natifs qui conviennent.
