@@ -1568,6 +1568,14 @@ Faire du `.yarn` la seule source d'auteur des dialogues et remplacer les événe
 - Build et sélection ciblée incluant les huit exclusions. Un commit tests/plan/index/census sans modification de production, activation, lancement du jeu ni push.
 - Validation : build et 386 tests ciblés, huit exclusions incluses. Le deuxième tick Haut arme la demande `(132,296,0)` vers 302 au premier mouvement tronqué, sans autre tick. `ArcRun` ne fait pas tourner `GameManager.UpdateWorld` : pas de preuve de consommation ni d'état sur 302. [Mesures et limite du montage](../../docs/event-entry-census.md#t22191--le-portail-nord-de-301-demande-302).
 
+#### 🧪 T2.2.192 — Borne nord depuis l'arrivée reconstruite de 302
+
+- Départ `6436b547`, banc 301/0 conservé. Dans un ArcRun distinct, reconstituer uniquement `(132,296,0,0x36,0x10)` sans bottes, flag ni remappage forcé. Distinguer le record d'arrivée, l'adoption du pion et les defaults du harnais.
+- Avant tout pad, mesurer la pose stabilisée, les appuis, le contrôle, le masque, les volumes, les naissances de chargement, `A @116` et les effets B. Si ces préconditions tiennent, vérifier le balayage, la vitesse et la borne de ticks du seul segment Haut en colonne 5 vers Y `[201,206]`.
+- Arrêt à la borne ou au premier écart, sans virage, autre pose, mutation imposée ni interaction avec le coffre. Ni véritable chargement par `GameManager`, ni progression jusqu'à 301 ou depuis 361.
+- Build et sélection ciblée incluant le banc 301 et les huit exclusions. Un commit tests/plan/index/census sans modification de production, activation, lancement du jeu ni push.
+- Validation : build et 335 tests ciblés. Z16 et cap `0x10` à l'arrivée reconstruite, naissances B et `A @116` mesurés; 56 ticks Haut jusqu'à `(132,205.8125,16)` sans obstacle ni nouvelle transition. [Pose, balayage et limites](../../docs/event-entry-census.md#t22192--premier-segment-nord-de-302-sur-arrivée-reconstruite).
+
 ### ⏳ T2.3 — Porter les comportements IA restants par famille
 
 - Objectif : remplacer la part d'IA qui dépend encore des programmes PSX, sans réécrire les handlers natifs qui conviennent.

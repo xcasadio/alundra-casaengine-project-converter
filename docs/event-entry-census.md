@@ -11804,6 +11804,68 @@ ignorent `ALUNDRA_DIALOGUE_TEST_EXPORT`. Le même filtre est passé avec une
 jonction temporaire `alundra-project` dans le dossier du binaire,
 supprimée ensuite; l'export n'a pas été modifié.
 
+## T2.2.192 : premier segment nord de 302 sur arrivée reconstruite
+
+Le [banc 301/0](../Alundra.Tests/Arcs/Inoa301PortalQualificationTests.cs)
+reste intact. Le [banc de 302](../Alundra.Tests/Arcs/Inoa302NorthArrivalQualificationTests.cs)
+est un `ArcRun` distinct : il dépose uniquement le record documenté
+`(132,296,0,0x36,0x10)` avant l'adoption du pion. Aucun pad partagé avec
+301, aucune consommation par `GameManager`, aucun état de flags
+hérité d'une partie, aucun objet ni remappage injecté. Le harnais
+initialise ses singletons et son RNG, saute l'inventaire de nouvelle
+partie via le record d'arrivée, puis vérifie la cible `0x36` et la
+remplace par `Idle` (`0`) avant son premier tick. La direction
+`0x10` vient du record; l'animation Idle observée ne prouve pas la
+chaîne réelle de `0x36`.
+
+**Adoption et bornes avant le pad.** `AdoptPlayerPawn` monte Z de 0
+à 16; la case `(5,18)` est déjà celle lue par le chargement. Les deux
+ticks neutres gardent `(132,296,16)`, direction cible et courante
+`0x10` (indice 1), animation cible et courante `0`, contrôle libre,
+masque `0x10041` et marche 3. Appui sur terrain plat à Z16, normale
+`UnitZ`, sans support d'acteur. OR et AND valent `0x8000`; le portail
+retour `302/0 → 301` demande Bas. Les flags globaux et locaux
+démarrent à zéro et, comme la table d'ID et l'inventaire, restent
+inchangés.
+
+Les records **0, 1, 2, 7, 9** existent dès l'adoption. Au premier
+tick neutre (trace 0), les B `@125/133/141/161/201` activent
+respectivement **3, 4, 5, 8, 6**, chacun selon son flag clair. Le
+coffre 9 exécute `A:133 @116` une fois à ce même tick et atteint
+l'animation 2; les A voisins `@96/@108` et les attentes C évoluent
+sans prise F. Dès le deuxième neutre, les dix records 0–9 sont
+normaux et collisionnables. Les volumes actifs ne coupent pas la
+bande nord : le coffre occupe `[168,191) × [113,128) × [16,31)`,
+les deux volumes 1/2 commencent à Y385, et les acteurs nés par B
+commencent à Y625 ou plus. `B:136 @164` n'entre pas dans la
+branche de sortie sud, et `B:138 @204` ne copie aucune cellule;
+aucun effet actif ni écriture de cellule n'est observé.
+
+**Haut uniquement.** Le volume du héros au départ est
+`[122,143) × [289,304) × [16,48)`. Le balayage conservateur jusqu'à
+Y201 couvre `[122,143) × [194,304) × [16,48)`, uniquement colonne
+5, rangées 12–18. Le champ live est praticable à Z16 sur toute
+l'empreinte, hauteur brute 1, walkability 0, sans propriété sauf
+`0x80` sur la case de départ. Le contrôleur demande `0.8125` px au
+premier tick puis `1.625` px par tick, sans réduction. Plafond de
+60 ticks et arrêt avant tout pas qui sortirait de la borne basse.
+AND perd `0x8000` au deuxième tick Haut, OR au onzième; aucun
+nouveau warp n'est demandé. Le héros reste à X132 et Z16, direction
+`0x10`, animation de marche 1, sans contact ni changement des
+volumes. Les 896 instructions du trajet se limitent aux 11
+instructions B et aux cinq attentes C prévues par tick, sans F,
+verrou, apparition, mutation de cellule ou ouverture de dialogue.
+
+Arrêt au **56e tick Haut** (échantillon 58), au premier point dans
+la bande `[201,206]`, **`(132,205.8125,16)`**. Aucun virage ni
+avancée vers le coffre après cette borne. Le build et **335 tests
+ciblés** passent (`Inoa301PortalQualificationTests`,
+`Inoa302NorthArrivalQualificationTests`, `PortalDetectionTests`,
+`ImmediateLocalDialogueTests`, dont les huit exclusions). Le
+sélecteur reste à 48/56. La vraie consommation du warp, la
+progression jusqu'à 301 ou l'entrée depuis 361, le reste du
+trajet et la prise du coffre restent hors preuve (**🧪**).
+
 ## Reproduire sans publier le rapport brut
 
 Dans PowerShell, depuis le dépôt, désigner l’export autorisé. Les
