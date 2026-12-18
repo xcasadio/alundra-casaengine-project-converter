@@ -29,9 +29,9 @@ using Xunit.Abstractions;
 namespace Alundra.Tests.Arcs;
 
 [Collection(MusicPlayerSingletonCollection.Name)]
-public sealed class Inoa253NorthArrivalQualificationTests(ITestOutputHelper output)
+public sealed partial class Inoa253NorthArrivalQualificationTests(ITestOutputHelper output)
 {
-    private enum ArrivalStop { Lock, FirstMessage, SecondMessage }
+    private enum ArrivalStop { Lock, FirstMessage, SecondMessage, C0Wait }
 
     [Fact]
     public void Map253ReconstructedNorthArrivalStopsAtTheFirstLoadScriptLock() => RunNorthArrival(ArrivalStop.Lock);
@@ -41,6 +41,9 @@ public sealed class Inoa253NorthArrivalQualificationTests(ITestOutputHelper outp
 
     [Fact]
     public void Map253ReconstructedNorthArrivalClosesTheFirstMessageAndStopsAtTheSecond() => RunNorthArrival(ArrivalStop.SecondMessage);
+
+    [Fact]
+    public void Map253ReconstructedNorthArrivalClosesTheSecondMessageAndStopsAtC0Wait() => RunNorthArrival(ArrivalStop.C0Wait);
 
     private void RunNorthArrival(ArrivalStop stop)
     {
@@ -57,7 +60,7 @@ public sealed class Inoa253NorthArrivalQualificationTests(ITestOutputHelper outp
         }, document.Codes[28..51]);
 
         var arrival = new ArcArrival(x * one, y * one, 0, arrivalAnimation, north);
-        int frameLimit = stop switch { ArrivalStop.Lock => 1, ArrivalStop.FirstMessage => 138, _ => 282 };
+        int frameLimit = stop switch { ArrivalStop.Lock => 1, ArrivalStop.FirstMessage => 138, ArrivalStop.SecondMessage => 282, _ => 690 };
         using var arc = new ArcRun(new ArcSpec("Inoa253-NorthLock", "Inoa", "Inoa (inner)-253", [],
             0, 0, 0, frameLimit, RealController: true, Prefabs: true, Arrival: arrival),
             beforeInitialize: world =>
@@ -176,8 +179,12 @@ public sealed class Inoa253NorthArrivalQualificationTests(ITestOutputHelper outp
 
         if (stop != ArrivalStop.Lock)
             ContinueToFirstMessage(arc, document);
-        if (stop == ArrivalStop.SecondMessage)
-            CloseFirstMessageAndStopAtSecond(arc, document);
+        if (stop is ArrivalStop.SecondMessage or ArrivalStop.C0Wait)
+        {
+            var secondPage = CloseFirstMessageAndStopAtSecond(arc, document);
+            if (stop == ArrivalStop.C0Wait)
+                CloseSecondMessageAndStopAtC0Wait(arc, document, secondPage);
+        }
 
         void AssertSupport()
         {
@@ -487,7 +494,7 @@ public sealed class Inoa253NorthArrivalQualificationTests(ITestOutputHelper outp
         }
     }
 
-    private void CloseFirstMessageAndStopAtSecond(ArcRun arc, EventProgramDocument document)
+    private DialogueLine CloseFirstMessageAndStopAtSecond(ArcRun arc, EventProgramDocument document)
     {
         const int one = 1 << 16, B = ScriptHelper.ProgramBMap, C = ScriptHelper.ProgramCTick;
         const int slideTicks = 18, neutralStepTicks = 4;
@@ -600,6 +607,7 @@ public sealed class Inoa253NorthArrivalQualificationTests(ITestOutputHelper outp
         }, arc.Trace.Where(step => step.Opcode == 0x0D));
         Assert.Empty(arc.SkippedOrExceeded);
         output.WriteLine($"First glyph {firstGlyph}; typed {typed}; Square {edge}; slide-out {slide}; close and C2 resume {closed}; second open {arc.Frame}.");
+        return secondPage;
 
         DialogueLine ReadSinglePage(string node)
         {

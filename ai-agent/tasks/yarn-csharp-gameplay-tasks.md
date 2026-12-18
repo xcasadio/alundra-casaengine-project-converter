@@ -1640,6 +1640,14 @@ Faire du `.yarn` la seule source d'auteur des dialogues et remplacer les événe
 - Build et sélection ciblée, dont les trois bancs et les sept exclusions. Un commit tests/plan/index/census sans modification de production, activation, lancement du jeu ni push.
 - Validation : build et 357 tests ciblés réussis. Une page de 17 glyphes se termine à l'échantillon 224, Carré à 225 ferme la boîte à 244 et libère C2 `@273`. Après 31 ticks neutres, arrêt à 275 sur l'ouverture de `0x181`, héros immobile à `(133,199,16)`. Suite du verrou et vrai chargement non exercés. [Mesures et limites](../../docs/event-entry-census.md#t22200--fermeture-du-premier-message-et-arrêt-au-second-sur-253).
 
+#### 🧪 T2.2.201 — Fermer le deuxième message de 253 et borner le relais à C0
+
+- Départ `695336a2`. Conserver les quatre bancs 252/253 et rejouer les 275 échantillons de la seule arrivée reconstruite, sans seed.
+- Vérifier les pages et la fermeture de `0x181` via le vrai pad à 50 Hz, frappe naturelle et budget justifié.
+- Décoder C2 `@281` et le relais `T0x8001` vers C0. Avant chaque marche, vérifier appuis, volumes et borne; prolonger au neutre jusqu'à la première nouvelle suspension significative de C0 ou un arrêt plus tôt, sans fermer de troisième dialogue ni reprendre un nouveau relais.
+- Build et sélection ciblée, dont les quatre bancs et les sept exclusions. Un commit tests/plan/index/census sans modification de production, activation, lancement du jeu ni push.
+- Validation : build et 358 tests ciblés réussis. Une page de 53 glyphes finit à 510, Carré à 511 ferme `0x181` à 530. Les deux marches de C2 gardent l'appui à Z16 et ne rencontrent aucun obstacle; `T0x8001` et le retrait de C2 sont observés à 676. Arrêt à 678 sur le premier délai de C0 `@198`, héros immobile et verrou `0x04` maintenu. Vrai chargement, suite de la gate et recette en jeu non exercés. [Mesures et limites](../../docs/event-entry-census.md#t22201--fermeture-du-deuxième-message-et-relais-de-c2-à-c0-sur-253).
+
 ### ⏳ T2.3 — Porter les comportements IA restants par famille
 
 - Objectif : remplacer la part d'IA qui dépend encore des programmes PSX, sans réécrire les handlers natifs qui conviennent.

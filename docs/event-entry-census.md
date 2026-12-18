@@ -12324,6 +12324,86 @@ et `ImmediateLocalDialogueTests` avec les sept exclusions. Les
 second message, relais et suite de la gate `G0x0047`, trajet
 vers 253/7 et recette en jeu. Aucun franchissement du verrou.
 
+## T2.2.201 : fermeture du deuxième message et relais de C2 à C0 sur 253
+
+`Map253ReconstructedNorthArrivalClosesTheSecondMessageAndStopsAtC0Wait`
+rejoue à l'identique les **275 échantillons** de
+[T2.2.200](#t22200--fermeture-du-premier-message-et-arrêt-au-second-sur-253).
+Les quatre bancs 252/253 conservent leurs arrêts. Le montage reprend
+uniquement l'arrivée demandée par 252/0, via `ArcArrival`
+`(132,296,0, animation 0x36, direction 0x10)`, sans seed, bottes,
+remappage ni autre pose. Il ne fait pas consommer le warp par `GameManager`.
+
+**Message `0x181`.** `C2 @278` (`0D 81 01`) a ouvert `M253_S001`
+en mode `MessageBox`. Une seule page `p0` d'index 0, sans choix :
+53 glyphes, un saut de ligne et un marqueur voix 0, qui ne coûte
+pas de pas de frappe. Le saut de ligne coûte un pas et fait
+passer à la deuxième ligne de la même page. À `TextFlags=3`,
+aucun bouton n'est maintenu pendant la frappe. Borne de **242 ticks**
+(18 de glissement, puis 4 pour chacun des 55 jetons et la fin);
+le test vérifie la cadence de chaque glyphe. Avec `CloseMode=3`,
+un seul nouveau front Carré après la frappe, suivi du relâchement,
+précède les 18 ticks de glissement de sortie. Chaque échantillon
+vaut 20 ms et une passe de boîte; ni accélération ni fermeture
+par le minuteur de 360 passes ne sont exercées.
+
+**Suite décodée et bornée avant exécution.** `39 @281` attend la
+fermeture; `37 1E @282` attend au plus 31 ticks supplémentaires.
+`09 00 @284` et `1A 01 @286` orientent C2 au sud et activent
+l'animation de marche. `1E 40 00 @288` attend un déplacement
+d'au moins 64 pixels, puis `09 08 @291` tourne à l'ouest et
+`1E 48 00 @293` attend 72 pixels. `05 01 80 @296` pose
+`T0x8001`, `2E 02 @299` marque C2 pour retrait et `00 @301`
+cède le tick. C0 attendait ce bit sur `36 @194`; il cède d'abord
+sur `00 @197`, puis se suspend sur `37 1E @198`. Cette suspension
+est un délai, pas une attente indéfinie. La marche de C0
+(`@200`, `@202`, `@204`) et son relais `T0x8003` (`@208`) sont
+décodés mais non exécutés.
+
+Avant chaque départ, le banc balaie l'empreinte de C2 projetée
+à Z16 contre le terrain et les volumes des autres acteurs,
+héros inclus. Contrôleur de C2 : masque `0x40`, seuil de marche de 3 px,
+sol plat Z16 et normale `+Z`; l'état d'appui, Z, les forces et
+les contacts sur les deux axes sont contrôlés pendant la marche.
+L'animation 1 fournit 1 px/tick au sud et 1,5 px/tick à l'ouest,
+avec une rampe de deux ticks. La borne par marche est la
+distance divisée par la vitesse, arrondie au-dessus, plus la
+rampe et deux ticks de marge : **68 sud**, **52 ouest**.
+Le balayage sud couvre `[194,214) × [161,240) × [16,48)`.
+Celui de l'ouest repart du seuil réellement mesuré :
+`[120,5; 214) × [225,5; 241,5) × [16,48)`, avec un pas
+de dépassement sur X et jusqu'à 2 px de résidu sur Y. Aucune
+intersection, perte d'appui, correction ou tentative de détour.
+La borne totale est **690 échantillons**, relais de deux ticks compris.
+
+| Échantillon (trace = échantillon − 1) | Résultat observé |
+|---|---|
+| 275 → 510 | Second message ouvert à 275, premier glyphe à 294, page prête à 510. Héros à `(133,199,16)`; C2 à `(204,168,16)`. |
+| 511 → 530 | Front Carré à 511; relâchement et glissement à 512. À 530, fermeture de `0x181`, contrôle `0x14 → 0x04`, C2 reprend `@281` puis attend `@282`. |
+| 561 → 626 | C2 entre dans `@288` à 561, direction `0x00`, animation 1, forces XY initialement nulles. Il atteint `(204; 232,5; 16)` à 626 avec `(0; +1)` px/tick. |
+| 627 → 675 | À 627, `@288` rend la main et `@293` débute : direction `0x08`, animation 1, forces XY `(−0,75,+0,5)`. À 675, `(131,25;233;16)` et `(−1,5,0)` px/tick. |
+| 676 | B `@72`, C0 `@194` et C1 `@248` passent avant C2; C2 termine `@293`, pose `T0x8001` (`1 → 3` dans le mot temporaire), est marqué pour retrait à `@299` et cède à `@301`. Son volume disparaît des collidables dès ce tick. |
+| 677 → 678 | C2 ne figure plus dans les acteurs à 677. Après B `@72`, C0 lit le relais et cède à `@197`, avant C1 `@248`. À 678, même ordre, C0 se suspend à `@198` : arrêt au premier délai, sans marche de C0 ni nouvelle boîte. |
+
+A ne repasse pas sur ce segment. Le héros reste à `(133,199,16)`,
+direction `0x08`, Idle, masque `0x10041`, appui plat à Z16,
+sans force XY, contact, plateforme ou latch. Aucune naissance
+ni autre retrait; les autres volumes restent fixes. `G0x0047`
+reste naturellement clair dans le montage; aucun changement des
+autres flags, de l'inventaire, des portails ou de la table des
+cartes. Aucun effet actif, changement d'état BGM, nouveau warp,
+fondu ou écriture de cellule. Le marqueur voix ne prouve pas une
+lecture audible dans le harnais sans lecteur sonore.
+
+Build solution et **358 tests ciblés réussis**, dont les quatre
+bancs 252/253 précédents, 301/302, 358/372, `PortalDetectionTests`
+et `ImmediateLocalDialogueTests` avec les sept exclusions. Les
+**49/56** références natives, dont 302/9 et 372/8, restent inchangées.
+**🧪 Hors preuve :** consommation réelle de la demande par
+`GameManager`, suite de C0 et de la gate `G0x0047`, trajet vers
+253/7, recette visuelle ou sonore en jeu. Aucun franchissement
+du verrou ni troisième dialogue.
+
 ## Reproduire sans publier le rapport brut
 
 Dans PowerShell, depuis le dépôt, désigner l’export autorisé. Les
