@@ -1504,6 +1504,13 @@ Faire du `.yarn` la seule source d'auteur des dialogues et remplacer les événe
 - Préserver les sept bancs et les neuf exclusions. Build et sélection ciblée, un commit tests/plan/index/census sans port ni push ; recette en jeu séparée.
 - Validation : le ressaut annule H2 à 596, puis `C @222` rend 1 à 597. La marche est avec navigation live atteint le seuil à 630 ; C marque le bloc 5 et efface `T0x8001`, avant le recyclage à 631. Arrêt à 632 : `B @95` suspend sur `T0x8002`, puis `C @201` ouvre `M372_S001` et `@204` suspend sous `0x14`, sans reprise ni fermeture. Build et 341 tests ciblés réussis ; [bornes et vraie arrivée depuis 186 non exercée](../../docs/event-entry-census.md#t22182--contact-de-jess-et-première-attente-b-95).
 
+#### 🧪 T2.2.183 — Fermer les quatre pages de Jess et borner la première attente B @114
+
+- Départ `f74ac4ec`. Rejouer les 632 échantillons de la seule reconstruction `(132,296,16)` sans seed, puis qualifier la frappe et les fronts du pad des quatre pages de `M372_S001`.
+- Décoder `C @204/@205`, puis la reprise de `B @95` jusqu'à la première suspension `@114`. Documenter l'ordre, les positions, le verrou et les effets live ; ne pas fermer le dialogue de B ni franchir une borne non qualifiée.
+- Préserver les huit bancs et les neuf exclusions. Build et sélection ciblée, un commit tests/plan/index/census sans port ni push ; recette en jeu séparée.
+- Validation : quatre pages frappées et fronts Carré consommés à 722, 843, 967 et 1067. À 1085, `C @204/@205` efface `T0x8002` après B sous le verrou résiduel `0x04`. B reprend à 1086, ouvre `M372_S005` à 1087 et suspend à `@114` à 1088 sous `0x14`, sans fermeture ; `B9` reste sauté. Build et 342 tests ciblés réussis ; [bornes et vraie arrivée depuis 186 non exercée](../../docs/event-entry-census.md#t22183--quatre-pages-de-jess-et-première-attente-b-114).
+
 ### ⏳ T2.3 — Porter les comportements IA restants par famille
 
 - Objectif : remplacer la part d'IA qui dépend encore des programmes PSX, sans réécrire les handlers natifs qui conviennent.

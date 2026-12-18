@@ -11144,6 +11144,61 @@ bancs 372 précédents, les bancs 19/19 et 19/20 et les neuf
 exclusions exactes (372/8 et 358/12 inclus). Aucun port ni
 changement de production ; **recette en jeu en attente (🧪)**.
 
+## T2.2.183 : quatre pages de Jess et première attente B @114
+
+`Map372DocumentedDestinationClosesJessFourPagesAndBoundsMapDialogue`
+rejoue les 632 échantillons de T2.2.182 dans le même ordre.
+Le banc reconstruit uniquement `(132,296,16)` dans un `ArcRun`
+neuf sans seed ; il ne valide ni le trajet depuis 186, ni la
+consommation de l'arrivée par `GameManager`, ni les flags à cette
+vraie entrée.
+
+Les quatre pages `line:M372_S001_p0` à `p3` sont comparées à
+l'asset local et leurs glyphes comptés pendant la frappe. Le
+pad tient Carré pendant la frappe et le relâche avant de
+produire un nouveau front à chaque attente ; la boîte lit le
+front du tick précédent. La cadence reste d'un tick réel
+de `0.02 s` par échantillon, au plus un glyphe par tick.
+Le budget par page provient du nombre de jetons, avec une
+marge de 18 ticks par saut de ligne et un défilement d'entrée,
+18 ticks de glissement à l'ouverture et quatre ticks de marge
+pour terminer la frappe et accepter le front. Aucun jeton de
+flag ni aucune attente interne de curseur n'est présent dans
+ces lignes ; les trois attentes intermédiaires sont les
+curseurs ajoutés par la boîte entre les pages.
+
+| Page | Glyphes | Premier glyphe | Prête (curseur ou frappe terminée) | Front Carré | Front consommé |
+|---|---:|---:|---:|---:|---:|
+| `p0` | 66 | 651 | 719 | 721 | 722 |
+| `p1` | 73 | 731 | 840 | 842 | 843 |
+| `p2` | 76 | 852 | 964 | 966 | 967 |
+| `p3` | 52 | 976 | 1064 | 1066 | 1067 |
+
+| Échantillon | Observation |
+|---|---|
+| 1067–1084 | Le front de 1066 lance le glissement de fermeture, puis le pad reste neutre. Pendant le glissement, `B @95` attend `T0x8002` et `C @204` attend la boîte ; verrou `0x14` maintenu. |
+| 1085 | Après les 18 ticks de glissement, la boîte libère le bit message. B s'exécute avant C et suspend encore à `@95`. `C @204` rend 1 ; `06 02 80 @205` efface `T0x8002`, puis `@208` revient à `@144`. Verrou résiduel `0x04`. |
+| 1086 | Au neutre, `B @95` rend 3, puis `@98` cède le tick. C reste en `@144`, sans réouverture. |
+| 1087 | `A6 00 @99` demande l'arrêt BGM (pas de voix active après l'opcode, flag de réinitialisation clair). `0D 85 01 @101` ouvre `M372_S005` en mode 1, première page `line:M372_S005_p0` sur deux. `50 04 @104` réserve la fermeture au script ; `B9 0B @106` demande la piste XA 11 mais est tracé `UnknownSkipped` : aucun démarrage XA qualifié. `@108` cède le tick ; chez Jess, les quatre tests de flags échouent et `@166` reboucle sur `@144`. |
+| 1088 | `BA @109` rend un résultat de 0 (pas de chargement CD dans cette implémentation) : `03 FE FF @110` ne reprend pas la boucle. `51 @113` arme la fermeture scriptée, puis `39 @114` suspend pour la première fois. C reste en `@144`. `M372_S005` est encore en glissement d'ouverture sous `0x14` ; aucun tick suivant, aucune frappe ou fermeture de ce message. |
+
+Sur l'extension de **456 ticks**, aucun opcode ne demande de
+marche et les deux contrôleurs ne demandent aucun pas H1/H2 :
+le héros reste au nord à `(205,182.1875,16)` et Jess au sud à
+`(203.97802734375,135.646484375,16)`, tous deux en animation 0.
+Aucun balayage de déplacement supplémentaire n'est requis.
+Les blocs 3/4/5 restent absents, le bouquet 6 et les autres
+entités sont inchangés. Aucun effet visuel actif, changement
+de flag persistant, de portail ou de cellule, latch
+d'interaction ou transition observés. La trace complète compte
+**5 571 instructions : un A, 1 118 B, 4 452 C**, aucun F ;
+`C @280/@304/@329` restent suspendus.
+
+Build solution et **342 tests ciblés réussis**, dont les huit
+bancs 372 précédents, les bancs 19/19 et 19/20 et les neuf
+exclusions exactes (372/8 et 358/12 inclus). Aucun port ni
+changement de production ; **recette en jeu en attente (🧪)**.
+
 ## Reproduire sans publier le rapport brut
 
 Dans PowerShell, depuis le dépôt, désigner l’export autorisé. Les
