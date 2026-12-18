@@ -29,7 +29,12 @@ namespace Alundra.Tests.Arcs;
 public sealed class Inoa297PortalQualificationTests(ITestOutputHelper output)
 {
     [Fact]
-    public void Map297NorthPortalStopsAtTheFirstWarpOrObstacleFromTheExportedCenter()
+    public void Map297NorthPortalStopsAtTheFirstWarpOrObstacleFromTheExportedCenter() => MeasureNorthDeparture(output);
+
+    internal sealed record NorthDeparture(ArcArrival Arrival, string WorldPath, uint[] GameFlags, uint[] TemporaryFlags,
+        short[] Inventory, ushort[] MapTable, bool NewGameInventoryInitialized);
+
+    internal static NorthDeparture MeasureNorthDeparture(ITestOutputHelper output)
     {
         const int one = 1 << 16, column = 30, row = 26, height = 10, rim = row * 16;
         const int x = column * 24 + 12, y = rim + 8, z = height * 16, upBudget = 8;
@@ -244,6 +249,10 @@ public sealed class Inoa297PortalQualificationTests(ITestOutputHelper output)
             new(2, C, 304, 304, 0x00, EventTraceKind.Break),
         ];
         Assert.Equal(padTrace, arc.Trace.Skip(anchorTrace));
+        var arrival = warp.ArrivalRecordForTests;
+        return new NorthDeparture(new ArcArrival(arrival.PosX, arrival.PosY, arrival.PosZ, arrival.AnimationId, arrival.DirectionId),
+            Assert.IsType<string>(warp.PendingWorldPathForTests), state.GameFlags.ToArray(), state.TemporaryFlags.ToArray(),
+            state.NumberOfItems.ToArray(), state.MapIdToInternalMapIndexTable.ToArray(), state.NewGameInventoryInitialized);
 
         void AssertCanPlay()
         {

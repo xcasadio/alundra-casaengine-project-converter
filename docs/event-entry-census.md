@@ -15051,6 +15051,88 @@ Le sélecteur reste inchangé à **51/56 références natives**.
 de 298, état et hauteur d'arrivée, boutique et coffre 298/9,
 audio et recette en jeu. Aucun contournement ni activation.
 
+## T2.2.245 : un seul neutre à l'arrivée nord reconstruite sur 298
+
+`Map298ReconstructedNorthArrivalStopsAfterOneNeutralTick` rejoue
+[le banc source 297/0](#t22244--le-portail-nord-2970-demande-298)
+jusqu'à sa première demande, puis ouvre un **autre** `ArcRun` avec
+ses seules coordonnées, animation et direction d'arrivée. Aucun
+flag, objet, effet ni remappage n'est transféré ; le banc source
+reste exécutable seul. La demande `(132;296;0)`, animation `0x36`,
+direction `0x10`, n'est pas consommée par le `GameManager`.
+
+**Avant le pad.** `map_298.json` place l'arrivée sur `(5,18)` :
+hauteur brute 1, pente `0x04`, marche 0, propriété `0x80`, sans
+pile de mur. Le portail retour `298/0`, flags `1`, vise
+`297/(30,26,0)`. L'adoption relève Z à 16. L'empreinte
+`[122;143) × [289;304) × [16;48)` ne touche aucun autre volume ;
+toute sa surface porte à Z16, normale `+Z`, masque `0x10041`,
+marche de 3 px, sans bottes. L'animation de la demande (`0x36`)
+reste distincte de la cible Idle (`0`) dès l'adoption : le courant
+est encore `~0x36`, la direction `~0x10` vers `0x10`. Le neutre
+publie Idle et `0x10`, sans déplacer le héros ; il confirme
+l'appui et les bits de sol AND/OR `0x8000`.
+
+**Préconditions de la boutique.** Les B locaux est
+`MapEvents/0 B:129 @112` et sud-ouest `/9 B:138 @1308`
+sont hors zone. Les huit autres couvrent l'ancre :
+
+| Racine | Dépendance bornée et limite |
+|---|---|
+| `/1..4 B:130..133 @196/320/448/576` | `37 01` suspend avant les `07` sur les records 3/4/5/6 dans `(3,7)..(41,43)`, puis `8D` compare leur Z à leur hauteur de terrain + 1. Les relais `T81F4/T8064`, verrous et choix de T2.2.190 sont donc hors tick. |
+| `/5 B:134 @724` | Même attente avant `B2`, le test de l'article porté par identité d'entité, pas un compteur d'inventaire. La suite lit la zone et l'état du sol au sud, `T8190/T81F4`, `ForceAdjusted`, le Bas et les flags de progression `G00C9..G00E0` et `G0586/G0587`. Aucune de ces branches n'est jouée. |
+| `/6 B:135 @1248`, `/8 B:137 @1300` | Les seuls flags lus au premier tick sont `G0587` et `G02C4`, tous deux clairs dans la source et à l'adoption : `30`, puis naissance de 8 ou 6 par `2D`, puis `FF`. |
+| `/7 B:136 @1256` | `55` efface les bits de marche `0x04` et de propriété `0x80` de `(5,46)`, puis `00 @1261` suspend avant les tests du sud. Une notification cellule (`index 2397`) ; marche et propriété étaient déjà à zéro et y restent. Pas de mutation de portail. |
+
+`A:132 @100` du record 0 pose son bit `0x8000`.
+`A:131 @88` remet le slot sprite A à 0 (`41`), puis décale
+de deux pixels vers l'ouest (`65`) les articles 3/4/5/8/6.
+`A:133 @108` fixe l'animation 2 du coffre 9, sans prise F ni
+rotation (direction sud `0x00`). Ces acteurs sont `Loaded`
+au choix d'événement ; ils exécutent A et passent `Normal`
+sans cocher C ce tick. `C:132 @1540` des articles teste
+l'appui propre de l'acteur (`70`), avec une branche son et
+rupture ou un relais vers C sprite 4 et effacement du C local.
+`C:133/134 @1564/1588` des records 1/2 commencent par `00`,
+avant leurs lectures `T8000/T8001` qui peuvent mener aux
+dialogues et verrous. Aucun de ces C n'est exécuté.
+
+Les compteurs 3, 35 et 51 valent chacun 1 dans la source, mais
+**tous** les compteurs restent nuls dans l'arrivée distincte ;
+l'initialisation Nouvelle partie n'y tourne pas. Masque sans
+bottes, absence d'objet porté et flags zéro suffisent ici :
+ni les B atteints ni les A locaux ne lisent ces trois
+compteurs ; aucun A de repli ne résout un handler natif
+(cinq appels sans handler). Rien n'est extrapolé à l'achat.
+
+**Chronologie constatée : 32 instructions locales au tick 0.**
+B, dans l'ordre : `37 @196/320/448/576/724` (avance 0) ;
+`30/2D/FF @1248/1253/1255` (8) ;
+`55/00 @1256/1261` ; `30/2D/FF @1300/1305/1307` (6).
+A suit : `62/FF @100/104` (0) ; `41/65/FF @88/91/99`
+(3, 4, 5 dans cet ordre) ; `1A/FF @108/110` (9) ;
+`41/65/FF @88/91/99` (8 puis 6). Pas de C, F ou opcode
+sauté. Les dix volumes initiaux (`0/1/2/3/4/5/7/9/10/11`)
+restent actifs, avec le seul décalage X des articles indiqué.
+Les volumes des deux naissances, après A, sont
+`[192;213) × [625;640) × [32;48)` (8) et
+`[336;357) × [689;704) × [32;48)` (6). Celui du coffre
+reste `[168;191) × [113;128) × [16;31)`, loin de l'ancre.
+Contrôle `0x00`, caméra sur le héros, aucun latch, menu,
+dialogue ou warp ; flags de jeu, table, compteurs, portails
+et BGM inchangés, aucun effet actif ni lecteur de son.
+
+Build et **400 tests ciblés réussis**, dont les deux bancs
+297/298, les permanents 249/6, 253/7, 302/9 et 372/8 et les
+cinq exclusions. Le census 298 donne **28 références**
+(7 A, 10 B, 7 C, 4 F), sans diagnostic de compagnon ni de
+balayage ; les sept sites non prouvés du relevé statique
+ne sont pas validés par ce tick. Aucune activation.
+
+**🧪 Hors preuve :** consommation réelle de la transition,
+deuxième tick et branches de boutique, approche et interaction
+avec 298/9, audio audible, rendu, revisite et sauvegarde.
+
 ## Reproduire sans publier le rapport brut
 
 Dans PowerShell, depuis le dépôt, désigner l’export autorisé. Les

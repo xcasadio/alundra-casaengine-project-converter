@@ -1954,6 +1954,13 @@ Faire du `.yarn` la seule source d'auteur des dialogues et remplacer les événe
 - Build et sélection ciblée avec les permanents 249/6, 253/7, 302/9, 372/8 et les cinq exclusions. Aucun chargement de 298, contournement de la boutique, changement de production, lancement du jeu ni push.
 - Validation : cinq racines B et quatre effets à l'ancre ; premier warp au deuxième Haut à `(732;423;160)`, requête 298 en attente sans passage au `GameManager`. Build et 399 tests ciblés réussis ; 14 références sur 297 sans diagnostic. Chargement, boutique et recette en jeu hors preuve. [Mesures et limites](../../docs/event-entry-census.md#t22244--le-portail-nord-2970-demande-298).
 
+#### 🧪 T2.2.245 — Borner le premier neutre à l'arrivée reconstruite sur 298
+
+- Départ `264cb4b8`. Préserver le banc autonome 297/0 et réutiliser sa demande mesurée dans un `ArcRun` distinct pour 298, sans seed ni injection de flags ou d'objets.
+- Vérifier l'appui, le masque, l'orientation et l'Idle d'adoption. Décoder les racines B/A/C atteignables et comparer leurs lectures à la provenance : ne pas jouer si un chemin exige des compteurs non hérités.
+- Au plus un neutre, jusqu'aux suspensions naturelles du tick ; relever l'ordre, les acteurs, les volumes, le contrôle, les dialogues et les mutations. Aucun pas vers le coffre, autre branche ou chargement réel. Build, sélection ciblée et un commit sans changement de production ni push.
+- Validation : un neutre à `(132;296;16)`, Idle au nord ; 32 instructions B/A sans lecture des trois compteurs non hérités, naissances 8 puis 6 et une notification de cellule sans changement de bits. Build et 400 tests ciblés réussis ; 28 références sur 298 sans diagnostic. Vrai chargement, suite de la boutique et recette en jeu hors preuve. [Mesures et limites](../../docs/event-entry-census.md#t22245--un-seul-neutre-à-larrivée-nord-reconstruite-sur-298).
+
 ### ⏳ T2.3 — Porter les comportements IA restants par famille
 
 - Objectif : remplacer la part d'IA qui dépend encore des programmes PSX, sans réécrire les handlers natifs qui conviennent.
