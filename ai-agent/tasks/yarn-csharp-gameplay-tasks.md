@@ -1608,6 +1608,14 @@ Faire du `.yarn` la seule source d'auteur des dialogues et remplacer les événe
 - Chargement effectif, progression jusqu'à 301 ou depuis 361, audio, visuel, autres branches, revisite et sauvegarde restent à tester. Pas de preuve dynamique hors axe.
 - Validation : différentiel permanent identique sur 312 états et 2 022 instructions hors de la paire F legacy au tick 122. Build et 353 tests ciblés réussis; census de 483 cartes, 49/56 natifs et sept exclusions exactes dont 358/12. Aucun autre candidat borné. [Census et limites](../../docs/event-entry-census.md#t22196--seul-le-f-du-coffre-9-de-la-carte-302-devient-natif).
 
+#### 🧪 T2.2.197 — Borner la demande du portail nord 252/0
+
+- Départ `ac54829e`. Vérifier dans l'export la provenance, la hauteur du centre, le sol et le corridor du portail nord 252/0 identifié en T2.2.190.
+- Dans le seul ArcRun source, sans bottes, seed, remappage ni autre pose, vérifier le masque, les volumes, les bits de portail, Haut et la résolution de 253. Mesurer les B et effets avant le pad.
+- Si le contrôle est libre et le corridor praticable, au plus huit ticks Haut; arrêt à la première demande, au premier obstacle, verrou, sortie sans prise ou à la borne. Relever position, direction, animation, flags et effets, sans charger 253 ni contourner `G0x0047`.
+- Conserver 302/9, 372/8 et les sept exclusions. Build et sélection ciblée, un commit tests/plan/index/census sans modification de production, activation, lancement du jeu ni push.
+- Validation : build et 354 tests ciblés réussis. Au deuxième tick Haut, le héros atteint le rebord à `(732,423,160)` et `WarpDirector` demande 253 à `(132,296,0)`. Les six racines B et quinze effets sont relevés sans prise F ni changement de flags. Consommation, arrivée réelle et gate `G0x0047` restent à tester. [Mesures et limites](../../docs/event-entry-census.md#t22197--le-portail-nord-de-252-demande-253).
+
 ### ⏳ T2.3 — Porter les comportements IA restants par famille
 
 - Objectif : remplacer la part d'IA qui dépend encore des programmes PSX, sans réécrire les handlers natifs qui conviennent.

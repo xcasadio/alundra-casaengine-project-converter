@@ -12054,6 +12054,76 @@ visuel, autres branches, revisite et sauvegarde/rechargement.
 ne qualifie pas les B concurrents et leurs conditions à l'arrivée.
 Aucun autre rejeu ni activation.
 
+## T2.2.197 : le portail nord de 252 demande 253
+
+**Provenance.** Le test `Map252NorthPortalStopsAtTheFirstWarpOrObstacleFromTheExportedCenter`
+reprend l'entrée nord identifiée en [T2.2.190](#t22190--quatre-coffres-exclus-comparés-sur-export).
+Dans l'export, `Maps\world-index.json` résout 252 vers `Inoa-252.world`
+et 253 vers `Inoa (inner)-253.world`. Le portail 0 du `.tileMap` de 252
+occupe la seule case `(30,26)`, avec destination `(253,5,18,0)` et
+`Flags=0x5001` : Haut à la prise et direction d'arrivée d'indice 1 (`0x10`).
+La case source a une hauteur brute de 10, une pente `0x04`, une
+walkability de 0, la propriété `0x80` et aucune pile de mur. Le centre
+logique est `(732,424,160)`, indépendamment du rectangle d'édition.
+La case nord `(30,25)`, malgré une walkability brute de 0, a une
+hauteur brute de 16, une pente `0x07`, la propriété `0x10` et une
+pile de mur. Ces données et les mesures suivantes proviennent de 252,
+pas du banc 301.
+
+**Avant le pad.** Seul l'ArcRun source adopte ce centre avec le
+contrôleur et les prefabs réels, sans bottes, seed, remappage ni autre
+pose. La table résout `253 → 253`; contrôle libre, warp autorisé,
+pas de dialogue ni latch. Après un tick neutre, le héros reste au
+centre avec direction et animation courantes/cibles à 0. Le masque
+`0x10041` et la hauteur de marche 3 permettent de balayer
+`[722,743) × [416,432) × [160,192)` jusqu'au rebord, sur le sol Z160
+de normale `+Z`, avec `AND/OR=0x8000/0x8000`. Les corps des six acteurs
+collidables 0 à 5 n'intersectent pas ce volume. Juste au nord (`Y415`),
+le sol échantillonné monte à Z242–256, hors hauteur de marche.
+
+Les racines B observées pendant le tick neutre sont
+`@48`, `@108`, `@208`, `@320`, `@420` et `@504`. Les sites audio
+`BD @108/@208` et `BF @111/@211` sont dégradés dans ce harnais,
+sans preuve de lecture audible. Les sites `0x37` attendent; seuls
+les dix `A2 @420,@428,…,@492` créent des effets par script.
+Le réservoir, vide à l'adoption, contient alors cinq effets de
+chargement (enregistrements 0 à 4) et dix instances de
+l'enregistrement 5 issues de B, génération 1 à 15, animation 0.
+L'une des dix est au centre du portail, à Z160 plus une unité de
+16.16. Positions, animations et générations restent identiques aux
+deux ticks Haut. La seule racine C observée est `@532`
+(`1A @532`, `36 @534`); ni F ni instruction sautée ou hors budget.
+
+| Échantillon | Pad | Position du héros | Déplacement Y demandé / réel | Résultat |
+|---|---|---|---|---|
+| 1 | Neutre | `(732,424,160)` | `0 / 0` | Aucun départ |
+| 2 | Haut, tick 1 | `(732,423.1875,160)` | `−0.8125 / −0.8125` | Aucun obstacle ni départ |
+| 3 | Haut, tick 2 | `(732,423,160)` | `−1.625 / −0.1875` | Premier écrêtage par le rebord et unique demande `252/0 → 253` |
+
+Aux deux ticks Haut, direction courante/cible `0x10`, indice de
+direction d'animation 1 et animation courante/cible 1; le héros reste
+posé sur `(30,26)` et aucun acteur ne le touche. Flags globaux et
+temporaires, inventaire, table de cartes et flags de portails sont
+inchangés; aucune écriture de cellule. Le dernier tick ouvre une
+transition non stabilisée et laisse la demande
+`(253,132,296,0, animation 0x36, direction 0x10, effet 0)` pour
+`Maps\Inoa\Inoa (inner)-253\Inoa (inner)-253.world`. Arrêt sur ce
+tick, sans attendre la transition ni essayer de franchir le rebord.
+
+Build solution et **354 tests ciblés réussis**, dont les bancs
+301/302 et 358/372, `PortalDetectionTests` et
+`ImmediateLocalDialogueTests`. Aucun changement de production ni
+d'activation : **49/56** références natives, dont 302/9 et 372/8;
+les sept exclusions restent `10/116`, `242/4`, `249/6`, `253/7`,
+`298/9`, `331/116` et `358/12`.
+
+**🧪 Hors preuve :** l'ArcRun exerce `WarpDirector`, pas
+`GameManager.UpdateWorld`. Ni la consommation du warp ni le chargement
+de 253, l'arrivée stabilisée, les B de destination et la gate
+`G0x0047`, le trajet jusqu'à 253/7, la progression jusqu'à 252 ou la
+recette audio/visuelle en jeu ne sont exercés. Aucun contournement de
+la gate ni chargement de secours.
+
 ## Reproduire sans publier le rapport brut
 
 Dans PowerShell, depuis le dépôt, désigner l’export autorisé. Les
