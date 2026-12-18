@@ -15459,6 +15459,121 @@ les permanents 249/6, 253/7, 302/9, 372/8 et les quatre exclusions.
 visuel, achats, groupe porté non vide, autres branches,
 revisite et sauvegarde.
 
+## T2.2.251 : provenances d'arrivée sur 242
+
+L'index de mondes et le compagnon désignent `Inoa (inner)-242`,
+`MapId=MapIndex=242`. Le premier monde d'`AlundraGame.json`
+est la carte 389 : charger 242 dans `ArcRun` n'établit pas
+une provenance. Relevé en lecture seule : **483 cartes**,
+**3 316 records de portail**, **8 968 parcours de racines
+locales déclarées** d'après `--census` et `EventProgramWalk`
+(66 références omises : 30 entrées absentes, 29 sans
+bytecode, 6 globales non résolues et 1 hors blob).
+Le contrôle supplémentaire des
+**7 464 entrées non nulles des tables locales A–F** retrouve
+331 sites `0x53` par carte/PC (329 via les racines déclarées),
+dont les deux mêmes vers 242. Ce parcours statique suit les
+deux issues des branches, pas les états ni les owners dynamiques.
+
+### Entrées extérieures résolues
+
+Les portails résolvent `DestMapId` dans la table ID → index,
+initialement identité et conservée avec la partie. Les `0x53`
+consomment au contraire un **index littéral**. Aucun des 66
+sites `0x38` distincts décodés ne nomme 242 comme ID ou comme
+index cible. `0x00A2 → 241` remappe **162 vers 241**, ni
+la cible du portail 241/0 ni celle des `0x53`. Aucun des 38
+sites `0x52` relevés (portail sous le héros) n'est en 241
+ou 242. Une table issue d'une sauvegarde ou une branche non
+résolue n'est pas couverte.
+
+| Source | Demande brute et accès à B:129 sur 242 | État établi par lecture, pas par exécution |
+|---|---|---|
+| `241/Portals/0` | `(5,18,0)` → `(132,296,0)`, **hors B**. La cellule d'arrivée a un sol brut Z16, `walkability=0`, propriété `0x80`. | Portail monocellule `(30,26)`, sol brut Z160, pente `0x04`, `walkability=0`, propriété `0x80`, aucune pile de mur ; `(30,27)` est au même niveau et `(30,25)` remonte à Z256 avec mur. `Flags=0x5001` : Haut tenu et direction d'animation Haut, contrôle nul, coins qualifiés et warp autorisé. Demande direction `0x10`, animation `0x36`, effet 0 si l'ID 242 résout l'index 242. Pas d'écriture de `G0x0120/0121` par la prise. |
+| `95/MapEvents/1/B:130 @120 → @302` | `53 F2 00 27 09 02 00 00` → `(39,9,2)`, `(948,152,32)`, **dans B**. Sol brut Z32, pente `0x04`, `walkability=0`, propriété `0x70`, pile de mur présente. | Zone sud `(0,42)..(30,59)`, `G0x0372` doit être clair à `@128` (sinon branche `@316` sans ce warp). La branche pose `G0x0371 @217`, attend le prédicat de coffre `9F 03 @255`, reverrouille `@260` et attend la fermeture `@271`. Elle pose `G0x0372 @275`, efface `G0x00D6 @278`, pose `G0x00D7 @281` et remappe `162 → 241 @284`. Le nom exporté « Unused Nightmare » ne suffit pas à exclure 95 : deux `0x53` de 94 (`@215/@225`) la nomment, sans preuve de leur déclenchement. |
+| `198/MapEvents/1/B:130 @80 → @304` | `53 F2 00 27 08 03 00 00` → `(39,8,3)`, `(948,136,48)`, **dans B**. Sol brut Z48, pente `0x04`, `walkability=0x01`, propriété `0x10`, sans pile de mur. | Source `(22,26)`, séquence d'appui `0x70`, puis choix en chaîne. Au nœud `M198_S115 @286`, le marqueur 999 pose le temporaire attendu `T0x83E7` (`@291/@294`). `0x44 @297` donne le résultat du choix ; `0x51 @298` demande la fermeture, `0x39 @299` l'attend, `@300` rend le contrôle. Le saut `@301` contourne le warp si le résultat est vrai. Cette branche ne remappe pas 162 et ne pose pas les persistants de 95. |
+
+Les deux `0x53` encodent effet et SFX 0, reprennent l'animation
+et la direction du héros et exigent que le warp soit autorisé.
+Ni le Z brut, ni les flags source, ni la présence géométrique
+dans la zone ne prouvent une position stabilisée ou un premier
+tick B ; le passage B exige aussi l'absence de blocage global.
+Les persistants et remappages sont conservés à l'entrée d'une
+carte, mais les temporaires sont vidés : `T0x83E7` n'est pas
+une provenance de `T0x83E8`.
+
+Quatre autres records nomment l'ID 242 **depuis 242**. Ce sont
+des trous (`walkability & 0x04`), sans touche requise si les
+coins et le portail sont reconnus et le warp autorisé. L'arrivée
+conserve le décalage de rangée du rectangle, avec Z brut 0.
+
+| Portail interne | Rectangle source | Destination avec table identité | B:129 |
+|---|---|---|---|
+| 2 (`0xA007`, Gauche à l'arrivée) | `(10,21)..(10,22)` | `(36,22..23,0)` → `(876,360..376,0)` | dedans |
+| 3 (`0xF007`, Droite) | `(39,22)..(39,23)` | `(11,21..22,0)` → `(276,344..360,0)` | dehors |
+| 4 (`0xF007`, Droite) | `(14,50)..(14,51)` | `(40,50..51,0)` → `(972,808..824,0)` | dehors |
+| 5 (`0xA007`, Gauche) | `(37,50)..(37,51)` | `(13,50..51,0)` → `(324,808..824,0)` | dehors |
+
+Ils supposent déjà une visite de 242, dont les flags ne sont
+pas caractérisés. Les sorties 242/0 et 242/1 visent 241 ;
+sur 241, le portail en `(31,34)` vise **258**, pas 242.
+
+### Producteur, coffre et limite de décision
+
+`B:129 @24` couvre `(24,7)..(43,30)` et attend
+`G0x0120` **clair**, indépendamment de `G0x00D6/00D7`.
+`@27/@32/@35` applique le remappage 162 et l'état
+`G0x00D6` clair / `G0x00D7` posé, puis `@38/@39` verrouille
+et impose `(912,152,32)`. `@54` produit `T0x83E8` pour le
+relais global B:130 `@132`; `@62` crée Septimus (record 2)
+à `(864,392,32)`. `@86` efface le signal ; `@98/@101`
+ouvrent puis attendent le message local. Les marches
+`@104/@110/@116` précèdent la destruction `@121`,
+les écritures `G0x0120 @123` / `G0x0121 @126` et la
+restitution `@129`. Ces deux écrivains G sont les seuls
+retrouvés dans les racines locales parcourues, pas une
+preuve que ces flags sont clairs dans une partie donnée.
+
+Le coffre 4 est chargeable sur toute la carte, à
+`(180,120,16)` (cellule `(7,7)`, hors B), sans naissance
+ni A/C local : `F:131 @172 = 0D 09 00 FF` ouvre
+`Shared_S009` en mode 0 sans lire ces flags ni tourner.
+L'entrée ouest ne déclenche pas la scène par sa seule pose,
+mais n'établit pas un trajet jusqu'au coffre : par exemple
+`(5,11)` en ligne droite au nord est plus haut, bloquant et
+avec pile de mur ; les cellules `(6..8,18)` sont bloquantes
+à l'est de la case d'arrivée. Depuis l'est, même un B
+passant sur un premier tick avec `G0x0120` clair place le héros sous verrou,
+pas en accès libre à 4. Aucune collision, transition
+d'appui ou branche de terrain n'a été jouée.
+
+Le [banc autonome T2.2.44](#t2244--naissances-voisines-en-220-et-242-sans-activation)
+reste inchangé : l'arrivée de fixture est `(180,150,16)` ;
+le test replace le héros au sud du coffre pour contact et
+Carré, puis à `(864,192,32)` pour enclencher B. Il appelle
+`NotifyPresenterClosed` pour le coffre et le message sous
+verrou. La trace atteint `B+86 = @110`, pas la fin de la
+marche ni la libération. La revisite est reconstruite et le
+témoin `G0x0120` posé est injecté : ni l'un ni l'autre
+n'établit la provenance de ce flag ou la fermeture au pad.
+
+**Aucun jalon retenu.** L'accès 241/0 a une géométrie
+identifiée mais pas d'ancrage naturel attesté sur 241 avec
+contrôle, appuis et état de partie vérifiés. Les sources 95
+et 198 exigent des séquences et fermetures non rejouées ;
+aucune pose source ne justifie encore un budget de pad
+sans repositionnement ni injection. Aucun essai au pad,
+port, suivi d'owner dynamique ou nouveau rejeu, notamment
+sur 358. Vrai chargement, fermeture au pad, sortie sous
+verrou, contact depuis une arrivée, autres branches,
+revisite et sauvegarde restent **🧪**.
+
+Le census 242 confirme cinq racines, le site statique déjà
+recensé `@62`, et zéro diagnostic de compagnon ou de
+balayage. Sélecteur et gardes inchangés : **52/56 natifs**,
+permanents conservés, exclusions `10/116`, `242/4`,
+`331/116` et `358/12`.
+
 ## Reproduire sans publier le rapport brut
 
 Dans PowerShell, depuis le dépôt, désigner l’export autorisé. Les

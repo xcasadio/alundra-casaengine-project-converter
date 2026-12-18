@@ -1996,6 +1996,13 @@ Faire du `.yarn` la seule source d'auteur des dialogues et remplacer les événe
 - Conserver les cinq bancs et les permanents précédents ; vérifier les quatre exclusions, le build, la sélection ciblée et le census agrégé. Un commit sans lancement du jeu ni push.
 - Validation : 317 états et 3 723 instructions identiques hors de la seule paire F legacy au tick 127 ; 320 `B2` sautés conservés, latch libéré au premier Bas à 316. Build et 404 tests ciblés réussis ; 483 cartes sans diagnostic, 52/56 natifs et quatre exclusions. Vrai chargement, audio, visuel, achats, groupe porté non vide, autres branches, revisite et sauvegarde restent à tester. [Census et limites](../../docs/event-entry-census.md#t22250--seul-le-f-du-coffre-2989-devient-natif).
 
+#### 🧪 T2.2.251 — Recenser les provenances d'arrivée sur 242
+
+- Départ `0ee3461b`. Conserver le banc autonome de T2.2.44, sans assimiler son repositionnement ni `NotifyPresenterClosed` à une arrivée ou à une fermeture au pad.
+- Relever sur l'export en lecture seule les portails et transitions scriptées résolus vers 242. Séparer ID et index puis comparer les poses et états de provenance à `B:129` et au record 4.
+- Proposer au plus un prochain jalon sans injection, borné et justifié. Si la provenance manque, noter le manque et s'arrêter. Aucun nouveau rejeu, port, suivi d'owner dynamique, lancement du jeu ni push.
+- Validation statique : 241/0 arrive hors B ; les deux `0x53` de 95 et 198 arrivent dans B avec des conditions distinctes. Quatre portails sont internes. Aucun ancrage source naturel attesté ne justifie un prochain essai au pad. Census 242 : cinq racines sans diagnostic, 52/56 natifs et quatre exclusions inchangés. [Relevé et limites](../../docs/event-entry-census.md#t22251--provenances-darrivée-sur-242).
+
 ### ⏳ T2.3 — Porter les comportements IA restants par famille
 
 - Objectif : remplacer la part d'IA qui dépend encore des programmes PSX, sans réécrire les handlers natifs qui conviennent.
