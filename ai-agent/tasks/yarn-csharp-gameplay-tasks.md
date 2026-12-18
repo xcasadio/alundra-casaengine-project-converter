@@ -1863,6 +1863,13 @@ Faire du `.yarn` la seule source d'auteur des dialogues et remplacer les événe
 - Préserver permanents et exclusions, sans injection, coffre, vrai chargement, activation du port, audio supposé ou changement de production. Un commit tests/census/plan/index, build et sélection ciblée.
 - Validation : build et 387 tests ciblés réussis. À 1987, force, propriétaire X et `ForceAdjusted` disparaissent sans mouvement. Compteur 20 encore suspendu à 2006; à 2007, `00 @304` cède à PC 305 et aucun record ne naît. Arrêt après 21 neutres. [Mesures et limites](../../docs/event-entry-census.md#t22231--sortie-de-lattente-302-en-249).
 
+#### 🧪 T2.2.232 — Qualifier l'activation du record 1 et borner le premier mouvement en 249
+
+- Départ `356a6805`. Préserver les vingt-et-un bancs et rejouer jusqu'à 2007. Décoder `2D 01 @305`, la première suspension, les racines et les dépendances du record 1.
+- Jouer un neutre et mesurer la naissance et les traitements du tick. Ne poursuivre jusqu'au premier seuil et à sa suspension que si le mouvement, les dépendances, le balayage et la borne de 64 neutres sont reconstruits avant le pad; arrêter plus tôt sur événement inattendu.
+- Préserver permanents et exclusions, sans fermer de nouvelle boîte, injecter d'état, ouvrir de coffre, effectuer de vrai chargement, activer le port, supposer l'audio ou modifier la production. Un commit tests/census/plan/index, build et sélection ciblée.
+- Validation : build et 388 tests ciblés réussis. Septimus naît à 2008 (slot 8, parent 2), prend B sans déplacer la cible caméra, puis parcourt la bande nord sans contact. Le 51e neutre (2058) lit le seuil et suspend à `@324` après un pas est de Septimus, sans déplacement des blocs. Recette en jeu non exercée. [Mesures et limites](../../docs/event-entry-census.md#t22232--naissance-de-septimus-et-marche-nord-en-249).
+
 ### ⏳ T2.3 — Porter les comportements IA restants par famille
 
 - Objectif : remplacer la part d'IA qui dépend encore des programmes PSX, sans réécrire les handlers natifs qui conviennent.

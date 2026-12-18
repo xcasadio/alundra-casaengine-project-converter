@@ -14299,6 +14299,68 @@ Build sans erreur et **387 tests ciblés réussis** : 248/249,
 permanents 253/7, 302/9 et 372/8 et six exclusions (50/56
 références natives inchangées). Statut **🧪**.
 
+## T2.2.232 : naissance de Septimus et marche nord en 249
+
+Le vingt-deuxième banc préserve les vingt-et-un précédents et rejoue
+jusqu'à 2007 : B à PC 305, bloc 2 à `(132;254;48)` comme cible de
+B et de la caméra, bloc 3 à `(108;256;32)`. Le héros est sous `0x04`,
+le gant 59 acquis et `G0x01E0` posé.
+
+**Activation et provenance.** `2D 01 @305` crée Septimus (record 1)
+avec le bloc 2 pour parent. Le record est activé, `SpriteDirection=0x83`,
+index 12 de la page carte; le spawn ordinaire est écarté par la condition
+de zone/direction (`0x40` absent). Le spawn scripté contourne cette
+condition, pas `IsEnabled`; la fenêtre exportée est `(0;0)–(51;59)`.
+`XPos=10, YPos=36, Height=2` donnent `(132;296;16)` : le Z est
+`Height × 8`, pas ×16. Le prefab et l'en-tête 12 sont résolus dans
+l'export; drapeaux `0x83A180`, volume relatif `(-10;-6;0)` de
+`20×12×32`, aucun contenu. Racines carte A–E et racines sprite nulles;
+F carte `0x82` pointe sur `@472`, non sollicité au neutre.
+
+Au tick de naissance, `43 01 @307` trouve le record nouvellement
+inscrit et cible B sur lui (`Result=1`), sans changer la cible caméra.
+`09 10 @309` l'oriente nord; `0B 09 50 00 @311` fixe l'animation 9
+et mémorise `(132;296)`. Cette attente sort si l'écart entier absolu
+sur X **ou** Y atteint 80 px. Le détour reste inactif en l'absence
+d'écrêtage. Les autres B terminent ensuite à `FF @387/@427/@451`;
+aucun A/C du nouveau record ni des blocs.
+
+**Borne avant la poursuite.** L'animation 9 de Septimus (vitesse 208,
+accélération logique et impulsion Z nulles) donne `−1,625` px par
+pas nord et `+2,4375` px à l'est. Le rectangle balayé garde Z16
+plat et praticable sous le masque `0x40`; gravité logique 128,
+viscosité Z 4096, glisse 0. Le sommet du volume coïncide avec le
+dessous de 2 à Z48 et son flanc ouest X122 reste à l'est du bord
+X120 de 3. Aucun tiers dans la bande nord ni dans le pas est du
+tick terminal; le balayage moteur avec le volume et le filtre du
+contrôleur de Septimus est libre après le premier neutre, avant
+de poursuivre. Zones 1–4, comme pour le héros immobile en `(14;13)`.
+Le port réciproque est sous le point de naissance `(5;18)` mais
+seul le héros peut le déclencher; il est hors de sa tuile.
+Après 49 pas l'écart vaut 79,625 px, après 50 il vaut 81,25 px;
+B lit ce dernier écart au **51e** neutre.
+
+| Échantillon (trace) | B racine 140 et observations après physique |
+|---|---|
+| **2008 (2007)** | Naissance slot 8 : parent 2, pas nord à `(132;294,375;16)`, force Y `−106496` en 16.16, appui logique Z16. Entité en file d'intégration moteur : animation 9 ciblée mais non publiée, contrôleur pas encore à l'appui. B suspend à `@311`. |
+| **2009 (2008)** | Septimus intégré, animation 9 publiée et appui moteur confirmé, pas nord inchangé. |
+| **2057 (2056)** | B lit encore 79,625 px et suspend à `@311`; la physique amène Septimus à `(132;214,75;16)` sans contact ni `ForceAdjusted`. |
+| **2058 (2057)** | B lit 81 px tronqués; `5A 82 08 @315` oriente les acteurs admissibles, héros compris, à l'ouest. `09 18 @318` remet Septimus à l'est; `5B 02 03 18 @320` ordonne au bloc 2 l'animation 3 vers l'est. `0B 09 90 00 @324` mémorise `(132;214,75)` pour 144 px et suspend (`_34=267`, `Result=1`). Septimus prend le pas est du même tick, force X `159744`, arrive à `(134,4375;214,75;16)`. Les blocs n'ont pas bougé. |
+
+B reste sur Septimus, la caméra sur 2. Au premier tick en file,
+H1/H2 est nul malgré le déplacement logique. Après intégration,
+H2 demandé/réalisé vaut `−1,625` vers le nord; au tick terminal
+H1 demandé/réalisé vaut `+2,4375` vers l'est. Le bloc 2 applique encore
+l'animation 0 pendant cette physique; l'animation 3 devient courante
+en fin de tick, sans force ni delta est mesurés. Contrôle `0x04`,
+drapeaux, gant, cellules et port inchangés; aucun dialogue, effet ni
+opcode de son. Arrêt à la première suspension `@324`, sans tick suivant,
+coffre, activation du port, chargement réel ou audio qualifié.
+
+Build sans erreur et **388 tests ciblés réussis** : 248/249,
+permanents 253/7, 302/9 et 372/8 et six exclusions (50/56
+références natives inchangées). Recette en jeu non exercée : **🧪**.
+
 ## Reproduire sans publier le rapport brut
 
 Dans PowerShell, depuis le dépôt, désigner l’export autorisé. Les
