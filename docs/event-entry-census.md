@@ -14116,6 +14116,78 @@ Build et **384 tests ciblés réussis**, incluant 248/249, les
 permanents 253/7, 302/9 et 372/8 et les six exclusions
 (50/56 références natives inchangées). Statut **🧪**.
 
+## T2.2.229 : bande ouest et attente `@296` en 249
+
+Le dix-neuvième banc rejoue les dix-huit jalons jusqu'à 1900.
+Le bloc 2 est à `(336,5625;254;48)`, animation ouest 3,
+cible logique de B et cible caméra; le bloc 3 est à
+`(108;256;32)`. Les deux wrappers sont encore en file
+d'intégration, et B (racine 140) attend à `@296`.
+
+| PC B | Instruction | Dépendance et reprise décodée |
+|---|---|---|
+| 296 | `24` | Lit `ForceAdjusted` de l'entité logique 2, pas le rapport H1/H2 ni un inventaire. Rend 0 si le flag vaut 0, sinon avance d'un octet; aucun compteur propre. |
+| 297 | `1A 00` | Demande l'animation 0 du bloc (vitesse 0 dans son en-tête, contre 208 pour l'animation 3). La demande n'est pas une preuve d'arrêt physique au même tick. |
+| 299 | `BD 3D 00` | Demande SFX 61. Le harnais n'a pas de `SoundPlayer` : ce chemin avancerait en mode dégradé, sans lecture audio. |
+| 302 | `37 14` | Première suspension de la branche : encode 20 ticks; à la première visite, marqueur 302 et compteur 0. Ni lecture de flag ni condition d'inventaire sur ces trois instructions. |
+
+**Sondage avant pad.** Le pas intégral est `−2,4375 px`,
+soit `−159744` en 16.16. La borne de 64 neutres à 50 Hz
+(1,28 s) donne `X=180,5625` au plus loin. La boîte `24×16×32`
+est centrée à `+16` en Z, pied à 48, marche 3. Bande
+`X [168,5625;348,5625) × Y [246;262) × Z [48;80)`.
+Les échantillons de cellules donnent tous Z16, normale `+Z`,
+praticables avec le masque du bloc `0x40` au seuil Z51,
+sans portail. Le test d'acteurs et le balayage du contrôleur
+avec son masque de canaux `0xFFFFFFFF`, avant puis après
+intégration, ne trouvent pas d'obstacle dans cette bande.
+Les zones 1–4 couvrent la bande comme la tuile du héros;
+la zone 0 est hors bande et B reste sélectionné par le héros
+immobile, pas par la cible logique ni la caméra.
+
+**Premiers candidats hors borne, sans mouvement.** Le
+bloc 3 occupe `X [96;120) × Y [248;264) × Z [32;64)`.
+Le probe est libre jusqu'à une racine X132 incluse et trouve
+3 une unité 16.16 plus à l'ouest. À pas inchangé, le
+recouvrement commencerait au 84e neutre. Plus loin, le
+premier échantillon de terrain bloquant est X71 (colonne 2,
+près du bord X72), Y246 : Z80, praticabilité brute `0x41`,
+propriété `0x10`. Le pied ouest entrerait dans cette
+colonne si la racine passait sous X84. Ces projections
+statiques ne valent pas observation d'un contact ni preuve
+que ces conditions restent constantes après la borne.
+
+**64 neutres et arrêt à 1964.** Les deux wrappers sont
+intégrés dès le B de l'échantillon 1901 (trace 1900).
+2 va à `(334,125;254;48)` puis recule de 2,4375 px à
+chaque échantillon jusqu'à `(180,5625;254;48)`; 3 ne
+bouge pas. `ForceX=FinalForceX=−159744`, forces Y/Z nulles,
+plancher Z16 sans appui (ni sol moteur, ni entité porteuse).
+Les rapports H1/H2 de fin de tick sont `(0;0;0;0)` :
+`EvaluateEntitySupport` appelle `Move(0)` en Z après XY
+et réinitialise ce rapport. Ce n'est pas un pas nul :
+`LastTickDeltaX=−159744`, sans propriétaire X ni flag
+`ForceAdjusted`. En général une réduction qui avance
+encore ne suffit pas à lever ce flag; le chemin ouest
+avec `NoObstacleSlide` le pose si la demande n'obtient
+pas de progrès au seuil de 0,01 px. B l'aurait lu au tick
+suivant, avant la remise à zéro de la physique. Ici ni
+écrêtage, ni pas nul, ni lecture vraie ne sont observés.
+
+Chaque tick donne B `24 @296` (retour de taille 0,
+`Result=1`, `_34=267`, marqueur 0 et compteur résiduel 81),
+puis `FF @387/@427/@451`; ni A, ni C. Caméra toujours
+sur 2, héros et Jess fixes, gant 59 acquis, `G0x01E0`
+inchangé, contrôle `0x04`, aucun dialogue, naissance,
+warp, changement de cellule ou effet observé. Arrêt
+sur borne : aucun tick suivant, `@297/@299/@302` non
+exécutés, aucun coffre, chargement réel, activation du
+port, audio, visuel ni sauvegarde qualifiés.
+
+Build sans erreur et **385 tests ciblés réussis** : 248/249,
+permanents 253/7, 302/9 et 372/8 et six exclusions (50/56
+références natives inchangées). Statut **🧪**.
+
 ## Reproduire sans publier le rapport brut
 
 Dans PowerShell, depuis le dépôt, désigner l’export autorisé. Les

@@ -1842,6 +1842,13 @@ Faire du `.yarn` la seule source d'auteur des dialogues et remplacer les événe
 - Préserver permanents et exclusions, sans coffre, vrai chargement, activation du port, audio supposé, changement de production ou push. Un commit tests/census/plan/index, build et sélection ciblée.
 - Validation : build et 384 tests ciblés réussis. À 1900, records 2/3 aux slots 6/7, sans A/C. Le record 2 devient la cible caméra et logique, prend son premier pas ouest; B reste à `@296` (`ForceAdjusted=0`). Aucun autre tick, dialogue ni changement de contrôle, de flags ou d'inventaire. [Mesures et limites](../../docs/event-entry-census.md#t22228--naissances-de-277-en-249).
 
+#### 🧪 T2.2.229 — Borner le premier écrêtage ouest du bloc 2 en 249
+
+- Départ `cf0599ff`. Préserver les dix-huit bancs et rejouer jusqu'à 1900. Décoder `@296` et sa reprise jusqu'à la première suspension; sonder la bande ouest avec les appuis et le masque réels.
+- Si la provenance suffit, au plus 64 neutres. Distinguer intégration, écrêtage, pas nul, `ForceAdjusted` physique et lecture B; arrêter à la première suspension de la reprise, ou plus tôt sur événement inattendu, dépendance non reconstruite ou fin de borne.
+- Préserver permanents et exclusions, sans injection, coffre, vrai chargement, activation du port, audio supposé ou changement de production. Un commit tests/census/plan/index, build et sélection ciblée.
+- Validation : build et 385 tests ciblés réussis. À 1964, après 64 neutres, les blocs 2/3 sont intégrés, 2 est à `(180,5625;254;48)` et B reste à `@296`. Aucun écrêtage ni pas nul mesuré. Le bloc 3 est un obstacle plausible au-delà de la borne, sans contact ni reprise observés. [Mesures et limites](../../docs/event-entry-census.md#t22229--bande-ouest-et-attente-296-en-249).
+
 ### ⏳ T2.3 — Porter les comportements IA restants par famille
 
 - Objectif : remplacer la part d'IA qui dépend encore des programmes PSX, sans réécrire les handlers natifs qui conviennent.
