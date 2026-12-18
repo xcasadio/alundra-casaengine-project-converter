@@ -10890,6 +10890,72 @@ bancs 372 précédents, les bancs 19/19 et 19/20 et les neuf
 exclusions exactes (372/8 et 358/12 inclus). Aucun port ni
 changement de production ; **recette en jeu en attente (🧪)**.
 
+## T2.2.179 : première ouverture de Jess après les trois marches
+
+`Map372DocumentedDestinationBoundsJessFirstDialogue` rejoue exactement
+les 50 premiers échantillons de la seule reconstruction `(132,296,16)`
+dans un `ArcRun` neuf sans seed. Le héros arrive sous le verrou `0x04`
+à `(132,261.875,16)` ; Jess atteint `(166.5,136.5,16)` après le virage
+de `C @248/@250`. `G0x00E9` est clair ici ; son état, l'animation et la
+direction d'arrivée restent inconnus à la vraie entrée depuis 186.
+Aucun trajet depuis 186 ni consommation d'un warp par `GameManager`.
+
+Les trois `0B` gardent l'animation 1 et testent le même écart absolu
+tronqué et inclusif sur X ou Y que `@244`. Le `09` précédent
+fixe la direction. Le centre est mémorisé **avant** la physique du
+premier appel. L'animation 1 (vitesse 128, accélération 1) donne
+`+1 px/tick` en Y au sud (`0x00`, multiplicateur Y 512) et
+`-1.5 px/tick` en X à l'ouest (`0x08`, multiplicateur X -768).
+Chaque virage part de la force précédente : le premier tick du
+nouveau segment applique `(-0.75,+0.5)` et le suivant atteint la
+vitesse nominale sur le nouvel axe.
+
+| C | Centre mémorisé | Direction / seuil | Budget après sa première suspension | Écart avant le prochain test et transition |
+|---|---|---|---|---|
+| `@250` | `(167.25,136)` | Sud, `0x50` = 80 px | `ceil((80-0.5)/1) + 1 = 81` ticks | Échantillon 130 : `(166.5,216.5,16)` ; au tick 130, `@250` rend 4, `@254/@256` tournent à l'ouest et suspendent. Échantillon 131 : `(165.75,217,16)`. |
+| `@256` | `(166.5,216.5)` | Ouest, `0x24` = 36 px | `ceil((36-0.75)/1.5) + 1 = 25` ticks | Échantillon 155 : `(129.75,217,16)` ; au tick 155, `@256` rend 4, `@260/@262` tournent au sud et suspendent. Échantillon 156 : `(129,217.5,16)`. |
+| `@262` | `(129.75,217)` | Sud, `0x10` = 16 px | `ceil((16-0.5)/1) + 1 = 17` ticks | Échantillon 172 : `(129,233.5,16)` ; au tick 172, `@262` rend 4, `1A 00 @266` demande l'arrêt et `00 @268` cède le tick. L'animation de marche encore validée ajoute 1 px à Y ; à l'échantillon 173 Jess est à `(129,234.5,16)`, animation 0. |
+
+Avant chaque segment, le contrôleur live est vérifié (masque
+`0x40`, hauteur de marche 3). Les enveloppes suivantes incluent
+l'empreinte complète et le déplacement du tick de sortie, à
+`Z=[16,48)` :
+
+| Échantillon de départ | Enveloppe XY |
+|---|---|
+| 50 | `[155.75,176.5) × [129.5,224)` |
+| 131 | `[119,175.75) × [210,224.5)` |
+| 156 | `[119,139) × [210.5,241.5)` |
+
+Dans chaque enveloppe, aucun volume collidable ni placement de mur
+exporté. Le sol live est plat et marchable à Z16 (`UnitZ`), hauteur
+brute 1, walkability et propriété 0. Tous les ticks mesurés ont
+accompli leur déplacement demandé sans obstacle ni déviation. Le
+budget total est **124 ticks neutres à 50 Hz après l'échantillon
+50** (81 + 25 + 17 + 1 pour l'ouverture).
+
+Au tick 173, `0D 80 01 @269` ouvre la boîte locale 0 (`M372_S000`,
+première page vérifiée) en mode message pour Jess. Le compteur
+d'ouverture augmente de 1 et `39 @272` suspend dans le même appel,
+avant le relais `@273`. La boîte reste ouverte à l'échantillon
+**174**, Jess au sud, immobile à `(129,234.5,16)`, et le héros
+immobile au nord à `(132,261.875,16)`. Le contrôle passe de `0x04`
+à `0x14` (`MessageBox` ajouté). Aucun tick suivant, fermeture,
+autre page ou relais. Le son associé à l'ouverture n'a pas été
+écouté ni mesuré.
+
+La trace complète compte **946 instructions : 181 B, un A et
+764 C**, aucun F. `B @60` attend toujours l'effacement de `T0x8000` ;
+`C @280/@304` suspendent toujours et le bouquet 6 (seule naissance)
+reste sur `C @329`. Seul `T0x8000` change ; aucune collision,
+écriture de cellule, modification persistante ou de portail,
+effet visuel actif, latch, demande d'arrivée ni transition.
+
+Build solution et **338 tests ciblés réussis**, dont les quatre
+bancs 372 précédents, les bancs 19/19 et 19/20 et les neuf exclusions
+exactes (372/8 et 358/12 inclus). Aucun port ni changement de
+production ; **recette en jeu en attente (🧪)**.
+
 ## Reproduire sans publier le rapport brut
 
 Dans PowerShell, depuis le dépôt, désigner l’export autorisé. Les

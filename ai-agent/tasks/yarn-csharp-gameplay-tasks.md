@@ -1476,6 +1476,13 @@ Faire du `.yarn` la seule source d'auteur des dialogues et remplacer les événe
 - Préserver les trois bancs existants et les neuf exclusions. Build et sélection ciblée, un commit tests/plan/index/census sans port ni push ; recette en jeu séparée.
 - Validation : masque live `0x40`, couloir ouest libre à Z16. Après les 23 premiers ticks neutres, Jess parcourt `36.75 px` et `C @244` rend 4 au tick 49 ; l'appel suspend déjà `@250` dans ce même tick, sans tick suivant. `B @60`, le verrou `0x04` et `T0x8000` restent en place. Build et 337 tests ciblés réussis ; [bornes et recette en jeu en attente](../../docs/event-entry-census.md#t22178--première-marche-de-jess-après-b-60).
 
+#### 🧪 T2.2.179 — Borner les marches restantes de Jess avant la première ouverture
+
+- Départ `4980b50c`. Décoder `C @250/@256/@262` et l'ouverture `@269`. Rejouer les 50 premiers échantillons neutres de la seule reconstruction `(132,296,16)` sans seed.
+- Avant chaque marche, vérifier centre, direction, seuil, cadence, transition physique et balayage live ; stopper à la première borne non qualifiée ou à la première ouverture, sans fermeture ni relais.
+- Conserver les quatre bancs et les neuf exclusions. Build et sélection ciblée, un commit tests/plan/index/census sans port ni push ; recette en jeu séparée.
+- Validation : les trois couloirs live sont libres ; arrêts de marche aux ticks 130, 155 et 172. `C @269` ouvre le message local à l'échantillon 174 et `@272` suspend, sans fermeture ni relais. Le héros reste immobile sous `0x14` et `B @60` attend. Build et 338 tests ciblés réussis ; [bornes et recette en jeu en attente](../../docs/event-entry-census.md#t22179--première-ouverture-de-jess-après-les-trois-marches).
+
 ### ⏳ T2.3 — Porter les comportements IA restants par famille
 
 - Objectif : remplacer la part d'IA qui dépend encore des programmes PSX, sans réécrire les handlers natifs qui conviennent.
