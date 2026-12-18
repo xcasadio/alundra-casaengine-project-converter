@@ -11365,6 +11365,78 @@ Ni revisite, ni vraie entrée depuis 186 (trajet, consommation par
 `GameManager`, flags d'entrée) ne sont exercées ;
 **recette en jeu en attente (🧪)**.
 
+## T2.2.187 : différentiel natif/legacy du coffre 8 de la carte 372
+
+Deux vrais builds rejouent les 1477 échantillons de la même visite
+reconstruite depuis `(132,296,16)`, sans seed ni repositionnement.
+Le seul écart de production entre builds est le tuple temporaire
+`372/Entities/8/F:133 @348 → Shared_S009` (`0x09`, mode 0,
+`FaceHero: false`). Le banc utilise le dispatch normal dans les
+deux builds ; `ALUNDRA_MAP372_CHEST8_EXPECT_NATIVE` change la garde,
+pas le dispatch.
+
+Avant le masque, le legacy doit exécuter exactement
+`0x0D Implemented @348` et `0xFF End @351` (tailles 3 et 0) au
+tick de trace **1328**, échantillon **1329**. Le natif ne doit
+émettre aucune instruction F. Aucun autre acteur ne passe en F
+et il n'y a qu'une ouverture du menu du coffre. Après retrait
+de la seule paire prouvée côté legacy, les captures sont
+**identiques octet pour octet** : **1 478 états** (échantillons
+0–1477) et **7 475 instructions ordonnées** (7 477 avant masque en
+legacy, dont 1 A, 1 367 B, 6 107 C et 2 F). SHA-256 commun :
+`C747DD0255A2BFF6D7E4D5B5474F8E67AF79CAB8DF15E0C61F4BB2D309E0D01C`.
+
+La comparaison couvre les états relevés tout au long de la scène,
+dont les acteurs et leurs programmes, les relais `T0x8001` et
+`T0x8002`, les dialogues et leurs phases, les contacts, le pad et
+les verrous, les flags, l'inventaire, les écritures de cellules,
+les portails, les effets et l'état BGM. Concordent `G0x00E9` et le
+bouquet `0x4A` à un exemplaire, le retour du contrôle à 1287, les
+onze ticks Gauche puis trente Haut, le contact exclusif à 1328,
+le latch et le menu `0x08` sans `MessageBox` à 1329, la
+fermeture à 1476 et le recul à 1477 à `(178.1875,135.8125,16)`.
+Les directions du coffre et vers le héros valent toutes deux
+0 : ce trajet ne prouve rien hors axe. La vérification statique
+du F (`0D 09 00 FF`) ne montre aucun opcode de rotation.
+
+### Rejouer le différentiel de 372/8
+
+Pointer `ALUNDRA_DIALOGUE_TEST_EXPORT` sur l'export autorisé, en
+lecture seule. Sans tuple, exécuter le bloc avec `0` et un chemin
+temporaire `$legacy`. Ajouter uniquement
+`(372, 8, 133) => (0x09, ImmediateMenuMode, FaceHero: false),`
+dans `EventProgramRunner.ImmediateLocalDialogues.cs`, puis
+réexécuter le bloc avec `1` et un second chemin `$native`.
+
+```powershell
+function Capture-Map372Chest8($expected, $path) {
+    $env:ALUNDRA_MAP372_CHEST8_EXPECT_NATIVE = $expected
+    $env:ALUNDRA_MAP372_CHEST8_CAPTURE = $path
+    dotnet build .\alundra-casaengine-project-converter.slnx --no-restore --nologo -v:q
+    if ($LASTEXITCODE) { throw 'Compilation échouée' }
+    dotnet test .\Alundra.Tests --no-build --no-restore `
+        --filter 'FullyQualifiedName~Map372DocumentedDestinationChest8DispatchCapture'
+    if ($LASTEXITCODE) { throw 'Garde de dispatch échouée' }
+}
+# Après les deux captures, comparer les fichiers sans les afficher :
+[System.Linq.Enumerable]::SequenceEqual[byte](
+    [IO.File]::ReadAllBytes($legacy), [IO.File]::ReadAllBytes($native))
+```
+
+Retirer le tuple et reconstruire. Dans la sélection ciblée,
+forcer la garde à `1` sans chemin de capture : seule la garde
+372/8 doit échouer sur la paire legacy. Remettre ensuite la garde
+à `0` (ou retirer la variable) et relancer.
+
+Après retrait du tuple, le build réussit et la sélection forcée
+donne **un seul échec** : la garde native 372/8 retrouve bien
+`@348/@351` au tick 1328. Avec l'attente legacy, **346 tests
+ciblés réussissent**, dont les douze bancs 372 précédents, les
+permanents 19/19 et 19/20 et les neuf exclusions exactes.
+Aucun tuple ni crochet de production ne reste ; 372/8 et 358/12
+restent exclus. La vraie entrée depuis 186, le rendu XA (`B9 @106`
+reste sauté) et la **recette en jeu (🧪)** restent hors preuve.
+
 ## Reproduire sans publier le rapport brut
 
 Dans PowerShell, depuis le dépôt, désigner l’export autorisé. Les

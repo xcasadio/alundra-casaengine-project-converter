@@ -1,7 +1,11 @@
 #nullable enable
 using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
+using System.Security.Cryptography;
+using System.Text;
+using System.Text.Json;
 using Alundra.Audio;
 using Alundra.Cells;
 using Alundra.Dialogues;
@@ -743,11 +747,132 @@ public sealed class Inoa372ChestQualificationTests
 
     [Fact]
     public void Map372DocumentedDestinationBoundsChestMenuAndLatchRelease() =>
+        ReplayChestVisit(arc => BoundChestMenu(arc, expectNative: false));
+
+    [Fact]
+    public void Map372DocumentedDestinationChest8DispatchCapture()
+    {
+        const int F = ScriptHelper.ProgramFInteract;
+        bool expectNative = Environment.GetEnvironmentVariable("ALUNDRA_MAP372_CHEST8_EXPECT_NATIVE") switch
+        {
+            null or "0" => false,
+            "1" => true,
+            var value => throw new InvalidOperationException($"Invalid ALUNDRA_MAP372_CHEST8_EXPECT_NATIVE: '{value}'")
+        };
+        string? path = Environment.GetEnvironmentVariable("ALUNDRA_MAP372_CHEST8_CAPTURE");
+        var frames = new List<byte[]>();
+        var sizes = new List<int>();
+        ReplayChestVisit(arc =>
+        {
+            BoundChestMenu(arc, expectNative);
+            Assert.Equal(1478, frames.Count);
+            Assert.Equal(arc.Trace.Count, sizes.Count);
+            // BoundChestMenu has checked the exact F pair (or its absence) before normalization.
+            var trace = arc.Trace.Select((step, index) => new { Step = step, Size = sizes[index] })
+                .Where(entry => entry.Step.Slot != F).ToArray();
+            Assert.Equal(7475, trace.Length);
+            if (path is not null)
+            {
+                File.WriteAllBytes(path, JsonSerializer.SerializeToUtf8Bytes(new { Frames = frames, Trace = trace }));
+            }
+        }, arc => ObserveChestVisit(arc, frames, sizes));
+    }
+
+    private static void ReplayChestVisit(Action<ArcRun> finish, Action<ArcRun>? beforeFirstSample = null) =>
         ReplayJessFirstDialogue(arc => BoundFirstRelay(arc, run => BoundHeroContacts(run,
             settled => BoundSecondFlagRelay(settled, map => BoundMapDialogue(map,
-                unlocked => BoundControlReturn(unlocked, approach => BoundSouthChest(approach, BoundChestMenu)))))));
+                unlocked => BoundControlReturn(unlocked, approach => BoundSouthChest(approach, finish)))))), beforeFirstSample);
 
-    private static void ReplayJessFirstDialogue(Action<ArcRun>? continuation = null)
+    private static void ObserveChestVisit(ArcRun arc, List<byte[]> frames, List<int> sizes)
+    {
+        const int F = ScriptHelper.ProgramFInteract;
+        var state = ArcRun.State;
+        var director = DialogueDirector.Instance;
+        var box = director.Box;
+        var hero = arc.Hero;
+        var host = (IScriptHost)arc.Proxy;
+        var controller = Assert.IsType<CharacterControllerComponent>(hero.Controller);
+        var field = Assert.IsType<CellsCollisionField>(arc.RealWorld?.CollisionField);
+        var effects = Assert.IsType<EffectStage>(arc.Proxy.EffectStage).Reservoir;
+        var writes = new List<int[]>();
+        Assert.IsType<CellStore>(arc.Proxy.CellMutator).CellsMutated += indices => writes.Add(indices.ToArray());
+        arc.Runner.TraceSink += step => sizes.Add(step.Size);
+        arc.OnFrame = Observe;
+        Observe();
+
+        void Observe()
+        {
+            Assert.Equal(frames.Count, arc.Frame);
+            Assert.DoesNotContain(arc.Entities, actor => actor.MapEventProgramId == F &&
+                (actor.EntityRefId != 8 || arc.Frame < 1329));
+            var motion = controller.LastContact;
+            var groundPoint = new Vector3(hero.PosX / 65536f, hero.PosY / 65536f, hero.PosZ / 65536f);
+            frames.Add(JsonSerializer.SerializeToUtf8Bytes(new
+            {
+                arc.Frame,
+                state.TickPad.ButtonsHold, state.TickPad.ButtonsJustPressed,
+                state.PlayerControlFlags, state.PlayerStats.Hp,
+                state.GameFlags, state.TemporaryFlags, state.NumberOfItems,
+                Latch = state.InteractLatchEntity?.Slot,
+                state.InteractLatchFacing, state.InteractLatchDirection,
+                state.InteractLatchEntityX, state.InteractLatchEntityY, state.InteractLatchEntityZ,
+                state.InteractLatchPlayerX, state.InteractLatchPlayerY, state.InteractLatchPlayerZ,
+                ActiveCollision = host.ActiveCollisionEntity?.Slot,
+                director.IsOpen, director.OpenSerial, director.PassCountForTests, director.PageCountForTests, director.PageIndexForTests,
+                Page = director.CurrentLineForTests is { } line ? TextHash(line.Text) : null,
+                Choices = director.ChoicesForTests.Select(TextHash).ToArray(),
+                box.Phase, box.Y, box.CloseMode, box.TextFlags, box.IsWaitingForPress, box.IsTypingDone, box.CursorImage,
+                box.GlyphCount, box.ScrollPixels, box.LineIndex, box.ClipTop, box.ClipHeight, box.RowOffset,
+                Rows = box.Lines.Select(TextHash).ToArray(),
+                Hero = Actor(hero),
+                Actors = arc.Entities.Select(Actor).ToArray(),
+                Collidables = host.Collidables.Select(actor => actor.Slot).ToArray(),
+                FollowedByCamera = arc.Proxy.EntityFollowedByCamera?.Slot,
+                CameraKicks = arc.Proxy.CameraKickOfTickForTests,
+                controller.Settings.WalkabilityMask, controller.Settings.StepHeight, controller.IsGrounded,
+                motion.RequestedUpAmount, motion.ActualUpAmount, motion.RequestedH1Amount, motion.ActualH1Amount,
+                motion.RequestedH2Amount, motion.ActualH2Amount, motion.H1Curtailed, motion.H2Curtailed,
+                H1Obstacle = (motion.H1Obstacle?.GameplayProxy as EntityScriptProxy)?.Slot,
+                H2Obstacle = (motion.H2Obstacle?.GameplayProxy as EntityScriptProxy)?.Slot,
+                Ground = new
+                {
+                    Height = field.SampleRawCellHeight(groundPoint), Walkability = field.SampleRawWalkability(groundPoint),
+                    Property = field.SampleGroundProperty(groundPoint)
+                },
+                CellWrites = writes,
+                PortalFlags = host.Portals.Select(portal => portal.Flags).ToArray(),
+                WarpDirector.Instance.HasPendingArrival, WarpDirector.Instance.IsTransitionInProgress,
+                Effects = effects.ActiveSlots.Select(slot => new
+                {
+                    slot.Index, slot.Generation, slot.RecordIndex, slot.Mode, slot.TargetMapTable, slot.TargetEffect,
+                    slot.TargetAnimation, slot.CurrentAnimation, slot.CurrentImageSetIndex,
+                    slot.X, slot.Y, slot.Z, slot.ForceX, slot.ForceY, slot.ForceZ, slot.Destroying
+                }).ToArray(),
+                BgmPlayer.Instance.CurrentMapSoundIndex, BgmPlayer.Instance.IsCurrentVoiceAlive,
+                BgmPlayer.Instance.ResetSoundFlag, arc.Proxy.BgmFadeDirector.IsArmed
+            }));
+            writes.Clear();
+        }
+
+        static object Actor(EntityScriptProxy actor) => new
+        {
+            actor.Slot, actor.EntityRefId, actor.Index2, actor.Status, actor.Flags,
+            actor.PosX, actor.PosY, actor.PosZ, actor.TileX, actor.TileY, actor.TileZ,
+            actor.ModX, actor.ModY, actor.ModZ, actor.Width, actor.Height, actor.Depth, actor.FloorHeight, actor.IsOnGround,
+            actor.CurrentDirection, actor.TargetDirection, actor.CurrentAnimationId, actor.TargetAnimationId,
+            actor.ForceX, actor.ForceY, actor.ForceZ, actor.ForceStepX, actor.ForceStepY, actor.ForceAdjusted,
+            actor.PreviousAdjustedForceX, actor.PreviousAdjustedForceY, actor.EntityBlockCount, actor.SlideCount,
+            Contact = actor.XCollisionEntity?.Slot,
+            Riding = (actor.RidingEntity?.GameplayProxy as EntityScriptProxy)?.Slot,
+            Platform = (actor.PlatformEntity?.GameplayProxy as EntityScriptProxy)?.Slot,
+            actor.MapEventProgramId,
+            Script = new { actor.EventProgramState.CodeIndex, actor.EventProgramState.Sp, actor.EventProgramState.Result, actor.EventProgramState.Parameters }
+        };
+
+        static string TextHash(string text) => Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(text)));
+    }
+
+    private static void ReplayJessFirstDialogue(Action<ArcRun>? continuation = null, Action<ArcRun>? beforeFirstSample = null)
     {
         const int one = 1 << 16, prelude = 50, limit = 174;
         const uint south = 0, west = 8;
@@ -766,6 +891,7 @@ public sealed class Inoa372ChestQualificationTests
             beforeInitialize: world =>
                 world.Game!.AssetContentManager.RegisterAssetLoader(typeof(TileSetData), new AssetLoader<TileSetData>()),
             exportRoot: export);
+        beforeFirstSample?.Invoke(arc);
         var hero = arc.Hero;
         var jess = Assert.IsType<EntityScriptProxy>(arc.EntityByRecord(0));
         var controller = Assert.IsType<CharacterControllerComponent>(jess.Controller);
@@ -2314,7 +2440,7 @@ public sealed class Inoa372ChestQualificationTests
         }
     }
 
-    private static void BoundChestMenu(ArcRun arc)
+    private static void BoundChestMenu(ArcRun arc, bool expectNative)
     {
         const int A = ScriptHelper.ProgramALoad, B = ScriptHelper.ProgramBMap, C = ScriptHelper.ProgramCTick, F = ScriptHelper.ProgramFInteract;
         const int pc = 348, one = 1 << 16, slideTicks = 18, scrollTicks = 10 + 8;
@@ -2399,7 +2525,22 @@ public sealed class Inoa372ChestQualificationTests
         arc.Press(PadState.Square);
         Assert.Equal(1329, arc.Frame);
         Assert.Equal((PadState.Square, PadState.Square), (state.TickPad.ButtonsHold, state.TickPad.ButtonsJustPressed));
-        Assert.Equal([.. longPass, (F, pc, 3), (F, pc + 3, 0)], trace);
+        ArcInstruction[] legacyTake =
+        [
+            new(take, F, pc, pc, 0x0d, EventTraceKind.Implemented),
+            new(take, F, pc, pc + 3, 0xff, EventTraceKind.End)
+        ];
+        if (expectNative)
+        {
+            Assert.Empty(arc.Trace.Where(step => step.Slot == F));
+            Assert.Equal(longPass, trace);
+        }
+        else
+        {
+            Assert.Equal(legacyTake, arc.Trace.Where(step => step.Slot == F));
+            Assert.Equal([.. longPass, (F, pc, 3), (F, pc + 3, 0)], trace);
+        }
+        Assert.Equal(F, chest.MapEventProgramId);
         Assert.Equal((1, 0, 3, "slide-in"), (director.PageCountForTests, director.PageIndexForTests,
             director.CloseMaskForTests, box.Phase));
         Assert.True(text == director.CurrentLineForTests?.Text, "Unexpected first page for Shared_S009");
@@ -2504,11 +2645,9 @@ public sealed class Inoa372ChestQualificationTests
         Assert.Equal(skippedBefore, arc.SkippedOrExceeded);
         arc.Runner.TraceSink -= Record;
         cells.CellsMutated -= writes.AddRange;
-        Assert.Equal(
-            [new ArcInstruction(take, F, pc, pc, 0x0d, EventTraceKind.Implemented),
-                new ArcInstruction(take, F, pc, pc + 3, 0xff, EventTraceKind.End)],
-            arc.Trace.Where(step => step.Slot == F));
-        Assert.Equal(new[] { (A, 1), (B, 1367), (C, 6107), (F, 2) },
+        Assert.Equal(expectNative ? [] : legacyTake, arc.Trace.Where(step => step.Slot == F));
+        (int Slot, int Count)[] counts = expectNative ? [(A, 1), (B, 1367), (C, 6107)] : [(A, 1), (B, 1367), (C, 6107), (F, 2)];
+        Assert.Equal(counts,
             arc.Trace.GroupBy(step => step.Slot).OrderBy(group => group.Key).Select(group => (group.Key, group.Count())));
 
         void Observe(uint control, (double X, double Y, double Z) heroPosition, bool latched)

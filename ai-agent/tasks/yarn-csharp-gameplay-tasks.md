@@ -1532,6 +1532,13 @@ Faire du `.yarn` la seule source d'auteur des dialogues et remplacer les événe
 - Préserver les onze bancs et les neuf exclusions. Build et sélection ciblée, un commit tests/plan/index/census sans port ni push ; recette en jeu séparée.
 - Validation : Carré à 1329 ouvre le menu `0x08` (pas une `MessageBox`) et le seul appel F. `Shared_S009_p0` est entièrement frappée à 1455, front de fermeture à 1457, contrôle rendu à 1476. Arrêt à 1477 : le seul pas Bas précontrôlé déplace le héros de `+0.8125 px` et libère le latch. `G0x00E9` et le bouquet sont conservés. Build et 345 tests ciblés réussis ; [vraie entrée depuis 186, XA et recette en jeu non exercés](../../docs/event-entry-census.md#t22186--menu-du-coffre-8-et-libération-du-latch).
 
+#### 🧪 T2.2.187 — Comparer les deux dispatchs du coffre 8 de la carte 372
+
+- Départ `06000150`. Rejouer la même visite reconstruite `(132,296,16)` sans seed jusqu'au recul à 1477, dans deux builds dont le seul écart de production temporaire est `372/Entities/8/F:133 @348 → Shared_S009` (`0x09`, mode 0 sans rotation).
+- Prouver la paire legacy `@348/@351` au tick 1328 et son absence native avant de comparer toutes les traces et tous les échantillons, en dehors de cette seule paire. Vérifier statiquement l'absence de rotation : les deux directions valent 0, donc pas de preuve dynamique hors axe.
+- Retirer le tuple, reconstruire et vérifier l'échec de la seule garde native forcée 372/8, puis repasser les douze bancs 372, les permanents 19 et les neuf exclusions. Un commit tests/plan/index/census sans activation ni push ; vraie entrée depuis 186, rendu XA et recette en jeu hors preuve.
+- Validation : 1 478 états et 7 475 instructions ordonnées concordent après retrait de la seule paire F legacy. Après retrait du tuple et rebuild, la garde native forcée échoue seule sur cette paire ; avec l'attente legacy, les 346 tests ciblés réussissent. [Comparaison et limites](../../docs/event-entry-census.md#t22187--différentiel-natiflegacy-du-coffre-8-de-la-carte-372).
+
 ### ⏳ T2.3 — Porter les comportements IA restants par famille
 
 - Objectif : remplacer la part d'IA qui dépend encore des programmes PSX, sans réécrire les handlers natifs qui conviennent.
