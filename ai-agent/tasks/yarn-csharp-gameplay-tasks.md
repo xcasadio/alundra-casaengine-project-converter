@@ -1751,6 +1751,13 @@ Faire du `.yarn` la seule source d'auteur des dialogues et remplacer les événe
 - Préserver permanents et exclusions, sans suite de scène, coffre, vrai chargement, changement de production ou push. Un commit tests/plan/index/census, build et sélection ciblée.
 - Validation : build et 371 tests ciblés réussis. 27 Droite, deux neutres jusqu'à X327, puis 48 Bas : Y336 est franchi à l'échantillon 154, `B @188` lit vrai au 155 et pose `G0x01E0`, verrou `0x04`, PC 207. Le héros finit à `(328,21875;338,25;16)` sous l'effet de la marche scriptée et de la force sud résiduelle. Aucun tick suivant ni coffre. [Mesures et limites](../../docs/event-entry-census.md#t22215--première-prise-du-seuil-sud-en-249).
 
+#### 🧪 T2.2.216 — Borner la première marche forcée en 249
+
+- Départ `ae0b42c6`. Préserver les cinq bancs et rejouer le premier verrou à l'échantillon 155. Décoder `B @207/@214`, sa suite et l'attente `@420`; sonder le balayage sous forces résiduelles.
+- Au plus 64 neutres. Arrêter au premier changement de branche ou ordre, écrêtage, blocage ou autre interruption. Mesurer le test avant physique, H1/H2, forces, appui, B/C et PC du premier arrêt.
+- Préserver permanents et exclusions, sans suite de scène, coffre, vrai chargement, changement de production ou push. Un commit tests/plan/index/census, build et sélection ciblée.
+- Validation : build et 372 tests ciblés réussis. Cinq neutres : première entrée physique en colonne 14 à 159, lecture vraie de `B @207` à 160, ordre nord à `@217` puis suspension à PC 222. Déplacement terminal `(+1,21875;−0,8125)` jusqu'à `(339,1875;337,4375;16)`, sans écrêtage, blocage ni mutation de contrôle. Aucun tick suivant. [Mesures et limites](../../docs/event-entry-census.md#t22216--première-marche-forcée-en-249).
+
 ### ⏳ T2.3 — Porter les comportements IA restants par famille
 
 - Objectif : remplacer la part d'IA qui dépend encore des programmes PSX, sans réécrire les handlers natifs qui conviennent.

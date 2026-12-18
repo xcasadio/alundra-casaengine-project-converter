@@ -13324,6 +13324,70 @@ scène et retour du contrôle, coffre 249/6 (toujours exclu),
 vrai chargement, continuité de l'inventaire, audio, visuel,
 revisite et sauvegarde. Aucun changement de production.
 
+## T2.2.216 : première marche forcée en 249
+
+Les cinq bancs précédents restent autonomes. Le sixième rejoue
+leur préfixe jusqu'à l'échantillon 155 : héros à
+`(328,21875;338,25;16)`, verrou `0x04`, `G0x01E0` posé, PC
+207 et forces finales `79872/53248` en 16.16. Puis le pad reste
+neutre, sans injection ni correction.
+
+**Décodage avant le pad.** `3B @207` teste la boîte inclusive
+du héros `X=14, Y=20..26, Z=1` en cases. Si le résultat est 0,
+`04 @214` saute de `−8` à `00 @206`, qui laisse le PC à 207.
+Si le résultat est 1, le saut n'est pas pris : `5B 81 01 41 @217`
+ordonne au héros la marche 1 au nord (cardinal index 1),
+puis `00 @221` suspend à **PC 222**. `3B @222` testerait ensuite
+`X=4..15, Y=13, Z=1`, avec un retour faux à `@221`, mais n'est
+pas exécuté ici. L'attente concurrente `37 B4 @420` commence
+ce lot au compteur 77; ses 180 ticks couvrent la borne de
+64 neutres sans atteindre le retour `02 @422 → @397`.
+Ces instructions et la reprise de C ne consultent pas
+l'inventaire; l'absence de bottes reste vérifiée.
+
+**Bande sondée.** L'enveloppe prudente inclut un pas de débord
+est, le demi-pas du virage nord et la force sud résiduelle
+`+0,8125 px/tick` à l'entrée : ancrages sondés
+`X [328;340] × Y [336;340]`, empreinte totale
+`X [318;351) × Y [329;348) × Z [16;48)`. Sol walkable plat Z16,
+normale `+Z`, masque `0x10041`, aucun portail ni volume
+d'acteur dans la bande. Les records 0 et 5 restent hors du
+balayage et C replace 5 à sa même pose.
+
+| Échantillon (trace) | Test B avant physique | H1 demandé/réalisé ; H2 demandé/réalisé | Pose après physique (Z16) |
+|---|---|---|---|
+| 156 (155), premier neutre | Case `(13;21;1)`, faux | `+2,4375/+2,4375 ; 0/0` | `(330,65625;338,25)` |
+| 158 (157) | Colonne 13, faux | `+2,4375/+2,4375 ; 0/0` | `(335,53125;338,25)` |
+| 159 (158) | Colonne 13, faux | `+2,4375/+2,4375 ; 0/0` | `(337,96875;338,25)`, première entrée physique en colonne 14 |
+| **160 (159), cinquième neutre** | **Case `(14;21;1)`, vrai** | `+1,21875/+1,21875 ; −0,8125/−0,8125` | **`(339,1875;337,4375)`**, après le virage |
+
+La force sud tombe à zéro dès le premier neutre. À l'arrêt,
+les forces courantes et finales valent `79872/−53248` en 16.16;
+direction courante/cible `0x10`, marche 1. Le héros reste posé,
+sans plateforme, enveloppe finale
+`X [329,1875;350,1875) × Y [330,4375;345,4375) × Z [16;48)`.
+Aucun écrêtage ou blocage, indépendamment de `ForceAdjusted`
+(resté nul). Le franchissement géométrique précède la lecture
+vraie de B d'un tick.
+
+Quatre ticks répètent **6 B puis 3 C**. Au dernier, **7 B puis
+3 C** : B `@207/@214/@217/@221`, `FF @387`, `37 @420` (compteur
+82, PC 420), puis `FF @451`; C `@462/@452/@461` laisse PC
+462 et la pose du record 5 inchangée. **46 instructions**
+ajoutées. Le premier arrêt est la sortie du test `@207` et le
+nouvel ordre nord du même tick, pas un contact. Verrou `0x04`
+et `G0x01E0` stables, pas d'autre mutation de flags, cellule,
+inventaire, table de cartes, portail ou acteur; aucun A/F,
+dialogue, naissance, effet actif, changement BGM ou warp.
+
+Build et **372 tests ciblés réussis**, incluant 248/249, les
+précédents, les permanents 253/7, 302/9 et 372/8 et les six
+exclusions (50/56 références natives inchangées).
+**🧪 Hors preuve :** prochain tick, prédicat `@222`, suite du
+trajet et retour du contrôle, coffre 249/6 (toujours exclu),
+vrai chargement, continuité de l'inventaire, audio, visuel,
+revisite et sauvegarde. Aucun changement de production.
+
 ## Reproduire sans publier le rapport brut
 
 Dans PowerShell, depuis le dépôt, désigner l’export autorisé. Les
