@@ -1655,6 +1655,14 @@ Faire du `.yarn` la seule source d'auteur des dialogues et remplacer les événe
 - Build et sélection ciblée, dont les cinq bancs et les sept exclusions. Un commit tests/plan/index/census sans modification de production, activation, lancement du jeu ni push.
 - Validation : build et 359 tests ciblés réussis. C0 atteint le seuil est à 790 sans contact, puis pose `T0x8003` à 792. B cède à `@75` à 793 et attend `T0x8002` à `@78` à 794, premier arrêt stable, contrôle toujours `0x04`. Le contact attendu par C0, `G0x0047`, le retour de contrôle et le vrai chargement restent non exercés. [Mesures et limites](../../docs/event-entry-census.md#t22202--marche-de-c0-et-attente-de-b-sur-t8002-à-253).
 
+#### 🧪 T2.2.203 — Mesurer le contact sud de C0 et l'ouverture de `0x182` sur 253
+
+- Départ `8ca86cee`. Conserver les six bancs 252/253 et rejouer les 794 échantillons de la seule arrivée reconstruite, sans seed.
+- Décoder C0 `@213` jusqu'à `0x182 @218`. Borner le balayage sud depuis la pose live; mesurer le contact, son propriétaire et la reprise de la garde au tick suivant, puis l'ordre B/C, les verrous, flags et effets.
+- Avancer uniquement au neutre; arrêter au premier message, à une attente stable, au premier obstacle imprévu ou en fin de borne, sans fermer la boîte ni reprendre un relais.
+- Build et sélection ciblée, dont les six bancs et les sept exclusions. Un commit tests/plan/index/census sans modification de production, activation, lancement du jeu ni push.
+- Validation : build et 360 tests ciblés réussis. À 1081, contact terrain seul à `Y=432` : H2 `+1 → +0,5`, sans `ForceAdjusted`. À 1082, pas nul et `ForceAdjusted=1`; `C0 @213` rend 1 à 1083. Arrêt à 1114 à l'ouverture de `0x182` (`0x14`), sans frappe, fermeture ni nouveau relais. Vrai chargement et recette en jeu non exercés. [Mesures et limites](../../docs/event-entry-census.md#t22203--contact-sud-de-c0-et-troisième-message-sur-253).
+
 ### ⏳ T2.3 — Porter les comportements IA restants par famille
 
 - Objectif : remplacer la part d'IA qui dépend encore des programmes PSX, sans réécrire les handlers natifs qui conviennent.

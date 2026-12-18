@@ -12479,6 +12479,68 @@ inchangées. **🧪 Hors preuve :** contact attendu plus tard par
 C0, `T0x8002`, retour du contrôle et suite de la gate, trajet
 vers 253/7, vrai chargement par `GameManager` et recette en jeu.
 
+## T2.2.203 : contact sud de C0 et troisième message sur 253
+
+`Map253ReconstructedNorthArrivalReleasesC0OnTerrainAndStopsAtTheThirdMessage`
+rejoue les **794 échantillons** de
+[T2.2.202](#t22202--marche-de-c0-et-attente-de-b-sur-t8002-à-253).
+Les six bancs 252/253 précédents conservent leurs arrêts.
+Il s'agit toujours de la seule arrivée reconstruite via
+`ArcArrival` `(132,296,0, animation 0x36, direction 0x10)`,
+sans seed, bottes, remappage ni autre pose. Après 794, tous
+les ticks sont neutres à 50 Hz, sans nouveau front Carré.
+
+**Garde et suite décodées.** `24 @213` lit `ForceAdjusted`
+du dernier pas achevé de C0. Zéro laisse le PC sur `@213`;
+un retour de taille 1 permet `1A 00 @214` (Idle) puis
+`37 1E @216` (délai, 31 ticks supplémentaires au plus).
+`0D 82 01 @218` ouvre le message local `0x182`, nœud
+`M253_S002`, en mode `MessageBox`; `39 @221` attend sa
+fermeture. Le banc observe directement le retour de `@213`
+dans la trace, sans écrire dans l'état du programme.
+
+**Balayage avant reprise.** C0 part de `(327; 138,5; 16)`,
+volume `[317,337) × [131,5;145,5) × [16,48)`, direction
+`0x00`, animation 1, axes `(0; +1)` px/tick. Son masque
+`0x40` et son seuil de marche de 3 px s'appliquent au
+balayage `[317,337) × [131,5;433) × [16,48)`. Terrain
+plat à Z16, normale `+Z`, marchable jusqu'à `Y=432`
+exclu. À `Y=432` (cellules `(13,27)` et `(14,27)`),
+le sol est toujours à Z16 mais la valeur brute `0x41`
+rencontre le masque `0x40` : l'obstacle attendu est le
+terrain, pas un dénivelé. Aucun volume d'acteur ne
+recoupe ce balayage. La distance du front à la bordure
+est de 286,5 px : **289 ticks** au plus pour l'atteindre
+à 1 px/tick, marge de deux ticks pour l'écrêtage partiel
+et l'arrêt complet; puis un tick pour lire la garde et
+31 pour le délai. Borne totale : **1115 échantillons**.
+
+| Échantillon (trace = échantillon − 1) | Résultat observé |
+|---|---|
+| 794 → 1080 | C0 poursuit au sud à 1 px/tick, X et Z constants; aucun écrêtage. B `@78` attend `T0x8002`, puis C0 `@213` rend 0, puis C1 `@248` attend `T0x800B`. |
+| 1081 | Premier contact terrain sur H2 : demande `+1`, delta `+0,5` jusqu'à `(327; 425; 16)`; aucune entité propriétaire ni contact H1. `ForceAdjusted=0` malgré l'écrêtage partiel. |
+| 1082 | Même demande H2, delta nul, propriétaire toujours absent. Le pas achevé pose `ForceAdjusted=1`; `@213` a encore rendu 0 lors de la passe script qui précède ce pas. |
+| 1083 | B passe avant C0; `@213` rend 1, C0 demande Idle à `@214` et entre dans `@216`, puis C1 passe. C0 reste à `(327; 425; 16)` avec appui à Z16. |
+| 1114 | C0 sort du délai, ouvre `0x182` à `@218` et suspend à `@221`, entre B `@78` et C1 `@248`. Contrôle `0x04 → 0x14`. Arrêt sur le glissement d'ouverture de la première page (index 0, trois pages), sans frappe, choix ni fermeture. |
+
+A ne repasse pas. Le héros reste à `(133,199,16)`, direction
+`0x10`, Idle, appui à Z16, sans force XY, collision,
+plateforme ni latch. Aucun changement de flags : `T0x8000`,
+`T0x8001` et `T0x8003` restent posés, `T0x8002` et
+`G0x0047` restent clairs. Aucun changement des autres
+volumes, de l'inventaire, des portails ou de la table des
+cartes; aucune naissance, destruction, écriture de cellule,
+activité d'effet, variation BGM, nouveau warp ni fondu.
+
+Build solution et **360 tests ciblés réussis**, dont les six
+bancs 252/253 précédents, 301/302, 358/372, `PortalDetectionTests`
+et `ImmediateLocalDialogueTests` avec les sept exclusions.
+Les **49/56** références natives, dont 302/9 et 372/8,
+restent inchangées. **🧪 Hors preuve :** fermeture de
+`0x182`, nouveau relais, suite de la gate et retour du
+contrôle, trajet vers 253/7, vrai chargement par `GameManager`
+et recette en jeu.
+
 ## Reproduire sans publier le rapport brut
 
 Dans PowerShell, depuis le dépôt, désigner l’export autorisé. Les
