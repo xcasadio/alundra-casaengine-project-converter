@@ -7,6 +7,7 @@ using Alundra.Ai.Objects;
 using Alundra.Audio;
 using Alundra.Cells;
 using Alundra.Dialogues;
+using Alundra.Dialogues.Yarn;
 using Alundra.Entities;
 using Alundra.Events;
 using Alundra.Hero;
@@ -18,6 +19,8 @@ using Alundra.Tests.Support;
 using Alundra.Transitions;
 using CasaEngine.Framework.Assets;
 using CasaEngine.Framework.Assets.TileMap;
+using CasaEngine.Framework.Dialogue.Assets;
+using CasaEngine.Framework.Dialogue.Yarn;
 using CasaEngine.Framework.Scene.Entities.Components;
 using Microsoft.Xna.Framework;
 using Xunit;
@@ -28,7 +31,7 @@ namespace Alundra.Tests.Arcs;
 [Collection(MusicPlayerSingletonCollection.Name)]
 public sealed class Inoa298NorthArrivalQualificationTests(ITestOutputHelper output)
 {
-    private enum StopAt { FirstNeutral, FirstResumption, ChestApproach }
+    private enum StopAt { FirstNeutral, FirstResumption, ChestApproach, ChestLatchRelease }
 
     [Fact]
     public void Map298ReconstructedNorthArrivalStopsAfterOneNeutralTick() => Replay(StopAt.FirstNeutral);
@@ -39,11 +42,14 @@ public sealed class Inoa298NorthArrivalQualificationTests(ITestOutputHelper outp
     [Fact]
     public void Map298ReconstructedNorthArrivalStopsShortOfTheChestOnTheProbedRoute() => Replay(StopAt.ChestApproach);
 
+    [Fact]
+    public void Map298ReconstructedNorthArrivalClosesTheLegacyChestMenuAndStopsAtFirstLatchRelease() => Replay(StopAt.ChestLatchRelease);
+
     private void Replay(StopAt stopAt)
     {
         const int one = 1 << 16, column = 5, row = 18, height = 1, z = height * 16;
-        const int hardLimit = 130;
-        const int A = ScriptHelper.ProgramALoad, B = ScriptHelper.ProgramBMap, C = ScriptHelper.ProgramCTick;
+        const int hardLimit = 130, menuLimit = 220, retreatLimit = 1, chestPc = 1652, chestF = 136;
+        const int A = ScriptHelper.ProgramALoad, B = ScriptHelper.ProgramBMap, C = ScriptHelper.ProgramCTick, F = ScriptHelper.ProgramFInteract;
         const uint north = 0x10, mask = 0x10041, floorBit = 0x8000;
         const string folder = "Inoa (inner, destroyed)-298";
         var departure = Inoa297PortalQualificationTests.MeasureNorthDeparture(output);
@@ -74,7 +80,11 @@ public sealed class Inoa298NorthArrivalQualificationTests(ITestOutputHelper outp
         AssertCode(1588, 0x00, 0x31, 1, 0x80, 0xFF, 0xFF);
 
         using var arc = new ArcRun(new ArcSpec("Inoa298-NorthArrival", "Inoa", folder, [],
-            0, 0, 0, stopAt switch { StopAt.FirstNeutral => 1, StopAt.FirstResumption => 3, _ => hardLimit },
+            0, 0, 0, stopAt switch
+            {
+                StopAt.FirstNeutral => 1, StopAt.FirstResumption => 3,
+                StopAt.ChestLatchRelease => hardLimit + menuLimit + retreatLimit, _ => hardLimit,
+            },
             RealController: true, Prefabs: true, Arrival: departure.Arrival),
             beforeInitialize: world =>
                 world.Game!.AssetContentManager.RegisterAssetLoader(typeof(TileSetData), new AssetLoader<TileSetData>()),
@@ -350,7 +360,7 @@ public sealed class Inoa298NorthArrivalQualificationTests(ITestOutputHelper outp
             }
             ProbeNorthCorridor();
             Assert.Equal(3, arc.Frame);
-            if (stopAt == StopAt.ChestApproach)
+            if (stopAt is StopAt.ChestApproach or StopAt.ChestLatchRelease)
                 PlayNorthApproach();
 
             void PlayNorthApproach()
@@ -371,7 +381,7 @@ public sealed class Inoa298NorthArrivalQualificationTests(ITestOutputHelper outp
                 var floor = (hero.CombinedVramFlagsAND, hero.CombinedVramFlagsOR);
                 var heroFlags = hero.Flags;
                 int blocks = hero.EntityBlockCount, slides = hero.SlideCount;
-                int movementStart = arc.Frame, startTrace = arc.Trace.Count;
+                int movementStart = arc.Frame, startTrace = arc.Trace.Count, activeTicks = 0;
                 uint previousPad = 0;
                 int predictedTotal = 0;
                 double chestSouth = Bounds(chest).Y1;
@@ -388,6 +398,187 @@ public sealed class Inoa298NorthArrivalQualificationTests(ITestOutputHelper outp
                     (hero.ForceX, hero.ForceY, hero.TargetForceX, hero.TargetForceY, hero.FinalForceX, hero.FinalForceY));
                 output.WriteLine($"Stop frame {arc.Frame}: ({X()}, {Y()}, {z}), separation {Separation()}, force ({hero.ForceX}, {hero.ForceY}); "
                     + $"{arc.Trace.Count - startTrace} ordered local instructions; floor changes [{string.Join("; ", floorChanges)}].");
+                if (stopAt == StopAt.ChestLatchRelease)
+                    QualifyChest();
+
+                void QualifyChest()
+                {
+                    VerifyReadInputs(2, atAnchor: false);
+                    AssertUnchangedState();
+                    var chestRecord = Assert.Single(records, record => record.CustomProperties["Index"] == "9").CustomProperties;
+                    Assert.Equal(("227", "136", "0"), (chestRecord["SpriteTableIndex"], chestRecord["EventCodesF_InteractIndex"],
+                        chestRecord["Contents"]));
+                    Assert.Equal(chestPc, document.EventCodesFTable[chestF & 0x7F]);
+                    AssertCode(chestPc, 0x0D, 0x02, 0x00, 0xFF);
+                    Assert.Equal((227, chestF), (chest.SpriteType, chest.ProgramIndexes[F]));
+                    Assert.NotEqual(0u, chest.Flags & EntityFlags.InteractRequiresButton);
+                    Assert.Equal((0u, 0u, 2u, 2u), (chest.CurrentDirection, chest.TargetDirection, chest.CurrentAnimationId, chest.TargetAnimationId));
+                    double flushY = Y() - Separation(), laneX = X();
+                    int contactLimit = (int)Math.Ceiling(Separation() / upSpeed);
+                    Assert.Equal(3, contactLimit);
+                    Assert.True(arc.Frame + contactLimit <= hardLimit);
+                    Assert.Equal(new[] { (7, 7), (7, 8), (7, 9) }, ProbeBand(laneX, Y(), laneX, Y() - contactLimit * upSpeed, chest).Order());
+                    for (int held = 1; held <= contactLimit; held++)
+                    {
+                        Step(PadState.Up, north, 0, -upSpeed, held == contactLimit ? flushY : null);
+                        if (hero.XCollisionEntity != null)
+                            break;
+                    }
+                    Assert.Equal((127, 180.75, 135d, 0d, 0u), (arc.Frame, X(), Y(), Separation(), state.PlayerControlFlags));
+                    Assert.Equal((-106496, -106496, -106496), (hero.ForceY, hero.TargetForceY, hero.FinalForceY));
+                    Assert.Same(chest, hero.XCollisionEntity);
+                    Assert.Null(state.InteractLatchEntity);
+                    Assert.DoesNotContain(arc.Trace, step => step.Slot == F);
+                    arc.ReleaseDirections();
+
+                    const int slideTicks = 18, scrollTicks = 18, neutralGlyphTicks = 4;
+                    var asset = Assert.IsType<DialogueAsset>(arc.Runner.SharedDialogueAsset);
+                    Assert.True(asset.TryGetLineText("line:Shared_S002_p0", out var rawPage));
+                    Assert.False(asset.TryGetLineText("line:Shared_S002_p1", out _));
+                    var page = YarnLineTextParser.Parse(rawPage);
+                    var tokens = DialogueDirector.Tokenize(page).ToArray();
+                    Assert.All(tokens, token => Assert.True(token.Kind is DialogueTokenKind.Character or DialogueTokenKind.MarkedGlyph
+                        or DialogueTokenKind.NewLine || token is { Kind: DialogueTokenKind.Voice, Value: -1 }, "Unqualified dialogue token."));
+                    int glyphs = tokens.Count(token => token.Kind is DialogueTokenKind.Character or DialogueTokenKind.MarkedGlyph);
+                    int lines = tokens.Count(token => token.Kind == DialogueTokenKind.NewLine);
+                    Assert.Equal((38, 37, 0), (tokens.Length, glyphs, lines));
+                    int typingBudget = slideTicks + (tokens.Length + 1) * neutralGlyphTicks + (lines + 1) * scrollTicks;
+                    int dialogueBudget = 1 + typingBudget + 2 + slideTicks;
+                    Assert.InRange(dialogueBudget, 1, menuLimit);
+                    string expectedPage = DialogueCapturePresenter.ToFont3Text(page);
+                    uint towardHero = ScriptHelper.GetDirectionToTarget(hero.PosX - chest.PosX, hero.PosY - chest.PosY);
+                    var chestFacing = (chest.CurrentDirection, chest.TargetDirection);
+                    Assert.Equal((0.75, 0u), (laneX - chest.PosX / (double)one, towardHero));
+                    Assert.True(ScreenFadeDirector.Instance.IsSettled);
+                    output.WriteLine($"Contact frame {arc.Frame}: ({laneX}, {flushY}, {z}), chest facing {chestFacing}, "
+                        + $"toward offset hero {towardHero:X}; dialogue metadata {tokens.Length}/{glyphs}/{lines}, budget {dialogueBudget}.");
+
+                    uint south = AnimationTables.DirectionByButtons[(int)(PadState.Down >> 12)];
+                    double retreat = ((walk.Speed * AnimationTables.OffsetYList[south]) >> acceleration) / (double)one;
+                    Assert.Equal((0u, (short)0, 0.8125), (south, AnimationTables.OffsetXList[south], retreat));
+                    Assert.Equal(new[] { (7, 8) }, ProbeBand(laneX, flushY, laneX, flushY + retreat).Order());
+
+                    var box = dialogue.Box;
+                    int takeTick = arc.Frame, openingStart = arc.Trace.Count, waitStart = waits.Count;
+                    var taken = new List<(int Pc, int Size, byte[]? Parameters)>();
+                    arc.Runner.TraceSink += RecordTake;
+                    articleReads.Clear();
+                    supportReads.Clear();
+                    arc.Press(PadState.Square);
+                    arc.Runner.TraceSink -= RecordTake;
+                    CheckPad(takeTick, PadState.Square);
+                    CheckActiveTrace(takeTick, openingStart, waitStart, fTake: true);
+                    Assert.Equal(new[] { (chestPc, 3), (chestPc + 3, 0) }, taken.Select(step => (step.Pc, step.Size)));
+                    Assert.Equal(new byte[] { 0x02, 0x00 }, taken[0].Parameters);
+                    Assert.Equal(F, chest.MapEventProgramId);
+                    Assert.Equal("slide-in", box.Phase);
+                    ObserveMenu(open: true);
+                    AssertWorldActors();
+
+                    int frozenAt = arc.Trace.Count;
+                    int firstGlyph = 0;
+                    for (int elapsed = 0; elapsed < typingBudget && !box.IsTypingDone; elapsed++)
+                    {
+                        int beforeGlyphs = box.GlyphCount;
+                        MenuFrame(0);
+                        Assert.Equal(frozenAt, arc.Trace.Count);
+                        Assert.Contains(box.Phase, new[] { "slide-in", "typing", "scroll-wait", "scroll", "typed" });
+                        Assert.Equal(box.IsTypingDone, box.IsWaitingForPress);
+                        Assert.InRange(box.GlyphCount - beforeGlyphs, 0, 1);
+                        if (firstGlyph == 0 && box.GlyphCount > 0)
+                            firstGlyph = arc.Frame;
+                    }
+                    Assert.True(box.IsTypingDone && box.IsWaitingForPress);
+                    Assert.Equal(glyphs, box.GlyphCount);
+                    int ready = arc.Frame;
+                    MenuFrame(PadState.Square);
+                    int closeEdge = arc.Frame;
+                    Assert.Equal("typed", box.Phase);
+                    Assert.Equal(frozenAt, arc.Trace.Count);
+                    MenuFrame(0);
+                    int slideOut = arc.Frame;
+                    Assert.Equal("slide-out", box.Phase);
+                    Assert.Equal(frozenAt, arc.Trace.Count);
+                    for (int slide = 1; slide <= slideTicks; slide++)
+                    {
+                        int tick = arc.Frame, slideWaitStart = waits.Count;
+                        articleReads.Clear();
+                        supportReads.Clear();
+                        MenuFrame(0, closes: slide == slideTicks);
+                        Assert.Equal(slide == slideTicks ? "closed" : "slide-out", box.Phase);
+                        if (slide == slideTicks)
+                            CheckActiveTrace(tick, frozenAt, slideWaitStart);
+                        else
+                            Assert.Equal(frozenAt, arc.Trace.Count);
+                        AssertWorldActors();
+                    }
+                    int closed = arc.Frame;
+                    Assert.Equal((128, 147, 295, 296, 297, 315), (takeTick + 1, firstGlyph, ready, closeEdge, slideOut, closed));
+                    Assert.InRange(closed - takeTick, 1, dialogueBudget);
+                    Assert.Equal(0u, hero.CurrentAnimationId);
+                    AssertStopped();
+                    Assert.Same(chest, state.InteractLatchEntity);
+                    Assert.True(retreatLimit == 1 && arc.Frame + retreatLimit <= hardLimit + menuLimit + retreatLimit);
+                    Step(PadState.Down, south, 0, retreat, retreat: true);
+                    Assert.Equal((closed + retreatLimit, laneX, flushY + retreat, retreat, 0u), (arc.Frame, X(), Y(), Separation(), state.PlayerControlFlags));
+                    Assert.Equal((53248, 106496, 53248), (hero.ForceY, hero.TargetForceY, hero.FinalForceY));
+                    Assert.Null(state.InteractLatchEntity);
+                    Assert.Single(arc.Trace, step => step.Slot == F && step.Opcode == 0x0D);
+                    Assert.Equal(2, arc.Trace.Count(step => step.Slot == F));
+                    Assert.Equal((3725, 320), (arc.Trace.Count, arc.SkippedOrExceeded.Count()));
+                    output.WriteLine($"F at tick {takeTick}, first glyph {firstGlyph}, ready {ready}, close edge {closeEdge}, "
+                        + $"slide-out {slideOut}, closed {closed}, latch released {arc.Frame}; remaining gap {Separation()}, "
+                        + $"trace {arc.Trace.Count}, skipped B2 {arc.SkippedOrExceeded.Count()}.");
+
+                    void RecordTake(EventTraceRecord entry)
+                    {
+                        if (entry.ProgramSlot != F)
+                            return;
+                        Assert.Equal(takeTick, arc.Frame);
+                        Assert.Same(chest, state.InteractLatchEntity);
+                        Assert.Equal(F, chest.MapEventProgramId);
+                        taken.Add((entry.CodeIndex, entry.Size, entry.Parameters));
+                    }
+
+                    void MenuFrame(uint pad, bool closes = false)
+                    {
+                        int tick = arc.Frame;
+                        VerifyReadInputs(2, atAnchor: false);
+                        Assert.InRange(tick - takeTick, 1, dialogueBudget - 1);
+                        if (pad == 0)
+                            arc.OneFrame(0.02f);
+                        else
+                            arc.Press(pad);
+                        CheckPad(tick, pad);
+                        ObserveMenu(!closes);
+                        if (!closes)
+                            AssertWorldActors();
+                    }
+
+                    void ObserveMenu(bool open)
+                    {
+                        AssertUnchangedState(menu: open, taken: true, latch: chest);
+                        AssertPose(laneX, flushY);
+                        Assert.Equal((north, north, 0u, 0u), (hero.CurrentDirection, hero.TargetDirection,
+                            hero.CombinedVramFlagsAND, hero.CombinedVramFlagsOR));
+                        Assert.Equal(chestFacing, (chest.CurrentDirection, chest.TargetDirection));
+                        Assert.Equal((2u, 2u), (chest.CurrentAnimationId, chest.TargetAnimationId));
+                        Assert.True(ScreenFadeDirector.Instance.IsSettled);
+                        Assert.Null(controller.LastContact.H1Obstacle);
+                        Assert.Null(controller.LastContact.H2Obstacle);
+                        Assert.Equal((chest.PosX, chest.PosY, chest.PosZ, chest.Index2),
+                            (state.InteractLatchEntityX, state.InteractLatchEntityY, state.InteractLatchEntityZ, state.InteractLatchFacing));
+                        Assert.Equal((hero.PosX, hero.PosY, hero.PosZ, north),
+                            (state.InteractLatchPlayerX, state.InteractLatchPlayerY, state.InteractLatchPlayerZ, state.InteractLatchDirection));
+                        Assert.False(dialogue.IsAwaitingChoice);
+                        if (open)
+                        {
+                            Assert.Equal((1, 0, 3), (dialogue.PageCountForTests, dialogue.PageIndexForTests, dialogue.CloseMaskForTests));
+                            Assert.True(expectedPage == dialogue.CurrentLineForTests?.Text, "Unexpected page for Shared_S002.");
+                            Assert.Empty(dialogue.ChoicesForTests);
+                        }
+                    }
+                }
 
                 void WalkLeg(uint pad, uint direction, double target, double speed, bool brake)
                 {
@@ -460,37 +651,38 @@ public sealed class Inoa298NorthArrivalQualificationTests(ITestOutputHelper outp
                     output.WriteLine($"Pivot frame {arc.Frame}: ({X()}, {Y()}, {z}), all horizontal forces zero.");
                 }
 
-                double Step(uint pad, uint direction, double dx, double dy)
+                double Step(uint pad, uint direction, double dx, double dy, double? contactY = null, bool retreat = false)
                 {
                     VerifyReadInputs(2, atAnchor: false);
                     int tick = arc.Frame;
-                    Assert.True(tick < hardLimit);
+                    Assert.True(tick < (retreat ? hardLimit + menuLimit + retreatLimit : hardLimit));
                     int start = arc.Trace.Count, waitStart = waits.Count;
                     double nextX = X() + dx, nextY = Y() + dy;
-                    Assert.False(probe.TryFindObstacle(arc.HeroEntity, new Vector3((float)nextX, (float)nextY, z), out _),
-                        $"Contact predicted before frame {tick + 1} at ({nextX},{nextY}).");
+                    Assert.Equal(contactY.HasValue, probe.TryFindObstacle(arc.HeroEntity, new Vector3((float)nextX, (float)nextY, z), out var obstacle));
+                    if (contactY.HasValue)
+                        Assert.Same(chest.OwnerEntity, obstacle);
+                    double actualY = contactY - Y() ?? dy;
                     articleReads.Clear();
                     supportReads.Clear();
-                    arc.OneFrame(0.02f);
+                    if (retreat)
+                        arc.Press(pad);
+                    else
+                        arc.OneFrame(0.02f);
                     var motion = controller.LastContact;
                     output.WriteLine($"Frame {arc.Frame}, pad {pad:X}: ({X()}, {Y()}), requested ({motion.RequestedH1Amount}, {motion.RequestedH2Amount}), "
                         + $"actual ({motion.ActualH1Amount}, {motion.ActualH2Amount}), force ({hero.ForceX}, {hero.ForceY}), "
                         + $"ground {hero.CombinedVramFlagsAND:X}/{hero.CombinedVramFlagsOR:X}.");
-                    AssertUnchangedState();
-                    Assert.Equal((tick + 1, passes + tick + 1, pad, pad & ~previousPad, previousPad & ~pad), (arc.Frame,
-                        dialogue.PassCountForTests, state.TickPad.ButtonsHold, state.TickPad.ButtonsJustPressed, state.TickPad.ButtonsReleased));
-                    previousPad = pad;
-                    Assert.Equal((dx, dx, dy, dy),
-                        (motion.RequestedH1Amount, motion.ActualH1Amount, motion.RequestedH2Amount, motion.ActualH2Amount));
-                    Assert.Equal((nextX, nextY, z * one, 0, blocks, slides), (X(), Y(), hero.PosZ, hero.ForceAdjusted, hero.EntityBlockCount, hero.SlideCount));
-                    Assert.Equal(((int)(nextX / 24), (int)(nextY / 16), height), (hero.TileX, hero.TileY, hero.TileZ));
-                    Assert.Equal((nextX - 10, nextY - 7, (double)z, nextX + 11, nextY + 8, z + 32d), Bounds(hero));
-                    Assert.Equal((mask, 3f), (controller.Settings.WalkabilityMask, controller.Settings.StepHeight));
+                    CheckPad(tick, pad);
+                    AssertUnchangedState(contact: contactY.HasValue ? chest : null, taken: retreat);
+                    Assert.Equal((dx, dx, dy, actualY, false, contactY.HasValue), (motion.RequestedH1Amount, motion.ActualH1Amount,
+                        motion.RequestedH2Amount, motion.ActualH2Amount, motion.H1Curtailed, motion.H2Curtailed));
+                    Assert.Null(motion.H1Obstacle);
+                    Assert.Same(contactY.HasValue ? chest.OwnerEntity : null, motion.H2Obstacle);
+                    if (contactY.HasValue)
+                        blocks++;
+                    AssertPose(nextX, contactY ?? nextY);
                     Assert.Equal((direction, direction, pad == 0 ? 0u : 1u, pad == 0 ? 0u : 1u),
                         (hero.CurrentDirection, hero.TargetDirection, hero.CurrentAnimationId, hero.TargetAnimationId));
-                    Assert.Equal((1, z * one, true, Vector3.UnitZ, heroFlags),
-                        (hero.IsOnGround, hero.FloorHeight, controller.IsGrounded, controller.GroundNormal, hero.Flags));
-                    Assert.Null(hero.PlatformEntity);
                     var actualFloor = (hero.CombinedVramFlagsAND, hero.CombinedVramFlagsOR);
                     Assert.True((actualFloor.Item2 & ~floorBit) == 0 && (actualFloor.Item1 & ~actualFloor.Item2) == 0);
                     if (actualFloor != floor)
@@ -501,9 +693,25 @@ public sealed class Inoa298NorthArrivalQualificationTests(ITestOutputHelper outp
                     if (hero.TileY < row - 1)
                         Assert.Equal((0u, 0u), floor);
 
+                    CheckActiveTrace(tick, start, waitStart);
+                    AssertWorldActors();
+                    return Math.Abs(dx == 0 ? motion.ActualH2Amount : motion.ActualH1Amount);
+                }
+
+                void CheckPad(int tick, uint pad)
+                {
+                    Assert.Equal((tick + 1, passes + tick + 1, pad, pad & ~previousPad, previousPad & ~pad), (arc.Frame,
+                        dialogue.PassCountForTests, state.TickPad.ButtonsHold, state.TickPad.ButtonsJustPressed, state.TickPad.ButtonsReleased));
+                    previousPad = pad;
+                }
+
+                void CheckActiveTrace(int tick, int start, int waitStart, bool fTake = false)
+                {
                     var steps = arc.Trace.Skip(start).ToArray();
-                    bool resumes = (tick & 1) == 0;
-                    var expected = resumes ? resumedTrace : suspendedTrace;
+                    bool resumes = ((activeTicks + movementStart) & 1) == 0;
+                    (int Slot, int Root, int Pc, int Op, EventTraceKind Kind)[] loop = resumes ? resumedTrace : suspendedTrace;
+                    IEnumerable<(int Slot, int Root, int Pc, int Op, EventTraceKind Kind)> expected = fTake
+                        ? [.. loop, (F, chestPc, chestPc, 0x0D, I), (F, chestPc, chestPc + 3, 0xFF, End)] : loop;
                     Assert.True(steps.Select(step => (step.Slot, step.ProgramStart, step.Pc, step.Opcode, step.Kind)).SequenceEqual(expected),
                         $"First loop change at trace tick {tick}: {string.Join("; ", steps.Select(step => $"{step.Slot}:{step.ProgramStart}/{step.Pc}:{step.Opcode:X2}:{step.Kind}"))}.");
                     Assert.All(steps, step => Assert.Equal(tick, step.Frame));
@@ -511,8 +719,23 @@ public sealed class Inoa298NorthArrivalQualificationTests(ITestOutputHelper outp
                     Assert.Empty(supportReads);
                     Assert.Equal(resumes ? waitRoots.SelectMany(pc => new[] { (pc, 2, pc, 2, 0), (pc, 0, pc, 0, 0) })
                         : waitRoots.Select(pc => (pc, 0, pc, 1, 0)), waits.Skip(waitStart));
-                    int extra = arc.Frame - movementStart;
-                    Assert.Equal((5 + 5 * extra, 4 + 2 * extra, 2 + extra),
+                    activeTicks++;
+                }
+
+                void AssertPose(double x, double y)
+                {
+                    Assert.Equal((x, y, z * one, 0, blocks, slides), (X(), Y(), hero.PosZ, hero.ForceAdjusted, hero.EntityBlockCount, hero.SlideCount));
+                    Assert.Equal(((int)(x / 24), (int)(y / 16), height), (hero.TileX, hero.TileY, hero.TileZ));
+                    Assert.Equal((x - 10, y - 7, (double)z, x + 11, y + 8, z + 32d), Bounds(hero));
+                    Assert.Equal((mask, 3f), (controller.Settings.WalkabilityMask, controller.Settings.StepHeight));
+                    Assert.Equal((1, z * one, true, Vector3.UnitZ, heroFlags),
+                        (hero.IsOnGround, hero.FloorHeight, controller.IsGrounded, controller.GroundNormal, hero.Flags));
+                    Assert.Null(hero.PlatformEntity);
+                }
+
+                void AssertWorldActors()
+                {
+                    Assert.Equal((5 + 5 * activeTicks, 4 + 2 * activeTicks, 2 + activeTicks),
                         (arc.Runner.NativeHandlerRunCounts.GetValueOrDefault((C, 4)),
                             arc.Runner.NativeHandlerRunCounts.GetValueOrDefault((C, 23)), arc.Runner.SaveBookEventRunCount));
                     Assert.Equal(initialVolumes, Actors().ToDictionary(actor => actor.EntityRefId, Bounds));
@@ -525,7 +748,6 @@ public sealed class Inoa298NorthArrivalQualificationTests(ITestOutputHelper outp
                     });
                     Assert.Equal(new[] { southCell }, writes);
                     Assert.Equal((0, 0), SouthCellBits());
-                    return Math.Abs(dx == 0 ? motion.ActualH2Amount : motion.ActualH1Amount);
                 }
 
                 double X() => hero.PosX / (double)one;
@@ -539,7 +761,6 @@ public sealed class Inoa298NorthArrivalQualificationTests(ITestOutputHelper outp
 
             void VerifyReadInputs(int tick, bool atAnchor = true)
             {
-                AssertUnchangedState();
                 Assert.All(inventory, count => Assert.Equal(0, count));
                 Assert.All(state.TemporaryFlags, word => Assert.Equal(0u, word));
                 Assert.Equal((SaveBook.SpriteType, 0, SaveBook.TickCode, 0),
@@ -608,7 +829,7 @@ public sealed class Inoa298NorthArrivalQualificationTests(ITestOutputHelper outp
                 + $"{visitedCells.Count} cells; {stopY - 7 - chestBounds.Y1} px clear of chest.");
         }
 
-        HashSet<(int X, int Y)> ProbeBand(double startX, double startY, double endX, double endY)
+        HashSet<(int X, int Y)> ProbeBand(double startX, double startY, double endX, double endY, EntityScriptProxy? expectedObstacle = null)
         {
             Assert.True(startX == endX || startY == endY);
             double x0 = Math.Min(startX, endX), x1 = Math.Max(startX, endX);
@@ -620,13 +841,18 @@ public sealed class Inoa298NorthArrivalQualificationTests(ITestOutputHelper outp
                 int cx = (int)(rootX / 24), cy = (int)(rootY / 16);
                 Assert.Equal(Enumerable.Range(1, 8), zones.Where(zone => cx >= zone.X1 && cx <= zone.X2
                     && cy >= zone.Y1 && cy <= zone.Y2).Select(zone => zone.Id));
-                Assert.False(probe.TryFindObstacle(arc.HeroEntity, new Vector3((float)rootX, (float)rootY, z), out _));
+                if (probe.TryFindObstacle(arc.HeroEntity, new Vector3((float)rootX, (float)rootY, z), out var obstacle))
+                    Assert.Same(expectedObstacle?.OwnerEntity, obstacle);
             }
             var body = Bounds(hero);
             double left = x0 + body.X0 - hero.PosX / (double)one, right = x1 + body.X1 - hero.PosX / (double)one;
             double top = y0 + body.Y0 - hero.PosY / (double)one, bottom = y1 + body.Y1 - hero.PosY / (double)one;
-            Assert.DoesNotContain(Actors().Select(Bounds), other => other.X0 < right && other.X1 > left && other.Y0 < bottom
-                && other.Y1 > top && other.Z0 < body.Z1 && other.Z1 > body.Z0);
+            var overlaps = Actors().Where(actor =>
+            {
+                var other = Bounds(actor);
+                return other.X0 < right && other.X1 > left && other.Y0 < bottom && other.Y1 > top && other.Z0 < body.Z1 && other.Z1 > body.Z0;
+            });
+            Assert.Equal(expectedObstacle == null ? [] : new[] { expectedObstacle }, overlaps);
             var visitedCells = new HashSet<(int X, int Y)>();
             for (int x = (int)Math.Floor(left); x < right; x++)
             for (int y = (int)Math.Floor(top); y < bottom; y++)
@@ -684,21 +910,21 @@ public sealed class Inoa298NorthArrivalQualificationTests(ITestOutputHelper outp
             Assert.False(probe.TryFindObstacle(arc.HeroEntity, new Vector3(hero.PosX / (float)one, hero.PosY / (float)one, z), out _));
         }
 
-        void AssertUnchangedState()
+        void AssertUnchangedState(EntityScriptProxy? contact = null, bool menu = false, bool taken = false, EntityScriptProxy? latch = null)
         {
             Assert.Equal(departure.GameFlags, state.GameFlags);
             Assert.Equal(departure.TemporaryFlags, state.TemporaryFlags);
             Assert.Equal(departure.MapTable, state.MapIdToInternalMapIndexTable);
             Assert.Equal(inventory, state.NumberOfItems);
             Assert.Equal(portals, host.Portals.Select(p => p.Flags));
-            Assert.Equal((0u, false, false, false, false, opens), (state.PlayerControlFlags, state.IsWarpDisabled, warp.HasPendingArrival,
-                warp.IsTransitionInProgress, dialogue.IsOpen, dialogue.OpenSerial));
+            Assert.Equal((menu ? Alundra.Session.GameState.PlayerControlBits.MenuOpen : 0u, false, false, false, menu, opens + (taken ? 1 : 0)),
+                (state.PlayerControlFlags, state.IsWarpDisabled, warp.HasPendingArrival, warp.IsTransitionInProgress, dialogue.IsOpen, dialogue.OpenSerial));
             Assert.Null(warp.PendingWorldPathForTests);
             Assert.Null(SaveGameDirectorTestSupport.GetPendingWorldToLoad(world.Game!.GameManager));
-            Assert.Null(state.InteractLatchEntity);
+            Assert.Same(latch, state.InteractLatchEntity);
             Assert.Null(host.ActiveCollisionEntity);
             Assert.Null(hero.CarriedEntity);
-            Assert.Null(hero.XCollisionEntity);
+            Assert.Same(contact, hero.XCollisionEntity);
             Assert.Same(hero, arc.Proxy.EntityFollowedByCamera);
             Assert.Empty(effects.ActiveSlots);
             Assert.Equal(audio, AudioState());

@@ -1975,6 +1975,13 @@ Faire du `.yarn` la seule source d'auteur des dialogues et remplacer les événe
 - Relever pivots, forces, séparation, ordre et premier écart des boucles, acteurs, sol et mutations. Aucun pas de plus, contact, Carré/F, autre route, changement de production, activation, vrai chargement, lancement du jeu ni push.
 - Validation : pivots naturels à `(132;216,375;16)` et `(180,75;216,375;16)`, rangée 14 vérifiée avant Droite ; arrêt image 124 à `4,1875` px du coffre, sans contact. Les boucles alternent sans nouvel embranchement, 300 `B2` sautés à zéro restent visibles. Build et 402 tests ciblés réussis ; 14/28 références 297/298 sans diagnostic. Chargement réel, coffre et recette en jeu hors preuve. [Mesures et limites](../../docs/event-entry-census.md#t22247--trajet-au-pad-jusquavant-le-coffre-2989).
 
+#### 🧪 T2.2.248 — Qualifier le coffre 298/9 en legacy jusqu'au recul
+
+- Départ `44031c57`. Préserver les quatre bancs autonomes et rejouer jusqu'à l'image 124. Sonder la dernière bande puis au plus trois Haut, jusqu'au premier contact exclusif ou à la première divergence.
+- Depuis ce seul contact, mesurer un front Carré, la prise F legacy, son identité, mode et rotation, la fermeture sur pages prêtes et le premier recul qui libère le latch. Borner le dialogue par ses métadonnées et le recul avant le pad.
+- Relever l'ordre B/C/F et les états de boutique, héros, coffre et scène. Aucun port, capture temporaire, autre trajet, vrai chargement, audio supposé, changement de production, lancement du jeu ni push.
+- Validation : contact exclusif image 127, Carré image 128 avec B → C → F `@1652/@1655` et menu `Shared_S002`, fermeture image 315, premier Bas et libération du latch image 316 à `0,8125` px. Build et 403 tests ciblés réussis ; 14/28 références 297/298 sans diagnostic. Recette en jeu hors preuve. [Mesures et limites](../../docs/event-entry-census.md#t22248--contact-et-recul-du-coffre-legacy-2989).
+
 ### ⏳ T2.3 — Porter les comportements IA restants par famille
 
 - Objectif : remplacer la part d'IA qui dépend encore des programmes PSX, sans réécrire les handlers natifs qui conviennent.

@@ -15273,6 +15273,80 @@ restent distincts. Aucune activation.
 interaction avec 298/9, autres routes, achat, rendu, audio,
 revisite et sauvegarde.
 
+## T2.2.248 : contact et recul du coffre legacy 298/9
+
+Cinquième banc autonome :
+`Inoa298NorthArrivalQualificationTests.Map298ReconstructedNorthArrivalClosesTheLegacyChestMenuAndStopsAtFirstLatchRelease`.
+Les quatre bornes précédentes restent indépendantes. L'arrivée
+reste reconstruite dans un autre `ArcRun` à partir de la demande
+mesurée de 297/0 ; ni transfert ni compensation des compteurs
+3, 35, 51. Le trajet rejoue la pose de l'image 124 à l'identique.
+
+**Derniers Haut.** À `X180,75`, la bande du mouvement demandé
+couvre `(7,7..9)` : appui Z16, masque `0x10041`, AND/OR à `0/0`,
+aucun portail et seul le volume de 298/9 sur le balayage. Après
+deux pas de `−1,625` px, les images 125 et 126 sont à
+`Y137,5625` et `Y135,9375`. Le troisième pas est écrêté à
+`−0,9375` : contact exclusif à l'image 127, pose
+`(180,75;135;16)`, faces jointives à Y128, une collision et
+aucune pénétration. La force Y reste `−106496` en 16.16 ;
+contrôle `0x00`, aucun F ni latch à cette image. Haut est relâché.
+
+**Un seul front Carré.** Tick de trace 127, image 128 :
+les B suspendent les cinq `37 01`, puis suivent les B sud
+et les deux C `31/00`, puis seulement le F. Entité 9,
+sprite 227, `Contents=0`, octet F `0x88` (case 8) :
+`0D 02 00 @1652` ouvre `Shared_S002` en mode menu (`0x00`),
+`FF @1655` termine. Aucun autre F. Le signal de contact est
+consommé, le latch porte le coffre, son numéro de série, les
+deux poses et la direction nord du héros. Le coffre reste au
+sud `0x00`, animation 2 ; le programme F ne contient aucune
+rotation, et `A @108` ne fait que sélectionner l'animation 2.
+Le décalage X mesuré est de `0,75` px, mais la direction
+quantifiée vers le héros reste `0x00` : cette observation ne
+distingue pas à elle seule une rotation.
+
+**Fermeture bornée à 50 Hz.** Une seule page, sans choix,
+38 jetons, 37 glyphes, aucun saut de ligne. Budget par
+métadonnées : `18 + (38+1)×4 + (0+1)×18 = 192` ticks de
+glissement entrant, frappe et marge de défilement, puis
+ouverture, deux ticks de front/relâchement et 18 de glissement
+sortant, soit au plus 213 ticks. Premier glyphe image 147,
+page prête 295, front Carré 296, glissement sortant 297,
+fermée 315. La scène reste à la pose de contact sans force
+à la fermeture. Le contrôle menu est `0x08` et le masque de
+fermeture vaut 3 ; aucun tick B/C pendant l'ouverture du menu
+après sa prise, reprise B puis C au tick de trace 314 sur
+l'image de fermeture. Le latch est encore présent à l'image 315.
+
+**Premier Bas uniquement.** Depuis les forces nulles, la rampe
+mesurée et la bande libre `(7,8)` bornent le recul à un tick :
+image 316, `(180,75;135,8125;16)`, face sud, séparation
+`0,8125` px, forces Y brute/cible/finale `53248/106496/53248`
+en 16.16. Appui conservé, collision et latch absents, contrôle
+`0x00`. La phase B suspendue avec ses C se poursuit ; pas de
+nouveau F ni de tick suivant.
+
+Le parcours complet sur 298 trace 3 725 instructions locales
+dont 320 `B2` sautés avec `Result=0` et groupe `0x8B` vide.
+Les `07` restent faux, `8D` non exécuté ; les prédicats sud et
+`T8000/T8001` ne changent pas. Les douze volumes, les relais C4,
+C23 et C72 au repos et l'unique notification cellule `(5,46)`
+sans changement de bits restent vérifiés. Inventaire, flags
+permanents et temporaires, table des cartes, flags de portails,
+caméra suivie, slots d'effets et état BGM restent stables.
+Aucune demande de transition ni de chargement en destination.
+
+Build et **403 tests ciblés réussis**, incluant 297/298,
+les permanents 249/6, 253/7, 302/9, 372/8 et les exclusions
+10/116, 242/4, 298/9, 331/116, 358/12. Census 297/298 :
+14/28 références sans diagnostic, 0/7 sites statiques non
+prouvés. Le coffre 298/9 reste exclu du port natif.
+
+**🧪 Hors preuve :** recette en jeu, chargement réel, rendu,
+audio, activation/différentiel natif, autre route, achat,
+nouvelle ouverture, revisite et sauvegarde.
+
 ## Reproduire sans publier le rapport brut
 
 Dans PowerShell, depuis le dépôt, désigner l’export autorisé. Les
