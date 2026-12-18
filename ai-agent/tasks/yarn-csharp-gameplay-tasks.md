@@ -1961,6 +1961,13 @@ Faire du `.yarn` la seule source d'auteur des dialogues et remplacer les événe
 - Au plus un neutre, jusqu'aux suspensions naturelles du tick ; relever l'ordre, les acteurs, les volumes, le contrôle, les dialogues et les mutations. Aucun pas vers le coffre, autre branche ou chargement réel. Build, sélection ciblée et un commit sans changement de production ni push.
 - Validation : un neutre à `(132;296;16)`, Idle au nord ; 32 instructions B/A sans lecture des trois compteurs non hérités, naissances 8 puis 6 et une notification de cellule sans changement de bits. Build et 400 tests ciblés réussis ; 28 références sur 298 sans diagnostic. Vrai chargement, suite de la boutique et recette en jeu hors preuve. [Mesures et limites](../../docs/event-entry-census.md#t22245--un-seul-neutre-à-larrivée-nord-reconstruite-sur-298).
 
+#### 🧪 T2.2.246 — Borner la reprise des attentes à l'ancre nord de 298
+
+- Départ `a3376136`. Préserver les deux bancs autonomes et rejouer le premier neutre à l'identique. Décoder les sorties des cinq `37 01`, les tests d'acteurs et d'appui, `B2` et les relais C locaux/sprite avant tout tick supplémentaire.
+- Au plus deux neutres sans déplacement jusqu'à la première reprise prouvée, ou arrêt plus tôt sur dépendance non reconstruite ou événement inattendu. Relever trace, acteurs, volumes, contrôle, dialogues et mutations. Si le contrôle est libre, borner une seule route nord sur sondes, sans pad directionnel ni contact.
+- Build et sélection ciblée, census et un commit ; pas d'activation, de changement de production, de chargement réel, de lancement du jeu ni de push.
+- Validation : deux neutres supplémentaires, premier relais C local vers C4 puis reprise des cinq attentes au neutre 3. Cinq `B2` sautés avec `Result=0` et groupe porté vide ; aucune nouvelle branche de dialogue. Une route sondée sur 13 cellules jusqu'à 5 px du coffre, sans déplacement ni contact. Build et 401 tests ciblés réussis ; 14/28 références sur 297/298 sans diagnostic. Trajet en jeu et branches ultérieures hors preuve. [Mesures et limites](../../docs/event-entry-census.md#t22246--première-reprise-des-attentes-sur-298).
+
 ### ⏳ T2.3 — Porter les comportements IA restants par famille
 
 - Objectif : remplacer la part d'IA qui dépend encore des programmes PSX, sans réécrire les handlers natifs qui conviennent.

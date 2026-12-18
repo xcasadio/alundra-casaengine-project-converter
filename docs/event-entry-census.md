@@ -15079,7 +15079,7 @@ sont hors zone. Les huit autres couvrent l'ancre :
 
 | Racine | Dépendance bornée et limite |
 |---|---|
-| `/1..4 B:130..133 @196/320/448/576` | `37 01` suspend avant les `07` sur les records 3/4/5/6 dans `(3,7)..(41,43)`, puis `8D` compare leur Z à leur hauteur de terrain + 1. Les relais `T81F4/T8064`, verrous et choix de T2.2.190 sont donc hors tick. |
+| `/1..4 B:130..133 @196/320/448/576` | `37 01` suspend avant les `07` sur les records 3/4/5/6 dans `X=3..7, Y=41..43, Z=2`, puis `8D` compare leur Z à leur hauteur de terrain + 1 unité fixe. Les relais `T81F4/T8064`, verrous et choix de T2.2.190 sont donc hors tick. |
 | `/5 B:134 @724` | Même attente avant `B2`, le test de l'article porté par identité d'entité, pas un compteur d'inventaire. La suite lit la zone et l'état du sol au sud, `T8190/T81F4`, `ForceAdjusted`, le Bas et les flags de progression `G00C9..G00E0` et `G0586/G0587`. Aucune de ces branches n'est jouée. |
 | `/6 B:135 @1248`, `/8 B:137 @1300` | Les seuls flags lus au premier tick sont `G0587` et `G02C4`, tous deux clairs dans la source et à l'adoption : `30`, puis naissance de 8 ou 6 par `2D`, puis `FF`. |
 | `/7 B:136 @1256` | `55` efface les bits de marche `0x04` et de propriété `0x80` de `(5,46)`, puis `00 @1261` suspend avant les tests du sud. Une notification cellule (`index 2397`) ; marche et propriété étaient déjà à zéro et y restent. Pas de mutation de portail. |
@@ -15132,6 +15132,77 @@ ne sont pas validés par ce tick. Aucune activation.
 **🧪 Hors preuve :** consommation réelle de la transition,
 deuxième tick et branches de boutique, approche et interaction
 avec 298/9, audio audible, rendu, revisite et sauvegarde.
+
+## T2.2.246 : première reprise des attentes sur 298
+
+Le banc `Map298ReconstructedNorthArrivalStopsAtTheFirstWaitResumption`
+réutilise le même rejeu que T2.2.245. Les deux bancs autonomes restent
+à leur borne : première demande sur 297 et premier neutre sur 298.
+Le nouveau banc exige les 32 premières instructions B/A, les
+naissances 8 puis 6 et la seule notification cellule, sans changement
+de bits, avant d'autoriser un neutre supplémentaire.
+
+**Lectures avant la reprise.** Les cinq `37 01` mémorisent le
+PC et le compteur 0 au neutre 1 (tick 0). Le neutre 2 monte
+le compteur à 1 sans avancer ; le neutre 3 rend une avance
+de 2. Les recherches `07` visent les records 3/4/5/6, aux
+tuiles `(10,39,2)/(12,39,2)/(14,41,2)/(14,43,2)` :
+aucun dans la boîte inclusive `X=3..7, Y=41..43, Z=2`.
+Ils sont à Z32 sur un terrain Z32, mais les `8D @209/333/461/589`
+et le verrou suivant ne sont jamais atteints. L'article 8
+est à `(8,39,2)`, avec le même appui. Les lectures `70` des
+cinq articles donnent 1. Aucun n'est sur une autre entité.
+
+`B2` compare le record ciblé au groupe `0x8B` des entités hors
+joueur avec un support d'entité. Ce groupe est **vide**, le héros
+ne porte rien, et le `Result` de `B @724` est déjà nul pendant
+l'attente. La DLL **saute** `B2` sans écrire `Result` : le zéro
+mesuré correspond ici au résultat du test d'identité sur
+groupe vide, mais ne valide ni le portage de `B2` ni le cas où
+un article est porté. `T8000/T8001`, `T8190/T81F4` et les
+autres flags restent clairs, et `(5,18,1)` est hors de la
+porte sud `(5,46,1)`. Aucune de ces lectures n'utilise les
+compteurs 3, 35 et 51 non hérités.
+
+| Échantillon | Ordre et effets naturels |
+|---|---|
+| Neutre 2, **43 instructions locales** | B : cinq `37` immobiles, puis `FF @1255`, `30/3B/04/00 @1262/1267/1274/1261` (flag et zone sud faux), `FF @1307`. C : `00 @1564` (1) puis `00 @1588` (2). Pour 3, 4, 5, 8 puis 6, `62/70/03/41/40/FF @1540/1544/1545/1556/1559/1562` : pose des bits d'acteur `0x0380`, branche au sol, pose de C sprite 4 et effacement du C local. Ni la voie sonore `@1548/@1553` ni l'attente de contact `@1552` ne sont prises. |
+| Neutre 3, **42 instructions locales**, arrêt | Pour chacun de `p=196/320/448/576`, `37 @p`, `07 @p+2` (faux), `04 @p+10`, retour et suspension `37 @p`. `B @724` reprend : cinq `B2` **sautés** à `@726/732/738/744/750`, chacun suivi d'un `03` non pris (le record 5 est testé deux fois). `06 @756` efface `T8190` déjà clair ; `3B @759` est faux, `03 @766` ne saute pas et `02 @769` réarme `37 @724`. Les fins et la boucle sud repassent comme au neutre 2. `31 @1565/@1589` lit les relais `T8000/T8001` clairs et revient aux `00 @1564/@1588` ; aucun dialogue ni choix. |
+
+Pas de nouvel A ou F. À chacun des deux neutres, les records
+10/11 exécutent C23 sans effet (pas de support d'entité) et le
+livre 7 exécute C72 à l'état 0 (repos). Au neutre 3, les cinq
+articles invoquent chacun C4 natif après leur relais, sans
+effet : animation cible 0, aucun support d'entité. Les douze
+acteurs, volumes et poses restent stables. Aucun changement de
+cellule après la notification initiale, de flag de jeu,
+d'inventaire, de portail, d'effet ou d'état BGM. Le héros reste
+à `(132;296;16)`, Idle nord, contrôle `0x00`, caméra sur le héros,
+sans latch, boîte ni demande de transition.
+
+**Une route sondée, pas jouée.** Aux volumes du neutre 3, les
+sondes balayent `(132;296) → (132;216) → (180;216) → (180;140)`
+à Z16. Les 13 cellules sous l'empreinte sont `(5,14..18)`,
+`(5..7,13)` et `(7,8..12)` : marche 0, pente `0x04`, normale
+`+Z`, aucune pile de mur, masque `0x10041`, marche de 3 px.
+Seul `(5,18)` porte le bit de portail et le retour 298/0, qui
+exige Bas et l'orientation sud ; les cinq autres portails
+sont hors empreinte. Seuls les huit B globaux couvrent les
+centres sondés. Aucun volume n'intersecte l'empreinte, la
+sonde d'obstacle reste libre et la dernière empreinte est à
+5 px du coffre 9. C'est une borne spatiale à cet instant,
+pas une preuve que les B/acteurs restent dans cet état sur un
+trajet joué. Aucun pad directionnel ni contact n'est émis.
+
+Build et **401 tests ciblés réussis**, incluant 297/298,
+249/6, 253/7, 302/9, 372/8 et les cinq exclusions. Census :
+14 références sur 297 et 28 sur 298, sans diagnostic de
+compagnon ni de balayage. Sept sites de 298 restent non
+prouvés au relevé statique. Aucune activation.
+
+**🧪 Hors preuve :** vraie transition, trajet au pad, contact
+et F du coffre, reprise ultérieure, autres branches de
+boutique, `B2` non vide, rendu, audio et sauvegarde.
 
 ## Reproduire sans publier le rapport brut
 

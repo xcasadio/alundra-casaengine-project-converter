@@ -3,6 +3,7 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
+using Alundra.Ai.Objects;
 using Alundra.Audio;
 using Alundra.Cells;
 using Alundra.Dialogues;
@@ -28,10 +29,15 @@ namespace Alundra.Tests.Arcs;
 public sealed class Inoa298NorthArrivalQualificationTests(ITestOutputHelper output)
 {
     [Fact]
-    public void Map298ReconstructedNorthArrivalStopsAfterOneNeutralTick()
+    public void Map298ReconstructedNorthArrivalStopsAfterOneNeutralTick() => Replay(measureResumption: false);
+
+    [Fact]
+    public void Map298ReconstructedNorthArrivalStopsAtTheFirstWaitResumption() => Replay(measureResumption: true);
+
+    private void Replay(bool measureResumption)
     {
         const int one = 1 << 16, column = 5, row = 18, height = 1, z = height * 16;
-        const int A = ScriptHelper.ProgramALoad, B = ScriptHelper.ProgramBMap;
+        const int A = ScriptHelper.ProgramALoad, B = ScriptHelper.ProgramBMap, C = ScriptHelper.ProgramCTick;
         const uint north = 0x10, mask = 0x10041, floorBit = 0x8000;
         const string folder = "Inoa (inner, destroyed)-298";
         var departure = Inoa297PortalQualificationTests.MeasureNorthDeparture(output);
@@ -62,7 +68,7 @@ public sealed class Inoa298NorthArrivalQualificationTests(ITestOutputHelper outp
         AssertCode(1588, 0x00, 0x31, 1, 0x80, 0xFF, 0xFF);
 
         using var arc = new ArcRun(new ArcSpec("Inoa298-NorthArrival", "Inoa", folder, [],
-            0, 0, 0, 1, RealController: true, Prefabs: true, Arrival: departure.Arrival),
+            0, 0, 0, measureResumption ? 3 : 1, RealController: true, Prefabs: true, Arrival: departure.Arrival),
             beforeInitialize: world =>
                 world.Game!.AssetContentManager.RegisterAssetLoader(typeof(TileSetData), new AssetLoader<TileSetData>()),
             exportRoot: export);
@@ -149,14 +155,14 @@ public sealed class Inoa298NorthArrivalQualificationTests(ITestOutputHelper outp
         }
 
         // The adopted actors and the two scripted births pick A while Loaded; their C slots are not picked yet.
-        var waits = new List<(int Pc, int Advance, int ResumePc)>();
+        var waits = new List<(int Pc, int Advance, int ResumePc, int Counter, int Result)>();
         var births = new List<(int Pc, int Record, EntityStatus Status)>();
         var shifts = new List<int>();
         var xByRecord = bootActors.ToDictionary(actor => actor.EntityRefId, actor => actor.PosX);
         arc.Runner.TraceSink += entry =>
         {
             if (entry.ProgramSlot == B && entry.Opcode == 0x37)
-                waits.Add((entry.CodeIndex, entry.Size, entry.State.Parameters[1]));
+                waits.Add((entry.CodeIndex, entry.Size, entry.State.Parameters[1], entry.State.Parameters[2], entry.State.Result));
         };
         arc.OnInstruction = step =>
         {
@@ -210,7 +216,8 @@ public sealed class Inoa298NorthArrivalQualificationTests(ITestOutputHelper outp
         var chest = Assert.IsType<EntityScriptProxy>(arc.EntityByRecord(9));
         Assert.Equal((168d, 113d, 16d, 191d, 128d, 31d), Bounds(chest));
         Assert.Equal((2u, 2u, 0u, 0u), (chest.CurrentAnimationId, chest.TargetAnimationId, chest.CurrentDirection, chest.TargetDirection));
-        Assert.Equal(new[] { 196, 320, 448, 576, 724 }.Select(pc => (pc, 0, pc)), waits);
+        int[] waitRoots = [196, 320, 448, 576, 724];
+        Assert.Equal(waitRoots.Select(pc => (pc, 0, pc, 0, 0)), waits);
         Assert.Equal((5, 0, 0), (arc.Runner.SpriteEventRunCount, arc.Runner.NativeHandlerRunCount, arc.Runner.SaveBookEventRunCount));
         const EventTraceKind I = EventTraceKind.Implemented, End = EventTraceKind.End, Break = EventTraceKind.Break;
         (int Slot, int Root, int Pc, int Op, EventTraceKind Kind)[] expectedTrace =
@@ -227,6 +234,214 @@ public sealed class Inoa298NorthArrivalQualificationTests(ITestOutputHelper outp
         Assert.Equal(expectedTrace, arc.Trace.Select(step => (step.Slot, step.ProgramStart, step.Pc, step.Opcode, step.Kind)));
         Assert.All(arc.Trace, step => Assert.Equal(0, step.Frame));
         Assert.Empty(arc.SkippedOrExceeded);
+        if (measureResumption)
+            QualifyFirstResumption();
+
+        void QualifyFirstResumption()
+        {
+            AssertCode(726, 0xB2, 3, 0x8B, 0x03, 0xAC, 1, 0xB2, 4, 0x8B, 0x03, 0xA6, 1,
+                0xB2, 5, 0x8B, 0x03, 0xA0, 1, 0xB2, 5, 0x8B, 0x03, 0x9A, 1, 0xB2, 8, 0x8B, 0x03, 0xC2, 1,
+                0x06, 0x90, 0x81, 0x3B, 5, 5, 46, 46, 1, 1, 0x03, 7, 0, 0x02, 0xD3, 0xFF);
+            AssertCode(1262, 0x30, 0xF4, 0x81, 0xFF, 0xFF, 0x3B, 5, 5, 46, 46, 1, 1, 0x04, 0xF3, 0xFF);
+            var articles = new[] { 3, 4, 5, 6, 8 }.Select(id => Assert.IsType<EntityScriptProxy>(arc.EntityByRecord(id))).ToArray();
+            var book = Assert.IsType<EntityScriptProxy>(arc.EntityByRecord(7));
+            var initialVolumes = Actors().ToDictionary(actor => actor.EntityRefId, Bounds);
+            var initialFlags = Actors().ToDictionary(actor => actor.EntityRefId, actor => actor.Flags);
+            var articleReads = new List<(int BRoot, int Pc, int Result, int Advance)>();
+            var supportReads = new List<(int Tick, int Actor, int Pc, int Value)>();
+            const EventTraceKind Skipped = EventTraceKind.UnknownSkipped;
+            (int Slot, int Root, int Pc, int Op, EventTraceKind Kind)[] southAndEnds =
+            [
+                (B, 1248, 1255, 0xFF, End),
+                (B, 1256, 1262, 0x30, I), (B, 1256, 1267, 0x3B, I), (B, 1256, 1274, 0x04, I), (B, 1256, 1261, 0x00, Break),
+                (B, 1300, 1307, 0xFF, End),
+            ];
+            (int Slot, int Root, int Pc, int Op, EventTraceKind Kind)[] secondTrace =
+            [
+                .. waitRoots.Select(pc => (B, pc, pc, 0x37, I)),
+                .. southAndEnds, (C, 1564, 1564, 0x00, Break), (C, 1588, 1588, 0x00, Break),
+                .. Enumerable.Range(0, 5).SelectMany(_ => new[]
+                {
+                    (C, 1540, 1540, 0x62, I), (C, 1540, 1544, 0x70, I), (C, 1540, 1545, 0x03, I),
+                    (C, 1540, 1556, 0x41, I), (C, 1540, 1559, 0x40, I), (C, 1540, 1562, 0xFF, End),
+                }),
+            ];
+            int[] skippedB2Pcs = [726, 732, 738, 744, 750];
+            (int Slot, int Root, int Pc, int Op, EventTraceKind Kind)[] resumedTrace =
+            [
+                .. waitRoots.Take(4).SelectMany(pc => new[]
+                {
+                    (B, pc, pc, 0x37, I), (B, pc, pc + 2, 0x07, I), (B, pc, pc + 10, 0x04, I), (B, pc, pc, 0x37, I),
+                }),
+                (B, 724, 724, 0x37, I),
+                .. skippedB2Pcs.SelectMany(pc => new[] { (B, 724, pc, 0xB2, Skipped), (B, 724, pc + 3, 0x03, I) }),
+                (B, 724, 756, 0x06, I), (B, 724, 759, 0x3B, I), (B, 724, 766, 0x03, I),
+                (B, 724, 769, 0x02, I), (B, 724, 724, 0x37, I),
+                .. southAndEnds,
+                (C, 1564, 1565, 0x31, I), (C, 1564, 1564, 0x00, Break),
+                (C, 1588, 1589, 0x31, I), (C, 1588, 1588, 0x00, Break),
+            ];
+            (int, int, int, int)[] southReads = [(1256, 1262, 0, 5), (1256, 1267, 0, 7), (1256, 1274, 0, -13)];
+            (int, int, int, int)[] resumedReads =
+            [
+                .. waitRoots.Take(4).SelectMany(pc => new[] { (pc, pc + 2, 0, 8), (pc, pc + 10, 0, -10) }),
+                .. skippedB2Pcs.SelectMany(pc => new[] { (724, pc, 0, 3), (724, pc + 3, 0, 3) }),
+                (724, 759, 0, 7), (724, 766, 0, 3), .. southReads,
+            ];
+            arc.Runner.TraceSink += entry =>
+            {
+                if (entry.ProgramSlot == B && entry.Opcode is 0x07 or 0x8D or 0xB2 or 0x3B or 0x30 or 0x03 or 0x04)
+                    articleReads.Add((entry.State.Parameters[0], entry.CodeIndex, entry.State.Result, entry.Size));
+                if (entry.ProgramSlot == C && entry.Opcode is 0x70 or 0x25)
+                {
+                    var article = Assert.Single(articles, actor => ReferenceEquals(actor.EventProgramState, entry.State));
+                    supportReads.Add((arc.Frame, article.EntityRefId, entry.CodeIndex, entry.State.Result));
+                }
+            };
+            for (int tick = 1; tick <= 2; tick++)
+            {
+                VerifyReadInputs(tick);
+                int start = arc.Trace.Count, waitStart = waits.Count;
+                articleReads.Clear();
+                supportReads.Clear();
+                arc.OneFrame(0.02f);
+                Report($"Neutral {tick + 1}", start);
+                output.WriteLine($"Predicates: {string.Join("; ", articleReads)}. C support: {string.Join("; ", supportReads)}.");
+                Assert.Equal((tick + 1, passes + tick + 1, 0u, 0u, 0u), (arc.Frame, dialogue.PassCountForTests,
+                    state.TickPad.ButtonsHold, state.TickPad.ButtonsJustPressed, state.TickPad.ButtonsReleased));
+                var steps = arc.Trace.Skip(start).ToArray();
+                Assert.All(steps, step => Assert.Equal(tick, step.Frame));
+                Assert.Equal(tick == 1 ? secondTrace : resumedTrace,
+                    steps.Select(step => (step.Slot, step.ProgramStart, step.Pc, step.Opcode, step.Kind)));
+                Assert.Equal(tick == 1 ? waitRoots.Select(pc => (pc, 0, pc, 1, 0))
+                    : waitRoots.SelectMany(pc => new[] { (pc, 2, pc, 2, 0), (pc, 0, pc, 0, 0) }), waits.Skip(waitStart));
+                Assert.Equal(tick == 1 ? southReads : resumedReads, articleReads);
+                Assert.Equal(tick == 1 ? new[] { 3, 4, 5, 8, 6 }.Select(id => (1, id, 1544, 1))
+                    : Enumerable.Empty<(int, int, int, int)>(), supportReads);
+                Assert.Equal(2 * tick, arc.Runner.NativeHandlerRunCounts.GetValueOrDefault((C, 23)));
+                Assert.Equal(tick == 1 ? 0 : 5, arc.Runner.NativeHandlerRunCounts.GetValueOrDefault((C, 4)));
+                Assert.Equal((tick == 1 ? 10 : 20, tick == 1 ? 2 : 9, tick),
+                    (arc.Runner.SpriteEventRunCount, arc.Runner.NativeHandlerRunCount, arc.Runner.SaveBookEventRunCount));
+                Assert.Equal(0, SaveBook.ReadState(book));
+                AssertUnchangedState();
+                Assert.Equal(new[] { southCell }, writes);
+                Assert.Equal((0, 0), SouthCellBits());
+                Assert.Equal(actorIds, CollidableIds());
+                Assert.Equal(initialVolumes, Actors().ToDictionary(actor => actor.EntityRefId, Bounds));
+                Assert.All(Actors(), actor =>
+                {
+                    Assert.Equal(EntityStatus.Normal, actor.Status);
+                    Assert.Equal(initialFlags[actor.EntityRefId] | (articles.Contains(actor) ? 0x380u : 0), actor.Flags);
+                    Assert.Null(actor.PlatformEntity);
+                });
+                Assert.Equal((departure.Arrival.PosX, departure.Arrival.PosY, z * one, 0u, 0u, north, north),
+                    (hero.PosX, hero.PosY, hero.PosZ, hero.CurrentAnimationId, hero.TargetAnimationId, hero.CurrentDirection, hero.TargetDirection));
+                Assert.Equal((column, row, height, 1, z * one, floorBit, floorBit),
+                    (hero.TileX, hero.TileY, hero.TileZ, hero.IsOnGround, hero.FloorHeight, hero.CombinedVramFlagsAND, hero.CombinedVramFlagsOR));
+                Assert.True(controller.IsGrounded);
+                AssertAnchorVolume();
+            }
+            ProbeNorthCorridor();
+            Assert.Equal(3, arc.Frame);
+
+            void VerifyReadInputs(int tick)
+            {
+                AssertUnchangedState();
+                Assert.All(inventory, count => Assert.Equal(0, count));
+                Assert.All(state.TemporaryFlags, word => Assert.Equal(0u, word));
+                Assert.Equal((SaveBook.SpriteType, 0, SaveBook.TickCode, 0),
+                    (book.SpriteType, book.ProgramIndexes[C] & 0x7F, book.SpriteProgramIndexes[C], SaveBook.ReadState(book)));
+                Assert.Null(book.TouchingEntity);
+                Assert.Empty(EntitySearchService.GetMatchingEntitiesBySearchType(hero, 0x8B, arc.Entities, hero));
+                Assert.Equal((5, 18, 1), (hero.TileX, hero.TileY, hero.TileZ));
+                Assert.Equal(new[] { (10, 39, 2), (12, 39, 2), (14, 41, 2), (14, 43, 2), (8, 39, 2) },
+                    articles.Select(actor => (actor.TileX, actor.TileY, actor.TileZ)));
+                foreach (var article in articles)
+                {
+                    Assert.Same(article, Assert.Single(EntitySearchService.GetMatchingEntitiesBySearchType(hero, article.EntityRefId, arc.Entities, hero)));
+                    Assert.False(article.TileX is >= 3 and <= 7 && article.TileY is >= 41 and <= 43 && article.TileZ == 2);
+                    Assert.Equal(EntityStatus.Normal, article.Status);
+                    Assert.Null(article.PlatformEntity);
+                    Assert.Null(article.TouchingEntity);
+                    Assert.Equal(0u, article.TargetAnimationId);
+                    Assert.True(field.TryReadBinaryCell(article.TileX, article.TileY, out int ground, out _));
+                    Assert.Equal((2, 32 * one, 32 * one, 1, 1), (ground, article.PosZ, article.TerrainHeight,
+                        article.IsOnGround, article.CollidedWithEntityZ));
+                    Assert.Equal(tick == 1 ? (0x84, 0xFF) : (0, 4), (article.ProgramIndexes[C], article.SpriteProgramIndexes[C]));
+                    output.WriteLine($"Before tick {tick}: article {article.EntityRefId} tile ({article.TileX},{article.TileY},{article.TileZ}), "
+                        + $"Z {article.PosZ}, terrain {article.TerrainHeight}, raw {ground}, on ground {article.IsOnGround}, "
+                        + $"Z contact {article.CollidedWithEntityZ}, C {article.ProgramIndexes[C]:X2}/{article.SpriteProgramIndexes[C]:X2}.");
+                }
+                foreach (var actor in Actors().Where(actor => (actor.ProgramIndexes[C] & 0x7F) == 0))
+                {
+                    bool hasHandler = arc.Runner.NativeSprites.TryGet(C, actor.SpriteProgramIndexes[C], actor.SpriteType, out _);
+                    bool idleLiftable = actor.EntityRefId is 10 or 11 && actor.SpriteType == 291 && actor.SpriteProgramIndexes[C] == 23
+                        && actor.PlatformEntity == null;
+                    Assert.True(hasHandler == (idleLiftable || articles.Contains(actor) && actor.SpriteProgramIndexes[C] == 4),
+                        $"Unqualified native C: record {actor.EntityRefId}, sprite type {actor.SpriteType}, C{actor.SpriteProgramIndexes[C]}.");
+                }
+                foreach (var (id, program, root) in new[] { (1, 0x85, 1564), (2, 0x86, 1588) })
+                {
+                    var actor = Assert.IsType<EntityScriptProxy>(arc.EntityByRecord(id));
+                    Assert.Equal(program, actor.ProgramIndexes[C]);
+                    Assert.Null(actor.TouchingEntity);
+                    if (tick == 1)
+                        Assert.Null(actor.EventProgramState.Codes);
+                    else
+                        Assert.Equal(root + 1, actor.EventProgramState.CodeIndex);
+                }
+                Assert.All(waits.Where(wait => wait.Pc == 724), wait => Assert.Equal(0, wait.Result));
+            }
+        }
+
+        void ProbeNorthCorridor()
+        {
+            AssertUnchangedState();
+            Assert.Equal(0u, portal.RequiredFacingDirection);
+            var chestBounds = Bounds(chest);
+            int chestX = (int)Math.Ceiling((chestBounds.X0 + chestBounds.X1) / 2);
+            const int turnY = 216;
+            int stopY = (int)chestBounds.Y1 + 12;
+            var roots = Enumerable.Range(turnY, 296 - turnY + 1).Reverse().Select(y => (X: 132, Y: y))
+                .Concat(Enumerable.Range(133, chestX - 132).Select(x => (X: x, Y: turnY)))
+                .Concat(Enumerable.Range(stopY, turnY - stopY).Reverse().Select(y => (X: chestX, Y: y)));
+            var visited = new HashSet<(int X, int Y)>();
+            var visitedCells = new HashSet<(int X, int Y)>();
+            var heroBounds = Bounds(hero);
+            foreach (var root in roots)
+            {
+                Assert.Equal(Enumerable.Range(1, 8), zones.Where(zone => root.X / 24 >= zone.X1 && root.X / 24 <= zone.X2
+                    && root.Y / 16 >= zone.Y1 && root.Y / 16 <= zone.Y2).Select(zone => zone.Id));
+                Assert.False(probe.TryFindObstacle(arc.HeroEntity, new Vector3(root.X, root.Y, z), out _));
+                int x0 = root.X + (int)(heroBounds.X0 - 132), x1 = root.X + (int)(heroBounds.X1 - 132);
+                int y0 = root.Y + (int)(heroBounds.Y0 - 296), y1 = root.Y + (int)(heroBounds.Y1 - 296);
+                Assert.DoesNotContain(Actors().Select(Bounds), other => other.X0 < x1 && other.X1 > x0 && other.Y0 < y1
+                    && other.Y1 > y0 && other.Z0 < heroBounds.Z1 && other.Z1 > heroBounds.Z0);
+                for (int x = x0; x < x1; x++)
+                for (int y = y0; y < y1; y++)
+                {
+                    if (!visited.Add((x, y)))
+                        continue;
+                    int cx = x / 24, cy = y / 16, cell = cy * tile.MapSize.Width + cx;
+                    bool atPortal = (cx, cy) == (column, row);
+                    if (visitedCells.Add((cx, cy)))
+                    {
+                        Assert.Equal((1, 0, atPortal ? 0x80 : 0, 4, -1), (raw.Height[cell], raw.Walkability[cell],
+                            raw.GroundProperty[cell], raw.Slope[cell], raw.WallTilesOffset[cell]));
+                        Assert.Equal(atPortal ? new[] { 0 } : Array.Empty<int>(), host.Portals.Where(p =>
+                            cx >= p.X1 && cx <= p.X2 && cy >= p.Y1 && cy <= p.Y2).Select(p => p.Index));
+                    }
+                    var point = new Vector3(x, y, z + controller.Settings.StepHeight);
+                    Assert.True(field.TrySampleGround(point, float.MaxValue, mask, out var sample));
+                    Assert.Equal(((float)z, Vector3.UnitZ, true, atPortal ? 0x80 : 0),
+                        (sample.GroundHeight, sample.Normal, sample.IsWalkable, field.SampleGroundProperty(point)));
+                }
+            }
+            Assert.Equal(Enumerable.Range(14, 5).Select(y => (5, y)).Concat(Enumerable.Range(5, 3).Select(x => (x, 13)))
+                .Concat(Enumerable.Range(8, 5).Select(y => (7, y))).Order(), visitedCells.Order());
+            output.WriteLine($"Probe only: (132,296) -> (132,{turnY}) -> ({chestX},{turnY}) -> ({chestX},{stopY}), "
+                + $"{visitedCells.Count} cells; {stopY - 7 - chestBounds.Y1} px clear of chest.");
+        }
 
         static (int, int, int, int, EventTraceKind)[] ShopA() =>
             [(A, 88, 88, 0x41, I), (A, 88, 91, 0x65, I), (A, 88, 99, 0xFF, End)];
@@ -289,14 +504,14 @@ public sealed class Inoa298NorthArrivalQualificationTests(ITestOutputHelper outp
             (BgmPlayer.Instance.CurrentMapSoundIndex, BgmPlayer.Instance.IsCurrentVoiceAlive,
                 BgmPlayer.Instance.ResetSoundFlag, arc.Proxy.BgmFadeDirector.IsArmed);
 
-        void Report(string stage)
+        void Report(string stage, int start = 0)
         {
             output.WriteLine($"{stage} {arc.Frame}: ({hero.PosX / (double)one}, {hero.PosY / (double)one}, {hero.PosZ / (double)one}); "
                 + $"animation {hero.CurrentAnimationId:X}/{hero.TargetAnimationId:X}, direction {hero.CurrentDirection:X}/{hero.TargetDirection:X}; "
                 + $"control {state.PlayerControlFlags:X}, floor {hero.CombinedVramFlagsAND:X}/{hero.CombinedVramFlagsOR:X}, writes [{string.Join(", ", writes)}].");
             output.WriteLine($"Actors: {string.Join("; ", Actors().Select(actor => $"{actor.EntityRefId}:{actor.Status}:{Bounds(actor)}"))}.");
             output.WriteLine($"Collidables: {string.Join(", ", CollidableIds())}; sprite fallbacks: {arc.Runner.SpriteEventRunCount}.");
-            output.WriteLine($"Trace: {string.Join("; ", arc.Trace.Select(step => $"{step.Slot}:{step.ProgramStart}/{step.Pc}:{step.Opcode:X2}:{step.Kind}"))}.");
+            output.WriteLine($"Trace: {string.Join("; ", arc.Trace.Skip(start).Select(step => $"{step.Slot}:{step.ProgramStart}/{step.Pc}:{step.Opcode:X2}:{step.Kind}"))}.");
         }
     }
 
