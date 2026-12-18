@@ -1772,6 +1772,13 @@ Faire du `.yarn` la seule source d'auteur des dialogues et remplacer les événe
 - Préserver permanents et exclusions, sans suite de scène, coffre, vrai chargement, changement de production ou push. Un commit tests/census/plan/index, build et sélection ciblée.
 - Validation : build et 374 tests ciblés réussis. En 28 neutres, arrêt à 259 sur `@420` (180→181, retour `@422/@397/FF @427`); Jess avance jusqu'à `(173,8125;136;16)`, `@239` lit 63 px sur 228 et reste suspendu. Le héros s'arrête dès 232; le record 5 suit la pose préphysique de Jess, X ramené au pixel entier. Aucun tick suivant. [Mesures et limites](../../docs/event-entry-census.md#t22218--première-marche-de-jess-en-249).
 
+#### 🧪 T2.2.219 — Borner le premier virage de Jess en 249
+
+- Départ `03684e2e`. Préserver les huit bancs, rejouer jusqu'à 259 et vérifier le balayage restant de Jess et du record 5 jusqu'au seuil de `@239`, pas résiduel au virage compris.
+- Au plus 72 neutres. Arrêter au premier retour de `@239` ou à la première interruption. Mesurer la pose lue, la continuation B, les appuis, forces, déplacements et la relation C de 5.
+- Préserver permanents et exclusions, sans poursuivre le nouveau jalon, coffre, vrai chargement, activation, changement de production ou push. Un commit tests/census/plan/index, build et sélection ciblée.
+- Validation : build et 375 tests ciblés réussis. En 68 neutres, arrêt à 327 : `@239` lit 229 px à X337,125 après le franchissement de X336 à 326, ordonne le sud et suspend à `@245`. H2 `+1,625/+1` est écrêté par le record 5 malgré `ForceAdjusted=0`; aucun tick de la suite. [Mesures et limites](../../docs/event-entry-census.md#t22219--premier-virage-de-jess-en-249).
+
 ### ⏳ T2.3 — Porter les comportements IA restants par famille
 
 - Objectif : remplacer la part d'IA qui dépend encore des programmes PSX, sans réécrire les handlers natifs qui conviennent.

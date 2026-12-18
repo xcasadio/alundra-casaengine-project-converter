@@ -13523,6 +13523,73 @@ au tick suivant, suite de scène et déverrouillage, coffre
 audio, visuel, revisite et sauvegarde. Aucun changement de
 production.
 
+## T2.2.219 : premier virage de Jess en 249
+
+Le neuvième banc conserve les huit précédents et rejoue leur
+préfixe jusqu'à 259 : Jess à `(173,8125;136;16)`, record 5 à
+`(171;152;36)`, héros Idle et verrouillé à
+`(339,1875;222,875;16)`, `G0x01E0` posé. B racine 140 attend
+à `@239` depuis `(108;136)`; B racine 388 vient de terminer
+sur `FF @427`.
+
+**Avant le pad.** `0B 09 E4 00 @239` avance de 4 dès qu'un
+écart absolu, tronqué en pixels, atteint 228. `09 00 @243`
+donne le sud à Jess; `0B 09 20 00 @245` réinitialise une
+attente de 32 px avec le PC et la pose lus avant physique.
+`1A 00 @249` et le dialogue suivant restent au-delà de
+l'arrêt. La racine 388 est toujours sur `FF @427` dans cette
+fenêtre. Aucun de ces chemins ni C `@462/@452/@461` ne lit
+l'inventaire; le banc de destination ne reçoit aucun objet
+de 248 et n'en injecte pas.
+
+Les contrôleurs de Jess et de 5 ont chacun le masque `0x40`.
+Les ancrages sondés jusqu'à X338 couvrent
+`X [163;348) × Y [129;143) × Z [16;48)` pour Jess et
+`X [159;350) × Y [144;160) × Z [36;52)` pour 5. Au virage,
+la loi de force annule le reliquat est et demande `+1,625`
+en Y; la bande conservatoire de Jess inclut
+`X [327;348) × Y [129;145) × Z [16;48)`. Sol plat walkable
+à Z16 pour Jess; terrain sous 5 à Z16 ou Z32, toujours sous
+son volume, sans gravité ni appui logique pour ce record.
+Pas de portail, de propriété de sol particulière ni de tiers
+dans les bandes. Sur l'est, les volumes sont séparés de 1 px
+en Y. Le pas sud entier ferait chevaucher les deux volumes
+de 0,625 px en Y lorsque C les place au même X; la sonde au
+tick du virage identifie le record 5 comme obstacle.
+
+| Échantillon (trace) | B avant physique | Jess après physique |
+|---|---|---|
+| 326 (325), 67e neutre | X334,6875, écart entier 226 : suspendu à `@239` | `(337,125;136;16)`, premier franchissement physique de X336; H1 `+2,4375/+2,4375`, H2 `0/0` |
+| **327 (326), 68e neutre** | X337,125, écart entier **229** : `@239` avance; `@243` ordonne le sud; `@245` suspend à l'origine `(337,125;136)` | **`(337,125;137;16)`**, H1 **`0/0`**, H2 **`+1,625/+1`**, écrêté par **le record 5** |
+
+Au tick terminal, `ForceX/FinalForceX` valent 0 et
+`ForceY/FinalForceY` gardent `106496` en 16.16 malgré
+l'écrêtage; `ForceAdjusted` reste nul. Le rapport H2 et
+`XCollisionEntity` désignent tous deux le record 5. Jess
+reste appuyée à Z16 et les volumes finissent jointifs à
+Y144, sans chevauchement. C applique avant physique
+`(0;16;20)` à la pose de Jess : `(337,125;152;36)` pour 5,
+puis son contrôleur restitue `(337;152;36)`, H1/H2 et
+forces nuls. Le héros reste immobile et sous verrou `0x04`.
+
+Les 67 premiers ticks exécutent **4 B puis 3 C**. Au dernier,
+**6 B puis 3 C** : B `@239/@243/@245`, `FF @387`,
+`FF @427`, `FF @451`, puis C `@462/@452/@461` (PC 462).
+**478 instructions** ajoutées. Aucun A/F, naissance,
+dialogue, warp, changement de verrou, écriture de flag,
+d'inventaire, de cellule ou de portail, effet ou changement
+d'indicateurs BGM. Le banc s'arrête sur le premier retour
+de `@239` et le premier contact, qui coïncident; il ne
+rejoue aucun tick de l'attente `@245`.
+
+Build et **375 tests ciblés réussis**, incluant 248/249, les
+précédents, les permanents 253/7, 302/9 et 372/8 et les six
+exclusions (50/56 références natives inchangées).
+**🧪 Hors preuve :** reprise et issue de `@245`, suite de
+scène et déverrouillage, coffre 249/6 (toujours exclu), vrai
+chargement, inventaire hérité, audio, visuel, revisite et
+sauvegarde. Aucun changement de production.
+
 ## Reproduire sans publier le rapport brut
 
 Dans PowerShell, depuis le dépôt, désigner l’export autorisé. Les
