@@ -1427,6 +1427,13 @@ Faire du `.yarn` la seule source d'auteur des dialogues et remplacer les événe
 - Tests/docs uniquement ; préserver le banc de sept pas, le différentiel 19/19 et les dix exclusions dont 19/20 et 358/12. Recette en jeu séparée et un commit sans port ni push.
 - Validation : sol plat à Z32 sous `0x10041`, premier pas à `0.8125 px`, puis demande de `1.625 px/tick` sans ralentissement de sable. Contact exclusif à `Y=743` au septième pas, bloc 26 en descente mais hors trajet et aucune naissance 27. `F @1312/@1315` au tick 7, menu à 8, fermeture à 124 et recul à 126. Sur 415 instructions, sept demandes audio non rendues et seul `G0x02BD` change au bilan. Build et 334 tests ciblés réussis. [Recette en jeu en attente](../../docs/event-entry-census.md#t22171--la-prise-sud-de-1920-atteint-le-contact).
 
+#### 🧪 T2.2.172 — Comparer les deux dispatchs du panneau 20 de la carte 19
+
+- Départ `0e8cdf03`. Comparer deux vrais builds de la même prise depuis `(178,752,32)` ; seul écart temporaire : `19/Entities/20/F:130 @1312 → Shared_S044` (`0x2C`, mode 0 sans rotation).
+- Vérifier la paire `F @1312/@1315` au tick 7 en legacy et l'absence de tout F en natif avant de masquer seulement cette paire. Comparer les états complets et les instructions ordonnées jusqu'au recul.
+- Retirer le tuple et reconstruire ; vérifier que seule la garde native forcée 19/20 échoue, puis repasser le banc autonome de sept pas, les différentiels existants et les dix exclusions. Recette en jeu séparée ; un commit tests/docs sans production, crochet, port ni push.
+- Validation : les captures des deux builds concordent octet pour octet sur 127 états et 413 instructions ordonnées après retrait de la seule paire F legacy au tick 7. Après retrait du tuple, la garde native forcée 19/20 échoue seule sur cette paire (333 réussites) ; les 334 tests passent avec l'attente legacy, dont le banc de sept pas, le permanent 19/19 et les dix exclusions. [Différentiel et recette en jeu en attente](../../docs/event-entry-census.md#t22172--différentiel-natiflegacy-du-panneau-20-de-la-carte-19).
+
 ### ⏳ T2.3 — Porter les comportements IA restants par famille
 
 - Objectif : remplacer la part d'IA qui dépend encore des programmes PSX, sans réécrire les handlers natifs qui conviennent.

@@ -10400,6 +10400,83 @@ permanents 10/99 et 331/99 et les **dix exclusions** dont 19/20 et
 **Recette en jeu en attente (🧪)** : accès depuis une vraie entrée,
 rendus audio et visuel, branches actives, revisite et sauvegarde.
 
+## T2.2.172 : différentiel natif/legacy du panneau 20 de la carte 19
+
+Deux vrais builds rejouent la prise de T2.2.171 depuis `(178,752,32)`
+sans bottes. Leur seul écart de production est le tuple temporaire
+`19/Entities/20/F:130 @1312 → Shared_S044` (`0x2C`, mode 0 sans
+rotation). Avant tout masque, le test exige exactement
+`0x0D Implemented @1312` puis `0xFF End @1315` au tick 7 en
+legacy, et aucun opcode F en natif. Aucun autre acteur ne passe
+en F et une seule ouverture de dialogue est observée. Seule la
+paire prouvée côté legacy est retirée.
+
+Les captures UTF-8 sont **identiques octet pour octet** :
+**127 états** (échantillons 0–126) et **413 instructions ordonnées**
+(415 avant masque en legacy). SHA-256 commun :
+`4DC710D6657D7E230475ED8C816C271E0DDFEBAAD7A2EBC3C6CCF9923B88A339`.
+La capture couvre notamment le sol des trois cellules balayées sous
+`0x10041`, les acteurs et leurs volumes, le mouvement, les contacts,
+le latch, le menu, les flags, les écritures et les transitions.
+
+Concordent le contact exclusif à `Y=743`, le bloc 26 en descente
+hors trajet et l'absence de naissance du cœur 27. Carré pose le
+latch de 20 et ouvre `Shared_S044_p0` à 8 sous `MenuOpen` sans
+`MessageBox` ; directions courante et cible `0/0`, contre `0x01`
+vers le héros. La fermeture rend le contrôle à 124 et le recul
+à 126 libère contact et latch. Aucun A, quatorze B, trois C, seul
+`G0x02BD` change au bilan, sept demandes audio sont dégradées.
+Ni autre F, naissance, effet de réservoir, écriture de cellule ou
+transition. Les branches non prises ne sont pas couvertes.
+
+### Rejouer le différentiel de 19/20
+
+Sur le test de T2.2.172, reprendre `$export` et `$full` de la
+[sélection de T2.2.169](#rejouer-le-différentiel-de-1919). Les
+variables ne règlent que les assertions et captures du test,
+pas le dispatch du build.
+
+```powershell
+$sign = 'FullyQualifiedName~Map19Sign20BoundedSouthApproach'
+$legacy = [IO.Path]::GetTempFileName()
+$native = [IO.Path]::GetTempFileName()
+function Replay-Map19Sign20($expected, $filter, $capture) {
+    dotnet build .\alundra-casaengine-project-converter.slnx --nologo -v:q
+    if ($LASTEXITCODE) { throw 'Compilation échouée' }
+    $argsTest = @('-e', "ALUNDRA_DIALOGUE_TEST_EXPORT=$export", '-e', "ALUNDRA_MAP19_SIGN20_EXPECT_NATIVE=$expected")
+    if ($capture) { $argsTest += @('-e', "ALUNDRA_MAP19_SIGN20_CAPTURE=$capture") }
+    dotnet test .\Alundra.Tests --no-build --filter $filter @argsTest --logger 'console;verbosity=detailed'
+}
+```
+
+Exécuter `Replay-Map19Sign20 0 $sign $legacy`, ajouter la seule
+ligne `(19, 20, 130) => (0x2c, ImmediateMenuMode, FaceHero: false),`
+dans `Alundra/Events/EventProgramRunner.ImmediateLocalDialogues.cs`,
+puis exécuter `Replay-Map19Sign20 1 $sign $native`. Vérifier que
+les deux tests réussissent avant de comparer et supprimer les
+captures locales sans les publier :
+
+```powershell
+if (!(Get-Item -LiteralPath $legacy).Length -or !(Get-Item -LiteralPath $native).Length) { throw 'Capture manquante' }
+if (![System.Linq.Enumerable]::SequenceEqual[byte]([IO.File]::ReadAllBytes($legacy), [IO.File]::ReadAllBytes($native))) {
+    throw 'Captures différentes'
+}
+Get-FileHash -LiteralPath $legacy, $native
+Remove-Item -LiteralPath $legacy, $native
+```
+
+Retirer cette seule ligne et vérifier `git diff --exit-code 0e8cdf03 -- Alundra`.
+`Replay-Map19Sign20 1 $full` reconstruit alors le build restauré :
+**333 réussites et un seul échec**, la garde `Assert.Empty` native
+de 19/20 sur la paire F du tick 7. `Replay-Map19Sign20 0 $full`
+repasse les **334 tests**, dont le banc autonome de sept pas, les
+permanents 19/19, 10/99 et 331/99 et les **dix exclusions** dont
+19/20 et 358/12. Aucun port, changement de production ou nouveau
+crochet de dispatch livré.
+
+**Recette en jeu en attente (🧪)** : accès depuis une vraie entrée,
+rendus audio et visuel, branches actives, revisite et sauvegarde.
+
 ## Reproduire sans publier le rapport brut
 
 Dans PowerShell, depuis le dépôt, désigner l’export autorisé. Les
