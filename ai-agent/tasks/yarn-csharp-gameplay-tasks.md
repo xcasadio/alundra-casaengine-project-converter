@@ -1716,6 +1716,13 @@ Faire du `.yarn` la seule source d'auteur des dialogues et remplacer les événe
 - Conserver les permanents 253/7, 302/9 et 372/8 et les six exclusions. Build et sélection ciblée, un commit tests/plan/index/census sans chargement de 249, changement de production ni push.
 - Validation : build et 366 tests ciblés réussis. Après le neutre à `(732;424;160)`, le deuxième Haut atteint `(732;423;160)` et arme la demande vers 249 au premier contact de terrain. Le relais `B @428` reste en attente et les dix effets restent stables. Aucun chargement de 249 ni interaction avec 249/6. [Mesures et limites](../../docs/event-entry-census.md#t22210--le-portail-nord-2480-demande-249).
 
+#### 🧪 T2.2.211 — Qualifier le premier neutre de l'arrivée reconstruite sur 249
+
+- Départ `2623104b`. Reprendre uniquement la demande observée de 248/0 dans un `ArcRun` distinct, sans seed ni modification de flags. Vérifier la provenance, l'appui et l'animation d'adoption indépendamment de 253.
+- Décoder les conditions de `MapEvents/1 B:130 @140` et des racines concurrentes. Mesurer un seul neutre, l'ordre B/C, le premier arrêt, les flags, acteurs et effets. Ne pas chercher le coffre ni essayer une autre branche.
+- Conserver les gardes permanentes et les six exclusions. Un commit tests/plan/index/census, build et sélection ciblée sans changement de production ni push.
+- Validation : build et 367 tests ciblés réussis. L'arrivée issue de 248/0 adopte Z16, puis un seul neutre confirme `B @140/@145 → @177/@179 → @187`, naissance du record 5, déplacement du record 0 et contrôle libre. Trace 11 B puis 2 A, aucun C/F ni mutation de flags. Pas de seed ni reprise de l'inventaire source; vrai chargement, suite de la scène et recette en jeu hors preuve. [Mesures et limites](../../docs/event-entry-census.md#t22211--premier-neutre-de-larrivée-reconstruite-sur-249).
+
 ### ⏳ T2.3 — Porter les comportements IA restants par famille
 
 - Objectif : remplacer la part d'IA qui dépend encore des programmes PSX, sans réécrire les handlers natifs qui conviennent.

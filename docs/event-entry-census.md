@@ -13021,6 +13021,74 @@ dont 249/6 et 358/12 (**50/56** références natives inchangées).
 `GameManager`, chargement de 249, hauteur stabilisée,
 scène et interaction de 249/6, audio et recette en jeu.
 
+## T2.2.211 : premier neutre de l'arrivée reconstruite sur 249
+
+`Inoa249NorthArrivalQualificationTests` rejoue le banc 248/0
+jusqu'à sa première demande, ferme cet `ArcRun`, puis ouvre un
+`ArcRun` distinct avec l'arrivée mesurée. La table de résolution
+est identique dans les deux bancs. La demande vise `map_249.json`
+(carte et index 249, `Maps\Inoa\Inoa (inner)-249`) à
+`(132;296;0)`, animation `0x36`, direction `0x10`, effet 0.
+Le portail réciproque 249/0 à la cellule `(5;18)` pointe vers
+248 `(30;26;0)`; aucun retour n'a été demandé.
+
+Les mots persistants des deux bancs sont identiques; `G0x01E0`,
+`G0x01E1` et `G0x01E5` sont tous à 0 sans seed ni modification.
+L'inventaire n'est **pas** hérité : le banc source sans arrivée
+initialise les slots 3, 35 et 51, tandis que le banc destination
+avec `ArcArrival` ne fait pas cette initialisation et reste vide.
+Aucun objet n'est injecté; les instructions prises sur cet unique
+tick ne consultent pas l'inventaire.
+
+L'adoption relève le héros de Z demandé 0 à **Z16**. La cellule
+`(5;18)` a une hauteur brute 1, pente brute 4 (bits de pente 0),
+marchabilité 0 et sol `0x80`. Le volume vivant du héros
+`[122,143) × [289,304) × [16,48)` échantillonne un appui plat à
+Z16, normale `+Z`, masque `0x10041`, seuil de marche 3 px.
+Aucun volume collidable ne le coupe. À l'adoption, les valeurs
+courantes d'animation et de direction sont `~0x36` et `~0x10`;
+la cible est déjà Idle 0 au nord. Au premier neutre (échantillon
+1, trace tick 0), le héros reste à `(132;296;16)`, ancré sans
+plateforme, direction `0x10` (index 1), Idle 0 courant et cible,
+bits de portail `0x8000` en AND/OR. Ce reset du harnais ne
+montre pas une animation de chargement en jeu.
+
+| Racine | Conditions et exécution au tick 0 |
+|---|---|
+| `MapEvents/0 B:129 @40` | Rectangle `(24;7)..(43;30)`, hors ancre; aucune instruction. |
+| `MapEvents/1 B:130 @140` | Rectangle `(0;6)..(19;29)`. `G0x01E5` clair fait tomber `@140` à `@145`; `G0x01E0` clair branche sur `@177`. `@177` active le record 5, `@179` déplace le record 0; premier arrêt `00 @187`, PC suivant `188`, contrôle `0x00`. |
+| `MapEvents/2 B:131 @380` | Pleine carte. `G0x01E0` clair fait tomber à `A6 00 @385` (arrêt BGM), puis `FF @387`. Déjà silencieux; indicateurs BGM inchangés, pas de lecteur de son. |
+| `MapEvents/3 B:132 @388` | Rectangle `(0;6)..(43;30)`. `00 @388` seulement; le test de zone, la boucle et la lecture de `G0x01E0 @397` ne sont pas atteints. |
+| `MapEvents/4 B:133 @428` | Pleine carte. `02 @428` saute directement à `FF @451`. |
+| `Entities/5 A:129 @32` | `63 @32` efface des bits bas de l'acteur, puis `FF @36`. Pas de reprise de `C:129 @452` sur ce tick. |
+
+Le décodage de `B @140` donne aussi deux chemins **non exercés** :
+`G0x01E5` posé saute à `FF @379`; `G0x01E0` posé passe par la
+pose du record 0 à `@150` puis le test `G0x01E1 @158` (clair
+vers `@379`, posé vers l'activation et le déplacement du record 1).
+`G0x01E1` est mesuré, mais n'est donc pas lu dynamiquement.
+Dans la branche prise, le prédicat `@188`, sa boucle `@195`,
+la pose de `G0x01E0 @198` et le verrou `@201` restent au-delà
+de l'arrêt.
+
+Trace complète : **11 B puis 2 A**, aucun C/F. Les records
+`0,4,6,7,8` passent de `Loaded` à `Normal`; seul le record 5
+naît, à `(108;152;32)`, volume
+`[96,120) × [144,160) × [32,48)`, flags `0x230080` après A.
+Le record 0 passe de `(204;136;16)` à `(108;136;16)`; les autres
+gardent leur volume et leurs flags. Pas de naissance des records
+1, 2 ou 3, ni de dialogue, latch, verrou, demande de warp,
+effet actif, écriture de cellule ou mutation des flags, de
+l'inventaire local ou des portails.
+
+Build solution et **367 tests ciblés réussis**, incluant 248/249,
+les précédents, les permanents 253/7, 302/9 et 372/8 et les
+six exclusions (50/56 références natives inchangées). **🧪 Hors
+preuve :** consommation par `GameManager`, véritable chargement,
+continuité de l'inventaire, suite de la scène, autres branches,
+trajet et interaction du coffre 249/6 (toujours exclu), audio,
+visuel, revisite et sauvegarde. Aucun tick supplémentaire.
+
 ## Reproduire sans publier le rapport brut
 
 Dans PowerShell, depuis le dépôt, désigner l’export autorisé. Les

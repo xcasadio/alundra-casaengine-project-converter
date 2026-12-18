@@ -28,7 +28,11 @@ namespace Alundra.Tests.Arcs;
 public sealed class Inoa248PortalQualificationTests(ITestOutputHelper output)
 {
     [Fact]
-    public void Map248NorthPortalStopsAtTheFirstWarpOrObstacleFromTheExportedCenter()
+    public void Map248NorthPortalStopsAtTheFirstWarpOrObstacleFromTheExportedCenter() => MeasureNorthDeparture(output);
+
+    internal sealed record NorthDeparture(ArcArrival Arrival, string WorldPath, uint[] GameFlags, short[] Inventory, ushort[] MapTable);
+
+    internal static NorthDeparture MeasureNorthDeparture(ITestOutputHelper output)
     {
         const int one = 1 << 16, column = 30, row = 26, upBudget = 8;
         const int A = ScriptHelper.ProgramALoad, B = ScriptHelper.ProgramBMap, C = ScriptHelper.ProgramCTick;
@@ -188,8 +192,10 @@ public sealed class Inoa248PortalQualificationTests(ITestOutputHelper output)
         Assert.True(warp.HasPendingArrival, $"No request at first stop after {up} ticks Up.");
         Assert.True(warp.IsTransitionInProgress);
         Assert.False(ScreenFadeDirector.Instance.IsSettled);
-        Assert.Equal((249u, 132 * one, 296 * one, 0, 0x36u, north, 0), warp.ArrivalRecordForTests);
-        Assert.Equal(destination, warp.PendingWorldPathForTests);
+        var arrival = warp.ArrivalRecordForTests;
+        var worldPath = Assert.IsType<string>(warp.PendingWorldPathForTests);
+        Assert.Equal((249u, 132 * one, 296 * one, 0, 0x36u, north, 0), arrival);
+        Assert.Equal(destination, worldPath);
         Assert.Single(arc.Log!.Infos, line => line.StartsWith("WarpDirector: departure through portal 0 to map 249,", StringComparison.Ordinal));
         Assert.Equal((2, 3, (x, stopY, (double)z)), (up, arc.Frame, Position(hero)));
         var last = controller.LastContact;
@@ -214,6 +220,8 @@ public sealed class Inoa248PortalQualificationTests(ITestOutputHelper output)
             arc.Trace.Where(step => step is { Slot: B, ProgramStart: 428 })
                 .Select(step => (step.Frame, step.Opcode)));
         Assert.DoesNotContain(arc.Trace, step => step.Opcode is 0x10 or 0x30 or 0x38 or 0x52 or 0x53 or 0x9B or 0x9C);
+        return new NorthDeparture(new ArcArrival(arrival.PosX, arrival.PosY, arrival.PosZ, arrival.AnimationId, arrival.DirectionId),
+            worldPath, state.GameFlags.ToArray(), state.NumberOfItems.ToArray(), state.MapIdToInternalMapIndexTable.ToArray());
 
         void AssertResolution()
         {
