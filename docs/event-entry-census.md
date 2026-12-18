@@ -11866,6 +11866,54 @@ sélecteur reste à 48/56. La vraie consommation du warp, la
 progression jusqu'à 301 ou l'entrée depuis 361, le reste du
 trajet et la prise du coffre restent hors preuve (**🧪**).
 
+## T2.2.193 : premier contact exclusif avec 302/9
+
+Le [banc de 302](../Alundra.Tests/Arcs/Inoa302NorthArrivalQualificationTests.cs)
+conserve le test qui s'arrête à la bande de virage. Un second test
+utilise les mêmes assertions pour l'adoption du record
+`(132,296,0,0x36,0x10)`, les deux neutres et les 56 ticks Haut. À
+l'échantillon 58, il reprend **dans le même ArcRun**, à
+`(132,205.8125,16)`, sans repositionnement, injection de flag ni
+tick neutre entre les directions. Le banc source 301/0 reste intact.
+
+Avant chaque segment, contrôle libre, masque `0x10041`, marche 3,
+terrain à Z16 sans support d'acteur, hauteur brute 1, walkability 0
+et propriété 0 sur l'empreinte balayée. Les dix volumes live 0–9
+sont normaux et collisionnables, comme après `A:133 @116` et les
+cinq naissances de chargement B. Aucun volume ne coupe les trajectoires
+avant l'affleurement de 9. Les bornes sont calculées avant le pad avec
+l'animation 1, l'accélération 1 et les vitesses de la table :
+
+| Segment | Balayage à Z `[16,48)` | Résultat |
+|---|---|---|
+| Droite | `[122,190.53125) × [198,213.8125)` | Premier pas `(+1.21875,−0.8125)`, puis `(+2.4375,0)` : **20 ticks** jusqu'à `(179.53125,205,16)`, dans X `[178,181)`. |
+| Haut | Virage X : `[169.53125,191.75) × [198,213)` ; jusqu'à l'affleurement : `[170.75,191.75) × [128,213)` ; dernier pas demandé : `[170.75,191.75) × [127.3125,128)` | Premier pas `(+1.21875,−0.8125)`, puis `(0,−1.625)` : premier contact au **44e tick Haut** de ce segment. X se stabilise à `180.75`, colonne 7. |
+
+Au dernier tick, la demande Y `134.3125` n'atteint que `135` :
+le contrôleur réduit H2 de `−1.625` à `−0.9375` et désigne
+uniquement 9, également porté par `XCollisionEntity`. Le balayage
+et la sonde du contrôleur ne trouvent rien à la pose affleurante
+et seulement 9 dans la demande qui la dépasse. Arrêt à **`(180.75,135,16)`**,
+échantillon **122**, soit 120 ticks de déplacement sur 240 autorisés
+et avant la limite Y130. Le latch et `ActiveCollisionEntity`
+restent nuls à cet échantillon; le pad est relâché sans autre tick.
+
+Sur les deux segments, aucune réexécution de A : les **1 024
+instructions** sont les mêmes 11 B et cinq attentes C par tick que
+sur le segment nord initial. Pas de F, d'autre naissance ou
+déplacement d'acteur, de mutation des flags, de cellule, d'inventaire
+ou de table de cartes, d'effet actif, de verrou, de dialogue ni de
+transition. AND/OR restent nuls après le virage; les flags de
+portail restent inchangés.
+
+Build réussi et **336 tests ciblés** passent
+(`Inoa301PortalQualificationTests`, `Inoa302NorthArrivalQualificationTests`,
+`PortalDetectionTests`, `ImmediateLocalDialogueTests`, dont les
+huit exclusions). Le sélecteur reste à 48/56 et 302/9 reste exclu.
+Le contact seul n'établit ni Carré, ni ouverture, ni prise du coffre,
+ni consommation réelle du warp, ni progression jusqu'à 301 ou
+depuis 361 (**🧪**).
+
 ## Reproduire sans publier le rapport brut
 
 Dans PowerShell, depuis le dépôt, désigner l’export autorisé. Les

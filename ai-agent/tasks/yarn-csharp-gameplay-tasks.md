@@ -1576,6 +1576,14 @@ Faire du `.yarn` la seule source d'auteur des dialogues et remplacer les événe
 - Build et sélection ciblée incluant le banc 301 et les huit exclusions. Un commit tests/plan/index/census sans modification de production, activation, lancement du jeu ni push.
 - Validation : build et 335 tests ciblés. Z16 et cap `0x10` à l'arrivée reconstruite, naissances B et `A @116` mesurés; 56 ticks Haut jusqu'à `(132,205.8125,16)` sans obstacle ni nouvelle transition. [Pose, balayage et limites](../../docs/event-entry-census.md#t22192--premier-segment-nord-de-302-sur-arrivée-reconstruite).
 
+#### 🧪 T2.2.193 — Borner le virage et le contact avec 302/9
+
+- Départ `da15f111`. Conserver les bancs 301 et 302 et rejouer les 58 échantillons de l'arrivée reconstruite jusqu'à `(132,205.8125,16)`.
+- Vérifier les appuis, le masque, les volumes, le balayage, l'inertie et les budgets avant Droite vers X `[178,181)`, puis Haut jusqu'au premier contact exclusif avec 9. Arrêter au premier écart, verrou, attente non qualifiée, transition ou contact.
+- Relever positions, contact, acteurs, flags, A/B/C et effets sans autre pose, Carré, mutation imposée ni ouverture. Ne pas assimiler l'arrivée reconstruite à un chargement réel ou à la progression jusqu'à 301 ou depuis 361.
+- Build et sélection ciblée incluant les deux bancs et les huit exclusions. Un commit tests/plan/index/census sans activation, changement de production, lancement du jeu ni push.
+- Validation : build et 336 tests ciblés réussis. Après les 58 échantillons, 20 ticks Droite jusqu'à `(179.53125,205,16)` puis 44 Haut jusqu'au premier contact exclusif avec 9 à `(180.75,135,16)`. Aucun latch, F, dialogue ou warp; 302/9 reste exclu. [Balayages, inertie et limites](../../docs/event-entry-census.md#t22193--premier-contact-exclusif-avec-3029).
+
 ### ⏳ T2.3 — Porter les comportements IA restants par famille
 
 - Objectif : remplacer la part d'IA qui dépend encore des programmes PSX, sans réécrire les handlers natifs qui conviennent.
