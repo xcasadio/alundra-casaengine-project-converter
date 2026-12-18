@@ -11983,7 +11983,7 @@ le menu et le latch, la reprise à 310 et le recul à 311 vers
 et l'inventaire ne divergent pas. Aucun nouvel effet ni warp;
 les indicateurs audio restent identiques et `SoundPlayer` absent.
 
-**Reproduction.** Sur l'export en lecture seule
+**Reproduction historique (commit `6a80891a`).** Sur l'export en lecture seule
 (`ALUNDRA_DIALOGUE_TEST_EXPORT`), construire la solution sans le
 tuple et lancer `FullyQualifiedName~Map302NorthChest9DispatchCapture`
 avec `ALUNDRA_MAP302_CHEST9_EXPECT_NATIVE=0` et
@@ -12006,6 +12006,53 @@ Le sélecteur conserve **48/56** références natives; 302/9 reste
 exclu. La consommation réelle du warp, la progression jusqu'à
 301 ou depuis 361, l'audio et la recette en jeu restent hors
 preuve (**🧪**).
+
+## T2.2.196 : seul le F du coffre 9 de la carte 302 devient natif
+
+Seul `302/Entities/9/F:136 @688 → Shared_S002` est activé
+(`0x02`, mode 0, `FaceHero: false`). La garde
+`ExportedEntryMap302ChestSharedMenuMatchesLegacy` vérifie le
+nouveau tuple; seule son ancienne exclusion est retirée.
+Le [recensement de T2.2.56](#t2256--seul-le-f-du-panneau-de-la-carte-4-devient-natif)
+confirme **483 cartes lisibles**, sans diagnostic de compagnon ou
+de balayage, et **49/56 références natives**. Les sept exclusions
+concordent avec `ExportedEntryOutsideSharedMenuPortStaysInterpreted` :
+`10/116/F:150`, `242/4/F:131`, `249/6/F:131`, `253/7/F:131`,
+`298/9/F:136`, `331/116/F:150` et `358/12/F:131`.
+
+`Map302NorthChest9NativeMatchesLegacyThroughTheRetreat` remplace
+la capture historique par un différentiel permanent dans un seul
+build. Il rejoue la même arrivée et le même pad en natif par
+défaut, puis en legacy via
+`ArcRun.ConfigureImmediateDialogueDispatch(native: false)` avant
+le premier tick, sans variable de comparaison, fichier ni nouveau
+crochet. Les bancs 301/0, bande nord et contact de 302, ainsi que
+la prise legacy autonome, restent en place.
+
+Le différentiel prouve d'abord les seules instructions legacy
+`0D 02 00 @688` et `FF @691` au tick **122** (échantillon **123**)
+et l'absence de F interprété en natif. Après retrait de cette
+seule paire, les **312 états** et **2 022 instructions** concordent,
+tailles et opérandes compris. Sont conservés les cinq naissances de
+chargement, `A @116` et l'animation 2, le corridor jusqu'au contact
+exclusif à `(180.75,135,16)`, le latch et `MenuOpen` distinct de
+`MessageBox`, la fermeture à **310** et la libération du latch par
+un tick Bas à **311**, à `(180.75,135.8125,16)`. Aucun autre
+script, acteur, flag ou inventaire ne diverge. Le coffre et la
+direction vers le héros valent tous deux `0`; le corps
+`0D 02 00 FF` et la sélection `FaceHero: false` établissent
+l'absence de rotation statiquement, pas une preuve dynamique hors axe.
+
+Build solution et **353 tests ciblés réussis**, dont les bancs
+301/302 et 358/372, `PortalDetectionTests` et
+`ImmediateLocalDialogueTests` avec les sept exclusions.
+**Recette en jeu en attente (🧪)** : vrai chargement par
+`GameManager`, progression jusqu'à 301 ou depuis 361, audio,
+visuel, autres branches, revisite et sauvegarde/rechargement.
+**Aucun nouveau candidat borné.** La ressemblance statique de
+298/9 ne suffit pas : le [relevé de T2.2.190](#t22190--quatre-coffres-exclus-comparés-sur-export)
+ne qualifie pas les B concurrents et leurs conditions à l'arrivée.
+Aucun autre rejeu ni activation.
 
 ## Reproduire sans publier le rapport brut
 

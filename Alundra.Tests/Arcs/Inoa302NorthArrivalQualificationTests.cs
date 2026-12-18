@@ -1,7 +1,6 @@
 #nullable enable
 using System;
 using System.Collections.Generic;
-using System.IO;
 using System.Linq;
 using System.Security.Cryptography;
 using System.Text;
@@ -47,23 +46,38 @@ public sealed class Inoa302NorthArrivalQualificationTests(ITestOutputHelper outp
 
     [Fact]
     public void Map302ReconstructedNorthArrivalUsesChest9OnceAndReleasesLatchOnRetreat() =>
-        RunReconstructedArrival(continueToContact: true, openChest: true);
+        RunReconstructedArrival(continueToContact: true, openChest: true, expectNative: false);
 
     [Fact]
-    public void Map302NorthChest9DispatchCapture()
+    public void Map302NorthChest9NativeMatchesLegacyThroughTheRetreat()
     {
-        bool expectNative = Environment.GetEnvironmentVariable("ALUNDRA_MAP302_CHEST9_EXPECT_NATIVE") switch
+        var native = RunReconstructedArrival(continueToContact: true, openChest: true, collect: true);
+        var legacy = RunReconstructedArrival(continueToContact: true, openChest: true, expectNative: false, collect: true);
+
+        // The replay checks every F instruction before the only legacy pair is masked.
+        Assert.Equal(2022, native.Trace.Length);
+        Assert.Equal(legacy.Trace.Where(entry => entry.Step.Slot != F), native.Trace);
+        Assert.Equal(312, native.Frames.Count);
+        Assert.Equal(native.Frames.Count, legacy.Frames.Count);
+        for (int sample = 0; sample < native.Frames.Count; sample++)
         {
-            null or "0" => false,
-            "1" => true,
-            var value => throw new InvalidOperationException($"Invalid ALUNDRA_MAP302_CHEST9_EXPECT_NATIVE: '{value}'")
-        };
-        RunReconstructedArrival(continueToContact: true, openChest: true, expectNative: expectNative,
-            capturePath: Environment.GetEnvironmentVariable("ALUNDRA_MAP302_CHEST9_CAPTURE"));
+            var actual = native.Frames[sample];
+            var expected = legacy.Frames[sample];
+            if (actual.GetRawText() != expected.GetRawText())
+            {
+                var fields = expected.EnumerateObject()
+                    .Where(field => field.Value.GetRawText() != actual.GetProperty(field.Name).GetRawText())
+                    .Select(field => field.Name);
+                Assert.Fail($"Native and legacy state diverged at sample {sample}: {string.Join(", ", fields)}.");
+            }
+        }
     }
 
-    private void RunReconstructedArrival(bool continueToContact, bool openChest = false, bool expectNative = false,
-        string? capturePath = null)
+    private sealed record DispatchReplay(List<JsonElement> Frames, CapturedInstruction[] Trace);
+    private readonly record struct CapturedInstruction(ArcInstruction Step, int Size, string? Operands);
+
+    private DispatchReplay RunReconstructedArrival(bool continueToContact, bool openChest = false, bool expectNative = true,
+        bool collect = false)
     {
         const int one = 1 << 16, x = 132, startY = 296, z = 16, minY = 201, maxY = 206, budget = 60;
         const int movementLimit = 240, menuLimit = 600, retreatLimit = 8;
@@ -83,6 +97,10 @@ public sealed class Inoa302NorthArrivalQualificationTests(ITestOutputHelper outp
             beforeInitialize: world =>
                 world.Game!.AssetContentManager.RegisterAssetLoader(typeof(TileSetData), new AssetLoader<TileSetData>()),
             exportRoot: export);
+        if (!expectNative)
+        {
+            arc.ConfigureImmediateDialogueDispatch(native: false);
+        }
         var hero = arc.Hero;
         var host = (IScriptHost)arc.Proxy;
         var state = ArcRun.State;
@@ -116,11 +134,12 @@ public sealed class Inoa302NorthArrivalQualificationTests(ITestOutputHelper outp
             && portal.Y1 <= 18 && portal.Y2 >= 18);
         Assert.Equal((0, 301, 0u), (returnPortal.Index, returnPortal.DestMapId, returnPortal.RequiredFacingDirection));
         var portals = host.Portals.Select(portal => portal.Flags).ToArray();
-        var traceDetails = new List<(int Size, byte[]? Parameters)>();
+        var traceDetails = new List<(int Size, string? Operands)>();
         var frames = new List<JsonElement>();
-        if (capturePath is not null)
+        if (collect)
         {
-            arc.Runner.TraceSink += step => traceDetails.Add((step.Size, step.Parameters));
+            arc.Runner.TraceSink += step => traceDetails.Add((step.Size,
+                step.Parameters is { } bytes ? Convert.ToHexString(bytes) : null));
             arc.OnFrame = CaptureFrame;
             CaptureFrame();
         }
@@ -223,17 +242,12 @@ public sealed class Inoa302NorthArrivalQualificationTests(ITestOutputHelper outp
         if (continueToContact)
             ContinueToChest();
 
-        if (capturePath is not null)
+        if (collect)
         {
-            Assert.Equal(312, frames.Count);
             Assert.Equal(arc.Trace.Count, traceDetails.Count);
-            // The replay checks every F instruction before the only legacy pair is masked.
-            var trace = arc.Trace.Zip(traceDetails).Where(entry => entry.First.Slot != F)
-                .Select(entry => new { Step = entry.First, entry.Second.Size, entry.Second.Parameters }).ToArray();
-            Assert.Equal(2022, trace.Length);
-            File.WriteAllBytes(capturePath, JsonSerializer.SerializeToUtf8Bytes(new { Frames = frames, Trace = trace }));
-            output.WriteLine($"{frames.Count} states and {trace.Length} instructions after masking only the proved F pair.");
         }
+        return new DispatchReplay(frames, arc.Trace.Zip(traceDetails,
+            (step, details) => new CapturedInstruction(step, details.Size, details.Operands)).ToArray());
 
         int[] Records() => arc.Entities.Where(actor => !actor.IsPlayer).Select(actor => actor.EntityRefId).Order().ToArray();
 

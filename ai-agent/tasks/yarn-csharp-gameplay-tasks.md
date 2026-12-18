@@ -1600,6 +1600,14 @@ Faire du `.yarn` la seule source d'auteur des dialogues et remplacer les événe
 - Un commit tests/plan/index/census sans activation, modification ou crochet de production ni push. Chargement effectif, progression jusqu'à 301 ou depuis 361, audio et recette en jeu restent hors preuve.
 - Validation : 312 états et 2 022 instructions concordent octet pour octet après retrait de la seule paire F legacy au tick 122. Après retrait du tuple, la garde native forcée échoue seule sur cette paire; avec l'attente legacy, les 353 tests ciblés passent. [Détails et limites](../../docs/event-entry-census.md#t22195--différentiel-natiflegacy-du-coffre-9-de-la-carte-302).
 
+#### 🧪 T2.2.196 — Activer seulement le coffre 9 de la carte 302
+
+- Départ `6a80891a`. Activer uniquement `302/Entities/9/F:136 @688 → Shared_S002`, mode 0 sans rotation. Mettre à jour les gardes exactes.
+- Garder les bancs 301/302 et pérenniser le différentiel dans un build, natif par défaut et legacy avant le premier tick via `ConfigureImmediateDialogueDispatch(native: false)`, sans variable, fichier ni nouveau crochet. Vérifier la seule paire F legacy au tick 122 et son absence native, puis comparer 312 états et 2 022 instructions jusqu'au recul à 311.
+- Recompter les 483 cartes et vérifier 49/56 natifs et les sept exclusions dont 358/12. Build et sélection ciblée, un commit sans push. Au plus un autre candidat borné statiquement, sans rejeu ni activation.
+- Chargement effectif, progression jusqu'à 301 ou depuis 361, audio, visuel, autres branches, revisite et sauvegarde restent à tester. Pas de preuve dynamique hors axe.
+- Validation : différentiel permanent identique sur 312 états et 2 022 instructions hors de la paire F legacy au tick 122. Build et 353 tests ciblés réussis; census de 483 cartes, 49/56 natifs et sept exclusions exactes dont 358/12. Aucun autre candidat borné. [Census et limites](../../docs/event-entry-census.md#t22196--seul-le-f-du-coffre-9-de-la-carte-302-devient-natif).
+
 ### ⏳ T2.3 — Porter les comportements IA restants par famille
 
 - Objectif : remplacer la part d'IA qui dépend encore des programmes PSX, sans réécrire les handlers natifs qui conviennent.
