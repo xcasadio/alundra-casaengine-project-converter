@@ -9646,8 +9646,85 @@ propriété de sol nulles. Avant le pad, vérifier le masque live,
 le terrain, les volumes, la vitesse et tout le dernier pas ;
 revérifier les naissances et verrous avant de poursuivre. Arrêter
 au premier obstacle, verrou, contact exclusif ou à sept ticks
-Haut. Aucun accès ni contact en jeu n'est établi ; ni rejeu ni
-port de 10/99.
+Haut. Aucun accès ni contact en jeu n'est établi par ce relevé
+statique. Le rejeu est traité séparément en
+[T2.2.161](#t22161--la-prise-sud-du-panneau-99-de-la-carte-10-atteint-le-contact).
+
+## T2.2.161 : la prise sud du panneau 99 de la carte 10 atteint le contact
+
+[`Map10SignQualificationTests`](../Alundra.Tests/Arcs/Map10SignQualificationTests.cs)
+rejoue uniquement l'arrivée `(394,816,0)`, au plus sept ticks Haut.
+Avant le pad, 10/99 est chargé et collidable en `(396,792,0)` :
+boîte `[386,406) × [786,800) × [0,28)`. La boîte du héros
+mesure `21×15×32`, avec décalage `(-10,-7,0)` et fixture centrée en
+`(0.5,0.5,16)` relativement au héros. Le contact théorique est
+à `Y=807`, à 9 px. La sonde est libre au départ et à l'affleurement ;
+elle ne donne que le panneau juste au-delà et à `Y=804.625`.
+
+Le plafond est de `1.625 px/tick` ; un premier pas à demi-vitesse
+donne un budget de sept ticks. Pour sept pas entiers, le balayage
+`X=384..405`, `Y=797.625..824`, `Z=0..32` couvre la colonne 16,
+rangées 49–51. Sous le masque live `0x10041` et avec hauteur de
+pas 3, chaque point est praticable à Z0 (hauteur brute 0,
+walkability et propriété de sol nulles). La pente brute `0x04`
+donne un sol effectivement plat (hauteur constante, normale
+verticale) ; `Slope_18c` reste nul. Aucun autre volume collidable
+ne coupe le balayage, revérifié avant chaque pas suivant.
+
+Au tick 0, on observe cinq naissances `0x2D`, toutes visibles
+à l'échantillon 1, hors du balayage et sans verrou :
+
+| Racine et instruction | Record | Position |
+|---|---:|---|
+| `B:133 @889` | 8 | `(1044,248,48)` |
+| `B:133 @891` | 23 | `(1068,248,48)` |
+| `B:134 @956` | 32 | `(732,504,16)` |
+| `B:138 @1304` | 106 | `(1068,480,64)` |
+| `B:138 @1341` | 35 | `(852,504,16)` |
+
+Le premier pas avance de `0.8125 px`, puis cinq pas de `1.625 px`
+mènent à `Y=807.0625`. Au septième, H2 demande `-1.625` et applique
+`-0.0625` : **premier contact exclusif en `(394,807,0)`**, sans
+obstacle H1 ni verrou. Aucun repositionnement ni injection.
+
+`10/Entities/99/F:141 @6780` ouvre `Shared_S031_p0` (`0D 1F 00 FF`).
+Carré pose le latch et ouvre le menu (`MenuOpen`, sans `MessageBox`)
+par la seule paire F legacy `0x0D @6780`, `0xFF @6783` au tick 7
+(échantillon 8). La direction courante passe de `0xFFFFFFFF` à `0`,
+la cible reste à `0`, contre `0x01` vers le héros ; pas de rotation
+à l'ouverture. À 94 le menu ferme et rend le contrôle avec le
+latch encore présent. Après un tick neutre, Bas recule le héros
+à `(394,807.8125,0)` à 96 et libère le latch sans réouverture.
+
+La trace compte 503 instructions, avec deux racines A
+(`@296/@372`), vingt-deux B (`MapEvents/0..21`, `B:129..150`) et
+trois C (`@6376/@6412/@2828`). Au tick 0, `B @421` (`0x55`) laisse
+la walkability à 0 et fait passer la propriété de sol de `0x90`
+à `0x10` en `(30,48)`, hors du balayage. C'est l'unique mutation
+de cellule.
+
+Trois effets de carte sont observés : au chargement, le record 4
+en `(1116,744,16)` apparaît à l'échantillon 1, ainsi que le
+record 5 en `(108,360,112)` demandé par `B @2689` au tick 0.
+À l'échantillon 2, le record 0 en `(1056,232,48)` vient de
+`C:135 @2828` au tick 1 (entité 8). Les seules créations
+scriptées d'effet sont ces deux `0x90`. Aucun changement net
+des flags persistants, temporaires ou de portail, aucune demande
+audio scriptée, autre naissance ou transition. `C @2830` reste
+en attente de `T0x8064`, sans atteindre le verrou suivant. Après
+le test d'attaque `C @6418`, la trace reboucle par `@6428` sans
+atteindre la branche de succès. Les cent autres sites de naissance
+recensés ne sont pas atteints ; aucun propriétaire dynamique
+n'est modifié et le rendu audio/visuel n'est pas vérifié.
+
+Build solution et **333 tests ciblés** : ajouter
+`FullyQualifiedName~Map10SignQualificationTests` à la sélection
+de T2.2.160. Le différentiel 2/29, les bancs 6/7/8/12/15/16 et
+les 13 exclusions exactes dont 10/99 et 358/12 restent inchangés.
+Aucun port ni changement de production.
+
+**Recette en jeu en attente (🧪)** : accès depuis une vraie entrée,
+rendus audio et visuel, branches actives, revisite et sauvegarde.
 
 ## Reproduire sans publier le rapport brut
 

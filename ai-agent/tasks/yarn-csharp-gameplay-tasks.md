@@ -1350,6 +1350,13 @@ Faire du `.yarn` la seule source d'auteur des dialogues et remplacer les événe
 - Préserver les bancs 6/7/8/12/15/16. Build et tests ciblés, recette en jeu séparée et un commit sans push ; au plus une prochaine prise statique, sans rejeu ni autre port.
 - Validation : 101 états et 197 instructions ordonnées concordent après le seul masque `F @1388/@1391` au tick 7, effet de chargement et onze écritures de cellules compris. Build et 332 tests ciblés réussis ; 483 cartes, 43/56 natifs et 13 exclusions exactes dont 358/12. Seule une prise sud de 10/99 est bornée statiquement, sans rejeu. [Recette en jeu en attente](../../docs/event-entry-census.md#t22160--seul-le-f-du-panneau-29-de-la-carte-2-devient-natif).
 
+#### 🧪 T2.2.161 — Qualifier la prise sud du panneau 99 de la carte 10
+
+- Départ `265778d8`. Rejouer uniquement `(394,816,0)`, au plus sept ticks Haut. Vérifier avant le pad le masque live, la pente effective, le sol, l'empreinte complète, les volumes, la vitesse et la distance au contact. Observer les naissances et verrous de chargement ; arrêter au premier obstacle, verrou, contact exclusif ou à la borne, sans autre pose ni injection.
+- Si contact, relever `F @6780/@6783`, les directions, le latch, le menu, la fermeture, la reprise et le recul. Distinguer traces, effets, cellules, flags, demandes audio, naissances et transitions observés des branches non exercées.
+- Tests/docs uniquement, sans toucher aux propriétaires dynamiques de la carte 10. Préserver les différentiels 2/29 et 6/7/8/12/15/16 et les 13 exclusions dont 10/99 et 358/12 ; recette en jeu séparée et un commit sans port ni push.
+- Validation : pente effective nulle sur le balayage complet, cinq naissances distantes sans verrou, contact exclusif à `Y=807` au septième pas. F legacy `@6780/@6783` au tick 7, fermeture à 94 et recul à 96. Deux A, vingt-deux B, trois C, trois effets et une écriture hors du trajet, sans changement net de flags, opcode audio ni transition. Build et 333 tests ciblés réussis. [Recette en jeu en attente](../../docs/event-entry-census.md#t22161--la-prise-sud-du-panneau-99-de-la-carte-10-atteint-le-contact).
+
 ### ⏳ T2.3 — Porter les comportements IA restants par famille
 
 - Objectif : remplacer la part d'IA qui dépend encore des programmes PSX, sans réécrire les handlers natifs qui conviennent.
