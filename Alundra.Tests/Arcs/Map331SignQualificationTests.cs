@@ -2,7 +2,6 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Security.Cryptography;
 using System.Text.Json;
 using Alundra.Cells;
 using Alundra.Dialogues;
@@ -25,32 +24,51 @@ using CasaEngine.Framework.Dialogue.Yarn;
 using CasaEngine.Framework.Scene.Entities.Components;
 using Microsoft.Xna.Framework;
 using Xunit;
-using Xunit.Abstractions;
 using Control = Alundra.Session.GameState.PlayerControlBits;
 
 namespace Alundra.Tests.Arcs;
 
 [Collection(MusicPlayerSingletonCollection.Name)]
-public sealed class Map331SignQualificationTests(ITestOutputHelper output)
+public sealed class Map331SignQualificationTests
 {
+    private const int SignPc = 6780;
+
     [Fact]
-    public void Map331Sign99CrossesTheWalkabilityBitAndReleasesLatchOnRetreat()
+    public void Map331Sign99BoundedSouthApproachMatchesLegacyThroughTheRetreat()
+    {
+        var native = ReplaySign99();
+        var legacy = ReplaySign99(native: false);
+
+        const int F = ScriptHelper.ProgramFInteract;
+        ArcInstruction[] legacyTake =
+        [
+            new(7, F, SignPc, SignPc, 0x0d, EventTraceKind.Implemented),
+            new(7, F, SignPc, SignPc + 3, 0xff, EventTraceKind.End)
+        ];
+        Assert.Equal(legacyTake, legacy.Trace.Where(step => step.Slot == F));
+        Assert.DoesNotContain(native.Trace, step => step.Slot == F);
+
+        Assert.Equal(501, native.Trace.Length);
+        Assert.Equal(legacy.Trace.Where(step => !legacyTake.Contains(step)), native.Trace);
+        Assert.Equal(97, native.Frames.Count);
+        Assert.Equal(native.Frames.Count, legacy.Frames.Count);
+        for (int sample = 0; sample < native.Frames.Count; sample++)
+        {
+            Assert.True(legacy.Frames[sample].AsSpan().SequenceEqual(native.Frames[sample]),
+                $"Native and legacy state diverged at sample {sample}.");
+        }
+    }
+
+    private static Replay ReplaySign99(bool native = true)
     {
         const int A = ScriptHelper.ProgramALoad, B = ScriptHelper.ProgramBMap, C = ScriptHelper.ProgramCTick,
             F = ScriptHelper.ProgramFInteract;
-        const int record = 99, program = 141, pc = 6780, one = 1 << 16;
+        const int record = 99, program = 141, one = 1 << 16;
         const int x = 394, startY = 816, z = 0, approachBudget = 7, dialogueBudget = 600;
-        const string expectation = "ALUNDRA_MAP331_SIGN99_EXPECT_NATIVE";
-        bool expectNative = Environment.GetEnvironmentVariable(expectation) switch
-        {
-            null or "0" => false,
-            "1" => true,
-            _ => throw new InvalidOperationException($"{expectation} must be 0 (legacy) or 1 (native).")
-        };
         var export = DialogueTestAssets.FindExportRoot();
         var (document, _) = DialogueTestAssets.LoadExportedMap(export, 331);
-        Assert.Equal(pc, document.EventCodesFTable[program & 0x7f]);
-        Assert.Equal(new[] { 0x0d, 0x1f, 0, 0xff }, document.Codes[pc..(pc + 4)]);
+        Assert.Equal(SignPc, document.EventCodesFTable[program & 0x7f]);
+        Assert.Equal(new[] { 0x0d, 0x1f, 0, 0xff }, document.Codes[SignPc..(SignPc + 4)]);
 
         using var arc = new ArcRun(new ArcSpec("Map331-SouthSign99", "Church _ Graveyard",
             "Church _ Graveyard (probably for events)-331", [], 0, 0, 0, approachBudget + dialogueBudget + 3,
@@ -59,6 +77,11 @@ public sealed class Map331SignQualificationTests(ITestOutputHelper output)
             beforeInitialize: world =>
                 world.Game!.AssetContentManager.RegisterAssetLoader(typeof(TileSetData), new AssetLoader<TileSetData>()),
             exportRoot: export);
+        if (!native)
+        {
+            arc.ConfigureImmediateDialogueDispatch(native: false);
+        }
+
         var hero = arc.Hero;
         var sign = Assert.IsType<EntityScriptProxy>(arc.EntityByRecord(record));
         var controller = Assert.IsType<CharacterControllerComponent>(hero.Controller);
@@ -217,23 +240,6 @@ public sealed class Map331SignQualificationTests(ITestOutputHelper output)
         Assert.False(IsLocked());
         Assert.Equal((0u, 0u), (sign.CurrentDirection, sign.TargetDirection));
 
-        ArcInstruction[] legacyTake =
-        [
-            new(7, F, pc, pc, 0x0d, EventTraceKind.Implemented),
-            new(7, F, pc, pc + 3, 0xff, EventTraceKind.End)
-        ];
-        var executedF = arc.Trace.Where(step => step.Slot == F);
-        if (expectNative)
-        {
-            Assert.Empty(executedF);
-        }
-        else
-        {
-            Assert.Equal(legacyTake, executedF);
-        }
-        var comparableTrace = arc.Trace.Where(step => !legacyTake.Contains(step)).ToArray();
-        Assert.Equal(501, comparableTrace.Length);
-        Assert.Equal(97, frames.Count);
         Assert.Equal(new[] { 296, 372 }, Roots(A));
         Assert.Equal(new[] { 380, 468, 648, 800, 820, 896, 960, 980, 1132, 1264, 1352, 1384, 1544, 1816, 2016, 2144,
             2164, 2208, 2356, 2416, 2476, 2684 }, Roots(B));
@@ -265,8 +271,7 @@ public sealed class Map331SignQualificationTests(ITestOutputHelper output)
             or 0xab or 0xbd or 0xbe or 0xbf);
         Assert.DoesNotContain(arc.Trace, step => step.Kind == EventTraceKind.Degraded);
         Assert.Empty(arc.SkippedOrExceeded);
-        output.WriteLine($"Map331Sign99 states ({frames.Count}) SHA256: {Digest(frames)}");
-        output.WriteLine($"Map331Sign99 ordered trace ({comparableTrace.Length}) SHA256: {Digest(comparableTrace)}");
+        return new Replay(arc.Trace.ToArray(), frames);
 
         bool IsLocked() => director.IsOpen || state.PlayerControlFlags != 0
             || WarpDirector.Instance.HasPendingArrival || WarpDirector.Instance.IsTransitionInProgress;
@@ -418,8 +423,7 @@ public sealed class Map331SignQualificationTests(ITestOutputHelper output)
                 .Select(step => step.Pc).Distinct());
     }
 
-    private static string Digest<T>(T value) =>
-        Convert.ToHexString(SHA256.HashData(JsonSerializer.SerializeToUtf8Bytes(value)));
+    private sealed record Replay(ArcInstruction[] Trace, IReadOnlyList<byte[]> Frames);
 
     private static bool Overlaps(int min, int size, int sweepMin, int sweepMax) =>
         min < sweepMax && min + size > sweepMin;

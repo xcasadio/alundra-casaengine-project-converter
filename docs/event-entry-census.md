@@ -9967,7 +9967,10 @@ B et trois C, trois effets et une écriture hors trajet en
 
 ### Rejouer le différentiel de 331/99
 
-Sur ce lot, utiliser l'export autorisé en lecture seule. Exécuter
+Cette procédure historique s'applique à `089f1eb2`. Sur la branche
+actuelle, utiliser le [différentiel permanent de T2.2.166](#t22166--seul-le-f-du-panneau-99-de-la-carte-331-devient-natif).
+
+Sur `089f1eb2`, utiliser l'export autorisé en lecture seule. Exécuter
 `Replay-Map331Sign99 0 $sign`, ajouter la seule ligne
 `(331, 99, 141) => (0x1f, ImmediateMenuMode, FaceHero: false),`
 dans `Alundra/Events/EventProgramRunner.ImmediateLocalDialogues.cs`,
@@ -9999,6 +10002,66 @@ port, changement de production ni crochet de dispatch livré.
 
 **Recette en jeu en attente (🧪)** : accès depuis une vraie entrée,
 rendus audio et visuel, branches actives, revisite et sauvegarde.
+
+## T2.2.166 : seul le F du panneau 99 de la carte 331 devient natif
+
+Seul `331/Entities/99/F:141 @6780 → Shared_S031` rejoint le
+sélecteur (`0x1F`, mode 0 sans rotation). Le [recensement de T2.2.56](#t2256--seul-le-f-du-panneau-de-la-carte-4-devient-natif)
+donne **483 cartes lisibles**, sans diagnostic de compagnon ou de
+balayage, et **45 natifs sur 56**. Les **11 exclusions** sont
+exactement les tuples et opérandes de `ExportedEntryOutsideSharedMenuPortStaysInterpreted`.
+Seul 331/99 en sort ; 10/116, 331/116 et 358/12 restent interprétés.
+Aucun propriétaire dynamique de 10/331 n'est modifié.
+
+[`Map331SignQualificationTests`](../Alundra.Tests/Arcs/Map331SignQualificationTests.cs)
+rejoue la même prise sud depuis `(394,816,0)` dans un seul build :
+natif par défaut, puis legacy via `ArcRun.ConfigureImmediateDialogueDispatch(native: false)`
+avant le premier tick. Le test exige la paire legacy
+`0x0D @6780`, `0xFF @6783` au tick 7 et une trace F vide en natif.
+Après retrait de cette seule paire, il compare directement les
+**97 états** (échantillons 0–96) et les **501 instructions
+ordonnées**, sans variable, empreinte ni nouveau crochet.
+
+Les deux modes conservent la cellule `(16,50)` (`0x02`, praticable
+sous le masque live `0x10041`, sol plat à Z0) et atteignent le
+contact exclusif à `Y=807` au septième pas. Carré pose le latch
+et ouvre `Shared_S031_p0` sous `MenuOpen`, sans `MessageBox`.
+Les directions courante et cible restent à `0`, contre `0x01`
+vers le héros. Le contrôle revient à 94 et le recul libère le
+latch à 96. Les cinq naissances distantes sans verrou, deux
+racines A, vingt-deux B, trois C, trois effets et l'unique
+écriture hors trajet en `(30,48)` concordent. Aucun changement
+net de flags, opcode audio, autre F ni transition.
+
+Build solution et **332 tests ciblés** sur la sélection de T2.2.165,
+dont le permanent 10/99 et les 11 exclusions exactes.
+
+**Recette en jeu en attente (🧪)** : accès depuis une vraie entrée,
+rendus audio et visuel, branches actives, revisite et sauvegarde.
+
+**Seul candidat suivant, borné statiquement et non rejoué :**
+`19/Entities/19/F:129 @1308 → Shared_S043` (`0D 2B 00 FF`).
+Le record est activé, F est sa seule racine et son préfabriqué est
+celui de 331/99. Ses coordonnées brutes `XPos=5`, `YPos=36`,
+`Height=8` donnent `(72,296,64)` avant ajustement runtime. Aucun
+des trois sites de naissance recensés pour 19 ne le cible. Le seul
+autre record dans le voisinage brut de ±6 unités en X et Y est le
+bloc transparent 21 à `(108,280,80)` avant ajustement ; son volume
+runtime n'est pas vérifié.
+
+Une seule prise à vérifier : `(70,320,64)`, au plus sept ticks Haut.
+En reportant uniquement la géométrie et la vitesse mesurées en
+331/99, l'affleurement est à `Y=311` (9 px) avec un plafond supposé
+de `1.625 px/tick`. Le balayage conservateur `X=60..81`,
+`Y=301.625..328`, `Z=64..96` couvre les colonnes 2–3, rangées
+18–20. Hauteur brute 4 (Z64) et pente brute `0x04` sur les six
+cellules ; `(2,18)` donne `(walkability, propriété) = (0,0)`,
+les cinq autres `(0x18,0x06)`. Ces bits n'intersectent pas le
+masque `0x10041` de 331/99, mais ni le masque de 19 ni l'effet
+de ce sol sur le mouvement n'ont été mesurés. Vérifier masque,
+sol, empreinte, volumes, vitesse, naissances et verrous avant de
+poursuivre ; arrêter au premier obstacle, verrou, contact exclusif
+ou à la borne. Aucun accès, contact ou port n'est établi pour 19/19.
 
 ## Reproduire sans publier le rapport brut
 
