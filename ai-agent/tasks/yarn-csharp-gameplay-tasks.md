@@ -1940,6 +1940,13 @@ Faire du `.yarn` la seule source d'auteur des dialogues et remplacer les événe
 - Retirer le tuple et les captures, reconstruire et vérifier que seule l'attente native forcée échoue. Build et sélection 248/249, gardes permanentes et six exclusions ; aucun changement de production, vrai chargement, lancement du jeu ni push.
 - Validation : 3 696 états et 16 680 instructions identiques octet pour octet après retrait des deux F au tick 3226. Parité hors axe (`0x08` contre `0x00` vers le héros). DLL legacy restaurée à l'identique, seul échec forcé sur la paire F, puis 398 tests ciblés réussis. Aucune recette en jeu. [Mesures et limites](../../docs/event-entry-census.md#t22242--différentiel-natiflegacy-du-coffre-2496).
 
+#### 🧪 T2.2.243 — Activer seulement le coffre 249/6
+
+- Départ `fc25c84f`. Activer uniquement `249/Entities/6/F:131 @480 → Shared_S009` (`0x09`, mode 0, `FaceHero: false`) via le sélecteur existant.
+- Remplacer la capture de T2.2.242 par un différentiel permanent en mémoire dans le même build, du même ancrage jusqu'au recul 3695. Vérifier la seule paire F legacy, son absence en natif, les états et instructions ordonnés et la non-rotation hors axe.
+- Conserver les 31 bancs et gardes permanentes, vérifier les cinq exclusions exactes et le census attendu des 483 cartes, 51/56 natifs. Build et sélection ciblée, un commit sans lancement du jeu ni push.
+- Validation : 3 696 états et 16 680 instructions identiques hors de la seule paire F legacy au tick 3226 ; non-rotation hors axe et latch libéré au premier Bas à 3695. Build et 398 tests ciblés réussis ; 483 cartes sans diagnostic, 51/56 natifs et cinq exclusions. Vrai chargement, audio, visuel, autres branches, revisite et sauvegarde restent à tester. [Census et limites](../../docs/event-entry-census.md#t22243--seul-le-f-du-coffre-2496-devient-natif).
+
 ### ⏳ T2.3 — Porter les comportements IA restants par famille
 
 - Objectif : remplacer la part d'IA qui dépend encore des programmes PSX, sans réécrire les handlers natifs qui conviennent.

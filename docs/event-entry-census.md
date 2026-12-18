@@ -14904,7 +14904,7 @@ empreinte.
 | 3694 | Boîte fermée après 467 ticks à 50 Hz, contrôle `0x00`, latch conservé. |
 | 3695 | Premier Bas en `(178,3125;135,8125;16)`, latch libéré. Aucun tick suivant. |
 
-**Reproduction.** Sur l'export autorisé en lecture seule
+**Reproduction historique (`fc25c84f`).** Sur l'export autorisé en lecture seule
 (`ALUNDRA_DIALOGUE_TEST_EXPORT`), construire puis exécuter
 `FullyQualifiedName~Map249NorthChest6DispatchCapture` avec
 `ALUNDRA_MAP249_CHEST6_EXPECT_NATIVE=0` et
@@ -14932,6 +14932,53 @@ Le sélecteur conserve **50/56 références natives**.
 **🧪 Hors preuve :** vrai chargement depuis 248, revisite,
 sauvegarde, audio audible et recette en jeu. Une activation
 permanente de 249/6 relève d'un lot distinct.
+
+## T2.2.243 : seul le F du coffre 249/6 devient natif
+
+Seul `249/Entities/6/F:131 @480 → Shared_S009` rejoint le
+sélecteur F (`0x09`, mode 0, `FaceHero: false`).
+`ExportedEntryMap249ChestSharedMenuMatchesLegacy` garde le tuple
+exact ; aucune autre racine n'est portée. Le recensement
+de [T2.2.56](#t2256--seul-le-f-du-panneau-de-la-carte-4-devient-natif)
+confirme **483 cartes indexées et lisibles**, sans diagnostic
+de compagnon ni de balayage, et **51/56 références natives**.
+Les cinq exclusions concordent avec les gardes exactes :
+`10/116/F:150`, `242/4/F:131`, `298/9/F:136`, `331/116/F:150`
+et `358/12/F:131`.
+
+`Map249NorthChest6NativeMatchesLegacyThroughTheRetreat` remplace
+la capture de T2.2.242 par un différentiel permanent en mémoire
+dans un seul build. Il rejoue la même arrivée reconstruite
+et le même pad avec le dispatch par défaut, puis avec
+`ArcRun.ConfigureImmediateDialogueDispatch(native: false)` avant
+le premier tick. Aucun nouveau crochet, variable de comparaison
+ni fichier de capture. Les 31 bancs précédents sont conservés,
+dont la prise legacy autonome.
+
+Le banc exige exactement `0D 09 00 @480` (`Implemented`,
+taille 3) et `FF @483` (`End`, taille 0) au **tick 3226** côté
+legacy, et aucun F interprété côté natif. Après retrait de cette
+seule paire, les **3 696 états** (0–3695) et **16 680 instructions
+ordonnées** (2 A, 13 466 B et 3 212 C) sont identiques octet pour
+octet, sans retirer le XA dégradé `B9 0B @432` de la trace 1072
+ni les transitions de scène. `G0x01E0` à 155, gant 59 à 1214
+et `G0x01E1` à 3079 concordent.
+
+Contact exclusif à **3226** en `(178,3125;135;16)`. À **3227**
+le latch vise 249/6 et `MenuOpen=0x08`, distinct de `MessageBox`.
+Le coffre reste à `0x08` en direction courante et cible, alors
+que la direction calculée vers le héros est `0x00` : aucune
+rotation dans les deux dispatchs, même hors axe. La boîte se
+ferme à **3694** ; le premier Bas libère le latch à **3695**,
+en `(178,3125;135,8125;16)`. Aucun pas suivant ni autre route.
+
+Build sans erreur et **398 tests ciblés réussis** : 248/249,
+gardes permanentes dont 253/7, 302/9 et 372/8 et les cinq
+exclusions.
+
+**Recette en jeu en attente (🧪)** : vrai chargement depuis 248,
+audio audible, rendu visuel, autres branches, revisite,
+sauvegarde et rechargement. Aucun autre port n'est activé.
 
 ## Reproduire sans publier le rapport brut
 

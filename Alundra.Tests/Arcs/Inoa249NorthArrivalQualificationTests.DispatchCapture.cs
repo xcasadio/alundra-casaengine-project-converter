@@ -1,7 +1,6 @@
 #nullable enable
 using System;
 using System.Collections.Generic;
-using System.IO;
 using System.Linq;
 using System.Reflection;
 using System.Security.Cryptography;
@@ -33,22 +32,33 @@ public sealed partial class Inoa249NorthArrivalQualificationTests
     ];
 
     [Fact]
-    public void Map249NorthChest6DispatchCapture()
+    public void Map249NorthChest6NativeMatchesLegacyThroughTheRetreat()
     {
-        bool expectNative = Environment.GetEnvironmentVariable("ALUNDRA_MAP249_CHEST6_EXPECT_NATIVE") switch
+        var native = new DispatchCapture();
+        MeasureArrival(ArrivalStop.ChestLatchRelease, capture: native);
+        var legacy = new DispatchCapture();
+        MeasureArrival(ArrivalStop.ChestLatchRelease, native: false, capture: legacy);
+        var (nativeFrames, nativeTrace) = native.Complete(native: true);
+        var (legacyFrames, legacyTrace) = legacy.Complete(native: false);
+        for (int sample = 0; sample < nativeFrames.Count; sample++)
         {
-            null or "0" => false,
-            "1" => true,
-            var value => throw new InvalidOperationException($"Invalid ALUNDRA_MAP249_CHEST6_EXPECT_NATIVE: '{value}'")
-        };
-        string? path = Environment.GetEnvironmentVariable("ALUNDRA_MAP249_CHEST6_CAPTURE");
-        var capture = path is not null ? new DispatchCapture() : null;
-        MeasureArrival(ArrivalStop.ChestLatchRelease, expectNative, capture);
-        if (capture is not null && path is not null)
-        {
-            capture.Write(path, expectNative);
-            output.WriteLine($"Dispatch assembly: {typeof(EventProgramRunner).Assembly.Location}");
+            if (nativeFrames[sample].AsSpan().SequenceEqual(legacyFrames[sample]))
+                continue;
+            using var actual = JsonDocument.Parse(nativeFrames[sample]);
+            using var expected = JsonDocument.Parse(legacyFrames[sample]);
+            var changed = expected.RootElement.EnumerateObject()
+                .Where(field => field.Value.GetRawText() != actual.RootElement.GetProperty(field.Name).GetRawText())
+                .Select(field => field.Name);
+            Assert.Fail($"Native and legacy state diverged at sample {sample}: {string.Join(", ", changed)}.");
         }
+        for (int index = 0; index < nativeTrace.Count; index++)
+        {
+            var actual = nativeTrace[index];
+            var expected = legacyTrace[index];
+            if (!actual.Detail.AsSpan().SequenceEqual(expected.Detail))
+                Assert.Fail($"Native and legacy trace diverged at instruction {index}: {actual.Step} vs {expected.Step}.");
+        }
+        output.WriteLine($"{nativeFrames.Count} samples and {nativeTrace.Count} instructions match after removing only the legacy F pair.");
     }
 
     private static List<MapEvent> MapEvents(ArcRun arc) => Assert.IsType<List<MapEvent>>(typeof(WorldProxy)
@@ -56,14 +66,16 @@ public sealed partial class Inoa249NorthArrivalQualificationTests
 
     private sealed class DispatchCapture
     {
-        private readonly List<JsonElement> _frames = [];
-        private readonly List<(ArcInstruction Step, int Size, string? Operands, JsonElement Detail)> _instructions = [];
+        private readonly List<byte[]> _frames = [];
+        private readonly List<(ArcInstruction Step, int Size, string? Operands, byte[] Detail)> _instructions = [];
 
-        public void Write(string path, bool expectNative)
+        public (IReadOnlyList<byte[]> Frames, IReadOnlyList<(ArcInstruction Step, byte[] Detail)> Trace) Complete(bool native)
         {
+            const int sharedInstructionCount = 16680;
             Assert.Equal(3696, _frames.Count);
+            Assert.Equal(native ? sharedInstructionCount : sharedInstructionCount + LegacyChestTake.Length, _instructions.Count);
             var f = _instructions.Where(entry => entry.Step.Slot == ChestSlot).ToArray();
-            if (expectNative)
+            if (native)
             {
                 Assert.Empty(f);
             }
@@ -75,7 +87,7 @@ public sealed partial class Inoa249NorthArrivalQualificationTests
                 Assert.Equal(LegacyChestTake[1], _instructions[first + 1].Step);
                 _instructions.RemoveRange(first, LegacyChestTake.Length);
             }
-            File.WriteAllBytes(path, JsonSerializer.SerializeToUtf8Bytes(new { Frames = _frames, Trace = _instructions.Select(entry => entry.Detail) }));
+            return (_frames, _instructions.Select(entry => (entry.Step, entry.Detail)).ToArray());
         }
 
         public void Attach(ArcRun arc)
@@ -92,14 +104,13 @@ public sealed partial class Inoa249NorthArrivalQualificationTests
             var writes = new List<int[]>();
             var stats = state.PlayerStats;
             int opens = dialogue.OpenSerial, passes = dialogue.PassCountForTests;
-            Assert.True(arc.Runner.ImmediateLocalDialoguesEnabled);
             Assert.Empty(arc.Trace);
             Assert.IsType<CellStore>(arc.Proxy.CellMutator).CellsMutated += indices => writes.Add(indices.ToArray());
             arc.Runner.TraceSink += record =>
             {
                 var step = arc.Trace[^1];
                 string? operands = record.Parameters is { } bytes ? Convert.ToHexString(bytes) : null;
-                _instructions.Add((step, record.Size, operands, JsonSerializer.SerializeToElement(new
+                _instructions.Add((step, record.Size, operands, JsonSerializer.SerializeToUtf8Bytes(new
                 {
                     Step = step, record.Size, Operands = operands,
                     Logic = hero.LogicEntity?.Slot, Script = Script(record.State)
@@ -119,7 +130,7 @@ public sealed partial class Inoa249NorthArrivalQualificationTests
                 });
                 var motion = controller.LastContact;
                 var cameraPosition = arc.Proxy._cameraDirector.ResolvedCamera?.LocalPosition;
-                _frames.Add(JsonSerializer.SerializeToElement(new
+                _frames.Add(JsonSerializer.SerializeToUtf8Bytes(new
                 {
                     arc.Frame, state.TickPad.ButtonsHold, state.TickPad.ButtonsJustPressed, state.TickPad.ButtonsReleased,
                     state.PlayerControlFlags, state.GameFlags, state.TemporaryFlags, state.NumberOfItems, state.MapIdToInternalMapIndexTable,
