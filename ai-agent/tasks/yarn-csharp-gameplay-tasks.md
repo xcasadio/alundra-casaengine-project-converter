@@ -1525,6 +1525,13 @@ Faire du `.yarn` la seule source d'auteur des dialogues et remplacer les événe
 - Préserver les dix bancs et les neuf exclusions. Build et sélection ciblée, un commit tests/plan/index/census sans port ni push ; recette en jeu séparée.
 - Validation : balayages live libres hors coffre, avec Jess à au moins `4.79052734375 px` à l'est de la marche nord. Onze ticks Gauche puis trente Haut ; arrêt au premier contact exclusif à 1328, quand H2 applique `-0.875 px` sur `-1.625 px` demandés. Contrôle `0x00`, aucun Carré ni F. Build et 344 tests ciblés réussis ; [bornes et vraie arrivée depuis 186 non exercée](../../docs/event-entry-census.md#t22185--premier-contact-sud-avec-le-coffre-8-après-déverrouillage).
 
+#### 🧪 T2.2.186 — Borner l'interaction au coffre 8 et la libération du latch
+
+- Départ `cfea6f68`. Rejouer les 1328 échantillons de la seule reconstruction `(132,296,16)` sans seed, jusqu'au contact exclusif avec 8 dans la même visite.
+- Une seule interaction justifiée au pad : observer `F:133 @348/@351`, la page partagée, les directions et le latch. Borner la fermeture par le pad et le recul au premier échantillon de libération du latch, ou arrêter au premier écart non qualifié.
+- Préserver les onze bancs et les neuf exclusions. Build et sélection ciblée, un commit tests/plan/index/census sans port ni push ; recette en jeu séparée.
+- Validation : Carré à 1329 ouvre le menu `0x08` (pas une `MessageBox`) et le seul appel F. `Shared_S009_p0` est entièrement frappée à 1455, front de fermeture à 1457, contrôle rendu à 1476. Arrêt à 1477 : le seul pas Bas précontrôlé déplace le héros de `+0.8125 px` et libère le latch. `G0x00E9` et le bouquet sont conservés. Build et 345 tests ciblés réussis ; [vraie entrée depuis 186, XA et recette en jeu non exercés](../../docs/event-entry-census.md#t22186--menu-du-coffre-8-et-libération-du-latch).
+
 ### ⏳ T2.3 — Porter les comportements IA restants par famille
 
 - Objectif : remplacer la part d'IA qui dépend encore des programmes PSX, sans réécrire les handlers natifs qui conviennent.

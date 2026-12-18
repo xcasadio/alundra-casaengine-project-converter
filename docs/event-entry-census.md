@@ -11316,6 +11316,55 @@ bancs 372 précédents, les bancs 19/19 et 19/20 et les neuf
 exclusions exactes (372/8 et 358/12 inclus). Aucun port ni
 changement de production ; **recette en jeu en attente (🧪)**.
 
+## T2.2.186 : menu du coffre 8 et libération du latch
+
+`Map372DocumentedDestinationBoundsChestMenuAndLatchRelease`
+rejoue à l'identique les 1328 échantillons de T2.2.185, sans seed de
+flags, depuis la seule reconstruction `(132,296,16)`. Même visite,
+même monde, aucun repositionnement. Le héros fait face au nord
+(`0x10`) à `(178.1875,135,16)`, contrôle `0x00` et contact H2
+exclusif avec 8. Le coffre exige le bouton ; le seul front de Carré
+hors menu est donc justifié. Le coffre est à `(180,120,16)` :
+directions actuelle, cible et calculée vers le héros égales à `0x00`.
+La pose ne permet pas de distinguer visuellement une rotation ;
+le F ne contient pas d'opcode de rotation.
+
+| Échantillon | Observation à 50 Hz |
+|---|---|
+| 1329 | Carré : `B FF @140`, puis C (`@144` prend la passe longue, voisins `@280/@304`), puis `F:133 @348` (`0D 09 00`) et fin `FF @351`. L'activation est consommée une fois. Le latch conserve l'identité du coffre, les deux positions et la direction `0x10` du héros, même après disparition du contact. Le menu (`0x08`, pas la `MessageBox` `0x10`) ouvre `Shared_S009_p0`, une page sans choix, masque de fermeture 3. |
+| 1330–1455 | Aucun A/B/C/F. Carré est tenu pour la frappe : premier glyphe à 1348, frappe complète à 1455. Aucun front de changement de page. |
+| 1456–1458 | Relâchement à 1456, nouveau front à 1457, consommé par la boîte à 1458 : début de fermeture avant la minuterie de 360 ticks. Aucun nouveau F. |
+| 1459–1476 | Pad neutre pendant les 18 ticks de sortie. Au dernier, le contrôle repasse à `0x00` ; `B @140`, puis C (`@144` court, `@280/@304`) reprennent. Héros immobile face au nord, plus de contact, latch toujours présent. |
+| 1477 | Un seul pas Bas, direction `0x00` : H1 nul, H2 demande et applique `+0.8125 px` sans obstacle. Héros à `(178.1875,135.8125,16)` ; latch nul. `B @140`, puis C (passe longue et voisins), pas de F. **Arrêt au premier échantillon de libération.** |
+
+La borne de frappe et de demande de fermeture est de 184 ticks
+après ouverture : 18 de glissement, 108 jetons (105 glyphes, deux
+sauts de ligne, un marqueur voix `-1`), jusqu'à trois défilements de
+`10+8` ticks et quatre ticks de marge pour le front et sa lecture.
+La fermeture débute à +129, sans accélérer le temps. Avant Bas, tout
+le balayage du recul est vérifié : sol plat à Z=16, masque `0x10041`,
+marche 3, aucun volume recoupé. Le bord sud du coffre touche seulement
+le bord nord du héros avant le recul. Jess reste à
+`(203.97802734375,135.646484375,16)`.
+
+Trace complète : un A, 1 367 B, 6 107 C et deux instructions F
+(un seul appel). Les flags persistants et temporaires ne changent
+pas (`G0x00E9` posé, `T0x8000`–`T0x8003` éteints), le bouquet
+`0x4A` reste à un exemplaire ; aucune écriture de cellule, modification
+de l'inventaire ou des entités, effet visuel actif, ni transition.
+BGM `(0, false, false, false)` inchangé (index, voix, reset, fondu).
+Le code de la boîte prévoit les SFX 6 et 7 à l'ouverture et à la
+fermeture ; le banc n'a pas de lecteur SFX et ne vérifie pas leur
+rendu. Pas de nouvel opcode sauté : `B9 @106` du rejeu reste sauté,
+donc pas de lecture XA qualifiée.
+
+Build solution et **345 tests ciblés réussis**, dont les onze bancs
+372 précédents, les bancs 19/19 et 19/20 et les neuf exclusions
+exactes, dont 372/8 et 358/12. Aucun port ni changement de production.
+Ni revisite, ni vraie entrée depuis 186 (trajet, consommation par
+`GameManager`, flags d'entrée) ne sont exercées ;
+**recette en jeu en attente (🧪)**.
+
 ## Reproduire sans publier le rapport brut
 
 Dans PowerShell, depuis le dépôt, désigner l’export autorisé. Les
