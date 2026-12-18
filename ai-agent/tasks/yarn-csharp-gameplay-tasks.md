@@ -1511,6 +1511,13 @@ Faire du `.yarn` la seule source d'auteur des dialogues et remplacer les événe
 - Préserver les huit bancs et les neuf exclusions. Build et sélection ciblée, un commit tests/plan/index/census sans port ni push ; recette en jeu séparée.
 - Validation : quatre pages frappées et fronts Carré consommés à 722, 843, 967 et 1067. À 1085, `C @204/@205` efface `T0x8002` après B sous le verrou résiduel `0x04`. B reprend à 1086, ouvre `M372_S005` à 1087 et suspend à `@114` à 1088 sous `0x14`, sans fermeture ; `B9` reste sauté. Build et 342 tests ciblés réussis ; [bornes et vraie arrivée depuis 186 non exercée](../../docs/event-entry-census.md#t22183--quatre-pages-de-jess-et-première-attente-b-114).
 
+#### 🧪 T2.2.184 — Borner la fermeture scriptée et le retour du contrôle en 372
+
+- Départ `ae842a81`. Rejouer les 1088 échantillons de la seule reconstruction `(132,296,16)` sans seed, puis qualifier les deux pages de `M372_S005`, au neutre sauf le front requis par une attente de page démontrée.
+- Décoder `B @114` jusqu'au premier retour du contrôle, ou arrêter à la première attente non qualifiée ou fin de budget. Mesurer flags, positions, entités, verrous, audio et effets sans forcer la fermeture ni se diriger vers le coffre.
+- Préserver les neuf bancs et les neuf exclusions. Build et sélection ciblée, un commit tests/plan/index/census sans port ni push ; recette en jeu séparée.
+- Validation : un seul front Carré à 1163 passe à la deuxième page. La demande scriptée déclenche le glissement à 1265, sans appui. À 1283 `B @114` reprend, `@116` retire le bouquet et `@118` l'ajoute à l'inventaire ; arrêt à 1287, lorsque `@124` pose `G0x00E9` puis `@127` rend le contrôle. Pas d'écoute XA qualifiée ni de trajet au coffre. Build et 343 tests ciblés réussis ; [bornes et vraie arrivée depuis 186 non exercée](../../docs/event-entry-census.md#t22184--fermeture-scriptée-et-retour-du-contrôle-en-372).
+
 ### ⏳ T2.3 — Porter les comportements IA restants par famille
 
 - Objectif : remplacer la part d'IA qui dépend encore des programmes PSX, sans réécrire les handlers natifs qui conviennent.

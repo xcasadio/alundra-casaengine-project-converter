@@ -11199,6 +11199,63 @@ bancs 372 précédents, les bancs 19/19 et 19/20 et les neuf
 exclusions exactes (372/8 et 358/12 inclus). Aucun port ni
 changement de production ; **recette en jeu en attente (🧪)**.
 
+## T2.2.184 : fermeture scriptée et retour du contrôle en 372
+
+`Map372DocumentedDestinationBoundsScriptCloseAndControlReturn`
+rejoue les 1088 échantillons de T2.2.183 avant d'avancer
+au-delà de `B @114`. Il reconstruit uniquement `(132,296,16)`
+dans un `ArcRun` neuf sans seed : ni le trajet depuis 186,
+ni la consommation de cette arrivée par `GameManager`, ni
+l'état des flags à la vraie entrée ne sont testés.
+
+`50 04 @104` n'autorise ni le timer ni le bouton à fermer la
+boîte. `51 @113` arme la demande scriptée ; la boîte ne la
+consomme qu'après la frappe de la dernière page. Le curseur
+ajouté entre les pages reste indépendant de ce masque :
+son front de Carré appelle la page suivante, pas la fermeture.
+`39 @114` suspend tant que la boîte est active, y compris
+pendant son glissement de sortie.
+
+Le banc compare les deux pages `line:M372_S005_p0` et `p1`
+à l'asset local. À 50 Hz au neutre, deux glyphes sont espacés
+d'au moins quatre ticks. Le budget par page compte quatre
+ticks par jeton temporisé ou curseur/fin, huit pour un jeton
+lent, jusqu'à 18 par saut de ligne ou défilement d'entrée,
+et les marges du glissement et du front. Aucun jeton de flag
+ni attente interne de curseur n'est présent dans ces lignes.
+Sur les **199 ticks** de l'extension, un seul n'est pas neutre :
+le front Carré à 1163, après avoir constaté le curseur de la
+première page et compté ses 14 glyphes. Aucun appui pour
+accélérer la frappe, le défilement ou la fermeture.
+
+| Échantillon | Observation |
+|---|---|
+| 1106–1164 | Premier glyphe de `p0` à 1106 ; curseur à 1162 après 14 glyphes. Carré à 1163, consommé à 1164 pour ouvrir `p1`. Le dialogue reste ouvert sous `0x14`. |
+| 1168–1265 | Premier glyphe de `p1` à 1168 ; frappe terminée à 1264 après 24 glyphes. À 1265, au neutre, la boîte consomme la demande de `@113` et lance le glissement de sortie. |
+| 1283 | Après 18 ticks de glissement, le dialogue libère son bit avant B. `B @114` rend 1 sous le verrou résiduel `0x04`, puis `A5 @115` s'exécute. `2E 06 @116` marque le bouquet 6 et rend un résultat de 1 ; `82 4A @118` donne l'objet `0x4A` (bouquet, compteur 0 → 1) et rend un résultat de 1. `@120` cède ; le bouquet est recyclé avant C et `C @329` ne tourne plus. |
+| 1284–1286 | `@121/@122/@123` cèdent chacun un tick. `G0x00E9` reste clair et le verrou `0x04` reste posé. |
+| 1287 | `05 E9 00 @124` pose `G0x00E9` alors que le contrôle est encore verrouillé. `11 @127` libère le contrôle (`0x00`) et `@128` cède. C tourne ensuite dans le même tick. Arrêt sans échantillon ni mouvement suivant. |
+
+`A5` est bien exécuté avec un index BGM de 0 ; aucune voix
+BGM active, aucun reset en attente ni fondu armé avant ou
+après. C'est l'état du banc, pas une écoute en jeu : la demande
+XA 11 à `B9 @106` reste `UnknownSkipped` dans le rejeu.
+Le héros reste au nord à `(205,182.1875,16)` et Jess au sud
+à `(203.97802734375,135.646484375,16)`, immobiles en animation 0 ;
+aucun pas H1/H2 n'est demandé. Les blocs 3/4/5 restent absents ;
+aucune autre naissance ou disparition. Aucun flag temporaire,
+portail ou cellule ne change ; aucun effet visuel actif,
+latch d'interaction ou transition observés. B précède C et
+`C @280/@304` restent suspendus. La trace complète compte
+**7 167 instructions : un A, 1 323 B et 5 843 C**, aucun F.
+Le coffre 372/8 et tout trajet après le retour du contrôle
+restent hors borne.
+
+Build solution et **343 tests ciblés réussis**, dont les neuf
+bancs 372 précédents, les bancs 19/19 et 19/20 et les neuf
+exclusions exactes (372/8 et 358/12 inclus). Aucun port ni
+changement de production ; **recette en jeu en attente (🧪)**.
+
 ## Reproduire sans publier le rapport brut
 
 Dans PowerShell, depuis le dépôt, désigner l’export autorisé. Les

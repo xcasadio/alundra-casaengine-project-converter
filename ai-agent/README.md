@@ -140,6 +140,7 @@ T2.2.180 : [fermeture du message et première attente `B @75`](../docs/event-ent
 T2.2.181 : [deux contacts du héros et première attente `B @88`](../docs/event-entry-census.md#t22181--deux-contacts-du-héros-jusquà-la-première-attente-b-88) ; les blocs 3 et 4 satisfont `@75/@82`, puis arrêt à 562 pendant que Jess reste en `C @222`. Aucun tick suivant, trajet réel ni port ; recette en jeu en attente (🧪).
 T2.2.182 : [contact de Jess et première attente `B @95`](../docs/event-entry-census.md#t22182--contact-de-jess-et-première-attente-b-95) ; le ressaut satisfait `C @222`, puis le bloc 5 est recyclé après l'effacement de `T0x8001`. Arrêt à 632 avec `T0x8002` posé et `M372_S001` ouvert dans le même tick, sans reprise ni fermeture. Aucun trajet réel ni port ; recette en jeu en attente (🧪).
 T2.2.183 : [quatre pages de Jess et première attente `B @114`](../docs/event-entry-census.md#t22183--quatre-pages-de-jess-et-première-attente-b-114) ; fermeture au pad et effacement de `T0x8002` à 1085, ouverture de `M372_S005` à 1087 puis arrêt à 1088 sans fermeture. Aucun trajet réel ni port ; recette en jeu en attente (🧪).
+T2.2.184 : [fermeture scriptée et retour du contrôle en 372](../docs/event-entry-census.md#t22184--fermeture-scriptée-et-retour-du-contrôle-en-372) ; un front pour tourner la page, aucun pour fermer. Le bouquet est ajouté à l'inventaire à 1283 et `G0x00E9` est posé à 1287 avant le déverrouillage. Aucun trajet au coffre, arrivée réelle ou port ; recette en jeu en attente (🧪).
 
 | Fichier | Sujet | Reste à faire |
 |---|---|---|
