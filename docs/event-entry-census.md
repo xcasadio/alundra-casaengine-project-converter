@@ -12264,6 +12264,66 @@ premier verrou 253, 301/302, 358/372, `PortalDetectionTests` et
 `GameManager`, fermeture du message et suite de la gate,
 progression vers 253/7 et recette en jeu (audio/visuel compris).
 
+## T2.2.200 : fermeture du premier message et arrêt au second sur 253
+
+`Map253ReconstructedNorthArrivalClosesTheFirstMessageAndStopsAtTheSecond`
+réutilise le même montage et le même rejeu des **137 échantillons**
+de [T2.2.199](#t22199--premier-message-de-larrivée-nord-reconstruite-sur-253)
+avant tout Carré. Une seule arrivée reconstruite via `ArcArrival`
+`(132,296,0, animation 0x36, direction 0x10)`, sans seed, remappage,
+bottes ni autre pose. Les trois bancs précédents gardent leurs arrêts.
+
+**Page et entrée.** `C2 @270` (`0D 80 01`) sélectionne le message
+local `0x180`, nœud `M253_S000`, mode `MessageBox`. L'export fournit
+une seule page (`p0`), 17 glyphes et un marqueur voix 0, sans saut
+de ligne, curseur de page ni marqueur de flag. Le moteur présente
+le texte correspondant à la page d'index 0, sans choix. À
+`TextFlags=3`, le pad maintenu pourrait accélérer la frappe; le
+banc laisse le pad neutre, avec au plus **94 ticks** : 18 de
+glissement et 4 par jeton ou fin de texte. `CloseMode=3` autorise
+un front Carré après la frappe ou le minuteur de 360 passes; seul
+le front est exercé. Chaque appel à `ArcRun.OneFrame` ou
+`ArcRun.Press` vaut 20 ms et une passe réelle de la boîte, sans
+mutation ni accélération. Le front est consommé à la passe du
+tick suivant, bornée à un tick puis 18 ticks de glissement.
+
+**Suite décodée avant la reprise.** `39 @273` attend la fermeture;
+`37 1E @274` temporise, puis `09 10 @276` tourne l'acteur 2
+vers le nord, `0D 81 01 @278` ouvre `0x181` (`M253_S001`) et
+`39 @281` attend. B `@72`, C0 `@194` et C1 `@248` continuent
+d'attendre respectivement `T0x8003`, `T0x8001`, `T0x800B`, dans
+cet ordre avant C2. Le segment après fermeture est borné à
+**31 ticks neutres** pour l'unique attente `@274`. Aucun opcode
+de marche sur ce préfixe : contrôle du sol sous l'empreinte
+`[123,144) × [192,207) × [16,48)`, mais pas de nouveau balayage
+de déplacement.
+
+| Échantillon (trace = échantillon − 1) | Résultat observé |
+|---|---|
+| 137 | Premier `MessageBox`, verrou `0x14` (`ControlLocked + MessageBox`), C2 sur `@273`. |
+| 156 → 224 | Premier glyphe à 156 puis un toutes les quatre passes; 17 glyphes et page prête à 224. |
+| 225 → 226 | Unique front Carré à 225, boîte encore prête; relâchement à 226 et début du glissement de fermeture, C2 toujours sur `@273`. |
+| 244 | Boîte fermée, seul le bit `0x10` disparaît (`0x04` reste). C2 reprend `@273` et entre dans `@274` au même tick, après B/C0/C1. |
+| 275 | `@274` se termine, C2 se tourne (`0x10`, animation 0) et ouvre `M253_S001` par `@278`. `@281` attend; contrôle `0x14`. Arrêt au glissement d'ouverture, sans glyphe du second message ni autre front. |
+
+Le héros reste à `(133,199,16)`, direction `0x08`, Idle, forces
+XY nulles, masque `0x10041`, appui plat à Z16, sans contact ni
+plateforme. Les sept acteurs actifs gardent leurs volumes; aucune
+nouvelle naissance ou destruction. Seul `T0x8000`, acquis avant
+la boîte, reste posé; `G0x0047`, les autres flags, l'inventaire,
+les portails et la table de cartes ne changent pas. Aucun latch,
+effet actif, changement d'état BGM, nouveau warp, fondu ou
+écriture de cellule observés. Le marqueur voix n'établit pas une
+lecture audible dans le harnais sans lecteur sonore.
+
+Build solution et **357 tests ciblés réussis**, dont les trois
+bancs 252/253 précédents, 301/302, 358/372, `PortalDetectionTests`
+et `ImmediateLocalDialogueTests` avec les sept exclusions. Les
+**49/56** références natives, dont 302/9 et 372/8, restent inchangées.
+**🧪 Hors preuve :** consommation par `GameManager`, fermeture du
+second message, relais et suite de la gate `G0x0047`, trajet
+vers 253/7 et recette en jeu. Aucun franchissement du verrou.
+
 ## Reproduire sans publier le rapport brut
 
 Dans PowerShell, depuis le dépôt, désigner l’export autorisé. Les

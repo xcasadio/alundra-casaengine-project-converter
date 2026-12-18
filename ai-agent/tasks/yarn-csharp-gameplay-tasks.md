@@ -1632,6 +1632,14 @@ Faire du `.yarn` la seule source d'auteur des dialogues et remplacer les événe
 - Build et sélection ciblée, dont les deux bancs et les sept exclusions. Un commit tests/plan/index/census sans modification de production, activation, lancement du jeu ni push.
 - Validation : build et 356 tests ciblés réussis. Les deux appuis sur le rebord rendent `ForceAdjusted=1`, lu par `B @51` à l'échantillon 13 et `B @56` à 75. `T0x8000` s'allume à 136; arrêt à 137 sur le premier `MessageBox` de 2, héros à `(133,199,16)`. Consommation, fermeture et suite de la gate restent à tester. [Mesures et limites](../../docs/event-entry-census.md#t22199--premier-message-de-larrivée-nord-reconstruite-sur-253).
 
+#### 🧪 T2.2.200 — Fermer seulement le premier message de l'arrivée nord sur 253
+
+- Départ `1902669e`. Conserver les trois bancs 252/253 et rejouer les 137 échantillons de la seule arrivée reconstruite, sans seed.
+- Décoder `0x180` de C2, ses pages et la fermeture. Borner la frappe et les fronts du vrai pad à 50 Hz, sans accélération ni mutation directe.
+- Vérifier la fermeture et la reprise de C2 `@273`; décoder et borner la suite au neutre jusqu'au premier dialogue, relais, attente stable ou écart non qualifié. Aucun deuxième dialogue fermé ni nouveau relais repris. Vérifier appuis et balayage si une marche est demandée.
+- Build et sélection ciblée, dont les trois bancs et les sept exclusions. Un commit tests/plan/index/census sans modification de production, activation, lancement du jeu ni push.
+- Validation : build et 357 tests ciblés réussis. Une page de 17 glyphes se termine à l'échantillon 224, Carré à 225 ferme la boîte à 244 et libère C2 `@273`. Après 31 ticks neutres, arrêt à 275 sur l'ouverture de `0x181`, héros immobile à `(133,199,16)`. Suite du verrou et vrai chargement non exercés. [Mesures et limites](../../docs/event-entry-census.md#t22200--fermeture-du-premier-message-et-arrêt-au-second-sur-253).
+
 ### ⏳ T2.3 — Porter les comportements IA restants par famille
 
 - Objectif : remplacer la part d'IA qui dépend encore des programmes PSX, sans réécrire les handlers natifs qui conviennent.
