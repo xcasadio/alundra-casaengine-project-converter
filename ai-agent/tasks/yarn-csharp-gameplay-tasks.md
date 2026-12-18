@@ -1648,6 +1648,13 @@ Faire du `.yarn` la seule source d'auteur des dialogues et remplacer les événe
 - Build et sélection ciblée, dont les quatre bancs et les sept exclusions. Un commit tests/plan/index/census sans modification de production, activation, lancement du jeu ni push.
 - Validation : build et 358 tests ciblés réussis. Une page de 53 glyphes finit à 510, Carré à 511 ferme `0x181` à 530. Les deux marches de C2 gardent l'appui à Z16 et ne rencontrent aucun obstacle; `T0x8001` et le retrait de C2 sont observés à 676. Arrêt à 678 sur le premier délai de C0 `@198`, héros immobile et verrou `0x04` maintenu. Vrai chargement, suite de la gate et recette en jeu non exercés. [Mesures et limites](../../docs/event-entry-census.md#t22201--fermeture-du-deuxième-message-et-relais-de-c2-à-c0-sur-253).
 
+#### 🧪 T2.2.202 — Suivre la marche de C0 et la reprise de B sur 253
+
+- Départ `3aedd6a6`. Conserver les cinq bancs 252/253 et rejouer les 678 échantillons de la seule arrivée reconstruite, sans seed.
+- Décoder C0 `@200/@202/@204`, `T0x8003 @208` et la reprise de B `@72`. Vérifier sol, volumes et borne avant toute marche au neutre; arrêter à la première nouvelle suspension significative, au premier écart non qualifié ou au premier retour de contrôle sans autre attente.
+- Build et sélection ciblée, dont les cinq bancs et les sept exclusions. Un commit tests/plan/index/census sans modification de production, activation, lancement du jeu ni push.
+- Validation : build et 359 tests ciblés réussis. C0 atteint le seuil est à 790 sans contact, puis pose `T0x8003` à 792. B cède à `@75` à 793 et attend `T0x8002` à `@78` à 794, premier arrêt stable, contrôle toujours `0x04`. Le contact attendu par C0, `G0x0047`, le retour de contrôle et le vrai chargement restent non exercés. [Mesures et limites](../../docs/event-entry-census.md#t22202--marche-de-c0-et-attente-de-b-sur-t8002-à-253).
+
 ### ⏳ T2.3 — Porter les comportements IA restants par famille
 
 - Objectif : remplacer la part d'IA qui dépend encore des programmes PSX, sans réécrire les handlers natifs qui conviennent.

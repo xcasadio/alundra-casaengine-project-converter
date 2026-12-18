@@ -12404,6 +12404,81 @@ et `ImmediateLocalDialogueTests` avec les sept exclusions. Les
 253/7, recette visuelle ou sonore en jeu. Aucun franchissement
 du verrou ni troisième dialogue.
 
+## T2.2.202 : marche de C0 et attente de B sur T8002 à 253
+
+`Map253ReconstructedNorthArrivalReleasesBAtT8003AndStopsAtT8002`
+rejoue les **678 échantillons** de
+[T2.2.201](#t22201--fermeture-du-deuxième-message-et-relais-de-c2-à-c0-sur-253).
+Les cinq bancs 252/253 précédents conservent leurs arrêts.
+Il s'agit toujours de la seule arrivée reconstruite via
+`ArcArrival` `(132,296,0, animation 0x36, direction 0x10)`,
+sans seed, bottes, remappage ni autre pose. Après 678, le pad
+est exclusivement neutre à 50 Hz, sans nouveau front Carré.
+
+**Reprise décodée avant le rejeu.** `37 1E @198` a commencé à
+678 et cède encore pendant 30 ticks. `09 18 @200` oriente C0
+à l'est et `1A 01 @202` demande la marche. `1F 78 00 @204`
+se termine après un déplacement d'au moins 120 px sur un axe,
+ou au premier `ForceAdjusted` remonté du pas précédent, sans
+détour. `00 @207` cède un tick sans couper la marche. Au tick
+suivant, `05 03 80 @208` pose `T0x8003`, puis `09 00 @211`
+tourne C0 au sud et `24 @213` attend un contact. C'est une
+attente en mouvement : la portion jusqu'au nouvel arrêt de B
+ne comprend que les trois premiers pas vers le sud. C0 n'atteint
+pas `@214` ni l'ouverture du dialogue `0x182` à `@218`.
+
+`36 03 80 @72` de B ne peut voir `T0x8003` qu'au tick suivant
+l'écriture de C0 : B passe d'abord. Il cède à `00 @75`, puis
+`09 10 @76` oriente le héros au nord, sans lancer de marche, et
+`36 02 80 @78` attend `T0x8002`. C'est la première nouvelle
+attente stable de B : les instructions suivantes, `05 47 00 @81`
+(poser `G0x0047`) et `11 @84` (rendre le contrôle), ne sont pas
+atteintes. C1 reste à `@248`, en attente de `T0x800B`.
+
+**Volumes et bornes avant mouvement.** C0 part de `(204,136,16)`,
+volume `[194,214) × [129,143) × [16,48)`, masque `0x40` et
+seuil de marche de 3 px. Les deux balayages vérifient le sol
+marchable à Z16, normale `+Z`, et l'absence de recoupement
+avec les volumes des autres acteurs, héros inclus. À l'est,
+`[194,337) × [129,143) × [16,48)` couvre 120 px plus un
+pas de dépassement et le pas supplémentaire à `@207`. La borne
+est de **84 ticks** pour `@204` (120 / 1,5, deux ticks de
+rampe, deux de marge) et un tick séparé pour `@207`. Avant
+`@208`, le second balayage part du volume réellement mesuré :
+`[316,25;339,25) × [129,146) × [16,48)`. Il réserve jusqu'à
+3 px de résidu sur X et jusqu'à 3 px sur Y pour les **trois
+ticks** jusqu'à la reprise bornée de B. Borne totale : **796
+échantillons**. Les déplacements et forces sont mesurés sur
+chaque axe; aucun pas écourté, collision, perte d'appui, changement
+de Z ni détour observés.
+
+| Échantillon (trace = échantillon − 1) | Résultat observé |
+|---|---|
+| 678 → 708 | C0 reste immobile sur le délai `@198`; B `@72`, C0 `@198`, puis C1 `@248`. |
+| 709 → 790 | C0 lance `@204` à 709, direction `0x18`, animation 1, forces XY nulles au départ puis `(+0,75; 0)` et `(+1,5; 0)` px/tick. À 790, seuil franchi en `(324,75; 136; 16)`, sans `ForceAdjusted`. |
+| 791 | C0 termine `@204` et cède sur `@207`; le pas est conserve `(+1,5; 0)` jusqu'à `(326,25; 136; 16)`. |
+| 792 | B attend encore à `@72`. C0 pose `T0x8003` (`3 → 11` dans le mot temporaire), tourne au sud et suspend sur `@213`. Axes `(+0,75; +0,5)`, position `(327; 136,5; 16)`; C1 passe ensuite. |
+| 793 | B lit `T0x8003` et cède sur `@75`, puis C0 `@213` et C1 `@248`. C0 avance avec `(0; +1)` px/tick. |
+| 794 | B tourne le héros (`0x10`, Idle) et suspend à `@78` sur `T0x8002` toujours clair; C0 `@213`, puis C1 `@248`. C0 est à `(327; 138,5; 16)`, axes `(0; +1)`. Arrêt sur ce tick, sans retester l'attente de B. |
+
+A ne repasse pas. Le héros reste à `(133,199,16)`, masque
+`0x10041`, appui plat à Z16, sans force XY, collision,
+plateforme ni latch. Le contrôle reste verrouillé (`0x04`)
+pendant tout le segment. Hors `T0x8003`, aucun changement des
+flags (`G0x0047` reste naturellement clair), de l'inventaire,
+des portails et de la table des cartes; aucune naissance,
+destruction ou modification des autres volumes. Aucun message,
+effet actif, changement d'état BGM, nouveau warp, fondu ou
+écriture de cellule observés.
+
+Build solution et **359 tests ciblés réussis**, dont les cinq bancs
+252/253 précédents, 301/302, 358/372, `PortalDetectionTests` et
+`ImmediateLocalDialogueTests` avec les sept exclusions.
+Les **49/56** références natives, dont 302/9 et 372/8, restent
+inchangées. **🧪 Hors preuve :** contact attendu plus tard par
+C0, `T0x8002`, retour du contrôle et suite de la gate, trajet
+vers 253/7, vrai chargement par `GameManager` et recette en jeu.
+
 ## Reproduire sans publier le rapport brut
 
 Dans PowerShell, depuis le dépôt, désigner l’export autorisé. Les
