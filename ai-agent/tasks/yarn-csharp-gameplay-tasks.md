@@ -1744,6 +1744,13 @@ Faire du `.yarn` la seule source d'auteur des dialogues et remplacer les événe
 - Mesurer trajectoire, forces, cadence B/C et mutations, sans axe sud, coffre, vrai chargement, activation, modification de production ou push. Un commit tests/plan/index/census, build et sélection ciblée.
 - Validation : build et 370 tests ciblés réussis. Deux neutres annulent la force nord à Y261,875. Le 53e Droite s'arrête à X259,96875 (échantillon 78), quand `B @410` sort et suspend à `@420`, avant X324. Aucun contact, warp, dialogue, verrou ni mutation de flags. Reste de l'axe est, seuil sud et suite de scène non joués. [Mesures et limites](../../docs/event-entry-census.md#t22214--freinage-et-début-du-tronçon-est-en-249).
 
+#### 🧪 T2.2.215 — Borner la première prise du seuil sud en 249
+
+- Départ `b633ac03`. Préserver les quatre bancs et rejouer le préfixe jusqu'à l'échantillon 78. Vérifier les bandes balayées et la première branche vraie, sans injection.
+- Au plus 28 Droite vers X324, huit neutres en colonne 13 pour freiner, puis 52 Bas vers Y336. Arrêter au premier `B @188` vrai ou à la première interruption; mesurer tous les effets du tick entier.
+- Préserver permanents et exclusions, sans suite de scène, coffre, vrai chargement, changement de production ou push. Un commit tests/plan/index/census, build et sélection ciblée.
+- Validation : build et 371 tests ciblés réussis. 27 Droite, deux neutres jusqu'à X327, puis 48 Bas : Y336 est franchi à l'échantillon 154, `B @188` lit vrai au 155 et pose `G0x01E0`, verrou `0x04`, PC 207. Le héros finit à `(328,21875;338,25;16)` sous l'effet de la marche scriptée et de la force sud résiduelle. Aucun tick suivant ni coffre. [Mesures et limites](../../docs/event-entry-census.md#t22215--première-prise-du-seuil-sud-en-249).
+
 ### ⏳ T2.3 — Porter les comportements IA restants par famille
 
 - Objectif : remplacer la part d'IA qui dépend encore des programmes PSX, sans réécrire les handlers natifs qui conviennent.

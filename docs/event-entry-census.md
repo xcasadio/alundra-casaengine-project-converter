@@ -13264,6 +13264,66 @@ est, axe sud, branche vraie de `B @188`, coffre 249/6 (toujours
 exclu), vrai chargement, continuité de l'inventaire, audio,
 visuel, revisite et sauvegarde. Aucun changement de production.
 
+## T2.2.215 : première prise du seuil sud en 249
+
+Les quatre bancs restent autonomes. Le cinquième rejoue leur
+préfixe jusqu'à l'échantillon 78, `(259,96875;261,875;16)`,
+force est `+2,4375 px/tick`, attente `B @420` au compteur 0.
+Avant le pad, il sonde la bande est jusqu'au freinage prévu,
+la bande sud depuis X327 et le débord terminal d'un pas vers
+l'est autorisé par le script. Terrain plat walkable Z16
+(`+Z`, masque `0x10041`), sans sol de portail, obstacle ni
+intersection avec les acteurs mesurés. L'empreinte sud en
+colonne 13 touche aussi la colonne 14, sans y déplacer l'ancre.
+
+La branche vraie de `3B @188` laisse `04 @195` avancer à `@198`
+plutôt que sauter à `@187`. `05 @198` pose `G0x01E0`,
+`10 @201` pose le verrou `0x04`, puis `5B 81 01 43 @202`
+cherche le héros (`0x81`) et lui demande la marche 1 vers l'est
+(`0x43`, cardinal index 3). `00 @206` suspend avec PC **207**.
+Le prédicat suivant `@207` n'est pas exécuté. Ces instructions
+et l'attente `@420` ne lisent pas l'inventaire; le pad ne demande
+aucune action d'objet et les bottes restent absentes dans les
+deux bancs. Aucun état n'est injecté.
+
+| Échantillon (trace) | Pad et position à Z16 | Observation |
+|---|---|---|
+| 104 (103) | 26e Droite supplémentaire, `(323,34375;261,875)` | Dernière pose avant X324. |
+| 105 (104) | 27e Droite, `(325,78125;261,875)` | Première pose à X≥324, force est encore `+2,4375 px/tick`. |
+| 106–107 | Deux neutres, `(327;261,875)` | `+1,21875 px` puis 0 : forces est annulées, toujours colonne 13. |
+| 153 (152) | 46e Bas, `(327;335,8125)` | Encore ligne 20. |
+| 154 (153) | 47e Bas, `(327;337,4375)` | Premier Y≥336; B a lu Y335,8125, ligne 20, et renvoyé 0 **avant** le mouvement. |
+| **155 (154)** | **48e Bas, `(328,21875;338,25)`** | **Premier B vrai** : lecture de `(13;21;1)` à Y337,4375, puis flag, verrou, ordre est et arrêt à PC 207. |
+
+Au tick terminal, Bas est encore tenu, mais le verrou empêche
+son traitement normal. La marche scriptée à l'est et le reste
+de la force sud donnent un déplacement demandé et réalisé de
+`(+1,21875;+0,8125)`; `ForceX/ForceY` et les forces finales
+valent `79872/53248` en 16.16. Direction courante/cible `0x18`,
+animation courante/cible 1, Z16 et normale `+Z` sans plateforme.
+Ancre encore en colonne 13, volume
+`X [318,21875;339,21875) × Y [331,25;346,25) × Z [16;48)`.
+
+Les 76 ticks précédents répètent **6 B puis 3 C**. Au dernier,
+**9 B puis 3 C** : B `@188/@195/@198/@201/@202/@206`, puis
+`FF @387`, `37 @420` (compteur 77, toujours suspendu), `FF @451`;
+C `@462/@452/@461` remet le record 5 à sa même pose et laisse
+PC 462. **696 instructions** ajoutées, aucun A/F, nouvelle
+naissance, mouvement ou mutation de volume d'acteur. Seuls
+`G0x01E0` et le verrou changent parmi les flags scénario et
+contrôle; pas de changement des autres mots, de l'inventaire,
+des cellules, de la table des cartes ou des portails. Aucun
+contact, perte d'appui, warp, dialogue, latch, effet actif ou
+changement BGM.
+
+Build et **371 tests ciblés réussis**, incluant 248/249, les
+précédents, les permanents 253/7, 302/9 et 372/8 et les six
+exclusions (50/56 références natives inchangées).
+**🧪 Hors preuve :** tick suivant, prédicat `@207`, suite de
+scène et retour du contrôle, coffre 249/6 (toujours exclu),
+vrai chargement, continuité de l'inventaire, audio, visuel,
+revisite et sauvegarde. Aucun changement de production.
+
 ## Reproduire sans publier le rapport brut
 
 Dans PowerShell, depuis le dépôt, désigner l’export autorisé. Les
