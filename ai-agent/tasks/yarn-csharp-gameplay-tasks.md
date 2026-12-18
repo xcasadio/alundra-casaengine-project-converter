@@ -1821,6 +1821,13 @@ Faire du `.yarn` la seule source d'auteur des dialogues et remplacer les événe
 - Préserver permanents et exclusions, sans injection, coffre, vrai chargement, activation, audio supposé, changement de production ou push. Un commit tests/census/plan/index, build et sélection ciblée.
 - Validation : build et 381 tests ciblés réussis. Demande à 1105, coulisse à 1196, fermeture et retour à 1214 (110 neutres sur 131). `@267` accorde naturellement le gant (0 → 1, plafond 1), puis B suspend à `@269`, compteur 0, contrôle `0x04`, sans autre mutation d'inventaire ni flag. [Mesures et limites](../../docs/event-entry-census.md#t22225--fermeture-scriptée-et-attribution-du-gant-en-249).
 
+#### 🧪 T2.2.226 — Borner la sortie du délai `@269` en 249
+
+- Départ `5288bdac`. Préserver les quinze bancs et rejouer jusqu'à 1214. Décoder `@269` et la première suspension qui suit; vérifier la provenance des entrées utiles et sonder un trajet seulement si un ordre de marche peut prendre effet.
+- Au plus 81 neutres, aucun bouton. Distinguer compteur 80 et sortie, mesurer les effets naturels du tick terminal, puis arrêter sans franchir le jalon ni fermer une éventuelle nouvelle boîte. Arrêt anticipé sur événement inattendu ou dépendance non reconstruite.
+- Préserver permanents et exclusions, sans injection, coffre, vrai chargement, activation, audio supposé, changement de production ou push. Un commit tests/census/plan/index, build et sélection ciblée.
+- Validation : build et 382 tests ciblés réussis. Compteur 80 encore bloqué à 1294; au 81e neutre (1295), `@269` avance et `00 @271` suspend à PC 272. `@272` non exécuté, aucun dialogue ni mouvement, contrôle `0x04` et gant acquis inchangés. [Mesures et limites](../../docs/event-entry-census.md#t22226--sortie-du-délai-269-en-249).
+
 ### ⏳ T2.3 — Porter les comportements IA restants par famille
 
 - Objectif : remplacer la part d'IA qui dépend encore des programmes PSX, sans réécrire les handlers natifs qui conviennent.

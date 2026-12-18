@@ -13957,6 +13957,49 @@ Build et **381 tests ciblés réussis**, incluant 248/249, les
 permanents 253/7, 302/9 et 372/8 et les six exclusions
 (50/56 références natives inchangées). Statut **🧪**.
 
+## T2.2.226 : sortie du délai `@269` en 249
+
+Le seizième banc préserve les quinze précédents et rejoue
+jusqu'à 1214 : `M249_S007` fermée, contrôle `0x04`, record 5
+absent, gant 59 acquis par `82 3B @267` (compteur 119 à 1
+sur plafond 1). B racine 140 attend à `@269` : marqueur 269,
+compteur 0, `Result=1`, retour mémorisé `_34=267`.
+
+**Chemin borné.** `37 50 @269` incrémente le compteur puis
+rend 2 si sa valeur **avant** incrément vaut au moins 80.
+Sur cette avance, le marqueur est effacé; `00 @271` le
+laisse à zéro, avance le PC à 272 et suspend B. Le `0D 81 01 @272` qui pourrait
+ouvrir `M249_S001` est l'instruction suivante, pas un effet
+du tick terminal. La seule dépendance active de ce bout de
+B est l'état du délai initialisé à 1214. Aucun flag ou article
+n'est relu par ces opcodes; le gant est conservé depuis son
+attribution observée, sans héritage ni nouvelle écriture.
+Aucun ordre de marche ne peut prendre effet sur ce chemin,
+donc pas de nouvelle bande de déplacement à sonder.
+
+| Échantillon | Observation |
+|---|---|
+| 1215 | Premier neutre : lit 0, écrit 1, reste à `@269`. |
+| 1294 | Lit 79, écrit **80**, reste à `@269`, boîte fermée. |
+| **1295** | Lit 80, écrit **81**, rend 2. `00 @271` suspend à **PC 272**, marqueur 0; `Result=1` et `_34=267` inchangés. |
+
+**Cadence et état.** 81 neutres (1,62 s à 50 Hz); 325
+instructions, toutes B. À chaque tick, les trois fins de B
+`FF @387/@427/@451` suivent la racine 140. Le dernier tick
+ajoute seulement le break `@271` à cette cadence, et aucun
+C ne reprend sur 5. Ni nouvel acteur, ni boîte, ni warp,
+ni changement de contrôle, d'inventaire, de flags (dont
+`G0x01E0`), de cellules, de portails, d'effets ou d'état BGM.
+Jess reste à `(337,125;186,5;16)` et le héros à
+`(339,1875;222,875;16)`, appuis conservés, sans forces ni
+contacts. Aucun tick supplémentaire : `@272`, la suite de
+la scène, le coffre 249/6, le vrai chargement, l'activation,
+l'audio, le visuel et la sauvegarde restent hors preuve.
+
+Build et **382 tests ciblés réussis**, incluant 248/249, les
+permanents 253/7, 302/9 et 372/8 et les six exclusions
+(50/56 références natives inchangées). Statut **🧪**.
+
 ## Reproduire sans publier le rapport brut
 
 Dans PowerShell, depuis le dépôt, désigner l’export autorisé. Les
