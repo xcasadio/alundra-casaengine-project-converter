@@ -10825,6 +10825,71 @@ dont les deux bancs inchangés de `(178,144,16)` et les neuf
 exclusions exactes, 372/8 et 358/12 inclus. **Recette en jeu en
 attente (🧪)** ; aucun port.
 
+## T2.2.178 : première marche de Jess après B @60
+
+`Map372DocumentedDestinationBoundsJessFirstWestWalk` reprend les
+23 ticks neutres de T2.2.177 sur la seule pose reconstruite
+`(132,296,16)`, dans un `ArcRun` neuf sans seed. `G0x00E9` est clair
+dans ce banc, pas nécessairement à la vraie arrivée. Le trajet depuis
+186, l'animation et la direction d'arrivée réelles et la consommation
+du warp par `GameManager` ne sont pas exercés.
+
+Le C legacy de Jess (record 0, `C:129`, racine 144) commence par
+`37 01` : première suspension, puis le compteur est comparé à 1
+avant incrément. Tant que les bits temporaires `T0x8000` à `T0x8003`
+sont clairs (`@146/@151/@156/@161`), `@166` ramène au délai.
+Au tick 22, `B @57` pose `T0x8000`, mais `C @144` suspend encore.
+Au tick 23, le délai rend 2 et `C @146` prend la branche de `0x60`
+vers `@242`. `09 08` oriente Jess à l'ouest ; `0B 01 24 00`
+à `@244` applique l'animation 1 et mémorise `(204,136)` au
+premier appel. La marche rend 4 dès que l'écart absolu tronqué
+sur X ou Y atteint au moins `0x24` (36 px) : ni délai fixe ni
+entrée du pad.
+
+Avant de dépasser l'échantillon 23, le contrôleur live de Jess
+donne le masque `0x40` et une hauteur de marche de 3. La boîte
+`[194,214) × [129,143) × [16,48)` balaie
+`[156.5,214) × [129,143) × [16,48)` en incluant 1,5 px de
+marge au-delà du seuil. Dans ce couloir, rangée 8, colonnes 5–8,
+le sol est marchable, plat à Z16 (`UnitZ`), hauteur brute 1,
+walkability et propriété 0. Aucun volume collidable ne le coupe :
+le coffre 8 (`[168,191) × [113,128) × [16,31)`) et le bouquet 6
+(`[192,216) × [144,160) × [32,48)`) laissent chacun 1 px en Y ;
+le héros est à `(132,261.875,16)`.
+
+L'animation 1 (vitesse 128, accélération 1, multiplicateur X
+`-768`, Y nul) donne un premier pas de `0.75 px`, puis
+`1.5 px/tick`. Le budget est de **27 ticks neutres à 50 Hz après
+B @60** : un pour publier l'animation, 25 de mouvement
+(`0.75 + 24 × 1.5 = 36.75 px`), un pour constater le seuil
+avant la physique. Les numéros de tick de la trace partent de 0.
+
+| Échantillon | Position de Jess | Trace et mouvement |
+|---|---|---|
+| 23 | `(204,136,16)` | `C @144` suspend encore ; première suspension de `B @60`. |
+| 24 | `(204,136,16)` | Tick 23 : `C @146 → @242 → @244`, centre mémorisé ; aucun pas. |
+| 25 | `(203.25,136,16)` | Premier pas de `0.75 px`, puis `1.5 px` par tick, sans obstacle ni déviation. |
+| 48 | `(168.75,136,16)` | `35.25 px` parcourus, sous le seuil. |
+| 49 | `(167.25,136,16)` | `36.75 px` parcourus ; le test n'a pas encore relu la position. |
+| 50 | `(166.5,136.5,16)` | Au début du tick 49, `C @244` rend 4 à `(167.25,136,16)`. Dans le même appel, `@248` oriente au sud et `@250` mémorise ce nouveau centre et rend 0. La physique de ce tick ajoute `(-0.75,+0.5,0)` ; aucun tick suivant ni couloir sud qualifié. |
+
+La trace complète compte **319 instructions : 57 B, un A et
+261 C**, aucun F. `B @60` attend toujours l'effacement de
+`T0x8000` ; `C @280/@304` attendent respectivement `T0x8004`
+et `T0x8005`, et le bouquet reste sur `C @329`. Le héros reste
+immobile, orienté au nord (`0x10`, animation 0) et sous verrou
+`0x04`. Le bouquet 6 demeure la seule naissance. Seul `T0x8000`
+change sur l'ensemble du banc ; aucun autre flag, portail, cellule
+ou effet actif ne change. Aucun latch, dialogue, opcode audio ni
+demande d'arrivée ou transition observée. Le tick de sortie ne
+qualifie pas la marche suivante, le dialogue, les relais ou le
+déverrouillage.
+
+Build solution et **337 tests ciblés réussis**, dont les trois
+bancs 372 précédents, les bancs 19/19 et 19/20 et les neuf
+exclusions exactes (372/8 et 358/12 inclus). Aucun port ni
+changement de production ; **recette en jeu en attente (🧪)**.
+
 ## Reproduire sans publier le rapport brut
 
 Dans PowerShell, depuis le dépôt, désigner l’export autorisé. Les

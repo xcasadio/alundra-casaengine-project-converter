@@ -1469,6 +1469,13 @@ Faire du `.yarn` la seule source d'auteur des dialogues et remplacer les événe
 - Ne pas exercer la suite des relais ni un dialogue. Préserver les deux bancs de la pose bloquée et les neuf exclusions. Build et sélection ciblée, un commit tests/plan/index/census, sans port ni push ; recette en jeu séparée.
 - Validation : masque `0x10041`, corridor plat et volumes hors trajet depuis `(132,296,16)`. `B @50` mémorise `(132,296)` ; au pad neutre, 21 ticks de marche, un freinage et arrêt à la première suspension `B @60`, échantillon 23 à `Y=261.875`, sous verrou `0x04`. Seul le bouquet naît et `T0x8000` change ; aucune collision, transition ni interaction. Build et 336 tests ciblés réussis ; [limites et recette en jeu en attente](../../docs/event-entry-census.md#t22177--destination-de-186-jusquà-la-première-attente-b-60).
 
+#### 🧪 T2.2.178 — Borner la première marche de Jess après B @60
+
+- Départ `3123072d`. Décoder `C @144/@146 → @242/@244` et vérifier la cadence, le seuil, le sol et les volumes de la marche ouest.
+- Reproduire les 23 ticks neutres de la seule reconstruction `(132,296,16)` sans seed, puis s'arrêter au premier obstacle, écart, nouvelle attente non qualifiée ou à la sortie naturelle de `C @244`. N'avancer ni sur la marche suivante, ni sur un autre relais ou dialogue.
+- Préserver les trois bancs existants et les neuf exclusions. Build et sélection ciblée, un commit tests/plan/index/census sans port ni push ; recette en jeu séparée.
+- Validation : masque live `0x40`, couloir ouest libre à Z16. Après les 23 premiers ticks neutres, Jess parcourt `36.75 px` et `C @244` rend 4 au tick 49 ; l'appel suspend déjà `@250` dans ce même tick, sans tick suivant. `B @60`, le verrou `0x04` et `T0x8000` restent en place. Build et 337 tests ciblés réussis ; [bornes et recette en jeu en attente](../../docs/event-entry-census.md#t22178--première-marche-de-jess-après-b-60).
+
 ### ⏳ T2.3 — Porter les comportements IA restants par famille
 
 - Objectif : remplacer la part d'IA qui dépend encore des programmes PSX, sans réécrire les handlers natifs qui conviennent.

@@ -497,6 +497,214 @@ public sealed class Inoa372ChestQualificationTests
         }
     }
 
+    [Fact]
+    public void Map372DocumentedDestinationBoundsJessFirstWestWalk()
+    {
+        const int one = 1 << 16, prelude = 23, limit = 50;
+        const int A = ScriptHelper.ProgramALoad, B = ScriptHelper.ProgramBMap, C = ScriptHelper.ProgramCTick;
+        const int west = 0x08, radius = 36;
+        var export = DialogueTestAssets.FindExportRoot();
+        var (document, _) = DialogueTestAssets.LoadExportedMap(export, 372);
+        Assert.Equal(144, document.EventCodesCTable[1]);
+        Assert.Equal(new[] { 0x37, 1, 0x30, 0, 0x80, 0x60, 0 }, document.Codes[144..151]);
+        Assert.Equal(new[] { 0x09, west, 0x0b, 1, radius, 0 }, document.Codes[242..248]);
+
+        using var arc = new ArcRun(new ArcSpec("Inoa372-JessFirstWestWalk", "Inoa", "Inoa (inner)-372", [],
+            0, 0, 0, limit, RealController: true, Prefabs: true,
+            Arrival: new ArcArrival(132 * one, 296 * one, 16 * one, GameState.ResetAnimationId, GameState.ResetDirectionId)),
+            beforeInitialize: world =>
+                world.Game!.AssetContentManager.RegisterAssetLoader(typeof(TileSetData), new AssetLoader<TileSetData>()),
+            exportRoot: export);
+        var hero = arc.Hero;
+        var jess = Assert.IsType<EntityScriptProxy>(arc.EntityByRecord(0));
+        var chest = Assert.IsType<EntityScriptProxy>(arc.EntityByRecord(8));
+        var controller = Assert.IsType<CharacterControllerComponent>(jess.Controller);
+        var field = Assert.IsType<CellsCollisionField>(arc.RealWorld?.CollisionField);
+        var host = (IScriptHost)arc.Proxy;
+        var state = ArcRun.State;
+        var director = DialogueDirector.Instance;
+        long serial = director.OpenSerial;
+        var effects = Assert.IsType<EffectStage>(arc.Proxy.EffectStage).Reservoir;
+        var writes = new List<int>();
+        Assert.IsType<CellStore>(arc.Proxy.CellMutator).CellsMutated += writes.AddRange;
+        var initial = arc.Entities.ToHashSet();
+        var gameFlags = state.GameFlags.ToArray();
+        var expectedTemporaryFlags = state.TemporaryFlags.ToArray();
+        var portalFlags = host.Portals.Select(portal => portal.Flags).ToArray();
+        Assert.Equal((132d, 296d, 16d), Position(hero));
+        Assert.Equal(0u, state.GetFlag(0x00e9) & (1u << (0xe9 & 31)));
+        Assert.Equal(0u, state.GetFlag(0x8000) & 1u);
+        Assert.Equal(0u, state.PlayerControlFlags);
+
+        for (int tick = 0; tick < prelude; tick++)
+        {
+            TickNeutral();
+            Assert.Equal((204d, 136d, 16d), Position(jess));
+        }
+
+        var heroRest = Position(hero);
+        Assert.Equal((132d, 261.875d, 16d), heroRest);
+        Assert.Equal(new[] { (B, 57), (B, 60), (C, 144), (C, 280), (C, 304), (C, 329) },
+            arc.Trace.Where(i => i.Frame == prelude - 1).Select(i => (i.Slot, i.Pc)));
+        Assert.Equal(179, arc.Trace.Count);
+        var bouquet = Assert.Single(arc.Entities, actor => !initial.Contains(actor));
+        Assert.Equal((6, EntityStatus.Normal), (bouquet.EntityRefId, bouquet.Status));
+        Assert.Equal((0, 0), (jess.ForceX, jess.ForceY));
+
+        uint mask = controller.Settings.WalkabilityMask;
+        float stepHeight = controller.Settings.StepHeight;
+        Assert.Equal((0x40u, 3f), (mask, stepHeight));
+        var box = Bounds(jess);
+        Assert.Equal((194d, 129d, 16d, 214d, 143d, 48d), box);
+        Assert.Equal((168d, 113d, 16d, 191d, 128d, 31d), Bounds(chest));
+        Assert.Equal((192d, 144d, 32d, 216d, 160d, 48d), Bounds(bouquet));
+        Assert.Contains(chest, host.Collidables);
+        Assert.Contains(bouquet, host.Collidables);
+        var walk = Assert.IsAssignableFrom<IReadOnlyDictionary<int, AnimSetEntry>>(jess.AnimSetsByAnim)[1];
+        Assert.Equal(0, AnimationTables.OffsetYList[west]);
+        int force = -AnimationTables.OffsetXList[west] * walk.Speed;
+        float speed = force / (float)one, firstStep = (force >> (walk.Acceleration & 0xf)) / (float)one;
+        Assert.Equal((1.5f, 0.75f), (speed, firstStep));
+        int walkingTicks = 1 + (int)Math.Ceiling((radius - firstStep) / speed);
+        // One frame publishes the animation; eligibility is checked before motion on the tick after the crossing.
+        int budget = walkingTicks + 2;
+        Assert.InRange(prelude + budget, prelude + 1, limit);
+        double westEdge = box.X0 - radius - speed;
+        for (int px = (int)westEdge; px < box.X1; px++)
+        for (int py = (int)box.Y0; py < box.Y1; py++)
+        {
+            var point = new Vector3((float)Math.Max(westEdge, px), py, 16 + stepHeight);
+            Assert.True(field.TrySampleGround(point, float.MaxValue, mask, out var sample));
+            Assert.True(sample.IsWalkable, $"terrain ({point.X}, {py}) is blocked");
+            Assert.Equal((16f, Vector3.UnitZ, 1, 0, 0),
+                (sample.GroundHeight, sample.Normal, field.SampleRawCellHeight(point),
+                    field.SampleRawWalkability(point), field.SampleGroundProperty(point)));
+        }
+        foreach (var actor in host.Collidables.Where(actor => actor != jess))
+        {
+            var other = Bounds(actor);
+            Assert.False(other.X0 < box.X1 && other.X1 > westEdge && other.Y0 < box.Y1 && other.Y1 > box.Y0
+                && other.Z0 < box.Z1 && other.Z1 > box.Z0, $"record {actor.EntityRefId} overlaps Jess's sweep");
+        }
+
+        var (startX, startY, startZ) = Position(jess);
+        double finishX = startX - firstStep - (walkingTicks - 1) * speed;
+        bool completed = false;
+        arc.Runner.TraceSink += step =>
+        {
+            if (step.ProgramSlot == B)
+            {
+                Assert.Equal((60, 0), (step.CodeIndex, step.Size));
+            }
+            if (step.ProgramSlot != C || step.State.Parameters[0] != 144)
+            {
+                return;
+            }
+
+            Assert.Same(jess.EventProgramState, step.State);
+            switch (step.CodeIndex)
+            {
+                case 144:
+                    Assert.Equal(2, step.Size);
+                    break;
+                case 146:
+                    Assert.Equal(96, step.Size);
+                    break;
+                case 244:
+                    Assert.Equal((244, 204 * one, 136 * one, (uint)west, 1u),
+                        (step.State.Parameters[1], step.State.Parameters[2], step.State.Parameters[3],
+                            jess.TargetDirection, jess.TargetAnimationId));
+                    var (x, y, z) = Position(jess);
+                    Assert.Equal((startY, startZ), (y, z));
+                    completed = step.Size == 4;
+                    if (completed)
+                    {
+                        Assert.Equal(finishX, x);
+                    }
+                    else
+                    {
+                        Assert.Equal(0, step.Size);
+                        Assert.InRange(startX - x, 0, radius - 1d / one);
+                    }
+                    break;
+                case 250:
+                    // This first suspension is dispatched atomically with the return from @244.
+                    Assert.True(completed);
+                    Assert.Equal((0, 250, (int)(finishX * one), 136 * one, 0u, 1u),
+                        (step.Size, step.State.Parameters[1], step.State.Parameters[2], step.State.Parameters[3],
+                            jess.TargetDirection, jess.TargetAnimationId));
+                    break;
+            }
+        };
+        for (int tick = 0; tick < budget && !completed; tick++)
+        {
+            int before = arc.Trace.Count;
+            var previous = Position(jess);
+            TickNeutral();
+            var motion = controller.LastContact;
+            int[] entityPcs = tick switch
+            {
+                0 => [144, 146, 242, 244, 280, 304, 329],
+                _ when tick == budget - 1 => [244, 248, 250, 280, 304, 329],
+                _ => [244, 280, 304, 329]
+            };
+            Assert.Equal(new[] { (B, 60) }.Concat(entityPcs.Select(pc => (C, pc))),
+                arc.Trace.Skip(before).Select(i => (i.Slot, i.Pc)));
+
+            var (dx, dy) = tick switch
+            {
+                0 => (0f, 0f),
+                1 => (-firstStep, 0f),
+                _ when completed => (-0.75f, 0.5f),
+                _ => (-speed, 0f)
+            };
+            Assert.Equal((previous.X + dx, previous.Y + dy, startZ), Position(jess));
+            Assert.Equal((dx, dx, dy, dy),
+                (motion.RequestedH1Amount, motion.ActualH1Amount, motion.RequestedH2Amount, motion.ActualH2Amount));
+            Assert.Null(motion.H1Obstacle);
+            Assert.Null(motion.H2Obstacle);
+            Assert.False(motion.H1Curtailed);
+            Assert.False(motion.H2Curtailed);
+            Assert.Null(jess.XCollisionEntity);
+            Assert.Null(host.ActiveCollisionEntity);
+            Assert.False(jess.WalkDetourAttempted);
+            uint direction = completed ? 0u : west;
+            Assert.Equal((direction, direction, 1u, 1u, EntityStatus.Normal),
+                (jess.TargetDirection, jess.CurrentDirection, jess.TargetAnimationId, jess.CurrentAnimationId, jess.Status));
+            Assert.Same(bouquet, Assert.Single(arc.Entities, actor => !initial.Contains(actor)));
+            Assert.Equal(heroRest, Position(hero));
+            Assert.Equal((0, 0, 0x10u, 0u), (hero.ForceX, hero.ForceY, hero.TargetDirection, hero.TargetAnimationId));
+        }
+
+        Assert.True(completed);
+        Assert.Equal(50, arc.Frame);
+        Assert.Equal((166.5d, 136.5d, 16d), Position(jess));
+        Assert.Equal(0, jess.EntityBlockCount);
+        Assert.Equal(new[] { (A, 1), (B, 57), (C, 261) },
+            arc.Trace.GroupBy(i => i.Slot).OrderBy(g => g.Key).Select(g => (g.Key, g.Count())));
+
+        void TickNeutral()
+        {
+            arc.OneFrame();
+            Assert.Equal((0u, 0u), (state.TickPad.ButtonsHold, state.TickPad.ButtonsJustPressed));
+            Assert.Equal(Control.ControlLocked, state.PlayerControlFlags);
+            Assert.Null(state.InteractLatchEntity);
+            Assert.False(director.IsOpen);
+            Assert.Equal(serial, director.OpenSerial);
+            Assert.False(WarpDirector.Instance.HasPendingArrival);
+            Assert.False(WarpDirector.Instance.IsTransitionInProgress);
+            Assert.Empty(effects.ActiveSlots);
+            Assert.Empty(writes);
+            Assert.Equal(gameFlags, state.GameFlags);
+            if (arc.Frame == prelude)
+            {
+                expectedTemporaryFlags[0] |= 1;
+            }
+            Assert.Equal(expectedTemporaryFlags, state.TemporaryFlags);
+            Assert.Equal(portalFlags, host.Portals.Select(portal => portal.Flags));
+        }
+    }
+
     private static (double X0, double Y0, double Z0, double X1, double Y1, double Z1) Bounds(EntityScriptProxy entity)
     {
         const double one = 65536d;
