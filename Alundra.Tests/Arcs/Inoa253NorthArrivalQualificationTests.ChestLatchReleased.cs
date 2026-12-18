@@ -26,7 +26,7 @@ namespace Alundra.Tests.Arcs;
 
 public sealed partial class Inoa253NorthArrivalQualificationTests
 {
-    private void TakeChest7AndStopAtLatchRelease(ArcRun arc, EventProgramDocument document)
+    private void TakeChest7AndStopAtLatchRelease(ArcRun arc, EventProgramDocument document, bool expectNative)
     {
         const int one = 1 << 16, B = ScriptHelper.ProgramBMap, C = ScriptHelper.ProgramCTick, F = ScriptHelper.ProgramFInteract;
         const int slideTicks = 18, stepTicks = 4, scrollBound = 18;
@@ -129,13 +129,26 @@ public sealed partial class Inoa253NorthArrivalQualificationTests
         int opened = arc.Frame;
         Assert.Equal(2571, opened);
         AssertPad(PadState.Square, PadState.Square, PadState.Up);
-        Assert.Equal(new[] { 3, 0 }, sizes);
-        Assert.Equal(new[]
+        ArcInstruction[] legacyTake =
         {
             new ArcInstruction(contactAt, F, 320, 320, 0x0D, EventTraceKind.Implemented),
             new ArcInstruction(contactAt, F, 320, 323, 0xFF, EventTraceKind.End),
-        }, arc.Trace.Skip(traceStart).Where(step => step.Slot == F));
-        AssertTrace(traceStart, [.. RunTick(), (F, 320, 320), (F, 320, 323)]);
+        };
+        var fSteps = arc.Trace.Where(step => step.Slot == F).ToArray();
+        if (expectNative)
+        {
+            Assert.True(fSteps.Length == 0, "Native 253/7 must emit no F instructions; observed "
+                + string.Join(", ", fSteps.Select(step => $"@{step.Pc} at trace tick {step.Frame}")) + ".");
+            Assert.Empty(sizes);
+            AssertTrace(traceStart, RunTick());
+        }
+        else
+        {
+            Assert.Equal(legacyTake, fSteps);
+            Assert.Equal(new[] { 3, 0 }, sizes);
+            AssertTrace(traceStart, [.. RunTick(), (F, 320, 320), (F, 320, 323)]);
+        }
+        Assert.Equal(F, chest.MapEventProgramId);
         Assert.Null(host.ActiveCollisionEntity);
         Assert.Equal("slide-in", box.Phase);
         Observe(open: true, latched: true, north, contact);
@@ -210,11 +223,12 @@ public sealed partial class Inoa253NorthArrivalQualificationTests
             motion.RequestedH2Amount, motion.ActualH2Amount, motion.H1Curtailed, motion.H2Curtailed));
         Assert.Equal((3039, 1u, 1u, 0, 53248), (arc.Frame, hero.CurrentAnimationId, hero.TargetAnimationId, hero.ForceX, hero.ForceY));
         Assert.Equal(towardHero, ScriptHelper.GetDirectionToTarget(hero.PosX - chest.PosX, hero.PosY - chest.PosY));
-        Assert.Equal(2, arc.Trace.Count(step => step.Slot == F));
+        Assert.Equal(expectNative ? [] : legacyTake, arc.Trace.Where(step => step.Slot == F));
         Assert.Empty(arc.SkippedOrExceeded);
         output.WriteLine($"Take {opened}, first glyph {firstGlyph}, ready {ready}, close edge {closeEdge}, slide {slide}, "
             + $"closed {closed}, cleared latch {arc.Frame} at {back}; {scrolls} scrolls, chest direction {chestDirection}, toward hero {towardHero:X}.");
-        output.WriteLine($"Latch facing {chest.Index2}, chest animation {chestAnimation}, BGM {audio}; F occupied 2 instructions at {opened}.");
+        output.WriteLine($"Latch facing {chest.Index2}, chest animation {chestAnimation}, BGM {audio}; "
+            + $"{fSteps.Length} interpreted F instructions at {opened}.");
 
         void ObserveF(EventTraceRecord record)
         {

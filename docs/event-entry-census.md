@@ -12828,6 +12828,73 @@ vrai chargement depuis 252 par `GameManager`, revisite,
 persistance sur disque et recette en jeu. Aucun succès de
 chargement ou gain d'inventaire n'est déduit de cette prise.
 
+## T2.2.208 : différentiel natif/legacy du coffre 253/7
+
+Deux builds de la même solution, à partir de `f36fff39`,
+rejouent la scène complète et le même corridor sans seed
+ni repositionnement, de l'adoption à l'échantillon **3039**.
+Le build expérimental ne diffère que par le tuple
+`253/Entities/7/F:131 @320 → Shared_S009` (`0x09`, mode 0,
+`FaceHero: false`). Les attentes du banc ne modifient pas
+le dispatch.
+
+Au **tick de trace 2570** (échantillon **2571**), le legacy
+exécute `0D 09 00 @320` (`Implemented`, taille 3) puis
+`FF @323` (`End`, taille 0). Le build natif n'émet aucune
+instruction F : seul le coffre 7 passe en F, sur l'unique
+prise au pad, dans les deux builds. Le corps exporté
+`0D 09 00 FF` ne contient pas d'opcode de rotation, et le
+tuple ne demande pas de tourner. La direction courante et
+cible du coffre comme la direction calculée vers le héros
+valent `0` : ce cas aligné ne prouve aucune parité
+dynamique hors axe.
+
+Après vérification puis retrait de cette seule paire legacy,
+**3 040 états** (0–3039) et **8 457 instructions ordonnées**
+(2 599 B, 5 858 C, aucun A ni F après masque) concordent
+octet pour octet. La capture compare aussi tailles,
+opérandes et états d'interprétation observés, sans
+publier le texte des dialogues. SHA-256 commun :
+`C86C503B2DEFB41278581A501DF0CE7F7D47B0064337482BA6BF06C9879F472E`.
+
+Les deux captures concordent sur la naissance des acteurs,
+le verrou initial et les trois messages de la scène, les
+relais temporaires, puis `G0x0047` posé et le contrôle rendu
+à **2509**. Même pad, même appui et mêmes forces jusqu'au
+contact exclusif à **2570** en `(179,3125;135;16)`. Même latch
+et même `MenuOpen` à **2571**, sans `MessageBox`; même
+fermeture à **3038**, même recul jusqu'à libération du latch
+à **3039** en `(179,3125;135,8125;16)`. Acteurs, inventaire,
+autres flags, cellules, effets, indicateurs BGM et transitions
+ne divergent pas.
+
+**Reproduction.** Sur l'export autorisé en lecture seule
+(`ALUNDRA_DIALOGUE_TEST_EXPORT`), construire sans le tuple
+et exécuter `FullyQualifiedName~Map253NorthChest7DispatchCapture`
+avec `ALUNDRA_MAP253_CHEST7_EXPECT_NATIVE=0` et
+`ALUNDRA_MAP253_CHEST7_CAPTURE` pointant sur un fichier
+temporaire. Ajouter uniquement
+`(253, 7, 131) => (0x09, ImmediateMenuMode, FaceHero: false),`
+dans `Alundra/Events/EventProgramRunner.ImmediateLocalDialogues.cs`,
+reconstruire et répéter avec l'attente `1` et un autre
+fichier. Comparer les octets sans afficher les captures.
+Les préfixes SHA-256 de la DLL chargée sont `4ABA505D`
+en legacy et `8876011A` en natif; la DLL reconstruite
+après retrait du tuple retrouve exactement son SHA-256
+legacy.
+
+Sans capture et avec l'attente native forcée, seule
+`Map253NorthChest7DispatchCapture` échoue sur `@320/@323`
+au tick 2570 (**364 réussites, 1 échec attendu**). Avec
+l'attente legacy, les **365 tests ciblés** passent, dont
+les onze bancs 252/253 précédents, 301/302, 358/372,
+`PortalDetectionTests` et `ImmediateLocalDialogueTests`,
+avec les sept exclusions dont 253/7 et 358/12.
+Le sélecteur conserve **49/56** références natives.
+Aucun tuple ni crochet de production ne reste. **🧪 Hors
+preuve :** vrai chargement depuis 252, revisite,
+sauvegarde, audio audible et recette en jeu.
+
 ## Reproduire sans publier le rapport brut
 
 Dans PowerShell, depuis le dépôt, désigner l’export autorisé. Les

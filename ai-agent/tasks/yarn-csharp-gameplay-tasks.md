@@ -1695,6 +1695,13 @@ Faire du `.yarn` la seule source d'auteur des dialogues et remplacer les événe
 - Build et sélection ciblée, dont les dix bancs et les sept exclusions. Un commit tests/plan/index/census sans modification de production, activation, lancement du jeu ni push.
 - Validation : build et 364 tests ciblés réussis. H2 tronqué uniquement par 7 à 2570 (`−1,4375` sur `−1,625` px); un seul Carré à 2571, F après B/C, `Shared_S009` fermée à 3038, latch libéré au premier Bas à 3039, à `(179,3125;135,8125;16)`. Aucun gain d'inventaire; vrai chargement, revisite et recette en jeu non exercés. [Mesures et limites](../../docs/event-entry-census.md#t22207--une-prise-au-pad-et-libération-du-latch-de-2537).
 
+#### 🧪 T2.2.208 — Comparer deux builds pour le coffre 253/7
+
+- Départ `f36fff39`. Rejouer la même scène sans seed jusqu'au recul à 3039. Construire une version legacy et une version avec le seul tuple `253/Entities/7/F:131 @320`, `Shared_S009`, mode 0 sans rotation.
+- Vérifier la paire F au tick 2570 avant de ne masquer que cette paire; comparer tous les états observés et toutes les autres instructions. La direction alignée ne démontre pas la parité hors axe.
+- Retirer le tuple, reconstruire et vérifier que seule la garde native forcée 253/7 échoue. Repasser les onze bancs 252/253 et les sept exclusions. Un commit tests/plan/index/census sans activation ni changement de production.
+- Validation : deux DLL distinctes, 3 040 états et 8 457 instructions identiques après retrait de la seule paire F legacy `@320/@323` (tick 2570). DLL legacy restaurée; seule la garde native forcée échoue, puis 365 tests ciblés réussissent. Vrai chargement, revisite, sauvegarde, audio et recette en jeu hors preuve. [Comparaison et reproduction](../../docs/event-entry-census.md#t22208--différentiel-natiflegacy-du-coffre-2537).
+
 ### ⏳ T2.3 — Porter les comportements IA restants par famille
 
 - Objectif : remplacer la part d'IA qui dépend encore des programmes PSX, sans réécrire les handlers natifs qui conviennent.

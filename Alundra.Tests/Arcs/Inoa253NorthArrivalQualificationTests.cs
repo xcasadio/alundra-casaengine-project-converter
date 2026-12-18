@@ -66,7 +66,7 @@ public sealed partial class Inoa253NorthArrivalQualificationTests(ITestOutputHel
     [Fact]
     public void Map253ReconstructedNorthArrivalTakesChest7OnceAndStopsAtLatchRelease() => RunNorthArrival(ArrivalStop.ChestLatchReleased);
 
-    private void RunNorthArrival(ArrivalStop stop)
+    private void RunNorthArrival(ArrivalStop stop, bool expectNative = false, DispatchCapture? capture = null)
     {
         const int one = 1 << 16, x = 132, y = 296, z = 16;
         const int A = ScriptHelper.ProgramALoad, B = ScriptHelper.ProgramBMap, C = ScriptHelper.ProgramCTick;
@@ -98,6 +98,16 @@ public sealed partial class Inoa253NorthArrivalQualificationTests(ITestOutputHel
             beforeInitialize: world =>
                 world.Game!.AssetContentManager.RegisterAssetLoader(typeof(TileSetData), new AssetLoader<TileSetData>()),
             exportRoot: export);
+        capture?.Attach(arc);
+        if (stop == ArrivalStop.ChestLatchReleased)
+        {
+            arc.OnFrame += () => Assert.All(arc.Entities.Where(actor => actor.MapEventProgramId == ScriptHelper.ProgramFInteract),
+                actor =>
+                {
+                    Assert.True(arc.Frame >= 2571, $"Unexpected interaction at sample {arc.Frame}.");
+                    Assert.Same(arc.EntityByRecord(7), actor);
+                });
+        }
         var state = ArcRun.State;
         var hero = arc.Hero;
         var host = (IScriptHost)arc.Proxy;
@@ -227,7 +237,7 @@ public sealed partial class Inoa253NorthArrivalQualificationTests(ITestOutputHel
             if (stop >= ArrivalStop.ChestApproach)
                 WalkChestCorridorToFirstApproach(arc);
             if (stop == ArrivalStop.ChestLatchReleased)
-                TakeChest7AndStopAtLatchRelease(arc, document);
+                TakeChest7AndStopAtLatchRelease(arc, document, expectNative);
         }
 
         void AssertSupport()
