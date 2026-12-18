@@ -13854,6 +13854,53 @@ dialogue et attribution de l'objet, déverrouillage, coffre
 249/6 (toujours exclu), vrai chargement, inventaire hérité,
 visuel, revisite et sauvegarde. Aucun changement de production.
 
+## T2.2.224 : sortie de l'attente `@434` en 249
+
+Le quatorzième banc préserve les treize précédents et rejoue
+jusqu'à 1073 : record 5 retiré des acteurs et des collidables,
+encore marqué `ToBeRemoved` dans la liste brute de CasaEngine;
+B racine 140 à `@434`, compteur 0, retour `_34=267`, `Result=1`.
+La demande XA 11 est déjà ignorée, pas jouée.
+
+**Métadonnées vérifiées avant le pad.** `5C 81 87 01 @436`
+cherche le héros (`0x81`) pour le nom/portrait; le texte local
+`0x87` résout `M249_S007`. Son unique page `p0` porte un marqueur
+`voice`; le nœud compilé ne contient qu'un envoi de ligne sans
+substitution suivi d'un retour Yarn. Ni commande, ni lecture de
+variable, ni table d'objets ou possession du gant ne conditionnent
+cette ouverture. Le gant (objet 59) est toujours absent.
+
+| Échantillon | B racine 140 | Observation |
+|---|---|---|
+| 1074 | `37 1E @434` | Premier neutre : lit 0, écrit 1, reste à 434. Le record 5 a aussi disparu de `world.Entities`. |
+| 1103 | `37 1E @434` | Lit 29, écrit **30**, reste à 434; boîte fermée et contrôle `0x04`. |
+| **1104** | `37 1E @434` | Lit 30, écrit **31**, rend 2. Le marqueur d'attente est effacé avant `@436`. |
+| 1104 | `5C 81 87 01 @436` | Ouvre `M249_S007` en mode 1, page 0, phase `slide-in`, sans choix; contrôle `0x14` (`0x04` conservé, `MessageBox` ajouté). |
+| 1104 | `50 04 @440`, `00 @442` | Fermeture sur ordre de script seulement (masque 4). `00` suspend à **PC 443**, sans demander de fermeture; `_34=267`, `Result=1`. |
+
+**Cadence et état.** 31 neutres à 50 Hz (620 ms), aucun
+bouton. 127 instructions : 30 ticks à quatre B (`@434`,
+`FF @387/@427/@451`), puis sept B au tick terminal avec
+`@436/@440/@442` avant les trois fins. Une passe de boîte par
+tick, aucun A/C/E/F. La trace utilise `échantillon − 1`.
+Le proxy détruit de 5 ne bouge pas de `(337;201;36)` et ne
+redémarre pas C. Jess reste à `(337,125;186,5;16)`, le héros à
+`(339,1875;222,875;16)`, appuis conservés, sans forces ni
+contacts. Aucun changement de flags (dont `G0x01E0`), d'inventaire,
+de cellule, de portail, d'effet ou d'état BGM observé.
+
+**Arrêt et limites.** La boîte est laissée ouverte à 1104.
+La boucle `BA / 03 FE FF` à `@443/@444` (test de chargement
+CD dont le port retourne faux), la fermeture scriptée `@447`,
+le sondage `@448`, le retour `@449` et l'attribution `@267`
+restent non exécutés. Aucun audio réel, coffre 249/6, vrai
+chargement, activation, inventaire hérité, visuel ou sauvegarde
+n'est qualifié. Aucun changement de production.
+
+Build et **380 tests ciblés réussis**, incluant 248/249, les
+permanents 253/7, 302/9 et 372/8 et les six exclusions
+(50/56 références natives inchangées). Statut **🧪**.
+
 ## Reproduire sans publier le rapport brut
 
 Dans PowerShell, depuis le dépôt, désigner l’export autorisé. Les

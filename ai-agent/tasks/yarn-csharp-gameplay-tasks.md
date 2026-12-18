@@ -1807,6 +1807,13 @@ Faire du `.yarn` la seule source d'auteur des dialogues et remplacer les événe
 - Préserver permanents et exclusions, sans suite de scène, coffre, vrai chargement, activation, changement de production ou push. Un commit tests/census/plan/index, build et sélection ciblée.
 - Validation : build et 379 tests ciblés réussis. À 1073, `@262` marque le record 5, recyclé sans C; l'attribution d'objet attend le retour du sous-programme et la demande XA `@432` est ignorée. Arrêt à `@434`, attente initialisée au compteur 0; force de Jess annulée sans déplacement. [Mesures et limites](../../docs/event-entry-census.md#t22223--retrait-du-record-5-et-première-attente-en-249).
 
+#### 🧪 T2.2.224 — Borner la sortie de l'attente `@434` en 249
+
+- Départ `53a1c5e8`. Préserver les treize bancs autonomes et rejouer jusqu'à 1073. Décoder `@434`, `@436` et la première suspension suivante; vérifier les dépendances et uniquement les métadonnées utiles du dialogue.
+- Au plus 31 neutres, aucun bouton. Distinguer compteur 30 et sortie; arrêter sur la première avance de `@434` ou avant en cas d'événement inattendu ou de dépendance manquante. Observer retour de sous-routine, cadence B/C, retrait des listes, poses, contrôle, inventaire et flags; laisser toute boîte ouverte.
+- Préserver permanents et exclusions, sans attribution forcée, coffre, vrai chargement, activation, audio supposé, changement de production ou push. Un commit tests/census/plan/index, build et sélection ciblée.
+- Validation : build et 380 tests ciblés réussis. Éviction de 5 de la liste moteur à 1074; compteur 30 encore bloqué à 1103. Au 31e neutre (1104), B ouvre `M249_S007` sous `0x14`, masque 4, puis suspend à PC 443, retour 267. Boîte laissée ouverte sans attribution ni tick suivant. [Mesures et limites](../../docs/event-entry-census.md#t22224--sortie-de-lattente-434-en-249).
+
 ### ⏳ T2.3 — Porter les comportements IA restants par famille
 
 - Objectif : remplacer la part d'IA qui dépend encore des programmes PSX, sans réécrire les handlers natifs qui conviennent.
