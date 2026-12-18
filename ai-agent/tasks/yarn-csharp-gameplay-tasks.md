@@ -1856,6 +1856,13 @@ Faire du `.yarn` la seule source d'auteur des dialogues et remplacer les événe
 - Préserver permanents et exclusions, sans injection, coffre, vrai chargement, activation du port, audio supposé ou changement de production. Un commit tests/census/plan/index, build et sélection ciblée.
 - Validation : build et 386 tests ciblés réussis. À 1984, le bloc 3 écrête le pas de 2 à X132; à 1985, pas nul et `ForceAdjusted=1` en physique; à 1986, B lit le flag, demande SFX 61 sans lecteur et suspend à `@302`. Arrêt après 22 neutres, aucun tick suivant. [Mesures et limites](../../docs/event-entry-census.md#t22230--contact-des-blocs-et-reprise-de-296-en-249).
 
+#### 🧪 T2.2.231 — Borner l'attente `@302` après le contact des blocs en 249
+
+- Départ `f7999f66`. Préserver les vingt bancs et rejouer jusqu'à 1986. Décoder `@302` jusqu'à la prochaine suspension, confirmer les racines actives et les dépendances du mouvement résiduel.
+- Au plus 21 neutres; mesurer le contact, `ForceAdjusted`, le suivi caméra, le compteur à 20, puis la première suspension de la sortie. Arrêt plus tôt sur événement inattendu ou dépendance non reconstruite.
+- Préserver permanents et exclusions, sans injection, coffre, vrai chargement, activation du port, audio supposé ou changement de production. Un commit tests/census/plan/index, build et sélection ciblée.
+- Validation : build et 387 tests ciblés réussis. À 1987, force, propriétaire X et `ForceAdjusted` disparaissent sans mouvement. Compteur 20 encore suspendu à 2006; à 2007, `00 @304` cède à PC 305 et aucun record ne naît. Arrêt après 21 neutres. [Mesures et limites](../../docs/event-entry-census.md#t22231--sortie-de-lattente-302-en-249).
+
 ### ⏳ T2.3 — Porter les comportements IA restants par famille
 
 - Objectif : remplacer la part d'IA qui dépend encore des programmes PSX, sans réécrire les handlers natifs qui conviennent.

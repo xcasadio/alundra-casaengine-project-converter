@@ -14248,6 +14248,57 @@ Build sans erreur et **386 tests ciblés réussis** : 248/249,
 permanents 253/7, 302/9 et 372/8 et six exclusions (50/56
 références natives inchangées). Statut **🧪**.
 
+## T2.2.231 : sortie de l'attente `@302` en 249
+
+Le vingt-et-unième banc préserve les vingt précédents et
+rejoue jusqu'à 1986. Le bloc 2 est à `(132;254;48)` contre
+le bloc 3 à `(108;256;32)`, toujours cible de B et de la
+caméra. Animation 0 validée après physique, force résiduelle
+`−159744` en 16.16, `XCollisionEntity=3`, `ForceAdjusted=1`.
+B attend à `@302`, compteur 0, avec le héros sous `0x04`
+et le gant 59 acquis.
+
+**Chemin borné et provenance.** `37 14 @302` lit le
+marqueur et le compteur de sa propre attente. Il compare
+l'ancienne valeur à 20, puis incrémente; il ne lit ni le
+contact, ni `ForceAdjusted`, ni le gant. Après l'avance
+de deux octets, `00 @304` efface le marqueur et cède à
+PC 305. `2D 01 @305` est hors borne, sans activation du
+record 1. Les zones B restent celles du héros, immobile
+en tuile `(14;13)` : racine 140 et terminaisons des
+racines 380, 388 et 428. Les blocs n'ont pas de racine
+A/C. Aucun ordre de marche au tick de sortie, donc pas
+de nouvelle bande à qualifier : les volumes de 2 et 3
+restent contigus, sans recouvrement, à la face X120.
+
+L'animation 0 de l'en-tête `alundra_25` a vitesse 0,
+accélération logique 0 et aucune impulsion Z. Au
+premier neutre, B voit encore l'état avant physique,
+puis la physique annule la force et sa cible. Une
+demande de déplacement nulle remet à zéro le propriétaire
+X sans éloigner les blocs; `ForceAdjusted` retombe à 0.
+Le compteur de contacts reste à 3, plancher Z16 sans
+appui pour 2, rapports H1/H2 finaux nuls et aucun delta
+réel. La caméra suit toujours 2.
+
+| Échantillon (trace) | B racine 140 | État après le tick |
+|---|---|---|
+| 1987 (1986) | `37 @302`, compteur 1, reste à 302 | Force et flag nuls, plus de propriétaire X. |
+| 2006 (2005) | Compteur **20**, taille retournée 0 | Toujours à 302, sans reprise. |
+| **2007 (2006)** | Compteur **21**, taille 2; `00 @304` | Suspension à PC **305**, marqueur 0, `_34=267`, `Result=1`. |
+
+Chaque tick donne ensuite `FF @387/@427/@451`; ni A,
+ni C. Héros, Jess et blocs immobiles, gant 59 et
+`G0x01E0` conservés, contrôle `0x04`. Aucun dialogue,
+nouvelle temporisation, naissance, effet, demande de
+son, mutation de cellule ou warp au tick terminal.
+Arrêt après 21 neutres; aucun tick après 2007, coffre,
+chargement réel, activation du port ou audio qualifié.
+
+Build sans erreur et **387 tests ciblés réussis** : 248/249,
+permanents 253/7, 302/9 et 372/8 et six exclusions (50/56
+références natives inchangées). Statut **🧪**.
+
 ## Reproduire sans publier le rapport brut
 
 Dans PowerShell, depuis le dépôt, désigner l’export autorisé. Les

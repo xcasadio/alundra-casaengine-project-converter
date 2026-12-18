@@ -40,7 +40,7 @@ public sealed class Inoa249NorthArrivalQualificationTests(ITestOutputHelper outp
     {
         FirstNeutral, SecondNeutral, NorthLeg, EastLeg, SouthThreshold, LockedWalk, LockedNorth,
         JessWalk, JessTurn, JessSouth, JessMessage, JessLastSouth, JessLinkedRemoval, JessGloveMessage, JessGloveReturn,
-        JessPostGloveDelay, JessPostGloveMessage, JessBlockBirth, JessBlockForceWait, JessBlockContact
+        JessPostGloveDelay, JessPostGloveMessage, JessBlockBirth, JessBlockForceWait, JessBlockContact, JessBlockDelay
     }
 
     [Fact]
@@ -103,9 +103,13 @@ public sealed class Inoa249NorthArrivalQualificationTests(ITestOutputHelper outp
     [Fact]
     public void Map249ReconstructedNorthArrivalStopsAtBlockContactWaitResume() => MeasureArrival(ArrivalStop.JessBlockContact);
 
+    [Fact]
+    public void Map249ReconstructedNorthArrivalStopsAtBreakAfterBlockDelay() => MeasureArrival(ArrivalStop.JessBlockDelay);
+
     private void MeasureArrival(ArrivalStop stop)
     {
-        bool measureBlockContact = stop == ArrivalStop.JessBlockContact;
+        bool measureBlockDelay = stop == ArrivalStop.JessBlockDelay;
+        bool measureBlockContact = stop == ArrivalStop.JessBlockContact || measureBlockDelay;
         bool measureBlockForceWait = stop == ArrivalStop.JessBlockForceWait || measureBlockContact;
         if (measureBlockForceWait)
             stop = ArrivalStop.JessBlockBirth;
@@ -2887,6 +2891,90 @@ public sealed class Inoa249NorthArrivalQualificationTests(ITestOutputHelper outp
                     {
                         output.WriteLine($"Contact milestones: first clip {firstClip}, exact zero {firstZero}, physical flag {firstFlag}; stopped {arc.Frame}.");
                         Assert.Equal((1984, 1985, 1985, 1986), (firstClip, firstZero, firstFlag, arc.Frame));
+                    }
+                    if (measureBlockDelay)
+                        MeasureIdleDelay();
+
+                    void MeasureIdleDelay()
+                    {
+                        const int delayStart = 1986, delayPc = 302, duration = 20, budget = duration + 1, breakPc = 304;
+                        Assert.Equal(new[] { 0x37, duration, 0x00, 0x2D, 1 }, document.Codes[delayPc..307]);
+                        Assert.Equal((delayPc, 0, 1, 2, 0x37, 1, 267, delayPc, 0, true, 0u), readings[^1]);
+                        Assert.Equal((delayStart, (132d, 254d, 48d), (108d, 256d, 32d), 0u, 0u, -159744, 1),
+                            (arc.Frame, Position(block), Position(peer), block.CurrentAnimationId, block.TargetAnimationId, block.ForceX, block.ForceAdjusted));
+                        Assert.Same(peer, block.XCollisionEntity);
+                        var idle = block.AnimSetsByAnim[0];
+                        Assert.Equal((0, 0, 0), (idle.Speed, idle.Acceleration & 0xF, idle.IsZForceApplied));
+                        Assert.Null(block.RidingEntity);
+                        Assert.Null(block.PlatformEntity);
+                        Assert.Null(host.SoundPlayer);
+
+                        var stationary = actors.Select(ActorState).ToArray();
+                        var collidables = host.Collidables.ToArray();
+                        int passBefore = dialogue.PassCountForTests, serialBefore = dialogue.OpenSerial, contactCount = block.EntityBlockCount;
+                        for (int i = 1; i <= budget; ++i)
+                        {
+                            int tick = arc.Frame, firstTrace = arc.Trace.Count;
+                            readings.Clear();
+                            breakPcs.Clear();
+                            linkedRan = false;
+                            arc.OneFrame(0.02f);
+
+                            Assert.NotEmpty(readings);
+                            bool advanced = readings[0].Size != 0;
+                            Assert.Equal(i == budget, advanced);
+                            Assert.Equal(advanced ? 2 : 1, readings.Count);
+                            Assert.Equal((delayPc, advanced ? 2 : 0, i == 1 ? 1 : 0, 2, 0x37, 1, 267, delayPc, i, true, 0u), readings[0]);
+                            ArcInstruction[] expected =
+                            [
+                                new(tick, B, rootPc, delayPc, 0x37, EventTraceKind.Implemented),
+                                ..(advanced ? new ArcInstruction[] { new(tick, B, rootPc, breakPc, 0x00, EventTraceKind.Break) } : []),
+                                new(tick, B, 380, 387, 0xFF, EventTraceKind.End),
+                                new(tick, B, 388, 427, 0xFF, EventTraceKind.End),
+                                new(tick, B, 428, 451, 0xFF, EventTraceKind.End),
+                            ];
+                            Assert.Equal(expected, arc.Trace.Skip(firstTrace));
+                            if (advanced)
+                            {
+                                Assert.Equal((305, 1, 0, 2, 0x00, 1, 267, 0, budget, true, 0u), readings[1]);
+                                Assert.Equal(305, Assert.Single(breakPcs));
+                            }
+                            else
+                                Assert.Empty(breakPcs);
+
+                            if (i is 1 or duration or budget)
+                                output.WriteLine($"Block idle sample {arc.Frame}: B {string.Join("; ", readings)}, "
+                                    + $"pose {Position(block)}, force {block.ForceX}/{block.FinalForceX}, owner {block.XCollisionEntity?.EntityRefId}, "
+                                    + $"adjusted {block.ForceAdjusted}, contacts {block.EntityBlockCount}, H1/H2 {Displacements(body)}.");
+                            Assert.Equal((delayStart + i, 0x04u, false, false, serialBefore, passBefore + i),
+                                (arc.Frame, state.PlayerControlFlags, dialogue.IsOpen, dialogue.IsAwaitingChoice, dialogue.OpenSerial, dialogue.PassCountForTests));
+                            Assert.Equal((0u, 0u, 0u), (state.TickPad.ButtonsHold, state.TickPad.ButtonsJustPressed, state.TickPad.ButtonsReleased));
+                            Assert.Same(block, arc.Proxy.EntityFollowedByCamera);
+                            Assert.Same(world, owner.World);
+                            Assert.Same(world, peerOwner.World);
+                            Assert.Equal(actors, arc.Entities);
+                            Assert.Equal(stationary, arc.Entities.Select(ActorState));
+                            Assert.Equal(collidables, host.Collidables);
+                            Assert.Equal(heroBefore, ActorState(hero));
+                            Assert.Equal((0, 0, 0, 0, 0, 0, 0, 0, 0, z * one, false),
+                                (block.ForceX, block.ForceY, block.ForceZ, block.FinalForceX, block.FinalForceY, block.FinalForceZ,
+                                    block.LastTickDeltaX, block.LastTickDeltaY, block.IsOnGround, block.FloorHeight, body.IsGrounded));
+                            Assert.Equal((0, 0, contactCount), (block.Speed, block.TargetForceX, block.EntityBlockCount));
+                            Assert.Null(block.XCollisionEntity);
+                            Assert.False(IsBlocked(block, body));
+                            Assert.False(IsBlocked(peer, peerBody));
+                            Assert.False(IsBlocked(jess, jessController));
+                            Assert.False(IsBlocked(hero, controller));
+                            Assert.Equal((0f, 0f, 0f, 0f), Displacements(body));
+                            Assert.Null(arc.EntityByRecord(1));
+                            Assert.Null(arc.EntityByRecord(5));
+                            Assert.False(linkedRan);
+                            Assert.Equal((false, false, false), (warp.HasPendingArrival, warp.IsTransitionInProgress, state.IsWarpDisabled));
+                            Assert.Null(warp.PendingWorldPathForTests);
+                            Assert.Null(state.InteractLatchEntity);
+                            Assert.Equal(432, Assert.Single(arc.SkippedOrExceeded).Pc);
+                            AssertMapState(thresholdTaken: true, expectedInventory: grantedInventory);
+                        }
                     }
 
                     void ProbeContactBand()
