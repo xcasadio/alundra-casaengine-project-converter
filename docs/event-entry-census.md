@@ -9361,7 +9361,10 @@ modifiée ni transition.
 
 ### Rejouer le différentiel de 6/35
 
-Avec l'export autorisé en lecture seule, lancer `Replay-Map6Sign35 0 $sign`.
+Cette procédure historique s'applique à `6ec96db7`. Sur la branche
+actuelle, utiliser le [différentiel permanent de T2.2.157](#t22157--seul-le-f-du-panneau-35-de-la-carte-6-devient-natif).
+
+Sur `6ec96db7`, avec l'export autorisé en lecture seule, lancer `Replay-Map6Sign35 0 $sign`.
 Ajouter la seule ligne `(6, 35, 134) => (0x14, ImmediateMenuMode, FaceHero: false),`
 dans `EventProgramRunner.ImmediateLocalDialogues.cs`, lancer
 `Replay-Map6Sign35 1 $sign` et comparer les deux empreintes imprimées.
@@ -9391,6 +9394,64 @@ compris. Aucun changement de production, crochet de dispatch ou port livré.
 
 **Recette en jeu en attente (🧪)** : accès depuis une vraie entrée,
 rendus audio et visuel, branches actives, revisite et sauvegarde.
+
+## T2.2.157 : seul le F du panneau 35 de la carte 6 devient natif
+
+Seul `6/Entities/35/F:134 @2428 → Shared_S020` rejoint le sélecteur
+(`0x14`, mode 0 sans rotation). Le [recensement de T2.2.56](#t2256--seul-le-f-du-panneau-de-la-carte-4-devient-natif)
+donne **483 cartes lisibles**, sans diagnostic de compagnon ou de
+balayage, et **42 natifs sur 56**. Les **14 exclusions** correspondent
+exactement aux tuples et opérandes de `ExportedEntryOutsideSharedMenuPortStaysInterpreted`.
+Seul 6/35 en sort ; 358/12 reste interprété.
+
+[`Map6SignQualificationTests`](../Alundra.Tests/Arcs/Map6SignQualificationTests.cs)
+rejoue la même prise sud depuis `(978,608,176)` dans un seul build :
+natif par défaut, puis legacy via `ArcRun.ConfigureImmediateDialogueDispatch(native: false)`
+avant le premier tick. Le banc compare directement les **98 états**
+(échantillons 0–97) et les **417 instructions ordonnées**, sans variable
+ni empreinte. Il exige d'abord la paire legacy `0x0D @2428`,
+`0xFF @2431` au tick 7 et une trace F vide en natif. Seule cette
+paire est masquée ; les gardes d'acteur, de collision, de latch et
+d'ouverture excluent une autre interaction F.
+
+Dans les deux modes, le record 31 naît à l'échantillon 1 en
+`(840,376,272)` après `B @1497` au tick 0, sans verrou. Sept pas
+mènent au contact exclusif à `Y=599`, puis Carré pose le latch
+et ouvre `Shared_S020_p0` (`MenuOpen`, sans `MessageBox`). Le panneau
+garde sa direction `0`, contre `0x1E` vers le héros. Le contrôle
+revient à 95 ; le recul à 97 libère le latch. Aucun A, dix-huit B,
+trois C, `G0x0128/G0x02BC/G0x0582` et quatorze demandes audio
+dégradées concordent, sans autre naissance, effet, écriture de cellule
+ni transition.
+
+Build solution et **332 tests ciblés** sur la sélection de T2.2.156,
+dont le différentiel permanent 6/34, les bancs 7/8/12/15/16 et les
+14 exclusions exactes.
+
+**Recette en jeu en attente (🧪)** : accès depuis une vraie entrée,
+rendus audio et visuel, branches actives, revisite et sauvegarde.
+
+**Seul candidat suivant, borné statiquement et non rejoué :**
+`2/Entities/29/F:130 @1388 → Shared_S022` (`0D 16 00 FF`).
+Le record est activé au chargement, de même préfabriqué que 6/35,
+avec F pour seule racine. Ses coordonnées issues du record sont
+`(1212,824,32)` avant ajustement runtime. Aucun des onze sites de
+naissance recensés sur la carte ne cible le record 29. Les rochers
+18, 19 et 20 ont tous `X=1152` dans les données brutes ; 18 et 20
+ont un A, et 20 également un C et un F. Leurs volumes, déplacements
+et éventuels verrous restent à vérifier.
+
+Depuis `(1210,848,32)`, les volumes reportés de 6/35 donnent un
+affleurement théorique à `Y=839` (9 px). Avec un plafond de
+`1.625 px/tick`, sept pas entiers couvriraient jusqu'à `Y=836.625`.
+L'empreinte `X=1200..1221`, `Y=829.625..856` tient dans la colonne 50,
+rangées 51–53 : hauteur 2 (Z32), pente brute `0x04`, walkability
+nulle, propriété de sol `0/0/0x10`, sans bit bloquant sous le
+masque supposé `0x10041`. Avant le pad, vérifier le champ, le masque
+live, la vitesse, le balayage complet et les volumes au chargement
+puis après toute naissance. Arrêter au premier obstacle, verrou,
+contact exclusif ou à sept ticks Haut. Aucun accès ni contact en
+jeu n'est établi ; ni rejeu ni port de 2/29.
 
 ## Reproduire sans publier le rapport brut
 

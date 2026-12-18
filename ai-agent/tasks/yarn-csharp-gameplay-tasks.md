@@ -1322,6 +1322,13 @@ Faire du `.yarn` la seule source d'auteur des dialogues et remplacer les événe
 - Retirer le tuple et reconstruire ; vérifier l'échec de la seule garde native 6/35, puis repasser le différentiel 6/34, les bancs 7/8/12/15/16 et les 15 exclusions dont 6/35 et 358/12. Recette en jeu séparée et un commit tests/docs sans port ni push.
 - Validation : les deux builds concordent sur 98 états et 417 instructions ordonnées après retrait de la seule paire F au tick 7, naissance distante du record 31 comprise. Après retrait du tuple, la garde native forcée 6/35 échoue seule sur cette paire ; avec l'attente legacy, 333 tests passent dont les 15 exclusions exactes. [Différentiel et recette en jeu en attente](../../docs/event-entry-census.md#t22156--différentiel-natiflegacy-du-panneau-35-de-la-carte-6).
 
+#### 🧪 T2.2.157 — Activer seulement le panneau 35 de la carte 6
+
+- Départ `6ec96db7`. Activer uniquement `6/Entities/35/F:134 @2428 → Shared_S020` (`0x14`, mode 0 sans rotation), supprimer sa seule exclusion et recompter les 56 entrées résolues sur l'export en lecture seule.
+- Comparer les 98 états et 417 instructions ordonnées dans le même build, natif par défaut et contretémoin interprété. Masquer seulement les deux F du tick 7 après preuve de leur présence exacte en legacy et de leur absence en natif.
+- Préserver le différentiel 6/34 et les bancs 7/8/12/15/16. Build et tests ciblés, recette en jeu séparée et un commit sans push ; au plus une prochaine prise statique, sans rejeu ni autre port.
+- Validation : 98 états et 417 instructions ordonnées concordent après le seul masque `F @2428/@2431` au tick 7, naissance distante du record 31 comprise. Build et 332 tests ciblés réussis ; 483 cartes, 42/56 natifs et 14 exclusions exactes dont 358/12. Seule une prise sud de 2/29 est bornée statiquement, sans rejeu. [Recette en jeu en attente](../../docs/event-entry-census.md#t22157--seul-le-f-du-panneau-35-de-la-carte-6-devient-natif).
+
 ### ⏳ T2.3 — Porter les comportements IA restants par famille
 
 - Objectif : remplacer la part d'IA qui dépend encore des programmes PSX, sans réécrire les handlers natifs qui conviennent.
