@@ -14539,6 +14539,48 @@ Build sans erreur et **391 tests ciblés réussis** : 248/249,
 permanents 253/7, 302/9 et 372/8 et six exclusions (50/56
 références natives inchangées). Recette en jeu non exercée : **🧪**.
 
+## T2.2.236 : reprise de PC 351 et message de Jess en 249
+
+Le vingt-sixième banc préserve les vingt-cinq précédents et
+rejoue jusqu'à **2489**. `M249_S004` est fermé, nom et portrait
+au repos, blocs 2/3 absents du moteur. La zone B (racine 140)
+conserve Septimus, PC 351, marqueur 0, `_34=267`, `Result=1`.
+La caméra est sur le héros, sous contrôle `0x04`.
+
+**Dépendances avant le pad.** `43 00 @351` consulte les
+records à partir de Septimus, dont le statut permet la
+recherche. L'unique record 0 chargé est Jess, en
+`(337,125;186,5;16)`; le héros a l'ID `−1`. L'asset Yarn
+de la carte résout `M249_S002` indépendamment de la boîte
+précédente : une page, aucune commande Yarn, trois marqueurs
+de ralentissement qui ne sont pas interprétés à l'ouverture.
+Jess porte ses propres données de portrait et de nom (`0x104`).
+Les zones 1–4 du héros restent actives, sa tuile est hors
+portail. Aucun ordre de marche, d'animation ou de direction
+sur ce chemin; pas de bande nouvelle à balayer.
+
+**Un neutre, échantillon 2490 (trace 2489).** `43 00 @351`
+recible B sur Jess et pose `Result=1`. `0D 82 01 @353` ouvre
+la boîte locale de Jess, mode 1, masque 3, phase `slide-in`,
+sans choix ni glyphe interprété. Son nom et son portrait sont
+acceptés; le contrôle passe de `0x04` à `0x14`. `39 @356`
+suspend avec `_34=267`, `Result=1`; la caméra reste sur le
+héros. Les autres B terminent ensuite à `FF @387/@427/@451` :
+six instructions B en tout, un passage dialogue, ni A ni C.
+
+Jess et Septimus reçoivent chacun un tick physique. Eux et
+le héros restent à leur pose et à l'appui, forces et deltas
+nuls. Gant 59, `G0x01E0`, autres flags,
+cellules et port inchangés; aucun effet de jeu, naissance
+ou warp. Le son d'ouverture est conditionné par un lecteur,
+absent dans le banc. Arrêt à la boîte ouverte, sans
+`@357`, tick suivant, coffre, activation du port,
+chargement réel ou audio qualifié.
+
+Build sans erreur et **392 tests ciblés réussis** : 248/249,
+permanents 253/7, 302/9 et 372/8 et six exclusions (50/56
+références natives inchangées). Recette en jeu non exercée : **🧪**.
+
 ## Reproduire sans publier le rapport brut
 
 Dans PowerShell, depuis le dépôt, désigner l’export autorisé. Les

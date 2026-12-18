@@ -43,7 +43,7 @@ public sealed class Inoa249NorthArrivalQualificationTests(ITestOutputHelper outp
         FirstNeutral, SecondNeutral, NorthLeg, EastLeg, SouthThreshold, LockedWalk, LockedNorth,
         JessWalk, JessTurn, JessSouth, JessMessage, JessLastSouth, JessLinkedRemoval, JessGloveMessage, JessGloveReturn,
         JessPostGloveDelay, JessPostGloveMessage, JessBlockBirth, JessBlockForceWait, JessBlockContact, JessBlockDelay,
-        SeptimusNorth, SeptimusEast, SeptimusBlockExit, SeptimusMessageResume
+        SeptimusNorth, SeptimusEast, SeptimusBlockExit, SeptimusMessageResume, SeptimusJessMessage
     }
 
     [Fact]
@@ -121,9 +121,13 @@ public sealed class Inoa249NorthArrivalQualificationTests(ITestOutputHelper outp
     [Fact]
     public void Map249ReconstructedNorthArrivalStopsAtBreakAfterSeptimusMessage() => MeasureArrival(ArrivalStop.SeptimusMessageResume);
 
+    [Fact]
+    public void Map249ReconstructedNorthArrivalStopsAtJessMessageAfterSeptimus() => MeasureArrival(ArrivalStop.SeptimusJessMessage);
+
     private void MeasureArrival(ArrivalStop stop)
     {
-        bool measureSeptimusMessageResume = stop == ArrivalStop.SeptimusMessageResume;
+        bool measureSeptimusJessMessage = stop == ArrivalStop.SeptimusJessMessage;
+        bool measureSeptimusMessageResume = stop == ArrivalStop.SeptimusMessageResume || measureSeptimusJessMessage;
         bool measureSeptimusBlockExit = stop == ArrivalStop.SeptimusBlockExit || measureSeptimusMessageResume;
         bool measureSeptimusEast = stop == ArrivalStop.SeptimusEast || measureSeptimusBlockExit;
         bool measureSeptimus = stop == ArrivalStop.SeptimusNorth || measureSeptimusEast;
@@ -3444,6 +3448,116 @@ public sealed class Inoa249NorthArrivalQualificationTests(ITestOutputHelper outp
 
                                 if (measureSeptimusMessageResume)
                                     MeasureMessageResume();
+                                if (measureSeptimusJessMessage)
+                                    MeasureJessMessage();
+
+                                void MeasureJessMessage()
+                                {
+                                    const int start = 2489, retargetPc = 351, jessOpenPc = 353, jessWaitPc = 356;
+                                    const string jessNode = "M249_S002", lineId = "line:" + jessNode + "_p0";
+                                    Assert.Equal(new[] { 0x43, 0, 0x0D, 0x82, 1, 0x39 }, document.Codes[retargetPc..(jessWaitPc + 1)]);
+                                    Assert.Equal((start, retargetPc, 0, 267, 1, locked, false),
+                                        (arc.Frame, scene.EventData.CodeIndex, scene.EventData.Parameters[1], scene.EventData._34,
+                                            scene.EventData.Result, state.PlayerControlFlags, dialogue.IsOpen));
+                                    Assert.Same(npc, scene.Entity);
+                                    Assert.Same(hero, arc.Proxy.EntityFollowedByCamera);
+                                    Assert.True(npc.IsLoadedNormalOrDeactivated);
+                                    Assert.Equal(EntityStatus.Normal, jess.Status);
+                                    Assert.Contains(Assert.IsType<CasaEngine.Framework.Scene.Entities.Entity>(jess.OwnerEntity), world.Entities);
+                                    Assert.Equal((0, -1, 0x104, (337.125d, 186.5d, 16d)),
+                                        (jess.EntityRefId, hero.EntityRefId, jess.SpriteType, Position(jess)));
+                                    Assert.Same(jess, Assert.Single(EntitySearchService.GetMatchingEntitiesBySearchType(npc, 0, arc.Entities, hero)));
+                                    Assert.Equal(new[] { 1, 2, 3, 4 }, ZonesAt(hero.TileX, hero.TileY));
+                                    Assert.Null(PortalScanner.FindPortalAtTile(host.Portals, hero.TileX, hero.TileY));
+
+                                    Assert.True(dialogue.HasPresenter);
+                                    Assert.False(dialogue.NameBox.IsSlotOpen);
+                                    Assert.Equal(InventoryPortrait.StateIdle, dialogue.Portrait.State);
+                                    Assert.NotNull(jess.DialoguePortrait);
+                                    Assert.Same(asset, arc.Runner.MapDialogueAsset);
+                                    Assert.True(program.Nodes.TryGetValue(jessNode, out var jessCompiled), $"Missing {jessNode}.");
+                                    Assert.Equal(new[]
+                                    {
+                                        global::Yarn.Instruction.InstructionTypeOneofCase.RunLine,
+                                        global::Yarn.Instruction.InstructionTypeOneofCase.Return,
+                                    }, jessCompiled.Instructions.Select(instruction => instruction.InstructionTypeCase));
+                                    Assert.Equal((lineId, 0), (jessCompiled.Instructions[0].RunLine.LineID, jessCompiled.Instructions[0].RunLine.SubstitutionCount));
+                                    Assert.True(asset.TryGetLineText(lineId, out var jessRaw), $"Missing {lineId}.");
+                                    Assert.False(asset.LineTexts.ContainsKey("line:" + jessNode + "_p1"));
+                                    var jessPage = YarnLineTextParser.Parse(jessRaw);
+                                    var jessTokens = DialogueDirector.Tokenize(jessPage);
+                                    Assert.All(jessTokens, token => Assert.True(token.Kind is DialogueTokenKind.Character
+                                        or DialogueTokenKind.MarkedGlyph or DialogueTokenKind.Voice or DialogueTokenKind.Slow));
+                                    Assert.Equal(3, jessTokens.Count(token => token.Kind == DialogueTokenKind.Slow));
+
+                                    var live = arc.Entities.ToArray();
+                                    var preserved = live.Select(ActorState).ToArray();
+                                    var collisions = host.Collidables.ToArray();
+                                    int pass = dialogue.PassCountForTests, serial = dialogue.OpenSerial, firstTrace = arc.Trace.Count;
+                                    int jessClock = jess.MotionTickCount, septimusClock = npc.MotionTickCount, glyphs = dialogue.Box.GlyphCount;
+                                    var opening = new List<(int Pc, int Size, EntityScriptProxy? Logic, EntityScriptProxy? Camera,
+                                        bool Open, int Result, int Return)>();
+                                    arc.Runner.TraceSink += entry =>
+                                    {
+                                        if (entry.ProgramSlot == B && entry.State.Parameters[0] == rootPc && entry.CodeIndex is >= retargetPc and <= jessWaitPc)
+                                            opening.Add((entry.CodeIndex, entry.Size, hero.LogicEntity, arc.Proxy.EntityFollowedByCamera,
+                                                dialogue.IsOpen, entry.State.Result, entry.State._34));
+                                    };
+                                    linkedRan = false;
+                                    breakPcs.Clear();
+                                    arc.OneFrame(0.02f);
+
+                                    Assert.Equal(new ArcInstruction[]
+                                    {
+                                        new(start, B, rootPc, retargetPc, 0x43, EventTraceKind.Implemented),
+                                        new(start, B, rootPc, jessOpenPc, 0x0D, EventTraceKind.Implemented),
+                                        new(start, B, rootPc, jessWaitPc, 0x39, EventTraceKind.Implemented),
+                                        new(start, B, 380, 387, 0xFF, EventTraceKind.End),
+                                        new(start, B, 388, 427, 0xFF, EventTraceKind.End),
+                                        new(start, B, 428, 451, 0xFF, EventTraceKind.End),
+                                    }, arc.Trace.Skip(firstTrace));
+                                    Assert.Equal(new (int, int, EntityScriptProxy?, EntityScriptProxy?, bool, int, int)[]
+                                    {
+                                        (retargetPc, 2, jess, hero, false, 1, 267),
+                                        (jessOpenPc, 3, jess, hero, true, 1, 267),
+                                        (jessWaitPc, 0, jess, hero, true, 1, 267),
+                                    }, opening);
+                                    Assert.Equal((start + 1, jessWaitPc, 0, 267, 1, pass + 1, serial + 1, message, true, false), (arc.Frame,
+                                        scene.EventData.CodeIndex, scene.EventData.Parameters[1], scene.EventData._34, scene.EventData.Result,
+                                        dialogue.PassCountForTests, dialogue.OpenSerial, state.PlayerControlFlags, dialogue.IsOpen, dialogue.IsAwaitingChoice));
+                                    Assert.Same(jess, scene.Entity);
+                                    Assert.Same(hero, arc.Proxy.EntityFollowedByCamera);
+                                    Assert.Equal((0, 1, "slide-in", 3, glyphs), (dialogue.PageIndexForTests, dialogue.PageCountForTests,
+                                        dialogue.Box.Phase, dialogue.CloseMaskForTests, dialogue.Box.GlyphCount));
+                                    Assert.True(DialogueCapturePresenter.ToFont3Text(jessPage) == dialogue.CurrentLineForTests?.Text,
+                                        $"Unexpected opening page for {jessNode}.");
+                                    Assert.Equal((true, 0x104), (dialogue.NameBox.IsSlotOpen, dialogue.NameBox.NameId));
+                                    Assert.Same(jess, dialogue.PortraitSpeaker);
+                                    Assert.Equal(jess.DialoguePortrait, dialogue.PortraitSource);
+                                    Assert.Equal((jessClock + 1, septimusClock + 1), (jess.MotionTickCount, npc.MotionTickCount));
+                                    Assert.Equal(preserved, arc.Entities.Select(ActorState));
+                                    Assert.Equal(collisions, host.Collidables);
+                                    Assert.DoesNotContain(owner, world.Entities);
+                                    Assert.DoesNotContain(peerOwner, world.Entities);
+                                    Assert.Null(arc.EntityByRecord(2));
+                                    Assert.Null(arc.EntityByRecord(3));
+                                    foreach (var (actor, mover) in new[] { (hero, controller), (jess, jessController), (npc, npcBody) })
+                                    {
+                                        Assert.Equal((0, 0, 0, 0, 0, 0, 0), (actor.ForceX, actor.ForceY, actor.ForceZ,
+                                            actor.FinalForceX, actor.FinalForceY, actor.LastTickDeltaX, actor.LastTickDeltaY));
+                                        Assert.True(mover.IsGrounded);
+                                        Assert.False(IsBlocked(actor, mover));
+                                    }
+                                    Assert.Equal((0u, 0u, 0u), (state.TickPad.ButtonsHold, state.TickPad.ButtonsJustPressed, state.TickPad.ButtonsReleased));
+                                    Assert.Equal((false, false, false), (warp.HasPendingArrival, warp.IsTransitionInProgress, state.IsWarpDisabled));
+                                    Assert.Null(warp.PendingWorldPathForTests);
+                                    Assert.Null(state.InteractLatchEntity);
+                                    Assert.False(linkedRan);
+                                    Assert.Empty(breakPcs);
+                                    AssertMapState(thresholdTaken: true, expectedInventory: grantedInventory);
+                                    output.WriteLine($"{jessNode}: sample {arc.Frame}, B targets record {scene.Entity?.EntityRefId}, "
+                                        + $"camera remains on hero, PC {scene.EventData.CodeIndex}, serial {dialogue.OpenSerial}, mode 1 mask {dialogue.CloseMaskForTests}.");
+                                }
 
                                 void MeasureMessageResume()
                                 {

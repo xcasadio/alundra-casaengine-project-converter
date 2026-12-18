@@ -1891,6 +1891,13 @@ Faire du `.yarn` la seule source d'auteur des dialogues et remplacer les événe
 - Préserver permanents et exclusions, sans injection, coffre, vrai chargement, activation du port, audio supposé ou changement de production. Un commit tests/census/plan/index, build et sélection ciblée.
 - Validation : build et 391 tests ciblés réussis. Éviction moteur des blocs à 2139; page prête à 2469, front Carré à 2470 et fermeture à 2489 (351 ticks). B suspend à PC 351 au tick de fermeture, caméra sur le héros et contrôle revenu à `0x04`, sans autre boîte ni tick de suite. Recette en jeu non exercée. [Mesures et limites](../../docs/event-entry-census.md#t22235--fermeture-de-m249_s004-et-reprise-de-349-en-249).
 
+#### 🧪 T2.2.236 — Qualifier la reprise de PC 351 et le prochain événement en 249
+
+- Départ `4accdc7a`. Préserver les vingt-cinq bancs et rejouer jusqu'à 2489. Identifier la cible réelle de `43 00 @351`, les dépendances du chemin et le premier événement significatif.
+- Au plus 64 neutres, uniquement à travers les ruptures et attentes bornées avant le pad. Arrêter au premier nouveau dialogue, retour de contrôle ou seuil de mouvement et son arrêt, ou plus tôt sur anomalie; laisser ouverte toute nouvelle boîte.
+- Préserver permanents et exclusions, sans injection, coffre, vrai chargement, activation du port, audio supposé ou changement de production. Un commit tests/census/plan/index, build et sélection ciblée.
+- Validation : build et 392 tests ciblés réussis. À 2490, `43 00` recible B sur Jess (record 0), puis `M249_S002` s'ouvre et suspend B à `@356`. La caméra reste sur le héros; aucun mouvement ni tick suivant. Recette en jeu non exercée. [Mesures et limites](../../docs/event-entry-census.md#t22236--reprise-de-pc-351-et-message-de-jess-en-249).
+
 ### ⏳ T2.3 — Porter les comportements IA restants par famille
 
 - Objectif : remplacer la part d'IA qui dépend encore des programmes PSX, sans réécrire les handlers natifs qui conviennent.
