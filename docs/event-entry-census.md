@@ -10540,6 +10540,64 @@ respectivement 6/3/4 et 5, pas le coffre ; leurs branches et
 leurs effets runtime ne sont pas établis. Aucun rejeu ni autre
 port.
 
+## T2.2.174 : la prise sud de 372/8 s'arrête au verrou de chargement
+
+`Inoa372ChestQualificationTests.Map372Chest8BoundedSouthApproachStopsAtTheLoadingLock`
+charge cette carte avec les prefabs et le vrai contrôleur, sans bottes,
+depuis la seule pose `(178,144,16)`. Douze ticks Haut au plus, arrêt
+au premier obstacle, verrou ou contact exclusif.
+
+Avant le pad, masque live `0x10041`, hauteur de marche 3. Le sol
+échantillonné sur tout le balayage est praticable et plat à Z16
+(normale `UnitZ`, hauteur brute 1, walkability/propriété `0/0`) ;
+la pente logique et les flags VRAM combinés aux coins sont nuls.
+La demande initiale calculée est de `0.8125 px`, pour une vitesse
+cible de `1.625 px/tick` non atteinte dans la prise. Le balayage
+conservateur pour douze pas à la vitesse cible vaut
+`X=[168,189) × Y=[117.5,152) × Z=[16,48)`, colonne 7, rangées 7–9.
+
+| Volume live | X × Y × Z | Constat |
+|---|---|---|
+| Héros à la pose | `[168,189) × [137,152) × [16,48)` | Libre au départ. |
+| Coffre 8 | `[168,191) × [113,128) × [16,31)` | Collidable ; son seul volume bloque la sonde juste au-delà de l'affleurement théorique à `Y=135`. |
+| Jess 0 | `[194,214) × [129,143) × [16,48)` | Collidable, hors balayage avant et après le tick. |
+| Bouquet 6 | `[192,216) × [144,160) × [32,48)` | Absent au départ ; seule naissance au tick 0, collidable et hors balayage. |
+| Blocs 4 et 5 | Aucun | Absents aux deux relevés. |
+
+Au premier pas (tick de trace 0, relevé 1), le déplacement H2
+demandé de `-0.8125 px` s'applique en entier : le héros atteint
+`(178,143.1875,16)`, à `8.1875 px` de l'affleurement. Aucun axe
+n'est écourté et il n'y a pas de collision. Le script pose
+`ControlLocked=0x04` pendant ce tick : c'est le premier arrêt.
+Ni deuxième tick, ni Carré, ni autre pose, équipement ou injection.
+
+La trace ordonnée se limite à six instructions du tick 0 :
+`B:129 @40` (`0x30`, test de `G0x00E9` absent), `@45` (`0x10`,
+verrouillage), `@46` (`0x2D`, naissance du bouquet 6), `@48` (`0x09`,
+consigne de direction), `@50` (`0x0B`, attente de sortie du rayon),
+puis `A:129 @36` (`0x00`, arrêt du programme du bouquet).
+Les naissances de `B @67` (3), `B @69` (4) et `C @212` (5) ne
+sont pas exercées. La trace ne contient aucun C, F ni demande audio
+scriptée ; aucun effet actif, écriture de cellule, écart de flags
+persistants, temporaires ou de portail, ni transition observés.
+
+`F:133 @348/@351 → Shared_S009_p0` reste une cible statique :
+pas de contact, de latch ni d'ouverture de menu dans ce banc. Les
+directions du coffre à l'interaction (courante et vers le héros),
+la fermeture, la reprise et le recul ne sont pas qualifiés.
+
+Build solution et **334 tests ciblés** : ajouter
+`FullyQualifiedName~Inoa372ChestQualificationTests` à la sélection
+[de T2.2.169](#rejouer-le-différentiel-de-1919), puis lancer
+`dotnet test .\Alundra.Tests --no-build --filter $full` avec
+`ALUNDRA_DIALOGUE_TEST_EXPORT` sur l'export autorisé. Le banc
+autonome de sept pas de 19/19, les permanents de 19/19 et 19/20
+et les neuf exclusions exactes, dont 372/8 et 358/12, restent
+inchangés. Aucun port.
+
+**Recette en jeu en attente (🧪)** : accès depuis une vraie entrée,
+rendus audio et visuel, branches actives, revisite et sauvegarde.
+
 ## Reproduire sans publier le rapport brut
 
 Dans PowerShell, depuis le dépôt, désigner l’export autorisé. Les

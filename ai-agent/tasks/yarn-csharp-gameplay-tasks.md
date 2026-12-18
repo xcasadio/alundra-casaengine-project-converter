@@ -1441,6 +1441,13 @@ Faire du `.yarn` la seule source d'auteur des dialogues et remplacer les événe
 - Préserver le banc de sept pas, le différentiel 19/19, les autres différentiels et les neuf autres exclusions. Build et tests ciblés, recette en jeu séparée et un commit sans push ; au plus une prochaine prise statique, sans rejeu ni autre port.
 - Validation : 127 états et 413 instructions ordonnées concordent après le seul masque `F @1312/@1315` au tick 7. Build et 333 tests ciblés réussis ; 483 cartes, 47/56 natifs et neuf exclusions exactes dont 358/12. Seule une prise sud de 372/8 est bornée statiquement, sans rejeu ni port. [Recette en jeu en attente](../../docs/event-entry-census.md#t22173--seul-le-f-du-panneau-20-de-la-carte-19-devient-natif).
 
+#### 🧪 T2.2.174 — Vérifier la prise sud du coffre 8 de la carte 372
+
+- Départ `676a07e0`. Rejouer uniquement `(178,144,16)` sans bottes, au plus douze ticks Haut. Avant le pad, mesurer masque live, sol, vitesse, balayage et volumes dont Jess 0, le bouquet 6 et les blocs 4/5 ; observer les naissances et verrous de chargement.
+- Arrêter au premier obstacle, verrou, contact exclusif ou fin de borne. Si contact, relever `F @348/@351`, directions, latch, menu, fermeture, reprise, recul et effets de la trace ; sinon consigner le premier arrêt. Distinguer les branches exercées et non exercées aux sites `B @46/@67/@69` et `C @212`.
+- Tests/docs uniquement ; préserver les bancs de 19/19 et 19/20 et les neuf exclusions dont 372/8 et 358/12. Recette en jeu séparée et un commit sans port ni push.
+- Validation : sol plat à Z16 sous `0x10041`. Le premier pas de `0.8125 px` atteint `Y=143.1875`, à `8.1875 px` du contact théorique, avant arrêt sur le verrou `0x04`. Seul le bouquet 6 naît (`B @46` puis `A @36`), hors balayage ; Jess est hors trajet, les blocs 4/5 restent absents. Ni collision, ni C/F, ni interaction exercée. Build et 334 tests ciblés réussis. [Mesures et recette en jeu en attente](../../docs/event-entry-census.md#t22174--la-prise-sud-de-3728-sarrête-au-verrou-de-chargement).
+
 ### ⏳ T2.3 — Porter les comportements IA restants par famille
 
 - Objectif : remplacer la part d'IA qui dépend encore des programmes PSX, sans réécrire les handlers natifs qui conviennent.
