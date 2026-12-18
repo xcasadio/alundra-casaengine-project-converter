@@ -2,7 +2,6 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Security.Cryptography;
 using System.Text.Json;
 using Alundra.Cells;
 using Alundra.Dialogues;
@@ -25,32 +24,51 @@ using CasaEngine.Framework.Dialogue.Yarn;
 using CasaEngine.Framework.Scene.Entities.Components;
 using Microsoft.Xna.Framework;
 using Xunit;
-using Xunit.Abstractions;
 using Control = Alundra.Session.GameState.PlayerControlBits;
 
 namespace Alundra.Tests.Arcs;
 
 [Collection(MusicPlayerSingletonCollection.Name)]
-public sealed class Map2SignQualificationTests(ITestOutputHelper output)
+public sealed class Map2SignQualificationTests
 {
+    private const int SignPc = 1388;
+
     [Fact]
-    public void Map2Sign29BoundedSouthApproachReachesLegacyMenuAndReleasesLatchOnRetreat()
+    public void Map2Sign29BoundedSouthApproachMatchesLegacyThroughTheRetreat()
+    {
+        var native = ReplaySign29();
+        var legacy = ReplaySign29(native: false);
+
+        const int F = ScriptHelper.ProgramFInteract;
+        ArcInstruction[] legacyTake =
+        [
+            new(7, F, SignPc, SignPc, 0x0d, EventTraceKind.Implemented),
+            new(7, F, SignPc, SignPc + 3, 0xff, EventTraceKind.End)
+        ];
+        Assert.Equal(legacyTake, legacy.Trace.Where(step => step.Slot == F));
+        Assert.DoesNotContain(native.Trace, step => step.Slot == F);
+
+        Assert.Equal(197, native.Trace.Length);
+        Assert.Equal(legacy.Trace.Where(step => !legacyTake.Contains(step)), native.Trace);
+        Assert.Equal(101, native.Frames.Count);
+        Assert.Equal(native.Frames.Count, legacy.Frames.Count);
+        for (int sample = 0; sample < native.Frames.Count; sample++)
+        {
+            Assert.True(legacy.Frames[sample].AsSpan().SequenceEqual(native.Frames[sample]),
+                $"Native and legacy state diverged at sample {sample}.");
+        }
+    }
+
+    private static Replay ReplaySign29(bool native = true)
     {
         const int A = ScriptHelper.ProgramALoad, B = ScriptHelper.ProgramBMap, C = ScriptHelper.ProgramCTick,
             F = ScriptHelper.ProgramFInteract;
-        const int record = 29, program = 130, pc = 1388, one = 1 << 16;
+        const int record = 29, program = 130, one = 1 << 16;
         const int x = 1210, startY = 848, z = 32, approachBudget = 7, dialogueBudget = 600;
-        const string expectation = "ALUNDRA_MAP2_SIGN29_EXPECT_NATIVE";
-        bool expectNative = Environment.GetEnvironmentVariable(expectation) switch
-        {
-            null or "0" => false,
-            "1" => true,
-            _ => throw new InvalidOperationException($"{expectation} must be 0 (legacy) or 1 (native).")
-        };
         var export = DialogueTestAssets.FindExportRoot();
         var (document, _) = DialogueTestAssets.LoadExportedMap(export, 2);
-        Assert.Equal(pc, document.EventCodesFTable[program & 0x7f]);
-        Assert.Equal(new[] { 0x0d, 0x16, 0, 0xff }, document.Codes[pc..(pc + 4)]);
+        Assert.Equal(SignPc, document.EventCodesFTable[program & 0x7f]);
+        Assert.Equal(new[] { 0x0d, 0x16, 0, 0xff }, document.Codes[SignPc..(SignPc + 4)]);
 
         using var arc = new ArcRun(new ArcSpec("Map2-SouthSign29", "Overworld", "Overworld 0,1-2", [],
             0, 0, 0, approachBudget + 1 + dialogueBudget + 2, RealController: true, Prefabs: true,
@@ -58,6 +76,11 @@ public sealed class Map2SignQualificationTests(ITestOutputHelper output)
             beforeInitialize: world =>
                 world.Game!.AssetContentManager.RegisterAssetLoader(typeof(TileSetData), new AssetLoader<TileSetData>()),
             exportRoot: export);
+        if (!native)
+        {
+            arc.ConfigureImmediateDialogueDispatch(native: false);
+        }
+
         var hero = arc.Hero;
         var sign = Assert.IsType<EntityScriptProxy>(arc.EntityByRecord(record));
         var controller = Assert.IsType<CharacterControllerComponent>(hero.Controller);
@@ -245,27 +268,7 @@ public sealed class Map2SignQualificationTests(ITestOutputHelper output)
         Assert.DoesNotContain(arc.Trace, step => step.Kind == EventTraceKind.Degraded);
         Assert.Empty(arc.SkippedOrExceeded);
 
-        ArcInstruction[] legacyTake =
-        [
-            new(7, F, pc, pc, 0x0d, EventTraceKind.Implemented),
-            new(7, F, pc, pc + 3, 0xff, EventTraceKind.End)
-        ];
-        var executedF = arc.Trace.Where(step => step.Slot == F);
-        if (expectNative)
-        {
-            Assert.Empty(executedF);
-        }
-        else
-        {
-            Assert.Equal(legacyTake, executedF);
-        }
-
-        var normalizedTrace = arc.Trace.Where(step => !legacyTake.Contains(step)).ToArray();
-        Assert.Equal(101, frames.Count);
-        Assert.Equal(197, normalizedTrace.Length);
-        output.WriteLine($"Compared {frames.Count} samples and {normalizedTrace.Length} ordered instructions.");
-        output.WriteLine($"map2-sign29-frames={Digest(frames)}");
-        output.WriteLine($"map2-sign29-trace={Digest(normalizedTrace)}");
+        return new Replay(arc.Trace.ToArray(), frames);
 
         bool IsLocked() => director.IsOpen || state.PlayerControlFlags != 0
             || WarpDirector.Instance.HasPendingArrival || WarpDirector.Instance.IsTransitionInProgress;
@@ -409,8 +412,7 @@ public sealed class Map2SignQualificationTests(ITestOutputHelper output)
                 .Select(step => step.Pc).Distinct());
     }
 
-    private static string Digest<T>(T value) =>
-        Convert.ToHexString(SHA256.HashData(JsonSerializer.SerializeToUtf8Bytes(value)));
+    private sealed record Replay(ArcInstruction[] Trace, IReadOnlyList<byte[]> Frames);
 
     private static bool Overlaps(int min, int size, int sweepMin, int sweepMax) =>
         min < sweepMax && min + size > sweepMin;

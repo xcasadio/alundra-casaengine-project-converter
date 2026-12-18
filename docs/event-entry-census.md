@@ -9558,7 +9558,10 @@ transition dans les deux prises.
 
 ### Rejouer le différentiel de 2/29
 
-Avec l'export autorisé en lecture seule, lancer `Replay-Map2Sign29 0 $sign`.
+Cette procédure historique s'applique à `6a3fd54f`. Sur la branche
+actuelle, utiliser le [différentiel permanent de T2.2.160](#t22160--seul-le-f-du-panneau-29-de-la-carte-2-devient-natif).
+
+Sur `6a3fd54f`, avec l'export autorisé en lecture seule, lancer `Replay-Map2Sign29 0 $sign`.
 Ajouter la seule ligne `(2, 29, 130) => (0x16, ImmediateMenuMode, FaceHero: false),`
 dans `EventProgramRunner.ImmediateLocalDialogues.cs`, lancer
 `Replay-Map2Sign29 1 $sign` et comparer les deux empreintes imprimées.
@@ -9589,6 +9592,62 @@ de dispatch ou port livré.
 
 **Recette en jeu en attente (🧪)** : accès depuis une vraie entrée,
 rendus audio et visuel, branches actives, revisite et sauvegarde.
+
+## T2.2.160 : seul le F du panneau 29 de la carte 2 devient natif
+
+Seul `2/Entities/29/F:130 @1388 → Shared_S022` rejoint le sélecteur
+(`0x16`, mode 0 sans rotation). Le [recensement de T2.2.56](#t2256--seul-le-f-du-panneau-de-la-carte-4-devient-natif)
+donne **483 cartes lisibles**, sans diagnostic de compagnon ou de
+balayage, et **43 natifs sur 56**. Les **13 exclusions** correspondent
+exactement aux tuples et opérandes de `ExportedEntryOutsideSharedMenuPortStaysInterpreted`.
+Seul 2/29 en sort ; 358/12 reste interprété.
+
+[`Map2SignQualificationTests`](../Alundra.Tests/Arcs/Map2SignQualificationTests.cs)
+rejoue la même prise sud depuis `(1210,848,32)` dans un seul build :
+natif par défaut, puis legacy via `ArcRun.ConfigureImmediateDialogueDispatch(native: false)`
+avant le premier tick. Le banc compare directement les **101 états**
+(échantillons 0–100) et les **197 instructions ordonnées**, sans
+variable ni empreinte. Il exige d'abord la paire legacy
+`0x0D @1388`, `0xFF @1391` au tick 7 et une trace F vide en natif.
+Seule cette paire est masquée ; les gardes de collision, d'acteur,
+de latch et d'ouverture excluent une autre interaction F.
+
+Les deux modes atteignent le contact exclusif à `Y=839` au bout de
+sept pas. Carré pose le latch et ouvre `Shared_S022_p0` sous
+`MenuOpen`, sans `MessageBox`. Le panneau garde sa direction `0`,
+contre `0x01` vers le héros. Le contrôle revient à 98 et le recul
+à 100 libère le latch. Les rochers 18/19/20 restent immobiles et
+collidables. Quatre racines A, cinq B et cinq C concordent, ainsi
+que l'effet de chargement du record 2 et les onze écritures sur six
+cellules hors du trajet. Aucun changement net de flags, opcode
+audio, nouvelle entité ou transition.
+
+Build solution et **332 tests ciblés** sur la sélection de T2.2.159,
+dont les bancs 6/7/8/12/15/16 et les 13 exclusions exactes.
+
+**Recette en jeu en attente (🧪)** : accès depuis une vraie entrée,
+rendus audio et visuel, branches actives, revisite et sauvegarde.
+
+**Seul candidat suivant, borné statiquement et non rejoué :**
+`10/Entities/99/F:141 @6780 → Shared_S031` (`0D 1F 00 FF`).
+Le record est activé au chargement, de même préfabriqué que 2/29,
+avec F pour seule racine. Ses coordonnées issues du record sont
+`(396,792,0)` avant ajustement runtime. Des 105 sites de naissance
+recensés sur la carte, aucun ne cible le record 99. Aucun autre
+record n'est placé dans son voisinage brut de ±6 unités en X et Y ;
+l'état des volumes et les naissances effectives restent à vérifier.
+
+Depuis `(394,816,0)`, les volumes reportés de 2/29 donnent un
+affleurement théorique à `Y=807` (9 px). Avec un plafond de
+`1.625 px/tick`, sept pas entiers couvriraient jusqu'à `Y=804.625`.
+L'empreinte `X=384..405`, `Y=797.625..824` reste dans la colonne 16,
+rangées 49–51 : hauteur 0, pente brute `0x04`, walkability et
+propriété de sol nulles. Avant le pad, vérifier le masque live,
+le terrain, les volumes, la vitesse et tout le dernier pas ;
+revérifier les naissances et verrous avant de poursuivre. Arrêter
+au premier obstacle, verrou, contact exclusif ou à sept ticks
+Haut. Aucun accès ni contact en jeu n'est établi ; ni rejeu ni
+port de 10/99.
 
 ## Reproduire sans publier le rapport brut
 

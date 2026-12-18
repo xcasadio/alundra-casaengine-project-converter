@@ -116,6 +116,7 @@ T2.2.156 : [différentiel du panneau 35 de la carte 6](../docs/event-entry-censu
 T2.2.157 : [seul le F du panneau 35 de la carte 6 devient natif](../docs/event-entry-census.md#t22157--seul-le-f-du-panneau-35-de-la-carte-6-devient-natif) ; différentiel permanent, 42 natifs sur 56 et 14 exclusions dont 358/12. Seule une prise sud de 2/29 est bornée, sans rejeu ; recette en jeu en attente (🧪).
 T2.2.158 : [prise sud de 2/29 qualifiée](../docs/event-entry-census.md#t22158--la-prise-sud-du-panneau-29-de-la-carte-2-atteint-le-contact) ; contact exclusif au tick 7 sans mouvement des rochers, menu legacy, fermeture à 98 et recul à 100. Aucun port ; 14 exclusions préservées et recette en jeu en attente (🧪).
 T2.2.159 : [différentiel du panneau 29 de la carte 2](../docs/event-entry-census.md#t22159--différentiel-natiflegacy-du-panneau-29-de-la-carte-2) ; 101 états et 197 instructions concordent, seule la garde native 2/29 échoue après retrait du tuple. Aucun port ; 14 exclusions préservées et recette en jeu en attente (🧪).
+T2.2.160 : [seul le F du panneau 29 de la carte 2 devient natif](../docs/event-entry-census.md#t22160--seul-le-f-du-panneau-29-de-la-carte-2-devient-natif) ; différentiel permanent, 43 natifs sur 56 et 13 exclusions dont 358/12. Seule une prise sud de 10/99 est bornée, sans rejeu ; recette en jeu en attente (🧪).
 
 | Fichier | Sujet | Reste à faire |
 |---|---|---|

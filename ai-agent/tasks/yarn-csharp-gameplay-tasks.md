@@ -1343,6 +1343,13 @@ Faire du `.yarn` la seule source d'auteur des dialogues et remplacer les événe
 - Retirer le tuple et reconstruire ; vérifier l'échec de la seule garde native 2/29, puis repasser les différentiels 6/34 et 6/35, les bancs 7/8/12/15/16 et les 14 exclusions. Recette en jeu séparée et un commit tests/docs sans port ni push.
 - Validation : les deux builds concordent sur 101 états et 197 instructions ordonnées après retrait de la seule paire F au tick 7, effet de chargement et onze écritures de cellules compris. Après retrait du tuple, la garde native forcée 2/29 échoue seule sur cette paire ; avec l'attente legacy, 333 tests passent dont les 14 exclusions exactes. [Différentiel et recette en jeu en attente](../../docs/event-entry-census.md#t22159--différentiel-natiflegacy-du-panneau-29-de-la-carte-2).
 
+#### 🧪 T2.2.160 — Activer seulement le panneau 29 de la carte 2
+
+- Départ `6a3fd54f`. Activer uniquement `2/Entities/29/F:130 @1388 → Shared_S022` (`0x16`, mode 0 sans rotation), supprimer sa seule exclusion et recompter les 56 entrées résolues sur l'export en lecture seule.
+- Comparer les 101 états et 197 instructions ordonnées dans le même build, natif par défaut et contretémoin interprété. Masquer seulement les deux F du tick 7 après preuve de leur présence exacte en legacy et de leur absence en natif.
+- Préserver les bancs 6/7/8/12/15/16. Build et tests ciblés, recette en jeu séparée et un commit sans push ; au plus une prochaine prise statique, sans rejeu ni autre port.
+- Validation : 101 états et 197 instructions ordonnées concordent après le seul masque `F @1388/@1391` au tick 7, effet de chargement et onze écritures de cellules compris. Build et 332 tests ciblés réussis ; 483 cartes, 43/56 natifs et 13 exclusions exactes dont 358/12. Seule une prise sud de 10/99 est bornée statiquement, sans rejeu. [Recette en jeu en attente](../../docs/event-entry-census.md#t22160--seul-le-f-du-panneau-29-de-la-carte-2-devient-natif).
+
 ### ⏳ T2.3 — Porter les comportements IA restants par famille
 
 - Objectif : remplacer la part d'IA qui dépend encore des programmes PSX, sans réécrire les handlers natifs qui conviennent.
