@@ -1,7 +1,11 @@
 #nullable enable
 using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
+using System.Security.Cryptography;
+using System.Text;
+using System.Text.Json;
 using Alundra.Audio;
 using Alundra.Cells;
 using Alundra.Dialogues;
@@ -31,6 +35,8 @@ namespace Alundra.Tests.Arcs;
 [Collection(MusicPlayerSingletonCollection.Name)]
 public sealed class Inoa302NorthArrivalQualificationTests(ITestOutputHelper output)
 {
+    private const int F = ScriptHelper.ProgramFInteract, ChestProgram = 136, ChestPc = 688;
+
     [Fact]
     public void Map302ReconstructedNorthArrivalWalksOnlyColumn5ToTheTurnBand() =>
         RunReconstructedArrival(continueToContact: false);
@@ -43,19 +49,40 @@ public sealed class Inoa302NorthArrivalQualificationTests(ITestOutputHelper outp
     public void Map302ReconstructedNorthArrivalUsesChest9OnceAndReleasesLatchOnRetreat() =>
         RunReconstructedArrival(continueToContact: true, openChest: true);
 
-    private void RunReconstructedArrival(bool continueToContact, bool openChest = false)
+    [Fact]
+    public void Map302NorthChest9DispatchCapture()
+    {
+        bool expectNative = Environment.GetEnvironmentVariable("ALUNDRA_MAP302_CHEST9_EXPECT_NATIVE") switch
+        {
+            null or "0" => false,
+            "1" => true,
+            var value => throw new InvalidOperationException($"Invalid ALUNDRA_MAP302_CHEST9_EXPECT_NATIVE: '{value}'")
+        };
+        RunReconstructedArrival(continueToContact: true, openChest: true, expectNative: expectNative,
+            capturePath: Environment.GetEnvironmentVariable("ALUNDRA_MAP302_CHEST9_CAPTURE"));
+    }
+
+    private void RunReconstructedArrival(bool continueToContact, bool openChest = false, bool expectNative = false,
+        string? capturePath = null)
     {
         const int one = 1 << 16, x = 132, startY = 296, z = 16, minY = 201, maxY = 206, budget = 60;
         const int movementLimit = 240, menuLimit = 600, retreatLimit = 8;
         const int A = ScriptHelper.ProgramALoad, B = ScriptHelper.ProgramBMap, C = ScriptHelper.ProgramCTick;
         const uint north = 0x10, mask = 0x10041, portalFloor = 0x8000;
         var arrival = new ArcArrival(x * one, startY * one, 0, 0x36, north);
+        var export = DialogueTestAssets.FindExportRoot();
+        if (openChest)
+        {
+            var (document, _) = DialogueTestAssets.LoadExportedMap(export, 302);
+            Assert.Equal(ChestPc, document.EventCodesFTable[ChestProgram & 0x7f]);
+            Assert.Equal(new[] { 0x0d, 0x02, 0x00, 0xff }, document.Codes[ChestPc..(ChestPc + 4)]);
+        }
         using var arc = new ArcRun(new ArcSpec("Inoa302-NorthColumn", "Inoa", "Inoa (inner, destroyed)-302", [],
             0, 0, 0, (continueToContact ? movementLimit : budget) + 2 + (openChest ? menuLimit + retreatLimit : 0),
             RealController: true, Prefabs: true, Arrival: arrival),
             beforeInitialize: world =>
                 world.Game!.AssetContentManager.RegisterAssetLoader(typeof(TileSetData), new AssetLoader<TileSetData>()),
-            exportRoot: DialogueTestAssets.FindExportRoot());
+            exportRoot: export);
         var hero = arc.Hero;
         var host = (IScriptHost)arc.Proxy;
         var state = ArcRun.State;
@@ -84,11 +111,19 @@ public sealed class Inoa302NorthArrivalQualificationTests(ITestOutputHelper outp
         Assert.Equal((north, ~north, 0u, ~0x36u),
             (hero.TargetDirection, hero.CurrentDirection, hero.TargetAnimationId, hero.CurrentAnimationId));
         var chest = Assert.IsType<EntityScriptProxy>(arc.EntityByRecord(9));
-        Assert.Equal((133, 136), (chest.ProgramIndexes[A], chest.ProgramIndexes[ScriptHelper.ProgramFInteract]));
+        Assert.Equal((133, ChestProgram), (chest.ProgramIndexes[A], chest.ProgramIndexes[F]));
         var returnPortal = Assert.Single(host.Portals, portal => portal.X1 <= 5 && portal.X2 >= 5
             && portal.Y1 <= 18 && portal.Y2 >= 18);
         Assert.Equal((0, 301, 0u), (returnPortal.Index, returnPortal.DestMapId, returnPortal.RequiredFacingDirection));
         var portals = host.Portals.Select(portal => portal.Flags).ToArray();
+        var traceDetails = new List<(int Size, byte[]? Parameters)>();
+        var frames = new List<JsonElement>();
+        if (capturePath is not null)
+        {
+            arc.Runner.TraceSink += step => traceDetails.Add((step.Size, step.Parameters));
+            arc.OnFrame = CaptureFrame;
+            CaptureFrame();
+        }
         var bootRecords = Records();
         output.WriteLine($"At adoption: records [{string.Join(", ", bootRecords)}]");
         Assert.Equal(new[] { 0, 1, 2, 7, 9 }, bootRecords);
@@ -188,6 +223,18 @@ public sealed class Inoa302NorthArrivalQualificationTests(ITestOutputHelper outp
         if (continueToContact)
             ContinueToChest();
 
+        if (capturePath is not null)
+        {
+            Assert.Equal(312, frames.Count);
+            Assert.Equal(arc.Trace.Count, traceDetails.Count);
+            // The replay checks every F instruction before the only legacy pair is masked.
+            var trace = arc.Trace.Zip(traceDetails).Where(entry => entry.First.Slot != F)
+                .Select(entry => new { Step = entry.First, entry.Second.Size, entry.Second.Parameters }).ToArray();
+            Assert.Equal(2022, trace.Length);
+            File.WriteAllBytes(capturePath, JsonSerializer.SerializeToUtf8Bytes(new { Frames = frames, Trace = trace }));
+            output.WriteLine($"{frames.Count} states and {trace.Length} instructions after masking only the proved F pair.");
+        }
+
         int[] Records() => arc.Entities.Where(actor => !actor.IsPlayer).Select(actor => actor.EntityRefId).Order().ToArray();
 
         void AssertSupport(int tileX)
@@ -233,6 +280,8 @@ public sealed class Inoa302NorthArrivalQualificationTests(ITestOutputHelper outp
             {
                 Assert.Null(host.SoundPlayer);
                 Assert.Equal(audioAtAdoption, AudioState());
+                Assert.DoesNotContain(arc.Entities, actor => actor.MapEventProgramId == F &&
+                    (actor != chest || arc.Frame < 123));
             }
         }
 
@@ -257,6 +306,49 @@ public sealed class Inoa302NorthArrivalQualificationTests(ITestOutputHelper outp
         (int, bool, bool, bool) AudioState() =>
             (BgmPlayer.Instance.CurrentMapSoundIndex, BgmPlayer.Instance.IsCurrentVoiceAlive,
                 BgmPlayer.Instance.ResetSoundFlag, arc.Proxy.BgmFadeDirector.IsArmed);
+
+        void CaptureFrame()
+        {
+            Assert.Equal(arc.Frame, frames.Count);
+            var motion = controller.LastContact;
+            var box = dialogue.Box;
+            frames.Add(JsonSerializer.SerializeToElement(new
+            {
+                arc.Frame, state.TickPad.ButtonsHold, state.TickPad.ButtonsJustPressed, state.PlayerControlFlags,
+                state.PlayerStats.Hp, state.GameFlags, state.TemporaryFlags, state.NumberOfItems, state.MapIdToInternalMapIndexTable,
+                Latch = state.InteractLatchEntity?.Slot,
+                state.InteractLatchFacing, state.InteractLatchDirection,
+                state.InteractLatchEntityX, state.InteractLatchEntityY, state.InteractLatchEntityZ,
+                state.InteractLatchPlayerX, state.InteractLatchPlayerY, state.InteractLatchPlayerZ,
+                ActiveCollision = host.ActiveCollisionEntity?.Slot,
+                dialogue.IsOpen, Opens = dialogue.OpenSerial - opens, dialogue.PageCountForTests, dialogue.PageIndexForTests,
+                Page = dialogue.CurrentLineForTests is { } line ? TextHash(line.Text) : null,
+                Choices = dialogue.ChoicesForTests.Select(TextHash).ToArray(),
+                box.Phase, box.Y, box.CloseMode, box.IsWaitingForPress, box.IsTypingDone, box.CursorImage, box.GlyphCount,
+                TextProgress = box.IsActive ? new { box.ScrollPixels, box.LineIndex } : null,
+                Draw = box.Drawn ? new { box.ClipTop, box.ClipHeight, box.RowOffset, Rows = box.Lines.Select(TextHash).ToArray() } : null,
+                Hero = CaptureActor(hero),
+                Actors = arc.Entities.Select(CaptureActor).ToArray(),
+                Collidables = host.Collidables.Select(actor => actor.Slot).ToArray(),
+                controller.Settings.WalkabilityMask, controller.Settings.StepHeight, controller.IsGrounded,
+                Normal = new { controller.GroundNormal.X, controller.GroundNormal.Y, controller.GroundNormal.Z },
+                motion.RequestedUpAmount, motion.ActualUpAmount, motion.RequestedH1Amount, motion.ActualH1Amount,
+                motion.RequestedH2Amount, motion.ActualH2Amount, motion.H1Curtailed, motion.H2Curtailed,
+                H1Obstacle = (motion.H1Obstacle?.GameplayProxy as EntityScriptProxy)?.Slot,
+                H2Obstacle = (motion.H2Obstacle?.GameplayProxy as EntityScriptProxy)?.Slot,
+                CellWrites = cellWrites,
+                Portals = host.Portals.Select(portal => portal.Flags).ToArray(),
+                state.IsWarpDisabled, warp.HasPendingArrival, warp.IsTransitionInProgress, warp.PendingArrivalEffectId,
+                FadeSettled = ScreenFadeDirector.Instance.IsSettled,
+                Effects = effects.ActiveSlots.Select(slot => new
+                {
+                    slot.Index, slot.Generation, slot.RecordIndex, slot.Mode, slot.TargetEffect, slot.TargetAnimation,
+                    slot.CurrentAnimation, slot.CurrentImageSetIndex, slot.X, slot.Y, slot.Z, slot.ForceX, slot.ForceY, slot.ForceZ, slot.Destroying
+                }).ToArray(),
+                BgmPlayer.Instance.CurrentMapSoundIndex, BgmPlayer.Instance.IsCurrentVoiceAlive,
+                BgmPlayer.Instance.ResetSoundFlag, arc.Proxy.BgmFadeDirector.IsArmed, HasSoundPlayer = host.SoundPlayer is not null
+            }));
+        }
 
         void AssertSweepClear()
         {
@@ -382,7 +474,7 @@ public sealed class Inoa302NorthArrivalQualificationTests(ITestOutputHelper outp
 
             void OpenAndCloseChest()
             {
-                const int F = ScriptHelper.ProgramFInteract, pc = 688, slideTicks = 18, scrollTicks = 18, neutralStepTicks = 4;
+                const int slideTicks = 18, scrollTicks = 18, neutralStepTicks = 4;
                 var contact = Position(hero);
                 var asset = Assert.IsType<DialogueAsset>(arc.Runner.SharedDialogueAsset);
                 Assert.True(asset.TryGetLineText("line:Shared_S002_p0", out var rawPage));
@@ -412,19 +504,27 @@ public sealed class Inoa302NorthArrivalQualificationTests(ITestOutputHelper outp
                 int beforeTake = arc.Trace.Count;
                 ArcInstruction[] expectedF =
                 [
-                    new(take, F, pc, pc, 0x0d, EventTraceKind.Implemented),
-                    new(take, F, pc, pc + 3, 0xff, EventTraceKind.End),
+                    new(take, F, ChestPc, ChestPc, 0x0d, EventTraceKind.Implemented),
+                    new(take, F, ChestPc, ChestPc + 3, 0xff, EventTraceKind.End),
                 ];
                 var taken = new List<EventTraceRecord>();
                 arc.Runner.TraceSink += RecordTake;
                 arc.Press(PadState.Square);
                 arc.Runner.TraceSink -= RecordTake;
                 AssertPad(PadState.Square);
-                Assert.Equal(expectedF, arc.Trace.Where(record => record.Slot == F));
-                Assert.Equal([.. walkTick.Where(step => step.Slot == B), (F, pc, pc, 0x0d), (F, pc, pc + 3, 0xff),
-                    .. walkTick.Where(step => step.Slot == C)], TraceAfter(beforeTake));
-                Assert.Equal(new[] { 3, 0 }, taken.Select(record => record.Size));
-                Assert.Equal(new byte[] { 0x02, 0x00 }, taken[0].Parameters);
+                Assert.Equal(expectNative ? [] : expectedF, arc.Trace.Where(record => record.Slot == F));
+                if (expectNative)
+                {
+                    Assert.Empty(taken);
+                    Assert.Equal(walkTick, TraceAfter(beforeTake));
+                }
+                else
+                {
+                    Assert.Equal([.. walkTick.Where(step => step.Slot == B), (F, ChestPc, ChestPc, 0x0d),
+                        (F, ChestPc, ChestPc + 3, 0xff), .. walkTick.Where(step => step.Slot == C)], TraceAfter(beforeTake));
+                    Assert.Equal(new[] { 3, 0 }, taken.Select(record => record.Size));
+                    Assert.Equal(new byte[] { 0x02, 0x00 }, taken[0].Parameters);
+                }
                 Assert.Equal(F, chest.MapEventProgramId);
                 Assert.Equal("slide-in", box.Phase);
                 int frozenAt = arc.Trace.Count;
@@ -498,10 +598,10 @@ public sealed class Inoa302NorthArrivalQualificationTests(ITestOutputHelper outp
                 Assert.Equal(1u, hero.CurrentAnimationId);
                 Assert.Equal((311, (180.75, 135.8125, 16d)), (arc.Frame, Position(hero)));
                 Assert.Equal(walkTick, TraceAfter(beforeBack));
-                Assert.Equal(expectedF, arc.Trace.Where(record => record.Slot == F));
+                Assert.Equal(expectNative ? [] : expectedF, arc.Trace.Where(record => record.Slot == F));
                 var totals = arc.Trace.GroupBy(record => record.Slot).OrderBy(group => group.Key)
                     .Select(group => (group.Key, group.Count())).ToArray();
-                Assert.Equal(new[] { (A, 14), (B, 1383), (C, 625), (F, 2) }, totals);
+                Assert.Equal(expectNative ? [(A, 14), (B, 1383), (C, 625)] : [(A, 14), (B, 1383), (C, 625), (F, 2)], totals);
                 output.WriteLine($"Take {take + 1}, first glyph {firstGlyph}, typed {typed}, edge {closeEdge}, closing {closeStart}, "
                     + $"closed {closed}, latch released {arc.Frame} at {destination}; tokens {tokens.Length}, glyphs {glyphs}, newlines {lines}.");
                 output.WriteLine($"Trace counts (slot, count): {string.Join(", ", totals)}.");
@@ -558,6 +658,24 @@ public sealed class Inoa302NorthArrivalQualificationTests(ITestOutputHelper outp
         void AssertPad(uint bits) =>
             Assert.Equal((bits, bits), (state.TickPad.ButtonsHold, state.TickPad.ButtonsJustPressed));
     }
+
+    private static object CaptureActor(EntityScriptProxy entity) => new
+    {
+        entity.Slot, entity.EntityRefId, entity.Index2, entity.Status, entity.Flags, entity.ProgramIndexes,
+        entity.PosX, entity.PosY, entity.PosZ, entity.TileX, entity.TileY, entity.TileZ, entity.FloorHeight, entity.IsOnGround,
+        entity.ModX, entity.ModY, entity.ModZ, entity.Width, entity.Height, entity.Depth, entity.Slope_18c,
+        entity.CurrentDirection, entity.TargetDirection, entity.CurrentAnimationId, entity.TargetAnimationId, entity.AnimationDirection,
+        entity.ForceX, entity.ForceY, entity.ForceZ, entity.TargetForceX, entity.TargetForceY,
+        entity.ForceStepX, entity.ForceStepY, entity.ForceAdjusted, entity.FinalForceX, entity.FinalForceY,
+        entity.PreviousAdjustedForceX, entity.PreviousAdjustedForceY, entity.EntityBlockCount, entity.SlideCount,
+        entity.CombinedVramFlagsAND, entity.CombinedVramFlagsOR,
+        Contact = entity.XCollisionEntity?.Slot,
+        Platform = (entity.PlatformEntity?.GameplayProxy as EntityScriptProxy)?.Slot,
+        entity.MapEventProgramId,
+        Script = new { entity.EventProgramState.CodeIndex, entity.EventProgramState.Sp, entity.EventProgramState.Result, entity.EventProgramState.Parameters }
+    };
+
+    private static string TextHash(string text) => Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(text)));
 
     private static (double X, double Y, double Z) Position(EntityScriptProxy entity) =>
         (entity.PosX / 65536d, entity.PosY / 65536d, entity.PosZ / 65536d);

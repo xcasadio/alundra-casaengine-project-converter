@@ -1592,6 +1592,14 @@ Faire du `.yarn` la seule source d'auteur des dialogues et remplacer les événe
 - Build et sélection ciblée incluant les huit exclusions. Un commit tests/plan/index/census sans activation, changement de production, injection, revisite, lancement du jeu ni push. Le rejeu ne prouve ni la consommation du warp ni la progression jusqu'à 301 ou depuis 361.
 - Validation : build et 337 tests ciblés réussis. Une seule ouverture par F `@688/@691` à l'échantillon 123; la page est tapée à 290, fermée au pad à 310 et le latch se libère au premier tick Bas (311). Aucun effet de progression, pas de recette en jeu. [Trace et bornes](../../docs/event-entry-census.md#t22194--une-prise-legacy-de-3029-sur-le-trajet-reconstruit).
 
+#### 🧪 T2.2.195 — Comparer deux builds pour le coffre 302/9
+
+- Départ `6c70953e`. Rejouer l'arrivée reconstruite et le corridor de T2.2.194 jusqu'au recul à 311 dans deux builds, avec pour seule variation temporaire `302/Entities/9/F:136 @688 → Shared_S002`, mode 0 sans rotation.
+- Vérifier les seules instructions F legacy `@688/@691` au tick de trace 122 et leur absence native avant toute normalisation. Comparer tous les états et traces restants, y compris naissances, A, B, C, menu, latch et recul. Noter que le test est dans l'axe du coffre; l'absence de rotation hors axe n'est vérifiée que statiquement.
+- Retirer le seul tuple, reconstruire et vérifier que seule la garde native forcée 302/9 échoue. Repasser les bancs 301/302 et les huit exclusions, dont 358/12.
+- Un commit tests/plan/index/census sans activation, modification ou crochet de production ni push. Chargement effectif, progression jusqu'à 301 ou depuis 361, audio et recette en jeu restent hors preuve.
+- Validation : 312 états et 2 022 instructions concordent octet pour octet après retrait de la seule paire F legacy au tick 122. Après retrait du tuple, la garde native forcée échoue seule sur cette paire; avec l'attente legacy, les 353 tests ciblés passent. [Détails et limites](../../docs/event-entry-census.md#t22195--différentiel-natiflegacy-du-coffre-9-de-la-carte-302).
+
 ### ⏳ T2.3 — Porter les comportements IA restants par famille
 
 - Objectif : remplacer la part d'IA qui dépend encore des programmes PSX, sans réécrire les handlers natifs qui conviennent.

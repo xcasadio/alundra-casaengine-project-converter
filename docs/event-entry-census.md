@@ -11953,6 +11953,60 @@ recul, pas une attribution d'objet, une revisite, une sauvegarde,
 le chargement réel par `GameManager`, ni la progression jusqu'à
 301 ou depuis 361 (**🧪**).
 
+## T2.2.195 : différentiel natif/legacy du coffre 9 de la carte 302
+
+Deux builds rejouent exactement l'arrivée reconstruite et le pad
+de T2.2.194, de l'adoption au recul de l'échantillon 311. La seule
+variation du build natif est
+`302/Entities/9/F:136 @688 → Shared_S002` (`0x02`, mode 0,
+`FaceHero: false`). Les bancs 301 et 302 sont conservés.
+
+Avant le masque, le legacy exécute exactement `0D 02 00 @688`
+(`Implemented`, taille 3) et `FF @691` (`End`, taille 0) au
+**tick de trace 122**, échantillon **123**. Le natif n'émet aucune
+instruction F. Dans les deux builds, seul le coffre 9 passe en F
+lors de cette prise et une seule ouverture est comptée. La
+direction courante du coffre et celle vers le héros valent toutes
+les deux `0` : le corps exporté `0D 02 00 FF` sans opcode de
+rotation et `FaceHero: false` établissent le cas statique, pas
+la parité dynamique hors axe.
+
+Une fois la seule paire legacy retirée, **312 états** (0–311)
+et **2 022 instructions ordonnées** (14 A, 1 383 B, 625 C,
+tailles et opérandes compris) sont identiques octet pour octet.
+SHA-256 commun :
+`A636BF6DB650DDD76116F47E2BE3847223D6994106B9AEDFC29A9227785B6FA5`.
+La capture inclut les cinq naissances de chargement, `A @116`
+et l'animation 2, le parcours et le contact `(180.75,135,16)`,
+le menu et le latch, la reprise à 310 et le recul à 311 vers
+`(180.75,135.8125,16)`. Les autres scripts, les acteurs, les flags
+et l'inventaire ne divergent pas. Aucun nouvel effet ni warp;
+les indicateurs audio restent identiques et `SoundPlayer` absent.
+
+**Reproduction.** Sur l'export en lecture seule
+(`ALUNDRA_DIALOGUE_TEST_EXPORT`), construire la solution sans le
+tuple et lancer `FullyQualifiedName~Map302NorthChest9DispatchCapture`
+avec `ALUNDRA_MAP302_CHEST9_EXPECT_NATIVE=0` et
+`ALUNDRA_MAP302_CHEST9_CAPTURE` pointant sur un fichier temporaire.
+Ajouter uniquement
+`(302, 9, 136) => (0x02, ImmediateMenuMode, FaceHero: false),`
+dans `EventProgramRunner.ImmediateLocalDialogues.cs`, reconstruire et
+répéter avec l'attente `1` et un autre fichier. Comparer les
+octets sans afficher les captures. Les variables pilotent seulement
+les assertions et la capture, jamais le dispatch.
+
+La DLL testée change bien de SHA-256 (`62722C7A…` legacy,
+`E5592AF5…` natif), puis retrouve le SHA-256 legacy après retrait
+du tuple et reconstruction. Sans capture, seule la garde native
+forcée 302/9 échoue sur `@688/@691` au tick 122 (**352 réussites**).
+Avec l'attente legacy, les **353 tests ciblés** passent : bancs
+301/302, 358/372, `PortalDetectionTests` et
+`ImmediateLocalDialogueTests`, dont les huit exclusions et 358/12.
+Le sélecteur conserve **48/56** références natives; 302/9 reste
+exclu. La consommation réelle du warp, la progression jusqu'à
+301 ou depuis 361, l'audio et la recette en jeu restent hors
+preuve (**🧪**).
+
 ## Reproduire sans publier le rapport brut
 
 Dans PowerShell, depuis le dépôt, désigner l’export autorisé. Les
