@@ -15347,6 +15347,72 @@ prouvés. Le coffre 298/9 reste exclu du port natif.
 audio, activation/différentiel natif, autre route, achat,
 nouvelle ouverture, revisite et sauvegarde.
 
+## T2.2.249 : différentiel natif/legacy du coffre 298/9
+
+Deux builds à partir de `df837498` rejouent la même arrivée
+reconstruite, de l'ancrage **0** au premier recul **316**.
+Le second ajoute seulement `(298, 9, 136) => (0x02,
+ImmediateMenuMode, FaceHero: false)` au sélecteur F existant :
+carte 298, `Entities/9`, octet F `0x88`, racine `@1652`,
+opérande partagé `0x02`, mode 0, `Shared_S002`. Le banc ne
+pilote pas le dispatch ; l'attente native ne fait que changer
+la garde de trace.
+
+Au **tick de trace 127** (image **128**), les onze B et
+quatre C précèdent `0D 02 00 @1652` (`Implemented`, taille 3)
+puis `FF @1655` (`End`, taille 0). Le build legacy n'émet
+que ces deux F, contigus aux indices **3666–3667** (base zéro) ;
+le natif n'en émet aucun. Les deux builds prennent le même
+latch sur 298/9, ouvrent une seule fois `Shared_S002`, ferment
+à l'image 315 et libèrent le latch au premier Bas à 316.
+La direction courante et cible du coffre restent `0x00`.
+La preuve de non-rotation repose sur les opcodes legacy et
+`FaceHero: false` : le décalage de `0,75` px quantifie encore
+la direction vers le héros à `0x00`, donc ne fournit pas
+de preuve dynamique hors axe.
+
+La paire est vérifiée des deux côtés avant de retirer ces
+deux seuls enregistrements legacy. Les **317 états** et
+**3 723 instructions ordonnées** (19 A, 3 160 B, 544 C)
+concordent ensuite **octet pour octet** : **9 164 264 octets**,
+SHA-256
+`1E706FA0B8ED1C51A93D01D5A2C6ED458808EAC72A2005E615C1741C47F15F37`.
+La comparaison garde les tailles, opérandes et états
+d'interprétation, dont les **320 `B2` `UnknownSkipped`** des
+PC `@726/@732/@738/@744/@750` avec `Result=0` et groupe
+`0x8B` vide, et les relais C4/C23/C72. Elle garde la
+notification unique `(5,46)` sans changement de bits, les
+acteurs et volumes, forces et appuis, suivi caméra, verrous,
+latch, flags, inventaire, portails, effets et état BGM.
+Les textes et lignes rendues ne sont capturés que par leur
+empreinte.
+
+**Reproduction.** Sur l'export autorisé, exécuter
+`FullyQualifiedName~Map298NorthChest9DispatchCapture` après
+chaque build, en donnant à `ALUNDRA_MAP298_CHEST9_CAPTURE`
+un fichier temporaire neuf et à
+`ALUNDRA_MAP298_CHEST9_EXPECT_NATIVE` la valeur `0` puis `1`.
+Les captures UTF-8 ont les 317 états en tête, puis la trace
+brute, un enregistrement par ligne. Vérifier la paire et son
+absence, comparer les captures sans afficher leur contenu,
+puis retirer le tuple, effacer les deux fichiers et
+reconstruire. Les préfixes des SHA-256 des DLL chargées
+sont `1BB43501` en legacy et `C15EA0EE` en natif ; la DLL
+restaurée retrouve le SHA-256 complet du premier build.
+
+Sans capture sur la DLL restaurée, l'attente native
+forcée donne **403 réussites et un seul échec attendu** :
+le banc de capture retrouve `@1652/@1655` au tick 127.
+Sans forçage, build réussi et **404 tests ciblés réussis**,
+dont les cinq bancs préexistants, les permanents 249/6,
+253/7, 302/9, 372/8 et les exclusions 10/116, 242/4, 298/9,
+331/116, 358/12. Census 297/298 : 14/28 références, 0/7
+sites statiques non prouvés et aucun diagnostic.
+
+**🧪 Hors preuve :** vrai chargement, audio, rendu, recette
+en jeu et revisite. Pas de capture conservée, de commutateur
+de dispatch ni d'activation permanente : 298/9 reste legacy.
+
 ## Reproduire sans publier le rapport brut
 
 Dans PowerShell, depuis le dépôt, désigner l’export autorisé. Les

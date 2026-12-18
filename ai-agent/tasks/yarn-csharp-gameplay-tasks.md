@@ -1982,6 +1982,13 @@ Faire du `.yarn` la seule source d'auteur des dialogues et remplacer les événe
 - Relever l'ordre B/C/F et les états de boutique, héros, coffre et scène. Aucun port, capture temporaire, autre trajet, vrai chargement, audio supposé, changement de production, lancement du jeu ni push.
 - Validation : contact exclusif image 127, Carré image 128 avec B → C → F `@1652/@1655` et menu `Shared_S002`, fermeture image 315, premier Bas et libération du latch image 316 à `0,8125` px. Build et 403 tests ciblés réussis ; 14/28 références 297/298 sans diagnostic. Recette en jeu hors preuve. [Mesures et limites](../../docs/event-entry-census.md#t22248--contact-et-recul-du-coffre-legacy-2989).
 
+#### 🧪 T2.2.249 — Comparer deux builds pour le coffre 298/9
+
+- Départ `df837498`. Conserver les cinq bancs et rejouer le seul parcours autorisé jusqu'à l'image 316 dans deux builds réels, legacy puis avec le seul tuple temporaire `298/Entities/9/F:136 @1652`, `Shared_S002`, mode 0, sans rotation.
+- Comparer les états depuis l'ancrage et la trace ordonnée, octet pour octet après vérification et retrait de la seule paire F legacy au tick 127. Ne masquer aucun autre événement ou état.
+- Retirer le tuple et les captures, reconstruire la DLL legacy, vérifier l'échec de la seule garde native forcée puis la sélection ciblée sans forçage. Aucun port permanent, changement de production livré, lancement du jeu ni push.
+- Validation : 317 états et 3 723 instructions identiques octet pour octet après retrait des deux F au tick 127, dont 320 `B2` sautés conservés. DLL legacy restaurée à l'identique, seul échec forcé sur la paire F, puis 404 tests ciblés réussis. Aucune recette en jeu. [Mesures et limites](../../docs/event-entry-census.md#t22249--différentiel-natiflegacy-du-coffre-2989).
+
 ### ⏳ T2.3 — Porter les comportements IA restants par famille
 
 - Objectif : remplacer la part d'IA qui dépend encore des programmes PSX, sans réécrire les handlers natifs qui conviennent.

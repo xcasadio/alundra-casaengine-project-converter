@@ -29,8 +29,16 @@ using Xunit.Abstractions;
 namespace Alundra.Tests.Arcs;
 
 [Collection(MusicPlayerSingletonCollection.Name)]
-public sealed class Inoa298NorthArrivalQualificationTests(ITestOutputHelper output)
+public sealed partial class Inoa298NorthArrivalQualificationTests(ITestOutputHelper output)
 {
+    private const int ChestFRoot = 1652, ChestTakeTick = 127, ChestEndFrame = 316;
+    private const int ChestSlot = ScriptHelper.ProgramFInteract;
+    private static readonly ArcInstruction[] LegacyChestTake =
+    [
+        new(ChestTakeTick, ChestSlot, ChestFRoot, ChestFRoot, 0x0D, EventTraceKind.Implemented),
+        new(ChestTakeTick, ChestSlot, ChestFRoot, ChestFRoot + 3, 0xFF, EventTraceKind.End),
+    ];
+
     private enum StopAt { FirstNeutral, FirstResumption, ChestApproach, ChestLatchRelease }
 
     [Fact]
@@ -45,10 +53,10 @@ public sealed class Inoa298NorthArrivalQualificationTests(ITestOutputHelper outp
     [Fact]
     public void Map298ReconstructedNorthArrivalClosesTheLegacyChestMenuAndStopsAtFirstLatchRelease() => Replay(StopAt.ChestLatchRelease);
 
-    private void Replay(StopAt stopAt)
+    private void Replay(StopAt stopAt, bool expectNativeChest = false, DispatchCapture? capture = null)
     {
         const int one = 1 << 16, column = 5, row = 18, height = 1, z = height * 16;
-        const int hardLimit = 130, menuLimit = 220, retreatLimit = 1, chestPc = 1652, chestF = 136;
+        const int hardLimit = 130, menuLimit = 220, retreatLimit = 1, chestPc = ChestFRoot, chestF = 136;
         const int A = ScriptHelper.ProgramALoad, B = ScriptHelper.ProgramBMap, C = ScriptHelper.ProgramCTick, F = ScriptHelper.ProgramFInteract;
         const uint north = 0x10, mask = 0x10041, floorBit = 0x8000;
         const string folder = "Inoa (inner, destroyed)-298";
@@ -157,6 +165,7 @@ public sealed class Inoa298NorthArrivalQualificationTests(ITestOutputHelper outp
         Assert.False(controller.IsGrounded);
         AssertAnchorVolume();
         Assert.Equal((0, 0), SouthCellBits());
+        capture?.Attach(arc, controller, effects, writes, SouthCellBits);
         var bootActors = Actors().ToArray();
         int[] bootIds = [0, 1, 2, 3, 4, 5, 7, 9, 10, 11];
         Assert.Equal(bootIds, bootActors.Select(actor => actor.EntityRefId));
@@ -424,7 +433,7 @@ public sealed class Inoa298NorthArrivalQualificationTests(ITestOutputHelper outp
                         if (hero.XCollisionEntity != null)
                             break;
                     }
-                    Assert.Equal((127, 180.75, 135d, 0d, 0u), (arc.Frame, X(), Y(), Separation(), state.PlayerControlFlags));
+                    Assert.Equal((ChestTakeTick, 180.75, 135d, 0d, 0u), (arc.Frame, X(), Y(), Separation(), state.PlayerControlFlags));
                     Assert.Equal((-106496, -106496, -106496), (hero.ForceY, hero.TargetForceY, hero.FinalForceY));
                     Assert.Same(chest, hero.XCollisionEntity);
                     Assert.Null(state.InteractLatchEntity);
@@ -464,12 +473,27 @@ public sealed class Inoa298NorthArrivalQualificationTests(ITestOutputHelper outp
                     arc.Runner.TraceSink += RecordTake;
                     articleReads.Clear();
                     supportReads.Clear();
-                    arc.Press(PadState.Square);
-                    arc.Runner.TraceSink -= RecordTake;
+                    try
+                    {
+                        arc.Press(PadState.Square);
+                    }
+                    finally
+                    {
+                        arc.Runner.TraceSink -= RecordTake;
+                    }
                     CheckPad(takeTick, PadState.Square);
-                    CheckActiveTrace(takeTick, openingStart, waitStart, fTake: true);
-                    Assert.Equal(new[] { (chestPc, 3), (chestPc + 3, 0) }, taken.Select(step => (step.Pc, step.Size)));
-                    Assert.Equal(new byte[] { 0x02, 0x00 }, taken[0].Parameters);
+                    Assert.Equal(expectNativeChest ? [] : LegacyChestTake, arc.Trace.Where(step => step.Slot == F));
+                    CheckActiveTrace(takeTick, openingStart, waitStart, fTake: !expectNativeChest);
+                    if (expectNativeChest)
+                    {
+                        Assert.Empty(taken);
+                    }
+                    else
+                    {
+                        Assert.Equal(new[] { (chestPc, 3), (chestPc + 3, 0) }, taken.Select(step => (step.Pc, step.Size)));
+                        Assert.Equal(new byte[] { 0x02, 0x00 }, taken[0].Parameters);
+                        Assert.Null(taken[1].Parameters);
+                    }
                     Assert.Equal(F, chest.MapEventProgramId);
                     Assert.Equal("slide-in", box.Phase);
                     ObserveMenu(open: true);
@@ -521,12 +545,13 @@ public sealed class Inoa298NorthArrivalQualificationTests(ITestOutputHelper outp
                     Assert.True(retreatLimit == 1 && arc.Frame + retreatLimit <= hardLimit + menuLimit + retreatLimit);
                     Step(PadState.Down, south, 0, retreat, retreat: true);
                     Assert.Equal((closed + retreatLimit, laneX, flushY + retreat, retreat, 0u), (arc.Frame, X(), Y(), Separation(), state.PlayerControlFlags));
+                    Assert.Equal(ChestEndFrame, arc.Frame);
                     Assert.Equal((53248, 106496, 53248), (hero.ForceY, hero.TargetForceY, hero.FinalForceY));
                     Assert.Null(state.InteractLatchEntity);
-                    Assert.Single(arc.Trace, step => step.Slot == F && step.Opcode == 0x0D);
-                    Assert.Equal(2, arc.Trace.Count(step => step.Slot == F));
-                    Assert.Equal((3725, 320), (arc.Trace.Count, arc.SkippedOrExceeded.Count()));
-                    output.WriteLine($"F at tick {takeTick}, first glyph {firstGlyph}, ready {ready}, close edge {closeEdge}, "
+                    Assert.Equal(expectNativeChest ? [] : LegacyChestTake, arc.Trace.Where(step => step.Slot == F));
+                    Assert.Equal((3723 + (expectNativeChest ? 0 : LegacyChestTake.Length), 320),
+                        (arc.Trace.Count, arc.SkippedOrExceeded.Count()));
+                    output.WriteLine($"{(expectNativeChest ? "Native" : "Legacy")} F at tick {takeTick}, first glyph {firstGlyph}, ready {ready}, close edge {closeEdge}, "
                         + $"slide-out {slideOut}, closed {closed}, latch released {arc.Frame}; remaining gap {Separation()}, "
                         + $"trace {arc.Trace.Count}, skipped B2 {arc.SkippedOrExceeded.Count()}.");
 
