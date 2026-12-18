@@ -1933,6 +1933,13 @@ Faire du `.yarn` la seule source d'auteur des dialogues et remplacer les événe
 - Aucun pas suivant, réouverture, revisite, comparaison temporaire, vrai chargement, activation de port, audio supposé ou changement de production. Un commit tests/census/plan/index, build et sélection ciblée.
 - Validation : build et 397 tests ciblés réussis, avec 248/249, les gardes permanentes et les six exclusions. Contact à 3226, unique F legacy à 3227, fermeture après 467 ticks et libération du latch au premier Bas à 3695. Aucun tick suivant ni recette en jeu. [Mesures et limites](../../docs/event-entry-census.md#t22241--coffre-legacy-2496-et-libération-du-latch).
 
+#### 🧪 T2.2.242 — Comparer deux builds pour le coffre 249/6
+
+- Départ `67e651b8`. Préserver les 31 bancs et rejouer la même arrivée reconstruite jusqu'au recul 3695, d'abord en legacy puis avec le seul tuple temporaire, selon le protocole de T2.2.208.
+- Capturer les états ordonnés et toute la trace depuis l'adoption. Vérifier la paire F legacy au tick 3226, son absence en natif et la direction hors axe du coffre. Après retrait de cette seule paire, comparer les captures octet pour octet, sans masquer le XA dégradé ni les transitions du scénario.
+- Retirer le tuple et les captures, reconstruire et vérifier que seule l'attente native forcée échoue. Build et sélection 248/249, gardes permanentes et six exclusions ; aucun changement de production, vrai chargement, lancement du jeu ni push.
+- Validation : 3 696 états et 16 680 instructions identiques octet pour octet après retrait des deux F au tick 3226. Parité hors axe (`0x08` contre `0x00` vers le héros). DLL legacy restaurée à l'identique, seul échec forcé sur la paire F, puis 398 tests ciblés réussis. Aucune recette en jeu. [Mesures et limites](../../docs/event-entry-census.md#t22242--différentiel-natiflegacy-du-coffre-2496).
+
 ### ⏳ T2.3 — Porter les comportements IA restants par famille
 
 - Objectif : remplacer la part d'IA qui dépend encore des programmes PSX, sans réécrire les handlers natifs qui conviennent.

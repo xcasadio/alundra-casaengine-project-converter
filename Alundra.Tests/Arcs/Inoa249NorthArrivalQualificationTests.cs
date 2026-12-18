@@ -4,7 +4,6 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
 using System.Linq;
-using System.Reflection;
 using System.Text.Json;
 using Alundra.Audio;
 using Alundra.Cells;
@@ -36,7 +35,7 @@ using Xunit.Abstractions;
 namespace Alundra.Tests.Arcs;
 
 [Collection(MusicPlayerSingletonCollection.Name)]
-public sealed class Inoa249NorthArrivalQualificationTests(ITestOutputHelper output)
+public sealed partial class Inoa249NorthArrivalQualificationTests(ITestOutputHelper output)
 {
     private enum ArrivalStop
     {
@@ -140,7 +139,7 @@ public sealed class Inoa249NorthArrivalQualificationTests(ITestOutputHelper outp
     [Fact]
     public void Map249ReconstructedNorthArrivalTakesLegacyChestOnceAndStopsAtLatchRelease() => MeasureArrival(ArrivalStop.ChestLatchRelease);
 
-    private void MeasureArrival(ArrivalStop stop)
+    private void MeasureArrival(ArrivalStop stop, bool expectNativeChest = false, DispatchCapture? capture = null)
     {
         bool measureChestLatchRelease = stop == ArrivalStop.ChestLatchRelease;
         bool measureChestApproach = stop == ArrivalStop.ChestApproach || measureChestLatchRelease;
@@ -183,6 +182,7 @@ public sealed class Inoa249NorthArrivalQualificationTests(ITestOutputHelper outp
             beforeInitialize: world =>
                 world.Game!.AssetContentManager.RegisterAssetLoader(typeof(TileSetData), new AssetLoader<TileSetData>()),
             exportRoot: export);
+        capture?.Attach(arc);
         var state = ArcRun.State;
         var hero = arc.Hero;
         var host = (IScriptHost)arc.Proxy;
@@ -3189,8 +3189,7 @@ public sealed class Inoa249NorthArrivalQualificationTests(ITestOutputHelper outp
                             Assert.Equal((0, 1, eastPc, 132 * one, (int)(npcStart.Y * one), 267, 1),
                                 (septimusReads[^1].Size, septimusReads[^1].Logic, septimusReads[^1].Marker, septimusReads[^1].X,
                                     septimusReads[^1].Y, septimusReads[^1].Return, septimusReads[^1].Result));
-                            var mapEvents = Assert.IsType<List<MapEvent>>(typeof(WorldProxy)
-                                .GetField("_mapEvents", BindingFlags.Instance | BindingFlags.NonPublic)?.GetValue(arc.Proxy));
+                            var mapEvents = MapEvents(arc);
                             var scene = Assert.Single(mapEvents, entry => document.EventCodesBTable[entry.OriginalProgramBMap & 0x7F] == rootPc);
                             Assert.Same(npc, scene.Entity);
                             Assert.Equal(eastPc, scene.EventData.CodeIndex);
@@ -4269,7 +4268,7 @@ public sealed class Inoa249NorthArrivalQualificationTests(ITestOutputHelper outp
 
                                 void MeasureChestLatchRelease()
                                 {
-                                    const int start = 3221, upCap = 5, fRoot = 480, F = ScriptHelper.ProgramFInteract;
+                                    const int start = 3221, upCap = 5, fRoot = ChestFRoot, F = ChestSlot;
                                     const int slideTicks = 18, stepTicks = 4;
                                     const uint menu = GameState.PlayerControlBits.MenuOpen, south = 0;
                                     const string node = "Shared_S009", lineId = "line:" + node + "_p0";
@@ -4385,8 +4384,14 @@ public sealed class Inoa249NorthArrivalQualificationTests(ITestOutputHelper outp
                                         arc.Runner.TraceSink -= ObserveF;
                                     }
                                     AssertPad(PadState.Square, PadState.Square, PadState.Up);
-                                    AssertTrace(contactAt, beforeTake, ran: true, take: true);
-                                    Assert.Equal(new[] { (fRoot, 3), (fRoot + 3, 0) }, fReads);
+                                    if (expectNativeChest)
+                                        Assert.Empty(arc.Trace.Where(step => step.Slot == F));
+                                    else
+                                        Assert.Equal(LegacyChestTake, arc.Trace.Where(step => step.Slot == F));
+                                    AssertTrace(contactAt, beforeTake, ran: true, take: !expectNativeChest);
+                                    Assert.Equal(expectNativeChest ? [] : new[] { (fRoot, 3), (fRoot + 3, 0) }, fReads);
+                                    Assert.Equal(F, chest.MapEventProgramId);
+                                    Assert.Equal(facing, (chest.CurrentDirection, chest.TargetDirection));
                                     Assert.Equal("slide-in", box.Phase);
                                     Assert.Equal((3, 3, 3), (box.TextFlags, box.ScrollMode, box.CloseMode));
                                     AssertHeldBox(open: true);
@@ -4446,12 +4451,12 @@ public sealed class Inoa249NorthArrivalQualificationTests(ITestOutputHelper outp
                                     Assert.Equal((0f, 0f, retreat / (float)one, retreat / (float)one), Displacements(controller));
                                     Assert.False(IsBlocked(hero, controller));
                                     Assert.Equal(blocks + 1, hero.EntityBlockCount);
-                                    Assert.Equal((endBound, 4 * (played + 3) + 2), (arc.Frame, arc.Trace.Count - first));
+                                    Assert.Equal((endBound, 4 * (played + 3) + (expectNativeChest ? 0 : 2)), (arc.Frame, arc.Trace.Count - first));
                                     Assert.Equal((clocks.Item1 + played + 3, clocks.Item2 + played + 3, clocks.Item3 + played + 3),
                                         (hero.MotionTickCount, jess.MotionTickCount, npc.MotionTickCount));
                                     output.WriteLine($"Chest contact {contactAt} at {contactPose}, H2 {forward}/{contactDelta}, "
                                         + $"chest direction at adoption {bootChestFacing}, after B @315 and at contact {facing}, toward hero {towardHero:X}; "
-                                        + $"F @{fRoot}/@{fRoot + 3} opens at {openedAt}, latch Index2 {chest.Index2}.");
+                                        + $"{(expectNativeChest ? "Native F" : $"F @{fRoot}/@{fRoot + 3}")} opens at {openedAt}, latch Index2 {chest.Index2}.");
                                     output.WriteLine($"Shared node: first/last glyph {glyphFrames[0]}/{glyphFrames[^1]}, ready {readyAt}, "
                                         + $"edge/closing/closed {readyAt + 1}/{readyAt + 2}/{closedAt}, budget {dialogueBudget} at 50 Hz. "
                                         + $"Latch released at {arc.Frame}, pose {Position(hero)}, H2 {retreat / (double)one}.");
@@ -4542,11 +4547,7 @@ public sealed class Inoa249NorthArrivalQualificationTests(ITestOutputHelper outp
                                                 new(tick, B, 388, 427, 0xFF, EventTraceKind.End),
                                                 new(tick, B, 428, 451, 0xFF, EventTraceKind.End),
                                             } : []),
-                                            ..(take ? new ArcInstruction[]
-                                            {
-                                                new(tick, F, fRoot, fRoot, 0x0D, EventTraceKind.Implemented),
-                                                new(tick, F, fRoot, fRoot + 3, 0xFF, EventTraceKind.End),
-                                            } : []),
+                                            ..(take ? LegacyChestTake : []),
                                         ];
                                         Assert.Equal(expected, arc.Trace.Skip(trace));
                                     }

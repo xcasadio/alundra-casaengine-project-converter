@@ -14862,6 +14862,77 @@ gardes permanentes 253/7, 302/9 et 372/8 et six exclusions
 **50/56 références natives inchangées**; recette manuelle en
 jeu non effectuée (🧪).
 
+## T2.2.242 : différentiel natif/legacy du coffre 249/6
+
+Deux builds à partir de `67e651b8` rejouent la même arrivée
+reconstruite de l'adoption (**0**) au premier recul (**3695**).
+Le second ajoute seulement `249/Entities/6/F:131 @480`
+au sélecteur F existant : opérande partagé `0x09`, mode 0,
+`FaceHero: false`, nœud `Shared_S009`. Les attentes du banc
+n'activent rien dans le dispatch.
+
+Au **tick de trace 3226** (échantillon **3227**), quatre fins B
+`@379/@387/@427/@451` précèdent la paire legacy
+`0D 09 00 @480` (`Implemented`, taille 3) et `FF @483`
+(`End`, taille 0). Ce sont les **deux seules instructions F**
+de la capture legacy, contiguës, et le build natif n'en émet
+aucune. Dans les deux builds, seul 249/6 entre en mode F sur
+le front Carré. Le coffre garde `0x08` en direction courante
+et cible, distinct du `0x00` calculé vers le héros : la parité
+dynamique ne dépend pas d'un alignement préalable.
+
+Après vérification et retrait de **cette seule paire** côté
+legacy, les **3 696 états** et **16 680 instructions ordonnées**
+(2 A, 13 466 B et 3 212 C) concordent octet pour octet :
+**65 387 757 octets**, SHA-256
+`9836C9D7B00D66E13BCC64410C38931E0D396733825085C6CAF1B0A29CD18A5B`.
+Les tailles, opérandes et états d'interprétation sont conservés,
+dont `B9 0B @432` (`UnknownSkipped`, trace **1072**, racine B
+`@140`). Aucune transition du scénario n'est retirée :
+`G0x01E0` à 155, gant 59 à 1214 (compteur d'inventaire 119)
+et `G0x01E1` à 3079. Les acteurs, poses, suivi caméra,
+verrous, appuis, forces, cellules, effets et indicateurs BGM
+concordent.
+Les textes et lignes rendues ne sont capturés que par leur
+empreinte.
+
+| Échantillon | États communs |
+|---|---|
+| 3079 | Contrôle `0x00` rendu, G01E0/G01E1 et gant acquis. Caméra sur le héros. |
+| 3226 | Contact exclusif avec 249/6 en `(178,3125;135;16)`, sans latch. |
+| 3227 | `MenuOpen=0x08`, pas de `MessageBox`, latch sur 249/6, forces nulles. |
+| 3694 | Boîte fermée après 467 ticks à 50 Hz, contrôle `0x00`, latch conservé. |
+| 3695 | Premier Bas en `(178,3125;135,8125;16)`, latch libéré. Aucun tick suivant. |
+
+**Reproduction.** Sur l'export autorisé en lecture seule
+(`ALUNDRA_DIALOGUE_TEST_EXPORT`), construire puis exécuter
+`FullyQualifiedName~Map249NorthChest6DispatchCapture` avec
+`ALUNDRA_MAP249_CHEST6_EXPECT_NATIVE=0` et
+`ALUNDRA_MAP249_CHEST6_CAPTURE` pointant sur un fichier
+temporaire. Refaire le build avec la seule ligne
+`(249, 6, 131) => (0x09, ImmediateMenuMode, FaceHero: false),`
+dans `Alundra/Events/EventProgramRunner.ImmediateLocalDialogues.cs`,
+relancer avec l'attente `1` et un autre fichier, comparer
+les octets sans afficher les captures, puis enlever la ligne
+et effacer les deux fichiers. Les préfixes SHA-256 de la DLL
+chargée sont `961BE9E5` en legacy et `92AAF693` en natif.
+Après retrait, le build retrouve exactement le SHA-256
+complet de la DLL legacy. Seule la preuve de test reste,
+sans capture brute, commutateur de dispatch ni tuple activé.
+
+Sur cette DLL restaurée et sans capture, l'attente native
+forcée donne **397 réussites et un seul échec attendu** :
+`Map249NorthChest6DispatchCapture` retrouve `@480/@483` au
+tick 3226. Avec l'attente legacy, build sans erreur et
+**398 tests ciblés réussis**, dont les 31 bancs préexistants,
+248/249, les gardes permanentes 253/7, 302/9 et 372/8 et les
+six exclusions 10/116, 242/4, 249/6, 298/9, 331/116, 358/12.
+Le sélecteur conserve **50/56 références natives**.
+
+**🧪 Hors preuve :** vrai chargement depuis 248, revisite,
+sauvegarde, audio audible et recette en jeu. Une activation
+permanente de 249/6 relève d'un lot distinct.
+
 ## Reproduire sans publier le rapport brut
 
 Dans PowerShell, depuis le dépôt, désigner l’export autorisé. Les
