@@ -1730,6 +1730,13 @@ Faire du `.yarn` la seule source d'auteur des dialogues et remplacer les événe
 - Conserver les permanents et les six exclusions. Un commit tests/plan/index/census, build et sélection ciblée sans changement de production ni push.
 - Validation : build et 368 tests ciblés réussis. Au deuxième neutre, `B @188` est faux et `@195` revient à `@187`; 11 B puis 2 C, seul le record 5 passe de Z32 à Z36. Aucun verrou ni mutation de flags. Corridor statique jusqu'à la case `(13;21;1)` vérifié sans le parcourir; aucune suite de scène ni transition réelle. [Mesures et limites](../../docs/event-entry-census.md#t22212--deuxième-neutre-de-larrivée-reconstruite-sur-249).
 
+#### 🧪 T2.2.213 — Mesurer le premier tronçon nord en 249
+
+- Départ `212390a8`. Rejouer le préfixe exact des deux neutres et vérifier le volume, le portail réciproque, les acteurs et les reprises B/C avant Haut.
+- Tenir Haut pendant au plus 26 ticks, sans corriger la pose. Arrêter au premier échantillon `Y<=264` ou dès un contact, une perte d'appui, un warp, un dialogue, un verrou ou la borne.
+- Conserver permanents et exclusions, sans pivot, coffre, vrai chargement, activation, modification de production ou push. Un commit tests/plan/index/census, build et sélection ciblée.
+- Validation : build et 369 tests ciblés réussis. Haut seul : Y264,3125 au 20e tick puis Y262,6875 au 21e, premier `Y<=264`, avec `−1,625 px/tick` en Y, sans contact ni warp. B reboucle et C repose le record 5 sans déplacer son volume; aucun flag posé. Pivot, seuil sud et suite de scène non joués. [Mesures et limites](../../docs/event-entry-census.md#t22213--premier-tronçon-nord-en-249).
+
 ### ⏳ T2.3 — Porter les comportements IA restants par famille
 
 - Objectif : remplacer la part d'IA qui dépend encore des programmes PSX, sans réécrire les handlers natifs qui conviennent.

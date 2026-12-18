@@ -13148,6 +13148,65 @@ de l'inventaire, troisième tick, branche vraie, verrou et suite
 de scène, contact avec le coffre 249/6 (toujours exclu), audio,
 visuel, revisite et sauvegarde. Aucun changement de production.
 
+## T2.2.213 : premier tronçon nord en 249
+
+Les deux bancs neutres restent autonomes. Le troisième reconstruit
+la même arrivée de 248/0, vérifie les **26 instructions** des deux
+neutres, puis ne donne que Haut. Ni inventaire, ni pose, ni flag
+ne sont injectés. Le mouvement n'utilise pas d'action d'objet et
+les deux bancs n'ont pas de bottes. Les branches B/C atteignables
+sur ce tronçon ne consultent pas l'inventaire.
+
+Avant le pad, l'enveloppe du volume balayé, y compris le débord
+possible d'un pas sous Y264, couvre `X [122,143)`, `Y [255,304)`,
+`Z [16,48)`. Les sondes retrouvent le sol plat walkable Z16
+(`+Z`, masque `0x10041`) en colonne 5, lignes 15 à 18, sans
+obstacle ni intersection avec les acteurs mesurés. Jess (0) et
+le record 5 déjà relevé sont hors du volume, à `(108;136;16)`
+et `(108;152;36)`; C replace 5 à partir de 0 sans modifier la
+pose déjà observée. Le portail 249/0 occupe seulement `(5;18)`;
+ses flags `1` exigent Bas et la direction sud (index 0).
+Il n'y a pas d'autre portail sous l'ancre sur le tronçon.
+La colonne 5 ne peut pas satisfaire `B @188` (colonnes 10–13
+et lignes 21–22), ni le prédicat concurrent de `B @389`;
+l'attente de ce dernier est encore à `@410` (75 ticks).
+
+| Haut tenu | Y du héros à X132, Z16 | Bits de portail AND / OR |
+|---|---:|---|
+| 1 (échantillon 3) | 295,1875 | `0x8000 / 0x8000` |
+| 2 | 293,5625 | `0 / 0x8000` |
+| 6 | 287,0625 (case `(5;17)`) | `0 / 0x8000` |
+| 11 | 278,9375 | `0 / 0` |
+| 20 (échantillon 22) | 264,3125 | `0 / 0` |
+| **21 (échantillon 23, trace 22)** | **262,6875, premier échantillon Y≤264** | `0 / 0` |
+
+H2 demandé et réalisé : `−0,8125` au premier Haut, puis
+`−1,625 px/tick`; H1 nul. Le héros reste au nord `0x10`, animation
+de marche 1, posé sans plateforme. Pas de contact, perte d'appui,
+warp, dialogue ni verrou avant l'arrêt (21 Haut sur 26).
+À l'arrêt, `ForceY` et `FinalForceY` valent encore `−106496`
+en 16.16 (`−1,625 px/tick`) malgré `Velocity=(0;0;0)` côté
+contrôleur. Aucun tick de relâchement, de freinage ou de pivot
+n'est joué, et la pose n'est pas ramenée à Y264.
+
+Chaque Haut répète **6 B puis 3 C** (189 instructions au total) :
+`B @188` renvoie faux, `04 @195` saute de `−8` à `00 @187`
+et laisse le PC à 188; `FF @387`, `37 @410` (compteur 1→21,
+toujours suspendu), puis `FF @451`. C redémarre de `49 @462`
+sur `89 @452`, réaffecte la même pose au record 5 puis s'arrête
+à `00 @461` (suite `@462`). Aucun A/F, nouvel acteur, changement
+de volume d'acteur, de cellule, d'inventaire local, de flag
+global/local ou de portail; `G0x01E0` reste clair. Aucun effet
+actif ou changement d'indicateur BGM.
+
+Build et **369 tests ciblés réussis**, incluant 248/249, les
+précédents, les permanents 253/7, 302/9 et 372/8 et les six
+exclusions (50/56 références natives inchangées).
+**🧪 Hors preuve :** freinage, pivot ou axe est/sud, seuil sud et
+verrou, suite de scène, coffre 249/6 (toujours exclu), vrai
+chargement, continuité de l'inventaire, audio, visuel, revisite
+et sauvegarde. Aucun changement de production.
+
 ## Reproduire sans publier le rapport brut
 
 Dans PowerShell, depuis le dépôt, désigner l’export autorisé. Les
