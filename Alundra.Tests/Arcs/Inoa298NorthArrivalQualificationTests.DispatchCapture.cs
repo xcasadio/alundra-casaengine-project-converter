@@ -1,7 +1,6 @@
 #nullable enable
 using System;
 using System.Collections.Generic;
-using System.IO;
 using System.Linq;
 using System.Reflection;
 using System.Security.Cryptography;
@@ -23,29 +22,40 @@ namespace Alundra.Tests.Arcs;
 public sealed partial class Inoa298NorthArrivalQualificationTests
 {
     [Fact]
-    public void Map298NorthChest9DispatchCapture()
+    public void Map298NorthChest9NativeMatchesLegacyThroughTheRetreat()
     {
-        bool expectNative = Environment.GetEnvironmentVariable("ALUNDRA_MAP298_CHEST9_EXPECT_NATIVE") switch
+        var native = new DispatchCapture();
+        Replay(StopAt.ChestLatchRelease, capture: native);
+        var legacy = new DispatchCapture();
+        Replay(StopAt.ChestLatchRelease, native: false, capture: legacy);
+        var (nativeFrames, nativeTrace) = native.Complete(native: true);
+        var (legacyFrames, legacyTrace) = legacy.Complete(native: false);
+
+        for (int sample = 0; sample < nativeFrames.Count; sample++)
         {
-            null or "0" => false,
-            "1" => true,
-            _ => throw new InvalidOperationException("ALUNDRA_MAP298_CHEST9_EXPECT_NATIVE must be 0 or 1."),
-        };
-        string? path = Environment.GetEnvironmentVariable("ALUNDRA_MAP298_CHEST9_CAPTURE");
-        var capture = path is null ? null : new DispatchCapture();
-        Replay(StopAt.ChestLatchRelease, expectNative, capture);
-        if (path is not null && capture is not null)
-        {
-            using var dll = File.OpenRead(typeof(EventProgramRunner).Assembly.Location);
-            output.WriteLine($"Loaded Alundra DLL SHA-256: {Convert.ToHexString(SHA256.HashData(dll))}.");
-            capture.Write(path, expectNative);
+            if (nativeFrames[sample].AsSpan().SequenceEqual(legacyFrames[sample]))
+                continue;
+            using var actual = JsonDocument.Parse(nativeFrames[sample]);
+            using var expected = JsonDocument.Parse(legacyFrames[sample]);
+            var changed = expected.RootElement.EnumerateObject()
+                .Where(field => field.Value.GetRawText() != actual.RootElement.GetProperty(field.Name).GetRawText())
+                .Select(field => field.Name);
+            Assert.Fail($"Native and legacy state diverged at sample {sample}: {string.Join(", ", changed)}.");
         }
+        for (int index = 0; index < nativeTrace.Count; index++)
+        {
+            var actual = nativeTrace[index];
+            var expected = legacyTrace[index];
+            if (!actual.Detail.AsSpan().SequenceEqual(expected.Detail))
+                Assert.Fail($"Native and legacy trace diverged at instruction {index}: {actual.Step} vs {expected.Step}.");
+        }
+        output.WriteLine($"{nativeFrames.Count} samples and {nativeTrace.Count} instructions match after removing only the legacy F pair.");
     }
 
     private sealed class DispatchCapture
     {
         private readonly List<byte[]> _frames = [];
-        private readonly List<byte[]> _trace = [];
+        private readonly List<(ArcInstruction Step, int Size, string? Operands, byte[] Detail)> _trace = [];
 
         public void Attach(ArcRun arc, CharacterControllerComponent controller, EffectReservoir effects,
             List<int> writes, Func<(int Walk, int Floor)> southCellBits)
@@ -64,12 +74,12 @@ public sealed partial class Inoa298NorthArrivalQualificationTests
             arc.Runner.TraceSink += record =>
             {
                 var step = arc.Trace[^1];
-                _trace.Add(JsonSerializer.SerializeToUtf8Bytes(new
+                string? operands = record.Parameters is { } bytes ? Convert.ToHexString(bytes) : null;
+                _trace.Add((step, record.Size, operands, JsonSerializer.SerializeToUtf8Bytes(new
                 {
-                    Step = step, record.Size,
-                    Operands = record.Parameters is { } bytes ? Convert.ToHexString(bytes) : null,
+                    Step = step, record.Size, Operands = operands,
                     Logic = hero.LogicEntity?.Slot, Script = Script(record.State)
-                }));
+                })));
             };
             arc.OnFrame += Observe;
             Observe();
@@ -139,16 +149,25 @@ public sealed partial class Inoa298NorthArrivalQualificationTests
             }
         }
 
-        public void Write(string path, bool native)
+        public (IReadOnlyList<byte[]> Frames, IReadOnlyList<(ArcInstruction Step, int Size, string? Operands, byte[] Detail)> Trace)
+            Complete(bool native)
         {
             Assert.Equal(ChestEndFrame + 1, _frames.Count);
             Assert.Equal(3723 + (native ? 0 : LegacyChestTake.Length), _trace.Count);
-            using var stream = File.Open(path, FileMode.CreateNew, FileAccess.Write, FileShare.None);
-            foreach (var line in _frames.Concat(_trace))
+            var f = _trace.Where(entry => entry.Step.Slot == ChestSlot).ToArray();
+            if (native)
             {
-                stream.Write(line);
-                stream.WriteByte((byte)'\n');
+                Assert.Empty(f);
             }
+            else
+            {
+                Assert.Equal(LegacyChestTake, f.Select(entry => entry.Step));
+                Assert.Equal(((3, "0200"), (0, (string?)null)), ((f[0].Size, f[0].Operands), (f[1].Size, f[1].Operands)));
+                int first = _trace.FindIndex(entry => entry.Step == LegacyChestTake[0]);
+                Assert.Equal(LegacyChestTake[1], _trace[first + 1].Step);
+                _trace.RemoveRange(first, LegacyChestTake.Length);
+            }
+            return (_frames, _trace);
         }
 
         private static object Actor(EntityScriptProxy entity) => new

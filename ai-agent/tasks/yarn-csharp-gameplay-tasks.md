@@ -1989,6 +1989,13 @@ Faire du `.yarn` la seule source d'auteur des dialogues et remplacer les événe
 - Retirer le tuple et les captures, reconstruire la DLL legacy, vérifier l'échec de la seule garde native forcée puis la sélection ciblée sans forçage. Aucun port permanent, changement de production livré, lancement du jeu ni push.
 - Validation : 317 états et 3 723 instructions identiques octet pour octet après retrait des deux F au tick 127, dont 320 `B2` sautés conservés. DLL legacy restaurée à l'identique, seul échec forcé sur la paire F, puis 404 tests ciblés réussis. Aucune recette en jeu. [Mesures et limites](../../docs/event-entry-census.md#t22249--différentiel-natiflegacy-du-coffre-2989).
 
+#### 🧪 T2.2.250 — Activer seulement le coffre 298/9
+
+- Départ `cc6e0c6a`. Ajouter uniquement le tuple `298/Entities/9/F:136 @1652` pour `Shared_S002`, mode 0, sans rotation.
+- Remplacer la capture de T2.2.249 par un différentiel permanent en mémoire dans le même build. Vérifier la seule paire F legacy et son absence native avant toute comparaison, jusqu'au premier Bas à l'image 316.
+- Conserver les cinq bancs et les permanents précédents ; vérifier les quatre exclusions, le build, la sélection ciblée et le census agrégé. Un commit sans lancement du jeu ni push.
+- Validation : 317 états et 3 723 instructions identiques hors de la seule paire F legacy au tick 127 ; 320 `B2` sautés conservés, latch libéré au premier Bas à 316. Build et 404 tests ciblés réussis ; 483 cartes sans diagnostic, 52/56 natifs et quatre exclusions. Vrai chargement, audio, visuel, achats, groupe porté non vide, autres branches, revisite et sauvegarde restent à tester. [Census et limites](../../docs/event-entry-census.md#t22250--seul-le-f-du-coffre-2989-devient-natif).
+
 ### ⏳ T2.3 — Porter les comportements IA restants par famille
 
 - Objectif : remplacer la part d'IA qui dépend encore des programmes PSX, sans réécrire les handlers natifs qui conviennent.

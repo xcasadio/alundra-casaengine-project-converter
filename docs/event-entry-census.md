@@ -15387,7 +15387,7 @@ latch, flags, inventaire, portails, effets et état BGM.
 Les textes et lignes rendues ne sont capturés que par leur
 empreinte.
 
-**Reproduction.** Sur l'export autorisé, exécuter
+**Reproduction historique (`cc6e0c6a`).** Sur l'export autorisé, exécuter
 `FullyQualifiedName~Map298NorthChest9DispatchCapture` après
 chaque build, en donnant à `ALUNDRA_MAP298_CHEST9_CAPTURE`
 un fichier temporaire neuf et à
@@ -15412,6 +15412,52 @@ sites statiques non prouvés et aucun diagnostic.
 **🧪 Hors preuve :** vrai chargement, audio, rendu, recette
 en jeu et revisite. Pas de capture conservée, de commutateur
 de dispatch ni d'activation permanente : 298/9 reste legacy.
+
+## T2.2.250 : seul le F du coffre 298/9 devient natif
+
+Seul `298/Entities/9/F:136 @1652 → Shared_S002` rejoint le
+sélecteur F (`0x02`, mode 0, `FaceHero: false`).
+`ExportedEntryMap298ChestSharedMenuMatchesLegacy` garde le
+tuple exact. Le [recensement agrégé T2.2.56](#t2256--seul-le-f-du-panneau-de-la-carte-4-devient-natif)
+confirme **483 cartes indexées et lisibles**, sans diagnostic
+de compagnon ni de balayage, et **52/56 références natives**.
+Les quatre exclusions exactes restent `10/116/F:150`,
+`242/4/F:131`, `331/116/F:150` et `358/12/F:131`.
+Sur 297/298 : 14/28 références et 0/7 sites statiques non prouvés.
+
+`Map298NorthChest9NativeMatchesLegacyThroughTheRetreat` remplace
+la capture temporaire et ses variables par un différentiel en
+mémoire dans un seul build. Il rejoue l'arrivée reconstruite
+et le même pad avec le dispatch par défaut, puis avec
+`ArcRun.ConfigureImmediateDialogueDispatch(native: false)`
+avant le premier tick. Aucun nouveau crochet ni fichier de
+capture. Les cinq bancs autonomes restent, dont la prise legacy.
+
+Au **tick de trace 127**, seuls `0D 02 00 @1652` (taille 3)
+et `FF @1655` (taille 0) sont propres au legacy, dans cet
+ordre et contigus après les B et C. Le natif n'émet aucune
+instruction F. Après retrait de cette seule paire, les
+**317 états** (0–316) et **3 723 instructions ordonnées**
+concordent octet pour octet. La comparaison conserve les
+**320 `B2` sautés** (`Result=0`, groupe porté vide), les
+relais C4/C23/C72 et la seule notification cellule `(5,46)`
+sans changement des bits.
+
+Les deux dispatchs concordent au contact exclusif (image 127),
+au Carré et à la prise du latch (image 128, `MenuOpen=0x08`),
+à la fermeture (315) et au premier Bas qui libère le latch
+(316, séparation `0,8125` px). Aucune rotation n'est demandée
+par les opcodes legacy ni par le tuple natif. Le décalage
+de `0,75` px quantifie toujours la direction vers le héros à
+`0x00`, égale à celle du coffre : aucune preuve dynamique de
+non-rotation hors axe. Aucun tick suivant ni autre trajet.
+
+Build réussi et **404 tests ciblés réussis**, incluant 297/298,
+les permanents 249/6, 253/7, 302/9, 372/8 et les quatre exclusions.
+
+**🧪 Hors preuve :** vrai chargement, recette en jeu, audio,
+visuel, achats, groupe porté non vide, autres branches,
+revisite et sauvegarde.
 
 ## Reproduire sans publier le rapport brut
 

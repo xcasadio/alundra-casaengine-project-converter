@@ -51,9 +51,10 @@ public sealed partial class Inoa298NorthArrivalQualificationTests(ITestOutputHel
     public void Map298ReconstructedNorthArrivalStopsShortOfTheChestOnTheProbedRoute() => Replay(StopAt.ChestApproach);
 
     [Fact]
-    public void Map298ReconstructedNorthArrivalClosesTheLegacyChestMenuAndStopsAtFirstLatchRelease() => Replay(StopAt.ChestLatchRelease);
+    public void Map298ReconstructedNorthArrivalClosesTheLegacyChestMenuAndStopsAtFirstLatchRelease() =>
+        Replay(StopAt.ChestLatchRelease, native: false);
 
-    private void Replay(StopAt stopAt, bool expectNativeChest = false, DispatchCapture? capture = null)
+    private void Replay(StopAt stopAt, bool native = true, DispatchCapture? capture = null)
     {
         const int one = 1 << 16, column = 5, row = 18, height = 1, z = height * 16;
         const int hardLimit = 130, menuLimit = 220, retreatLimit = 1, chestPc = ChestFRoot, chestF = 136;
@@ -97,6 +98,8 @@ public sealed partial class Inoa298NorthArrivalQualificationTests(ITestOutputHel
             beforeInitialize: world =>
                 world.Game!.AssetContentManager.RegisterAssetLoader(typeof(TileSetData), new AssetLoader<TileSetData>()),
             exportRoot: export);
+        if (!native)
+            arc.ConfigureImmediateDialogueDispatch(native: false);
         var world = Assert.IsType<CasaEngine.Framework.Scene.World.World>(arc.RealWorld);
         var tile = Assert.IsType<TileMapData>(world.Entities.Select(entity => entity.RootComponent).OfType<TileMapComponent>().Single().TileMapData);
         Assert.Equal(("map_298.json", "298"), (tile.CustomProperties["SourceFileName"], tile.CustomProperties["MapIndex"]));
@@ -482,9 +485,9 @@ public sealed partial class Inoa298NorthArrivalQualificationTests(ITestOutputHel
                         arc.Runner.TraceSink -= RecordTake;
                     }
                     CheckPad(takeTick, PadState.Square);
-                    Assert.Equal(expectNativeChest ? [] : LegacyChestTake, arc.Trace.Where(step => step.Slot == F));
-                    CheckActiveTrace(takeTick, openingStart, waitStart, fTake: !expectNativeChest);
-                    if (expectNativeChest)
+                    Assert.Equal(native ? [] : LegacyChestTake, arc.Trace.Where(step => step.Slot == F));
+                    CheckActiveTrace(takeTick, openingStart, waitStart, fTake: !native);
+                    if (native)
                     {
                         Assert.Empty(taken);
                     }
@@ -548,10 +551,10 @@ public sealed partial class Inoa298NorthArrivalQualificationTests(ITestOutputHel
                     Assert.Equal(ChestEndFrame, arc.Frame);
                     Assert.Equal((53248, 106496, 53248), (hero.ForceY, hero.TargetForceY, hero.FinalForceY));
                     Assert.Null(state.InteractLatchEntity);
-                    Assert.Equal(expectNativeChest ? [] : LegacyChestTake, arc.Trace.Where(step => step.Slot == F));
-                    Assert.Equal((3723 + (expectNativeChest ? 0 : LegacyChestTake.Length), 320),
+                    Assert.Equal(native ? [] : LegacyChestTake, arc.Trace.Where(step => step.Slot == F));
+                    Assert.Equal((3723 + (native ? 0 : LegacyChestTake.Length), 320),
                         (arc.Trace.Count, arc.SkippedOrExceeded.Count()));
-                    output.WriteLine($"{(expectNativeChest ? "Native" : "Legacy")} F at tick {takeTick}, first glyph {firstGlyph}, ready {ready}, close edge {closeEdge}, "
+                    output.WriteLine($"{(native ? "Native" : "Legacy")} F at tick {takeTick}, first glyph {firstGlyph}, ready {ready}, close edge {closeEdge}, "
                         + $"slide-out {slideOut}, closed {closed}, latch released {arc.Frame}; remaining gap {Separation()}, "
                         + $"trace {arc.Trace.Count}, skipped B2 {arc.SkippedOrExceeded.Count()}.");
 
