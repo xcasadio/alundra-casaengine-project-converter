@@ -1357,6 +1357,13 @@ Faire du `.yarn` la seule source d'auteur des dialogues et remplacer les événe
 - Tests/docs uniquement, sans toucher aux propriétaires dynamiques de la carte 10. Préserver les différentiels 2/29 et 6/7/8/12/15/16 et les 13 exclusions dont 10/99 et 358/12 ; recette en jeu séparée et un commit sans port ni push.
 - Validation : pente effective nulle sur le balayage complet, cinq naissances distantes sans verrou, contact exclusif à `Y=807` au septième pas. F legacy `@6780/@6783` au tick 7, fermeture à 94 et recul à 96. Deux A, vingt-deux B, trois C, trois effets et une écriture hors du trajet, sans changement net de flags, opcode audio ni transition. Build et 333 tests ciblés réussis. [Recette en jeu en attente](../../docs/event-entry-census.md#t22161--la-prise-sud-du-panneau-99-de-la-carte-10-atteint-le-contact).
 
+#### 🧪 T2.2.162 — Comparer les deux dispatchs du panneau 99 de la carte 10
+
+- Départ `b67c9267`. Comparer deux vrais builds de la prise sud depuis `(394,816,0)` avec, pour seul écart de production temporaire, `10/Entities/99/F:141 @6780 → Shared_S031` (`0x1F`, mode 0 sans rotation).
+- Comparer les états complets et les instructions ordonnées jusqu'au recul. Prouver d'abord la paire `F @6780/@6783` au tick 7 en legacy et l'absence de tout F en natif ; masquer seulement cette paire, sans autre F ni modification des propriétaires dynamiques.
+- Retirer le tuple et reconstruire ; vérifier l'échec de la seule garde native 10/99, puis repasser les différentiels 2/6/7/8/12/15/16 et les 13 exclusions. Recette en jeu séparée et un commit tests/docs sans port ni push.
+- Validation : 97 états et 501 instructions ordonnées concordent après retrait de la seule paire F au tick 7. Après retrait du tuple, la garde native forcée 10/99 échoue seule sur cette paire ; avec l'attente legacy, 333 tests passent dont les 13 exclusions exactes. [Différentiel et recette en jeu en attente](../../docs/event-entry-census.md#t22162--différentiel-natiflegacy-du-panneau-99-de-la-carte-10).
+
 ### ⏳ T2.3 — Porter les comportements IA restants par famille
 
 - Objectif : remplacer la part d'IA qui dépend encore des programmes PSX, sans réécrire les handlers natifs qui conviennent.

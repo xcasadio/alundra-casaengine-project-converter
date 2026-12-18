@@ -9726,6 +9726,73 @@ Aucun port ni changement de production.
 **Recette en jeu en attente (🧪)** : accès depuis une vraie entrée,
 rendus audio et visuel, branches actives, revisite et sauvegarde.
 
+## T2.2.162 : différentiel natif/legacy du panneau 99 de la carte 10
+
+Deux builds de la même prise sud depuis `(394,816,0)`, limitée à
+sept ticks Haut avant Carré : d'abord le sélecteur d'origine, puis
+avec pour seul ajout `10/Entities/99/F:141 @6780 → Shared_S031`
+(`0x1F`, mode 0 sans rotation). Aucune autre interaction F,
+aucune injection et aucune modification des propriétaires
+dynamiques de la carte 10.
+
+Avant le masque, le test exige la paire legacy exacte au tick 7,
+`0x0D Implemented @6780` puis `0xFF End @6783`, et une trace F
+vide en natif. Seules ces deux instructions du legacy sont
+retirées. Les **97 états** (échantillons 0–96) et les **501
+instructions ordonnées** restantes (503 avant masque en legacy)
+ont les mêmes SHA-256 dans les deux builds :
+
+| Capture | SHA-256 |
+|---|---|
+| États | `14CFEEBD2AC625B8AFA951895BDC76E23603A33CFB611680AAC501662CA35D2B` |
+| Instructions après masque | `F23A991C4A880F056763E7F89DF2A9A2500D90BE35B11A91D02D951ED77F592C` |
+
+Concordent le contact exclusif à `Y=807`, le latch de 10/99,
+`Shared_S031_p0` sous `MenuOpen` sans `MessageBox`, les directions
+courante et cible `0` (contre `0x01` vers le héros), la fermeture
+à 94 et le recul avec libération du latch à 96. La trace conserve
+deux racines A, vingt-deux B et trois C. Les états suivent les
+cinq naissances distantes (records 8, 23, 32, 106, 35) sans
+verrou, les trois effets et les slots actifs du réservoir,
+ainsi que l'unique écriture hors trajet en `(30,48)`. Aucun
+changement net de flags, opcode audio ni transition.
+
+### Rejouer le différentiel de 10/99
+
+Pour reproduire la comparaison sur ce lot, utiliser l'export
+autorisé en lecture seule. Exécuter `Replay-Map10Sign99 0 $sign`,
+ajouter la seule ligne
+`(10, 99, 141) => (0x1f, ImmediateMenuMode, FaceHero: false),`
+dans `Alundra/Events/EventProgramRunner.ImmediateLocalDialogues.cs`,
+exécuter `Replay-Map10Sign99 1 $sign` puis comparer les deux
+empreintes imprimées. La variable ne règle que l'assertion du
+test ; le dispatch est celui du build de production.
+
+```powershell
+$export = 'D:\development\repo\alundra-casaengine-project-converter\alundra-project'
+$sign = 'FullyQualifiedName~Map10SignQualificationTests'
+$full = $sign + '|FullyQualifiedName~Map2SignQualificationTests|FullyQualifiedName~Map6SignQualificationTests|FullyQualifiedName~Map7SignQualificationTests|FullyQualifiedName~Map8SignQualificationTests|FullyQualifiedName~Map12SignQualificationTests|FullyQualifiedName~Map15SignQualificationTests|FullyQualifiedName~Map16SignQualificationTests|FullyQualifiedName~ImmediateLocalDialogueTests'
+function Replay-Map10Sign99($expected, $filter) {
+    dotnet build .\alundra-casaengine-project-converter.slnx --nologo -v:q
+    if ($LASTEXITCODE) { throw 'Compilation échouée' }
+    dotnet test .\Alundra.Tests --no-build --filter $filter `
+        -e "ALUNDRA_DIALOGUE_TEST_EXPORT=$export" `
+        -e "ALUNDRA_MAP10_SIGN99_EXPECT_NATIVE=$expected" `
+        --logger 'console;verbosity=detailed'
+}
+```
+
+Retirer cette seule ligne et vérifier `git diff --exit-code b67c9267 -- Alundra`.
+`Replay-Map10Sign99 1 $full` reconstruit alors le build restauré :
+**332 réussites et un seul échec**, la garde `Assert.Empty` native
+de 10/99 sur la paire F du tick 7. `Replay-Map10Sign99 0 $full`
+repasse les **333 tests**, dont les différentiels 2/6/7/8/12/15/16
+et les 13 exclusions exactes, 10/99 et 358/12 compris. Aucun
+port, changement de production ni crochet de dispatch livré.
+
+**Recette en jeu en attente (🧪)** : accès depuis une vraie entrée,
+rendus audio et visuel, branches actives, revisite et sauvegarde.
+
 ## Reproduire sans publier le rapport brut
 
 Dans PowerShell, depuis le dépôt, désigner l’export autorisé. Les
