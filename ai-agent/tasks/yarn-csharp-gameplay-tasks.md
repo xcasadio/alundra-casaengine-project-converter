@@ -1518,6 +1518,13 @@ Faire du `.yarn` la seule source d'auteur des dialogues et remplacer les événe
 - Préserver les neuf bancs et les neuf exclusions. Build et sélection ciblée, un commit tests/plan/index/census sans port ni push ; recette en jeu séparée.
 - Validation : un seul front Carré à 1163 passe à la deuxième page. La demande scriptée déclenche le glissement à 1265, sans appui. À 1283 `B @114` reprend, `@116` retire le bouquet et `@118` l'ajoute à l'inventaire ; arrêt à 1287, lorsque `@124` pose `G0x00E9` puis `@127` rend le contrôle. Pas d'écoute XA qualifiée ni de trajet au coffre. Build et 343 tests ciblés réussis ; [bornes et vraie arrivée depuis 186 non exercée](../../docs/event-entry-census.md#t22184--fermeture-scriptée-et-retour-du-contrôle-en-372).
 
+#### 🧪 T2.2.185 — Borner une approche au pad du coffre 8 après le retour du contrôle
+
+- Départ `05b39d48`. Rejouer les 1287 échantillons de la seule reconstruction `(132,296,16)` sans seed, jusqu'à `G0x00E9` et au retour du contrôle.
+- Qualifier un seul itinéraire vers le sud du coffre : sol, masque, volumes live dont Jess, balayages complets, virages et budgets. Ne partir que si la borne est justifiée et arrêter au premier obstacle, attente, verrou, contact exclusif avec 8 ou fin de budget ; aucun Carré ni F.
+- Préserver les dix bancs et les neuf exclusions. Build et sélection ciblée, un commit tests/plan/index/census sans port ni push ; recette en jeu séparée.
+- Validation : balayages live libres hors coffre, avec Jess à au moins `4.79052734375 px` à l'est de la marche nord. Onze ticks Gauche puis trente Haut ; arrêt au premier contact exclusif à 1328, quand H2 applique `-0.875 px` sur `-1.625 px` demandés. Contrôle `0x00`, aucun Carré ni F. Build et 344 tests ciblés réussis ; [bornes et vraie arrivée depuis 186 non exercée](../../docs/event-entry-census.md#t22185--premier-contact-sud-avec-le-coffre-8-après-déverrouillage).
+
 ### ⏳ T2.3 — Porter les comportements IA restants par famille
 
 - Objectif : remplacer la part d'IA qui dépend encore des programmes PSX, sans réécrire les handlers natifs qui conviennent.

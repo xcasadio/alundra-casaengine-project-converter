@@ -11256,6 +11256,66 @@ bancs 372 précédents, les bancs 19/19 et 19/20 et les neuf
 exclusions exactes (372/8 et 358/12 inclus). Aucun port ni
 changement de production ; **recette en jeu en attente (🧪)**.
 
+## T2.2.185 : premier contact sud avec le coffre 8 après déverrouillage
+
+`Map372DocumentedDestinationBoundsSouthChestContactAfterControlReturn`
+rejoue les 1287 échantillons de T2.2.184 : `G0x00E9` est posé et
+le contrôle rendu. Il conserve le même monde et le héros à
+`(205,182.1875,16)` sans repositionnement. Seule l'arrivée
+`(132,296,16)` est reconstruite sans seed ; ni le trajet depuis
+186, ni la consommation de cette arrivée par `GameManager`,
+ni les flags à la vraie entrée ne sont testés.
+
+Un seul itinéraire est précontrôlé avant le pad : **Gauche,
+puis Haut**. Le masque live est `0x10041` sans bottes, hauteur
+de marche 3. Sur chaque balayage complet, le sol est praticable
+et plat à Z16, normale `UnitZ`, hauteur brute 1, marchabilité
+et propriété brutes `0/0`. Aucun portail dans les cellules
+traversées par l'ancre (colonnes 7–8, rangées 8–11). Les
+balayages sont revérifiés avant chaque appel au pad, H1 puis H2.
+
+| Segment | Balayage XY (Z `[16,48)`) | Justification et budget |
+|---|---|---|
+| Ouest, cap `0x08` | `[169.40625,216) × [175.1875,190.1875)` | Aller d'abord à X≤180 en restant au sud de Jess et du coffre. Un demi-pas de `-1.21875 px` puis dix pas de `-2.4375 px` : X=179.40625. |
+| Virage vers le nord, cap `0x10` | H1 `[168.1875,190.40625) × [175.1875,190.1875)` | Le résidu ouest de `-1.21875 px` place le héros à X=178.1875, avec toute sa largeur sous le coffre et à l'ouest de Jess. H2 commence au même tick par `-0.8125 px`. |
+| Nord jusqu'au coffre | `[168.1875,189.1875) × [128,190.1875)` jusqu'à affleurement ; dernière requête jusqu'à Y=127.25 pour le bord de la boîte | Au plus 30 ticks nord, virage compris : un demi-pas, 28 pas libres de `-1.625 px` et une requête qui chevauche exclusivement le coffre. |
+
+Jess reste à `(203.97802734375,135.646484375,16)`, orienté au
+sud, avec une boîte `[193.97802734375,213.97802734375) ×
+[128.646484375,142.646484375) × [16,48)`. Sa boîte reste à
+**4.79052734375 px** à l'est du bord droit du héros sur
+le segment nord. Le coffre 8 reste à `[168,191) × [113,128)
+× [16,31)` et exige le bouton pour son F. À l'affleurement
+`Y=135` la sonde de mouvement ne rencontre rien ; à la
+destination demandée `Y=134.25`, elle ne trouve que le
+coffre 8. Aucun autre volume ne recoupe les balayages.
+
+| Échantillon | Observation |
+|---|---|
+| 1288 | Premier pas Gauche entier, héros à `(203.78125,182.1875,16)`. Aucun contact ni verrou. |
+| 1298–1299 | Héros à X=179.40625 après les onze ticks Gauche ; au premier tick Haut, virage et résidu donnent `(178.1875,181.375,16)`. |
+| 1327 | Dernier pas entier : `(178.1875,135.875,16)`. |
+| 1328 | **Premier contact exclusif avec 8** : H2 demande `-1.625 px` et applique `-0.875 px` jusqu'à `(178.1875,135,16)`. H1 ne demande rien ; le propriétaire H2 et `XCollisionEntity` désignent le coffre. Le pas est partiel, donc `ForceAdjusted` reste 0. Arrêt sans autre tick, Carré, latch ou F. |
+
+Sur ces **41 ticks à 50 Hz**, B précède C : `@129–@139`
+cèdent successivement un tick, puis `FF @140` termine la
+passe sans autre effet. Jess reste dans sa boucle d'attente
+`C @144` et les voisins en `C @280/@304`. La trace complète
+compte **7 451 instructions : un A, 1 364 B et 6 086 C**,
+aucun F. Le contrôle reste à `0x00`, le dialogue est fermé,
+les flags persistants/temporaires, l'inventaire, les entités,
+les portails et les cellules sont stables. Aucun effet
+visuel actif ni transition ; BGM et fondu inactifs, et la
+marche sur pente 0 n'a pas d'identifiant de bruit de pas.
+Aucun nouveau saut d'opcode (le XA du rejeu reste sauté).
+`F:133 @348/@351 → Shared_S009_p0` reste une cible statique :
+ni interaction ni suite du contact n'est testée.
+
+Build solution et **344 tests ciblés réussis**, dont les dix
+bancs 372 précédents, les bancs 19/19 et 19/20 et les neuf
+exclusions exactes (372/8 et 358/12 inclus). Aucun port ni
+changement de production ; **recette en jeu en attente (🧪)**.
+
 ## Reproduire sans publier le rapport brut
 
 Dans PowerShell, depuis le dépôt, désigner l’export autorisé. Les
