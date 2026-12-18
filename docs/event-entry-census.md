@@ -11401,6 +11401,9 @@ du F (`0D 09 00 FF`) ne montre aucun opcode de rotation.
 
 ### Rejouer le différentiel de 372/8
 
+Cette procédure est historique et s'applique à `04426723`. Sur la
+branche actuelle, utiliser le [différentiel permanent de T2.2.188](#t22188--seul-le-f-du-coffre-8-de-la-carte-372-devient-natif).
+
 Pointer `ALUNDRA_DIALOGUE_TEST_EXPORT` sur l'export autorisé, en
 lecture seule. Sans tuple, exécuter le bloc avec `0` et un chemin
 temporaire `$legacy`. Ajouter uniquement
@@ -11436,6 +11439,58 @@ permanents 19/19 et 19/20 et les neuf exclusions exactes.
 Aucun tuple ni crochet de production ne reste ; 372/8 et 358/12
 restent exclus. La vraie entrée depuis 186, le rendu XA (`B9 @106`
 reste sauté) et la **recette en jeu (🧪)** restent hors preuve.
+
+## T2.2.188 : seul le F du coffre 8 de la carte 372 devient natif
+
+Seul `372/Entities/8/F:133 @348 → Shared_S009` rejoint le sélecteur
+(`0x09`, mode 0, `FaceHero: false`). Le [recensement de T2.2.56](#t2256--seul-le-f-du-panneau-de-la-carte-4-devient-natif)
+donne **483 cartes lisibles**, sans diagnostic de compagnon ou de
+balayage, et **48 natifs sur 56**. Seul 372/8 quitte les huit
+exclusions exactes : leurs tuples et opérandes concordent avec
+`ExportedEntryOutsideSharedMenuPortStaysInterpreted`, dont 358/12.
+La garde positive `ExportedEntryMap372ChestSharedMenuMatchesLegacy`
+couvre le coffre désormais natif.
+
+`Map372DocumentedDestinationChest8NativeMatchesLegacyThroughTheRetreat`
+rejoue deux fois la visite reconstruite `(132,296,16)` sans seed
+dans un seul build : natif par défaut et legacy via
+`ArcRun.ConfigureImmediateDialogueDispatch(native: false)` avant
+le premier tick. Sans variable de comparaison, fichier ni nouveau
+crochet, le test prouve exactement `0x0D @348` et `0xFF @351`
+au tick 1328 (échantillon 1329) en legacy et l'absence de F en
+natif. Il compare ensuite les **1 478 états** octet pour octet
+et les **7 475 instructions ordonnées**, tailles comprises, après
+retrait de cette seule paire. Le compteur d'ouvertures est mesuré
+depuis l'arrivée de chaque visite ; la géométrie des rangées est
+comparée quand la boîte les dessine, pas sur les valeurs résiduelles
+d'une visite précédente.
+
+Concordent la scène et ses relais, `G0x00E9`, le bouquet `0x4A`
+à un exemplaire et le retour du contrôle à 1287. Le trajet
+Gauche puis Haut reproduit le contact exclusif à 1328, puis
+Carré met le latch et ouvre le menu `0x08`, pas la `MessageBox`.
+Le menu se ferme à 1476 ; un seul pas Bas libère le latch à
+1477, à `(178.1875,135.8125,16)`. Direction du coffre et direction
+vers le héros toutes deux à 0 : l'absence de rotation est établie
+statiquement (`0D 09 00 FF`), pas par une prise hors axe.
+
+Build solution et **346 tests ciblés réussis**, dont les douze
+bancs 372 antérieurs, les permanents 19/19 et 19/20 et les huit
+exclusions. **Recette en jeu en attente (🧪)** : vraie arrivée
+depuis 186, audio et XA (`B9 @106` sauté), rendu visuel, autres
+branches, revisite et sauvegarde/rechargement.
+
+**Seul candidat suivant, borné statiquement :** `358/Entities/12/F:131
+@440 → Shared_S009` (`0D 09 00 FF`), toujours exclu. Pour une
+éventuelle comparaison limitée à la prise sud locale, partir de
+`(180,136,16)` : le rectangle exporté `(168,96,24,16)` borde les
+cellules `(7,8)` et `(7,7)` à Z=16 et `walkability=0` ; `(7,6)`
+est à Z=80 avec `walkability=65`. Garder la borne de T2.2.100 de
+18 ticks Haut au plus, arrêt au premier contact exclusif, obstacle
+ou verrou. Distinguer les B `@52/@168` et les F voisins `@424/@432` ;
+ne pas étendre cette pose locale à la scène derrière `G0x0038` ni
+à l'arrivée depuis 220. Aucun rejeu ni activation de ce candidat
+dans ce lot.
 
 ## Reproduire sans publier le rapport brut
 

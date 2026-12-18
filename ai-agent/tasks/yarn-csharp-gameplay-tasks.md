@@ -1539,6 +1539,13 @@ Faire du `.yarn` la seule source d'auteur des dialogues et remplacer les événe
 - Retirer le tuple, reconstruire et vérifier l'échec de la seule garde native forcée 372/8, puis repasser les douze bancs 372, les permanents 19 et les neuf exclusions. Un commit tests/plan/index/census sans activation ni push ; vraie entrée depuis 186, rendu XA et recette en jeu hors preuve.
 - Validation : 1 478 états et 7 475 instructions ordonnées concordent après retrait de la seule paire F legacy. Après retrait du tuple et rebuild, la garde native forcée échoue seule sur cette paire ; avec l'attente legacy, les 346 tests ciblés réussissent. [Comparaison et limites](../../docs/event-entry-census.md#t22187--différentiel-natiflegacy-du-coffre-8-de-la-carte-372).
 
+#### 🧪 T2.2.188 — Activer seulement le coffre 8 de la carte 372
+
+- Départ `04426723`. Activer seulement `372/Entities/8/F:133 @348 → Shared_S009` (`0x09`, mode 0 sans rotation).
+- Pérenniser le différentiel dans un build : natif par défaut et legacy avant le premier tick via `ConfigureImmediateDialogueDispatch(native: false)`, sans variable ni nouveau crochet. Conserver les douze bancs 372 ; vérifier la paire legacy au tick 1328 et son absence native avant toute comparaison des 1 478 états et 7 475 instructions jusqu'au recul à 1477.
+- Mettre à jour les gardes exactes, vérifier le census sur 483 cartes (48/56 natifs, huit exclusions dont 358/12), puis build et tests ciblés. Borner au plus un autre candidat statiquement, sans rejeu ni port. Un commit sans push ; vraie entrée, audio/XA, visuel, autres branches, revisite et sauvegarde hors preuve.
+- Validation : différentiel permanent identique hors de la paire F legacy `@348/@351` au tick 1328 ; menu fermé à 1476 et latch libéré au recul à 1477. Build et 346 tests ciblés réussis ; 483 cartes, 48/56 natifs et huit exclusions exactes. Seule l'approche sud de 358/12 est bornée statiquement, sans rejeu ni port. [Census et recette en jeu en attente](../../docs/event-entry-census.md#t22188--seul-le-f-du-coffre-8-de-la-carte-372-devient-natif).
+
 ### ⏳ T2.3 — Porter les comportements IA restants par famille
 
 - Objectif : remplacer la part d'IA qui dépend encore des programmes PSX, sans réécrire les handlers natifs qui conviennent.

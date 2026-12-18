@@ -1,7 +1,6 @@
 #nullable enable
 using System;
 using System.Collections.Generic;
-using System.IO;
 using System.Linq;
 using System.Security.Cryptography;
 using System.Text;
@@ -747,35 +746,54 @@ public sealed class Inoa372ChestQualificationTests
 
     [Fact]
     public void Map372DocumentedDestinationBoundsChestMenuAndLatchRelease() =>
-        ReplayChestVisit(arc => BoundChestMenu(arc, expectNative: false));
+        ReplayChestVisit(arc => BoundChestMenu(arc, expectNative: false),
+            arc => arc.ConfigureImmediateDialogueDispatch(native: false));
 
     [Fact]
-    public void Map372DocumentedDestinationChest8DispatchCapture()
+    public void Map372DocumentedDestinationChest8NativeMatchesLegacyThroughTheRetreat()
     {
         const int F = ScriptHelper.ProgramFInteract;
-        bool expectNative = Environment.GetEnvironmentVariable("ALUNDRA_MAP372_CHEST8_EXPECT_NATIVE") switch
+        var native = Replay();
+        var legacy = Replay(native: false);
+
+        // BoundChestMenu proves the exact legacy pair and no native F before filtering.
+        Assert.Equal(7475, native.Trace.Length);
+        Assert.Equal(legacy.Trace.Where(entry => entry.Step.Slot != F), native.Trace);
+        Assert.Equal(1478, native.Frames.Count);
+        Assert.Equal(native.Frames.Count, legacy.Frames.Count);
+        for (int sample = 0; sample < native.Frames.Count; sample++)
         {
-            null or "0" => false,
-            "1" => true,
-            var value => throw new InvalidOperationException($"Invalid ALUNDRA_MAP372_CHEST8_EXPECT_NATIVE: '{value}'")
-        };
-        string? path = Environment.GetEnvironmentVariable("ALUNDRA_MAP372_CHEST8_CAPTURE");
-        var frames = new List<byte[]>();
-        var sizes = new List<int>();
-        ReplayChestVisit(arc =>
-        {
-            BoundChestMenu(arc, expectNative);
-            Assert.Equal(1478, frames.Count);
-            Assert.Equal(arc.Trace.Count, sizes.Count);
-            // BoundChestMenu has checked the exact F pair (or its absence) before normalization.
-            var trace = arc.Trace.Select((step, index) => new { Step = step, Size = sizes[index] })
-                .Where(entry => entry.Step.Slot != F).ToArray();
-            Assert.Equal(7475, trace.Length);
-            if (path is not null)
+            if (!legacy.Frames[sample].AsSpan().SequenceEqual(native.Frames[sample]))
             {
-                File.WriteAllBytes(path, JsonSerializer.SerializeToUtf8Bytes(new { Frames = frames, Trace = trace }));
+                using var legacyState = JsonDocument.Parse(legacy.Frames[sample]);
+                using var nativeState = JsonDocument.Parse(native.Frames[sample]);
+                var fields = legacyState.RootElement.EnumerateObject()
+                    .Where(field => field.Value.GetRawText() != nativeState.RootElement.GetProperty(field.Name).GetRawText())
+                    .Select(field => field.Name);
+                Assert.Fail($"Native and legacy state diverged at sample {sample}: {string.Join(", ", fields)}.");
             }
-        }, arc => ObserveChestVisit(arc, frames, sizes));
+        }
+
+        ((ArcInstruction Step, int Size)[] Trace, List<byte[]> Frames) Replay(bool native = true)
+        {
+            var frames = new List<byte[]>();
+            var sizes = new List<int>();
+            (ArcInstruction Step, int Size)[] trace = [];
+            ReplayChestVisit(arc =>
+            {
+                BoundChestMenu(arc, expectNative: native);
+                Assert.Equal(arc.Trace.Count, sizes.Count);
+                trace = arc.Trace.Zip(sizes).ToArray();
+            }, arc =>
+            {
+                if (!native)
+                {
+                    arc.ConfigureImmediateDialogueDispatch(native: false);
+                }
+                ObserveChestVisit(arc, frames, sizes);
+            });
+            return (trace, frames);
+        }
     }
 
     private static void ReplayChestVisit(Action<ArcRun> finish, Action<ArcRun>? beforeFirstSample = null) =>
@@ -788,6 +806,7 @@ public sealed class Inoa372ChestQualificationTests
         const int F = ScriptHelper.ProgramFInteract;
         var state = ArcRun.State;
         var director = DialogueDirector.Instance;
+        long serialAtArrival = director.OpenSerial;
         var box = director.Box;
         var hero = arc.Hero;
         var host = (IScriptHost)arc.Proxy;
@@ -818,12 +837,14 @@ public sealed class Inoa372ChestQualificationTests
                 state.InteractLatchEntityX, state.InteractLatchEntityY, state.InteractLatchEntityZ,
                 state.InteractLatchPlayerX, state.InteractLatchPlayerY, state.InteractLatchPlayerZ,
                 ActiveCollision = host.ActiveCollisionEntity?.Slot,
-                director.IsOpen, director.OpenSerial, director.PassCountForTests, director.PageCountForTests, director.PageIndexForTests,
+                director.IsOpen, Opens = director.OpenSerial - serialAtArrival,
+                director.PassCountForTests, director.PageCountForTests, director.PageIndexForTests,
                 Page = director.CurrentLineForTests is { } line ? TextHash(line.Text) : null,
                 Choices = director.ChoicesForTests.Select(TextHash).ToArray(),
                 box.Phase, box.Y, box.CloseMode, box.TextFlags, box.IsWaitingForPress, box.IsTypingDone, box.CursorImage,
-                box.GlyphCount, box.ScrollPixels, box.LineIndex, box.ClipTop, box.ClipHeight, box.RowOffset,
-                Rows = box.Lines.Select(TextHash).ToArray(),
+                box.GlyphCount,
+                TextProgress = box.IsActive ? new { box.ScrollPixels, box.LineIndex } : null,
+                Draw = box.Drawn ? new { box.ClipTop, box.ClipHeight, box.RowOffset, Rows = box.Lines.Select(TextHash).ToArray() } : null,
                 Hero = Actor(hero),
                 Actors = arc.Entities.Select(Actor).ToArray(),
                 Collidables = host.Collidables.Select(actor => actor.Slot).ToArray(),
@@ -2532,7 +2553,7 @@ public sealed class Inoa372ChestQualificationTests
         ];
         if (expectNative)
         {
-            Assert.Empty(arc.Trace.Where(step => step.Slot == F));
+            Assert.DoesNotContain(arc.Trace, step => step.Slot == F);
             Assert.Equal(longPass, trace);
         }
         else

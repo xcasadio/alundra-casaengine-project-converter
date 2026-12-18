@@ -146,6 +146,10 @@ public sealed class ImmediateLocalDialogueTests
     public void ExportedEntryMap365ChestSharedMenuMatchesLegacy()
         => CompareExported(365, 6, 130, node: 9, mode: 0, faceHero: false, shared: true);
 
+    [Fact]
+    public void ExportedEntryMap372ChestSharedMenuMatchesLegacy()
+        => CompareExported(372, 8, 133, node: 9, mode: 0, faceHero: false, shared: true);
+
     [Theory]
     [InlineData(267, 2, 129, 130)]
     [InlineData(276, 3, 129, 131)]
@@ -316,7 +320,6 @@ public sealed class ImmediateLocalDialogueTests
     [InlineData(302, 9, 136, 2)]
     [InlineData(331, 116, 150, 70)]
     [InlineData(358, 12, 131, 9)]
-    [InlineData(372, 8, 133, 9)]
     public void ExportedEntryOutsideSharedMenuPortStaysInterpreted(int map, int record, int program, int operand)
     {
         var root = DialogueTestAssets.FindExportRoot();
