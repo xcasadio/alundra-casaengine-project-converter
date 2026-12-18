@@ -14000,6 +14000,59 @@ Build et **382 tests ciblés réussis**, incluant 248/249, les
 permanents 253/7, 302/9 et 372/8 et les six exclusions
 (50/56 références natives inchangées). Statut **🧪**.
 
+## T2.2.227 : ouverture et reprise de `M249_S001` en 249
+
+Le dix-septième banc préserve les seize précédents et rejoue
+jusqu'à 1295 : B racine 140 à PC 272, contrôle `0x04`, gant
+59 acquis, `G0x01E0` posé, poses fixes, record 5 déjà retiré.
+`0D 81 01 @272` résout le nœud local `M249_S001`, avec la
+logique de B sur Jess (record 0, retargeté par `43 00 @235`)
+comme interlocuteur, pas une recherche de 5. Au premier
+neutre (1296), il rend 3, ouvre la boîte en mode 1
+(`0x14`), puis `39 @275` rend 0 tant qu'elle est ouverte.
+La nouvelle boîte réinitialise texte, scroll et fermeture
+à 3; le masque script seul de `M249_S007` n'est pas conservé.
+Le masque 3 permet Carré et le minuteur de fin, pas une
+fermeture sur commande script.
+
+**Métadonnées, sans texte.** Les deux pages compilées sont
+des lignes sans substitution, suivies du retour Yarn,
+sans commande, variable ou marqueur de flag. Le présentateur
+et l'asset local sont présents; l'ouverture ne relit pas
+l'inventaire. La borne à 50 Hz est `1 + 2 × 18 + 312 + 310 +
+4 = 663` ticks (13,26 s) : neutre d'ouverture, deux coulisses,
+délai maximal de quatre ticks par pas de texte, marge de scroll
+(10 d'attente et 8 de mouvement par ligne concernée) et deux
+fronts suivis chacun d'un neutre.
+
+| Page | Glyphes (marqués) | Sauts / marqueurs voix | Premier / dernier glyphe | Passes scroll attente / mouvement | Prête / Carré / pris en compte |
+|---|---:|---|---|---|---|
+| 0 | 67 (1) | 1 / 1 | 1315 / 1583 | 0 / 0 | 1587 / 1588 / 1589 |
+| 1 | 61 (1) | 2 / 0 | 1593 / 1854 | 18 / 16 | 1879 / 1880 / 1881 |
+
+**Fermeture et reprise.** La boîte consomme chaque front
+isolé au neutre suivant. Le premier tourne la page, le
+second lance la coulisse de sortie à 1881. À **1899**,
+fermeture effective et retour au verrou `0x04` avant B :
+`39 @275` rend 1, puis `00 @276` suspend à **PC 277**.
+`Result=1`, compteur résiduel 81, marqueur 0 et retour
+`_34=267` restent inchangés. `8B @277` (naissance) n'est
+pas exécuté; aucun tick après le break.
+
+**Cadence et état.** 604 ticks (12,08 s), dont deux fronts
+Carré, 2 418 instructions B : la racine 140 précède les fins
+`FF @387/@427/@451`; aucun A/C/E/F. Jess reste à
+`(337,125;186,5;16)`, le héros à `(339,1875;222,875;16)`,
+appuis conservés, sans forces ni contacts. Aucun nouvel
+acteur, ordre de marche, changement d'inventaire, de flags,
+de cellule, de portail, d'effet ou d'état BGM observé.
+Le coffre 249/6, le vrai chargement, l'activation, l'audio,
+le visuel et la sauvegarde restent hors preuve.
+
+Build et **383 tests ciblés réussis**, incluant 248/249, les
+permanents 253/7, 302/9 et 372/8 et les six exclusions
+(50/56 références natives inchangées). Statut **🧪**.
+
 ## Reproduire sans publier le rapport brut
 
 Dans PowerShell, depuis le dépôt, désigner l’export autorisé. Les

@@ -1828,6 +1828,13 @@ Faire du `.yarn` la seule source d'auteur des dialogues et remplacer les événe
 - Préserver permanents et exclusions, sans injection, coffre, vrai chargement, activation, audio supposé, changement de production ou push. Un commit tests/census/plan/index, build et sélection ciblée.
 - Validation : build et 382 tests ciblés réussis. Compteur 80 encore bloqué à 1294; au 81e neutre (1295), `@269` avance et `00 @271` suspend à PC 272. `@272` non exécuté, aucun dialogue ni mouvement, contrôle `0x04` et gant acquis inchangés. [Mesures et limites](../../docs/event-entry-census.md#t22226--sortie-du-délai-269-en-249).
 
+#### 🧪 T2.2.227 — Borner l'ouverture et la reprise de `M249_S001`
+
+- Départ `f3784f7f`. Préserver les seize bancs, rejouer jusqu'à 1295 et décoder `@272`, l'attente de boîte et la reprise. Vérifier mode, provenance et métadonnées des pages sans publier de texte.
+- Qualifier l'ouverture au premier neutre, puis utiliser une borne calculée à 50 Hz et le vrai pad adapté au masque observé. Arrêter à la reprise et à sa première suspension, ou avant sur une branche non bornée, un événement inattendu ou une dépendance manquante.
+- Préserver permanents et exclusions, sans injection, coffre, vrai chargement, activation, audio supposé, changement de production ou push. Un commit tests/census/plan/index, build et sélection ciblée.
+- Validation : build et 383 tests ciblés réussis. Ouverture à 1296 (mode 1, masque 3), deux fronts Carré isolés, reprise à 1899 en 604 ticks sur 663. `00 @276` suspend à PC 277 sous `0x04`, sans naissance ni mutation de stock ou de flags. [Mesures et limites](../../docs/event-entry-census.md#t22227--ouverture-et-reprise-de-m249_s001-en-249).
+
 ### ⏳ T2.3 — Porter les comportements IA restants par famille
 
 - Objectif : remplacer la part d'IA qui dépend encore des programmes PSX, sans réécrire les handlers natifs qui conviennent.
