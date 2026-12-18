@@ -1624,6 +1624,14 @@ Faire du `.yarn` la seule source d'auteur des dialogues et remplacer les événe
 - Build et sélection ciblée, dont le banc 252 et les sept exclusions. Un commit tests/plan/index/census sans modification de production, activation, lancement du jeu ni push.
 - Validation : build et 355 tests ciblés réussis. Au seul tick neutre, `B @33` verrouille puis charge 2/3/4/5 avant le `Break @46`; la reprise `@47`, les C et la suite de la gate ne sont pas exercés. Le héros reste à `(132,296,16)`. Consommation par `GameManager` et arrivée réelle restent à tester. [Mesures et limites](../../docs/event-entry-census.md#t22198--larrivée-nord-reconstruite-sur-253-se-verrouille).
 
+#### 🧪 T2.2.199 — Mesurer la suite neutre du verrou nord sur 253
+
+- Départ `3dc3ab46`. Conserver les bancs 252/0 et premier verrou 253. Rejouer le même premier neutre à l'arrivée reconstruite, sans seed.
+- Décoder les premières marches et attentes B/C. Mesurer masques, appuis, volumes, axes et vitesses; borner chaque segment avant le tick et observer les collisions attendues par `ForceAdjusted`.
+- Prolonger seulement au neutre jusqu'au premier dialogue, attente stable, obstacle imprévu ou fin de borne. Relever A/B/C, naissances/retraits, flags, verrous, effets et transitions sans refermer ni franchir la scène.
+- Build et sélection ciblée, dont les deux bancs et les sept exclusions. Un commit tests/plan/index/census sans modification de production, activation, lancement du jeu ni push.
+- Validation : build et 356 tests ciblés réussis. Les deux appuis sur le rebord rendent `ForceAdjusted=1`, lu par `B @51` à l'échantillon 13 et `B @56` à 75. `T0x8000` s'allume à 136; arrêt à 137 sur le premier `MessageBox` de 2, héros à `(133,199,16)`. Consommation, fermeture et suite de la gate restent à tester. [Mesures et limites](../../docs/event-entry-census.md#t22199--premier-message-de-larrivée-nord-reconstruite-sur-253).
+
 ### ⏳ T2.3 — Porter les comportements IA restants par famille
 
 - Objectif : remplacer la part d'IA qui dépend encore des programmes PSX, sans réécrire les handlers natifs qui conviennent.

@@ -12201,6 +12201,69 @@ Build solution et **355 tests ciblés réussis**, dont le banc source
 progression jusqu'à 252, suite ou franchissement de la gate
 `G0x0047`, accès à 253/7 et recette en jeu (audio/visuel compris).
 
+## T2.2.199 : premier message de l'arrivée nord reconstruite sur 253
+
+Le banc `Map253ReconstructedNorthArrivalStopsAtTheFirstScriptedMessage`
+reprend exactement l'adoption et le premier tick neutre de
+[T2.2.198](#t22198--larrivée-nord-reconstruite-sur-253-se-verrouille),
+avec la seule demande `(132,296,0, animation 0x36, direction 0x10)`
+de 252/0. Même état sans bottes, seed, remappage ni autre pose, même
+clamp à Z16 et cible Idle du harnais. Les deux bancs précédents
+gardent leurs arrêts. Le premier tick de l'extension garde le verrou
+`0x04`, les six acteurs de chargement et les quatre naissances B,
+passés par A sans A local exécuté; aucun nouveau chargement par
+`GameManager` n'est exercé.
+
+**Décodage des attentes.** B reprend à `1A 01 @47`, attend dix
+ticks par `37 0A @49`, puis `24 @51` lit `ForceAdjusted` avant la
+physique. `09 10 @52` tourne au nord, `37 0A @54` attend dix ticks
+et `24 @56` sonde le même flag. Le C de 0 (`C:129 @172`) branche
+sur `@194` quand `G0x0047` est clair et attend `T0x8001`; le C de 1
+(`C:130 @248`) attend `T0x800B`; le C de 2 (`C:131 @264`) attend
+`T0x8000`. Ces C démarrent après B au deuxième tick et leurs
+acteurs ne marchent pas sur ce préfixe. Les marches ultérieures
+de C0/C2 ne sont pas atteintes.
+
+**Balayages avant mouvement, au seul pad neutre.** Masque
+`0x10041`, hauteur de marche 3, appui plat à Z16 de normale `+Z`,
+sans support d'acteur. Vitesse de l'animation 1 par les coefficients
+de direction live : Est `0x18`, X `+2.4375` pixels/tick et Y nul;
+Nord `0x10`, Y `−1.625` et X nul hors inertie du virage. Le décalage
+d'accélération 1 donne le premier pas à demi-vitesse. Les volumes
+de [T2.2.198](#t22198--larrivée-nord-reconstruite-sur-253-se-verrouille)
+n'intersectent aucun des balayages ci-dessous, tous à Z `[16,48)`.
+
+| Segment | Balayage vérifié et borne fixée avant d'avancer |
+|---|---|
+| Est | `[122,144) × [289,304)` jusqu'au bord X144, bloqué par `walkability=0x41` sur `(6,18)`. Distance 1 pixel jusqu'au contact; au plus 12 ticks, attente `@49` et lecture `@51` comprises. |
+| Nord | Depuis le contact est, `[123,144) × [192,304)` jusqu'au bord Y192, avec `(5,11)` de hauteur brute 2 et walkability `0x01`. Borne de 63 ticks depuis le virage : `ceil(97/1.625)+3` pour couvrir accélération, blocage et lecture de `@56`. |
+| Attente au nord | Empreinte `[123,144) × [192,207)` sur le même sol, à Idle. Au plus 61 ticks supplémentaires pour `37 3C @67`, puis un seul tick si C2 a reçu son signal et suspendu à `@267`. |
+
+| Échantillon (trace = échantillon − 1) | Résultat observé |
+|---|---|
+| 2 → 3 | Contact est à `(133,296,16)`. X demandé/réel `+1.21875/+1`, `ForceAdjusted=0` tant que le pas avance; puis `+2.4375/0`, `ForceAdjusted=1`. Aucun acteur ne bloque. |
+| 13 | `@51` lit 1, tourne au nord et entre à `@54`; X résiduel `+1.21875/0`, Y `−0.8125/−0.8125`. Dès 14, X nul et Y demandé/réel `−1.625/−1.625`. |
+| 24 → 74 | `@56` attend. Premier écrêtage nord à 73 : Y `−1.625/−0.3125` jusqu'à `(133,199,16)`, flag encore nul. À 74, Y `−1.625/0` pose `ForceAdjusted=1`. |
+| 75 | `@56` lit 1; `2E @57/@59/@61` retirent uniquement 3/4/5. B fixe la direction `0x08` et Idle, puis attend à `@67`. Le dernier Y résiduel `−0.8125/0` ne change pas la pose. |
+| 136 | B pose seulement `T0x8000` par `05 @69`, puis attend `T0x8003` à `@72`. C0 et C1 attendent encore; C2 lit le signal puis rend la main sur `00 @267`. La scène n'est pas en attente stable puisque C2 peut reprendre. |
+| 137 | Après B et les attentes C0/C1, C2 se tourne à l'est et `0D 80 01 @270` ouvre le message local `0x180`; `39 @273` attend sa fermeture. État `0x14` (`ControlLocked + MessageBox`), pas `MenuOpen`. Arrêt immédiat, héros à `(133,199,16)`. |
+
+Les autres acteurs conservent leurs volumes. Pas de prise F ni
+latch, pas de nouveau warp, pas d'effet actif ni de changement
+d'état BGM dans le harnais sans lecteur sonore. Le fondu d'entrée
+se stabilise à 16, sans nouvelle transition. `G0x0047` et les
+autres flags globaux restent clairs; aucun autre temporaire,
+inventaire, table de cartes, flags de portails ou cellule ne change.
+Ni fermeture, ni Carré, ni marche vers le coffre.
+
+Build solution et **356 tests ciblés réussis**, dont 252/0, le
+premier verrou 253, 301/302, 358/372, `PortalDetectionTests` et
+`ImmediateLocalDialogueTests` avec les sept exclusions. Les
+**49/56** références natives, dont 302/9 et 372/8, restent inchangées.
+**🧪 Hors preuve :** consommation et arrivée réelles par
+`GameManager`, fermeture du message et suite de la gate,
+progression vers 253/7 et recette en jeu (audio/visuel compris).
+
 ## Reproduire sans publier le rapport brut
 
 Dans PowerShell, depuis le dépôt, désigner l’export autorisé. Les

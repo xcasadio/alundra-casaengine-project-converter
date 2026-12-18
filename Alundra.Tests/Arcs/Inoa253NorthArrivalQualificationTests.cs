@@ -28,7 +28,12 @@ namespace Alundra.Tests.Arcs;
 public sealed class Inoa253NorthArrivalQualificationTests(ITestOutputHelper output)
 {
     [Fact]
-    public void Map253ReconstructedNorthArrivalStopsAtTheFirstLoadScriptLock()
+    public void Map253ReconstructedNorthArrivalStopsAtTheFirstLoadScriptLock() => RunNorthArrival(continueAfterLock: false);
+
+    [Fact]
+    public void Map253ReconstructedNorthArrivalStopsAtTheFirstScriptedMessage() => RunNorthArrival(continueAfterLock: true);
+
+    private void RunNorthArrival(bool continueAfterLock)
     {
         const int one = 1 << 16, x = 132, y = 296, z = 16;
         const int A = ScriptHelper.ProgramALoad, B = ScriptHelper.ProgramBMap, C = ScriptHelper.ProgramCTick;
@@ -44,7 +49,7 @@ public sealed class Inoa253NorthArrivalQualificationTests(ITestOutputHelper outp
 
         var arrival = new ArcArrival(x * one, y * one, 0, arrivalAnimation, north);
         using var arc = new ArcRun(new ArcSpec("Inoa253-NorthLock", "Inoa", "Inoa (inner)-253", [],
-            0, 0, 0, 1, RealController: true, Prefabs: true, Arrival: arrival),
+            0, 0, 0, continueAfterLock ? 138 : 1, RealController: true, Prefabs: true, Arrival: arrival),
             beforeInitialize: world =>
                 world.Game!.AssetContentManager.RegisterAssetLoader(typeof(TileSetData), new AssetLoader<TileSetData>()),
             exportRoot: export);
@@ -159,6 +164,9 @@ public sealed class Inoa253NorthArrivalQualificationTests(ITestOutputHelper outp
         AssertNoTransitionOrDialogue();
         Assert.Empty(arc.SkippedOrExceeded);
 
+        if (continueAfterLock)
+            ContinueToFirstMessage(arc, document);
+
         void AssertSupport()
         {
             Assert.Equal((x * one, y * one, z * one, 5, 18, 1),
@@ -215,6 +223,255 @@ public sealed class Inoa253NorthArrivalQualificationTests(ITestOutputHelper outp
             foreach (var effect in effects.ActiveSlots)
                 output.WriteLine($"Effect {effect.RecordIndex}#{effect.Generation} at ({effect.X / (double)one},{effect.Y / (double)one},"
                     + $"{effect.Z / (double)one}), animation {effect.CurrentAnimation}.");
+        }
+    }
+
+    private void ContinueToFirstMessage(ArcRun arc, EventProgramDocument document)
+    {
+        const int one = 1 << 16, B = ScriptHelper.ProgramBMap, C = ScriptHelper.ProgramCTick;
+        const int east = 0x18, north = 0x10, xWall = 144, yWall = 192, z = 16;
+        const uint mask = 0x10041, locked = GameState.PlayerControlBits.ControlLocked;
+        Assert.Equal(new[]
+        {
+            0x1A, 1, 0x37, 10, 0x24, 0x09, north, 0x37, 10, 0x24, 0x2E, 3, 0x2E, 4, 0x2E, 5,
+            0x09, 8, 0x1A, 0, 0x37, 60, 0x05, 0, 0x80, 0x36, 3, 0x80,
+        }, document.Codes[47..75]);
+        Assert.Equal(new[] { 0x31, 0x47, 0, 22, 0 }, document.Codes[172..177]);
+        Assert.Equal(new[] { 0x36, 1, 0x80 }, document.Codes[194..197]);
+        Assert.Equal(new[] { 0x36, 0x0B, 0x80 }, document.Codes[248..251]);
+        Assert.Equal(new[] { 0x36, 0, 0x80, 0, 0x09, east, 0x0D, 0x80, 1, 0x39 }, document.Codes[264..274]);
+
+        var state = ArcRun.State;
+        var hero = arc.Hero;
+        var dialogue = DialogueDirector.Instance;
+        int opens = dialogue.OpenSerial;
+        var host = (IScriptHost)arc.Proxy;
+        var field = Assert.IsType<CellsCollisionField>(arc.RealWorld?.CollisionField);
+        var controller = Assert.IsType<CharacterControllerComponent>(hero.Controller);
+        var effects = Assert.IsType<EffectStage>(arc.Proxy.EffectStage).Reservoir;
+        var cells = Assert.IsType<CellStore>(arc.Proxy.CellMutator);
+        int cellWrites = 0;
+        cells.CellsMutated += indices => cellWrites += indices.Count();
+        var audio = AudioState();
+        var gameFlags = state.GameFlags.ToArray();
+        var inventory = state.NumberOfItems.ToArray();
+        var table = state.MapIdToInternalMapIndexTable.ToArray();
+        var portals = host.Portals.Select(portal => portal.Flags).ToArray();
+        var actors = arc.Entities.Where(actor => !actor.IsPlayer).ToDictionary(actor => actor.EntityRefId, Bounds);
+        Assert.Equal(10, actors.Count);
+        var walk = Assert.IsAssignableFrom<IReadOnlyDictionary<int, AnimSetEntry>>(hero.AnimSetsByAnim)[1];
+        Assert.Equal((0, 0), (AnimationTables.OffsetYList[east], AnimationTables.OffsetXList[north]));
+        var eastSpeed = AnimationTables.OffsetXList[east] * walk.Speed / (double)one;
+        var northSpeed = -AnimationTables.OffsetYList[north] * walk.Speed / (double)one;
+        var acceleration = walk.Acceleration & 0xF;
+        Assert.Equal((2.4375, 1.625, 1), (eastSpeed, northSpeed, acceleration));
+
+        var start = Bounds(hero);
+        double stopX = hero.PosX / (double)one + xWall - start.X1;
+        double stopY = hero.PosY / (double)one + yWall - start.Y0;
+        Assert.Equal((133d, 199d), (stopX, stopY));
+        AssertSweep(start with { X1 = xWall });
+        AssertRim(xWall, (int)start.Y0);
+        AssertRim(xWall, (int)start.Y1 - 1);
+        bool northChecked = false;
+        var forceReads = new List<(int Sample, int Pc, int ForceAdjusted)>();
+        var eastPins = new List<int>();
+        var northPins = new List<int>();
+        int? fadeSettledAt = null;
+        bool signalSent = false;
+        int[] beforeRetirement = [0, 1, 6, 7, 8, 9, 2, 3, 4, 5];
+        int[] afterRetirement = [0, 1, 6, 7, 8, 9, 2];
+        var continuationTraceStart = arc.Trace.Count;
+        arc.OnInstruction = step =>
+        {
+            if (step.Slot != B)
+                return;
+            if (step.Pc is 51 or 56)
+                forceReads.Add((arc.Frame + 1, step.Pc, hero.ForceAdjusted));
+            if (step.Pc == 52)
+                Assert.True(northChecked, "The north sweep must be checked before B turns.");
+            if (step.Pc == 69)
+                signalSent = true;
+        };
+
+        int eastBudget = Math.Max(document.Codes[50] + 2, (int)Math.Ceiling((stopX - hero.PosX / (double)one) / (eastSpeed / 2)) + 3);
+        int end = arc.Frame + eastBudget;
+        while (arc.Frame < end && hero.EventProgramState.CodeIndex != 54)
+        {
+            if (!northChecked && hero.PosX == stopX * one)
+            {
+                var atEastRim = Bounds(hero);
+                AssertSweep(atEastRim with { Y0 = yWall });
+                AssertRim((int)atEastRim.X0, yWall - 1);
+                AssertRim((int)atEastRim.X1 - 1, yWall - 1);
+                northChecked = true;
+            }
+            Advance();
+            Assert.False(dialogue.IsOpen);
+            Assert.InRange(hero.PosX / (double)one, 132d, stopX);
+            Assert.InRange(hero.PosY / (double)one, 296d - northSpeed, 296d);
+        }
+        Assert.Equal((13, 54), (arc.Frame, hero.EventProgramState.CodeIndex));
+        Assert.Equal(Enumerable.Range(3, 11), eastPins);
+        Assert.Equal((13, 51, 1), Assert.Single(forceReads));
+
+        int northBudget = (int)Math.Ceiling((296d - stopY) / northSpeed) + 3;
+        end = arc.Frame + northBudget;
+        while (arc.Frame < end && hero.EventProgramState.CodeIndex != 67)
+        {
+            Advance();
+            Assert.False(dialogue.IsOpen);
+            Assert.Equal(stopX * one, hero.PosX);
+            Assert.InRange(hero.PosY / (double)one, stopY, 296d);
+        }
+        Assert.Equal((75, 67), (arc.Frame, hero.EventProgramState.CodeIndex));
+        Assert.Equal(new[] { 74, 75 }, northPins);
+        Assert.Equal(Enumerable.Range(24, 51).Select(sample => (sample, 56, 0)).Append((75, 56, 1)),
+            forceReads.Skip(1));
+        Assert.Equal(stopY * one, hero.PosY);
+
+        // At the second rim B has asked for Idle. Its timed wait can only release C2, not advance the other C actors.
+        Assert.Equal((0u, 0u), (hero.CurrentAnimationId, hero.TargetAnimationId));
+        AssertSweep(Bounds(hero));
+        int signalBudget = document.Codes[68] + 1;
+        end = arc.Frame + signalBudget;
+        while (arc.Frame < end && hero.EventProgramState.CodeIndex != 72)
+        {
+            Advance();
+            Assert.False(dialogue.IsOpen);
+            Assert.Equal((stopX * one, stopY * one), ((double)hero.PosX, hero.PosY));
+        }
+        Assert.Equal((136, 72), (arc.Frame, hero.EventProgramState.CodeIndex));
+        Assert.Equal(1u, state.GetFlag(0x8000));
+        Assert.Equal(new[] { (B, 67), (B, 69), (B, 72), (C, 194), (C, 248), (C, 264), (C, 267) },
+            arc.Trace.Where(step => step.Frame == 135).Select(step => (step.Slot, step.Pc)));
+        Assert.Single(arc.Trace, step => step is { Frame: 135, Slot: C, ProgramStart: 264, Pc: 267, Kind: EventTraceKind.Break });
+
+        // C2 yielded at @267 on the signal tick. Its next call turns and opens the first message.
+        Advance();
+        Assert.Equal(137, arc.Frame);
+        Assert.True(dialogue.IsOpen);
+        Assert.Equal(opens + 1, dialogue.OpenSerial);
+        Assert.Equal(locked | GameState.PlayerControlBits.MessageBox, state.PlayerControlFlags);
+        Assert.Equal((uint)east, Assert.IsType<EntityScriptProxy>(arc.EntityByRecord(2)).TargetDirection);
+        Assert.Equal(72, hero.EventProgramState.CodeIndex);
+        Assert.Equal((stopX * one, stopY * one), ((double)hero.PosX, hero.PosY));
+        Assert.Equal(new[] { (B, 72), (C, 194), (C, 248), (C, 268), (C, 270), (C, 273) },
+            arc.Trace.Where(step => step.Frame == 136).Select(step => (step.Slot, step.Pc)));
+        Assert.Single(arc.Trace, step => step is
+        {
+            Slot: C, ProgramStart: 264, Pc: 270, Opcode: 0x0D,
+            Kind: EventTraceKind.Implemented
+        });
+        Assert.All(arc.Trace.Skip(continuationTraceStart), step => Assert.True(step switch
+        {
+            { Slot: B, ProgramStart: 28, Pc: >= 47 and <= 72 } => true,
+            { Slot: C, ProgramStart: 172, Pc: 172 or 194 } => true,
+            { Slot: C, ProgramStart: 248, Pc: 248 } => true,
+            { Slot: C, ProgramStart: 264, Pc: 264 or 267 or 268 or 270 or 273 } => true,
+            _ => false,
+        }, $"Unexpected instruction {step}."));
+        Assert.Empty(arc.SkippedOrExceeded);
+        Assert.Equal(0, cellWrites);
+        Assert.Equal(16, fadeSettledAt);
+        output.WriteLine($"Fade settled at sample {fadeSettledAt}; signal at 136 and message at {arc.Frame}.");
+
+        (int, bool, bool, bool) AudioState() =>
+            (BgmPlayer.Instance.CurrentMapSoundIndex, BgmPlayer.Instance.IsCurrentVoiceAlive,
+                BgmPlayer.Instance.ResetSoundFlag, arc.Proxy.BgmFadeDirector.IsArmed);
+
+        void Advance()
+        {
+            Assert.False(dialogue.IsOpen);
+            Assert.True(arc.Frame < arc.Spec.FrameLimit);
+            var before = Bounds(hero);
+            var traceStart = arc.Trace.Count;
+            arc.OneFrame();
+            var motion = controller.LastContact;
+            if (ScreenFadeDirector.Instance.IsSettled)
+                fadeSettledAt ??= arc.Frame;
+            else
+                Assert.Null(fadeSettledAt);
+            Assert.Equal((0u, 0u), (state.TickPad.ButtonsHold, state.TickPad.ButtonsJustPressed));
+            Assert.Equal((mask, 3f, z * one, 1), (controller.Settings.WalkabilityMask, controller.Settings.StepHeight, hero.FloorHeight, hero.IsOnGround));
+            Assert.True(controller.IsGrounded);
+            Assert.Equal(Vector3.UnitZ, controller.GroundNormal);
+            Assert.Equal(z * one, hero.PosZ);
+            Assert.Null(hero.PlatformEntity);
+            Assert.Null(hero.XCollisionEntity);
+            Assert.Null(motion.H1Obstacle);
+            Assert.Null(motion.H2Obstacle);
+            if (motion.H1Curtailed)
+                Assert.Equal(stopX * one, hero.PosX);
+            if (motion.H2Curtailed)
+                Assert.Equal(stopY * one, hero.PosY);
+            if (hero.ForceAdjusted != 0)
+            {
+                if (motion is { H1Curtailed: true, ActualH1Amount: 0 })
+                    eastPins.Add(arc.Frame);
+                else if (motion is { H2Curtailed: true, ActualH2Amount: 0 })
+                    northPins.Add(arc.Frame);
+                else
+                    Assert.Fail($"Unexpected ForceAdjusted at sample {arc.Frame}: {motion}.");
+            }
+            if (arc.Frame == 2)
+                Assert.Equal((1.21875f, 1f, 0), (motion.RequestedH1Amount, motion.ActualH1Amount, hero.ForceAdjusted));
+            if (arc.Frame == 73)
+                Assert.Equal((-1.625f, -0.3125f, 0), (motion.RequestedH2Amount, motion.ActualH2Amount, hero.ForceAdjusted));
+            Assert.Equal(gameFlags, state.GameFlags);
+            Assert.Equal(signalSent ? 1u : 0u, state.TemporaryFlags[0]);
+            Assert.All(state.TemporaryFlags.Skip(1), word => Assert.Equal(0u, word));
+            Assert.Equal(inventory, state.NumberOfItems);
+            Assert.Equal(table, state.MapIdToInternalMapIndexTable);
+            Assert.Equal(portals, host.Portals.Select(portal => portal.Flags));
+            Assert.Null(state.InteractLatchEntity);
+            Assert.False(WarpDirector.Instance.HasPendingArrival);
+            Assert.False(WarpDirector.Instance.IsTransitionInProgress);
+            Assert.Null(WarpDirector.Instance.PendingWorldPathForTests);
+            Assert.False(state.IsWarpDisabled);
+            Assert.Empty(effects.ActiveSlots);
+            Assert.Equal(audio, AudioState());
+            var after = Bounds(hero);
+            var live = arc.Entities.Where(actor => !actor.IsPlayer).ToArray();
+            Assert.Equal(hero.EventProgramState.CodeIndex >= 67 ? afterRetirement : beforeRetirement, live.Select(actor => actor.EntityRefId));
+            foreach (var actor in live)
+                Assert.Equal(actors[actor.EntityRefId], Bounds(actor));
+            if (arc.Frame is 2 or 3 or 13 or 14 or 24 or >= 73 and <= 76 or 136 or 137)
+            {
+                output.WriteLine($"{arc.Frame}: ({hero.PosX / (double)one},{hero.PosY / (double)one},{after.Z0}), "
+                    + $"H1 {motion.RequestedH1Amount}/{motion.ActualH1Amount}, H2 {motion.RequestedH2Amount}/{motion.ActualH2Amount}, "
+                    + $"force {hero.ForceAdjusted}, direction {hero.CurrentDirection:X}/{hero.TargetDirection:X}, "
+                    + $"animation {hero.CurrentAnimationId}/{hero.TargetAnimationId}, control {state.PlayerControlFlags:X}, B PC {hero.EventProgramState.CodeIndex}; "
+                    + string.Join(" ", arc.Trace.Skip(traceStart).Select(step => $"{step.Slot}:{step.Opcode:X2}@{step.Pc}")));
+            }
+            if (!dialogue.IsOpen)
+                Assert.Equal(locked, state.PlayerControlFlags);
+            Assert.True(after.X0 >= before.X0 && after.Y0 <= before.Y0, $"Unexpected slide at sample {arc.Frame}.");
+        }
+
+        void AssertSweep((double X0, double Y0, double Z0, double X1, double Y1, double Z1) sweep)
+        {
+            for (int px = (int)sweep.X0; px < sweep.X1; px++)
+                for (int py = (int)sweep.Y0; py < sweep.Y1; py++)
+                {
+                    var point = new Vector3(px, py, z + controller.Settings.StepHeight);
+                    Assert.True(field.TrySampleGround(point, float.MaxValue, mask, out var sample) && sample.IsWalkable,
+                        $"Unexpected wall in the sweep at ({px},{py}).");
+                    Assert.Equal(((float)z, Vector3.UnitZ), (sample.GroundHeight, sample.Normal));
+                }
+            foreach (var actor in host.Collidables.Where(actor => actor != hero))
+            {
+                var box = Bounds(actor);
+                Assert.False(box.X0 < sweep.X1 && box.X1 > sweep.X0 && box.Y0 < sweep.Y1 && box.Y1 > sweep.Y0
+                    && box.Z0 < sweep.Z1 && box.Z1 > sweep.Z0, $"Actor {actor.EntityRefId} intersects the scripted sweep.");
+            }
+        }
+
+        void AssertRim(int x, int y)
+        {
+            var point = new Vector3(x, y, z + controller.Settings.StepHeight);
+            Assert.True(field.TrySampleGround(point, float.MaxValue, mask, out var sample));
+            Assert.True(!sample.IsWalkable || sample.GroundHeight > point.Z, $"No expected obstacle at ({x},{y}).");
         }
     }
 
