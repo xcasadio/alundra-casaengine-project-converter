@@ -11019,6 +11019,64 @@ bancs 372 précédents, les bancs 19/19 et 19/20 et les neuf
 exclusions exactes (372/8 et 358/12 inclus). Aucun port ni
 changement de production ; **recette en jeu en attente (🧪)**.
 
+## T2.2.181 : deux contacts du héros jusqu'à la première attente B @88
+
+`Map372DocumentedDestinationBoundsFirstTwoHeroContacts` réutilise
+les 478 échantillons et les assertions de T2.2.180, puis garde le
+pad neutre à 50 Hz. Seule la destination `(132,296,16)` est
+reconstruite, dans un `ArcRun` neuf sans seed ; cette mesure ne
+rejoue ni le trajet depuis 186 ni l'arrivée consommée par
+`GameManager`. `G0x00E9` est clair dans le banc, pas
+nécessairement à la vraie entrée.
+
+`24 @75` et `24 @82` lisent `ForceAdjusted` avant la physique :
+un axe demandé mais sans aucun progrès fait rendre 1 au contrôle
+suivant ; un pas raccourci mais non nul ne suffit pas. `@76`
+oriente au nord (animation 1 conservée), `37 05 @78` suspend
+d'abord puis compare le compteur précédent à 5. `@80` retire
+le bloc 3 ; au retour de `@82`, `@83` demande l'animation 0,
+`@85` retire le bloc 4 et `@87` cède le tick. `35 01 80 @88`
+attend l'effacement de `T0x8001`.
+
+Le masque live du héros est `0x10041`, celui de Jess `0x40` ;
+hauteur de marche 3 pour les deux. Le sol live est plat et
+marchable à Z16 sur les bandes précontrôlées, sans volume
+collidable inattendu :
+
+| Acteur / segment | Balayage XY avant la marche (Z `[16,48)`) | Vitesse et borne |
+|---|---|---|
+| Héros, est | `[123.21875,218.4375) × [254.875,269.875)` ; le bloc 3 commence à X216 et arrête l'ancre à X205. | `2.4375 px/tick` après le demi-pas du tick précédent ; 30 pas au plus pour parvenir au contact, puis un pas annulé. |
+| Héros, virage puis nord | Résidu H1 : `[195,217.21875) × [254.875,269.875)`, encore face au bloc 3. H2 : `[195,216) × [174.375,269.875)`, jusqu'au bloc 4 qui finit à Y176, en incluant la marge pour le freinage après son retrait. | H1 demandé `+1.21875`, annulé ; H2 `-0.8125` puis `-1.625 px/tick`. Après le demi-pas, au plus 49 pas pour toucher à Y183, un pas annulé, puis deux ticks jusqu'à `@88`. |
+| Jess, est | `[119,163.75) × [227.5,241.5)` ; `C @216` suit le centre `(129,234.5)` et teste un seuil inclusif de 24 px. | `+0.75 px`, puis `+1.5 px/tick` ; un demi-pas, 16 pas et un tick de lecture du seuil. |
+| Jess, virage puis nord | H1 `[143.75,164.5) × [227.5,241.5)` ; H2 `[144.5,164.5) × [161,241.5)` après déplacement de H1. La cellule surélevée à l'ouest de X144 n'est pas balayée au nord. | À la sortie de `@216`, H1 fait `+0.75`, H2 `-0.5` ; ensuite `-1 px/tick` jusqu'à la borne de B seulement. `@220` oriente au nord et `@222` attend `ForceAdjusted`. |
+
+| Échantillon | Observation |
+|---|---|
+| 496 | `C @216` rend 4 après `24.75 px` vers l'est ; `@222` suspend. Après le virage du même tick, Jess est à `(154.5,234,16)`. |
+| 508–509 | H1 demande `+2.4375 px` ; le bloc 3 réduit le premier pas à `+1.09375 px` puis annule le suivant. `ForceAdjusted` passe de 0 à 1 à X205. |
+| 510 | `B @75` rend 1. Le bloc 3 annule encore le résidu est de `+1.21875 px`, mais le premier demi-pas nord de `-0.8125 px` s'effectue à X205. `@78` suspend. |
+| 516 | `B @78` rend 2, `@80` retire le bloc 3, `@82` suspend. La marche nord continue. |
+| 559–560 | H2 demande `-1.625 px` ; le bloc 4 réduit le premier pas à `-0.0625 px` puis annule le suivant. `ForceAdjusted` passe de 0 à 1 à Y183. |
+| 561 | `B @82` rend 1, `@83` demande l'arrêt et `@85` retire le bloc 4. Le freinage de `-0.8125 px` est libre ; `@87` cède le tick. |
+| 562 | Première suspension de `B @88`, sans reprise. Héros à `(205,182.1875,16)`, nord, animation 0, immobile sous `0x04`. Jess à `(154.5,168,16)`, nord, animation 1, `C @222` toujours suspendu sans ajustement ; aucune suite de sa marche ou des relais n'est qualifiée. |
+
+Le budget de **84 ticks neutres** depuis l'échantillon 478
+couvre ces deux contacts, le virage et le freinage. Chaque
+contact est confirmé par le propriétaire du rapport H1/H2
+et par `XCollisionEntity`. Les blocs 3 et 4 sont retirés,
+le bloc 5 et le bouquet 6 restent `Normal` ; aucune naissance.
+La trace complète compte **2 909 instructions : 582 B,
+un A et 2 326 C**, aucun F. B précède C, et
+`C @280/@304/@329` restent à leurs bornes. Aucun flag ne
+change dans cette extension (`T0x8001` reste posé), ni
+portail ou cellule ; aucun effet visuel actif, latch, dialogue,
+demande d'arrivée ou transition observés.
+
+Build solution et **340 tests ciblés réussis**, dont les six
+bancs 372 précédents, les bancs 19/19 et 19/20 et les neuf
+exclusions exactes (372/8 et 358/12 inclus). Aucun port ni
+changement de production ; **recette en jeu en attente (🧪)**.
+
 ## Reproduire sans publier le rapport brut
 
 Dans PowerShell, depuis le dépôt, désigner l’export autorisé. Les

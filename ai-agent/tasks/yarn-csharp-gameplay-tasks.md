@@ -1490,6 +1490,13 @@ Faire du `.yarn` la seule source d'auteur des dialogues et remplacer les événe
 - Conserver les cinq bancs et les neuf exclusions. Build et sélection ciblée, un commit tests/plan/index/census sans port ni push ; recette en jeu séparée.
 - Validation : deuxième page à 312, fermeture au pad à 476, `C @273` efface `T0x8000` après B. `B @75` suspend à l'échantillon 478 après la pose de `T0x8001` et les naissances 3/4 ; le même tick de C fait naître 5 et suspend à `@216`, sans tick suivant. Le héros reste sous `0x04`. Build et 339 tests ciblés réussis ; [bornes et recette en jeu en attente](../../docs/event-entry-census.md#t22180--fermeture-du-premier-message-de-jess-et-première-attente-b-75).
 
+#### 🧪 T2.2.181 — Borner les deux contacts du héros et la première attente B @88
+
+- Départ `68e6d9e3`. Rejouer les 478 échantillons de la seule reconstruction `(132,296,16)` sans seed, puis exclusivement au neutre.
+- Décoder `B @75–@88` et les instructions de Jess atteintes dans cette borne. Vérifier les balayages live, distinguer contact partiel et ForceAdjusted, et stopper à la première suspension de `B @88` ou à la première borne non qualifiée.
+- Conserver les six bancs et les neuf exclusions. Build et sélection ciblée, un commit tests/plan/index/census sans port ni push ; recette en jeu séparée.
+- Validation : les blocs 3 et 4 annulent respectivement le pas est à 509 et le pas nord à 560 ; `@75/@82` rendent 1 aux ticks suivants. Arrêt à 562 sur la première suspension `B @88`, `T0x8001` et verrou `0x04` maintenus ; Jess reste dans `C @222`. Build et 340 tests ciblés réussis ; [bornes et recette en jeu en attente](../../docs/event-entry-census.md#t22181--deux-contacts-du-héros-jusquà-la-première-attente-b-88).
+
 ### ⏳ T2.3 — Porter les comportements IA restants par famille
 
 - Objectif : remplacer la part d'IA qui dépend encore des programmes PSX, sans réécrire les handlers natifs qui conviennent.

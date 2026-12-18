@@ -137,6 +137,7 @@ T2.2.177 : [destination de 186 reconstituée jusqu'à `B @60`](../docs/event-ent
 T2.2.178 : [première marche de Jess après `B @60`](../docs/event-entry-census.md#t22178--première-marche-de-jess-après-b-60) ; `C @244` sort après `36.75 px`, au tick 49, et `@250` suspend dans le même tick. Le héros reste verrouillé ; aucun tick suivant, trajet réel, dialogue ni port. Recette en jeu en attente (🧪).
 T2.2.179 : [première ouverture de Jess](../docs/event-entry-census.md#t22179--première-ouverture-de-jess-après-les-trois-marches) ; trois marches sans obstacle, `C @269` ouvre le message local à l'échantillon 174 et `@272` suspend. Aucun tick suivant, fermeture, relais, trajet réel ni port. Recette en jeu en attente (🧪).
 T2.2.180 : [fermeture du message et première attente `B @75`](../docs/event-entry-census.md#t22180--fermeture-du-premier-message-de-jess-et-première-attente-b-75) ; seconde page et fermeture au pad, puis `T0x8000` effacé et `T0x8001` posé. Arrêt à 478 après les naissances 3/4 et la réaction de Jess du même tick. Aucun tick suivant, trajet réel ni port ; recette en jeu en attente (🧪).
+T2.2.181 : [deux contacts du héros et première attente `B @88`](../docs/event-entry-census.md#t22181--deux-contacts-du-héros-jusquà-la-première-attente-b-88) ; les blocs 3 et 4 satisfont `@75/@82`, puis arrêt à 562 pendant que Jess reste en `C @222`. Aucun tick suivant, trajet réel ni port ; recette en jeu en attente (🧪).
 
 | Fichier | Sujet | Reste à faire |
 |---|---|---|
