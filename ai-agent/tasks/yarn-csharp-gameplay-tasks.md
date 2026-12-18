@@ -1737,6 +1737,13 @@ Faire du `.yarn` la seule source d'auteur des dialogues et remplacer les événe
 - Conserver permanents et exclusions, sans pivot, coffre, vrai chargement, activation, modification de production ou push. Un commit tests/plan/index/census, build et sélection ciblée.
 - Validation : build et 369 tests ciblés réussis. Haut seul : Y264,3125 au 20e tick puis Y262,6875 au 21e, premier `Y<=264`, avec `−1,625 px/tick` en Y, sans contact ni warp. B reboucle et C repose le record 5 sans déplacer son volume; aucun flag posé. Pivot, seuil sud et suite de scène non joués. [Mesures et limites](../../docs/event-entry-census.md#t22213--premier-tronçon-nord-en-249).
 
+#### 🧪 T2.2.214 — Borner le freinage et le début du tronçon est en 249
+
+- Départ `5baedeaf`. Préserver les trois bancs et rejouer les deux neutres puis 21 Haut, sans correction de pose.
+- Sonder le freinage et la ligne est réellement atteinte. Au plus huit neutres jusqu'à annulation des forces nord, puis Droite seule sur au plus 126 ticks. Arrêter au premier `X>=324`, à la sortie de l'attente `B @410` ou à la première interruption.
+- Mesurer trajectoire, forces, cadence B/C et mutations, sans axe sud, coffre, vrai chargement, activation, modification de production ou push. Un commit tests/plan/index/census, build et sélection ciblée.
+- Validation : build et 370 tests ciblés réussis. Deux neutres annulent la force nord à Y261,875. Le 53e Droite s'arrête à X259,96875 (échantillon 78), quand `B @410` sort et suspend à `@420`, avant X324. Aucun contact, warp, dialogue, verrou ni mutation de flags. Reste de l'axe est, seuil sud et suite de scène non joués. [Mesures et limites](../../docs/event-entry-census.md#t22214--freinage-et-début-du-tronçon-est-en-249).
+
 ### ⏳ T2.3 — Porter les comportements IA restants par famille
 
 - Objectif : remplacer la part d'IA qui dépend encore des programmes PSX, sans réécrire les handlers natifs qui conviennent.

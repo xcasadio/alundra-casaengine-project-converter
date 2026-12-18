@@ -13207,6 +13207,63 @@ verrou, suite de scène, coffre 249/6 (toujours exclu), vrai
 chargement, continuité de l'inventaire, audio, visuel, revisite
 et sauvegarde. Aucun changement de production.
 
+## T2.2.214 : freinage et début du tronçon est en 249
+
+Les trois bancs précédents restent autonomes. Le nouveau banc
+rejoue deux neutres puis 21 Haut, jusqu'à `(132;262,6875;16)`,
+avec `ForceY=FinalForceY=−106496` en 16.16 (`−1,625 px/tick`).
+Il ne remet ni pose, ni flags, ni inventaire à zéro.
+
+Le balayage préalable couvre le freinage nord possible sur huit
+ticks, jusqu'à Y249 par prudence. Après le freinage mesuré, le
+volume est sondé sur la vraie ligne **Y261,875** jusqu'à X327
+(X324 plus le débord arrondi d'un pas). L'enveloppe sur l'axe est
+est `X [122;338) × Y [254,875;269,875) × Z [16;48)`.
+Appui plat walkable Z16 (`+Z`, masque `0x10041`), pas de sol de
+portail ou de volume d'acteur dans ces bandes. Le portail
+réciproque `(5;18)` est derrière cette empreinte; le héros ne
+croise aucun autre portail. Le record 0 et le record 5 déjà
+placé par C restent à `(108;136;16)` et `(108;152;36)`.
+
+Avant le pad, `B @410` est suspendu au compteur **21**.
+`37 4B @410` incrémente le compteur et avance de 2 seulement si
+sa valeur **avant** incrément vaut au moins 75. Sa suite immédiate
+demande le son `0x1E` (`BD @412`), puis son mix `0x3C/0x3C`
+(`BF @415`), et initialise une autre attente `37 B4 @420`
+(180 ticks, pas de sortie exercée). Aucun de ces chemins ni
+la reprise positionnelle de C ne lit l'inventaire; le héros
+reste sans bottes et aucune action d'objet n'est demandée.
+`B @188` reste faux : la ligne 16 ne satisfait pas les lignes
+21–22, même quand les colonnes du prédicat sont atteintes.
+
+| Échantillon (trace) | Pad et position à Z16 | Déplacement et attente |
+|---|---|---|
+| 24 (23) | Neutre, `(132;261,875)` | Nord `−0,8125 px`, animation Idle; compteur 22. |
+| 25 (24) | Neutre, `(132;261,875)` | Plus de force ni de déplacement nord; compteur 23. Pas de neutre de plus. |
+| 26 (25) | Premier Droite, `(133,21875;261,875)` | Est `+1,21875 px`, direction `0x18`, marche 1; compteur 24. |
+| 77 (76) | 52e Droite, `(257,53125;261,875)` | Est `+2,4375 px/tick`, H2 nul; `@410` reste suspendu quand le compteur devient 75. |
+| **78 (77)** | **53e Droite, `(259,96875;261,875)`** | `@410` avance (75→76); premier arrêt du banc, avant X324. Force X et force finale X encore `159744` en 16.16 (`+2,4375 px/tick`), forces Y nulles. `Velocity` du contrôleur reste nulle. |
+
+Les 54 premiers ticks ajoutés répètent **6 B puis 3 C** :
+`@188 → @195 → @187`, `FF @387`, attente `@410`, `FF @451`,
+puis `C @462 → @452 → @461` sans changement de pose. Au dernier
+tick, les trois instructions `BD @412`, `BF @415` et `37 @420`
+s'insèrent après la reprise de `@410`; les deux appels son sont
+dégradés sans lecteur, et `@420` s'arrête avec compteur 0 et
+PC 420. Les autres reprises finissent ce même tick, sans A/F.
+Total : **498 instructions** ajoutées. Aucun contact, perte
+d'appui, warp, dialogue ou verrou, aucune naissance, pas de
+mutation des flags, cellules, volumes d'acteurs, inventaire,
+portails ou indicateurs BGM. Aucun tick supplémentaire.
+
+Build et **370 tests ciblés réussis**, incluant 248/249, les
+précédents, les permanents 253/7, 302/9 et 372/8 et les six
+exclusions (50/56 références natives inchangées).
+**🧪 Hors preuve :** suite de l'attente `@420`, reste de l'axe
+est, axe sud, branche vraie de `B @188`, coffre 249/6 (toujours
+exclu), vrai chargement, continuité de l'inventaire, audio,
+visuel, revisite et sauvegarde. Aucun changement de production.
+
 ## Reproduire sans publier le rapport brut
 
 Dans PowerShell, depuis le dépôt, désigner l’export autorisé. Les
