@@ -1,7 +1,6 @@
 #nullable enable
 using System;
 using System.Collections.Generic;
-using System.IO;
 using System.Linq;
 using System.Text.Json;
 using Alundra.Cells;
@@ -32,6 +31,8 @@ namespace Alundra.Tests.Arcs;
 [Collection(MusicPlayerSingletonCollection.Name)]
 public sealed class Map19SignQualificationTests
 {
+    private const int SignPc = 1308;
+
     [Fact]
     public void Map19Sign19BoundedSouthApproachStopsShortWithoutBoots()
     {
@@ -239,23 +240,41 @@ public sealed class Map19SignQualificationTests
     [Fact]
     public void Map19Sign19BoundedTwelveStepApproach()
     {
+        var native = ReplaySign19();
+        var legacy = ReplaySign19(native: false);
+
+        const int F = ScriptHelper.ProgramFInteract;
+        ArcInstruction[] legacyTake =
+        [
+            new(12, F, SignPc, SignPc, 0x0d, EventTraceKind.Implemented),
+            new(12, F, SignPc, SignPc + 3, 0xff, EventTraceKind.End)
+        ];
+        Assert.Equal(legacyTake, legacy.Trace.Where(step => step.Slot == F));
+        Assert.DoesNotContain(native.Trace, step => step.Slot == F);
+
+        Assert.Equal(523, native.Trace.Length);
+        Assert.Equal(legacy.Trace.Where(step => !legacyTake.Contains(step)), native.Trace);
+        Assert.Equal(114, native.Frames.Count);
+        Assert.Equal(native.Frames.Count, legacy.Frames.Count);
+        for (int sample = 0; sample < native.Frames.Count; sample++)
+        {
+            Assert.True(legacy.Frames[sample].AsSpan().SequenceEqual(native.Frames[sample]),
+                $"Native and legacy state diverged at sample {sample}.");
+        }
+    }
+
+    private static Replay ReplaySign19(bool native = true)
+    {
         const int A = ScriptHelper.ProgramALoad, B = ScriptHelper.ProgramBMap, C = ScriptHelper.ProgramCTick,
             F = ScriptHelper.ProgramFInteract;
-        const int record = 19, program = 129, pc = 1308;
+        const int record = 19, program = 129;
         const int one = 1 << 16, x = 70, startY = 320, z = 64;
         const int shortBudget = 7, extraBudget = 5, approachBudget = shortBudget + extraBudget, dialogueBudget = 600;
-        bool expectNative = Environment.GetEnvironmentVariable("ALUNDRA_MAP19_SIGN19_EXPECT_NATIVE") switch
-        {
-            "1" => true,
-            null or "0" => false,
-            _ => throw new InvalidOperationException("ALUNDRA_MAP19_SIGN19_EXPECT_NATIVE must be 0 or 1.")
-        };
-        var capturePath = Environment.GetEnvironmentVariable("ALUNDRA_MAP19_SIGN19_CAPTURE");
-        var frames = new List<JsonElement>();
+        var frames = new List<byte[]>();
         var export = DialogueTestAssets.FindExportRoot();
         var (document, _) = DialogueTestAssets.LoadExportedMap(export, 19);
-        Assert.Equal(pc, document.EventCodesFTable[program & 0x7f]);
-        Assert.Equal(new[] { 0x0d, 0x2b, 0, 0xff }, document.Codes[pc..(pc + 4)]);
+        Assert.Equal(SignPc, document.EventCodesFTable[program & 0x7f]);
+        Assert.Equal(new[] { 0x0d, 0x2b, 0, 0xff }, document.Codes[SignPc..(SignPc + 4)]);
 
         using var arc = new ArcRun(new ArcSpec("Map19-SouthSign19Extended", "Overworld", "Overworld 4,2-19", [],
             0, 0, 0, approachBudget + dialogueBudget + 3, RealController: true, Prefabs: true,
@@ -263,6 +282,11 @@ public sealed class Map19SignQualificationTests
             beforeInitialize: world =>
                 world.Game!.AssetContentManager.RegisterAssetLoader(typeof(TileSetData), new AssetLoader<TileSetData>()),
             exportRoot: export);
+        if (!native)
+        {
+            arc.ConfigureImmediateDialogueDispatch(native: false);
+        }
+
         var hero = arc.Hero;
         var sign = Assert.IsType<EntityScriptProxy>(arc.EntityByRecord(record));
         var block = Assert.IsType<EntityScriptProxy>(arc.EntityByRecord(21));
@@ -397,23 +421,6 @@ public sealed class Map19SignQualificationTests
         Assert.Equal((0u, 0u), (sign.CurrentDirection, sign.TargetDirection));
         Assert.Equal(serial + 1, director.OpenSerial);
 
-        ArcInstruction[] legacyTake =
-        [
-            new(12, F, pc, pc, 0x0d, EventTraceKind.Implemented),
-            new(12, F, pc, pc + 3, 0xff, EventTraceKind.End)
-        ];
-        var observedF = arc.Trace.Where(step => step.Slot == F).ToArray();
-        if (expectNative)
-        {
-            Assert.Empty(observedF);
-        }
-        else
-        {
-            Assert.Equal(legacyTake, observedF);
-        }
-        var trace = expectNative ? arc.Trace.ToArray() : arc.Trace.Where(step => !legacyTake.Contains(step)).ToArray();
-        Assert.Equal(523, trace.Length);
-        Assert.Equal(114, frames.Count);
         Assert.Empty(Roots(A));
         Assert.Equal(new[] { 128, 152, 176, 252, 256, 276, 300, 324, 368, 452, 468, 608, 988, 1044 }, Roots(B));
         Assert.Equal(new[] { 1188, 1220, 1252 }, Roots(C));
@@ -443,11 +450,7 @@ public sealed class Map19SignQualificationTests
                 step.Opcode == 0xbf ? ReadWord(step.Pc + 3) : -1)));
         Assert.Equal(audio, arc.Trace.Where(step => step.Kind == EventTraceKind.Degraded));
         Assert.Empty(arc.SkippedOrExceeded);
-
-        if (capturePath is not null)
-        {
-            File.WriteAllBytes(capturePath, JsonSerializer.SerializeToUtf8Bytes(new { Frames = frames, Trace = trace }));
-        }
+        return new Replay(arc.Trace.ToArray(), frames);
 
         int ReadWord(int index) => document.Codes[index] | (document.Codes[index + 1] << 8);
 
@@ -473,11 +476,11 @@ public sealed class Map19SignQualificationTests
             frames.Add(SampleFrame());
         }
 
-        JsonElement SampleFrame()
+        byte[] SampleFrame()
         {
             var motion = controller.LastContact;
             uint walkabilityMask = controller.Settings.WalkabilityMask;
-            return JsonSerializer.SerializeToElement(new
+            return JsonSerializer.SerializeToUtf8Bytes(new
             {
                 arc.Frame,
                 state.PlayerStats.Hp,
@@ -567,6 +570,8 @@ public sealed class Map19SignQualificationTests
             }
         }
     }
+
+    private sealed record Replay(ArcInstruction[] Trace, IReadOnlyList<byte[]> Frames);
 
     private static (double X0, double Y0, double Z0, double X1, double Y1, double Z1) Bounds(EntityScriptProxy entity)
     {

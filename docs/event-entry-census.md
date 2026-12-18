@@ -10217,9 +10217,12 @@ non prises ne sont pas couvertes par la comparaison.
 
 ### Rejouer le différentiel de 19/19
 
-À partir du test de T2.2.169, utiliser l'export autorisé en lecture
-seule. Les variables ci-dessous n'agissent que sur l'attente et la
-capture du test, jamais sur le dispatch de production.
+Cette procédure historique s'applique à `fa3df861`. Sur la branche
+actuelle, utiliser le [différentiel permanent de T2.2.170](#t22170--seul-le-f-du-panneau-19-de-la-carte-19-devient-natif).
+
+Sur `fa3df861`, utiliser l'export autorisé en lecture seule. Les
+variables ci-dessous n'agissent que sur l'attente et la capture du
+test, jamais sur le dispatch de production.
 
 ```powershell
 $export = 'D:\development\repo\alundra-casaengine-project-converter\alundra-project'
@@ -10267,6 +10270,67 @@ ou nouveau crochet de dispatch livré.
 
 **Recette en jeu en attente (🧪)** : accès depuis une vraie entrée,
 rendus audio et visuel, branches actives, revisite et sauvegarde.
+
+## T2.2.170 : seul le F du panneau 19 de la carte 19 devient natif
+
+Seul `19/Entities/19/F:129 @1308 → Shared_S043` rejoint le
+sélecteur (`0x2B`, mode 0 sans rotation). Le [recensement de T2.2.56](#t2256--seul-le-f-du-panneau-de-la-carte-4-devient-natif)
+donne **483 cartes lisibles**, sans diagnostic de compagnon ou de
+balayage, et **46 natifs sur 56**. Les **dix exclusions** sont
+exactement les tuples et opérandes de `ExportedEntryOutsideSharedMenuPortStaysInterpreted`.
+Seul 19/19 en sort ; 19/20, 10/116, 331/116 et 358/12 restent
+interprétés.
+
+[`Map19SignQualificationTests`](../Alundra.Tests/Arcs/Map19SignQualificationTests.cs)
+conserve le banc autonome des sept pas. Le second banc rejoue dans
+le même build la prise sud depuis `(70,320,64)` sans bottes, d'abord
+natif par défaut, puis legacy via `ArcRun.ConfigureImmediateDialogueDispatch(native: false)`
+avant le premier tick. Le test exige la paire legacy
+`0x0D @1308`, `0xFF @1311` au tick 12 et l'absence de tout F en
+natif. Après retrait de cette seule paire, il compare directement
+les **114 états** (échantillons 0–113) et les **523 instructions
+ordonnées**, sans variable de comparaison, fichier ni nouveau crochet.
+
+Les deux modes conservent le contact exclusif sur sable à `Y=311`
+sous le masque live `0x10041`, avec le bloc 21 hors trajectoire.
+Carré pose le latch et ouvre `Shared_S043_p0` à 13 sous `MenuOpen`,
+sans `MessageBox`. Les directions courante et cible restent à `0`,
+contre `0x01` vers le héros. La fermeture rend le contrôle à 111 ;
+le recul à 113 libère le contact et le latch. Aucun A, quatorze B,
+trois C, seul `G0x02BC` change au bilan, dix demandes audio
+dégradées ; ni autre F, naissance, effet de réservoir, écriture de
+cellule ou transition.
+
+Build solution et **333 tests ciblés** sur la sélection de T2.2.169,
+dont les deux bancs de 19/19, les permanents 10/99 et 331/99 et
+les dix exclusions exactes.
+
+**Recette en jeu en attente (🧪)** : accès depuis une vraie entrée,
+rendus audio et visuel, branches actives, revisite et sauvegarde.
+
+**Seul candidat suivant, borné statiquement et non rejoué :**
+`19/Entities/20/F:130 @1312 → Shared_S044` (`0D 2C 00 FF`).
+Le record est activé, F est sa seule racine et son préfabriqué est
+celui de 19/19. Ses coordonnées brutes `XPos=14`, `YPos=90`,
+`Height=4` donnent `(180,728,32)` avant ajustement runtime. Aucun
+des trois sites de naissance de la carte ne le cible. À l'est,
+le bloc transparent 26 est à `(228,760,160)` avant ajustement :
+son `C:154 @1252` porte le `0x8B @1277` qui cible le cœur 27,
+à `(228,744,96)` dans le record brut. Leurs volumes et verrous
+runtime ne sont pas établis.
+
+Une seule prise proposée : `(178,752,32)` sans bottes, au plus
+douze ticks Haut, arrêt au premier obstacle, verrou ou contact
+exclusif. Si les volumes se reportent depuis 19/19, affleurement à
+`Y=743` (9 px). En prenant `1.625 px/tick` comme borne **à vérifier**
+et non comme vitesse acquise, le balayage entier couvre
+`X=[168,189) × Y=[725.5,760) × Z=[32,64)`, colonne 7,
+rangées 45–47. Hauteur brute 2 et walkability `0x00` sur les
+trois cellules ; pente/propriété brutes `0x0C/0x10`, `0x04/0x10`
+et `0x04/0x00` du nord au sud. Vérifier avant le pad le sol
+effectif, le masque, la vitesse, le balayage et les volumes,
+dont le bloc 26 et toute naissance 27. Ne pas extrapoler le
+ralentissement de 19/19 ; aucune pose ni prise n'a été rejouée.
 
 ## Reproduire sans publier le rapport brut
 

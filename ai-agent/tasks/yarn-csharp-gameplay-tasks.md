@@ -1413,6 +1413,13 @@ Faire du `.yarn` la seule source d'auteur des dialogues et remplacer les événe
 - Retirer le tuple et reconstruire ; vérifier que seule la garde native forcée 19/19 échoue, puis repasser le banc autonome de sept pas, les différentiels existants et les 11 exclusions. Recette en jeu séparée ; un commit tests/docs sans production, crochet, port ni push.
 - Validation : les captures des deux builds concordent exactement sur 114 états et 523 instructions ordonnées après retrait de la seule paire F legacy au tick 12. Après retrait du tuple, la garde native forcée 19/19 échoue seule sur cette paire (333 réussites) ; les 334 tests passent avec l'attente legacy, dont le banc de sept pas, les permanents 10/99 et 331/99 et les 11 exclusions. [Différentiel et recette en jeu en attente](../../docs/event-entry-census.md#t22169--différentiel-natiflegacy-du-panneau-19-de-la-carte-19).
 
+#### 🧪 T2.2.170 — Activer seulement le panneau 19 de la carte 19
+
+- Départ `fa3df861`. Activer uniquement `19/Entities/19/F:129 @1308 → Shared_S043` (`0x2B`, mode 0 sans rotation), supprimer sa seule exclusion et recompter les 56 entrées résolues sur l'export en lecture seule.
+- Comparer les 114 états et 523 instructions ordonnées dans le même build, natif par défaut et contretémoin interprété. Masquer seulement les deux F du tick 12 après preuve exacte en legacy et de leur absence en natif.
+- Préserver le banc de sept pas, les différentiels existants et les dix autres exclusions. Build et tests ciblés, recette en jeu séparée et un commit sans push ; au plus une prochaine prise statique, sans rejeu ni autre port.
+- Validation : 114 états et 523 instructions ordonnées concordent après le seul masque `F @1308/@1311` au tick 12. Build et 333 tests ciblés réussis ; 483 cartes, 46/56 natifs et dix exclusions exactes dont 358/12. Seule une prise sud de 19/20 est bornée statiquement, sans rejeu ni port. [Recette en jeu en attente](../../docs/event-entry-census.md#t22170--seul-le-f-du-panneau-19-de-la-carte-19-devient-natif).
+
 ### ⏳ T2.3 — Porter les comportements IA restants par famille
 
 - Objectif : remplacer la part d'IA qui dépend encore des programmes PSX, sans réécrire les handlers natifs qui conviennent.
