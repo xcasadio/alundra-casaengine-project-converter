@@ -44,7 +44,7 @@ public static class NavigationWriter
     private const string RoleKey = "navigation.role";
     private const string DefaultWalkableKey = "navigation.defaultWalkable";
     private const string WalkableKey = "navigation.walkable";
-    private const string LayerName = "Navigation";
+    internal const string LayerName = "Navigation";
     private const string TileSetName = "Navigation";
     private const string DataRelativeDirectory = "Data";
 
@@ -52,6 +52,9 @@ public static class NavigationWriter
     // (shifted 8 bits) never intersects 0x40, so it is folded into the formula for fidelity with the
     // original mask expression even though it can never change the result (revised plan's own note).
     private const int WalkabilityMask = 0x40;
+
+    internal static int NavigationTile(int walkability, int groundProperty) =>
+        ((walkability | (groundProperty << 8)) & WalkabilityMask) == 0 ? 0 : 1;
 
     private const int TileSetTileWidth = 24;
     private const int TileSetTileHeight = 16;
@@ -222,12 +225,11 @@ public static class NavigationWriter
 
         for (var index = 0; index < cellMetadata.CellCount; index++)
         {
-            var maskedValue = (cellMetadata.Walkability[index] | (cellMetadata.GroundProperty[index] << 8)) & WalkabilityMask;
-            var isWalkable = maskedValue == 0;
-            tilesArray.Add(isWalkable ? 0 : 1);
+            var tileId = NavigationTile(cellMetadata.Walkability[index], cellMetadata.GroundProperty[index]);
+            tilesArray.Add(tileId);
             tileSourcesArray.Add(tileSetSourceIndex);
 
-            if (isWalkable)
+            if (tileId == 0)
             {
                 walkableCells++;
             }

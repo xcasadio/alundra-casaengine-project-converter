@@ -6,6 +6,11 @@ using AlundraEngine.Sound;
 using AlundraExtraction;
 using AlundraProjectGenerator;
 
+if (args.FirstOrDefault() is "--prepare-tiled-249" or "--reimport-tiled-249")
+{
+    return TiledAuthoring249.Run(args);
+}
+
 // The whole project is generated from the disc image (docs: ai-agent/tasks/project-generator-tasks.md, ADR-0139). The analyser
 // objects are read directly (no intermediate JSON, PNG or WAV file, not even in memory); the phases below are the converter's
 // Program.cs flow.

@@ -15,9 +15,9 @@ namespace AlundraCasaEngineProjectConverter.Writers;
 /// </summary>
 public static class CellMetadataWriter
 {
-    private const string CustomPropertyKey = "AlundraCells";
-    private const string WallPlacementsCustomPropertyKey = "AlundraWallPlacements";
-    private const string FloorPlacementsCustomPropertyKey = "AlundraFloorPlacements";
+    internal const string CustomPropertyKey = "AlundraCells";
+    internal const string WallPlacementsCustomPropertyKey = "AlundraWallPlacements";
+    internal const string FloorPlacementsCustomPropertyKey = "AlundraFloorPlacements";
 
     private static readonly JsonSerializerOptions SerializerOptions = new()
     {

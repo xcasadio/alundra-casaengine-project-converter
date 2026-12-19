@@ -1,0 +1,98 @@
+# Plan agent IA — Carte 249 éditable dans Tiled
+
+Suite du [pilote assets 249](assets-pilot-249.md), sur la même branche dédiée. Plan approuvé par l'auteur le 19/12/2026.
+
+## Objectif
+
+Sur Inoa intérieur, faire du document Tiled la source d'édition du terrain et des instances. Réimporter sans perdre de données, sans modifier le prefab partagé et sans demander de maintenir le `.tileMap` à la main.
+
+## État vérifié du dépôt (19/12/2026)
+
+- `git status --short --branch` : `xcasadio/assets-pilot-249`, arbre initial propre. Le commit `6ddc3eef` a ajouté le `.tsj` à la sortie du générateur direct.
+- Le [pilote](assets-pilot-249.md#phase-0--aller-retour) documente un import disque réel d'une copie de 249 avec un TSJ candidat ; son TMJ et son PNG associés correspondent à l'export par SHA-256. Il documente aussi la perte des cellules, des placements sol/mur, de la navigation et des 15 liens prefab.
+- `Alundra/Entities/Spawning/EntityRecordMapper.cs` et la phase prefab du pilote établissent que le spawn lit actuellement `XPos`/`YPos`, pas la position du marqueur. Les quatre cruches de 249 utilisent le même prefab.
+- Tiled prend en charge les [propriétés de tuiles et d'objets](https://doc.mapeditor.org/en/stable/manual/custom-properties/) et les [calques de tuiles dans le format JSON](https://doc.mapeditor.org/en/stable/reference/json-map-format/).
+
+## Décisions verrouillées
+
+| Réf | Décision |
+|---|---|
+| D1 | Pilote 249 et générateur direct uniquement ; pas de modification de l'export de référence ni de lecture du disque PS1. |
+| D2 | Le marqueur Tiled pilote X/Y des entités ; `Height` reste explicite. Le prefab contient les assets partagés, pas le placement de l'instance. |
+| D3 | Aucun lancement de Tiled, CasaEngine, éditeur ou jeu ; préparer la recette manuelle séparément. |
+| D4 | Autonomie dans le périmètre approuvé ; travail dans `xcasadio/assets-pilot-249`, sans push ni merge. |
+| D5 | Calques de terrain éditables dans Tiled, navigation dérivée et placements sol/mur conservés au réimport sans édition ni recalcul. |
+
+## Règles d'exécution pour l'agent
+
+- Un statut 🚧, un build et une validation ciblée par tâche ; un commit dédié et atomique au format `type(area): summary`, avec mise à jour de ce plan et de l'index si son état change. Jamais de tâche laissée 🚧.
+- Ne pas indexer de modifications préexistantes. Vérifier les consommateurs avant de fixer les conversions ; ne pas arrondir silencieusement une position impossible à représenter ou ignorer une donnée manquante.
+- Conserver le comportement de la chaîne historique et du pipeline ordinaire. N'effectuer aucun changement du moteur ou de ses pins dans ce plan : préférer un réimport dans le convertisseur s'appuyant sur l'importeur existant ; si cela s'avère insuffisant, documenter et bloquer le changement concerné.
+
+## Légende des statuts
+
+⏳ Todo · 🚧 In progress · 🧪 Needs testing · ✅ Done · ⚠️ Blocked
+
+## Validation globale
+
+- Compiler les projets de test du générateur et d'Alundra en Release si leurs chemins sont touchés. Exécuter `dotnet test alundra-project-generator.Tests\alundra-project-generator.Tests.csproj -c Release --filter "Category!=RealDisc&Category!=Generator"` et les tests ciblés de terrain/spawn dans `Alundra.Tests`.
+- Vérifier une copie isolée de 249 et des fixtures synthétiques permanentes sans assets extraits. Distinguer la compatibilité du TSJ candidat de sa provenance historique non établie.
+- Préparer une recette manuelle pour l'ouverture, l'édition et le réimport de la carte, puis le placement, le terrain, la caméra et l'audio en jeu ; ne pas l'exécuter.
+
+---
+
+## Phase 1 — Terrain
+
+### ✅ T1.1 — Publier et réimporter le terrain éditable
+
+- Objectif : rendre éditables par case hauteur, pente, surface et restrictions de passage, indépendamment du décor.
+- Sources : `alundra-project-generator/Writers/TileMapWriter.cs`, `NavigationWriter`, `Alundra/Cells`, mesures T1.1 du pilote.
+- Étapes :
+  1. Démontrer en fixture des calques techniques masquables, avec palettes de valeurs et références Tiled valides. Réutiliser les valeurs existantes sans réinterpréter leurs bits.
+  2. Réimporter ces calques via le convertisseur : reconstruire les cellules pour le champ de collision et dériver la navigation de base, sans assimiler celle-ci aux masques par entité.
+  3. Conserver séparément les placements existants sol/mur par le moyen minimal vérifié, sans les rendre éditables ni les recalculer. Signaler toute donnée de conservation manquante ; ne pas exiger une édition manuelle du `.tileMap` généré.
+- Validation : terrain identique sans édition, absence de calques techniques dans le rendu, pente modifiée prise en compte par le consommateur, navigation cohérente pour chaque masque vérifié, placements inchangés.
+- Commit : `feat(assets): round trip tiled terrain`
+- Livré : deux commandes opt-in sur une copie d'un projet déjà exporté. Le lecteur Tiled du moteur résout la palette et les quatre calques masqués. Le réimport met à jour les quatre colonnes et la navigation `0x40` dans le `.tileMap` existant, sans ajouter de couche au rendu ni recalculer les placements sol/mur.
+- Validation : build Release du générateur (deux avertissements préexistants), 119 tests générateur sans disque, dont cinq cas de terrain/navigation/conservation ; 19 tests `CellsCollisionFieldTests`. Le `.tileMap` de la copie de 249 comparé en JSON est identique sans édition. Le filtre Alundra plus large incluait un test non ciblé nécessitant l'export 389, absent de ce worktree ; il échoue explicitement sur cette entrée manquante. La mesure de pente réelle après réimport est en T3.1.
+
+---
+
+## Phase 2 — Instances
+
+### ⏳ T2.1 — Réimporter les placements et les liens prefab
+
+- Objectif : faire du marqueur la seule source d'édition X/Y sans perdre la référence prefab, la hauteur, l'identité et les autres propriétés de l'instance.
+- Sources : `EntityPrefabLinkWriter`, `Alundra/Entities/Spawning/EntityRecordMapper.cs`, `EntitySpawnFactory`, mesures T2.1 du pilote.
+- Étapes :
+  1. Publier une référence stable résolue au réimport, sans dupliquer les composants ou média du prefab dans Tiled.
+  2. Déduire la position logique du marqueur en vérifiant la conversion existante, le point d'ancrage et les positions représentables ; préserver la hauteur explicite. Refuser avec diagnostic une position ou une référence invalide.
+- Validation : deux instances restent indépendantes ; en déplacer une ne modifie ni l'autre ni le prefab ; le terrain et les placements restent intacts.
+- Commit : `feat(assets): round trip tiled prefab instances`
+
+---
+
+## Phase 3 — Preuve sur 249
+
+### ⏳ T3.1 — Valider la réimportation de la carte réelle
+
+- Objectif : prouver la chaîne intégrée sur une copie locale isolée, via le même chemin que les tests permanents.
+- Sources : bundle 249 de référence et TSJ candidat documenté dans le pilote.
+- Étapes :
+  1. Réimporter sans édition : comparer les 3 120 cellules, les placements sol/mur, la navigation et les 15 liens prefab.
+  2. Modifier une pente et déplacer une cruche à une position représentable. Vérifier le changement de collision à la cellule visée et le déplacement logique de la seule cruche modifiée, sans perte sur les autres données.
+  3. Documenter la commande reproductible, les résultats et la recette manuelle différée. Ne pas publier les assets sources.
+- Validation : identité sans édition, changements attendus et eux seuls pour l'édition contrôlée ; aucun lancement d'interface.
+- Commit : `test(assets): qualify map 249 authoring round trip`
+
+## Points ouverts
+
+| Réf | Sujet | Tâche concernée |
+|---|---|---|
+| O2 | Compatibilité et provenance du TSJ candidat distinctes ; la production directe depuis le disque est hors périmètre. | T3.1 |
+| O3 | Recette visuelle, caméra et audio différée. | T3.1 |
+
+## Hors périmètre
+
+- Déploiement sur les autres cartes, changement du moteur, du convertisseur historique ou du chantier Yarn.
+- Modification de l'export de référence, lecture du disque PS1, publication d'assets extraits ou lancement d'interface.

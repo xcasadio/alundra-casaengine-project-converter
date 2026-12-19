@@ -42,6 +42,21 @@ Exit codes (`Program.cs`, `CliOptions.cs`):
 A third positional argument is ignored without a message, as in the converter. A hand-made ISO image with an invalid
 record can still stop the program on an unhandled exception instead of a refusal (open point O3 of the plan).
 
+### Opt-in: edit the terrain of map 249 in Tiled
+
+On a **copy** of an already generated project containing Inoa (inner)-249 and its terrain, navigation and
+graphic tileset, run `alundra-project-generator --prepare-tiled-249 <copiedProjectDir>`. This adds four hidden
+tile layers to the map's `.tmj` and a sibling numbered palette. Show the layer you want to edit and paint
+one value tile per cell (height, slope, surface or walkability). Numbers are the original raw bytes; the
+pilot does not change their interpretation. Save the finite orthogonal map as JSON with uncompressed
+tile arrays, leaving the baked graphic planes unchanged.
+
+Run `alundra-project-generator --reimport-tiled-249 <copiedProjectDir>` to update the existing `.tileMap`.
+Keep that asset in the copy: it is also the source of the non-editable cell metadata and baked wall/floor
+placements. Reimport leaves those placements unchanged, strips the authoring layers from runtime output,
+and derives the collision-only navigation grid from base mask `0x40`, not from any entity-specific mask.
+Neither command reads a disc image or changes the ordinary generation pipeline.
+
 ## Inputs
 
 - The disc image. Nine files are read from it, through `PsxDiscImage`, as user data (`FrenchDisc.Read`):
