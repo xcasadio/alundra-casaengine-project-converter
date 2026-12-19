@@ -18,6 +18,8 @@ public static partial class TiledAuthoring249
     private const int TileHeight = 16;
     private const int PaletteColumns = 16;
     private const int PaletteSize = 256;
+    private const string GraphicSource = "map_249_tileset.tsj";
+    private const string GraphicImage = "map_249_tileset.png";
     private const string PaletteName = "map_249_terrain";
     private const string PaletteSource = PaletteName + ".tsj";
     private const string PaletteImage = PaletteName + ".png";
@@ -66,8 +68,8 @@ public static partial class TiledAuthoring249
         if (tilesets.Count != 1 || TerrainLayers.Any(field => layers.Any(layer => (string?)layer["name"] == field.Layer)))
             throw new InvalidDataException("Preparation requires the original TMJ, with one graphic tileset and no terrain layers.");
 
-        var imported = Import(tmjPath, asset);
-        VerifyDecor(imported.Layers, asset);
+        var imported = Import(tmjPath, map, asset);
+        ApplyDecor(imported, asset, preparing: true);
         var firstGid = checked(imported.Tileset.FirstGid + imported.Tileset.TileCount);
         tilesets.Add(new JObject { ["firstgid"] = firstGid, ["source"] = PaletteSource });
         var nextLayerId = Math.Max((int?)map["nextlayerid"] ?? 1, layers.Max(layer => (int)layer["id"]!) + 1);
@@ -100,11 +102,11 @@ public static partial class TiledAuthoring249
         var tmjPath = MapPath(projectDirectory);
         var (asset, properties, cells) = ReadAsset(tmjPath);
         var map = ReadJson(tmjPath);
-        var imported = Import(tmjPath, asset);
         var tilesets = RequiredArray(map, "tilesets");
         if (tilesets.Count != 2 || (string?)tilesets[1]!["source"] != PaletteSource)
             throw new InvalidDataException($"Expected the original graphic tileset and the '{PaletteSource}' terrain palette.");
 
+        var imported = Import(tmjPath, map, asset);
         var palette = imported.Tilesets[1];
         var tileCount = imported.Width * imported.Height;
         var layers = RequiredArray(map, "layers");
@@ -133,7 +135,7 @@ public static partial class TiledAuthoring249
             cells[field] = new JArray(values);
         }
 
-        VerifyDecor(imported.Layers.Where(layer => !TerrainLayers.Any(field => field.Layer == layer.Name)), asset);
+        ApplyDecor(imported, asset, preparing: false);
         var navigation = Named(RequiredArray(asset, "layers"), NavigationWriter.LayerName);
         var walkability = ReadValues(cells, "walkability", tileCount);
         var surface = ReadValues(cells, "ground_property", tileCount);
@@ -206,15 +208,40 @@ public static partial class TiledAuthoring249
         return values;
     }
 
-    private static TiledMapImportDocument Import(string tmjPath, JObject asset)
+    private static TiledMapImportDocument Import(string tmjPath, JObject map, JObject asset)
     {
+        if ((string?)RequiredArray(map, "tilesets")[0]?["source"] != GraphicSource)
+            throw new InvalidDataException($"Expected the original graphic tileset '{GraphicSource}'.");
+
+        var width = (int?)asset["map_size"]?["w"];
+        var height = (int?)asset["map_size"]?["h"];
+        foreach (var raw in RequiredArray(map, "layers").OfType<JObject>().Where(layer =>
+                     (string?)layer["type"] == "tilelayer" && !TerrainLayers.Any(field => field.Layer == (string?)layer["name"])))
+        {
+            var name = (string?)raw["name"];
+            if ((int?)raw["width"] != width || (int?)raw["height"] != height ||
+                new[] { "x", "y", "offsetx", "offsety" }.Any(key => ((decimal?)raw[key] ?? 0) != 0) ||
+                ((bool?)raw["visible"] ?? true) != true || ((decimal?)raw["opacity"] ?? 1) != 1)
+                throw new InvalidDataException($"Graphic layer '{name}' must remain visible, full-size and at the map origin.");
+
+            var gids = RequiredArray(raw, "data");
+            for (var i = 0; i < gids.Count; i++)
+            {
+                if (gids[i].Type != JTokenType.Integer || (long)gids[i] is < 0 or > 0x0FFFFFFF)
+                    throw new InvalidDataException(
+                        $"Graphic layer '{name}', cell {i}: expected an integer GID without flip/rotation flags.");
+            }
+        }
+
         var imported = new TiledMapImporter().Import(tmjPath);
         if (imported.Warnings.Count != 0)
             throw new InvalidDataException(string.Join("; ", imported.Warnings));
         if (imported.CustomProperties.GetValueOrDefault("MapIndex") != MapIndex.ToString(CultureInfo.InvariantCulture) ||
-            imported.Width != (int?)asset["map_size"]?["w"] || imported.Height != (int?)asset["map_size"]?["h"] ||
+            imported.Width != width || imported.Height != height ||
             imported.TileWidth != TileWidth || imported.TileHeight != TileHeight)
             throw new InvalidDataException("The TMJ map index or dimensions do not match the baked map 249.");
+        if (imported.Tileset.ImageFilePath != Path.Combine(Path.GetDirectoryName(tmjPath)!, GraphicImage))
+            throw new InvalidDataException($"Expected the original graphic image '{GraphicImage}'.");
         foreach (var tileset in imported.Tilesets)
         {
             if (!File.Exists(tileset.ImageFilePath))
@@ -223,17 +250,29 @@ public static partial class TiledAuthoring249
         return imported;
     }
 
-    private static void VerifyDecor(IEnumerable<TiledTileLayer> imported, JObject asset)
+    private static void ApplyDecor(TiledMapImportDocument imported, JObject asset, bool preparing)
     {
-        var layers = imported.ToArray();
+        var layers = imported.Layers.Where(layer => !TerrainLayers.Any(field => field.Layer == layer.Name)).ToArray();
         var baked = RequiredArray(asset, "layers").OfType<JObject>()
             .Where(layer => (string?)layer["name"] != NavigationWriter.LayerName).ToArray();
-        if (!layers.Select(layer => layer.Name).SequenceEqual(baked.Select(layer => (string?)layer["name"])) ||
-            layers.Where((layer, i) => !layer.Tiles.SequenceEqual(RequiredArray(baked[i], "tiles").Values<int>()) ||
-                layer.TileSourceIndices.Any(source => source != 0) ||
-                !layer.TileFlags.Select(flag => (int)flag).SequenceEqual(
-                    (baked[i]["tile_flags"] as JArray)?.Values<int>() ?? Enumerable.Repeat(0, layer.Tiles.Count))).Any())
-            throw new InvalidDataException("This pilot does not edit the baked graphic planes; restore the original decor.");
+        if (!layers.Select(layer => layer.Name).SequenceEqual(baked.Select(layer => (string?)layer["name"])))
+            throw new InvalidDataException("Graphic layers must match the baked layer names and order.");
+
+        for (var i = 0; i < layers.Length; i++)
+        {
+            var layer = layers[i];
+            var original = VerifyColumn(baked[i], "tiles", layer.Tiles.Count);
+            if (layer.TileSourceIndices.Any(source => source != 0) || layer.TileFlags.Any(flag => flag != TileCellFlags.None) ||
+                new[] { "tile_sources", "tile_flags" }.Any(key => baked[i][key] != null &&
+                    VerifyColumn(baked[i], key, layer.Tiles.Count).Values<int>().Any(value => value != 0)))
+                throw new InvalidDataException($"Graphic layer '{layer.Name}' requires untransformed tiles from the original graphic tileset.");
+
+            if (layer.Tiles.SequenceEqual(original.Values<int>()))
+                continue;
+            if (preparing)
+                throw new InvalidDataException($"Graphic layer '{layer.Name}' differs from the baked map; prepare the original TMJ.");
+            baked[i]["tiles"] = new JArray(layer.Tiles);
+        }
     }
 
     private static void WritePalette(string directory)

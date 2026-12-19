@@ -92,6 +92,24 @@ public sealed class TiledAuthoring249QualificationTests(ITestOutputHelper output
             var unchangedMap = LoadMap(unchanged);
             var originalField = VerifyNavigation(unchangedMap, tilesets);
 
+            var decor = Read(tmjPath);
+            var decorData = Named(decor["layers"]!, "Render_0")["data"]!;
+            Assert.Equal(14, (int)decorData[0]!);
+            decorData[0] = 1;
+            File.WriteAllText(tmjPath, decor.ToString());
+            await RunGenerator(generator, "--reimport-tiled-249", root);
+            var expectedDecor = (JObject)original.DeepClone();
+            var expectedTiles = Named(expectedDecor["layers"]!, "Render_0")["tiles"]!;
+            Assert.Equal(13, (int)expectedTiles[0]!);
+            expectedTiles[0] = 0;
+            var changedDecor = Read(tileMapPath);
+            Assert.True(JToken.DeepEquals(expectedDecor, changedDecor), "Output changed beyond Render_0 at (0,0).");
+            Assert.Equal(0, LoadMap(changedDecor).Layers.Single(layer => layer.Name == "Render_0").tiles[0]);
+            decorData[0] = 14;
+            File.WriteAllText(tmjPath, decor.ToString());
+            await RunGenerator(generator, "--reimport-tiled-249", root);
+            Assert.True(JToken.DeepEquals(original, Read(tileMapPath)), "Reverting the decor did not restore the full tileMap.");
+
             var edited = Read(tmjPath);
             var slope = Named(edited["layers"]!, "Terrain Slope")["data"]!;
             var firstGid = (int)edited["tilesets"]!.Single(set => (string?)set["source"] == "map_249_terrain.tsj")["firstgid"]!;
@@ -145,6 +163,7 @@ public sealed class TiledAuthoring249QualificationTests(ITestOutputHelper output
             Assert.Equal(tsjHash, Hash(candidateTsj));
 
             output.WriteLine("Unedited: full tileMap identity; 3120 cells, 964 walls, 1291 floors, 15 prefab links.");
+            output.WriteLine("Decor only: Render_0 (0,0), GID 14 -> 1, runtime tile 13 -> 0; reverting restores full tileMap identity.");
             output.WriteLine("Edited: slope (11,21) 6 -> 7, sampled heights (48,33) -> (33,48); 530 base blocks, 585 ClassB blocks.");
             output.WriteLine("Cruche 19 moved (252,392) -> (264,400) with Height=2; cruche 20 and prefab unchanged.");
 

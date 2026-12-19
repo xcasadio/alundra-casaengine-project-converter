@@ -12,6 +12,47 @@ namespace AlundraProjectGenerator.Tests;
 public sealed class TiledAuthoring249Tests
 {
     [Fact]
+    public void Decor_replaces_erases_and_fills_cells_without_changing_other_tilemap_data()
+    {
+        using var project = new PilotProject();
+        var expected = project.ReadTileMap();
+        TiledAuthoring249.Prepare(project.Root);
+        var tmj = project.ReadTmj();
+        project.EditTerrain(tmj, "Render_0", 0, 2);
+        project.EditTerrain(tmj, "Render_0", 1, 2);
+        project.EditTerrain(tmj, "Render_0", 2, 0);
+        project.SaveTmj(tmj);
+
+        TiledAuthoring249.Reimport(project.Root);
+
+        expected["layers"]![0]!["tiles"] = new JArray(1, 1, -1, 0);
+        Assert.True(JToken.DeepEquals(expected, project.ReadTileMap()));
+    }
+
+    [Theory]
+    [InlineData("gid", 3L)]
+    [InlineData("gid", 259L)]
+    [InlineData("gid", 0x80000001L)]
+    [InlineData("gid", 0x20000000L)]
+    [InlineData("offsetx", 24L)]
+    public void Unsupported_decor_edit_does_not_write_the_tilemap(string field, long value)
+    {
+        using var project = new PilotProject();
+        TiledAuthoring249.Prepare(project.Root);
+        var tmj = project.ReadTmj();
+        var layer = tmj["layers"]![0]!;
+        if (field == "gid")
+            layer["data"]![0] = value;
+        else
+            layer[field] = value;
+        project.SaveTmj(tmj);
+        var before = File.ReadAllBytes(project.TileMapPath);
+
+        Assert.Throws<InvalidDataException>(() => TiledAuthoring249.Reimport(project.Root));
+        Assert.Equal(before, File.ReadAllBytes(project.TileMapPath));
+    }
+
+    [Fact]
     public void Terrain_palette_round_trips_without_render_layers_and_rederives_base_navigation()
     {
         using var project = new PilotProject();
@@ -202,15 +243,15 @@ public sealed class TiledAuthoring249Tests
         {
             var directory = Path.GetDirectoryName(TmjPath)!;
             Directory.CreateDirectory(directory);
-            File.WriteAllText(Path.Combine(directory, "decor.tsj"), """
-                {"type":"tileset","name":"decor","tilewidth":24,"tileheight":16,"columns":1,"tilecount":1,
-                 "image":"decor.png","imagewidth":24,"imageheight":16}
+            File.WriteAllText(Path.Combine(directory, "map_249_tileset.tsj"), """
+                {"type":"tileset","name":"decor","tilewidth":24,"tileheight":16,"columns":2,"tilecount":2,
+                 "image":"map_249_tileset.png","imagewidth":48,"imageheight":16}
                 """);
-            using (var bitmap = new System.Drawing.Bitmap(24, 16))
-                bitmap.Save(Path.Combine(directory, "decor.png"), System.Drawing.Imaging.ImageFormat.Png);
+            using (var bitmap = new System.Drawing.Bitmap(48, 16))
+                bitmap.Save(Path.Combine(directory, "map_249_tileset.png"), System.Drawing.Imaging.ImageFormat.Png);
             File.WriteAllText(TmjPath, """
                 {"type":"map","orientation":"orthogonal","width":4,"height":1,"tilewidth":24,"tileheight":16,
-                 "tilesets":[{"firstgid":1,"source":"decor.tsj"}],
+                 "tilesets":[{"firstgid":1,"source":"map_249_tileset.tsj"}],
                  "properties":[{"name":"MapIndex","type":"int","value":249}],
                  "layers":[{"id":1,"name":"Render_0","type":"tilelayer","width":4,"height":1,"data":[1,0,1,1]},
                     {"id":2,"name":"Entities","type":"objectgroup","objects":[
