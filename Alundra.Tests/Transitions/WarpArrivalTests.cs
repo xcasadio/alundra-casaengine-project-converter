@@ -284,6 +284,13 @@ public sealed class WarpArrivalTests : IDisposable
         list.Add(controller);
     }
 
+    private static void AddPlayerStart(World world, Vector3 position)
+    {
+        var start = new PlayerStartComponent();
+        start.LocalTransform.Position = position;
+        world.Entities.Add(new Entity { RootComponent = start });
+    }
+
     /// <summary>Portal 0 of map 389 (§1.1.c/§1.1.d): mono-cell (18,38), destination 390 tile (10,40),
     /// arrival direction index 1 -&gt; <c>AnimationTables.CardinalDirectionTable[1] == 0x10</c>.</summary>
     private static PortalRecord Map389Portal0(int transitionEffectId = 0) => new()
@@ -376,7 +383,7 @@ public sealed class WarpArrivalTests : IDisposable
     // -----------------------------------------------------------------------------------------------
 
     [Fact]
-    public void AdoptPlayerPawn_WithPendingArrival_ConsumesRecord_ClampsToGround_AndClearsHasPendingArrival()
+    public void AdoptPlayerPawn_WithPendingArrival_OverridesPlayerStart_ClampsToGround_AndClearsHasPendingArrival()
     {
         ArmPendingArrival();
         Assert.True(WarpDirector.Instance.HasPendingArrival);
@@ -384,6 +391,7 @@ public sealed class WarpArrivalTests : IDisposable
         var world = BuildRealMap390World();
         var (heroEntity, _) = BuildHeroPawnEntity(world);
         RegisterPlayerController(world, heroEntity);
+        AddPlayerStart(world, new Vector3(324, 376, 16));
 
         var proxy = new WorldProxy();
 
@@ -457,17 +465,21 @@ public sealed class WarpArrivalTests : IDisposable
     }
 
     // -----------------------------------------------------------------------------------------------
-    // [R9]: map entry with NO prior departure falls back to the New Game constants, not a stale record.
+    // [R9]: without a pending arrival the authored start wins, with the New Game constants as fallback.
     // -----------------------------------------------------------------------------------------------
 
-    [Fact]
-    public void AdoptPlayerPawn_WithNoPendingArrival_FallsBackToNewGameConstants()
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void AdoptPlayerPawn_WithNoPendingArrival_PrefersPlayerStartOverNewGameConstants(bool hasPlayerStart)
     {
         Assert.False(WarpDirector.Instance.HasPendingArrival); // fresh session, ResetForTests above.
 
         var world = BuildRealMap390World();
         var (heroEntity, _) = BuildHeroPawnEntity(world);
         RegisterPlayerController(world, heroEntity);
+        if (hasPlayerStart)
+            AddPlayerStart(world, new Vector3(324.5f, 376.25f, 256));
 
         var proxy = new WorldProxy();
         var previousProjectPath = EngineEnvironment.ProjectPath;
@@ -483,11 +495,45 @@ public sealed class WarpArrivalTests : IDisposable
 
         var hero = Assert.IsType<EntityScriptProxy>(heroEntity.GameplayProxy);
 
-        Assert.Equal((GameState.CameraTileX * 24 + 12) << 16, hero.PosX);
-        Assert.Equal((GameState.CameraTileY * 16 + 8) << 16, hero.PosY);
+        Assert.Equal(hasPlayerStart ? (324 << 16) + 32768 : (GameState.CameraTileX * 24 + 12) << 16, hero.PosX);
+        Assert.Equal(hasPlayerStart ? (376 << 16) + 16384 : (GameState.CameraTileY * 16 + 8) << 16, hero.PosY);
+        if (hasPlayerStart)
+            Assert.Equal(256 << 16, hero.PosZ);
         Assert.Equal(GameState.ResetAnimationId, hero.TargetAnimationId);
         Assert.Equal(GameState.ResetDirectionId, hero.TargetDirection);
         Assert.False(WarpDirector.Instance.HasPendingArrival);
+    }
+
+    [Fact]
+    public void AdoptPlayerPawn_WithCanonicalMap389PlayerStart_PreservesNewGamePose()
+    {
+        var (world, _) = WorldProxyGlobalFreezeTests.BuildRealMap389World();
+        var (heroEntity, hero) = BuildHeroPawnEntity(world);
+        RegisterPlayerController(world, heroEntity);
+
+        var projectRoot = FindProjectRoot();
+        var worldPath = Path.Combine(projectRoot, "Maps", "The Klark", world.Name, world.Name + ".world");
+        var scene = JObject.Parse(File.ReadAllText(worldPath));
+        var authoredStart = scene["entity_references"]!.Select(entry => entry["entity"]?["root_component"])
+            .OfType<JObject>().Single(component => (string?)component["type"] == nameof(PlayerStartComponent));
+        var start = new PlayerStartComponent();
+        start.Load(authoredStart);
+        world.Entities.Add(new Entity { RootComponent = start });
+
+        var previousProjectPath = EngineEnvironment.ProjectPath;
+        EngineEnvironment.ProjectPath = projectRoot;
+        try
+        {
+            new WorldProxy().InitializeWithWorld(world);
+        }
+        finally
+        {
+            EngineEnvironment.ProjectPath = previousProjectPath;
+        }
+
+        Assert.Equal((804 << 16, 952 << 16, 0), (hero.PosX, hero.PosY, hero.PosZ));
+        Assert.Equal(GameState.ResetAnimationId, hero.TargetAnimationId);
+        Assert.Equal(GameState.ResetDirectionId, hero.TargetDirection);
     }
 
     /// <summary>Mutation "retomber sur les constantes New Game alors qu'un enregistrement existe": with a

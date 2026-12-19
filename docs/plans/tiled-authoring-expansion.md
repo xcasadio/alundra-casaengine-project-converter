@@ -1,0 +1,91 @@
+# Plan agent IA — Premier lot d'extension Tiled
+
+Suite de la [recette du décor sur 249 et 5](tiled-decor-and-generator.md), sur la branche pilote. Plan approuvé par l'auteur le 19/12/2026.
+
+## Objectif
+
+Stabiliser le démarrage de recette et la vérification des palettes, étendre l'édition aux cartes qualifiées du premier lot, puis établir une règle reproductible pour les lots suivants.
+
+## État vérifié du dépôt (19/12/2026)
+
+- `git log -1` : `946ad533` sur `xcasadio/assets-pilot-249`. `Writers/TiledAuthoring.cs:16` limite les commandes à 5 et 249.
+- Le correctif de `PlayerStart` et son test existent dans les modifications locales de `Alundra/Maps/WorldProxy.cs` et `Alundra.Tests/Transitions/WarpArrivalTests.cs`. Les notes de recette dans `docs/plans/tiled-authoring-249.md` et `docs/plans/tiled-decor-and-generator.md`, et leurs lignes d'index, sont également modifiées localement.
+- `alundra-project-generator/AssetVerifier.cs` renseigne `Verify.TilemapPngsMissingWrapper`. Le rapport de recette de la génération réelle de 249 attribue une occurrence au PNG de palette technique.
+- L'inventaire local `recette-decor-5-249/inventaire-cartes.csv` couvre 483 cartes. Les lignes 324, 112 et 479 donnent respectivement zéro placement protégé ; 2 508 cases occupées éditables ; 4 398 cases protégées et zéro case occupée éditable.
+
+## Décisions verrouillées
+
+| Réf | Décision |
+|---|---|
+| D1 | Stabiliser d'abord, vérifier le lot de trois cartes ensuite, puis documenter et préparer l'extension par lots à partir de l'inventaire. Ne pas activer les 483 cartes en masse. |
+| D2 | Les placements sol/mur restent protégés. La palette Tiled est un asset d'édition, pas une texture runtime à cataloguer. |
+| D3 | Les recettes sont faites dans des copies isolées avec captures ciblées locales ; ni l'export de référence ni la copie de recette utilisateur ne sont modifiés. |
+| D4 | Audio, convertisseur historique, moteur et pins hors périmètre. Pas de push ni fusion. |
+
+## Règles d'exécution pour l'agent
+
+- Un statut 🚧, un build et une validation ciblée par tâche ; un commit atomique `type(area): summary` avec trailer Copilot et mise à jour du plan.
+- Intégrer uniquement le correctif de départ local et son test en T1.1. Ne pas indexer les notes de recette existantes ni leurs modifications d'index ; indexer uniquement la nouvelle ligne de ce plan.
+- Ne garder dans la liste CLI que les cartes effectivement qualifiées ; bloquer avec preuve lorsqu'un prérequis réel manque.
+
+## Légende des statuts
+
+⏳ Todo · 🚧 In progress · 🧪 Needs testing · ✅ Done · ⚠️ Blocked
+
+## Validation globale
+
+- Builds Release d'Alundra et du générateur ; suites générateur sans disque, régressions de départ et qualifications des cartes.
+- Sans édition : `.tileMap` identique. Avec édition : seule la cellule visée change. Une retouche protégée échoue et laisse le fichier original intact.
+- Captures avant/après au même cadrage pour chaque nouvelle carte ; aucune diffusion d'assets ou de captures hors de la machine.
+
+## Phase 1 — Stabilisation
+
+### ✅ T1.1 — Intégrer le démarrage direct
+
+- Objectif : utiliser le `PlayerStart` de la carte si aucun portail ou chargement ne fournit une arrivée.
+- Sources : correctif local de `WorldProxy` et `WarpArrivalTests`, utilisé pour les recettes.
+- Étapes : vérifier et intégrer ce correctif ; consolider les cas de départ normal, de repli et de priorité à l'arrivée.
+- Validation : départ dans une carte non initiale, nouvelle partie et arrivée explicite sans régression.
+- Commit : `fix(gameplay): respect the authored player start`
+- Résultat : `dotnet build Alundra.Tests/Alundra.Tests.csproj -c Release --no-restore` réussi (62 avertissements, zéro erreur). `dotnet vstest tests/Alundra.Tests.dll --TestCaseFilter:"FullyQualifiedName~WarpArrivalTests|FullyQualifiedName~WorldProxyGlobalFreezeTests"` sur copie de l'export : 11/11. Le départ réel de 389 reste `(804,952,0)`, le départ de 390 suit le `PlayerStart` fractionnaire ou les constantes en son absence, et le portail 389 → 390 prend le dessus sur un `PlayerStart` divergent.
+
+### ⏳ T1.2 — Distinguer la palette d'édition des textures runtime
+
+- Objectif : ne plus signaler l'absence de wrapper pour le vrai PNG de palette, sans masquer les PNG runtime orphelins.
+- Sources : `AssetVerifier.cs`, `Writers/TiledAuthoring.Generation.cs`, export phase 3 de 249.
+- Étapes : vérifier la référence TMJ/TSJ et le rôle de la palette avant l'exemption ; tester le cas légitime et les PNG runtime ou ressemblants non exemptés.
+- Validation : compteur palette corrigé, autres diagnostics préservés ; vérifier le chemin réel du vérificateur sur une recette disponible ou indiquer précisément la limite de preuve.
+- Commit : `fix(assets): exclude verified Tiled palettes from runtime wrapper checks`
+
+## Phase 2 — Premier lot
+
+### ⏳ T2.1 — Qualifier 324, 112 et 479
+
+- Objectif : couvrir une carte sans placements, un remplacement de tuile occupée, et une carte dense où seules les cases libres sont éditables.
+- Sources : exports locaux et inventaire précédent ; recette et preuves pour 249 et 5 comme référence.
+- Étapes :
+  1. Vérifier les bundles ; comparer un réimport sans édition et une retouche en jeu sur chaque copie.
+  2. Pour les cartes avec placements, tenter une retouche protégée et vérifier l'absence d'écriture.
+  3. Ajouter au flux opt-in uniquement les cartes dont les contrôles passent. Préserver les commandes et comportements des deux cartes précédentes.
+- Validation : preuves headless permanentes, captures avant/après et périmètre des contrôles explicite.
+- Commit : `feat(assets): qualify the first Tiled map expansion batch`
+
+## Phase 3 — Extension par lots
+
+### ⏳ T3.1 — Classer les cartes restantes et définir le seuil de promotion
+
+- Objectif : transformer l'inventaire en lots ordonnés et rendre la promotion d'une carte vérifiable.
+- Sources : inventaire local et résultats du premier lot.
+- Étapes : distinguer les cartes qualifiées, les cartes à remplacement possible et les cartes limitées aux cases vides non protégées ; préparer des lots représentatifs avec contrôle minimum et critère d'arrêt.
+- Validation : 483 IDs uniques et couverture sans double comptage ; distinguer inventaire statique, qualification et activation CLI. Aucun lot non qualifié ne devient éditable.
+- Commit : `docs(assets): define staged Tiled map qualification`
+
+## Points ouverts
+
+| Réf | Sujet | Tâche concernée |
+|---|---|---|
+| O1 | Les chiffres statiques de 324, 112 et 479 doivent être vérifiés au réimport et en jeu avant activation. | T2.1 |
+
+## Hors périmètre
+
+- Modification des placements protégés, de l'audio ou du moteur ; reconversion ou activation globale.

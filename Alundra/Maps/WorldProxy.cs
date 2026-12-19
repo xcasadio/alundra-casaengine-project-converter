@@ -2091,10 +2091,8 @@ public class WorldProxy : GameplayProxy, IEntityWorldContext, IScriptHost
     /// entity), <c>Flags</c>/<c>SpriteProgramIndexes</c>/<c>AnimSetsByAnim</c> from the hero's own
     /// sprite-records.json header when the catalog has one for it.
     ///
-    /// Deviation note: the engine already positioned the pawn's transform at the <c>PlayerStart</c>
-    /// component (logical pose (804, 952, 0) on map 389, equal to <c>ResolveLogicalPosition</c> of this same
-    /// New Game tile) - this method's own <see cref="EntitySpawnFactory.ResolveLogicalPosition"/> call below OVERWRITES that
-    /// with the logical position instead, which is harmless (same result) but makes explicit that
+    /// With no pending arrival, the authored <c>PlayerStart</c> supplies the initial pose
+    /// (logical pose (804, 952, 0) on map 389). The logical state is also initialized from it because
     /// <c>EntityScriptProxy</c>'s logical PosX/PosY/PosZ, not the engine's PlayerStart transform, is
     /// the field this proxy's own <see cref="FrameSyncPasses.SyncTransform"/> re-derives from every frame going forward
     /// (decision D2's "logical state wins" rule).
@@ -2111,9 +2109,9 @@ public class WorldProxy : GameplayProxy, IEntityWorldContext, IScriptHost
     /// observable effect on E2's own ported <see cref="PlayerManager.MovePlayer"/> subset. No
     /// camera-follow yet (E5).
     ///
-    /// <b>T5 (docs/plan-transitions-carte.md §3 T5, D-T-4)</b>: the New Game constants quoted above are
-    /// now only the FALLBACK. When <see cref="WarpDirector.Instance"/> holds a pending arrival -
-    /// this world is the destination of a warp, not a fresh New Game/Continue load - the position,
+    /// <b>T5 (docs/plan-transitions-carte.md §3 T5, D-T-4)</b>: the New Game coordinates are used only
+    /// when neither an arrival nor an authored start exists. When <see cref="WarpDirector.Instance"/> holds a pending arrival -
+    /// this world is the destination of a warp, not a direct start - the position,
     /// animation id and direction id below come from <see cref="WarpDirector.ConsumeArrivalRecord"/>
     /// instead, which ALSO clears <see cref="WarpDirector.HasPendingArrival"/> ([R9]: the record is
     /// session-scoped and would otherwise still read as "pending" on the NEXT map entry, warp or not).
@@ -2172,7 +2170,7 @@ public class WorldProxy : GameplayProxy, IEntityWorldContext, IScriptHost
         // T5 (D-T-4, [R9]): consume the warp director's pending arrival record, if this map entry is the
         // destination of a warp - clears WarpDirector.HasPendingArrival on the way out, so a LATER,
         // non-warp map entry never reads this same stale record (see WarpDirector.ConsumeArrivalRecord's
-        // own doc). Null falls back to the New Game constants exactly as before this slice.
+        // own doc).
         var arrivalRecord = WarpDirector.Instance.ConsumeArrivalRecord();
 
         // E13.c S3 (docs/plan-e13c-icones-hud.md): "no pending arrival" is the New Game - the only other
@@ -2186,9 +2184,21 @@ public class WorldProxy : GameplayProxy, IEntityWorldContext, IScriptHost
             PlayerManager.InitializeNewGameInventory(GameState, ItemTables);
         }
 
-        proxy.PosX = arrivalRecord?.PosX ?? (GameState.CameraTileX * TileWidth + TileWidth / 2) << 16;
-        proxy.PosY = arrivalRecord?.PosY ?? (GameState.CameraTileY * TileHeight + TileHeight / 2) << 16;
-        proxy.PosZ = arrivalRecord?.PosZ ?? 0;
+        if (arrivalRecord is { } arrival)
+        {
+            (proxy.PosX, proxy.PosY, proxy.PosZ) = (arrival.PosX, arrival.PosY, arrival.PosZ);
+        }
+        else
+        {
+            var start = world.Entities.Select(candidate => candidate.GetComponent<PlayerStartComponent>())
+                .FirstOrDefault(component => component?.PlayerIndex == playerController.PlayerIndex);
+            var position = start?.LocalTransform.Position ?? new Vector3(
+                GameState.CameraTileX * TileWidth + TileWidth / 2,
+                GameState.CameraTileY * TileHeight + TileHeight / 2, 0);
+            proxy.PosX = (int)Math.Round(position.X * 65536.0);
+            proxy.PosY = (int)Math.Round(position.Y * 65536.0);
+            proxy.PosZ = (int)Math.Round(position.Z * 65536.0);
+        }
         // E3.d: raises PosZ onto the actual cell height under the spawn tile before anything else reads it
         // - port of EntityManager.cs:127-136's own spawn-time ground clamp (see
         // EntityScriptProxy.ClampToGround's own doc). A no-op without a controller/collision
@@ -2324,8 +2334,7 @@ public class WorldProxy : GameplayProxy, IEntityWorldContext, IScriptHost
 
         EntitySpawnFactory.SubscribeAnimationEndBridge(entity);
 
-        // Overwrites the engine's own PlayerStart-derived transform - see this method's own doc
-        // ("Deviation note") for why that is intentional, not redundant.
+        // Synchronize the pawn after applying the arrival or clamping the authored start to the ground.
         if (entity.RootComponent != null)
         {
             entity.RootComponent.LocalTransform.Position = EntitySpawnFactory.ResolveLogicalPosition(proxy.PosX, proxy.PosY, proxy.PosZ);
