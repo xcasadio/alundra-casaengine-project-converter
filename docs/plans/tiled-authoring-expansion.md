@@ -90,20 +90,20 @@ Stabiliser le démarrage de recette et la vérification des palettes, étendre l
 
 #### Classement et ordre des prochaines recettes
 
-Le classement reprend l'inventaire SHA-256 `b4e55e39c9a98d91c649f192b96fda01aac95c7bae6479f36b0c4cacc6d2afa5`, sans relancer la génération. Une ligne par ID `0–482` ; version après L3 dans `recette-tiled-l3-l4/classement-l3.csv` (local, non versionné). La classe **qualifiée** prend le pas sur les classes statiques ; un échec de structure, une provenance TMJ/PNG incohérente ou l'absence de cible libre rendrait la carte **bloquée**, même si des fichiers existent.
+Le classement reprend l'inventaire SHA-256 `b4e55e39c9a98d91c649f192b96fda01aac95c7bae6479f36b0c4cacc6d2afa5`, sans relancer la génération. Une ligne par ID `0–482` ; versions après chaque lot dans `recette-tiled-l3-l4/classement-l3.csv` et `classement-l4.csv` (locaux, non versionnés). La classe **qualifiée** prend le pas sur les classes statiques ; un contrôle statique ou une recette en échec peut bloquer une carte malgré des fichiers présents.
 
 | Classe exclusive | Nombre | Interprétation |
 |---|---:|---|
-| Qualifiée et activée | 11 | 1, 5, 42, 112, 142, 211, 249, 324, 401, 477, 479 ; preuve de réimport et en jeu. 324 est la seule sans placements mur/sol. |
-| Remplacement possible sur inventaire | 378 | Au moins une tuile occupée hors placements ; carte non activée. |
-| Remplissage seul sur inventaire | 94 | Seulement des cases vides non protégées ; carte non activée. |
-| Bloquée par les contrôles statiques | 0 | Aucun échec observé sur les contrôles inventoriés ; ce n'est pas une qualification. |
+| Qualifiée et activée | 13 | 1, 5, 42, 112, 142, 211, 249, 321, 324, 401, 404, 477, 479 ; preuve de réimport et en jeu. 324 est la seule sans placements mur/sol. |
+| Remplacement possible sur inventaire | 376 | Au moins une tuile occupée hors placements ; carte non activée. |
+| Remplissage seul sur inventaire | 93 | Seulement des cases vides non protégées ; carte non activée. |
+| Bloquée | 1 | 11 : preuve visuelle absente au cadrage natif ; aucune exception statique relevée. |
 
 | Lot | Cartes dans l'ordre | Échantillonnage |
 |---|---|---|
 | L2 (activé) | 477, 211, 1 | Remplacements : 72, 2 435, 5 037 cellules protégées. |
 | L3 (activé) | 401, 142, 42 | Remplissages : 491, 3 192, 4 055 cellules protégées. |
-| L4 | 404, 321, 11 | Plus petit atlas restant (32 entrées), plus grand (852), puis plus de prefabs liés (38). |
+| L4 (partiel) | 404 et 321 activées ; 11 bloquée | Plus petit atlas restant (32 entrées), plus grand (852), puis plus de prefabs liés (38). |
 
 L2 et L3 prennent le minimum, la médiane haute et le maximum par tri `(cellules protégées, ID)`. L4 exclut les cartes déjà retenues ; en cas d'égalité, l'ID inférieur passe en premier. Une carte telle que 11 (zone de debug) reste un cas limite, sans garantie de lancement direct.
 
@@ -135,11 +135,26 @@ Copies isolées : TMJ/PNG concordants par SHA-256 avec les candidats, TSJ compat
 
 PNG au même cadrage et à la même pose, empreintes identiques lors de la répétition avec la CLI Release. Les onze IDs passent l'opt-in ; L4 reste refusé à ce stade. Release : 170 tests générateur sans disque, 313 tests Alundra ciblés sur copie dont 5/249. Preuves et commandes locales dans `recette-tiled-l3-l4`.
 
+### ✅ L4 — Activer les extrêmes d'atlas ; laisser 11 bloquée
+
+Avec le même protocole, les trois bundles sont compatibles ; aucun octet changé au no-op, diff JSON intégral limité à une case et empreintes prefab conservées. Un essai par famille de placements (mur/sol) est refusé sans écriture sur chaque carte.
+
+| Carte | Atlas ; prefabs | Retouche | Preuve visuelle |
+|---|---|---|---|
+| 404 | 384 × 32, 32 tuiles ; 2 | `Render_1 (15,16)`, GID `0 → 8` | 2 880 pixels dans la tuile ; activée. |
+| 321 | 384 × 864, 852 tuiles ; 3 | `Render_0 (23,24)`, GID `620 → 839` | 3 456 pixels dans la tuile ; activée. |
+| 11 | 384 × 640, 636 tuiles ; 38 | `Render_0 (7,59)`, GID `282 → 284` | 0 pixel ; bloquée, sans substitution. |
+
+La scène de 11 charge avec son `PlayerStart` et sa caméra d'origine. Ses deux seules cases occupées hors placements, `(7,59)` et `(8,59)`, se projettent hors du backbuffer 960 × 720 au cadrage natif mesuré. Aucun déplacement forcé, modification de scène ni recadrage artificiel. Les deux captures identiques sont un constat négatif, pas une qualification.
+
+Les captures de 404 et 321 ont les mêmes empreintes à la répétition avec la CLI Release. Les 13 IDs actifs passent l'opt-in, y compris les huit de la base ; 11 est refusée par `--prepare-tiled`, `--reimport-tiled` et `--tiled-authoring`. Release : 175 tests générateur sans disque, 313 tests Alundra ciblés sur copie dont 5/249. Preuves et limites dans `recette-tiled-l3-l4/rapport.md`.
+
 ## Points ouverts
 
 | Réf | Sujet | Tâche concernée |
 |---|---|---|
 | O1 (clos) | 324, 112 et 479 vérifiées au réimport et en jeu, puis activées. | T2.1 |
+| O2 (bloqué) | 11 : aucune des deux cibles de remplacement n'est dans le cadre natif mesuré ; preuve visuelle requise avant toute activation. | L4 |
 
 ## Hors périmètre
 

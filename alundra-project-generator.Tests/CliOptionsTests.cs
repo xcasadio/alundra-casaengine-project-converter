@@ -64,8 +64,10 @@ public class CliOptionsTests
     [InlineData(142)]
     [InlineData(211)]
     [InlineData(249)]
+    [InlineData(321)]
     [InlineData(324)]
     [InlineData(401)]
+    [InlineData(404)]
     [InlineData(477)]
     [InlineData(479)]
     public void Tiled_authoring_selects_one_qualified_map_without_changing_the_map_filter(int mapIndex)
@@ -81,6 +83,7 @@ public class CliOptionsTests
 
     [Theory]
     [InlineData("qualified map index", "--tiled-authoring")]
+    [InlineData("qualified map index", "--tiled-authoring", "11")]
     [InlineData("qualified map index", "--tiled-authoring", "389")]
     [InlineData("qualified map index", "--tiled-authoring", "5", "--tiled-authoring", "249")]
     [InlineData("phase 3 or later", "--tiled-authoring", "5", "--phase", "2")]

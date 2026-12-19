@@ -101,6 +101,8 @@ public sealed class TiledAuthoring249Tests
     [InlineData(401, 0, true)]
     [InlineData(142, 0, true)]
     [InlineData(42, 0, true)]
+    [InlineData(404, 0, true)]
+    [InlineData(321, 1, true)]
     public void Expanded_maps_preserve_noops_and_allow_only_unprotected_decor(
         int mapIndex, int oldGid, bool hasPlacements)
     {
