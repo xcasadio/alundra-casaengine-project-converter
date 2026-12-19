@@ -42,14 +42,21 @@ Exit codes (`Program.cs`, `CliOptions.cs`):
 A third positional argument is ignored without a message, as in the converter. A hand-made ISO image with an invalid
 record can still stop the program on an unhandled exception instead of a refusal (open point O3 of the plan).
 
-### Opt-in: edit the terrain of map 249 in Tiled
+### Opt-in: edit terrain and instances of map 249 in Tiled
 
-On a **copy** of an already generated project containing Inoa (inner)-249 and its terrain, navigation and
-graphic tileset, run `alundra-project-generator --prepare-tiled-249 <copiedProjectDir>`. This adds four hidden
+On a **copy** of an already generated project containing Inoa (inner)-249 and its terrain, navigation,
+graphic tileset and linked prefabs (direct generation through at least phase 3), run
+`alundra-project-generator --prepare-tiled-249 <copiedProjectDir>`. This adds four hidden
 tile layers to the map's `.tmj` and a sibling numbered palette. Show the layer you want to edit and paint
 one value tile per cell (height, slope, surface or walkability). Numbers are the original raw bytes; the
 pilot does not change their interpretation. Save the finite orthogonal map as JSON with uncompressed
 tile arrays, leaving the baked graphic planes unchanged.
+
+Each `Entities` point marks the logical X/Y of one instance, independent of elevation. Move the point to
+a positive multiple of 12 px on X and 8 px on Y, with each axis limited to 256 steps. `Height` is the
+explicit elevation byte (0–255, in 8 px units). Keep the point shape, object ID, `Index` and `PrefabAssetId`;
+the pilot does not add/remove instances or switch their sprite banks. Other baked instance properties,
+including legacy preview geometry, are preserved; they do not drive the spawn position.
 
 Run `alundra-project-generator --reimport-tiled-249 <copiedProjectDir>` to update the existing `.tileMap`.
 Keep that asset in the copy: it is also the source of the non-editable cell metadata and baked wall/floor

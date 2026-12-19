@@ -24,7 +24,10 @@ public sealed class TiledAuthoring249Tests
         Assert.Empty(imported.Warnings);
         Assert.Equal(256, imported.Tilesets[1].TileCount);
         Assert.True(File.Exists(imported.Tilesets[1].ImageFilePath));
-        Assert.All(((JArray)tmj["layers"]!).OfType<JObject>().Skip(1), layer => Assert.False((bool)layer["visible"]!));
+        var terrainLayers = ((JArray)tmj["layers"]!).OfType<JObject>()
+            .Where(layer => ((string)layer["name"]!).StartsWith("Terrain ", StringComparison.Ordinal)).ToArray();
+        Assert.Equal(4, terrainLayers.Length);
+        Assert.All(terrainLayers, layer => Assert.False((bool)layer["visible"]!));
 
         TiledAuthoring249.Reimport(project.Root);
         Assert.True(JToken.DeepEquals(before, project.ReadTileMap()));
@@ -101,6 +104,89 @@ public sealed class TiledAuthoring249Tests
         Assert.Equal(before, File.ReadAllBytes(project.TileMapPath));
     }
 
+    [Fact]
+    public void Marker_moves_only_its_instance_and_height_is_an_independent_explicit_property()
+    {
+        using var project = new PilotProject();
+        var expected = project.ReadTileMap();
+        var prefabBytes = File.ReadAllBytes(project.PrefabPath);
+        TiledAuthoring249.Prepare(project.Root);
+
+        var tmj = project.ReadTmj();
+        var marker = Marker(tmj);
+        var properties = (JArray)marker["properties"]!;
+        Assert.True((bool)marker["point"]!);
+        Assert.Equal(24, (int)marker["x"]!);
+        Assert.Equal(16, (int)marker["y"]!);
+        Assert.All(((JArray)tmj["layers"]!).Single(layer => (string?)layer["name"] == "Entities")["objects"]!, obj =>
+            Assert.Equal(project.PrefabId, Guid.Parse((string)Property((JArray)obj["properties"]!, "PrefabAssetId")["value"]!)));
+        Assert.DoesNotContain(properties, property => (string?)property["name"] is "XPos" or "YPos");
+        marker["x"] = 36;
+        marker["y"] = 24;
+        Property(properties, "Height")["value"] = 5;
+        properties.Add(new JObject { ["name"] = "XPos", ["type"] = "int", ["value"] = 255 });
+        project.SaveTmj(tmj);
+
+        TiledAuthoring249.Reimport(project.Root);
+
+        var expectedRecord = expected["object_layers"]![0]!["objects"]![0]!["custom_properties"]!;
+        expectedRecord["XPos"] = "2";
+        expectedRecord["YPos"] = "2";
+        expectedRecord["Height"] = "5";
+        Assert.True(JToken.DeepEquals(expected, project.ReadTileMap()));
+        Assert.Equal(prefabBytes, File.ReadAllBytes(project.PrefabPath));
+    }
+
+    [Theory]
+    [InlineData("x", 25)]
+    [InlineData("x", 24.01)]
+    [InlineData("y", 0)]
+    [InlineData("y", 2056)]
+    public void Unrepresentable_marker_position_leaves_the_existing_tilemap_untouched(string axis, double position)
+    {
+        using var project = new PilotProject();
+        TiledAuthoring249.Prepare(project.Root);
+        var tmj = project.ReadTmj();
+        Marker(tmj)[axis] = position;
+        project.SaveTmj(tmj);
+        var before = File.ReadAllBytes(project.TileMapPath);
+
+        var error = Assert.Throws<InvalidDataException>(() => TiledAuthoring249.Reimport(project.Root));
+
+        Assert.Contains($"marker {axis.ToUpperInvariant()}=", error.Message);
+        Assert.Equal(before, File.ReadAllBytes(project.TileMapPath));
+    }
+
+    [Theory]
+    [InlineData("PrefabAssetId", true)]
+    [InlineData("PrefabAssetId", false)]
+    [InlineData("Height", true)]
+    [InlineData("Index", false)]
+    public void Invalid_prefab_height_or_identity_leaves_the_existing_tilemap_untouched(string name, bool remove)
+    {
+        using var project = new PilotProject();
+        TiledAuthoring249.Prepare(project.Root);
+        var tmj = project.ReadTmj();
+        var property = Property((JArray)Marker(tmj)["properties"]!, name);
+        if (remove)
+            property.Remove();
+        else
+            property["value"] = name == "Index" ? new JValue(42) : new JValue(Guid.NewGuid().ToString());
+        project.SaveTmj(tmj);
+        var before = File.ReadAllBytes(project.TileMapPath);
+
+        var error = Assert.Throws<InvalidDataException>(() => TiledAuthoring249.Reimport(project.Root));
+
+        Assert.Contains($"'{name}'", error.Message);
+        Assert.Equal(before, File.ReadAllBytes(project.TileMapPath));
+    }
+
+    private static JObject Marker(JObject map) =>
+        (JObject)((JArray)map["layers"]!).Single(layer => (string?)layer["name"] == "Entities")["objects"]![0]!;
+
+    private static JObject Property(JArray properties, string name) =>
+        (JObject)properties.Single(property => (string?)property["name"] == name);
+
     private static JObject ReadCells(JObject baked) => JObject.Parse((string)baked["custom_properties"]!["AlundraCells"]!);
 
     private sealed class PilotProject : IDisposable
@@ -109,6 +195,8 @@ public sealed class TiledAuthoring249Tests
         public string Root { get; } = Path.Combine(Path.GetTempPath(), $"tiled-authoring-249-{Guid.NewGuid():N}");
         public string TmjPath => Path.Combine(Root, _location.TiledMapRelativePath);
         public string TileMapPath => Path.Combine(Root, _location.TileMapRelativePath);
+        public string PrefabPath => Path.Combine(Root, "Test.entity");
+        public Guid PrefabId { get; } = Guid.NewGuid();
 
         public PilotProject()
         {
@@ -124,8 +212,20 @@ public sealed class TiledAuthoring249Tests
                 {"type":"map","orientation":"orthogonal","width":4,"height":1,"tilewidth":24,"tileheight":16,
                  "tilesets":[{"firstgid":1,"source":"decor.tsj"}],
                  "properties":[{"name":"MapIndex","type":"int","value":249}],
-                 "layers":[{"id":1,"name":"Render_0","type":"tilelayer","width":4,"height":1,"data":[1,0,1,1]}]}
+                 "layers":[{"id":1,"name":"Render_0","type":"tilelayer","width":4,"height":1,"data":[1,0,1,1]},
+                    {"id":2,"name":"Entities","type":"objectgroup","objects":[
+                        {"id":7,"name":"Entity_0","type":"Entity","x":0,"y":0,"width":24,"height":16,"properties":[
+                            {"name":"Index","type":"int","value":0},{"name":"XPos","type":"int","value":1},
+                            {"name":"YPos","type":"int","value":1},{"name":"Height","type":"int","value":3}]},
+                        {"id":8,"name":"Entity_1","type":"Entity","x":24,"y":0,"width":24,"height":16,"properties":[
+                            {"name":"Index","type":"int","value":1},{"name":"XPos","type":"int","value":2},
+                            {"name":"YPos","type":"int","value":1},{"name":"Height","type":"int","value":2}]}]}]}
                 """);
+            File.WriteAllText(PrefabPath, new JObject { ["id"] = PrefabId, ["name"] = "Shared prefab" }.ToString());
+            File.WriteAllText(Path.Combine(Root, "AssetInfos.json"), new JObject
+            {
+                ["asset_infos"] = new JArray(new JObject { ["id"] = PrefabId, ["file_name"] = Path.GetFileName(PrefabPath) }),
+            }.ToString());
             var cells = JObject.Parse("""
                 {"map_index":249,"cell_count":4,"walkability":[0,1,4,65],"ground_property":[0,16,32,112],
                  "slope":[4,4,7,4],"height":[0,1,2,3],"tile_id":[0,65535,0,0],"palette":[0,0,0,0],
@@ -150,7 +250,16 @@ public sealed class TiledAuthoring249Tests
                      {"name":"Navigation","z_offset":0.0,"tiles":[0,0,0,1],"tile_sources":[1,1,1,1],
                       "custom_properties":{"depth.role":"CollisionOnly","navigation.role":"grid"}}]
                     """),
+                ["object_layers"] = JArray.Parse("""
+                    [{"name":"Entities","z_offset":0.0,"objects":[
+                        {"id":7,"name":"Entity_0","type":"Entity","x":0,"y":0,"width":24,"height":16,
+                         "custom_properties":{"Index":"0","XPos":"1","YPos":"1","Height":"3","EventCodesA_LoadIndex":"5"}},
+                        {"id":8,"name":"Entity_1","type":"Entity","x":24,"y":0,"width":24,"height":16,
+                         "custom_properties":{"Index":"1","XPos":"2","YPos":"1","Height":"2","EventCodesA_LoadIndex":"8"}}]}]
+                    """),
             };
+            foreach (var record in baked["object_layers"]![0]!["objects"]!)
+                record["custom_properties"]!["PrefabAssetId"] = PrefabId.ToString();
             File.WriteAllText(TileMapPath, baked.ToString());
         }
 

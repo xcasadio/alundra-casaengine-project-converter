@@ -11,7 +11,7 @@ using Newtonsoft.Json.Linq;
 
 namespace AlundraCasaEngineProjectConverter.Writers;
 
-public static class TiledAuthoring249
+public static partial class TiledAuthoring249
 {
     private const int MapIndex = 249;
     private const int TileWidth = 24;
@@ -89,6 +89,7 @@ public static class TiledAuthoring249
             });
         }
         map["nextlayerid"] = nextLayerId;
+        PrepareEntities(projectDirectory, map, asset);
 
         WritePalette(Path.GetDirectoryName(tmjPath)!);
         SaveJson(tmjPath, map);
@@ -138,6 +139,7 @@ public static class TiledAuthoring249
         var surface = ReadValues(cells, "ground_property", tileCount);
         navigation["tiles"] = new JArray(walkability.Zip(surface, NavigationWriter.NavigationTile));
         properties[CellMetadataWriter.CustomPropertyKey] = cells.ToString(Formatting.None);
+        ReimportEntities(projectDirectory, map, asset);
         SaveJson(Path.ChangeExtension(tmjPath, ".tileMap"), asset);
     }
 

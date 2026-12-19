@@ -35,8 +35,8 @@ namespace AlundraCasaEngineProjectConverter.Writers;
 /// </summary>
 public static class EntityPrefabLinkWriter
 {
-    private const string EntitiesLayerName = "Entities";
-    private const string PrefabAssetIdPropertyKey = "PrefabAssetId";
+    internal const string EntitiesLayerName = "Entities";
+    internal const string PrefabAssetIdPropertyKey = "PrefabAssetId";
     private const int MapSpriteDirectionBit = 0x80;
 
     // The plan's acceptance criterion for this pass, enforced the same way WorldWriter enforces its

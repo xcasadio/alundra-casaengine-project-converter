@@ -52,7 +52,7 @@ Sur Inoa intérieur, faire du document Tiled la source d'édition du terrain et 
   2. Réimporter ces calques via le convertisseur : reconstruire les cellules pour le champ de collision et dériver la navigation de base, sans assimiler celle-ci aux masques par entité.
   3. Conserver séparément les placements existants sol/mur par le moyen minimal vérifié, sans les rendre éditables ni les recalculer. Signaler toute donnée de conservation manquante ; ne pas exiger une édition manuelle du `.tileMap` généré.
 - Validation : terrain identique sans édition, absence de calques techniques dans le rendu, pente modifiée prise en compte par le consommateur, navigation cohérente pour chaque masque vérifié, placements inchangés.
-- Commit : `feat(assets): round trip tiled terrain`
+- Commit : `4da62892a541e597d8938d7d62c47b68664ee071` (`feat(assets): round trip tiled terrain`)
 - Livré : deux commandes opt-in sur une copie d'un projet déjà exporté. Le lecteur Tiled du moteur résout la palette et les quatre calques masqués. Le réimport met à jour les quatre colonnes et la navigation `0x40` dans le `.tileMap` existant, sans ajouter de couche au rendu ni recalculer les placements sol/mur.
 - Validation : build Release du générateur (deux avertissements préexistants), 119 tests générateur sans disque, dont cinq cas de terrain/navigation/conservation ; 19 tests `CellsCollisionFieldTests`. Le `.tileMap` de la copie de 249 comparé en JSON est identique sans édition. Le filtre Alundra plus large incluait un test non ciblé nécessitant l'export 389, absent de ce worktree ; il échoue explicitement sur cette entrée manquante. La mesure de pente réelle après réimport est en T3.1.
 
@@ -60,7 +60,7 @@ Sur Inoa intérieur, faire du document Tiled la source d'édition du terrain et 
 
 ## Phase 2 — Instances
 
-### ⏳ T2.1 — Réimporter les placements et les liens prefab
+### ✅ T2.1 — Réimporter les placements et les liens prefab
 
 - Objectif : faire du marqueur la seule source d'édition X/Y sans perdre la référence prefab, la hauteur, l'identité et les autres propriétés de l'instance.
 - Sources : `EntityPrefabLinkWriter`, `Alundra/Entities/Spawning/EntityRecordMapper.cs`, `EntitySpawnFactory`, mesures T2.1 du pilote.
@@ -69,6 +69,8 @@ Sur Inoa intérieur, faire du document Tiled la source d'édition du terrain et 
   2. Déduire la position logique du marqueur en vérifiant la conversion existante, le point d'ancrage et les positions représentables ; préserver la hauteur explicite. Refuser avec diagnostic une position ou une référence invalide.
 - Validation : deux instances restent indépendantes ; en déplacer une ne modifie ni l'autre ni le prefab ; le terrain et les placements restent intacts.
 - Commit : `feat(assets): round trip tiled prefab instances`
+- Livré : chaque marqueur est un point en coordonnées logiques `((XPos+1)*12, (YPos+1)*8)` ; le rectangle d'aperçu historique n'est pas une ancre réversible. `Height` demeure un octet explicite et indépendant. Le GUID est publié sur l'objet Tiled, résolu par catalogue et vérifié contre l'asset `.entity` et le lien d'origine ; l'ID et `Index` identifient l'instance. Seuls `XPos`, `YPos` et `Height` du record existant sont éditables au réimport.
+- Validation : build Release du générateur (deux avertissements préexistants), 128 tests générateur sans disque et 33 tests `EntityRecordMapperTests|WorldProxySpawnInitializationTests`. La fixture à deux instances préserve l'autre record et les octets du prefab ; positions hors grille, référence manquante ou non résolue, hauteur manquante et identité altérée bloquent l'écriture.
 
 ---
 
