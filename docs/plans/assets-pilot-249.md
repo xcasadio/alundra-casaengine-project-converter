@@ -46,7 +46,7 @@ Les décisions ci-dessous ont été approuvées par le propriétaire le 19/12/20
 
 ## Phase 0 — Aller-retour
 
-### 🧪 T0.1 — Mesurer l'aller-retour Tiled
+### ⚠️ T0.1 — Mesurer l'aller-retour Tiled
 
 - Objectif : mesurer la résolution `.tmj` → `.tsj` → PNG de 249, les données conservées après modification d'un calque et d'un marqueur et, si possible sans interface, la pose caméra.
 - Sources : export local de 249 en lecture seule ; `alundra-project-generator/Writers/TileMapWriter.cs` ; importeur Tiled du moteur ; tests existants.
@@ -68,6 +68,7 @@ Les décisions ci-dessous ont été approuvées par le propriétaire le 19/12/20
 - **249 réel, copie isolée** : l'importeur sur fichiers `EditorAssetImportService.ImportTiledMap` a accepté deux fois le TMJ et le PNG de l'export avec le TSJ candidat, sans avertissement. En passant la première case de `Render_0` du GID 14 à 1 et `Entities` objet 12 de X 192 à 199, les deux `.tileMap` importés ne diffèrent que d'une case et de cette coordonnée X parmi les quatre couches et 26 objets. Pour les objets, ID, nom, type, Y, largeur, hauteur et propriétés sont égaux entre les deux imports ; l'objet modifié conserve ses 25 propriétés. Ce test ne compare pas tous les champs Tiled possibles, ni ne prouve le comportement du jeu.
 - **Fixture synthétique** : le générateur écrit désormais à côté du `.tmj` le `.tsj` sérialisé par `TiledMapExporter.Serialize` à partir du modèle existant ; le test `TiledFamilyTests.Generated_tiled_files_can_be_edited_and_imported_from_disk` vérifie les octets du TSJ et réimporte une tuile et un marqueur modifiés via l'importeur disque. `TiledMapImporter.ReadObjectLayerJson` ne lit pas notamment `point` ou `rotation` : leur conservation dans `.tileMap` n'est pas garantie. La génération complète de 249 n'a pas été exécutée, car elle nécessiterait l'image disque interdite.
 - Le test headless `WorldWriterTests.ConvertWorlds_LoadsTheSharedCameraAtTheMapCentreFromTheFirstWorld` utilise une carte synthétique 389 de même taille ; il contrôle la matrice de vue à `(624, -480, 500)` et une projection. Il ne valide ni la pose effective de l'export 249 ni l'effet d'un réimport sur son monde.
+- Complément T1.1 : l'import disque seul de la copie 249 produit quatre couches et ne restitue ni `Navigation`, ni `AlundraCells`, ni `AlundraWallPlacements`, ni `AlundraFloorPlacements`. Ces données sont présentes dans le `.tileMap` de référence mais absentes du `.tmj` ; le réimport ne constitue donc pas un aller-retour complet. Préserver ou reconstruire ces données après édition exige d'abord un choix validé, sans supposer qu'un nouveau contrat est nécessaire.
 - Recette visuelle non lancée conformément à D2 : vérifier sur une copie l'ouverture des trois fichiers dans Tiled, changer la case et le marqueur, réimporter puis contrôler la position, les propriétés et le cadrage dans l'éditeur et le jeu, après autorisation. La référence n'a pas été modifiée.
 - Validation : `dotnet build alundra-project-generator.Tests\alundra-project-generator.Tests.csproj -c Release --no-restore` réussi (2 avertissements, aucune erreur) ; `dotnet test ... -c Release --no-build --no-restore --filter "Category!=RealDisc&Category!=Generator"` : 114 réussis, dont la fixture et le test caméra synthétique. Le test d'import 249 isolé a réussi ; les tests exigeant l'image disque ne sont pas exécutés.
 
@@ -75,13 +76,24 @@ Les décisions ci-dessous ont été approuvées par le propriétaire le 19/12/20
 
 ## Phase 1 — Terrain
 
-### ⏳ T1.1 — Valider terrain et usages
+### 🧪 T1.1 — Valider terrain et usages
 
 - Objectif : valider hauteurs, pentes, types de sol et usages collision/navigation.
 - Sources : formats et consommateurs existants, à identifier avant toute décision.
 - Étapes : mesurer les données ; démontrer les manques ; soumettre tout nouveau contrat ou changement moteur à validation.
 - Validation : preuves par champ et consommateur, puis recette manuelle approuvée.
 - Commit : `docs(assets): validate terrain contracts`
+
+**Mesures et traçage, 19/12/2026 :**
+
+- `AlundraCells` dans le `.tileMap` de référence contient 3 120 cellules ; ses quatre colonnes `walkability`, `ground_property`, `slope`, `height` sont chacune identiques case par case au compagnon candidat `data-extracted/data/tiled/map_249.alundra.json`. La provenance de ce compagnon n'est pas prouvée.
+- Hauteurs brutes : `0:1620, 1:339, 2:367, 3:52, 4:13, 5:370, 6:351, 7:8` ; `CellsCollisionField` les interprète en unités de 16 pixels avant interpolation. Pentes brutes : `4:3104, 6:8, 7:8` ; ce consommateur utilise `slope & 3`, donc 4 est plat, 6 et 7 utilisent les deux sens de la table en X.
+- Types de sol, valeurs brutes `ground_property` : `0:2405, 16:697, 32:1, 112:8, 128:5, 144:4` ; aucune étiquette descriptive n'est déduite de ces nombres. `CellsCollisionField` renvoie ce champ comme `SurfaceTag` numérique et l'emploie dans les masques ; `EntityScriptProxy.UpdateGroundSlope` l'échantillonne aussi pour les règles d'attributs du sol.
+- `walkability` : `0:2527, 1:55, 4:8, 65:530`. `NavigationWriter` utilise le masque de base `0x40` : le calque `Navigation` a 2 590 cases de tuile 0 praticable et 530 de tuile 1 bloquée, sans désaccord avec les 3 120 cellules ; `Data/Navigation.tileset` les marque respectivement `navigation.walkable=true/false`. Les 385 tuiles du tileset graphique ont `collision_type=None` : la collision de ces données passe par le champ de cellules, pas par ces formes de tuiles.
+- `WorldProxy.InstallCellAndOverlaySystems` construit `CellsCollisionField` et la grille `NavigationGrid2D` depuis `TileMapData`; la grille est une proposition au masque de base, alors que le masque ClassB `0x41` bloque 585 cases sur 249. Elle ne modélise donc pas à elle seule toutes les restrictions d'entité. `AlundraWallPlacements` compte 964 placements et `AlundraFloorPlacements` 1 291.
+- Test headless temporaire sur les données 249 : `CellsCollisionField.TryCreate` et `NavigationGrid2D.TryCreateFromTileMap` réussissent et concordent pour les 3 120 cases au masque de base ; pente 6 en `(11,21)` : 48 → 33 pixels de gauche à droite ; pente 7 en `(12,50)` : 17 → 32. La méthode documente une différence par rapport à l'accumulation multi-coins d'origine ; ce test ne valide ni une trajectoire complète ni le rendu.
+- Validation : `dotnet test Alundra.Tests\Alundra.Tests.csproj -c Release --filter "FullyQualifiedName~Pilot249TemporaryTests|FullyQualifiedName~CellsCollisionFieldTests"` : 20 réussis, dont le test réel temporaire 249 ; les cas 389 existants peuvent retourner sans assertion si leur projet est absent. Un second test temporaire de l'importeur sur copie 249 confirme la perte indiquée en T0.1. Les deux tests temporaires et les copies ont été supprimés ; recette terrain visuelle et gameplay non lancée.
+- Recette différée, après autorisation : dans une copie, repérer les deux cases de pente ci-dessus, parcourir leurs deux sens, confronter hauteurs et obstacles aux données, puis contrôler une case ClassB et le calque navigation avant et après réimport.
 
 ---
 
@@ -103,6 +115,7 @@ Les décisions ci-dessous ont été approuvées par le propriétaire le 19/12/20
 |---|---|---|
 | O1 | Provenance exacte du TSJ candidat et de l'export non établie ; génération directe réelle de 249 non mesurée sans image disque. | T0.1 |
 | O2 | Recette visuelle et pose caméra effective à vérifier ultérieurement avec autorisation de lancer les applications ; la pose sérialisée ne démontre pas le cadrage runtime. | T0.1 |
+| O3 | Choisir et valider comment conserver ou reconstruire les cellules, placements et navigation lors d'un réimport Tiled ; un import seul les perd. | T0.1, T1.1 |
 
 ## Hors périmètre
 
