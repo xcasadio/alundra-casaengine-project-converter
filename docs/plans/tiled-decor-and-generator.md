@@ -47,14 +47,14 @@ Pouvoir repeindre le décor dans Tiled sans perdre le terrain, la navigation ou 
   1. Conserver la correspondance entre GID, tileset et tuile runtime ; préciser les cases vides, orientations et cas non pris en charge, sans changer la composition des calques.
   2. Qualifier le réimport sans édition puis avec une retouche ciblée sur la copie réelle de 249 ; compléter par des tests permanents sans données extraites.
 - Validation : seule la case graphique voulue change ; zéro dérive sur le terrain, la navigation, les zones, les placements et les instances. La visibilité en jeu requiert la recette dédiée.
-- Commit : `feat(assets): reimport tiled decor cells` (SHA : `git log -1 --format=%H --fixed-strings --grep="feat(assets): reimport tiled decor cells"`).
+- Commit : `2acf8025baea51bfea3d232683b5087f7835df68` (`feat(assets): reimport tiled decor cells`).
 - Livré : peinture, remplissage et effacement des cases des calques graphiques existants. L'importeur résout chaque GID dans le tileset graphique d'origine ; le GID `0` devient `-1` côté runtime. Les transformations (miroirs et rotations), GID invalides ou issus de la palette, et changements de composition des calques sont refusés avant écriture. Les images et tilesets ne sont pas éditables par ce flux.
 - Preuve 249 : le test réel `Category=Pilot249` utilise les trois variables et la reproduction du [pilote](tiled-authoring-249.md#phase-3--preuve-sur-249) (`ALUNDRA_PILOT249_REFERENCE` = dossier `alundra-project` local ; `ALUNDRA_PILOT249_TILED_CANDIDATE` = `data-extracted\data\tiled`). Il compare les SHA-256 du TMJ et du PNG au lot candidat, puis utilise son TSJ compatible, sans en déduire sa provenance historique. Avec `--prepare-tiled-249` puis `--reimport-tiled-249`, le `.tileMap` complet est identique sans édition. La seule différence après peinture est `Render_0` `(0,0)` : GID `14 → 1`, tuile runtime `13 → 0` ; rétablir le GID rétablit le JSON complet. Les 3 120 cellules, 964 placements mur, 1 291 placements sol, zones, navigation et 15 liens prefab restent intacts ; le chargement runtime et la qualification pente/cruche existante passent.
 - Validation : builds Release des deux projets de tests ; 134 tests générateur (`Category!=RealDisc&Category!=Generator`) et 53 tests Alundra (`Category=Pilot249|FullyQualifiedName~CellsCollisionFieldTests|FullyQualifiedName~EntityRecordMapperTests|FullyQualifiedName~WorldProxySpawnInitializationTests`). Recette visuelle en jeu non exécutée.
 
 ## Phase 2 — Deuxième carte
 
-### ⏳ T2.1 — Qualifier un flux commun sur une deuxième carte
+### ✅ T2.1 — Qualifier un flux commun sur une deuxième carte
 
 - Objectif : sortir des hypothèses propres à 249 sans généraliser à l'ensemble du jeu.
 - Sources : exports locaux vérifiés et commandes du pilote.
@@ -62,7 +62,11 @@ Pouvoir repeindre le décor dans Tiled sans perdre le terrain, la navigation ou 
   1. Choisir une carte réelle présentant un relief plus varié et des prefabs différents ; documenter les mesures qui la distinguent et vérifier son bundle Tiled.
   2. Introduire une sélection explicite de carte au lieu d'un chemin codé en dur, conserver les commandes 249 déjà documentées, et exercer le même parcours sur les deux cartes.
 - Validation : identité sans édition ; retouches contrôlées du décor, du relief et d'une instance, indépendantes les unes des autres. Les références invalides et cartes hors périmètre sont diagnostiquées.
-- Commit : `feat(assets): qualify a second tiled authoring map`
+- Commit : `feat(assets): qualify a second tiled authoring map` (SHA : `git log -1 --format=%H --fixed-strings --grep="feat(assets): qualify a second tiled authoring map"`).
+- Carte retenue : `5`, Overworld 1,0 (52 × 60, cinq calques graphiques contre quatre pour 249). Elle a 14 valeurs distinctes de pente contre 3, 11 hauteurs distinctes (1–15) contre 8 (0–7), 1 730 placements mur contre 964 et 2 662 sol contre 1 291. Ses 17 liens pointent vers 13 prefabs distincts (12 absents de 249), contre 15 liens vers 8 prefabs pour 249. Le TMJ et le PNG de référence concordent par SHA-256 avec `map_5.tmj` et `map_5_tileset.png` du lot candidat. Le TSJ candidat absent de l'export est accepté sans avertissement, avec 473 tuiles 24 × 16, 16 colonnes et une image 384 × 480 ; le flux ne prouve pas sa provenance historique.
+- Flux commun : `--prepare-tiled <mapId> <copiedProjectDir>` et `--reimport-tiled <mapId> <copiedProjectDir>`, choix limité à `5` et `249` via le catalogue `maps.json`, anciens alias 249 inchangés. La carte 389 est refusée ; les références invalides et GID hors périmètre laissent le `.tileMap` intact.
+- Preuve 5 : aller-retour sans édition identique jusque dans les octets, comme 249. Chaque édition est isolée et son annulation restaure le JSON complet : `Render_0` `(0,0)` GID `170 → 1` (tuile `169 → 0`) ; pente `(36,7)` `68 → 70`, hauteur échantillonnée gauche/droite `(32,32) → (32,17)` px, navigation inchangée (`223` cases bloquées en base, `931` ClassB) ; objet 20 `(900,424) → (912,432)`, `Height=12` conservé. Empreintes des sources et des prefabs copiés inchangées. Sur 249, la pente et le déplacement sont également vérifiés séparément par diff complet.
+- Validation : builds Release des deux projets de tests ; 134 tests générateur sans disque, 54 tests Alundra avec le filtre T1.1 augmenté de `|Category=TiledAuthoringReal` et les mêmes variables de reproduction. Les deux tests réels ont été exécutés, sans interface ni disque PS1.
 
 ## Phase 3 — Générateur direct
 
@@ -80,7 +84,6 @@ Pouvoir repeindre le décor dans Tiled sans perdre le terrain, la navigation ou 
 
 | Réf | Sujet | Tâche concernée |
 |---|---|---|
-| O1 | Deuxième carte à sélectionner à partir des bundles locaux mesurés. | T2.1 |
 | O2 | Recette visuelle du décor retouché sur les cartes qualifiées. | T1.1, T2.1 |
 
 ## Hors périmètre

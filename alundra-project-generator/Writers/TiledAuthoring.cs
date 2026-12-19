@@ -11,21 +11,15 @@ using Newtonsoft.Json.Linq;
 
 namespace AlundraCasaEngineProjectConverter.Writers;
 
-public static partial class TiledAuthoring249
+public static partial class TiledAuthoring
 {
-    private const int MapIndex = 249;
+    private static readonly int[] QualifiedMaps = [5, 249];
     private const int TileWidth = 24;
     private const int TileHeight = 16;
     private const int PaletteColumns = 16;
     private const int PaletteSize = 256;
-    private const string GraphicSource = "map_249_tileset.tsj";
-    private const string GraphicImage = "map_249_tileset.png";
-    private const string PaletteName = "map_249_terrain";
-    private const string PaletteSource = PaletteName + ".tsj";
-    private const string PaletteImage = PaletteName + ".png";
     private const string ValueProperty = "alundra.rawValue";
 
-    private static readonly MapLocation Location = new("Inoa", "Inoa (inner)-249");
     private static readonly (string Layer, string Field)[] TerrainLayers =
     [
         ("Terrain Height", "height"),
@@ -36,42 +30,62 @@ public static partial class TiledAuthoring249
 
     internal static int Run(string[] args)
     {
-        if (args.Length != 2)
+        var legacy = args[0] is "--prepare-tiled-249" or "--reimport-tiled-249";
+        var mapIndex = 249;
+        if (args.Length != (legacy ? 2 : 3) ||
+            (!legacy && !int.TryParse(args[1], NumberStyles.None, CultureInfo.InvariantCulture, out mapIndex)))
         {
-            Console.Error.WriteLine("Usage: alundra-project-generator --prepare-tiled-249|--reimport-tiled-249 <copiedProjectDir>");
+            Console.Error.WriteLine("Usage: alundra-project-generator --prepare-tiled|--reimport-tiled <mapId> <copiedProjectDir>");
+            Console.Error.WriteLine("Aliases: --prepare-tiled-249|--reimport-tiled-249 <copiedProjectDir>");
             return 1;
         }
 
         try
         {
-            if (args[0] == "--prepare-tiled-249")
-                Prepare(args[1]);
+            RequireQualifiedMap(mapIndex);
+            var locations = MapCatalogReader.Read(Path.Combine(AppContext.BaseDirectory, "maps.json")).Locations;
+            if (!locations.TryGetValue(mapIndex, out var location))
+                throw new InvalidDataException("Missing location in the generator's maps.json.");
+            if (args[0] is "--prepare-tiled" or "--prepare-tiled-249")
+                Prepare(args[^1], mapIndex, location);
             else
-                Reimport(args[1]);
+                Reimport(args[^1], mapIndex, location);
             return 0;
         }
         catch (Exception exception) when (exception is IOException or InvalidDataException or JsonException
-                                           or UnauthorizedAccessException or NotSupportedException or OverflowException)
+                                           or System.Text.Json.JsonException or UnauthorizedAccessException
+                                           or NotSupportedException or OverflowException)
         {
-            Console.Error.WriteLine($"Map {MapIndex}: {exception.Message}");
+            Console.Error.WriteLine($"Map {mapIndex}: {exception.Message}");
             return 1;
         }
     }
 
-    public static void Prepare(string projectDirectory)
+    internal static bool IsQualifiedMap(int mapIndex) => QualifiedMaps.Contains(mapIndex);
+
+    internal static string QualifiedMapList => string.Join(", ", QualifiedMaps);
+
+    private static void RequireQualifiedMap(int mapIndex)
     {
-        var tmjPath = MapPath(projectDirectory);
-        var (asset, _, cells) = ReadAsset(tmjPath);
+        if (!IsQualifiedMap(mapIndex))
+            throw new InvalidDataException($"Tiled authoring is only qualified for maps {QualifiedMapList}.");
+    }
+
+    public static void Prepare(string projectDirectory, int mapIndex, MapLocation location)
+    {
+        RequireQualifiedMap(mapIndex);
+        var tmjPath = MapPath(projectDirectory, location);
+        var (asset, _, cells) = ReadAsset(tmjPath, mapIndex);
         var map = ReadJson(tmjPath);
         var layers = RequiredArray(map, "layers");
         var tilesets = RequiredArray(map, "tilesets");
         if (tilesets.Count != 1 || TerrainLayers.Any(field => layers.Any(layer => (string?)layer["name"] == field.Layer)))
             throw new InvalidDataException("Preparation requires the original TMJ, with one graphic tileset and no terrain layers.");
 
-        var imported = Import(tmjPath, map, asset);
+        var imported = Import(tmjPath, map, asset, mapIndex);
         ApplyDecor(imported, asset, preparing: true);
         var firstGid = checked(imported.Tileset.FirstGid + imported.Tileset.TileCount);
-        tilesets.Add(new JObject { ["firstgid"] = firstGid, ["source"] = PaletteSource });
+        tilesets.Add(new JObject { ["firstgid"] = firstGid, ["source"] = PaletteSource(mapIndex) });
         var nextLayerId = Math.Max((int?)map["nextlayerid"] ?? 1, layers.Max(layer => (int)layer["id"]!) + 1);
         foreach (var (name, field) in TerrainLayers)
         {
@@ -93,20 +107,23 @@ public static partial class TiledAuthoring249
         map["nextlayerid"] = nextLayerId;
         PrepareEntities(projectDirectory, map, asset);
 
-        WritePalette(Path.GetDirectoryName(tmjPath)!);
+        WritePalette(Path.GetDirectoryName(tmjPath)!, mapIndex);
         SaveJson(tmjPath, map);
     }
 
-    public static void Reimport(string projectDirectory)
+    public static void Reimport(string projectDirectory, int mapIndex, MapLocation location)
     {
-        var tmjPath = MapPath(projectDirectory);
-        var (asset, properties, cells) = ReadAsset(tmjPath);
+        RequireQualifiedMap(mapIndex);
+        var tmjPath = MapPath(projectDirectory, location);
+        var (asset, properties, cells) = ReadAsset(tmjPath, mapIndex);
+        var original = asset.DeepClone();
         var map = ReadJson(tmjPath);
         var tilesets = RequiredArray(map, "tilesets");
-        if (tilesets.Count != 2 || (string?)tilesets[1]!["source"] != PaletteSource)
-            throw new InvalidDataException($"Expected the original graphic tileset and the '{PaletteSource}' terrain palette.");
+        var paletteSource = PaletteSource(mapIndex);
+        if (tilesets.Count != 2 || (string?)tilesets[1]!["source"] != paletteSource)
+            throw new InvalidDataException($"Expected the original graphic tileset and the '{paletteSource}' terrain palette.");
 
-        var imported = Import(tmjPath, map, asset);
+        var imported = Import(tmjPath, map, asset, mapIndex);
         var palette = imported.Tilesets[1];
         var tileCount = imported.Width * imported.Height;
         var layers = RequiredArray(map, "layers");
@@ -142,18 +159,19 @@ public static partial class TiledAuthoring249
         navigation["tiles"] = new JArray(walkability.Zip(surface, NavigationWriter.NavigationTile));
         properties[CellMetadataWriter.CustomPropertyKey] = cells.ToString(Formatting.None);
         ReimportEntities(projectDirectory, map, asset);
-        SaveJson(Path.ChangeExtension(tmjPath, ".tileMap"), asset);
+        if (!JToken.DeepEquals(original, asset))
+            SaveJson(Path.ChangeExtension(tmjPath, ".tileMap"), asset);
     }
 
-    private static string MapPath(string projectDirectory) =>
-        Path.GetFullPath(Path.Combine(projectDirectory, Location.TiledMapRelativePath));
+    private static string MapPath(string projectDirectory, MapLocation location) =>
+        Path.GetFullPath(Path.Combine(projectDirectory, location.TiledMapRelativePath));
 
-    private static (JObject Asset, JObject Properties, JObject Cells) ReadAsset(string tmjPath)
+    private static (JObject Asset, JObject Properties, JObject Cells) ReadAsset(string tmjPath, int mapIndex)
     {
         var asset = ReadJson(Path.ChangeExtension(tmjPath, ".tileMap"));
         var properties = asset["custom_properties"] as JObject
             ?? throw new InvalidDataException("The existing tileMap lacks custom properties to preserve.");
-        var cells = ReadCompanion(properties, CellMetadataWriter.CustomPropertyKey);
+        var cells = ReadCompanion(properties, CellMetadataWriter.CustomPropertyKey, mapIndex);
         var runtime = new TileMapData();
         runtime.Load(asset);
         var tileCount = checked(runtime.MapSize.Width * runtime.MapSize.Height);
@@ -162,8 +180,8 @@ public static partial class TiledAuthoring249
         foreach (var field in new[] { "tile_id", "palette", "tile", "flags", "wall_tiles_offset" })
             VerifyColumn(cells, field, tileCount);
 
-        VerifyPlacements(properties, CellMetadataWriter.WallPlacementsCustomPropertyKey, isWall: true);
-        VerifyPlacements(properties, CellMetadataWriter.FloorPlacementsCustomPropertyKey, isWall: false);
+        VerifyPlacements(properties, CellMetadataWriter.WallPlacementsCustomPropertyKey, mapIndex, isWall: true);
+        VerifyPlacements(properties, CellMetadataWriter.FloorPlacementsCustomPropertyKey, mapIndex, isWall: false);
         var navigation = Named(RequiredArray(asset, "layers"), NavigationWriter.LayerName);
         if ((string?)navigation["custom_properties"]?[NavigationGrid2D.NavigationRoleProperty] != NavigationGrid2D.NavigationRoleGrid ||
             (string?)navigation["custom_properties"]?[TileMapDepthSettings.RoleKey] != nameof(TileMapDepthRole.CollisionOnly))
@@ -171,9 +189,9 @@ public static partial class TiledAuthoring249
         return (asset, properties, cells);
     }
 
-    private static void VerifyPlacements(JObject properties, string key, bool isWall)
+    private static void VerifyPlacements(JObject properties, string key, int mapIndex, bool isWall)
     {
-        var placements = ReadCompanion(properties, key);
+        var placements = ReadCompanion(properties, key, mapIndex);
         if ((int?)placements["count"] is not int count || count < 0)
             throw new InvalidDataException($"Invalid '{key}' placement count.");
         foreach (var field in new[] { "cell_x", "cell_y", "plane", "x", "y", "gid", "depth_slot" })
@@ -182,13 +200,13 @@ public static partial class TiledAuthoring249
             VerifyColumn(placements, "stack_index", count);
     }
 
-    private static JObject ReadCompanion(JObject properties, string key)
+    private static JObject ReadCompanion(JObject properties, string key, int mapIndex)
     {
         if (properties[key]?.Type != JTokenType.String || string.IsNullOrWhiteSpace((string?)properties[key]))
             throw new InvalidDataException($"The existing tileMap lacks '{key}' data to preserve.");
         var companion = JObject.Parse((string)properties[key]!);
-        if ((int?)companion["map_index"] != MapIndex)
-            throw new InvalidDataException($"'{key}' belongs to a map other than {MapIndex}.");
+        if ((int?)companion["map_index"] != mapIndex)
+            throw new InvalidDataException($"'{key}' belongs to a map other than {mapIndex}.");
         return companion;
     }
 
@@ -208,10 +226,12 @@ public static partial class TiledAuthoring249
         return values;
     }
 
-    private static TiledMapImportDocument Import(string tmjPath, JObject map, JObject asset)
+    private static TiledMapImportDocument Import(string tmjPath, JObject map, JObject asset, int mapIndex)
     {
-        if ((string?)RequiredArray(map, "tilesets")[0]?["source"] != GraphicSource)
-            throw new InvalidDataException($"Expected the original graphic tileset '{GraphicSource}'.");
+        var graphicName = $"map_{mapIndex.ToString(CultureInfo.InvariantCulture)}_tileset";
+        var graphicSource = graphicName + ".tsj";
+        if ((string?)RequiredArray(map, "tilesets")[0]?["source"] != graphicSource)
+            throw new InvalidDataException($"Expected the original graphic tileset '{graphicSource}'.");
 
         var width = (int?)asset["map_size"]?["w"];
         var height = (int?)asset["map_size"]?["h"];
@@ -236,12 +256,13 @@ public static partial class TiledAuthoring249
         var imported = new TiledMapImporter().Import(tmjPath);
         if (imported.Warnings.Count != 0)
             throw new InvalidDataException(string.Join("; ", imported.Warnings));
-        if (imported.CustomProperties.GetValueOrDefault("MapIndex") != MapIndex.ToString(CultureInfo.InvariantCulture) ||
+        if (imported.CustomProperties.GetValueOrDefault("MapIndex") != mapIndex.ToString(CultureInfo.InvariantCulture) ||
             imported.Width != width || imported.Height != height ||
             imported.TileWidth != TileWidth || imported.TileHeight != TileHeight)
-            throw new InvalidDataException("The TMJ map index or dimensions do not match the baked map 249.");
-        if (imported.Tileset.ImageFilePath != Path.Combine(Path.GetDirectoryName(tmjPath)!, GraphicImage))
-            throw new InvalidDataException($"Expected the original graphic image '{GraphicImage}'.");
+            throw new InvalidDataException($"The TMJ map index or dimensions do not match the baked map {mapIndex}.");
+        var graphicImage = graphicName + ".png";
+        if (imported.Tileset.ImageFilePath != Path.Combine(Path.GetDirectoryName(tmjPath)!, graphicImage))
+            throw new InvalidDataException($"Expected the original graphic image '{graphicImage}'.");
         foreach (var tileset in imported.Tilesets)
         {
             if (!File.Exists(tileset.ImageFilePath))
@@ -275,7 +296,11 @@ public static partial class TiledAuthoring249
         }
     }
 
-    private static void WritePalette(string directory)
+    private static string PaletteName(int mapIndex) => $"map_{mapIndex.ToString(CultureInfo.InvariantCulture)}_terrain";
+
+    private static string PaletteSource(int mapIndex) => PaletteName(mapIndex) + ".tsj";
+
+    private static void WritePalette(string directory, int mapIndex)
     {
         var tileset = new TiledTilesetJson
         {
@@ -284,7 +309,7 @@ public static partial class TiledAuthoring249
             TileHeight = TileHeight,
             Columns = PaletteColumns,
             TileCount = PaletteSize,
-            Image = PaletteImage,
+            Image = PaletteName(mapIndex) + ".png",
             ImageWidth = PaletteColumns * TileWidth,
             ImageHeight = PaletteSize / PaletteColumns * TileHeight,
             Tiles = Enumerable.Range(0, PaletteSize).Select(i => new TiledTileJson
@@ -307,8 +332,8 @@ public static partial class TiledAuthoring249
                 graphics.DrawString(i.ToString(CultureInfo.InvariantCulture), font, Brushes.White, x + 2, y + 2);
             }
         }
-        File.WriteAllBytes(Path.Combine(directory, PaletteImage), ExtractionImages.EncodePng(bitmap));
-        File.WriteAllBytes(Path.Combine(directory, PaletteSource), TiledMapExporter.Serialize(tileset));
+        File.WriteAllBytes(Path.Combine(directory, tileset.Image), ExtractionImages.EncodePng(bitmap));
+        File.WriteAllBytes(Path.Combine(directory, PaletteSource(mapIndex)), TiledMapExporter.Serialize(tileset));
     }
 
     private static JArray RequiredArray(JObject document, string key) =>

@@ -16,14 +16,14 @@ public sealed class TiledAuthoring249Tests
     {
         using var project = new PilotProject();
         var expected = project.ReadTileMap();
-        TiledAuthoring249.Prepare(project.Root);
+        project.Prepare();
         var tmj = project.ReadTmj();
         project.EditTerrain(tmj, "Render_0", 0, 2);
         project.EditTerrain(tmj, "Render_0", 1, 2);
         project.EditTerrain(tmj, "Render_0", 2, 0);
         project.SaveTmj(tmj);
 
-        TiledAuthoring249.Reimport(project.Root);
+        project.Reimport();
 
         expected["layers"]![0]!["tiles"] = new JArray(1, 1, -1, 0);
         Assert.True(JToken.DeepEquals(expected, project.ReadTileMap()));
@@ -38,7 +38,7 @@ public sealed class TiledAuthoring249Tests
     public void Unsupported_decor_edit_does_not_write_the_tilemap(string field, long value)
     {
         using var project = new PilotProject();
-        TiledAuthoring249.Prepare(project.Root);
+        project.Prepare();
         var tmj = project.ReadTmj();
         var layer = tmj["layers"]![0]!;
         if (field == "gid")
@@ -48,7 +48,7 @@ public sealed class TiledAuthoring249Tests
         project.SaveTmj(tmj);
         var before = File.ReadAllBytes(project.TileMapPath);
 
-        Assert.Throws<InvalidDataException>(() => TiledAuthoring249.Reimport(project.Root));
+        Assert.Throws<InvalidDataException>(project.Reimport);
         Assert.Equal(before, File.ReadAllBytes(project.TileMapPath));
     }
 
@@ -58,7 +58,7 @@ public sealed class TiledAuthoring249Tests
         using var project = new PilotProject();
         var before = project.ReadTileMap();
 
-        TiledAuthoring249.Prepare(project.Root);
+        project.Prepare();
 
         var tmj = project.ReadTmj();
         var imported = new TiledMapImporter().Import(project.TmjPath);
@@ -70,7 +70,7 @@ public sealed class TiledAuthoring249Tests
         Assert.Equal(4, terrainLayers.Length);
         Assert.All(terrainLayers, layer => Assert.False((bool)layer["visible"]!));
 
-        TiledAuthoring249.Reimport(project.Root);
+        project.Reimport();
         Assert.True(JToken.DeepEquals(before, project.ReadTileMap()));
 
         var firstGid = imported.Tilesets[1].FirstGid;
@@ -79,7 +79,7 @@ public sealed class TiledAuthoring249Tests
         project.EditTerrain(tmj, "Terrain Surface", 0, firstGid + 144);
         project.EditTerrain(tmj, "Terrain Walkability", 0, firstGid + 64);
         project.SaveTmj(tmj);
-        TiledAuthoring249.Reimport(project.Root);
+        project.Reimport();
 
         var result = project.ReadTileMap();
         var cells = ReadCells(result);
@@ -115,13 +115,13 @@ public sealed class TiledAuthoring249Tests
     public void Missing_preservation_payload_prevents_reimport(string key)
     {
         using var project = new PilotProject();
-        TiledAuthoring249.Prepare(project.Root);
+        project.Prepare();
         var baked = project.ReadTileMap();
         ((JObject)baked["custom_properties"]!).Remove(key);
         File.WriteAllText(project.TileMapPath, baked.ToString());
         var before = File.ReadAllBytes(project.TileMapPath);
 
-        var error = Assert.Throws<InvalidDataException>(() => TiledAuthoring249.Reimport(project.Root));
+        var error = Assert.Throws<InvalidDataException>(project.Reimport);
 
         Assert.Contains(key, error.Message);
         Assert.Equal(before, File.ReadAllBytes(project.TileMapPath));
@@ -133,13 +133,13 @@ public sealed class TiledAuthoring249Tests
     public void Erased_or_graphic_terrain_tile_prevents_reimport(int gid)
     {
         using var project = new PilotProject();
-        TiledAuthoring249.Prepare(project.Root);
+        project.Prepare();
         var map = project.ReadTmj();
         project.EditTerrain(map, "Terrain Slope", 0, gid);
         project.SaveTmj(map);
         var before = File.ReadAllBytes(project.TileMapPath);
 
-        var error = Assert.Throws<InvalidDataException>(() => TiledAuthoring249.Reimport(project.Root));
+        var error = Assert.Throws<InvalidDataException>(project.Reimport);
 
         Assert.Contains("'Terrain Slope', cell (0,0)", error.Message);
         Assert.Equal(before, File.ReadAllBytes(project.TileMapPath));
@@ -151,7 +151,7 @@ public sealed class TiledAuthoring249Tests
         using var project = new PilotProject();
         var expected = project.ReadTileMap();
         var prefabBytes = File.ReadAllBytes(project.PrefabPath);
-        TiledAuthoring249.Prepare(project.Root);
+        project.Prepare();
 
         var tmj = project.ReadTmj();
         var marker = Marker(tmj);
@@ -168,7 +168,7 @@ public sealed class TiledAuthoring249Tests
         properties.Add(new JObject { ["name"] = "XPos", ["type"] = "int", ["value"] = 255 });
         project.SaveTmj(tmj);
 
-        TiledAuthoring249.Reimport(project.Root);
+        project.Reimport();
 
         var expectedRecord = expected["object_layers"]![0]!["objects"]![0]!["custom_properties"]!;
         expectedRecord["XPos"] = "2";
@@ -186,13 +186,13 @@ public sealed class TiledAuthoring249Tests
     public void Unrepresentable_marker_position_leaves_the_existing_tilemap_untouched(string axis, double position)
     {
         using var project = new PilotProject();
-        TiledAuthoring249.Prepare(project.Root);
+        project.Prepare();
         var tmj = project.ReadTmj();
         Marker(tmj)[axis] = position;
         project.SaveTmj(tmj);
         var before = File.ReadAllBytes(project.TileMapPath);
 
-        var error = Assert.Throws<InvalidDataException>(() => TiledAuthoring249.Reimport(project.Root));
+        var error = Assert.Throws<InvalidDataException>(project.Reimport);
 
         Assert.Contains($"marker {axis.ToUpperInvariant()}=", error.Message);
         Assert.Equal(before, File.ReadAllBytes(project.TileMapPath));
@@ -206,7 +206,7 @@ public sealed class TiledAuthoring249Tests
     public void Invalid_prefab_height_or_identity_leaves_the_existing_tilemap_untouched(string name, bool remove)
     {
         using var project = new PilotProject();
-        TiledAuthoring249.Prepare(project.Root);
+        project.Prepare();
         var tmj = project.ReadTmj();
         var property = Property((JArray)Marker(tmj)["properties"]!, name);
         if (remove)
@@ -216,7 +216,7 @@ public sealed class TiledAuthoring249Tests
         project.SaveTmj(tmj);
         var before = File.ReadAllBytes(project.TileMapPath);
 
-        var error = Assert.Throws<InvalidDataException>(() => TiledAuthoring249.Reimport(project.Root));
+        var error = Assert.Throws<InvalidDataException>(project.Reimport);
 
         Assert.Contains($"'{name}'", error.Message);
         Assert.Equal(before, File.ReadAllBytes(project.TileMapPath));
@@ -306,6 +306,8 @@ public sealed class TiledAuthoring249Tests
 
         public JObject ReadTmj() => JObject.Parse(File.ReadAllText(TmjPath));
         public JObject ReadTileMap() => JObject.Parse(File.ReadAllText(TileMapPath));
+        public void Prepare() => TiledAuthoring.Prepare(Root, 249, _location);
+        public void Reimport() => TiledAuthoring.Reimport(Root, 249, _location);
         public void SaveTmj(JObject map) => File.WriteAllText(TmjPath, map.ToString());
         public void EditTerrain(JObject map, string name, int index, int gid) =>
             ((JArray)map["layers"]!).Single(layer => (string?)layer["name"] == name)["data"]![index] = gid;

@@ -3,7 +3,7 @@ using Newtonsoft.Json.Linq;
 
 namespace AlundraCasaEngineProjectConverter.Writers;
 
-public static partial class TiledAuthoring249
+public static partial class TiledAuthoring
 {
     private const string PrefabKey = EntityPrefabLinkWriter.PrefabAssetIdPropertyKey;
 

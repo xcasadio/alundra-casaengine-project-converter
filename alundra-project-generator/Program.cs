@@ -6,9 +6,9 @@ using AlundraEngine.Sound;
 using AlundraExtraction;
 using AlundraProjectGenerator;
 
-if (args.FirstOrDefault() is "--prepare-tiled-249" or "--reimport-tiled-249")
+if (args.FirstOrDefault() is "--prepare-tiled" or "--reimport-tiled" or "--prepare-tiled-249" or "--reimport-tiled-249")
 {
-    return TiledAuthoring249.Run(args);
+    return TiledAuthoring.Run(args);
 }
 
 // The whole project is generated from the disc image (docs: ai-agent/tasks/project-generator-tasks.md, ADR-0139). The analyser

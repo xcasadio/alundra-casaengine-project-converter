@@ -86,7 +86,9 @@ public sealed class TiledAuthoring249QualificationTests(ITestOutputHelper output
             Assert.Equal(1291, (int)CustomPayload(original, "AlundraFloorPlacements")["count"]!);
 
             await RunGenerator(generator, "--prepare-tiled-249", root);
+            var uneditedHash = Hash(tileMapPath);
             await RunGenerator(generator, "--reimport-tiled-249", root);
+            Assert.Equal(uneditedHash, Hash(tileMapPath));
             var unchanged = Read(tileMapPath);
             Assert.True(JToken.DeepEquals(original, unchanged), "Unedited round trip changed the tileMap.");
             var unchangedMap = LoadMap(unchanged);
@@ -116,6 +118,12 @@ public sealed class TiledAuthoring249QualificationTests(ITestOutputHelper output
             var index = SlopeX + SlopeY * unchangedMap.MapSize.Width;
             Assert.Equal(firstGid + 6, (int)slope[index]!);
             slope[index] = firstGid + 7;
+            File.WriteAllText(tmjPath, edited.ToString());
+            await RunGenerator(generator, "--reimport-tiled-249", root);
+            originalCells["slope"]![index] = 7;
+            original["custom_properties"]![CellsKey] = originalCells.ToString(Formatting.None);
+            Assert.True(JToken.DeepEquals(original, Read(tileMapPath)), "Output changed beyond the requested slope.");
+
             var marker = Named(edited["layers"]!, "Entities")["objects"]!.Single(obj => (int)obj["id"]! == 19);
             Assert.Equal(252, (int)marker["x"]!);
             Assert.Equal(392, (int)marker["y"]!);
@@ -125,8 +133,6 @@ public sealed class TiledAuthoring249QualificationTests(ITestOutputHelper output
             await RunGenerator(generator, "--reimport-tiled-249", root);
 
             var changed = Read(tileMapPath);
-            originalCells["slope"]![index] = 7;
-            original["custom_properties"]![CellsKey] = originalCells.ToString(Formatting.None);
             var movedRecord = Named(original["object_layers"]!, "Entities")["objects"]!
                 .Single(obj => (int)obj["id"]! == 19)["custom_properties"]!;
             movedRecord["XPos"] = "21";
@@ -183,11 +189,154 @@ public sealed class TiledAuthoring249QualificationTests(ITestOutputHelper output
         }
     }
 
+    [Pilot249Fact]
+    [Trait("Category", "TiledAuthoringReal")]
+    public async Task Overworld_5_round_trips_and_decor_slope_and_instance_edits_are_independent()
+    {
+        var reference = RequiredPath(ReferenceVariable);
+        var candidate = RequiredPath(CandidateVariable);
+        var generator = RequiredPath(GeneratorVariable);
+        var root = Directory.CreateTempSubdirectory("tiled-authoring-5-").FullName;
+        const string directory = @"Maps\Overworld\Overworld 1,0-5\tilemap";
+        try
+        {
+            var sourceHashes = new Dictionary<string, string>();
+            string Copy(string source, string relative)
+            {
+                var copy = Path.Combine(root, relative);
+                sourceHashes.Add(source, Hash(source));
+                Directory.CreateDirectory(Path.GetDirectoryName(copy)!);
+                File.Copy(source, copy);
+                return copy;
+            }
+
+            var tmj = Path.Combine(directory, "Overworld 1,0-5.tmj");
+            var png = Path.Combine(directory, "map_5_tileset.png");
+            var tmjPath = Copy(Path.Combine(reference, tmj), tmj);
+            var pngPath = Copy(Path.Combine(reference, png), png);
+            Assert.Equal(Hash(tmjPath), Hash(Path.Combine(candidate, "map_5.tmj")));
+            Assert.Equal(Hash(pngPath), Hash(Path.Combine(candidate, "map_5_tileset.png")));
+            Copy(Path.Combine(candidate, "map_5_tileset.tsj"), Path.Combine(directory, "map_5_tileset.tsj"));
+            var relativeTileMap = Path.ChangeExtension(tmj, ".tileMap");
+            var tileMapPath = Copy(Path.Combine(reference, relativeTileMap), relativeTileMap);
+            var original = Read(tileMapPath);
+            var originalMap = LoadMap(original);
+            var cells = CustomPayload(original, CellsKey);
+            Assert.Equal(3120, (int)cells["cell_count"]!);
+            Assert.Equal(14, cells["slope"]!.Values<int>().Distinct().Count());
+            Assert.Equal(11, cells["height"]!.Values<int>().Distinct().Count());
+            Assert.Equal(1730, (int)CustomPayload(original, "AlundraWallPlacements")["count"]!);
+            Assert.Equal(2662, (int)CustomPayload(original, "AlundraFloorPlacements")["count"]!);
+            Assert.Equal(6, originalMap.Layers.Count);
+            var catalog = Read(Copy(Path.Combine(reference, "AssetInfos.json"), "AssetInfos.json"))["asset_infos"]!
+                .ToDictionary(entry => Guid.Parse((string)entry["id"]!), entry => (string)entry["file_name"]!);
+            string CopyAsset(Guid id) => Copy(Path.Combine(reference, catalog[id]), catalog[id]);
+            var prefabIds = originalMap.ObjectLayers.Single(layer => layer.Name == "Entities").Objects.Select(record =>
+            {
+                Assert.True(EntitySpawnFactory.TryGetPrefabAssetId(record, out var id), record.Name);
+                return id;
+            }).ToArray();
+            Assert.Equal(17, prefabIds.Length);
+            Assert.Equal(13, prefabIds.Distinct().Count());
+            var prefabHashes = prefabIds.Distinct().Select(CopyAsset).ToDictionary(path => path, Hash);
+            var tilesets = originalMap.TileSetDataAssetIds.Select(id =>
+            {
+                var tileset = new TileSetData();
+                tileset.Load(Read(CopyAsset(id)));
+                return tileset;
+            }).ToArray();
+
+            await RunGenerator(generator, "--prepare-tiled", root, "389", "only qualified for maps 5, 249");
+            await RunGenerator(generator, "--prepare-tiled", root, "5");
+            var prepared = Read(tmjPath);
+            Assert.Equal(474, (int)prepared["tilesets"]![1]!["firstgid"]!);
+            var uneditedHash = Hash(tileMapPath);
+            await RunGenerator(generator, "--reimport-tiled", root, "5");
+            Assert.Equal(uneditedHash, Hash(tileMapPath));
+            Assert.True(JToken.DeepEquals(original, Read(tileMapPath)), "Unedited round trip changed map 5.");
+            var (originalField, baseBlocks, classBBlocks) = SampleNavigation(originalMap, tilesets, "map_5");
+
+            await EditOnly(
+                map => Named(map["layers"]!, "Render_0")["data"]![0] = 1,
+                expected => Named(expected["layers"]!, "Render_0")["tiles"]![0] = 0);
+            Assert.Equal(170, (int)Named(prepared["layers"]!, "Render_0")["data"]![0]!);
+
+            const int slopeX = 36, slopeY = 7;
+            var cell = slopeX + slopeY * originalMap.MapSize.Width;
+            Assert.Equal(68, (int)cells["slope"]![cell]!);
+            var changedSlope = await EditOnly(
+                map => Named(map["layers"]!, "Terrain Slope")["data"]![cell] = 474 + 70,
+                expected =>
+                {
+                    var payload = CustomPayload(expected, CellsKey);
+                    payload["slope"]![cell] = 70;
+                    expected["custom_properties"]![CellsKey] = payload.ToString(Formatting.None);
+                });
+            var (changedField, changedBaseBlocks, changedClassBBlocks) = SampleNavigation(LoadMap(changedSlope), tilesets, "map_5");
+            Assert.Equal((baseBlocks, classBBlocks), (changedBaseBlocks, changedClassBBlocks));
+            var beforeSlope = GroundHeights(originalField, slopeX, slopeY);
+            var afterSlope = GroundHeights(changedField, slopeX, slopeY);
+            Assert.Equal((32f, 32f), beforeSlope);
+            Assert.Equal((32f, 17f), afterSlope);
+
+            await EditOnly(
+                map =>
+                {
+                    var marker = Instance(map["layers"]!);
+                    Assert.Equal((900, 424), ((int)marker["x"]!, (int)marker["y"]!));
+                    marker["x"] = 912;
+                    marker["y"] = 432;
+                },
+                expected =>
+                {
+                    var record = Instance(expected["object_layers"]!)["custom_properties"]!;
+                    record["XPos"] = "75";
+                    record["YPos"] = "53";
+                });
+
+            foreach (var (path, hash) in prefabHashes.Concat(sourceHashes))
+                Assert.Equal(hash, Hash(path));
+            output.WriteLine($"Map 5: full no-op identity; 3120 cells, 1730 walls, 2662 floors, 17 links to 13 prefabs; {baseBlocks} base blocks, {classBBlocks} ClassB blocks.");
+            output.WriteLine($"Independent edits: Render_0 (0,0) GID 170 -> 1; slope (36,7) 68 -> 70, sampled heights {beforeSlope} -> {afterSlope}; instance 20 (900,424) -> (912,432), Height=12.");
+
+            async Task<JObject> EditOnly(Action<JObject> edit, Action<JObject> editExpected)
+            {
+                var map = (JObject)prepared.DeepClone();
+                edit(map);
+                File.WriteAllText(tmjPath, map.ToString());
+                await RunGenerator(generator, "--reimport-tiled", root, "5");
+                var expected = (JObject)original.DeepClone();
+                editExpected(expected);
+                var result = Read(tileMapPath);
+                Assert.True(JToken.DeepEquals(expected, result), "Reimport changed more than the isolated edit.");
+                File.WriteAllText(tmjPath, prepared.ToString());
+                await RunGenerator(generator, "--reimport-tiled", root, "5");
+                Assert.True(JToken.DeepEquals(original, Read(tileMapPath)), "Reverting the edit did not restore the full tileMap.");
+                return result;
+            }
+
+            static JToken Instance(JToken layers) => Named(layers, "Entities")["objects"]!.Single(obj => (int)obj["id"]! == 20);
+        }
+        finally
+        {
+            Directory.Delete(root, recursive: true);
+        }
+    }
+
     private static CellsCollisionField VerifyNavigation(TileMapData map, TileSetData[] tilesets)
     {
-        Assert.True(CellsCollisionField.TryCreate(map, "map_249", out var maybeField));
-        var field = Assert.IsType<CellsCollisionField>(maybeField);
         Assert.Equal(5, map.Layers.Count);
+        var (field, baseBlocks, classBBlocks) = SampleNavigation(map, tilesets, "map_249");
+        Assert.Equal(530, baseBlocks);
+        Assert.Equal(585, classBBlocks);
+        return field;
+    }
+
+    private static (CellsCollisionField Field, int BaseBlocks, int ClassBBlocks) SampleNavigation(
+        TileMapData map, TileSetData[] tilesets, string mapName)
+    {
+        Assert.True(CellsCollisionField.TryCreate(map, mapName, out var maybeField));
+        var field = Assert.IsType<CellsCollisionField>(maybeField);
         Assert.False(map.Layers.Single(layer => layer.Name == "Navigation").Depth.ShouldRenderTiles);
         Assert.True(NavigationGrid2D.TryCreateFromTileMap(map, tilesets, 1f, out var grid));
         var baseBlocks = 0;
@@ -202,21 +351,19 @@ public sealed class TiledAuthoring249QualificationTests(ITestOutputHelper output
             baseBlocks += baseSample.IsWalkable ? 0 : 1;
             classBBlocks += classBSample.IsWalkable ? 0 : 1;
         }
-        Assert.Equal(530, baseBlocks);
-        Assert.Equal(585, classBBlocks);
-        return field;
+        return (field, baseBlocks, classBBlocks);
     }
 
-    private static (float Left, float Right) GroundHeights(CellsCollisionField field)
+    private static (float Left, float Right) GroundHeights(CellsCollisionField field, int x = SlopeX, int y = SlopeY)
     {
-        var leftPoint = new Vector3(SlopeX * 24, SlopeY * 16, 0f);
+        var leftPoint = new Vector3(x * 24, y * 16, 0f);
         var rightPoint = leftPoint + new Vector3(23, 0, 0);
         Assert.True(field.TrySampleGround(leftPoint, float.MaxValue, out GroundSample left));
         Assert.True(field.TrySampleGround(rightPoint, float.MaxValue, out GroundSample right));
         return (left.GroundHeight, right.GroundHeight);
     }
 
-    private static async Task RunGenerator(string generator, string command, string root)
+    private static async Task RunGenerator(string generator, string command, string root, string? mapId = null, string? expectedError = null)
     {
         var info = new ProcessStartInfo("dotnet")
         {
@@ -227,6 +374,8 @@ public sealed class TiledAuthoring249QualificationTests(ITestOutputHelper output
         };
         info.ArgumentList.Add(generator);
         info.ArgumentList.Add(command);
+        if (mapId != null)
+            info.ArgumentList.Add(mapId);
         info.ArgumentList.Add(root);
         using var process = Process.Start(info)!;
         var stdout = process.StandardOutput.ReadToEndAsync();
@@ -241,7 +390,14 @@ public sealed class TiledAuthoring249QualificationTests(ITestOutputHelper output
                 process.Kill();
             throw;
         }
-        Assert.True(process.ExitCode == 0, $"{command} exited {process.ExitCode}: {await stdout}{await stderr}");
+        var errors = await stderr;
+        if (expectedError is null)
+            Assert.True(process.ExitCode == 0, $"{command} exited {process.ExitCode}: {await stdout}{errors}");
+        else
+        {
+            Assert.Equal(1, process.ExitCode);
+            Assert.Contains(expectedError, errors);
+        }
     }
 
     private static string RequiredPath(string variable) =>
