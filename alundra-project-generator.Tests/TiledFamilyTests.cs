@@ -1,9 +1,12 @@
+using System.Diagnostics;
 using System.Globalization;
 using System.Text;
 using AlundraCasaEngineProjectConverter.Readers;
 using AlundraCasaEngineProjectConverter;
 using AlundraCasaEngineProjectConverter.Writers;
 using AlundraDataExtractor;
+using AlundraEngine.DatasBin;
+using AlundraExtraction;
 using CasaEngine.EditorServices;
 using CasaEngine.EditorServices.Tiled;
 using CasaEngine.Engine.Environment;
@@ -93,6 +96,164 @@ public class TiledFamilyTests
             EditorAssetCatalogService.Clear();
             EngineEnvironment.ProjectPath = previousProjectPath;
             Directory.Delete(root, recursive: true);
+        }
+    }
+
+    [Fact]
+    public async Task Generator_authoring_publication_is_opt_in_round_trips_and_protects_edited_output()
+    {
+        var root = Directory.CreateTempSubdirectory("generator-tiled-authoring-").FullName;
+        var ordinary = Path.Combine(root, "ordinary");
+        var editable = Path.Combine(root, "editable");
+        var previousProjectPath = EngineEnvironment.ProjectPath;
+        var prefabId = Guid.Parse("9231110e-c0da-4d47-8560-1f70ea1b2623");
+        var locations = new Dictionary<int, MapLocation>
+        {
+            [5] = new("Overworld", "Overworld 1,0-5"),
+            [249] = new("Inoa", "Inoa (inner)-249"),
+        };
+        try
+        {
+            using var bitmap = new System.Drawing.Bitmap(48, 16);
+            var png = ExtractionImages.EncodePng(bitmap);
+            var tiled = new[] { BuildMap(5), BuildMap(249) };
+            var native = NativeMapFamilyTests.MapWithTiles(new MapTile(), new MapTile());
+            var sheet = SpriteSheetSource.FromBytes(png);
+            var sprites = new SpriteFamilyData(native, sheet, null,
+                locations.Keys.ToDictionary(id => id, id => new MapSpriteData(id, native, sheet, null)),
+                new TiledFamilyData(tiled));
+
+            var ordinaryReport = Generate(ordinary, null);
+            var editableReport = Generate(editable, 5);
+            Assert.DoesNotContain("Phase3.TiledAuthoring", ordinaryReport.PhaseDurationsSeconds.Keys);
+            Assert.DoesNotContain("Maps.TiledAuthoring", ordinaryReport.Counters.Keys);
+            Assert.Equal(1, editableReport.Counters["Maps.TiledAuthoring"]);
+            var originalFiles = Snapshot(ordinary);
+            var editableFiles = Snapshot(editable);
+            var location = locations[5];
+            var tmj = location.TiledMapRelativePath;
+            var palette = new[] { "map_5_terrain.tsj", "map_5_terrain.png" }
+                .Select(name => Path.Combine(location.TileMapDirectory, name)).ToArray();
+            Assert.Equal(palette.Order(), editableFiles.Keys.Except(originalFiles.Keys).Order());
+            Assert.Equal(TiledMapExporter.Serialize(tiled[0].Map), originalFiles[tmj]);
+            foreach (var (name, bytes) in originalFiles.Where(file => file.Key != tmj))
+                Assert.Equal(bytes, editableFiles[name]);
+            Assert.Contains("Image file not found", await TryGenerate(ordinary, "5"));
+
+            var tmjPath = Path.Combine(editable, tmj);
+            var tileMapPath = Path.Combine(editable, location.TileMapRelativePath);
+            var map = JObject.Parse(File.ReadAllText(tmjPath));
+            Assert.Equal(new[] { "Terrain Height", "Terrain Slope", "Terrain Surface", "Terrain Walkability" },
+                map["layers"]!.Skip(2).Select(layer => (string?)layer["name"]));
+            Assert.Equal(prefabId.ToString(), (string?)map["layers"]![1]!["objects"]![0]!["properties"]!
+                .Single(property => (string?)property["name"] == "PrefabAssetId")["value"]);
+            TiledAuthoring.Reimport(editable, 5, location);
+            Assert.Equal(originalFiles[location.TileMapRelativePath], File.ReadAllBytes(tileMapPath));
+
+            map["layers"]![0]!["data"]![1] = 2;
+            File.WriteAllText(tmjPath, map.ToString());
+            TiledAuthoring.Reimport(editable, 5, location);
+            var expected = JObject.Parse(Encoding.UTF8.GetString(originalFiles[location.TileMapRelativePath]));
+            expected["layers"]![0]!["tiles"]![1] = 1;
+            Assert.True(JToken.DeepEquals(expected, JObject.Parse(File.ReadAllText(tileMapPath))));
+
+            await AssertProtected("5");
+            foreach (var relativePath in palette)
+                File.Delete(Path.Combine(editable, relativePath));
+            await AssertProtected("249");
+
+            async Task AssertProtected(string mapFilter)
+            {
+                var snapshot = Snapshot(editable);
+                Assert.Contains("Generate into a different directory", await TryGenerate(editable, mapFilter));
+                var after = Snapshot(editable);
+                Assert.Equal(snapshot.Keys.Order(), after.Keys.Order());
+                foreach (var (name, bytes) in snapshot)
+                    Assert.Equal(bytes, after[name]);
+            }
+
+            ConversionReport Generate(string output, int? authoringMap)
+            {
+                var options = new CliOptions
+                {
+                    ImagePath = "unused.iso", OutputDirectory = output, Phase = 3,
+                    MapFilter = [5, 249], TiledAuthoringMap = authoringMap,
+                };
+                var report = new ConversionReport();
+                ProjectWriter.CreateEmptyProject(output, report);
+                TileMapWriter.ConvertMaps(sprites.Tiled, output, options.MapFilter, locations, report);
+                CellMetadataWriter.ConvertMaps(sprites, output, options.MapFilter, locations, report);
+                NavigationWriter.ConvertMaps(sprites, output, options.MapFilter, locations, report);
+                var prefabPath = Path.Combine("Entities", "Fixture.entity");
+                File.WriteAllText(Path.Combine(output, prefabPath), new JObject { ["id"] = prefabId, ["name"] = "Fixture" }.ToString());
+                EditorAssetCatalogService.Add(prefabId, "Fixture", prefabPath);
+                EditorAssetCatalogService.Save();
+                EntityPrefabLinkWriter.LinkMaps(sprites.Tiled, output, options.MapFilter, locations,
+                    new Dictionary<string, Guid> { ["alundra_1"] = prefabId }, report);
+                TiledAuthoring.PublishGeneratedMap(options, locations, report);
+                Assert.Empty(report.Errors);
+                return report;
+            }
+
+            TiledMapData BuildMap(int id)
+            {
+                var name = $"map_{id}_tileset";
+                var tileset = Tileset([new TiledTileJson { Id = 0, Properties = [TiledProperty.Int("TileId", 0)] }],
+                    name, name + ".png", columns: 2, tileCount: 2, imageWidth: 48, imageHeight: 16);
+                var map = new TiledMapJson
+                {
+                    Width = 2, Height = 1, TileWidth = 24, TileHeight = 16,
+                    Properties = [TiledProperty.Int("MapIndex", id)],
+                    Tilesets = [new TiledMapTilesetJson { FirstGid = 1, Source = name + ".tsj" }],
+                    Layers =
+                    [
+                        new TiledLayerJson { Id = 1, Name = "Render_0", Type = "tilelayer", Width = 2, Height = 1, Data = [1, 0] },
+                        new TiledLayerJson { Id = 2, Name = "Entities", Type = "objectgroup", Objects =
+                            [new TiledObjectJson { Id = 7, Name = "Entity_0", Type = "Entity",
+                                Properties = [TiledProperty.Int("Index", 0), TiledProperty.Int("XPos", 1), TiledProperty.Int("YPos", 1),
+                                    TiledProperty.Int("Height", 0), TiledProperty.Int("SpriteTableIndex", 1),
+                                    TiledProperty.Int("SpriteDirection", 0), TiledProperty.Int("IsEnabled", 1)] }] },
+                    ],
+                };
+                var companion = new AlundraTiledCompanionJson
+                {
+                    MapIndex = id, Width = 2, Height = 1, TileWidth = 24, TileHeight = 16,
+                    Cells = [new AlundraCellJson { TileId = 0 }, new AlundraCellJson { TileId = ushort.MaxValue, Walkability = 64 }],
+                };
+                return new TiledMapData(id, name + ".png", name + ".tsj", $"map_{id}.alundra.json", $"map_{id}.tmj",
+                    tileset, companion, map, png);
+            }
+        }
+        finally
+        {
+            EditorAssetCatalogService.Clear();
+            EngineEnvironment.ProjectPath = previousProjectPath;
+            Directory.Delete(root, recursive: true);
+        }
+
+        static Dictionary<string, byte[]> Snapshot(string directory) =>
+            Directory.EnumerateFiles(directory, "*", SearchOption.AllDirectories)
+                .ToDictionary(path => Path.GetRelativePath(directory, path), File.ReadAllBytes);
+
+        async Task<string> TryGenerate(string output, string mapFilter)
+        {
+            var start = new ProcessStartInfo("dotnet") { UseShellExecute = false, RedirectStandardError = true, CreateNoWindow = true };
+            foreach (var arg in new[] { typeof(CliOptions).Assembly.Location, Path.Combine(root, "missing.iso"), output, "--phase", "3", "--maps", mapFilter })
+                start.ArgumentList.Add(arg);
+            using var process = Process.Start(start)!;
+            var stderr = process.StandardError.ReadToEndAsync();
+            try
+            {
+                await process.WaitForExitAsync().WaitAsync(TimeSpan.FromSeconds(15));
+            }
+            catch (TimeoutException)
+            {
+                if (!process.HasExited)
+                    process.Kill();
+                throw;
+            }
+            Assert.Equal(1, process.ExitCode);
+            return await stderr;
         }
     }
 

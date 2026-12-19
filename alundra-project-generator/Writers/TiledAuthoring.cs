@@ -52,14 +52,16 @@ public static partial class TiledAuthoring
                 Reimport(args[^1], mapIndex, location);
             return 0;
         }
-        catch (Exception exception) when (exception is IOException or InvalidDataException or JsonException
-                                           or System.Text.Json.JsonException or UnauthorizedAccessException
-                                           or NotSupportedException or OverflowException)
+        catch (Exception exception) when (IsAuthoringError(exception))
         {
             Console.Error.WriteLine($"Map {mapIndex}: {exception.Message}");
             return 1;
         }
     }
+
+    internal static bool IsAuthoringError(Exception exception) =>
+        exception is IOException or InvalidDataException or JsonException or System.Text.Json.JsonException
+            or UnauthorizedAccessException or NotSupportedException or OverflowException;
 
     internal static bool IsQualifiedMap(int mapIndex) => QualifiedMaps.Contains(mapIndex);
 
@@ -75,7 +77,7 @@ public static partial class TiledAuthoring
     {
         RequireQualifiedMap(mapIndex);
         var tmjPath = MapPath(projectDirectory, location);
-        var (asset, _, cells) = ReadAsset(tmjPath, mapIndex);
+        var (asset, properties, cells) = ReadAsset(tmjPath, mapIndex);
         var map = ReadJson(tmjPath);
         var layers = RequiredArray(map, "layers");
         var tilesets = RequiredArray(map, "tilesets");
@@ -83,7 +85,7 @@ public static partial class TiledAuthoring
             throw new InvalidDataException("Preparation requires the original TMJ, with one graphic tileset and no terrain layers.");
 
         var imported = Import(tmjPath, map, asset, mapIndex);
-        ApplyDecor(imported, asset, preparing: true);
+        ApplyDecor(imported, asset, properties, mapIndex, preparing: true);
         var firstGid = checked(imported.Tileset.FirstGid + imported.Tileset.TileCount);
         tilesets.Add(new JObject { ["firstgid"] = firstGid, ["source"] = PaletteSource(mapIndex) });
         var nextLayerId = Math.Max((int?)map["nextlayerid"] ?? 1, layers.Max(layer => (int)layer["id"]!) + 1);
@@ -152,7 +154,7 @@ public static partial class TiledAuthoring
             cells[field] = new JArray(values);
         }
 
-        ApplyDecor(imported, asset, preparing: false);
+        ApplyDecor(imported, asset, properties, mapIndex, preparing: false);
         var navigation = Named(RequiredArray(asset, "layers"), NavigationWriter.LayerName);
         var walkability = ReadValues(cells, "walkability", tileCount);
         var surface = ReadValues(cells, "ground_property", tileCount);
@@ -180,8 +182,6 @@ public static partial class TiledAuthoring
         foreach (var field in new[] { "tile_id", "palette", "tile", "flags", "wall_tiles_offset" })
             VerifyColumn(cells, field, tileCount);
 
-        VerifyPlacements(properties, CellMetadataWriter.WallPlacementsCustomPropertyKey, mapIndex, isWall: true);
-        VerifyPlacements(properties, CellMetadataWriter.FloorPlacementsCustomPropertyKey, mapIndex, isWall: false);
         var navigation = Named(RequiredArray(asset, "layers"), NavigationWriter.LayerName);
         if ((string?)navigation["custom_properties"]?[NavigationGrid2D.NavigationRoleProperty] != NavigationGrid2D.NavigationRoleGrid ||
             (string?)navigation["custom_properties"]?[TileMapDepthSettings.RoleKey] != nameof(TileMapDepthRole.CollisionOnly))
@@ -189,7 +189,7 @@ public static partial class TiledAuthoring
         return (asset, properties, cells);
     }
 
-    private static void VerifyPlacements(JObject properties, string key, int mapIndex, bool isWall)
+    private static IEnumerable<(int Plane, int X, int Y)> ReadPlacementCells(JObject properties, string key, int mapIndex, bool isWall)
     {
         var placements = ReadCompanion(properties, key, mapIndex);
         if ((int?)placements["count"] is not int count || count < 0)
@@ -198,6 +198,12 @@ public static partial class TiledAuthoring
             VerifyColumn(placements, field, count);
         if (isWall)
             VerifyColumn(placements, "stack_index", count);
+
+        var planes = RequiredArray(placements, "plane");
+        var xs = RequiredArray(placements, "x");
+        var ys = RequiredArray(placements, "y");
+        for (var i = 0; i < count; i++)
+            yield return ((int)planes[i], (int)xs[i], (int)ys[i]);
     }
 
     private static JObject ReadCompanion(JObject properties, string key, int mapIndex)
@@ -235,14 +241,19 @@ public static partial class TiledAuthoring
 
         var width = (int?)asset["map_size"]?["w"];
         var height = (int?)asset["map_size"]?["h"];
-        foreach (var raw in RequiredArray(map, "layers").OfType<JObject>().Where(layer =>
+        var layers = RequiredArray(map, "layers");
+        if (layers.Any(layer => layer is not JObject || (string?)layer["type"] is not ("tilelayer" or "objectgroup")))
+            throw new InvalidDataException("Only the original tile and object layers are supported; groups and image layers are not editable.");
+
+        foreach (var raw in layers.OfType<JObject>().Where(layer =>
                      (string?)layer["type"] == "tilelayer" && !TerrainLayers.Any(field => field.Layer == (string?)layer["name"])))
         {
             var name = (string?)raw["name"];
             if ((int?)raw["width"] != width || (int?)raw["height"] != height ||
                 new[] { "x", "y", "offsetx", "offsety" }.Any(key => ((decimal?)raw[key] ?? 0) != 0) ||
-                ((bool?)raw["visible"] ?? true) != true || ((decimal?)raw["opacity"] ?? 1) != 1)
-                throw new InvalidDataException($"Graphic layer '{name}' must remain visible, full-size and at the map origin.");
+                new[] { "opacity", "parallaxx", "parallaxy" }.Any(key => ((decimal?)raw[key] ?? 1) != 1) ||
+                ((bool?)raw["visible"] ?? true) != true || raw["tintcolor"] != null)
+                throw new InvalidDataException($"Graphic layer '{name}' must remain visible and full-size at the map origin, without tint or parallax.");
 
             var gids = RequiredArray(raw, "data");
             for (var i = 0; i < gids.Count; i++)
@@ -271,14 +282,18 @@ public static partial class TiledAuthoring
         return imported;
     }
 
-    private static void ApplyDecor(TiledMapImportDocument imported, JObject asset, bool preparing)
+    private static void ApplyDecor(TiledMapImportDocument imported, JObject asset, JObject properties, int mapIndex, bool preparing)
     {
         var layers = imported.Layers.Where(layer => !TerrainLayers.Any(field => field.Layer == layer.Name)).ToArray();
-        var baked = RequiredArray(asset, "layers").OfType<JObject>()
+        var runtimeLayers = RequiredArray(asset, "layers");
+        var baked = runtimeLayers.OfType<JObject>()
             .Where(layer => (string?)layer["name"] != NavigationWriter.LayerName).ToArray();
         if (!layers.Select(layer => layer.Name).SequenceEqual(baked.Select(layer => (string?)layer["name"])))
             throw new InvalidDataException("Graphic layers must match the baked layer names and order.");
 
+        var placementCells = ReadPlacementCells(properties, CellMetadataWriter.WallPlacementsCustomPropertyKey, mapIndex, isWall: true)
+            .Concat(ReadPlacementCells(properties, CellMetadataWriter.FloorPlacementsCustomPropertyKey, mapIndex, isWall: false))
+            .ToHashSet();
         for (var i = 0; i < layers.Length; i++)
         {
             var layer = layers[i];
@@ -292,6 +307,15 @@ public static partial class TiledAuthoring
                 continue;
             if (preparing)
                 throw new InvalidDataException($"Graphic layer '{layer.Name}' differs from the baked map; prepare the original TMJ.");
+            // The runtime only depth-sorts a baked placement if its original tile still matches.
+            var plane = runtimeLayers.IndexOf(baked[i]);
+            for (var cell = 0; cell < layer.Tiles.Count; cell++)
+            {
+                var x = cell % imported.Width;
+                var y = cell / imported.Width;
+                if (layer.Tiles[cell] != (int)original[cell] && placementCells.Contains((plane, x, y)))
+                    throw new InvalidDataException($"Graphic layer '{layer.Name}', cell ({x},{y}): baked wall/floor placement cells cannot be edited.");
+            }
             baked[i]["tiles"] = new JArray(layer.Tiles);
         }
     }

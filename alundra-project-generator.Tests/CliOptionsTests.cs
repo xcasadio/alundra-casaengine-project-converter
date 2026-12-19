@@ -31,6 +31,7 @@ public class CliOptionsTests
         Assert.Equal("out", options.OutputDirectory);
         Assert.Equal(int.MaxValue, options.Phase);
         Assert.Null(options.MapFilter);
+        Assert.Null(options.TiledAuthoringMap);
         Assert.True(options.Verify);
         Assert.True(options.IsFullRun);
     }
@@ -53,6 +54,31 @@ public class CliOptionsTests
         Assert.NotNull(options);
         Assert.Equal(new[] { 0, 4, 10 }, options.MapFilter);
         Assert.False(options.IsFullRun);
+    }
+
+    [Fact]
+    public void Tiled_authoring_selects_one_qualified_map_without_changing_the_map_filter()
+    {
+        var (options, error) = Parse("disc.cue", "out", "--tiled-authoring", "5", "--phase", "3", "--maps", "5,249");
+
+        Assert.Empty(error);
+        Assert.NotNull(options);
+        Assert.Equal(5, options.TiledAuthoringMap);
+        Assert.Equal(new[] { 5, 249 }, options.MapFilter);
+    }
+
+    [Theory]
+    [InlineData("qualified map index", "--tiled-authoring")]
+    [InlineData("qualified map index", "--tiled-authoring", "389")]
+    [InlineData("qualified map index", "--tiled-authoring", "5", "--tiled-authoring", "249")]
+    [InlineData("phase 3 or later", "--tiled-authoring", "5", "--phase", "2")]
+    [InlineData("must be included in --maps", "--tiled-authoring", "249", "--maps", "5")]
+    public void Invalid_tiled_authoring_requests_are_refused(string expected, params string[] tail)
+    {
+        var (options, error) = Parse(new[] { "disc.iso", "out" }.Concat(tail).ToArray());
+
+        Assert.Null(options);
+        Assert.Contains(expected, error);
     }
 
     [Fact]

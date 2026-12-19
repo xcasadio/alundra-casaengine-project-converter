@@ -1,3 +1,5 @@
+using AlundraCasaEngineProjectConverter.Writers;
+
 namespace AlundraCasaEngineProjectConverter;
 
 public sealed class CliOptions
@@ -12,6 +14,7 @@ public sealed class CliOptions
     public required string OutputDirectory { get; init; }
     public int Phase { get; init; }
     public IReadOnlyList<int>? MapFilter { get; init; }
+    public int? TiledAuthoringMap { get; init; }
 
     /// <summary>
     /// A run is "full" when it neither filters maps nor caps out before the last phase - i.e. Phase 0
@@ -35,6 +38,7 @@ public sealed class CliOptions
         var phase = int.MaxValue;
         var verify = true;
         List<int>? mapFilter = null;
+        int? tiledAuthoringMap = null;
 
         for (var i = 0; i < args.Length; i++)
         {
@@ -74,6 +78,16 @@ public sealed class CliOptions
                     verify = false;
                     break;
 
+                case "--tiled-authoring":
+                    if (tiledAuthoringMap != null || i + 1 >= args.Length ||
+                        !int.TryParse(args[++i], out var authoringMap) || !TiledAuthoring.IsQualifiedMap(authoringMap))
+                    {
+                        Console.Error.WriteLine($"--tiled-authoring requires one qualified map index ({TiledAuthoring.QualifiedMapList}).");
+                        return null;
+                    }
+                    tiledAuthoringMap = authoringMap;
+                    break;
+
                 default:
                     positional.Add(args[i]);
                     break;
@@ -83,7 +97,7 @@ public sealed class CliOptions
         if (positional.Count < 2)
         {
             Console.Error.WriteLine(
-                "Usage: alundra-project-generator <image .cue/.bin/.iso> <outputDir> [--phase N] [--maps 0,4,10] [--no-verify]");
+                "Usage: alundra-project-generator <image .cue/.bin/.iso> <outputDir> [--phase N] [--maps 0,4,10] [--no-verify] [--tiled-authoring <mapId>]");
             return null;
         }
 
@@ -95,12 +109,27 @@ public sealed class CliOptions
             return null;
         }
 
+        if (tiledAuthoringMap is int selectedMap)
+        {
+            if (phase < 3)
+            {
+                Console.Error.WriteLine("--tiled-authoring requires phase 3 or later to publish terrain, navigation and prefab links.");
+                return null;
+            }
+            if (mapFilter is { Count: > 0 } && !mapFilter.Contains(selectedMap))
+            {
+                Console.Error.WriteLine($"--tiled-authoring map {selectedMap} must be included in --maps.");
+                return null;
+            }
+        }
+
         return new CliOptions
         {
             ImagePath = positional[0],
             OutputDirectory = positional[1],
             Phase = phase,
             MapFilter = mapFilter,
+            TiledAuthoringMap = tiledAuthoringMap,
             Verify = verify,
         };
     }

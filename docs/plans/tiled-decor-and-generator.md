@@ -62,15 +62,15 @@ Pouvoir repeindre le décor dans Tiled sans perdre le terrain, la navigation ou 
   1. Choisir une carte réelle présentant un relief plus varié et des prefabs différents ; documenter les mesures qui la distinguent et vérifier son bundle Tiled.
   2. Introduire une sélection explicite de carte au lieu d'un chemin codé en dur, conserver les commandes 249 déjà documentées, et exercer le même parcours sur les deux cartes.
 - Validation : identité sans édition ; retouches contrôlées du décor, du relief et d'une instance, indépendantes les unes des autres. Les références invalides et cartes hors périmètre sont diagnostiquées.
-- Commit : `feat(assets): qualify a second tiled authoring map` (SHA : `git log -1 --format=%H --fixed-strings --grep="feat(assets): qualify a second tiled authoring map"`).
+- Commit : `a22366fc28e4aef7426b3921cd1c9ac560afc4d2` (`feat(assets): qualify a second tiled authoring map`).
 - Carte retenue : `5`, Overworld 1,0 (52 × 60, cinq calques graphiques contre quatre pour 249). Elle a 14 valeurs distinctes de pente contre 3, 11 hauteurs distinctes (1–15) contre 8 (0–7), 1 730 placements mur contre 964 et 2 662 sol contre 1 291. Ses 17 liens pointent vers 13 prefabs distincts (12 absents de 249), contre 15 liens vers 8 prefabs pour 249. Le TMJ et le PNG de référence concordent par SHA-256 avec `map_5.tmj` et `map_5_tileset.png` du lot candidat. Le TSJ candidat absent de l'export est accepté sans avertissement, avec 473 tuiles 24 × 16, 16 colonnes et une image 384 × 480 ; le flux ne prouve pas sa provenance historique.
 - Flux commun : `--prepare-tiled <mapId> <copiedProjectDir>` et `--reimport-tiled <mapId> <copiedProjectDir>`, choix limité à `5` et `249` via le catalogue `maps.json`, anciens alias 249 inchangés. La carte 389 est refusée ; les références invalides et GID hors périmètre laissent le `.tileMap` intact.
-- Preuve 5 : aller-retour sans édition identique jusque dans les octets, comme 249. Chaque édition est isolée et son annulation restaure le JSON complet : `Render_0` `(0,0)` GID `170 → 1` (tuile `169 → 0`) ; pente `(36,7)` `68 → 70`, hauteur échantillonnée gauche/droite `(32,32) → (32,17)` px, navigation inchangée (`223` cases bloquées en base, `931` ClassB) ; objet 20 `(900,424) → (912,432)`, `Height=12` conservé. Empreintes des sources et des prefabs copiés inchangées. Sur 249, la pente et le déplacement sont également vérifiés séparément par diff complet.
+- Preuve 5 (finale, après durcissement en T3.1) : aller-retour sans édition identique jusque dans les octets, comme 249. Chaque édition est isolée et son annulation restaure le JSON complet : `Render_1` `(0,0)` GID `0 → 1` (tuile `-1 → 0`) ; pente `(36,7)` `68 → 70`, hauteur échantillonnée gauche/droite `(32,32) → (32,17)` px, navigation inchangée (`223` cases bloquées en base, `931` ClassB) ; objet 20 `(900,424) → (912,432)`, `Height=12` conservé. Empreintes des sources et des prefabs copiés inchangées. Sur 249, la pente et le déplacement sont également vérifiés séparément par diff complet.
 - Validation : builds Release des deux projets de tests ; 134 tests générateur sans disque, 54 tests Alundra avec le filtre T1.1 augmenté de `|Category=TiledAuthoringReal` et les mêmes variables de reproduction. Les deux tests réels ont été exécutés, sans interface ni disque PS1.
 
 ## Phase 3 — Générateur direct
 
-### ⏳ T3.1 — Intégrer la publication éditable au générateur
+### ✅ T3.1 — Intégrer la publication éditable au générateur
 
 - Objectif : rendre le flux accessible à partir de la génération directe, sur demande explicite pour les cartes qualifiées, sans changer une génération ordinaire.
 - Sources : `alundra-project-generator/Program.cs`, `TileMapWriter`, la chaîne de publication du générateur et ses fixtures.
@@ -78,7 +78,19 @@ Pouvoir repeindre le décor dans Tiled sans perdre le terrain, la navigation ou 
   1. Appeler la préparation à l'étape où les assets dont elle dépend ont été publiés ; réutiliser la méthode commune et documenter l'opt-in.
   2. Prouver sur fixture la publication suivie d'un réimport et l'invariance hors opt-in ; vérifier qu'une nouvelle génération ne remplace pas silencieusement une carte éditée.
 - Validation : builds et tests ciblés, cas opt-in et non opt-in, résultat réel sans prétendre avoir généré depuis un disque.
-- Commit : `feat(assets): integrate opt-in tiled authoring into generator`
+- Commit : `feat(assets): integrate opt-in tiled authoring into generator` (SHA du commit courant : `git log -1 --format=%H --fixed-strings --grep="feat(assets): integrate opt-in tiled authoring into generator"`).
+- Livré : `--tiled-authoring <mapId>` (`5` ou `249`) publie une seule carte après `Phase3.PrefabLinks`, à partir de la méthode de préparation commune. La phase doit être au moins 3, et le filtre `--maps`, s'il existe, doit inclure la carte. Sans opt-in il n'y a ni phase, ni compteur de publication. Un projet éditable est protégé avant toute écriture, même en génération ordinaire qui exclut la carte : la phase 0 réinitialiserait tout de même le catalogue.
+- Conservation : le moteur ne soumet un placement au tri sol/mur que si la tuile chargée correspond à son GID d'origine (`WallPlacementOverlay.Apply` / `ApplyFloor`). La qualification a donc été affinée : `Render_0` `(0,0)` de la carte 5 (GID `170`) est un placement sol et son édition est refusée sans écriture ; la case libre `Render_1` `(0,0)` ci-dessus est utilisée pour la preuve positive. La retouche 249 est hors placement et reste valide.
+- Preuve permanente : `Generator_authoring_publication_is_opt_in_round_trips_and_protects_edited_output` exécute les writers carte, métadonnées, navigation et liens prefab avec des modèles synthétiques. Entre générations ordinaire et opt-in, seule la `.tmj` sélectionnée diffère et les deux fichiers de palette sont ajoutés ; l'autre carte, les assets runtime et le catalogue sont identiques octet pour octet. Réimport sans édition identique puis édition d'une seule case du `.tileMap`. La CLI de génération, avec une image volontairement inexistante, protège l'arbre complet avant même de chercher l'image ; elle le protège encore sans les deux fichiers de palette et avec un filtre qui exclut la carte éditée.
+- Validation finale : 145 tests générateur sans disque et 54 tests Alundra, dont les deux preuves sur copies réelles. Aucune génération depuis un disque ni recette visuelle n'a été exécutée.
+
+```powershell
+dotnet build alundra-project-generator.Tests\alundra-project-generator.Tests.csproj -c Release
+dotnet test alundra-project-generator.Tests\alundra-project-generator.Tests.csproj -c Release --no-build --filter 'Category!=RealDisc&Category!=Generator'
+dotnet build Alundra.Tests\Alundra.Tests.csproj -c Release
+# Variables ALUNDRA_PILOT249_* : voir T1.1 et la reproduction du pilote.
+dotnet test Alundra.Tests\Alundra.Tests.csproj -c Release --no-build --filter 'Category=Pilot249|Category=TiledAuthoringReal|FullyQualifiedName~CellsCollisionFieldTests|FullyQualifiedName~EntityRecordMapperTests|FullyQualifiedName~WorldProxySpawnInitializationTests'
+```
 
 ## Points ouverts
 

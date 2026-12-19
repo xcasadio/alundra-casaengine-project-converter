@@ -12,7 +12,7 @@ ADR-0139 and ADR-0141 (`docs/decisions/`), and ADR 0078 of the engine
 ## Command line
 
 ```text
-alundra-project-generator <image .cue/.bin/.iso> <outputDir> [--phase N] [--maps 0,4,10] [--no-verify]
+alundra-project-generator <image .cue/.bin/.iso> <outputDir> [--phase N] [--maps 0,4,10] [--no-verify] [--tiled-authoring <mapId>]
 ```
 
 - `<image>`: a `.cue`, `.bin` or `.iso` file (extension compared without case), read through `PsxDiscImage`.
@@ -21,6 +21,8 @@ alundra-project-generator <image .cue/.bin/.iso> <outputDir> [--phase N] [--maps
   `--no-verify` is given, whatever N is.
 - `--maps 0,4,10`: restricts the map-based phases to these map indices.
 - `--no-verify`: skips the final phase that loads every generated asset back through its engine class.
+- `--tiled-authoring <mapId>`: publishes one editable map (`5` or `249`) after phase 3 writes the prefab links.
+  Requires phase 3 or later and, if `--maps` is set, the selected ID must be included in it.
 
 Same phases and same `report.json` as the converter. `maps.json` and the CSV tables are read by the generator from the
 executable's folder (`AppContext.BaseDirectory`), except `EntityNames.csv` as read by the analyser (`EntityNames.Load`,
@@ -34,7 +36,8 @@ Exit codes (`Program.cs`, `CliOptions.cs`):
 | Code | Meaning |
 |---|---|
 | 0 | the generation ended and `report.json` holds no error |
-| 1 | missing positional arguments, a bad `--phase` or `--maps` value, or an image extension other than `.cue`, `.bin`, `.iso` (usage or message on stderr) |
+| 1 | missing positional arguments, a bad `--phase`, `--maps` or `--tiled-authoring` value, or an image extension other than `.cue`, `.bin`, `.iso` (usage or message on stderr) |
+| 1 | the output already contains an editable Tiled map (refused before generation writes any files) |
 | 1 | the image file does not exist (`Image file not found: ...`) |
 | 1 | the disc is not accepted (the reason is on stderr, see "Which disc is accepted"); nothing is written |
 | 1 | the generation ended and `report.json` holds at least one error |
@@ -44,15 +47,24 @@ record can still stop the program on an unhandled exception instead of a refusal
 
 ### Opt-in: edit decor, terrain and instances in Tiled
 
-On a **copy** of an already generated project containing map 249 (Inoa inner) or 5 (Overworld 1,0)
-with its terrain, navigation, graphic tileset and linked prefabs (direct generation through at least phase 3), run
-`alundra-project-generator --prepare-tiled <mapId> <copiedProjectDir>`. This adds four hidden
-tile layers to the map's `.tmj` and a sibling numbered palette. Show the layer you want to edit and paint
+For a new output directory, use `--tiled-authoring 5` (Overworld 1,0) or `--tiled-authoring 249` (Inoa inner)
+to publish the selected map ready to edit. For example:
+
+```text
+alundra-project-generator <image> <newOutputDir> --phase 3 --maps 5 --tiled-authoring 5
+```
+
+Without this option, an ordinary generation does not publish authoring layers. To prepare a **copy** of an
+already generated project with the map's terrain, navigation, graphic tileset and linked prefabs, run
+`alundra-project-generator --prepare-tiled <mapId> <copiedProjectDir>`.
+
+Both paths add four hidden tile layers to the map's `.tmj` and a sibling numbered palette. Show the layer you want to edit and paint
 one value tile per cell (height, slope, surface or walkability). Numbers are the original raw bytes; the
 pilot does not change their interpretation. Save the finite orthogonal map as JSON with uncompressed
 tile arrays. On the existing graphic layers, paint with untransformed tiles from the original graphic
-tileset or erase cells (GID 0). Keep the tileset and image, layer names, order, size and placement unchanged;
-flips, rotations, and terrain palette tiles in the decor are not supported.
+tileset or erase cells (GID 0). Keep the tileset and image, layer names, order, size, placement and display
+settings unchanged; flips, rotations, and terrain palette tiles in the decor are not supported. Cells
+backing baked wall or floor placements are not editable: changing them would break runtime depth sorting.
 
 Each `Entities` point marks the logical X/Y of one instance, independent of elevation. Move the point to
 a positive multiple of 12 px on X and 8 px on Y, with each axis limited to 256 steps. `Height` is the
@@ -60,12 +72,14 @@ explicit elevation byte (0–255, in 8 px units). Keep the point shape, object I
 the pilot does not add/remove instances or switch their sprite banks. Other baked instance properties,
 including legacy preview geometry, are preserved; they do not drive the spawn position.
 
-Run `alundra-project-generator --reimport-tiled <mapId> <copiedProjectDir>` to update the existing `.tileMap`.
+Run `alundra-project-generator --reimport-tiled <mapId> <projectDir>` to update the existing `.tileMap`.
 `--prepare-tiled-249 <copiedProjectDir>` and `--reimport-tiled-249 <copiedProjectDir>` remain aliases for map 249.
 Keep that asset in the copy: it is also the source of the non-editable cell metadata and baked wall/floor
 placements. Reimport leaves those placements unchanged, strips the authoring layers from runtime output,
 and derives the collision-only navigation grid from base mask `0x40`, not from any entity-specific mask.
-Neither command reads a disc image or changes the ordinary generation pipeline.
+Neither standalone command reads a disc image. To regenerate, use a different output directory: a generation
+into a project with an editable map is refused even without `--tiled-authoring` or when `--maps` excludes
+that map, since generation rebuilds the shared asset catalog.
 
 ## Inputs
 

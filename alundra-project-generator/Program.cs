@@ -20,6 +20,20 @@ if (options is null)
     return 1;
 }
 
+if (options.Phase >= 0)
+{
+    try
+    {
+        // Phase 0 rebuilds the asset catalog even when --maps excludes the edited map.
+        TiledAuthoring.EnsureGenerationTargetIsSafe(options.OutputDirectory);
+    }
+    catch (Exception exception) when (TiledAuthoring.IsAuthoringError(exception))
+    {
+        Console.Error.WriteLine($"Cannot generate into '{options.OutputDirectory}': {exception.Message}");
+        return 1;
+    }
+}
+
 if (!File.Exists(options.ImagePath))
 {
     Console.Error.WriteLine($"Image file not found: {options.ImagePath}");
@@ -128,6 +142,7 @@ if (options.Phase >= 3)
         EntityPrefabLinkWriter.LinkMaps(
             spriteData.Tiled, options.OutputDirectory, options.MapFilter, mapLocations,
             prefabAssetIdsByBankKey, report));
+    TiledAuthoring.PublishGeneratedMap(options, mapLocations, report);
 }
 
 // Phase 4: BGM and SFX preserved as WAV assets plus their manifests, written from the analyser's records and samples.

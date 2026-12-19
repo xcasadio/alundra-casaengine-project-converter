@@ -256,10 +256,17 @@ public sealed class TiledAuthoring249QualificationTests(ITestOutputHelper output
             Assert.True(JToken.DeepEquals(original, Read(tileMapPath)), "Unedited round trip changed map 5.");
             var (originalField, baseBlocks, classBBlocks) = SampleNavigation(originalMap, tilesets, "map_5");
 
+            Assert.Equal(0, (int)Named(prepared["layers"]!, "Render_1")["data"]![0]!);
             await EditOnly(
-                map => Named(map["layers"]!, "Render_0")["data"]![0] = 1,
-                expected => Named(expected["layers"]!, "Render_0")["tiles"]![0] = 0);
-            Assert.Equal(170, (int)Named(prepared["layers"]!, "Render_0")["data"]![0]!);
+                map => Named(map["layers"]!, "Render_1")["data"]![0] = 1,
+                expected => Named(expected["layers"]!, "Render_1")["tiles"]![0] = 0);
+            var rejected = (JObject)prepared.DeepClone();
+            Assert.Equal(170, (int)Named(rejected["layers"]!, "Render_0")["data"]![0]!);
+            Named(rejected["layers"]!, "Render_0")["data"]![0] = 1;
+            File.WriteAllText(tmjPath, rejected.ToString());
+            var beforeRejected = Hash(tileMapPath);
+            await RunGenerator(generator, "--reimport-tiled", root, "5", "baked wall/floor placement cells cannot be edited");
+            Assert.Equal(beforeRejected, Hash(tileMapPath));
 
             const int slopeX = 36, slopeY = 7;
             var cell = slopeX + slopeY * originalMap.MapSize.Width;
@@ -297,7 +304,7 @@ public sealed class TiledAuthoring249QualificationTests(ITestOutputHelper output
             foreach (var (path, hash) in prefabHashes.Concat(sourceHashes))
                 Assert.Equal(hash, Hash(path));
             output.WriteLine($"Map 5: full no-op identity; 3120 cells, 1730 walls, 2662 floors, 17 links to 13 prefabs; {baseBlocks} base blocks, {classBBlocks} ClassB blocks.");
-            output.WriteLine($"Independent edits: Render_0 (0,0) GID 170 -> 1; slope (36,7) 68 -> 70, sampled heights {beforeSlope} -> {afterSlope}; instance 20 (900,424) -> (912,432), Height=12.");
+            output.WriteLine($"Independent edits: Render_1 (0,0) GID 0 -> 1; slope (36,7) 68 -> 70, sampled heights {beforeSlope} -> {afterSlope}; instance 20 (900,424) -> (912,432), Height=12.");
 
             async Task<JObject> EditOnly(Action<JObject> edit, Action<JObject> editExpected)
             {

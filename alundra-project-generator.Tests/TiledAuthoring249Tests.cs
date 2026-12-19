@@ -20,22 +20,46 @@ public sealed class TiledAuthoring249Tests
         var tmj = project.ReadTmj();
         project.EditTerrain(tmj, "Render_0", 0, 2);
         project.EditTerrain(tmj, "Render_0", 1, 2);
-        project.EditTerrain(tmj, "Render_0", 2, 0);
         project.SaveTmj(tmj);
 
         project.Reimport();
 
-        expected["layers"]![0]!["tiles"] = new JArray(1, 1, -1, 0);
+        expected["layers"]![0]!["tiles"] = new JArray(1, 1, 0, 0);
+        Assert.True(JToken.DeepEquals(expected, project.ReadTileMap()));
+        project.EditTerrain(tmj, "Render_0", 0, 0);
+        project.SaveTmj(tmj);
+        project.Reimport();
+        expected["layers"]![0]!["tiles"]![0] = -1;
         Assert.True(JToken.DeepEquals(expected, project.ReadTileMap()));
     }
 
     [Theory]
-    [InlineData("gid", 3L)]
-    [InlineData("gid", 259L)]
-    [InlineData("gid", 0x80000001L)]
-    [InlineData("gid", 0x20000000L)]
-    [InlineData("offsetx", 24L)]
-    public void Unsupported_decor_edit_does_not_write_the_tilemap(string field, long value)
+    [InlineData(2)]
+    [InlineData(3)]
+    public void Wall_and_floor_placement_cells_are_not_editable_decor(int x)
+    {
+        using var project = new PilotProject();
+        project.Prepare();
+        var tmj = project.ReadTmj();
+        project.EditTerrain(tmj, "Render_0", x, 2);
+        project.SaveTmj(tmj);
+        var before = File.ReadAllBytes(project.TileMapPath);
+
+        var error = Assert.Throws<InvalidDataException>(project.Reimport);
+
+        Assert.Contains($"cell ({x},0): baked wall/floor", error.Message);
+        Assert.Equal(before, File.ReadAllBytes(project.TileMapPath));
+    }
+
+    [Theory]
+    [InlineData("gid", 3L, "original graphic tileset")]
+    [InlineData("gid", 259L, "does not match any imported tileset range")]
+    [InlineData("gid", 0x80000001L, "without flip/rotation flags")]
+    [InlineData("gid", 0x20000000L, "without flip/rotation flags")]
+    [InlineData("offsetx", 24L, "at the map origin")]
+    [InlineData("opacity", 0L, "must remain visible")]
+    [InlineData("extraImageLayer", 0L, "groups and image layers are not editable")]
+    public void Unsupported_decor_edit_does_not_write_the_tilemap(string field, long value, string diagnostic)
     {
         using var project = new PilotProject();
         project.Prepare();
@@ -43,12 +67,14 @@ public sealed class TiledAuthoring249Tests
         var layer = tmj["layers"]![0]!;
         if (field == "gid")
             layer["data"]![0] = value;
+        else if (field == "extraImageLayer")
+            ((JArray)tmj["layers"]!).Add(new JObject { ["name"] = "Extra", ["type"] = "imagelayer" });
         else
             layer[field] = value;
         project.SaveTmj(tmj);
         var before = File.ReadAllBytes(project.TileMapPath);
 
-        Assert.Throws<InvalidDataException>(project.Reimport);
+        Assert.Contains(diagnostic, Assert.Throws<InvalidDataException>(project.Reimport).Message);
         Assert.Equal(before, File.ReadAllBytes(project.TileMapPath));
     }
 
