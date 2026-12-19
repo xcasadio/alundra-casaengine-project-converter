@@ -9,7 +9,7 @@ Les décisions ci-dessous ont été approuvées par le propriétaire le 19/12/20
 ## État vérifié du dépôt (19/12/2026)
 
 - `git rev-parse HEAD`, `git rev-parse main` et `git merge-base HEAD main` : `b7c4f7cbf6577ce3f323bc769b5ab2b38b34a51b` ; branche dédiée `xcasadio/assets-pilot-249`, arbre initial propre (`git status --porcelain=v1`).
-- `alundra-project-generator/Writers/TileMapWriter.cs` écrit le `.tmj` puis appelle `EditorAssetImportService.ImportTiledMapContent` avec un tileset construit en mémoire et les octets PNG ; il ne sérialise pas de `.tsj`.
+- À la base `b7c4f7cb`, `alundra-project-generator/Writers/TileMapWriter.cs` écrit le `.tmj` puis appelle `EditorAssetImportService.ImportTiledMapContent` avec un tileset construit en mémoire et les octets PNG, sans sérialiser le `.tsj`.
 - L'export local de référence contient sous `Maps/Inoa/Inoa (inner)-249/tilemap` un `.tmj`, un `.tileMap`, un `.tileset`, une `.texture` et un PNG, mais aucun `.tsj`. Sa provenance n'est pas établie.
 
 ## Décisions verrouillées
@@ -20,7 +20,7 @@ Les décisions ci-dessous ont été approuvées par le propriétaire le 19/12/20
 | D2 | Aucun lancement de Tiled, CasaEngine, éditeur ou jeu ; documenter la recette visuelle à réaliser ultérieurement. |
 | D3 | Export local de référence en lecture seule ; ne copier que le nécessaire dans un temporaire isolé et ne publier ni asset ni texte brut. Ne pas lire d'image disque. |
 | D4 | Ce plan est exceptionnellement placé dans `docs/plans` et indexé dans `ai-agent/README.md`. |
-| D5 | Terrain et prefab : tout nouveau contrat ou changement moteur exige d'abord la preuve du manque et la validation du choix ; T1.1 et T2.1 ne sont pas exécutées dans ce lot. |
+| D5 | Terrain et prefab : tout nouveau contrat ou changement moteur exige d'abord la preuve du manque et la validation du choix. Le propriétaire demande le 19/12/2026 de poursuivre les mesures indépendantes de T1.1 et T2.1 même si T0.1 reste bloquée. |
 | D6 | Une correction minimale du round-trip du générateur direct est permise si les formats existants suffisent ; pas de modification des dépendances, du moteur, de Yarn/C# ni du convertisseur historique. |
 
 ## Règles d'exécution pour l'agent
@@ -46,7 +46,7 @@ Les décisions ci-dessous ont été approuvées par le propriétaire le 19/12/20
 
 ## Phase 0 — Aller-retour
 
-### ⚠️ T0.1 — Mesurer l'aller-retour Tiled
+### 🧪 T0.1 — Mesurer l'aller-retour Tiled
 
 - Objectif : mesurer la résolution `.tmj` → `.tsj` → PNG de 249, les données conservées après modification d'un calque et d'un marqueur et, si possible sans interface, la pose caméra.
 - Sources : export local de 249 en lecture seule ; `alundra-project-generator/Writers/TileMapWriter.cs` ; importeur Tiled du moteur ; tests existants.
@@ -63,8 +63,13 @@ Les décisions ci-dessous ont été approuvées par le propriétaire le 19/12/20
 - L'unique référence de tileset est `map_249_tileset.tsj`, `firstgid=1`, relative au dossier du `.tmj`. Ce fichier exact est absent de ce dossier. Le PNG `map_249_tileset.png` est présent dans ce même dossier (54 659 octets), mais le lien `.tsj` → PNG ne peut pas être vérifié sans le `.tsj`. La présence du `.tileset` CasaEngine ne prouve pas qu'il permette de reconstruire le `.tsj` sans perte.
 - Dans le générateur direct, `TileMapWriter.ConvertMap` écrit le `.tmj` et transmet à l'importeur le modèle de tileset en mémoire et les octets PNG ; il n'écrit pas le `.tsj` référencé. Ce constat de code ne prouve pas l'origine de l'export local.
 - La référence `camera` du `.world` local sérialise une position `(0, 0, 0)`, une rotation `(0, 0, 0, 1)` et une échelle `(1, 1, 1)` ; ce n'est pas une mesure de pose effective au runtime. À titre distinct, `WorldWriter.BuildSharedCameraReference` sérialise le centre calculé de la carte, avec `Camera2dComponent.DefaultDistance` en Z : aucune équivalence avec l'export local n'est supposée.
-- Aucun aller-retour ni modification de calque ou de marqueur n'a été exécuté : il manque le `.tsj` de 249, et les sous-modules `CasaEngineMonogame` et `alundra-datas-analyser` sont non initialisés (`git submodule status`), sans produit de build local du générateur. L'importeur réel n'a donc pas été exercé ; la conservation des tuiles, objets, propriétés et de la pose caméra après import reste inconnue. Aucune fixture synthétique n'a été exécutée.
-- Aucune correction ni copie de la référence. Recette visuelle non lancée, conformément à D2. Pour reprendre : disposer du `.tsj` exact correspondant au `.tmj` et au PNG de cet export, ainsi que des sources ou binaires nécessaires au véritable importeur ; ensuite effectuer la modification et l'import dans une copie isolée. Ne pas déduire ce fichier du `.tileset` ni d'une fixture.
+- Un candidat existe dans `D:\development\repo\alundra-casaengine-project-converter\data-extracted\data\tiled` : le `.tmj` et le PNG associés sont identiques par SHA-256 à ceux de l'export ; le TSJ candidat nomme ce PNG, avec image 384 × 400, tuiles 24 × 16, 16 colonnes et 385 tuiles. Cela étaye sa compatibilité sans prouver son identité historique ni l'origine de l'export.
+- Les gitlinks `CasaEngineMonogame` `99903019` et `alundra-datas-analyser` `59ed1ace` et les sous-modules nécessaires ont été préparés dans ce worktree, sans changer les pins ni la configuration partagée.
+- **249 réel, copie isolée** : l'importeur sur fichiers `EditorAssetImportService.ImportTiledMap` a accepté deux fois le TMJ et le PNG de l'export avec le TSJ candidat, sans avertissement. En passant la première case de `Render_0` du GID 14 à 1 et `Entities` objet 12 de X 192 à 199, les deux `.tileMap` importés ne diffèrent que d'une case et de cette coordonnée X parmi les quatre couches et 26 objets. Pour les objets, ID, nom, type, Y, largeur, hauteur et propriétés sont égaux entre les deux imports ; l'objet modifié conserve ses 25 propriétés. Ce test ne compare pas tous les champs Tiled possibles, ni ne prouve le comportement du jeu.
+- **Fixture synthétique** : le générateur écrit désormais à côté du `.tmj` le `.tsj` sérialisé par `TiledMapExporter.Serialize` à partir du modèle existant ; le test `TiledFamilyTests.Generated_tiled_files_can_be_edited_and_imported_from_disk` vérifie les octets du TSJ et réimporte une tuile et un marqueur modifiés via l'importeur disque. `TiledMapImporter.ReadObjectLayerJson` ne lit pas notamment `point` ou `rotation` : leur conservation dans `.tileMap` n'est pas garantie. La génération complète de 249 n'a pas été exécutée, car elle nécessiterait l'image disque interdite.
+- Le test headless `WorldWriterTests.ConvertWorlds_LoadsTheSharedCameraAtTheMapCentreFromTheFirstWorld` utilise une carte synthétique 389 de même taille ; il contrôle la matrice de vue à `(624, -480, 500)` et une projection. Il ne valide ni la pose effective de l'export 249 ni l'effet d'un réimport sur son monde.
+- Recette visuelle non lancée conformément à D2 : vérifier sur une copie l'ouverture des trois fichiers dans Tiled, changer la case et le marqueur, réimporter puis contrôler la position, les propriétés et le cadrage dans l'éditeur et le jeu, après autorisation. La référence n'a pas été modifiée.
+- Validation : `dotnet build alundra-project-generator.Tests\alundra-project-generator.Tests.csproj -c Release --no-restore` réussi (2 avertissements, aucune erreur) ; `dotnet test ... -c Release --no-build --no-restore --filter "Category!=RealDisc&Category!=Generator"` : 114 réussis, dont la fixture et le test caméra synthétique. Le test d'import 249 isolé a réussi ; les tests exigeant l'image disque ne sont pas exécutés.
 
 ---
 
@@ -96,10 +101,10 @@ Les décisions ci-dessous ont été approuvées par le propriétaire le 19/12/20
 
 | Réf | Sujet | Tâche concernée |
 |---|---|---|
-| O1 | Fournir `map_249_tileset.tsj` correspondant à l'export local de 249 et les sources ou binaires de l'importeur réel ; vérifier ensuite sa référence PNG et la conservation des modifications en copie isolée. | T0.1 |
+| O1 | Provenance exacte du TSJ candidat et de l'export non établie ; génération directe réelle de 249 non mesurée sans image disque. | T0.1 |
 | O2 | Recette visuelle et pose caméra effective à vérifier ultérieurement avec autorisation de lancer les applications ; la pose sérialisée ne démontre pas le cadrage runtime. | T0.1 |
 
 ## Hors périmètre
 
-- Exécution de T1.1 et T2.1 dans ce lot, nouveau contrat ou modification moteur sans preuve et validation.
+- Nouveau contrat ou modification moteur sans preuve et validation.
 - Lancement d'interface ou de jeu, lecture d'image disque, modification de la référence et publication de ses données.

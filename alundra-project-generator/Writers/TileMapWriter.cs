@@ -66,6 +66,7 @@ public static class TileMapWriter
         // The project .tmj is a project file: the extractor's own serialization of the map model (UTF-8 without BOM).
         var tmjBytes = TiledMapExporter.Serialize(tiled.Map);
         File.WriteAllBytes(destinationTmjPath, tmjBytes);
+        File.WriteAllBytes(Path.Combine(destinationDirectory, tiled.TilesetFileName), TiledMapExporter.Serialize(tiled.Tileset));
 
         PreSeedAssetCatalog(tiled, location, mapIndex, report);
 
@@ -74,7 +75,7 @@ public static class TileMapWriter
         try
         {
             // Content entry (engine ADR 0078): the .tmj text and the tileset PNG bytes come from the held Tiled family, never
-            // from a file, and the tileset reference is built straight from the tileset model (T7.1a, D1: no .tsj text exists).
+            // from a file, and the tileset reference is built straight from the tileset model.
             // The resolver throws the FileNotFoundException the path entry throws for a tileset that is not the map's.
             result = EditorAssetImportService.ImportTiledMapContent(
                 new UTF8Encoding(false).GetString(tmjBytes),
@@ -125,7 +126,7 @@ public static class TileMapWriter
     /// name already exists on disk and isn't the same source (avoidExistingDestinationFileCollisions),
     /// so a stale copy from a previous run makes every re-run add one more generation of tileset PNG
     /// + .texture wrapper that nothing ever removes. This directory is owned exclusively by Phase 1
-    /// (tmj/tileset/tileMap/png/texture are all rewritten every run), so a targeted delete of every
+    /// (tmj/tsj/tileset/tileMap/png/texture are all rewritten every run), so a targeted delete of every
     /// file in it - never a recursive sweep, never touching subdirectories - is safe. Same shape as
     /// AlundraDataExtractor's DeleteStaleBgm.
     /// </summary>

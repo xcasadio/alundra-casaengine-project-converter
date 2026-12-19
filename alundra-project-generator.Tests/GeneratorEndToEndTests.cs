@@ -1,6 +1,7 @@
 using System.Diagnostics;
 using System.Security.Cryptography;
 using System.Text;
+using System.Text.Json;
 using Xunit;
 
 namespace AlundraProjectGenerator.Tests;
@@ -8,7 +9,7 @@ namespace AlundraProjectGenerator.Tests;
 /// <summary>
 /// Opt-in end-to-end test of plan task T3.3 (P8): the built generator executable runs on the French disc image, in a new temp
 /// folder, and the SHA-1 manifest of the generated project must equal the reference manifest (project A, made by the old
-/// chain) except for report.json, which is compared by ai-agent/tasks/project-generator/tools/compare_reports.py. It fails,
+/// chain) except for report.json and the added Tiled tileset companions. It fails,
 /// never skips, when a variable or file is missing.
 /// </summary>
 [Trait("Category", "Generator")]
@@ -41,10 +42,11 @@ public class GeneratorEndToEndTests
             Assert.True(Directory.Exists(outputDirectory), $"The generator did not create \"{outputDirectory}\".");
 
             var generated = BuildManifest(outputDirectory);
+            CheckAndExcludeAddedTilesetCompanions(outputDirectory, reference, generated);
             var differences = Compare(reference, generated);
             Assert.True(
                 differences.Count == 0,
-                $"{differences.Count} path(s) differ from the reference manifest (report.json ignored):{Environment.NewLine}" +
+                $"{differences.Count} path(s) differ from the reference manifest (report.json and added tileset companions excluded):{Environment.NewLine}" +
                 string.Join(Environment.NewLine, differences));
             Assert.True(generated.ContainsKey(IgnoredPath), "The generated project has no report.json.");
         }
@@ -53,6 +55,30 @@ public class GeneratorEndToEndTests
             if (Directory.Exists(outputDirectory))
             {
                 Directory.Delete(outputDirectory, recursive: true);
+            }
+        }
+    }
+
+    private static void CheckAndExcludeAddedTilesetCompanions(
+        string root, Dictionary<string, string> reference, Dictionary<string, string> generated)
+    {
+        foreach (var mapPath in generated.Keys.Where(path => path.EndsWith(".tmj", StringComparison.OrdinalIgnoreCase)).ToArray())
+        {
+            var mapFile = Path.Combine(root, mapPath.Replace('/', Path.DirectorySeparatorChar));
+            using var map = JsonDocument.Parse(File.ReadAllText(mapFile));
+            foreach (var tileset in map.RootElement.GetProperty("tilesets").EnumerateArray())
+            {
+                var source = tileset.GetProperty("source").GetString();
+                Assert.False(string.IsNullOrWhiteSpace(source));
+                var tilesetFile = Path.GetFullPath(Path.Combine(Path.GetDirectoryName(mapFile)!, source!));
+                Assert.True(File.Exists(tilesetFile), $"Missing tileset: {tilesetFile}");
+                using var tilesetDocument = JsonDocument.Parse(File.ReadAllText(tilesetFile));
+                var image = tilesetDocument.RootElement.GetProperty("image").GetString();
+                Assert.False(string.IsNullOrWhiteSpace(image));
+                Assert.True(File.Exists(Path.Combine(Path.GetDirectoryName(tilesetFile)!, image!)));
+                var relative = Path.GetRelativePath(root, tilesetFile).Replace('\\', '/');
+                if (!reference.ContainsKey(relative))
+                    Assert.True(generated.Remove(relative), $"Tileset is outside the generated manifest: {relative}");
             }
         }
     }

@@ -1,8 +1,14 @@
 using System.Globalization;
 using System.Text;
 using AlundraCasaEngineProjectConverter.Readers;
+using AlundraCasaEngineProjectConverter;
+using AlundraCasaEngineProjectConverter.Writers;
 using AlundraDataExtractor;
+using CasaEngine.EditorServices;
 using CasaEngine.EditorServices.Tiled;
+using CasaEngine.Engine.Environment;
+using CasaEngine.Framework.Assets.TileMap;
+using Newtonsoft.Json.Linq;
 using Xunit;
 
 namespace AlundraProjectGenerator.Tests;
@@ -10,11 +16,85 @@ namespace AlundraProjectGenerator.Tests;
 /// <summary>
 /// Plan task T7.1a (D1): the Tiled family read from the analyser models. The model-to-reference builder is checked, without a disc,
 /// against the engine's own reader (TiledMapImporter.ReadTilesetJson) on the serialization of synthetic models: the TEST
-/// serializes the model to call the oracle, the generator never does. The 483 French maps are covered by TiledFamilyRealDiscTests.
+/// serializes the model to call the oracle. The 483 French maps are covered by TiledFamilyRealDiscTests.
 /// </summary>
 public class TiledFamilyTests
 {
     private const string TilesetPath = @"C:\virtual-input\Alundra.cue\data\tiled\map_7_tileset.tsj";
+
+    [Fact]
+    public void Generated_tiled_files_can_be_edited_and_imported_from_disk()
+    {
+        var root = Path.Combine(Path.GetTempPath(), "tiled-roundtrip-" + Guid.NewGuid().ToString("N"));
+        var output = Path.Combine(root, "generated");
+        var source = Path.Combine(root, "source");
+        var reimport = Path.Combine(root, "reimport");
+        var previousProjectPath = EngineEnvironment.ProjectPath;
+        try
+        {
+            Directory.CreateDirectory(output);
+            Directory.CreateDirectory(source);
+            Directory.CreateDirectory(reimport);
+            EngineEnvironment.ProjectPath = output;
+            EditorAssetCatalogService.Clear();
+
+            var map = new TiledMapJson
+            {
+                Width = 2, Height = 1, TileWidth = 24, TileHeight = 16,
+                Tilesets = [new TiledMapTilesetJson { FirstGid = 1, Source = "map_7_tileset.tsj" }],
+                Layers =
+                [
+                    new TiledLayerJson { Id = 1, Name = "Ground", Type = "tilelayer", Width = 2, Height = 1, Data = [1, 0] },
+                    new TiledLayerJson { Id = 2, Name = "Markers", Type = "objectgroup", Objects =
+                        [new TiledObjectJson { Id = 3, Name = "marker", Type = "spawn", X = 5, Y = 6, Point = true,
+                            Properties = [TiledProperty.String("tag", "original")] }] },
+                ],
+            };
+            var tileset = Tileset();
+            var tiled = new TiledMapData(7, "map_7_tileset.png", "map_7_tileset.tsj",
+                "map_7.alundra.json", "map_7.tmj", tileset, new AlundraTiledCompanionJson(), map,
+                [137, 80, 78, 71, 13, 10, 26, 10]);
+            var location = new MapLocation("TestZone", "Test-7");
+            var report = new ConversionReport();
+            TileMapWriter.ConvertMaps(new TiledFamilyData([tiled]), output, [7],
+                new Dictionary<int, MapLocation> { [7] = location }, report);
+            Assert.Empty(report.Errors);
+
+            var generatedMap = Path.Combine(output, location.TiledMapRelativePath);
+            var generatedFolder = Path.GetDirectoryName(generatedMap)!;
+            Assert.Equal(TiledMapExporter.Serialize(tileset), File.ReadAllBytes(Path.Combine(generatedFolder, tiled.TilesetFileName)));
+            foreach (var name in new[] { tiled.TilesetFileName, tiled.TilesetImageFileName })
+                File.Copy(Path.Combine(generatedFolder, name), Path.Combine(source, name));
+
+            var edited = JObject.Parse(File.ReadAllText(generatedMap));
+            edited["layers"]![0]!["data"]![1] = 2;
+            var marker = edited["layers"]![1]!["objects"]![0]!;
+            marker["x"] = 13;
+            marker["properties"]![0]!["value"] = "changed";
+            var sourceMap = Path.Combine(source, "edited.tmj");
+            File.WriteAllText(sourceMap, edited.ToString());
+            EngineEnvironment.ProjectPath = reimport;
+            EditorAssetCatalogService.Clear();
+            EditorAssetImportService.ImportTiledMap(sourceMap, Path.Combine(reimport, "edited.tmj"));
+
+            var actual = new TileMapData();
+            actual.Load(JObject.Parse(File.ReadAllText(Path.Combine(reimport, "edited.tileMap"))));
+            Assert.Equal(new[] { 0, 1 }, actual.Layers.Single().tiles);
+            var actualMarker = Assert.Single(Assert.Single(actual.ObjectLayers).Objects);
+            Assert.Equal(3, actualMarker.Id);
+            Assert.Equal("marker", actualMarker.Name);
+            Assert.Equal("spawn", actualMarker.Type);
+            Assert.Equal(13, actualMarker.X);
+            Assert.Equal(6, actualMarker.Y);
+            Assert.Equal("changed", actualMarker.CustomProperties["tag"]);
+        }
+        finally
+        {
+            EditorAssetCatalogService.Clear();
+            EngineEnvironment.ProjectPath = previousProjectPath;
+            Directory.Delete(root, recursive: true);
+        }
+    }
 
     /// <summary>The engine's reader applied to the serialized model: the oracle.</summary>
     internal static string Oracle(TiledTilesetJson model, int firstGid = 1, int mapTileWidth = 24, int mapTileHeight = 16) =>

@@ -16,7 +16,7 @@ namespace AlundraCasaEngineProjectConverter.Readers;
 /// Layout produced (paths are relative to the generated project's root):
 /// <code>
 /// Maps/{Zone}/{Name}-{id}/
-///     tilemap/    {Name}-{id}.tileMap, .tileset, .tmj, map_{id}_tileset.png, .texture
+///     tilemap/    {Name}-{id}.tileMap, .tileset, .tmj, map_{id}_tileset.tsj, .png, .texture
 ///     dialogues/  {Name}-{id}.yarn, {Name}-{id}.dialogue
 ///     events/     {Name}-{id}.events.json
 ///     backdrop/   {Name}-{id}.backdrop.json, {Name}-{id}-layer{N}.png, .texture

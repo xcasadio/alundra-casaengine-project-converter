@@ -8,7 +8,7 @@ namespace AlundraCasaEngineProjectConverter.Readers;
 /// </summary>
 /// <param name="Id">The map number, 0 to 482.</param>
 /// <param name="TilesetImageFileName">map_{id}_tileset.png.</param>
-/// <param name="TilesetFileName">map_{id}_tileset.tsj: the "source" of the map's only tileset entry; no such file exists any more.</param>
+/// <param name="TilesetFileName">map_{id}_tileset.tsj: the "source" of the map's only tileset entry.</param>
 /// <param name="CompanionFileName">map_{id}.alundra.json.</param>
 /// <param name="MapFileName">map_{id}.tmj.</param>
 /// <param name="Tileset">The tileset model (data/tiled/map_{id}_tileset.tsj was serialized from it).</param>

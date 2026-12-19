@@ -1,9 +1,9 @@
 # alundra-project-generator
 
 Reads the French Alundra disc image (`.cue`, `.bin` or `.iso`) and writes the CasaEngine project. On the French image the
-project it writes equals, file by file and byte by byte, the project written by the old chain (the extractor, then the
-converter), except for `report.json`, which holds durations and is compared after a normalisation (see "Comparing with the
-old chain"). No intermediate data is written or kept: the generator calls the analyser's extraction code in memory and
+project it writes matches the old chain (the extractor, then the converter), except for `report.json` and the added Tiled
+`.tsj` companions next to the `.tmj` files (see "Comparing with the old chain"). No intermediate extraction tree is kept:
+the generator calls the analyser's extraction code in memory and
 reads the analyser's objects directly; the only files it writes are those of the project. Decisions: ADR-0136, ADR-0137,
 ADR-0139 and ADR-0141 (`docs/decisions/`), and ADR 0078 of the engine
 (`CasaEngineMonogame/docs/decisions/0078-the-tiled-json-map-import-has-a-content-entry.md`). The plan is
@@ -112,7 +112,8 @@ and `ETC_RES.R`).
 7. Tiled maps go to the engine through its content entry point,
    `EditorAssetImportService.ImportTiledMapContent` (ADR 0078 of the engine): the text of the `.tmj` (a project file,
    serialised by `TiledMapExporter.Serialize`), a resolver that returns an engine tileset object built straight from the
-   analyser's tileset model (`Readers/TiledTilesetReferenceBuilder.cs`, no `.tsj` text), and the tileset image bytes.
+   analyser's tileset model (`Readers/TiledTilesetReferenceBuilder.cs`), and the tileset image bytes. It also serializes the
+   tileset model to the `.tsj` named by the project `.tmj`, so external Tiled tools can resolve the companion image.
    The path given to the import for the `.tmj` is logical (`logical-source/map_{id}.tmj`) and is never created.
 8. `report.json` is written at the end, with the same phases and counters as the converter's. The extraction and audio
    durations are printed on the console only.
@@ -140,11 +141,13 @@ Tools in `ai-agent/tasks/project-generator/tools/` (Python 3, run with `python -
 - `ai-agent/tasks/project-generator/run_old_chain.sh <worktree> <work-dir> <run-name>...`: runs the old chain into new
   folders (it refuses an existing one). It expects the extractor built in Release and the converter built in Debug.
 
-The exclusion set E of the comparison is `{ report.json }` (measured in plan task T0.2 as the only file that differs between
+At the original comparison, the exclusion set E was `{ report.json }` (measured in plan task T0.2 as the only file that differs between
 two complete runs of the old chain). The reference was made from the analyser at `3cde0f8`; `ai-agent/tasks/project-generator/reference.md`
 holds the commands, durations and manifests. The measured result at the close of the plan (T8.1): the generator's project and
 the old chain's project have the same 24 083 files in the manifest; only `report.json` differs; the two reports are equal
-after normalisation.
+after normalisation. The generator now additionally emits each referenced `.tsj`; the end-to-end test checks its presence and
+image reference before excluding this added companion from the historical manifest comparison. The old manifest comparison
+tools predate this change and will report these additions.
 
 ## Tests
 
@@ -159,7 +162,7 @@ dotnet test alundra-project-generator.Tests/alundra-project-generator.Tests.cspr
 |---|---|---|
 | none (unit tests) | nothing | the command line, the disc identification on synthetic data, and each family's readers and writers on objects built by hand |
 | `RealDisc` | `PSXDISCIMAGE_REALDISC_PATHS`: the path of a JSON file mapping image ids to image paths (model: `PsxDiscImage.Tests/TestData/real-disc-paths.example.json`) | the nine local images: the French one is accepted, the eight others are refused |
-| `Generator` | `ALUNDRA_GENERATOR_IMAGE`: the French `.cue`; `ALUNDRA_GENERATOR_REFERENCE_MANIFEST`: the manifest of the old chain's project, made by `manifest.py` | per-family checks (most against the reference manifest; the Tiled test against the engine's `ReadTilesetJson`, the sprite-sheet test against the extractor's own bytes), and the end-to-end test, which runs the built executable into a new temporary folder and compares the manifest of its project with the reference outside `report.json` |
+| `Generator` | `ALUNDRA_GENERATOR_IMAGE`: the French `.cue`; `ALUNDRA_GENERATOR_REFERENCE_MANIFEST`: the manifest of the old chain's project, made by `manifest.py` | per-family checks and an end-to-end manifest comparison excluding `report.json` and validated added `.tsj` companions |
 
 The `RealDisc` and `Generator` tests fail, and name what is missing, when a variable, a file or an image id is absent; they are
 never skipped. The end-to-end test does not compare `report.json`: `compare_reports.py` does. At the close of T8.1 the unit
