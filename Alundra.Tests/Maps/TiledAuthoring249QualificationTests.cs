@@ -246,7 +246,7 @@ public sealed class TiledAuthoring249QualificationTests(ITestOutputHelper output
                 return tileset;
             }).ToArray();
 
-            await RunGenerator(generator, "--prepare-tiled", root, "389", "only qualified for maps 5, 249");
+            await RunGenerator(generator, "--prepare-tiled", root, "389", "Map 389: Tiled authoring is only qualified for maps");
             await RunGenerator(generator, "--prepare-tiled", root, "5");
             var prepared = Read(tmjPath);
             Assert.Equal(474, (int)prepared["tilesets"]![1]!["firstgid"]!);

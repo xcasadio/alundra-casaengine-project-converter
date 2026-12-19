@@ -56,15 +56,19 @@ public class CliOptionsTests
         Assert.False(options.IsFullRun);
     }
 
-    [Fact]
-    public void Tiled_authoring_selects_one_qualified_map_without_changing_the_map_filter()
+    [Theory]
+    [InlineData(5)]
+    [InlineData(112)]
+    [InlineData(324)]
+    [InlineData(479)]
+    public void Tiled_authoring_selects_one_qualified_map_without_changing_the_map_filter(int mapIndex)
     {
-        var (options, error) = Parse("disc.cue", "out", "--tiled-authoring", "5", "--phase", "3", "--maps", "5,249");
+        var (options, error) = Parse("disc.cue", "out", "--tiled-authoring", $"{mapIndex}", "--phase", "3", "--maps", $"{mapIndex},249");
 
         Assert.Empty(error);
         Assert.NotNull(options);
-        Assert.Equal(5, options.TiledAuthoringMap);
-        Assert.Equal(new[] { 5, 249 }, options.MapFilter);
+        Assert.Equal(mapIndex, options.TiledAuthoringMap);
+        Assert.Equal(new[] { mapIndex, 249 }, options.MapFilter);
     }
 
     [Theory]

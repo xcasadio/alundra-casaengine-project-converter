@@ -13,7 +13,7 @@ namespace AlundraCasaEngineProjectConverter.Writers;
 
 public static partial class TiledAuthoring
 {
-    private static readonly int[] QualifiedMaps = [5, 249];
+    private static readonly int[] QualifiedMaps = [5, 112, 249, 324, 479];
     private const int TileWidth = 24;
     private const int TileHeight = 16;
     private const int PaletteColumns = 16;

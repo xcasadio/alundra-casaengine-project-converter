@@ -92,6 +92,41 @@ public sealed class TiledAuthoring249Tests
     }
 
     [Theory]
+    [InlineData(324, 1, false)]
+    [InlineData(112, 1, true)]
+    [InlineData(479, 0, true)]
+    public void Expanded_maps_preserve_noops_and_allow_only_unprotected_decor(
+        int mapIndex, int oldGid, bool hasPlacements)
+    {
+        using var project = new PilotProject(mapIndex, oldGid, hasPlacements);
+        var expected = project.ReadTileMap();
+        var original = File.ReadAllBytes(project.TileMapPath);
+        project.Prepare();
+        project.Reimport();
+        Assert.Equal(original, File.ReadAllBytes(project.TileMapPath));
+
+        var tmj = project.ReadTmj();
+        if (hasPlacements)
+        {
+            foreach (var protectedX in new[] { 2, 3 })
+            {
+                project.EditTerrain(tmj, "Render_0", protectedX, 2);
+                project.SaveTmj(tmj);
+                var error = Assert.Throws<InvalidDataException>(project.Reimport);
+                Assert.Contains($"cell ({protectedX},0): baked wall/floor", error.Message);
+                Assert.Equal(original, File.ReadAllBytes(project.TileMapPath));
+                project.EditTerrain(tmj, "Render_0", protectedX, 1);
+            }
+        }
+
+        project.EditTerrain(tmj, "Render_0", 0, 2);
+        project.SaveTmj(tmj);
+        project.Reimport();
+        expected["layers"]![0]!["tiles"]![0] = 1;
+        Assert.True(JToken.DeepEquals(expected, project.ReadTileMap()));
+    }
+
+    [Theory]
     [InlineData(2)]
     [InlineData(3)]
     public void Wall_and_floor_placement_cells_are_not_editable_decor(int x)
@@ -316,28 +351,31 @@ public sealed class TiledAuthoring249Tests
 
     private sealed class PilotProject : IDisposable
     {
-        private readonly MapLocation _location = new("Inoa", "Inoa (inner)-249");
+        private readonly MapLocation _location;
+        private readonly int _mapIndex;
         public string Root { get; } = Path.Combine(Path.GetTempPath(), $"tiled-authoring-249-{Guid.NewGuid():N}");
         public string TmjPath => Path.Combine(Root, _location.TiledMapRelativePath);
         public string TileMapPath => Path.Combine(Root, _location.TileMapRelativePath);
         public string PrefabPath => Path.Combine(Root, "Test.entity");
         public Guid PrefabId { get; } = Guid.NewGuid();
 
-        public PilotProject()
+        public PilotProject(int mapIndex = 249, int firstGid = 1, bool hasPlacements = true)
         {
+            _mapIndex = mapIndex;
+            _location = mapIndex == 249 ? new("Inoa", "Inoa (inner)-249") : new("Test", $"Fixture-{mapIndex}");
             var directory = Path.GetDirectoryName(TmjPath)!;
             Directory.CreateDirectory(directory);
-            File.WriteAllText(Path.Combine(directory, "map_249_tileset.tsj"), """
+            File.WriteAllText(Path.Combine(directory, $"map_{mapIndex}_tileset.tsj"), $$"""
                 {"type":"tileset","name":"decor","tilewidth":24,"tileheight":16,"columns":2,"tilecount":2,
-                 "image":"map_249_tileset.png","imagewidth":48,"imageheight":16}
+                 "image":"map_{{mapIndex}}_tileset.png","imagewidth":48,"imageheight":16}
                 """);
             using (var bitmap = new System.Drawing.Bitmap(48, 16))
-                bitmap.Save(Path.Combine(directory, "map_249_tileset.png"), System.Drawing.Imaging.ImageFormat.Png);
-            File.WriteAllText(TmjPath, """
+                bitmap.Save(Path.Combine(directory, $"map_{mapIndex}_tileset.png"), System.Drawing.Imaging.ImageFormat.Png);
+            File.WriteAllText(TmjPath, $$"""
                 {"type":"map","orientation":"orthogonal","width":4,"height":1,"tilewidth":24,"tileheight":16,
-                 "tilesets":[{"firstgid":1,"source":"map_249_tileset.tsj"}],
-                 "properties":[{"name":"MapIndex","type":"int","value":249}],
-                 "layers":[{"id":1,"name":"Render_0","type":"tilelayer","width":4,"height":1,"data":[1,0,1,1]},
+                 "tilesets":[{"firstgid":1,"source":"map_{{mapIndex}}_tileset.tsj"}],
+                 "properties":[{"name":"MapIndex","type":"int","value":{{mapIndex}}}],
+                 "layers":[{"id":1,"name":"Render_0","type":"tilelayer","width":4,"height":1,"data":[{{firstGid}},0,1,1]},
                     {"id":2,"name":"Entities","type":"objectgroup","objects":[
                         {"id":7,"name":"Entity_0","type":"Entity","x":0,"y":0,"width":24,"height":16,"properties":[
                             {"name":"Index","type":"int","value":0},{"name":"XPos","type":"int","value":1},
@@ -356,8 +394,9 @@ public sealed class TiledAuthoring249Tests
                  "slope":[4,4,7,4],"height":[0,1,2,3],"tile_id":[0,65535,0,0],"palette":[0,0,0,0],
                  "tile":[0,0,0,0],"flags":[0,0,0,0],"wall_tiles_offset":[0,0,0,0],"wall_tiles":{}}
                 """);
-            var wall = """{"map_index":249,"count":1,"cell_x":[2],"cell_y":[0],"plane":[0],"x":[2],"y":[0],"gid":[1],"depth_slot":[0],"stack_index":[0]}""";
-            var floor = """{"map_index":249,"count":1,"cell_x":[3],"cell_y":[0],"plane":[0],"x":[3],"y":[0],"gid":[1],"depth_slot":[0]}""";
+            cells["map_index"] = mapIndex;
+            var wall = PlacementMetadata("""{"cell_x":[2],"cell_y":[0],"plane":[0],"x":[2],"y":[0],"gid":[1],"depth_slot":[0],"stack_index":[0]}""");
+            var floor = PlacementMetadata("""{"cell_x":[3],"cell_y":[0],"plane":[0],"x":[3],"y":[0],"gid":[1],"depth_slot":[0]}""");
             var baked = new JObject
             {
                 ["id"] = Guid.NewGuid(),
@@ -383,15 +422,27 @@ public sealed class TiledAuthoring249Tests
                          "custom_properties":{"Index":"1","XPos":"2","YPos":"1","Height":"2","EventCodesA_LoadIndex":"8"}}]}]
                     """),
             };
+            baked["layers"]![0]!["tiles"]![0] = firstGid - 1;
             foreach (var record in baked["object_layers"]![0]!["objects"]!)
                 record["custom_properties"]!["PrefabAssetId"] = PrefabId.ToString();
             File.WriteAllText(TileMapPath, baked.ToString());
+
+            string PlacementMetadata(string json)
+            {
+                var placement = JObject.Parse(json);
+                if (!hasPlacements)
+                    foreach (var column in placement.Properties())
+                        column.Value = new JArray();
+                placement["map_index"] = mapIndex;
+                placement["count"] = hasPlacements ? 1 : 0;
+                return placement.ToString(Formatting.None);
+            }
         }
 
         public JObject ReadTmj() => JObject.Parse(File.ReadAllText(TmjPath));
         public JObject ReadTileMap() => JObject.Parse(File.ReadAllText(TileMapPath));
-        public void Prepare() => TiledAuthoring.Prepare(Root, 249, _location);
-        public void Reimport() => TiledAuthoring.Reimport(Root, 249, _location);
+        public void Prepare() => TiledAuthoring.Prepare(Root, _mapIndex, _location);
+        public void Reimport() => TiledAuthoring.Reimport(Root, _mapIndex, _location);
         public void SaveTmj(JObject map) => File.WriteAllText(TmjPath, map.ToString());
         public void EditTerrain(JObject map, string name, int index, int gid) =>
             ((JArray)map["layers"]!).Single(layer => (string?)layer["name"] == name)["data"]![index] = gid;

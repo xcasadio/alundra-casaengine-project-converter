@@ -57,11 +57,12 @@ Stabiliser le démarrage de recette et la vérification des palettes, étendre l
 - Étapes : vérifier la référence TMJ/TSJ et le rôle de la palette avant l'exemption ; tester le cas légitime et les PNG runtime ou ressemblants non exemptés.
 - Validation : compteur palette corrigé, autres diagnostics préservés ; vérifier le chemin réel du vérificateur sur une recette disponible ou indiquer précisément la limite de preuve.
 - Commit : `fix(assets): exclude verified Tiled palettes from runtime wrapper checks`
+- SHA : `295174d2`.
 - Résultat : build et 151 tests générateur sans disque en Release (`dotnet test ... -c Release --no-restore --filter "FullyQualifiedName!~RealDisc&FullyQualifiedName!~GeneratorEndToEndTests"`). Export neuf avec le CUE France documenté : `dotnet $gen $cue $sortie --phase 3 --maps 249 --tiled-authoring 249` ; `Verify` PASSED, 17 057 chargés, 107 présences contrôlées et zéro erreur. Six avertissements inchangés ; seule l'alerte palette disparaît (`Verify.TilemapPngsMissingWrapper` absent). Une seule `.tileMap` publiée ; `--reimport-tiled 249` sans édition conserve le SHA-256 `f2d5336b4ccbf583d80c257ed84f55c184f7ba7c6e9d692bd39abd46cf18f019`. L'extracteur existant charge toutefois les données communes du disque et des cartes en mémoire avant le filtre de publication.
 
 ## Phase 2 — Premier lot
 
-### ⏳ T2.1 — Qualifier 324, 112 et 479
+### ✅ T2.1 — Qualifier 324, 112 et 479
 
 - Objectif : couvrir une carte sans placements, un remplacement de tuile occupée, et une carte dense où seules les cases libres sont éditables.
 - Sources : exports locaux et inventaire précédent ; recette et preuves pour 249 et 5 comme référence.
@@ -71,6 +72,9 @@ Stabiliser le démarrage de recette et la vérification des palettes, étendre l
   3. Ajouter au flux opt-in uniquement les cartes dont les contrôles passent. Préserver les commandes et comportements des deux cartes précédentes.
 - Validation : preuves headless permanentes, captures avant/après et périmètre des contrôles explicite.
 - Commit : `feat(assets): qualify the first Tiled map expansion batch`
+- Résultat : `--prepare-tiled` puis `--reimport-tiled` communs sur les trois copies (TMJ/PNG concordants avec le lot candidat, TSJ compatible ajouté). Chaque no-op conserve tous les octets ; le JSON après édition diffère sur une seule case graphique, les prefabs liés sont inchangés. Refus sans écriture pour un placement mur et un sol sur 112 et 479 ; les deux listes de 324 sont vides.
+- Captures du backbuffer à 960 × 720, update 120, même cadrage ; deux exécutions donnent les mêmes SHA-256 PNG. `324-jeu-{avant,apres}.png` : `Render_0 (41,30)`, GID `31 → 32`, 2 151 pixels ; `112-jeu-{avant,apres}.png` : `Render_0 (26,30)`, `33 → 34`, 2 529 pixels ; `479-jeu-{avant,apres}.png` : `Render_1 (26,10)`, `0 → 291`, 3 384 pixels. Toutes les différences restent dans la tuile projetée. Captures, recettes, hashes et limites dans `recette-extension-tiled/rapport.md` (dossier de session local, non versionné). Aucun parcours exhaustif ni recertification audio.
+- Release : 157 tests générateur sans disque ; 313 tests Alundra sur copie de l'export et les annexes de test (`dotnet vstest tests/Alundra.Tests.dll --TestCaseFilter:"FullyQualifiedName~Alundra.Tests.Maps|FullyQualifiedName~WarpArrivalTests|FullyQualifiedName~TileMapDepth"`), dont les qualifications réelles 249 et 5. Les seules cartes CLI sont 5, 112, 249, 324 et 479 ; les alias 249 restent utilisables.
 
 ## Phase 3 — Extension par lots
 
@@ -86,7 +90,7 @@ Stabiliser le démarrage de recette et la vérification des palettes, étendre l
 
 | Réf | Sujet | Tâche concernée |
 |---|---|---|
-| O1 | Les chiffres statiques de 324, 112 et 479 doivent être vérifiés au réimport et en jeu avant activation. | T2.1 |
+| O1 (clos) | 324, 112 et 479 vérifiées au réimport et en jeu, puis activées. | T2.1 |
 
 ## Hors périmètre
 
