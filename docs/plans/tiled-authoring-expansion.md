@@ -72,19 +72,42 @@ Stabiliser le démarrage de recette et la vérification des palettes, étendre l
   3. Ajouter au flux opt-in uniquement les cartes dont les contrôles passent. Préserver les commandes et comportements des deux cartes précédentes.
 - Validation : preuves headless permanentes, captures avant/après et périmètre des contrôles explicite.
 - Commit : `feat(assets): qualify the first Tiled map expansion batch`
+- SHA : `d75aa15b`.
 - Résultat : `--prepare-tiled` puis `--reimport-tiled` communs sur les trois copies (TMJ/PNG concordants avec le lot candidat, TSJ compatible ajouté). Chaque no-op conserve tous les octets ; le JSON après édition diffère sur une seule case graphique, les prefabs liés sont inchangés. Refus sans écriture pour un placement mur et un sol sur 112 et 479 ; les deux listes de 324 sont vides.
 - Captures du backbuffer à 960 × 720, update 120, même cadrage ; deux exécutions donnent les mêmes SHA-256 PNG. `324-jeu-{avant,apres}.png` : `Render_0 (41,30)`, GID `31 → 32`, 2 151 pixels ; `112-jeu-{avant,apres}.png` : `Render_0 (26,30)`, `33 → 34`, 2 529 pixels ; `479-jeu-{avant,apres}.png` : `Render_1 (26,10)`, `0 → 291`, 3 384 pixels. Toutes les différences restent dans la tuile projetée. Captures, recettes, hashes et limites dans `recette-extension-tiled/rapport.md` (dossier de session local, non versionné). Aucun parcours exhaustif ni recertification audio.
 - Release : 157 tests générateur sans disque ; 313 tests Alundra sur copie de l'export et les annexes de test (`dotnet vstest tests/Alundra.Tests.dll --TestCaseFilter:"FullyQualifiedName~Alundra.Tests.Maps|FullyQualifiedName~WarpArrivalTests|FullyQualifiedName~TileMapDepth"`), dont les qualifications réelles 249 et 5. Les seules cartes CLI sont 5, 112, 249, 324 et 479 ; les alias 249 restent utilisables.
 
 ## Phase 3 — Extension par lots
 
-### ⏳ T3.1 — Classer les cartes restantes et définir le seuil de promotion
+### ✅ T3.1 — Classer les cartes restantes et définir le seuil de promotion
 
 - Objectif : transformer l'inventaire en lots ordonnés et rendre la promotion d'une carte vérifiable.
 - Sources : inventaire local et résultats du premier lot.
 - Étapes : distinguer les cartes qualifiées, les cartes à remplacement possible et les cartes limitées aux cases vides non protégées ; préparer des lots représentatifs avec contrôle minimum et critère d'arrêt.
 - Validation : 483 IDs uniques et couverture sans double comptage ; distinguer inventaire statique, qualification et activation CLI. Aucun lot non qualifié ne devient éditable.
 - Commit : `docs(assets): define staged Tiled map qualification`
+- Résultat : builds Release finaux réussis. `python classer.py $inventaire $sourceAllowlist $preuves` produit 483 IDs uniques et des classes disjointes. Un contrôle indépendant du CSV et `--prepare-tiled` sur chacun des neuf IDs proposés confirment les neuf refus et l'absence d'activation. Aucun changement de l'allowlist dans cette tâche.
+
+#### Classement et ordre des prochaines recettes
+
+Le classement reprend l'inventaire SHA-256 `b4e55e39c9a98d91c649f192b96fda01aac95c7bae6479f36b0c4cacc6d2afa5`, sans relancer le générateur. Une ligne par ID `0–482`, dans `recette-extension-tiled/classement-cartes.csv` (local, non versionné). La classe **qualifiée** prend le pas sur les classes statiques ; un échec de structure, une provenance TMJ/PNG incohérente ou l'absence de cible libre rendrait la carte **bloquée**, même si des fichiers existent.
+
+| Classe exclusive | Nombre | Interprétation |
+|---|---:|---|
+| Qualifiée et activée | 5 | 5, 112, 249, 324, 479 ; preuve de réimport et en jeu. 324 est la seule sans placements mur/sol. |
+| Remplacement possible sur inventaire | 381 | Au moins une tuile occupée hors placements ; carte non activée. |
+| Remplissage seul sur inventaire | 97 | Seulement des cases vides non protégées ; carte non activée. |
+| Bloquée par les contrôles statiques | 0 | Aucun échec observé sur les contrôles inventoriés ; ce n'est pas une qualification. |
+
+| Lot non activé | Cartes dans l'ordre | Échantillonnage |
+|---|---|---|
+| L2 | 477, 211, 1 | Remplacements : 72, 2 435, 5 037 cellules protégées. |
+| L3 | 401, 142, 42 | Remplissages : 491, 3 192, 4 055 cellules protégées. |
+| L4 | 404, 321, 11 | Plus petit atlas restant (32 entrées), plus grand (852), puis plus de prefabs liés (38). |
+
+L2 et L3 prennent le minimum, la médiane haute et le maximum par tri `(cellules protégées, ID)`. L4 exclut les cartes déjà retenues ; en cas d'égalité, l'ID inférieur passe en premier. 477 (écran Continue) et 11 (zone de debug) sont des cas limites, pas des promesses de lancement direct.
+
+**Seuil de promotion, par carte :** sur copie isolée, prouver la correspondance TMJ/PNG et la résolution du TSJ, puis le no-op octet pour octet ; effectuer une retouche non protégée adaptée à sa classe et vérifier le diff JSON complet et les hashes des prefabs. Vérifier le refus sans écriture pour chaque famille de placements présente. Au même cadrage en jeu, obtenir deux PNG lisibles qui ne diffèrent que sur la tuile visée, avec pose joueur/caméra identique. Exécuter les tests Release du générateur et les régressions 249/5 ; mettre à jour la liste CLI uniquement pour les cartes qui passent. En cas d'obstacle (pas de scène jouable, tileset absent, diff hors tuile ou placement altéré), consigner le diagnostic et arrêter la qualification de cette carte ; ne pas contourner le contrôle ni promouvoir le lot en bloc.
 
 ## Points ouverts
 
