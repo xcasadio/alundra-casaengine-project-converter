@@ -21,7 +21,7 @@ Les décisions ci-dessous ont été approuvées par le propriétaire le 19/12/20
 | D3 | Export local de référence en lecture seule ; ne copier que le nécessaire dans un temporaire isolé et ne publier ni asset ni texte brut. Ne pas lire d'image disque. |
 | D4 | Ce plan est exceptionnellement placé dans `docs/plans` et indexé dans `ai-agent/README.md`. |
 | D5 | Terrain et prefab : tout nouveau contrat ou changement moteur exige d'abord la preuve du manque et la validation du choix. Le propriétaire demande le 19/12/2026 de poursuivre les mesures indépendantes de T1.1 et T2.1 même si T0.1 reste bloquée. |
-| D6 | Une correction minimale du round-trip du générateur direct est permise si les formats existants suffisent ; pas de modification des dépendances, du moteur, de Yarn/C# ni du convertisseur historique. |
+| D6 | Une correction minimale du round-trip du générateur direct est permise si les formats existants suffisent ; pas de modification des dépendances, du moteur, du chantier Yarn/C# ni du convertisseur historique. |
 
 ## Règles d'exécution pour l'agent
 
@@ -69,6 +69,7 @@ Les décisions ci-dessous ont été approuvées par le propriétaire le 19/12/20
 - **Fixture synthétique** : le générateur écrit désormais à côté du `.tmj` le `.tsj` sérialisé par `TiledMapExporter.Serialize` à partir du modèle existant ; le test `TiledFamilyTests.Generated_tiled_files_can_be_edited_and_imported_from_disk` vérifie les octets du TSJ et réimporte une tuile et un marqueur modifiés via l'importeur disque. `TiledMapImporter.ReadObjectLayerJson` ne lit pas notamment `point` ou `rotation` : leur conservation dans `.tileMap` n'est pas garantie. La génération complète de 249 n'a pas été exécutée, car elle nécessiterait l'image disque interdite.
 - Le test headless `WorldWriterTests.ConvertWorlds_LoadsTheSharedCameraAtTheMapCentreFromTheFirstWorld` utilise une carte synthétique 389 de même taille ; il contrôle la matrice de vue à `(624, -480, 500)` et une projection. Il ne valide ni la pose effective de l'export 249 ni l'effet d'un réimport sur son monde.
 - Complément T1.1 : l'import disque seul de la copie 249 produit quatre couches et ne restitue ni `Navigation`, ni `AlundraCells`, ni `AlundraWallPlacements`, ni `AlundraFloorPlacements`. Ces données sont présentes dans le `.tileMap` de référence mais absentes du `.tmj` ; le réimport ne constitue donc pas un aller-retour complet. Préserver ou reconstruire ces données après édition exige d'abord un choix validé, sans supposer qu'un nouveau contrat est nécessaire.
+- Complément T2.1 : sur les 15 objets `Entities`, les 15 liens `PrefabAssetId` présents dans le `.tileMap` de référence sont absents du `.tmj` et des 15 objets réimportés. La conservation du champ géométrique X de l'objet 12, mesurée plus haut, ne prouve pas le déplacement de l'entité : la voie de spawn utilise `XPos`, pas ce X graphique.
 - Recette visuelle non lancée conformément à D2 : vérifier sur une copie l'ouverture des trois fichiers dans Tiled, changer la case et le marqueur, réimporter puis contrôler la position, les propriétés et le cadrage dans l'éditeur et le jeu, après autorisation. La référence n'a pas été modifiée.
 - Validation : `dotnet build alundra-project-generator.Tests\alundra-project-generator.Tests.csproj -c Release --no-restore` réussi (2 avertissements, aucune erreur) ; `dotnet test ... -c Release --no-build --no-restore --filter "Category!=RealDisc&Category!=Generator"` : 114 réussis, dont la fixture et le test caméra synthétique. Le test d'import 249 isolé a réussi ; les tests exigeant l'image disque ne sont pas exécutés.
 
@@ -99,13 +100,24 @@ Les décisions ci-dessous ont été approuvées par le propriétaire le 19/12/20
 
 ## Phase 2 — Prefab
 
-### ⏳ T2.1 — Valider prefab et instances
+### ⚠️ T2.1 — Valider prefab et instances
 
 - Objectif : valider sprite, clips directionnels, volumes, sons et surcharge par instance.
 - Sources : formats et consommateurs existants, à identifier avant toute décision.
 - Étapes : mesurer les données ; démontrer les manques ; soumettre tout nouveau contrat ou changement moteur à validation.
 - Validation : preuves par champ et consommateur, puis recette manuelle approuvée.
 - Commit : `docs(assets): validate prefab contracts`
+
+**Mesures et traçage, 19/12/2026 :**
+
+- Cas représentatif : `Entities/Cruche générique/Cruche générique.entity`, banque locale `35`, `PrefabAssetId` `1aebb011-3089-52d9-be37-068be389bdf2`. Les objets 19 à 22 de la carte portent ce même lien et sont activés ; `SpriteDirection=192` sélectionne la page locale et passe le filtre de spawn de base. Le test ne prouve pas les conditions de zone ou le gameplay.
+- Le prefab contient `TransformComponent` → `RenderProjectionComponent` → `AnimatedSpriteComponent`, un `CollisionComponent` et des composants de tri et contrôleur. La boîte corporelle fait 21 × 15 × 16, centre local `(0.5, 0.5, 8)` ; `Data/sprite-records.json` porte les offsets `(-10,-7,0)` et les mêmes dimensions. Parmi les 20 clips résolus et chargés, 12 portent des clés de volume animé ; les rôles attaque/défense ne sont pas déduits des boîtes.
+- Les 20 références du prefab existent : 5 animations × 4 directions (`down`, `up`, `left`, `right`). Les pistes Sprite de ces clips référencent un seul sprite distinct, présent dans le catalogue ; sa chaîne rejoint `Sprites/Textures/map_21_spritesheet.texture` puis le PNG associé, tous deux présents. La présence et le chargement headless ne valident pas leur apparence.
+- Le catalogue de sprite fournit 5 `AnimSets` et 20 couples directionnels `IdsvAnimDirs`. L'animation 2 porte `Sfx=27`, `Acceleration=0` : `EntityScriptProxy.AnimationSoundOf` renvoie 27 ; `FrameSyncPasses.GiveImpulse` demande ce son lors d'un changement d'animation. Pour le groupe 0 de 249, `SfxBank.TryResolve(27, 0)` résout l'effet 27, VAB -1, avec un tone associé à `Sounds/sfx_0027.wav` présent. Aucun son n'a été joué.
+- Test headless réel sur les objets 19 et 20 : `EntitySpawnFactory.CreateEntityFromPrefab` clone deux entités indépendantes de la même base ; leurs X logiques valent 252 et 276 pixels. Modifier uniquement de +7 le X du marqueur du premier objet ne change pas son X logique ; modifier `XPos` de 20 à 21 le déplace de 12 pixels, sans changer l'autre instance. `EntityRecordMapper` emploie les champs `XPos`, `YPos`, `Height` et les indices d'événement ; `ApplySpawnInitialization` exploite aussi direction et en-tête. Ce sont des surcharges de champs prévues par ce chemin, pas la preuve d'une surcharge arbitraire du sprite, des clips, des volumes ou des sons.
+- Un second test d'import disque sur copie 249 confirme la perte des 15 liens prefab ; `EntitySpawnFactory.CreateEntityFromRecord` retombe alors sur une entité nue si aucun lien valide n'est disponible. Le choix de conservation/reconstruction des liens et celui de la signification d'un déplacement dans Tiled restent ouverts avant tout nouveau contrat ou changement moteur.
+- Validation : `dotnet test Alundra.Tests\Alundra.Tests.csproj -c Release --no-restore --filter "FullyQualifiedName~PilotPrefabTemporaryTests|FullyQualifiedName~EntityRecordMapperTests|FullyQualifiedName~WorldProxySpawnInitializationTests|FullyQualifiedName~SpriteRecordCatalogTests"` : 47 réussis, dont le cas réel 249 ; certains tests existants sur export réel peuvent retourner sans assertion si leur projet est absent. Le test temporaire de réimport des liens réussit également ; tests temporaires et copies supprimés.
+- Recette différée, après autorisation : sur une copie sauvegardée, afficher les quatre cruches, essayer les quatre directions, vérifier l'alignement sprite/boîte et l'animation 2 avec son 27, comparer deux instances, puis déplacer une instance et contrôler explicitement `XPos`/`YPos`, liens prefab et position en jeu après réimport.
 
 ---
 
@@ -115,7 +127,8 @@ Les décisions ci-dessous ont été approuvées par le propriétaire le 19/12/20
 |---|---|---|
 | O1 | Provenance exacte du TSJ candidat et de l'export non établie ; génération directe réelle de 249 non mesurée sans image disque. | T0.1 |
 | O2 | Recette visuelle et pose caméra effective à vérifier ultérieurement avec autorisation de lancer les applications ; la pose sérialisée ne démontre pas le cadrage runtime. | T0.1 |
-| O3 | Choisir et valider comment conserver ou reconstruire les cellules, placements et navigation lors d'un réimport Tiled ; un import seul les perd. | T0.1, T1.1 |
+| O3 | Choisir et valider comment conserver ou reconstruire cellules, placements, navigation et liens prefab lors d'un réimport Tiled ; un import seul les perd. | T0.1, T1.1, T2.1 |
+| O4 | Définir et valider l'autorité entre position du marqueur Tiled et champs d'instance `XPos`, `YPos`, `Height` ; un déplacement du seul marqueur ne déplace pas l'entité logique. | T0.1, T2.1 |
 
 ## Hors périmètre
 
