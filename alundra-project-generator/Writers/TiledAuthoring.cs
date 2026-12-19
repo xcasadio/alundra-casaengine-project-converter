@@ -76,6 +76,11 @@ public static partial class TiledAuthoring
     public static void Prepare(string projectDirectory, int mapIndex, MapLocation location)
     {
         RequireQualifiedMap(mapIndex);
+        PrepareCore(projectDirectory, mapIndex, location);
+    }
+
+    private static void PrepareCore(string projectDirectory, int mapIndex, MapLocation location)
+    {
         var tmjPath = MapPath(projectDirectory, location);
         var (asset, properties, cells) = ReadAsset(tmjPath, mapIndex);
         var map = ReadJson(tmjPath);
@@ -116,6 +121,11 @@ public static partial class TiledAuthoring
     public static void Reimport(string projectDirectory, int mapIndex, MapLocation location)
     {
         RequireQualifiedMap(mapIndex);
+        ReimportCore(projectDirectory, mapIndex, location);
+    }
+
+    private static void ReimportCore(string projectDirectory, int mapIndex, MapLocation location)
+    {
         var tmjPath = MapPath(projectDirectory, location);
         var (asset, properties, cells) = ReadAsset(tmjPath, mapIndex);
         var original = asset.DeepClone();

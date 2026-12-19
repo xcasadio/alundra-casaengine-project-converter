@@ -1,0 +1,27 @@
+# Banc de qualification du décor Tiled
+
+Ce banc Windows consomme un export CasaEngine **existant** et les TMJ/TSJ/PNG candidats correspondants. Il ne lit pas de disque PS1, ne génère pas d'assets depuis un disque et n'active aucune carte. Utiliser uniquement des exports et binaires locaux de confiance.
+
+## Exécution
+
+Prérequis : Python 3.11+, Pillow 12.3+, SDK .NET 9 avec référence Windows Desktop, session graphique permettant au lanceur d'ouvrir sa propre fenêtre. Utiliser des builds Release du même checkout pour le générateur, `CasaEngine.Launcher` et `Alundra`. Le moteur du lanceur et celui du gameplay doivent avoir la même empreinte.
+
+```powershell
+python -B .\tools\tiled-qualification\qualify.py --mode candidate `
+  --source $export --candidates $candidats --scenarios $manifest --output $nouveauDossier `
+  --generator $generatorReleaseDir --launcher $launcherReleaseDir --gameplay $gameplayReleaseDir `
+  --sdk $dotnet9SdkDir --ref $net9RefDir --desktop-ref $windowsDesktop9RefDir
+python -B -m unittest discover -s .\tools\tiled-qualification
+```
+
+`--sdk` désigne le dossier contenant `Roslyn\bincore\csc.dll`. `--ref` et `--desktop-ref` désignent les dossiers `ref\net9.0` dans les packs de référence. Le chemin de sortie doit être neuf et disjoint des entrées et du dépôt. Les jonctions et liens sont refusés dans les arbres copiés. Le banc écrit uniquement dans son dossier de preuve et dans des copies temporaires indépendantes ; aucune copie n'est réutilisée entre scénarios.
+
+Le manifeste est un tableau JSON non vide, un scénario par ID. Chaque objet indique `id`, `layer` (`Render_N`), `cell` (`[x,y]` en base zéro), `old` et `new` (GID ; `0` est une case vide). `spawn` est facultatif : `[x,y,hauteur]` positionne **uniquement** le `PlayerStart` de la copie pour cadrer la tuile ; l'omettre pour une preuve de trajet natif. `ticks` vaut 120 par défaut. `input`, facultatif, est une liste de segments `{"ticks":N,"keys":[...]}` ; les noms sont ceux de `Microsoft.Xna.Framework.Input.Keys`, par exemple `["Up","Right"]`. Le reste du temps, aucun bouton n'est enfoncé. Le même script d'entrée passe par le routeur normal du jeu avant et après. La caméra n'est pas pilotée.
+
+`candidate` compile dans le seul répertoire temporaire un exécutable distinct à partir des sources du générateur, sans son point d'entrée. Il ne consulte ni ne modifie la liste de production et n'appelle pas l'entrée CLI du générateur pour les essais. Les gardes d'import, notamment sol/mur, sont les mêmes. Après une promotion manuelle, relancer le même manifeste avec `--mode official` et une autre sortie neuve : ce mode appelle le vrai générateur Release, avec sa liste et ses gardes, sans compilation de l'exécutable candidat.
+
+## Preuves et limite
+
+`summary.json` donne le résultat par carte ; chaque sous-dossier contient le scénario, les diagnostics, `proof.json`, les captures du **backbuffer** et les traces par tick (scène, pose Q16.16 et caméra). Le banc vérifie les empreintes, le no-op à l'octet près, le refus de chaque type de placement présent sans écriture, le JSON entier du `.tileMap` et les prefabs liés. Le seul changement attendu est le GID déclaré. Les deux traces doivent être identiques et le diff RVB, non vide, doit rester dans la tuile projetée sur un backbuffer de 960 × 720. Ce résultat ne qualifie ni l'audio ni le parcours complet du jeu.
+
+Un échec individuel est enregistré et le lot continue. Codes de sortie : `0` si toutes les preuves passent, `1` si une carte au moins échoue, `2` si les entrées ou le banc ne permettent pas le lancement. Conserver les manifestes d'exports réels et les preuves en local, hors dépôt.

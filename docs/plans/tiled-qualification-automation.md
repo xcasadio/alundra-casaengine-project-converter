@@ -1,0 +1,81 @@
+# Plan agent IA — Qualification automatisée des cartes Tiled
+
+Suite du [premier lot d'extension](tiled-authoring-expansion.md), sur la branche pilote. Plan approuvé par l'auteur le 19/12/2026.
+
+## Objectif
+
+Rendre la recette reproductible depuis le dépôt, qualifier un premier lot automatisé et déterminer séparément si la zone de debug 11 peut obtenir sa preuve visuelle depuis son départ natif.
+
+## État vérifié du dépôt (19/12/2026)
+
+- `git log -1` : `98a9f085` sur `xcasadio/assets-pilot-249`. `git status --short` : modifications préexistantes de `ai-agent/README.md`, `docs/plans/tiled-authoring-249.md` et `docs/plans/tiled-decor-and-generator.md`, à préserver.
+- `docs/plans/tiled-authoring-expansion.md` fixe le seuil de promotion par carte et documente 13 cartes actives. Le classement local `recette-tiled-l3-l4/classement-l4.csv` couvre 483 IDs.
+- Les outils locaux `recette-tiled-l3-l4/recette.py` et `Capture.cs` ont servi aux preuves L3/L4. Ils ne font pas partie du dépôt. Les deux seules cibles occupées admissibles de la carte 11 sont hors du cadre natif mesuré.
+
+## Décisions verrouillées
+
+| Réf | Décision |
+|---|---|
+| D1 | Banc versionné puis lot automatisé limité à huit cartes nouvelles, jusqu'à quatre par classe (remplacement et remplissage). 11 est traitée séparément. |
+| D2 | Aucun assouplissement du seuil de promotion ni des gardes sol/mur. Les cartes qui échouent restent inactives ; le lot continue. |
+| D3 | Assets existants en lecture seule ; copies isolées et captures du seul jeu, dans les artefacts locaux. Ni lecture de disque PS1 ni reconversion. |
+| D4 | Audio, moteur, pins et copie de recette utilisateur hors périmètre. Pas de push ni fusion. |
+
+## Règles d'exécution pour l'agent
+
+- Une tâche à la fois, statut 🚧 avant travail puis ✅, 🧪 ou ⚠️ avec résultat. Un commit atomique par tâche, message `type(area): summary` et trailer Copilot.
+- Ne pas indexer les notes préexistantes ni leurs modifications d'index ; n'indexer que la ligne du présent plan.
+- Garder dans le dépôt l'outil, ses tests et ses instructions, pas les assets, jeux de données extraits ni captures.
+
+## Légende des statuts
+
+⏳ Todo · 🚧 In progress · 🧪 Needs testing · ✅ Done · ⚠️ Blocked
+
+## Validation globale
+
+- Build Release et suites ciblées du générateur et d'Alundra ; vérifier que les 13 cartes déjà actives restent disponibles.
+- Chaque preuve couvre les entrées et prefabs, le no-op à l'octet près, la modification d'une seule case, les refus sans écriture, et deux captures au même cadrage dont le diff est confiné à la tuile.
+- Aucune activation sans preuve positive. Un échec laisse un diagnostic distinct dans la synthèse, sans empêcher la qualification des autres cartes.
+
+## Phase 1 — Banc versionné
+
+### ✅ T1.1 — Rendre la recette reproductible
+
+- Objectif : exécuter les contrôles par ID et en lot avec des entrées explicites, depuis le dépôt.
+- Sources : outils locaux L3/L4 et seuil dans `docs/plans/tiled-authoring-expansion.md`.
+- Étapes : adapter le lanceur et la recette pour des copies dédiées et un rapport par carte ; séparer essais de qualification et promotion, sans modifier automatiquement la liste de production. Tester le cas réussi, le cas refusé, le diff hors tuile et la poursuite après échec.
+- Validation : reproduire sur une carte déjà active et vérifier que la procédure est documentée et ne dépend pas d'un chemin utilisateur codé en dur.
+- Commit : `test(assets): add a reproducible Tiled qualification harness`
+
+[Banc et procédure](../../tools/tiled-qualification/README.md). La carte 404 reproduit ses 2 880 pixels avec les mêmes empreintes PNG par l'exécutable d'essai et par la CLI officielle. Le lot négatif refuse d'abord la case protégée `(2,31)` de 321, puis termine 404. Quatre tests Python, build Release, 175 tests générateur sans disque et 307 tests Alundra ciblés hors audio réussis. Aucune nouvelle carte activée.
+
+## Phase 2 — Lot automatisé
+
+### ⏳ T2.1 — Qualifier un premier lot varié
+
+- Objectif : mesurer le banc sur des candidats aux profils différents, sans lancer les 483 cartes.
+- Sources : classement L4, banc T1.1, exports locaux.
+- Étapes : sélectionner et consigner des candidats représentatifs par classe et densité de placements ; exécuter tout le lot, conserver les preuves locales, promouvoir uniquement les réussites et les vérifier avec la CLI finale.
+- Validation : synthèse succès/échec et classement cohérent avec la liste des cartes activées ; régression des pilotes existants.
+- Commit : `feat(assets): promote the first automated Tiled qualification batch`
+
+## Phase 3 — Carte 11
+
+### ⏳ T3.1 — Chercher une preuve visuelle depuis le départ natif
+
+- Objectif : observer une cible admissible via les commandes normales du joueur, sans modifier le départ, la scène ni la caméra de production.
+- Sources : preuves L4 de la carte 11, banc de capture et données de la copie locale.
+- Étapes : chercher un parcours vérifiable ; rejouer la même séquence avant et après une retouche en conservant les mêmes poses et le même cadre. Si aucune arrivée à portée n'est démontrée, laisser 11 inactive et documenter ce qui a été essayé, sans conclure à son inaccessibilité générale.
+- Validation : preuve visuelle conforme au seuil, ou diagnostic et non-activation confirmée.
+- Commit : `test(assets): qualify the native route to map 11 decor`
+
+## Points ouverts
+
+| Réf | Sujet | Tâche concernée |
+|---|---|---|
+| O1 | Candidats exacts à sélectionner d'après le classement et à consigner avant le lancement du lot. | T2.1 |
+| O2 | Portée à l'écran d'une cible de 11 depuis le départ natif. | T3.1 |
+
+## Hors périmètre
+
+- Réécriture des placements protégés, de la scène de production ou du moteur ; bascule globale du catalogue.
