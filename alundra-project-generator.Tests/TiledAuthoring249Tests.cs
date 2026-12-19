@@ -1,3 +1,4 @@
+using AlundraCasaEngineProjectConverter;
 using AlundraCasaEngineProjectConverter.Readers;
 using AlundraCasaEngineProjectConverter.Writers;
 using CasaEngine.EditorServices.Tiled;
@@ -11,6 +12,63 @@ namespace AlundraProjectGenerator.Tests;
 
 public sealed class TiledAuthoring249Tests
 {
+    [Theory]
+    [InlineData("valid", 1)]
+    [InlineData("unreferenced", 2)]
+    [InlineData("invalidRawValue", 2)]
+    [InlineData("invalidImage", 2)]
+    [InlineData("graphicAtlas", 2)]
+    [InlineData("cataloguedPng", 2)]
+    public void Verifier_requires_runtime_wrappers_but_not_a_verified_editor_palette(string variant, int missingWrappers)
+    {
+        using var project = new PilotProject();
+        project.Prepare();
+        var directory = Path.GetDirectoryName(project.TmjPath)!;
+        var palettePath = Path.Combine(directory, "map_249_terrain.png");
+        switch (variant)
+        {
+            case "unreferenced":
+                var tmj = project.ReadTmj();
+                tmj["tilesets"]![1]!.Remove();
+                project.SaveTmj(tmj);
+                break;
+            case "invalidRawValue":
+                var tsjPath = Path.ChangeExtension(palettePath, ".tsj");
+                var tsj = JObject.Parse(File.ReadAllText(tsjPath));
+                tsj["tiles"]![255]!["properties"]![0]!["value"] = 0;
+                File.WriteAllText(tsjPath, tsj.ToString());
+                break;
+            case "invalidImage":
+                File.WriteAllText(palettePath, "not a PNG");
+                break;
+            case "graphicAtlas":
+                var graphicPath = Path.Combine(directory, "map_249_tileset.tsj");
+                var graphic = JObject.Parse(File.ReadAllText(graphicPath));
+                graphic["image"] = Path.GetFileName(palettePath);
+                File.WriteAllText(graphicPath, graphic.ToString());
+                break;
+            case "cataloguedPng":
+                var catalogPath = Path.Combine(project.Root, "AssetInfos.json");
+                var catalog = JObject.Parse(File.ReadAllText(catalogPath));
+                ((JArray)catalog["asset_infos"]!).Add(new JObject
+                {
+                    ["id"] = Guid.NewGuid(),
+                    ["file_name"] = Path.GetRelativePath(project.Root, palettePath),
+                });
+                File.WriteAllText(catalogPath, catalog.ToString());
+                break;
+        }
+
+        var report = new ConversionReport();
+        AssetVerifier.Verify(project.Root, report, isFullRun: false);
+
+        Assert.Equal(missingWrappers, report.Counters["Verify.TilemapPngsMissingWrapper"]);
+        Assert.Contains(report.Warnings, message => message.Contains("map_249_tileset.png' has no catalogued"));
+        Assert.Equal(variant != "valid",
+            report.Warnings.Any(message => message.Contains("map_249_terrain.png' has no catalogued")));
+        Assert.False(File.Exists(Path.ChangeExtension(palettePath, ".texture")));
+    }
+
     [Fact]
     public void Decor_replaces_erases_and_fills_cells_without_changing_other_tilemap_data()
     {

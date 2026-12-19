@@ -1,3 +1,4 @@
+using AlundraCasaEngineProjectConverter.Writers;
 using CasaEngine.Framework.Assets;
 using CasaEngine.Framework.Assets.Animations;
 using CasaEngine.Framework.Assets.Sprites;
@@ -183,7 +184,7 @@ public static class AssetVerifier
     /// have a catalogued .texture wrapper next to it (TextureAssetWriter.cs:56 - same relative path,
     /// extension swapped) - a PNG the loader-based coverage check above can never see, since "png" is
     /// not in <see cref="Loaders"/> (fact 5). Same full/partial scoping as (a): an error on a full
-    /// run, a warning otherwise.
+    /// run, a warning otherwise. An uncatalogued, verified Tiled authoring palette is editor-only.
     /// </summary>
     private static void CheckTilemapPngWrappers(
         IReadOnlyList<AssetInfo> assetInfos, string outputDirectory, ConversionReport report, bool isFullRun)
@@ -203,7 +204,8 @@ public static class AssetVerifier
             }
 
             var wrapperRelativePath = NormalizeRelativePath(Path.ChangeExtension(relativePath, ".texture"));
-            if (catalogued.Contains(wrapperRelativePath))
+            if (catalogued.Contains(wrapperRelativePath) ||
+                (!catalogued.Contains(relativePath) && TiledAuthoring.IsReferencedTerrainPalette(filePath)))
             {
                 continue;
             }

@@ -47,15 +47,17 @@ Stabiliser le démarrage de recette et la vérification des palettes, étendre l
 - Étapes : vérifier et intégrer ce correctif ; consolider les cas de départ normal, de repli et de priorité à l'arrivée.
 - Validation : départ dans une carte non initiale, nouvelle partie et arrivée explicite sans régression.
 - Commit : `fix(gameplay): respect the authored player start`
+- SHA : `2d929536`.
 - Résultat : `dotnet build Alundra.Tests/Alundra.Tests.csproj -c Release --no-restore` réussi (62 avertissements, zéro erreur). `dotnet vstest tests/Alundra.Tests.dll --TestCaseFilter:"FullyQualifiedName~WarpArrivalTests|FullyQualifiedName~WorldProxyGlobalFreezeTests"` sur copie de l'export : 11/11. Le départ réel de 389 reste `(804,952,0)`, le départ de 390 suit le `PlayerStart` fractionnaire ou les constantes en son absence, et le portail 389 → 390 prend le dessus sur un `PlayerStart` divergent.
 
-### ⏳ T1.2 — Distinguer la palette d'édition des textures runtime
+### ✅ T1.2 — Distinguer la palette d'édition des textures runtime
 
 - Objectif : ne plus signaler l'absence de wrapper pour le vrai PNG de palette, sans masquer les PNG runtime orphelins.
 - Sources : `AssetVerifier.cs`, `Writers/TiledAuthoring.Generation.cs`, export phase 3 de 249.
 - Étapes : vérifier la référence TMJ/TSJ et le rôle de la palette avant l'exemption ; tester le cas légitime et les PNG runtime ou ressemblants non exemptés.
 - Validation : compteur palette corrigé, autres diagnostics préservés ; vérifier le chemin réel du vérificateur sur une recette disponible ou indiquer précisément la limite de preuve.
 - Commit : `fix(assets): exclude verified Tiled palettes from runtime wrapper checks`
+- Résultat : build et 151 tests générateur sans disque en Release (`dotnet test ... -c Release --no-restore --filter "FullyQualifiedName!~RealDisc&FullyQualifiedName!~GeneratorEndToEndTests"`). Export neuf avec le CUE France documenté : `dotnet $gen $cue $sortie --phase 3 --maps 249 --tiled-authoring 249` ; `Verify` PASSED, 17 057 chargés, 107 présences contrôlées et zéro erreur. Six avertissements inchangés ; seule l'alerte palette disparaît (`Verify.TilemapPngsMissingWrapper` absent). Une seule `.tileMap` publiée ; `--reimport-tiled 249` sans édition conserve le SHA-256 `f2d5336b4ccbf583d80c257ed84f55c184f7ba7c6e9d692bd39abd46cf18f019`. L'extracteur existant charge toutefois les données communes du disque et des cartes en mémoire avant le filtre de publication.
 
 ## Phase 2 — Premier lot
 
