@@ -90,19 +90,19 @@ Stabiliser le démarrage de recette et la vérification des palettes, étendre l
 
 #### Classement et ordre des prochaines recettes
 
-Le classement reprend l'inventaire SHA-256 `b4e55e39c9a98d91c649f192b96fda01aac95c7bae6479f36b0c4cacc6d2afa5`, sans relancer la génération. Une ligne par ID `0–482` ; version après L2 dans `recette-tiled-l2/classement-cartes.csv` (local, non versionné). La classe **qualifiée** prend le pas sur les classes statiques ; un échec de structure, une provenance TMJ/PNG incohérente ou l'absence de cible libre rendrait la carte **bloquée**, même si des fichiers existent.
+Le classement reprend l'inventaire SHA-256 `b4e55e39c9a98d91c649f192b96fda01aac95c7bae6479f36b0c4cacc6d2afa5`, sans relancer la génération. Une ligne par ID `0–482` ; version après L3 dans `recette-tiled-l3-l4/classement-l3.csv` (local, non versionné). La classe **qualifiée** prend le pas sur les classes statiques ; un échec de structure, une provenance TMJ/PNG incohérente ou l'absence de cible libre rendrait la carte **bloquée**, même si des fichiers existent.
 
 | Classe exclusive | Nombre | Interprétation |
 |---|---:|---|
-| Qualifiée et activée | 8 | 1, 5, 112, 211, 249, 324, 477, 479 ; preuve de réimport et en jeu. 324 est la seule sans placements mur/sol. |
+| Qualifiée et activée | 11 | 1, 5, 42, 112, 142, 211, 249, 324, 401, 477, 479 ; preuve de réimport et en jeu. 324 est la seule sans placements mur/sol. |
 | Remplacement possible sur inventaire | 378 | Au moins une tuile occupée hors placements ; carte non activée. |
-| Remplissage seul sur inventaire | 97 | Seulement des cases vides non protégées ; carte non activée. |
+| Remplissage seul sur inventaire | 94 | Seulement des cases vides non protégées ; carte non activée. |
 | Bloquée par les contrôles statiques | 0 | Aucun échec observé sur les contrôles inventoriés ; ce n'est pas une qualification. |
 
 | Lot | Cartes dans l'ordre | Échantillonnage |
 |---|---|---|
 | L2 (activé) | 477, 211, 1 | Remplacements : 72, 2 435, 5 037 cellules protégées. |
-| L3 | 401, 142, 42 | Remplissages : 491, 3 192, 4 055 cellules protégées. |
+| L3 (activé) | 401, 142, 42 | Remplissages : 491, 3 192, 4 055 cellules protégées. |
 | L4 | 404, 321, 11 | Plus petit atlas restant (32 entrées), plus grand (852), puis plus de prefabs liés (38). |
 
 L2 et L3 prennent le minimum, la médiane haute et le maximum par tri `(cellules protégées, ID)`. L4 exclut les cartes déjà retenues ; en cas d'égalité, l'ID inférieur passe en premier. Une carte telle que 11 (zone de debug) reste un cas limite, sans garantie de lancement direct.
@@ -122,6 +122,18 @@ Une copie isolée par carte : TMJ et PNG concordants avec le lot candidat, TSJ c
 La scène exportée de 477 se lance avec le runtime existant en ajustant la configuration du projet et le `PlayerStart` de sa copie. Le premier essai, `(14,15)`, ne donnait aucun diff visible ; `(9,8)` est dans le cadre mesuré. La preuve porte sur son décor, pas sur le parcours Continue ni sur la navigation. Les captures, commandes, hashes et limites sont dans `recette-tiled-l2/rapport.md` (local, non versionné).
 
 Validation Release : 163 tests générateur sans disque, dont les cas L2 d'opt-in, de no-op, de remplacement et de protection ; 313 tests Alundra ciblés sur copie, dont les réimports 249/5. Les six captures reproduites via la CLI finale ont les mêmes SHA-256. Aucun ID L2 non qualifié ; les six IDs de L3/L4 restent refusés. Aucun disque lu ni projet régénéré.
+
+### ✅ L3 — Qualifier les remplissages de 401, 142 et 42
+
+Copies isolées : TMJ/PNG concordants par SHA-256 avec les candidats, TSJ compatible. `--prepare-tiled` puis `--reimport-tiled` laissent le `.tileMap` identique sans édition. Pour les trois remplissages, le diff intégral ne touche qu'une valeur graphique de `Render_1` ; les empreintes des prefabs (0, 8, 9) sont conservées, et les deux essais protégés (mur et sol) sont rejetés sans écriture pour chaque carte.
+
+| Carte | Case et GID | Pixels RVB modifiés dans la tuile, backbuffer 960 × 720 |
+|---|---|---:|
+| 401 | `(25,23)`, `0 → 156` | 3 375 |
+| 142 | `(26,30)`, `0 → 188` | 1 728 |
+| 42 | `(27,30)`, `0 → 151` | 3 132 |
+
+PNG au même cadrage et à la même pose, empreintes identiques lors de la répétition avec la CLI Release. Les onze IDs passent l'opt-in ; L4 reste refusé à ce stade. Release : 170 tests générateur sans disque, 313 tests Alundra ciblés sur copie dont 5/249. Preuves et commandes locales dans `recette-tiled-l3-l4`.
 
 ## Points ouverts
 

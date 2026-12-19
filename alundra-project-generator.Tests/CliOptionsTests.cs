@@ -59,19 +59,24 @@ public class CliOptionsTests
     [Theory]
     [InlineData(1)]
     [InlineData(5)]
+    [InlineData(42)]
     [InlineData(112)]
+    [InlineData(142)]
     [InlineData(211)]
+    [InlineData(249)]
     [InlineData(324)]
+    [InlineData(401)]
     [InlineData(477)]
     [InlineData(479)]
     public void Tiled_authoring_selects_one_qualified_map_without_changing_the_map_filter(int mapIndex)
     {
-        var (options, error) = Parse("disc.cue", "out", "--tiled-authoring", $"{mapIndex}", "--phase", "3", "--maps", $"{mapIndex},249");
+        var otherMap = mapIndex == 249 ? 5 : 249;
+        var (options, error) = Parse("disc.cue", "out", "--tiled-authoring", $"{mapIndex}", "--phase", "3", "--maps", $"{mapIndex},{otherMap}");
 
         Assert.Empty(error);
         Assert.NotNull(options);
         Assert.Equal(mapIndex, options.TiledAuthoringMap);
-        Assert.Equal(new[] { mapIndex, 249 }, options.MapFilter);
+        Assert.Equal(new[] { mapIndex, otherMap }, options.MapFilter);
     }
 
     [Theory]
