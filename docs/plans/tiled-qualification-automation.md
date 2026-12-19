@@ -51,13 +51,19 @@ Rendre la recette reproductible depuis le dépôt, qualifier un premier lot auto
 
 ## Phase 2 — Lot automatisé
 
-### ⏳ T2.1 — Qualifier un premier lot varié
+### ✅ T2.1 — Qualifier un premier lot varié
 
 - Objectif : mesurer le banc sur des candidats aux profils différents, sans lancer les 483 cartes.
 - Sources : classement L4, banc T1.1, exports locaux.
 - Étapes : sélectionner et consigner des candidats représentatifs par classe et densité de placements ; exécuter tout le lot, conserver les preuves locales, promouvoir uniquement les réussites et les vérifier avec la CLI finale.
 - Validation : synthèse succès/échec et classement cohérent avec la liste des cartes activées ; régression des pilotes existants.
 - Commit : `feat(assets): promote the first automated Tiled qualification batch`
+
+Sélection avant lancement d'après le classement L4 (aucune substitution) : remplacements **326, 85, 74, 10** (arène, repaire, grotte et extérieur ; de 46 à 1 884 placements mur) et remplissages **405, 432, 54, 422** (mini-puzzle, maison, cauchemar et intérieur dense ; de 0 à 16 prefabs et de 2 à 5 plans). Les retouches visent une case non protégée, avec deux GID distincts non animés ou un remplissage au-dessus d'un plan graphique.
+
+Les huit cartes sont promues après répétition à l'identique via la CLI officielle : même no-op, diff JSON intégral d'une seule case, mêmes empreintes de prefabs et de PNG, et deux refus protégés sans écriture par carte. Les premières cibles de 326, 405 et 422 étaient hors du cadre mesuré ; chacune a réussi sur une autre case admissible avec le même départ, en copie neuve. Les autres cartes ont continué sans attendre ces reprises.
+
+Pixels modifiés par ID : 326 = 3 267, 85 = 999, 74 = 3 456, 10 = 3 456, 405 = 3 456, 432 = 3 456, 54 = 3 285, 422 = 3 447. Classement : **21 actives, 372 candidates au remplacement, 89 au remplissage seul, 1 bloquée (11)**, soit 483 IDs uniques et les 13 actives antérieures conservées. Validation Release : 185 tests générateur sans disque, dont les 21 opt-ins, et 307 tests Alundra ciblés hors audio.
 
 ## Phase 3 — Carte 11
 
@@ -73,7 +79,7 @@ Rendre la recette reproductible depuis le dépôt, qualifier un premier lot auto
 
 | Réf | Sujet | Tâche concernée |
 |---|---|---|
-| O1 | Candidats exacts à sélectionner d'après le classement et à consigner avant le lancement du lot. | T2.1 |
+| O1 | Clos : 326, 85, 74, 10, 405, 432, 54 et 422 qualifiées. | T2.1 |
 | O2 | Portée à l'écran d'une cible de 11 depuis le départ natif. | T3.1 |
 
 ## Hors périmètre
