@@ -90,24 +90,38 @@ Stabiliser le démarrage de recette et la vérification des palettes, étendre l
 
 #### Classement et ordre des prochaines recettes
 
-Le classement reprend l'inventaire SHA-256 `b4e55e39c9a98d91c649f192b96fda01aac95c7bae6479f36b0c4cacc6d2afa5`, sans relancer le générateur. Une ligne par ID `0–482`, dans `recette-extension-tiled/classement-cartes.csv` (local, non versionné). La classe **qualifiée** prend le pas sur les classes statiques ; un échec de structure, une provenance TMJ/PNG incohérente ou l'absence de cible libre rendrait la carte **bloquée**, même si des fichiers existent.
+Le classement reprend l'inventaire SHA-256 `b4e55e39c9a98d91c649f192b96fda01aac95c7bae6479f36b0c4cacc6d2afa5`, sans relancer la génération. Une ligne par ID `0–482` ; version après L2 dans `recette-tiled-l2/classement-cartes.csv` (local, non versionné). La classe **qualifiée** prend le pas sur les classes statiques ; un échec de structure, une provenance TMJ/PNG incohérente ou l'absence de cible libre rendrait la carte **bloquée**, même si des fichiers existent.
 
 | Classe exclusive | Nombre | Interprétation |
 |---|---:|---|
-| Qualifiée et activée | 5 | 5, 112, 249, 324, 479 ; preuve de réimport et en jeu. 324 est la seule sans placements mur/sol. |
-| Remplacement possible sur inventaire | 381 | Au moins une tuile occupée hors placements ; carte non activée. |
+| Qualifiée et activée | 8 | 1, 5, 112, 211, 249, 324, 477, 479 ; preuve de réimport et en jeu. 324 est la seule sans placements mur/sol. |
+| Remplacement possible sur inventaire | 378 | Au moins une tuile occupée hors placements ; carte non activée. |
 | Remplissage seul sur inventaire | 97 | Seulement des cases vides non protégées ; carte non activée. |
 | Bloquée par les contrôles statiques | 0 | Aucun échec observé sur les contrôles inventoriés ; ce n'est pas une qualification. |
 
-| Lot non activé | Cartes dans l'ordre | Échantillonnage |
+| Lot | Cartes dans l'ordre | Échantillonnage |
 |---|---|---|
-| L2 | 477, 211, 1 | Remplacements : 72, 2 435, 5 037 cellules protégées. |
+| L2 (activé) | 477, 211, 1 | Remplacements : 72, 2 435, 5 037 cellules protégées. |
 | L3 | 401, 142, 42 | Remplissages : 491, 3 192, 4 055 cellules protégées. |
 | L4 | 404, 321, 11 | Plus petit atlas restant (32 entrées), plus grand (852), puis plus de prefabs liés (38). |
 
-L2 et L3 prennent le minimum, la médiane haute et le maximum par tri `(cellules protégées, ID)`. L4 exclut les cartes déjà retenues ; en cas d'égalité, l'ID inférieur passe en premier. 477 (écran Continue) et 11 (zone de debug) sont des cas limites, pas des promesses de lancement direct.
+L2 et L3 prennent le minimum, la médiane haute et le maximum par tri `(cellules protégées, ID)`. L4 exclut les cartes déjà retenues ; en cas d'égalité, l'ID inférieur passe en premier. Une carte telle que 11 (zone de debug) reste un cas limite, sans garantie de lancement direct.
 
 **Seuil de promotion, par carte :** sur copie isolée, prouver la correspondance TMJ/PNG et la résolution du TSJ, puis le no-op octet pour octet ; effectuer une retouche non protégée adaptée à sa classe et vérifier le diff JSON complet et les hashes des prefabs. Vérifier le refus sans écriture pour chaque famille de placements présente. Au même cadrage en jeu, obtenir deux PNG lisibles qui ne diffèrent que sur la tuile visée, avec pose joueur/caméra identique. Exécuter les tests Release du générateur et les régressions 249/5 ; mettre à jour la liste CLI uniquement pour les cartes qui passent. En cas d'obstacle (pas de scène jouable, tileset absent, diff hors tuile ou placement altéré), consigner le diagnostic et arrêter la qualification de cette carte ; ne pas contourner le contrôle ni promouvoir le lot en bloc.
+
+### ✅ L2 — Qualifier 477, 211 et 1
+
+Une copie isolée par carte : TMJ et PNG concordants avec le lot candidat, TSJ compatible, `--prepare-tiled` puis `--reimport-tiled` sans édition identique à l'octet près. Après remplacement, le JSON entier correspond à l'original avec une seule valeur graphique changée ; les prefabs liés sont inchangés (0, 5 et 6). Les essais sur un placement mur et un placement sol par carte sont refusés sans écriture.
+
+| Carte | Retouche sur `Render_0` | Pixels modifiés dans la tuile, backbuffer 960 × 720 |
+|---|---|---:|
+| 477 — Continue Screen | `(9,8)`, GID `46 → 44` | 3 141 |
+| 211 — Inoa (inner) | `(35,31)`, GID `12 → 73` | 1 701 |
+| 1 — Overworld 0,0 | `(26,51)`, GID `608 → 620` | 3 456 |
+
+La scène exportée de 477 se lance avec le runtime existant en ajustant la configuration du projet et le `PlayerStart` de sa copie. Le premier essai, `(14,15)`, ne donnait aucun diff visible ; `(9,8)` est dans le cadre mesuré. La preuve porte sur son décor, pas sur le parcours Continue ni sur la navigation. Les captures, commandes, hashes et limites sont dans `recette-tiled-l2/rapport.md` (local, non versionné).
+
+Validation Release : 163 tests générateur sans disque, dont les cas L2 d'opt-in, de no-op, de remplacement et de protection ; 313 tests Alundra ciblés sur copie, dont les réimports 249/5. Les six captures reproduites via la CLI finale ont les mêmes SHA-256. Aucun ID L2 non qualifié ; les six IDs de L3/L4 restent refusés. Aucun disque lu ni projet régénéré.
 
 ## Points ouverts
 

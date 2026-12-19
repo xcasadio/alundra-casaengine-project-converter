@@ -57,9 +57,12 @@ public class CliOptionsTests
     }
 
     [Theory]
+    [InlineData(1)]
     [InlineData(5)]
     [InlineData(112)]
+    [InlineData(211)]
     [InlineData(324)]
+    [InlineData(477)]
     [InlineData(479)]
     public void Tiled_authoring_selects_one_qualified_map_without_changing_the_map_filter(int mapIndex)
     {
