@@ -67,7 +67,7 @@ Pixels modifiés par ID : 326 = 3 267, 85 = 999, 74 = 3 456, 10 = 3 456, 405 = 3
 
 ## Phase 3 — Carte 11
 
-### ⏳ T3.1 — Chercher une preuve visuelle depuis le départ natif
+### ✅ T3.1 — Chercher une preuve visuelle depuis le départ natif
 
 - Objectif : observer une cible admissible via les commandes normales du joueur, sans modifier le départ, la scène ni la caméra de production.
 - Sources : preuves L4 de la carte 11, banc de capture et données de la copie locale.
@@ -75,12 +75,18 @@ Pixels modifiés par ID : 326 = 3 267, 85 = 999, 74 = 3 456, 10 = 3 456, 405 = 3
 - Validation : preuve visuelle conforme au seuil, ou diagnostic et non-activation confirmée.
 - Commit : `test(assets): qualify the native route to map 11 decor`
 
+La carte **11 est promue pour le décor**. Trajet natif à 60 Hz : 640 ticks de repos, 480 avec `Bas+Gauche`, 75 avec `Bas`, puis 110 de repos. Le joueur passe de `(624,480,160)` à `(51,533 ; 920 ; 16)` sans changer de scène ; la caméra native atteint `(160,-839,500)`. Au tick 1 305, `Render_0 (7,59)` (`282 → 284`) change **2 412 pixels**, boîte `(504,675,576,720)`, dans la tuile projetée `(504,675,576,723)`. Le bord inférieur est rogné par le backbuffer, pas par le banc.
+
+Les 1 305 poses et caméras coïncident entre avant/après et entre l'essai et la CLI officielle ; les deux PNG et les 38 prefabs liés ont les mêmes empreintes entre voies. Le no-op reste identique à l'octet près et les refus mur/sol sont sans écriture. Les trajets infructueux sont conservés : mouvements cardinaux trop courts ou bloqués, et une diagonale arrêtée avant que la cible soit en cadre dont le diff hors tuile a été rejeté. Ni scène, ni départ, ni caméra, ni moteur ne sont modifiés.
+
+Classement final : **22 actives sur 483**, 372 candidates au remplacement, 89 au remplissage seul ; aucune entrée bloquée dans ce classement. Builds Release du générateur et d'Alundra, 186 tests générateur sans disque, 307 tests Alundra ciblés hors audio et 4 tests du banc réussis. Les captures et traces de 11 sont reproduites après reconstruction Release d'Alundra.
+
 ## Points ouverts
 
 | Réf | Sujet | Tâche concernée |
 |---|---|---|
 | O1 | Clos : 326, 85, 74, 10, 405, 432, 54 et 422 qualifiées. | T2.1 |
-| O2 | Portée à l'écran d'une cible de 11 depuis le départ natif. | T3.1 |
+| O2 | Clos : `(7,59)` cadrée et retouche reproduite via la CLI officielle après un trajet natif. | T3.1 |
 
 ## Hors périmètre
 
