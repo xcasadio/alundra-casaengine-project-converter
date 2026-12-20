@@ -25,3 +25,23 @@ Le manifeste est un tableau JSON non vide, un scénario par ID. Chaque objet ind
 `summary.json` donne le résultat par carte ; chaque sous-dossier contient le scénario, les diagnostics, `proof.json`, les captures du **backbuffer** et les traces par tick (scène, pose Q16.16 et caméra). Le banc vérifie les empreintes, le no-op à l'octet près, le refus de chaque type de placement présent sans écriture, le JSON entier du `.tileMap` et les prefabs liés. Le seul changement attendu est le GID déclaré. Les deux traces doivent être identiques et le diff RVB, non vide, doit rester dans la tuile projetée sur un backbuffer de 960 × 720. Ce résultat ne qualifie ni l'audio ni le parcours complet du jeu.
 
 Un échec individuel est enregistré et le lot continue. Codes de sortie : `0` si toutes les preuves passent, `1` si une carte au moins échoue, `2` si les entrées ou le banc ne permettent pas le lancement. Conserver les manifestes d'exports réels et les preuves en local, hors dépôt.
+
+## Catalogue reprenable
+
+`catalog.py` réutilise le même banc et requiert les mêmes répertoires, plus `--baseline` : CSV du lot précédent, trié de 0 à 482, colonnes `map`, `class` et `cli_enabled`, avec les 33 validations initiales. En mode `candidate`, il choisit une retouche déterministe dans un plan graphique hors placements, puis estime un cadrage à partir d'un départ proche et praticable. Si aucun pixel ne change, il tente au plus une autre case à partir de la caméra mesurée. Pour la carte 41, il part du cadre déjà observé et évite le plan de l'essai antérieur. Seules les captures réelles font foi.
+
+```powershell
+$inputs = @('--source', $export, '--candidates', $candidats, '--baseline', $classement,
+    '--generator', $generatorReleaseDir, '--launcher', $launcherReleaseDir,
+    '--gameplay', $gameplayReleaseDir, '--sdk', $dotnet9SdkDir,
+    '--ref', $net9RefDir, '--desktop-ref', $windowsDesktop9RefDir)
+python -B .\tools\tiled-qualification\catalog.py @inputs --mode candidate --output $preuves --limit 25
+# Relancer la même commande pour poursuivre.
+python -B .\tools\tiled-qualification\catalog.py --mode audit --output $preuves --details
+```
+
+`--ids 2,41` restreint une exécution à un sous-ensemble ; `--limit` borne le nombre de nouveaux IDs et `--seconds` le temps avant de cesser d'en démarrer. Une seule copie et une seule capture tournent à la fois. La copie `robocopy` bornée à 60 secondes utilise quatre threads, sans liens ni partage de fichiers modifiables. Les commandes d'édition sont bornées à 30 secondes et chaque capture à 45 secondes.
+
+La sortie est dédiée au lot. `run.json` fixe les entrées et les empreintes de l'outil et des binaires ; une modification des entrées identifiées exige une nouvelle sortie. Une tentative interrompue sans `checkpoint.json` reste sur disque et la reprise démarre une nouvelle tentative. Une preuve achevée, même en échec, est vérifiée (SHA-256 de ses artefacts) et n'est pas rejouée ; une incohérence arrête la reprise. L'audit distingue `passed`, `failed` (IDs et diagnostics) et `incomplete`. Pour le catalogue, le code `0` signifie que le lot ou l'audit a pu s'exécuter, pas que toutes les cartes ont réussi ; le code `2` signale un blocage d'entrée, de preuve durable ou d'infrastructure du banc.
+
+Pour rejouer par la CLI officielle, utiliser `--mode official --scenarios <manifeste>` avec les variantes candidates réussies, un binaire Release et une autre sortie. Le banc ne modifie jamais la liste des cartes activées.

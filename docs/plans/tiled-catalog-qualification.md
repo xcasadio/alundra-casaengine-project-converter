@@ -1,0 +1,82 @@
+# Plan agent IA — Qualification du catalogue Tiled
+
+Suite de la [qualification automatisée](tiled-qualification-automation.md). Plan approuvé par l'auteur le 20/12/2026.
+
+## Objectif
+
+Traiter les 450 cartes encore inactives par lots, promouvoir uniquement celles qui ont une preuve de réimport et de rendu, et laisser un diagnostic reproductible pour les autres.
+
+## État vérifié du dépôt (20/12/2026)
+
+- `git log -1` : `c719070a` sur `xcasadio/assets-pilot-249`. Les deux anciennes notes de recette et leurs lignes d'index sont modifiées localement ; ne pas les inclure.
+- Le `classement-lot2.csv` local contient 33 cartes actives, 366 candidates au remplacement, 83 au remplissage et 1 bloquée (41), soit 483 IDs.
+- `tools/tiled-qualification/README.md` documente un manifeste par lot et les modes candidat/officiel. La carte 41 ne montre aucun changement visible après deux essais ; le second avait sa cible dans le cadre.
+
+## Décisions verrouillées
+
+| Réf | Décision |
+|---|---|
+| D1 | Continuer en autonomie jusqu'au traitement des 450 IDs, par lots reprenables, sans validation intermédiaire. |
+| D2 | Aucun assouplissement des contrôles sol/mur, du diff visuel ou de la comparaison des données. Un ID en échec reste désactivé ; aucun échec individuel n'arrête le lot. |
+| D3 | Utiliser les exports locaux en lecture seule et des copies dédiées. Aucune reconversion ni lecture du disque PS1. |
+| D4 | Audio, moteur, pins et copie de recette utilisateur hors périmètre. Pas de push ni fusion. |
+
+## Règles d'exécution pour l'agent
+
+- Branche pilote, une tâche à la fois, statut 🚧 puis ✅, 🧪 ou ⚠️, rapport et un commit atomique par tâche avec trailer Copilot.
+- Ne pas indexer les anciennes notes ni leurs lignes ; inclure uniquement la nouvelle ligne de ce plan.
+- Garder les preuves hors dépôt : pas de captures, exports, médias ni données du jeu versionnés.
+- Borner les exécutions et les copies concurrentes ; écrire des points de reprise. Ne jamais nettoyer en dehors des répertoires temporaires dédiés. Pas d'activation massive avant le passage par la CLI officielle.
+
+## Légende des statuts
+
+⏳ Todo · 🚧 In progress · 🧪 Needs testing · ✅ Done · ⚠️ Blocked
+
+## Validation globale
+
+- Couvrir les IDs 0–482 sans doublon, avec un résultat explicite pour chacun ; distinguer les 33 validations initiales, les réussites, les blocages et tout ID restant à traiter.
+- Conserver le seuil existant : no-op à l'octet près, retouche unique, protection sol/mur, prefabs intacts, diff visible confiné à la tuile avec pose/cadre concordants.
+- Builds Release et tests ciblés sans disque ; les 33 cartes initiales continuent de passer.
+
+## Phase 1 — Préparer une exécution reprenable
+
+### ✅ T1.1 — Automatiser la sélection et la reprise
+
+- Objectif : produire des scénarios reproductibles par ID et maintenir un état durable de lot, sans toucher à la liste de production.
+- Sources : `tools/tiled-qualification`, classement du lot 2 et preuves des lots précédents.
+- Étapes : choisir des cibles à partir des données vérifiées, enregistrer les scénarios et causes d'échec, appliquer une politique bornée de variantes par carte, et réutiliser les contrôles du banc. Mesurer globalement temps, espace et reprise sur un petit lot mixte.
+- Validation : sélection déterministe, aucun résultat sauté ni promu implicitement, reprise après interruption et preuve réelle de bout en bout sur échantillon.
+- Résultat : échantillon réel en deux lots (2 et 41, puis 79, 406, 424 et 470). L'audit du premier point de reprise a vérifié 2 et 41 ; la seconde commande n'a traité que les quatre autres. Cinq réussites et un échec visuel (406, cible hors cadre et diff hors tuile) sans arrêter le lot. Un premier essai distinct sur 406 avait réussi après changement de case : cette divergence ne vaut pas validation. La carte 41 réussit avec `Render_2 (3,42)`, GID `0 → 88` et 3 456 pixels modifiés, dans la tuile.
+- Mesures : 162 s pour six IDs, 1,33 Mo de preuves et une seule copie indépendante à la fois (environ 2 Go). À cette cadence, compter environ 3 h 20 pour les 450 essais candidats, hors rejeu officiel et variations de durée. Tests : six cas Python et 200 tests ciblés du générateur sans accès au disque PS1.
+- Commit : `test(assets): make Tiled catalog qualification resumable`
+
+## Phase 2 — Parcourir le catalogue
+
+### ⏳ T2.1 — Exécuter tous les lots candidats
+
+- Objectif : traiter les 450 IDs restants, carte 41 incluse, sans ouvrir globalement l'édition.
+- Sources : classement du lot 2 et outil T1.1.
+- Étapes : lancer les lots avec points de reprise, poursuivre après chaque échec, puis réessayer 41 avec une cible ou un plan de rendu différent si les données le justifient. Ne pas changer la scène de production pour faire passer un test.
+- Validation : état complet par ID et artefacts corrélés ; couvrir et expliquer les échecs, sans les assimiler à une impossibilité générale.
+- Commit : `test(assets): record the Tiled catalog candidate qualification`
+
+## Phase 3 — Promotion
+
+### ⏳ T3.1 — Rejouer via la CLI et activer les réussites
+
+- Objectif : ouvrir l'édition uniquement aux cartes qui passent le banc candidat et la CLI finale.
+- Sources : rapports et manifestes produits en T2.1.
+- Étapes : vérifier les résultats, rejouer les cartes promues avec la CLI officielle en sortie isolée, exclure tout résultat divergent et établir le classement final.
+- Validation : cohérence exacte entre activations, preuves officielles, refus des cartes non qualifiées et 483 entrées du classement ; builds et suites ciblées.
+- Commit : `feat(assets): activate verified Tiled catalog maps`
+
+## Points ouverts
+
+| Réf | Sujet | Tâche concernée |
+|---|---|---|
+| O1 | Variante candidate de la carte 41 réussie en T1.1 ; rejouer par la CLI officielle avant activation. | T3.1 |
+| O2 | Cadence et espace mesurés sur six cartes en T1.1 ; consolider sur l'ensemble du catalogue. | T2.1 |
+
+## Hors périmètre
+
+- Déverrouiller les placements sol/mur, corriger le moteur ou le gameplay, qualifier l'audio, les parcours complets ou les transitions.

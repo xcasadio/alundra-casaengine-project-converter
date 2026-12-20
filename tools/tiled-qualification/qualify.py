@@ -152,7 +152,7 @@ def capture(project, scene, launcher, scenario, output, log):
             write(scene, world)
         write(settings_path, settings)
         run([*launch(launcher, "Capture", "CasaEngine.Launcher"), settings_path, output,
-             output.parent / "scenario.json"], launcher, log)
+             output.parent / "scenario.json"], launcher, log, timeout=45)
     finally:
         settings_path.write_bytes(settings_bytes)
         if spawn is not None:
@@ -167,8 +167,10 @@ def measure(before, after, projected):
     with Image.open(before) as first, Image.open(after) as second:
         require(first.size == second.size == SIZE, "Unexpected PNG dimensions")
         diff = ImageChops.difference(first.convert("RGB"), second.convert("RGB"))
+        red, green, blue = diff.split()
+        changed = ImageChops.lighter(ImageChops.lighter(red, green), blue)
         return dict(diff_bounds=diff.getbbox(),
-                    changed_pixels=sum(pixel != (0, 0, 0) for pixel in diff.get_flattened_data()),
+                    changed_pixels=SIZE[0] * SIZE[1] - changed.histogram()[0],
                     projected_tile=projected)
 
 
@@ -241,7 +243,7 @@ def prove(project, scenario, args, generator, launcher, evidence, proof):
                launch(generator, "Candidate", "alundra-project-generator"))
 
     def author(operation, status=0):
-        return run([*command, f"--{operation}-tiled", str(map_id), project], project, log, status)
+        return run([*command, f"--{operation}-tiled", str(map_id), project], project, log, status, timeout=30)
 
     author("prepare")
     prepared_bytes = tmj.read_bytes()
