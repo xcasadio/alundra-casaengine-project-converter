@@ -52,12 +52,14 @@ Traiter les 450 cartes encore inactives par lots, promouvoir uniquement celles q
 
 ## Phase 2 — Parcourir le catalogue
 
-### ⏳ T2.1 — Exécuter tous les lots candidats
+### ✅ T2.1 — Exécuter tous les lots candidats
 
 - Objectif : traiter les 450 IDs restants, carte 41 incluse, sans ouvrir globalement l'édition.
 - Sources : classement du lot 2 et outil T1.1.
 - Étapes : lancer les lots avec points de reprise, poursuivre après chaque échec, puis réessayer 41 avec une cible ou un plan de rendu différent si les données le justifient. Ne pas changer la scène de production pour faire passer un test.
 - Validation : état complet par ID et artefacts corrélés ; couvrir et expliquer les échecs, sans les assimiler à une impossibilité générale.
+- Résultat : 450/450 points de reprise vérifiés, 355 réussites candidates et 95 échecs ; 407 scénarios exécutés, 10554 s cumulées par carte et 63.62 Mo de preuves. Carte 41 : réussite candidate. Les 33 validations initiales restent seules actives.
+- Classement de passage : 483 IDs uniques dans `classement-483-candidats.csv` (SHA-256 `c522719289570fbb2b07524abfb805f4621d21750cb687b87afb6ae5618b12cc`).
 - Commit : `test(assets): record the Tiled catalog candidate qualification`
 
 ## Phase 3 — Promotion
@@ -75,7 +77,7 @@ Traiter les 450 cartes encore inactives par lots, promouvoir uniquement celles q
 | Réf | Sujet | Tâche concernée |
 |---|---|---|
 | O1 | Variante candidate de la carte 41 réussie en T1.1 ; rejouer par la CLI officielle avant activation. | T3.1 |
-| O2 | Cadence et espace mesurés sur six cartes en T1.1 ; consolider sur l'ensemble du catalogue. | T2.1 |
+| O2 | Cadence et espace mesurés en T1.1 et consolidés en T2.1. | T2.1 |
 
 ## Hors périmètre
 
