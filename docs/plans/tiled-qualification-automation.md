@@ -81,6 +81,18 @@ Les 1 305 poses et caméras coïncident entre avant/après et entre l'essai et l
 
 Classement final : **22 actives sur 483**, 372 candidates au remplacement, 89 au remplissage seul ; aucune entrée bloquée dans ce classement. Builds Release du générateur et d'Alundra, 186 tests générateur sans disque, 307 tests Alundra ciblés hors audio et 4 tests du banc réussis. Les captures et traces de 11 sont reproduites après reconstruction Release d'Alundra.
 
+## Phase 4 — Deuxième lot automatisé
+
+### ✅ T4.1 — Qualifier douze cartes au plus
+
+Sélection consignée avant exécution, d'après `classement-final.csv` à `6562d16e` : **453, 475, 329, 196, 383 et 434** en remplacement ; **402, 395, 41, 394, 159 et 17** en remplissage. Chaque carte était inactive, avec TMJ et PNG concordants, sans exception répertoriée et avec une case admissible pour sa classe. Les profils vont d'une petite salle de sauvegarde au jardin et à l'extérieur, en passant par les intérieurs, la mine et des grottes ; 2 à 6 plans, atlas de 384×80 à 384×608, 210 à 3 724 placements mur/sol et 1 à 13 prefabs liés.
+
+**Onze cartes promues** : les six remplacements et les remplissages 402, 395, 394, 159 et 17. Les deux captures et traces de chaque carte sont identiques entre l'essai et la CLI officielle ; les deltas avant/après vont de 1 287 à 3 456 pixels, tous dans la tuile retouchée. Les empreintes du bundle et des prefabs concordent, les no-ops restent identiques à l'octet près et les 22 retouches protégées (mur + sol par carte promue) sont refusées sans écriture.
+
+**41 reste inactive** : la première cible était hors cadre. La seule reprise, `Render_1 (6,48)` (`0 → 249`), conserve le départ et la caméra ; le `.tileMap` ne change que sur la case voulue, mais aucun pixel ne diffère dans le backbuffer malgré la projection dans le cadre. Les deux commandes et l'opt-in refusent encore cet ID. Ce constat ne vaut que pour les scénarios essayés.
+
+Classement de 483 IDs : **33 actives** (les 22 antérieures conservées), 366 candidates au remplacement, 83 au remplissage seul, une bloquée pour ce lot (41). Build du générateur Release, 200 tests générateur sans disque, 307 tests Alundra ciblés hors audio et 4 tests du banc réussis.
+
 ## Points ouverts
 
 | Réf | Sujet | Tâche concernée |
