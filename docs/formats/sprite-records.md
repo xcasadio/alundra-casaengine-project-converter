@@ -78,3 +78,24 @@ tolérant son absence (`SpriteRecordHeader.DialoguePortrait`, `DialoguePortraitR
   }
 }
 ```
+
+## Preuve locale d'édition et de relecture
+
+Avec les sous-modules aux pins du dépôt, pointer `ALUNDRA_PREFAB_REFERENCE` vers
+un export existant contenant le coffre et l'orc des cartes 18 et 19, puis lancer :
+
+```powershell
+$env:ALUNDRA_PREFAB_REFERENCE = 'D:\chemin\vers\alundra-project'
+dotnet test .\Alundra.Tests\Alundra.Tests.csproj -c Release --filter 'FullyQualifiedName~SpriteRecordRoundtripTests'
+```
+
+Le cas réel utilise une copie privée et compare les fichiers copiés aux
+originaux. Il n'écrit que les scalaires de la boîte logique et de `Sfx`, puis
+relit les fiches et recrée les quatre instances à partir des mêmes cartes.
+Il vérifie les GUID, la fixture, la capsule et la résolution des tonalités
+sans lancer ni rendu ni audio. Les cas synthétiques couvrent le no-op
+octet pour octet, les champs intacts (dont le bit d'extension de `Acceleration`),
+les données invalides ou ambiguës et le refus d'écraser un fichier modifié
+depuis son ouverture. Sans la variable, seul le cas sur export est ignoré.
+Cette sonde de tests n'est ni un éditeur, ni un protocole de verrouillage
+multi-processus, ni une garantie de survie au réexport.
