@@ -39,7 +39,15 @@ public sealed class Capture : CasaEngineGame
             new KeyboardState(segment.Keys.Select(Enum.Parse<Keys>).ToArray()), segment.Ticks))
             .Concat(Enumerable.Repeat(default(KeyboardState), replay.Ticks)).Take(replay.Ticks).ToArray();
         ContentPath = "Content";
-        TargetElapsedTime = TimeSpan.FromSeconds(1.0 / 60);
+        ConfigureReplayClock(this);
+    }
+
+    internal static void ConfigureReplayClock(Game game)
+    {
+        game.TargetElapsedTime = TimeSpan.FromSeconds(1.0 / 60);
+        // Backdrop components submit on Update; a catch-up batches their sprites into the same Draw.
+        game.MaxElapsedTime = game.TargetElapsedTime;
+        game.InactiveSleepTime = TimeSpan.Zero;
     }
 
     [STAThread]

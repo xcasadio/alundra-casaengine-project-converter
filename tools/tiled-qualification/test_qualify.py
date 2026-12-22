@@ -1,14 +1,39 @@
 import json
+import os
 from pathlib import Path
+import shutil
+import subprocess
 import tempfile
 import unittest
 
 from PIL import Image
 
-from qualify import ProofError, SIZE, asset_path, batch, measure, require_visual, separate, verify_guard
+from qualify import TOOL, ProofError, SIZE, asset_path, batch, launch, measure, require_visual, separate, verify_guard
 
 
 class QualificationTests(unittest.TestCase):
+    @unittest.skipUnless(os.environ.get("TILED_CADENCE_LAUNCHER"), "Requires a local MonoGame DesktopGL launcher")
+    def test_slow_replay_frame_does_not_batch_updates(self):
+        source = Path(os.environ["TILED_CADENCE_LAUNCHER"])
+        sdk = Path(os.environ["TILED_CADENCE_SDK"])
+        ref = Path(os.environ["TILED_CADENCE_REF"])
+        with tempfile.TemporaryDirectory() as directory:
+            work = Path(directory)
+            launcher = work / "launcher"
+            shutil.copytree(source, launcher)
+            command = ["/nologo", "/nostdlib+", "/langversion:13", "/main:CaptureCadenceRegression",
+                       f"/out:{launcher / 'CaptureCadenceRegression.dll'}",
+                       *(f"/r:{path}" for path in sorted(ref.glob("*.dll"))),
+                       *(f"/r:{launcher / name}" for name in
+                         ("CasaEngine.dll", "MGUI.MonoGame.Integration.dll", "MonoGame.Framework.dll")),
+                       TOOL / "Capture.cs", TOOL / "CaptureCadenceRegression.cs"]
+            response = work / "cadence.rsp"
+            response.write_text("\n".join(subprocess.list2cmdline([str(arg)]) for arg in command), encoding="utf-8")
+            subprocess.run(["dotnet", sdk / "Roslyn" / "bincore" / "csc.dll", f"@{response}"],
+                           cwd=launcher, check=True, timeout=30)
+            subprocess.run(launch(launcher, "CaptureCadenceRegression", "CasaEngine.Launcher"),
+                           cwd=launcher, check=True, timeout=30)
+
     def test_accepted_single_tile_and_rejected_outside_or_unchanged(self):
         with tempfile.TemporaryDirectory() as directory:
             before, after = (Path(directory) / f"{stem}.png" for stem in ("before", "after"))
