@@ -70,6 +70,7 @@ public class CliOptionsTests
     [InlineData(112)]
     [InlineData(142)]
     [InlineData(159)]
+    [InlineData(22)]
     [InlineData(6)]
     [InlineData(334)]
     [InlineData(335)]
