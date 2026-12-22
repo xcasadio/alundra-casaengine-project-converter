@@ -95,6 +95,11 @@ Traiter les 450 cartes encore inactives par lots, promouvoir uniquement celles q
 - Après exclusion de 149, une nouvelle CLI MSBuild Release a reproduit les **22 survivantes** avec les gardes inchangées. Les 430 cartes actives sont conservées, soit **452 cartes actives sur 483** ; les deux commandes Tiled refusent chacun des 31 IDs inactifs sans écriture.
 - Preuves, empreintes et limites : rapport local `modernisation-tiled-hors-cadrage-commun-resultat.md`.
 
+### ✅ T4.4 — Requalifier les refus de rendu après correction de cadence
+
+- Depuis `b7a0fa06`, les cartes **186, 212** ont été rejouées en candidat et CLI privée, puis par la CLI MSBuild Release finale, sans assouplissement des gardes. Les 452 cartes actives sont conservées, soit **454 cartes actives sur 483**.
+- Les traces et PNG des nouvelles paires concordent ; les anciennes divergences sont conservées séparément et ne sont pas assimilées à une preuve d'impossibilité. Les preuves locales, refus des IDs inactifs et résultats des tests sont dans le rapport `rejeu-186-212-resultat.md`.
+
 ## Points ouverts
 
 | Réf | Sujet | Tâche concernée |
