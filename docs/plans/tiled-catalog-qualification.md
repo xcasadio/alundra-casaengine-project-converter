@@ -75,6 +75,14 @@ Traiter les 450 cartes encore inactives par lots, promouvoir uniquement celles q
 - Validation : build Release du générateur et des tests, suites ciblées sans disque PS1, refus par les deux commandes Tiled de chaque ID inactif. La preuve porte sur la retouche, le réimport et le backbuffer, pas sur les parcours complets ni l'audio.
 - Commit : `feat(assets): activate verified Tiled catalog maps`
 
+## Phase 4 — Consolider les deux lots de modernisation
+
+### ✅ T4.1 — N'activer que les scénarios reproduits par le binaire final
+
+- Base `5c4de809` : les 383 activations historiques sont conservées. Sur 70 cartes examinées, 49 disposaient de preuves sources candidat/officiel concordantes ; les 21 autres restent inactives.
+- Le rejeu par la CLI Release sous mutex GPU a écarté 23 propositions divergentes. Aucune n'a été retentée pour la promotion. Le binaire réduit a reproduit les preuves des **26 survivantes** : no-op, prefabs, refus des placements protégés, confinement de la retouche, égalité des PNG du backbuffer et des traces.
+- Résultat : **409 cartes actives sur 483**, dont 26 nouvelles (1 du lot A et 25 du lot B). Les 44 autres cartes des deux lots restent inactives. Les preuves et le détail des exclusions restent dans le rapport local `modernisation-tiled-consolidation-resultat.md`.
+
 ## Points ouverts
 
 | Réf | Sujet | Tâche concernée |
