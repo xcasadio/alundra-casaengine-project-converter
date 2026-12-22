@@ -89,6 +89,12 @@ Traiter les 450 cartes encore inactives par lots, promouvoir uniquement celles q
 - La CLI MSBuild Release finale a reproduit les 21 preuves et les deux témoins actifs, dont le trajet de 1 305 ticks de la carte 11. Les **409 cartes déjà actives sont conservées**, soit **430 cartes actives sur 483**. Les deux commandes Tiled refusent toujours 248 et 252 sans écrire dans le projet.
 - Preuves, empreintes et commandes : rapport local `modernisation-tiled-stabilite-reprise-resultat.md`.
 
+### ✅ T4.3 — Consolider les scénarios hors cadrage
+
+- Sur 23 paires candidates et officielles précédemment concordantes, le rejeu de la carte 149 présente un diff hors de la tuile. Elle reste inactive, comme les sept scénarios déjà refusés : 22, 56, 64, 71, 290, 416 et 444.
+- Après exclusion de 149, une nouvelle CLI MSBuild Release a reproduit les **22 survivantes** avec les gardes inchangées. Les 430 cartes actives sont conservées, soit **452 cartes actives sur 483** ; les deux commandes Tiled refusent chacun des 31 IDs inactifs sans écriture.
+- Preuves, empreintes et limites : rapport local `modernisation-tiled-hors-cadrage-commun-resultat.md`.
+
 ## Points ouverts
 
 | Réf | Sujet | Tâche concernée |
