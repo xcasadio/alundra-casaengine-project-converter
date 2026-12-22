@@ -64,19 +64,22 @@ Traiter les 450 cartes encore inactives par lots, promouvoir uniquement celles q
 
 ## Phase 3 — Promotion
 
-### ⏳ T3.1 — Rejouer via la CLI et activer les réussites
+### ✅ T3.1 — Rejouer via la CLI et activer les réussites
 
 - Objectif : ouvrir l'édition uniquement aux cartes qui passent le banc candidat et la CLI finale.
 - Sources : rapports et manifestes produits en T2.1.
 - Étapes : vérifier les résultats, rejouer les cartes promues avec la CLI officielle en sortie isolée, exclure tout résultat divergent et établir le classement final.
 - Validation : cohérence exacte entre activations, preuves officielles, refus des cartes non qualifiées et 483 entrées du classement ; builds et suites ciblées.
+- Point de reprise du 20/12/2026 : 125 rejeux sur 355, dont 122 concordants et 3 exclus, sans nouvelle activation. Rejeu repris le 22/12/2026 avec l'accord du propriétaire, à partir de ces preuves et du même binaire. Commandes et artefacts : `recette-tiled-catalogue/REPRISE.md` dans le dossier local de session.
+- Résultat : 350 nouvelles activations, 5 exclusions au rejeu officiel et 95 échecs candidats. Les 33 activations initiales sont préservées, soit 383 actives sur 483 et aucune en attente. Le classement et le binaire Release correspondent exactement au dernier rejeu concordant (`officiel-03`, SHA-256 `35ea2336c021690799f3cc81dbc30f2756eb11958d759d85894828b7e10058aa`).
+- Validation : build Release du générateur et des tests, suites ciblées sans disque PS1, refus par les deux commandes Tiled de chaque ID inactif. La preuve porte sur la retouche, le réimport et le backbuffer, pas sur les parcours complets ni l'audio.
 - Commit : `feat(assets): activate verified Tiled catalog maps`
 
 ## Points ouverts
 
 | Réf | Sujet | Tâche concernée |
 |---|---|---|
-| O1 | Variante candidate de la carte 41 réussie en T1.1 ; rejouer par la CLI officielle avant activation. | T3.1 |
+| O1 | Carte 41 : rejeu officiel concordant, activée. | T3.1 |
 | O2 | Cadence et espace mesurés en T1.1 et consolidés en T2.1. | T2.1 |
 
 ## Hors périmètre
