@@ -100,6 +100,11 @@ Traiter les 450 cartes encore inactives par lots, promouvoir uniquement celles q
 - Depuis `b7a0fa06`, les cartes **186, 212** ont été rejouées en candidat et CLI privée, puis par la CLI MSBuild Release finale, sans assouplissement des gardes. Les 452 cartes actives sont conservées, soit **454 cartes actives sur 483**.
 - Les traces et PNG des nouvelles paires concordent ; les anciennes divergences sont conservées séparément et ne sont pas assimilées à une preuve d'impossibilité. Les preuves locales, refus des IDs inactifs et résultats des tests sont dans le rapport `rejeu-186-212-resultat.md`.
 
+### ✅ T4.5 — Rejouer les scénarios secondaires ciblés
+
+- Depuis `96ff3356`, les cartes **6, 334, 335** ont été rejouées en candidat et CLI privée, puis par la CLI MSBuild Release finale, sans assouplissement des gardes. Les 454 cartes actives sont conservées, soit **457 cartes actives sur 483**.
+- Les traces et PNG des nouvelles paires concordent ; les refus des autres scénarios et les anciennes divergences restent distincts. Les preuves locales, refus des IDs inactifs hors 43 et résultats des tests figurent dans `rejeu-6-334-335-resultat.md` ; 43 n'a pas été essayée.
+
 ## Points ouverts
 
 | Réf | Sujet | Tâche concernée |

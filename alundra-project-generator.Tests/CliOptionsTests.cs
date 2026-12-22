@@ -70,6 +70,9 @@ public class CliOptionsTests
     [InlineData(112)]
     [InlineData(142)]
     [InlineData(159)]
+    [InlineData(6)]
+    [InlineData(334)]
+    [InlineData(335)]
     [InlineData(186)]
     [InlineData(212)]
     [InlineData(196)]
@@ -109,7 +112,6 @@ public class CliOptionsTests
 
     [Theory]
     [InlineData("qualified map index", "--tiled-authoring")]
-    [InlineData("qualified map index", "--tiled-authoring", "6")]
     [InlineData("qualified map index", "--tiled-authoring", "248")]
     [InlineData("qualified map index", "--tiled-authoring", "252")]
     [InlineData("qualified map index", "--tiled-authoring", "5", "--tiled-authoring", "249")]
