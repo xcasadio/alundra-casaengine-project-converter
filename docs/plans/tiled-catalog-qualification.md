@@ -83,6 +83,12 @@ Traiter les 450 cartes encore inactives par lots, promouvoir uniquement celles q
 - Le rejeu par la CLI Release sous mutex GPU a écarté 23 propositions divergentes. Aucune n'a été retentée pour la promotion. Le binaire réduit a reproduit les preuves des **26 survivantes** : no-op, prefabs, refus des placements protégés, confinement de la retouche, égalité des PNG du backbuffer et des traces.
 - Résultat : **409 cartes actives sur 483**, dont 26 nouvelles (1 du lot A et 25 du lot B). Les 44 autres cartes des deux lots restent inactives. Les preuves et le détail des exclusions restent dans le rapport local `modernisation-tiled-consolidation-resultat.md`.
 
+### ✅ T4.2 — Rejouer les 23 exclusions après correction de la cadence
+
+- À partir de `f6a48346`, 21 des 23 scénarios ont reproduit les preuves historiques à l'octet près en candidat et en CLI Release. Les cartes 248 et 252 restent inactives à cause de divergences de trace. La carte 293 a été rejouée à part ; ses nouvelles traces concordent, sans effacer le résultat divergent de la consolidation.
+- La CLI MSBuild Release finale a reproduit les 21 preuves et les deux témoins actifs, dont le trajet de 1 305 ticks de la carte 11. Les **409 cartes déjà actives sont conservées**, soit **430 cartes actives sur 483**. Les deux commandes Tiled refusent toujours 248 et 252 sans écrire dans le projet.
+- Preuves, empreintes et commandes : rapport local `modernisation-tiled-stabilite-reprise-resultat.md`.
+
 ## Points ouverts
 
 | Réf | Sujet | Tâche concernée |
