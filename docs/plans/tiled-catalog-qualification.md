@@ -110,6 +110,12 @@ Traiter les 450 cartes encore inactives par lots, promouvoir uniquement celles q
 - Depuis `bef36e37`, la carte **22** a été rejouée en candidat et CLI privée, puis par la CLI MSBuild Release finale, sans assouplissement des gardes. Les 457 cartes actives sont conservées, soit **458 cartes actives sur 483**.
 - La retouche historique utilise un départ praticable hors de la case de trou et 120 ticks sans commande ; les traces et captures concordent. Les preuves et les limites sont dans `rejeu-22-alternatif-resultat.md` ; la carte 43 n'a pas été essayée.
 
+### T4.7 — Rejouer quatre scénarios hors cadrage
+
+- Depuis `45af18bc`, les cartes **64, 71, 149 et 444** ont réussi en candidat et avec la même CLI MSBuild Release finale, sans assouplissement des gardes. Les 458 cartes actives sont conservées, soit **462 cartes actives sur 483**.
+- Les départs alternatifs ne concernent que les copies de recette ; traces et captures des paires concordent. La carte 43 n'a pas été rendue, mais ses deux commandes de refus CLI ont été exécutées par erreur, hors du périmètre demandé.
+- Preuves, exclusions et limites : rapport local `rejeu-149-64-71-444-45af-resultat.md`.
+
 ## Points ouverts
 
 | Réf | Sujet | Tâche concernée |
