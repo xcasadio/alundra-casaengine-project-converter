@@ -29,6 +29,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\Alundra\Alundra.csproj" />
+    <ProjectReference Include="..\tools\AlundraPrefabInspector\AlundraPrefabInspector.csproj" />
     <!-- E15.c T4 (docs/plan-e15-yarn.md): compiles Yarn fixtures in YarnBindingsTests via
          YarnDialogueCompiler.CompileString. Tests only - Alundra.csproj itself never references the
          compiler. -->

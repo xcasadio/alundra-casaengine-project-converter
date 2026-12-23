@@ -3,6 +3,7 @@ using System.Security.Cryptography;
 using Alundra.Audio;
 using Alundra.Entities;
 using Alundra.Entities.Spawning;
+using AlundraPrefabInspector;
 using CasaEngine.Engine.Geometry;
 using CasaEngine.Framework.Application;
 using CasaEngine.Framework.Assets;
@@ -15,7 +16,7 @@ using Microsoft.Xna.Framework;
 using Newtonsoft.Json.Linq;
 using Xunit;
 using Xunit.Abstractions;
-using BodyBox = Alundra.Tests.Maps.SpriteRecordEditProbe.BodyBox;
+using BodyBox = AlundraPrefabInspector.SpriteRecordDocument.BodyBox;
 
 namespace Alundra.Tests.Maps;
 
@@ -63,6 +64,11 @@ public sealed class SpriteRecordRoundtripTests(ITestOutputHelper output)
             };
             var chest = LoadBank(ChestKey, 10, 31, 2, "3dff34c0-14aa-561e-9714-222ccaf29081", "b90e3b0a-1c98-5007-9b86-3bddd05b8947");
             var orc = LoadBank(OrcKey, 19, 33, 3, "451ca715-545f-5567-858b-5d05707260a7", "76f537ee-8fd0-5407-9756-5c03b21236e7");
+            foreach (var cue in new[] { 29, 30, 51, 52 })
+            {
+                Assert.True(sounds.TryResolve(cue, 21, out var resolution));
+                Copy(catalog[Assert.Single(resolution.Tones).AssetId].FileName);
+            }
             var before = new SpriteRecordCatalog(root.FullName);
             var chestInstances = Spawn(chest, before);
             var orcInstances = Spawn(orc, before);
@@ -70,21 +76,33 @@ public sealed class SpriteRecordRoundtripTests(ITestOutputHelper output)
             var orcBox = new BodyBox(-10, -7, 0, 20, 14, 32);
             var chestEdited = chestBox with { X = -13, Width = 25 };
             var orcEdited = orcBox with { Y = -8, Width = 21, Height = 15 };
-            var draft = new SpriteRecordEditProbe(headers);
-            Assert.Equal(new SpriteRecordEditProbe.Selection(chestBox, 51, 64), draft.Read(chest.Id, 2));
-            Assert.Equal(new SpriteRecordEditProbe.Selection(orcBox, 29, 0), draft.Read(orc.Id, 3));
-            draft.Stage(chest.Id, 2, chestBox, 51);
-            draft.Stage(orc.Id, 3, orcBox, 29);
-            Assert.False(draft.Save());
+            Assert.Contains($"alundra_30\t{ChestKey}", RunCli(0, "list", root.FullName));
+            var chestInspection = RunCli(0, "inspect", root.FullName, "alundra_30", "2", "18,19");
+            Assert.Contains("Native fixture (read-only): Box", chestInspection);
+            Assert.Contains("Native capsule (read-only): radius=8", chestInspection);
+            Assert.Contains("down: Chain -> 1", chestInspection);
+            Assert.Contains("sfx_0051.wav", chestInspection);
+            var fingerprint = Fingerprint(chestInspection);
+            Assert.Equal(originalHashes[Companion], fingerprint);
+            Assert.Contains("nothing written", Edit(0, ChestKey, "2", fingerprint, "--sfx", "51", "--save"));
+            Assert.Contains("explicit --save", Edit(1, ChestKey, "2", fingerprint, "--sfx", "52"));
+            Assert.Contains("valid sound group", RunCli(1, "edit", root.FullName, ChestKey, "2", "99999",
+                "--expect", fingerprint, "--sfx", "52", "--save"));
+            Assert.Contains("unsigned byte", Edit(1, ChestKey, "2", fingerprint, "--sfx", "256", "--save"));
             Assert.Equal(originalHashes[Companion], Hash(headers));
-            draft.Stage(chest.Id, 2, chestEdited, 52);
-            draft.Stage(orc.Id, 3, orcEdited, 30);
-            Assert.Equal(originalHashes[Companion], Hash(headers));
-            Assert.True(draft.Save());
+            Assert.Contains("Saved", Edit(0, ChestKey, "2", fingerprint, "--box", "-13,-8,0,25,16,16", "--sfx", "52", "--save"));
+            var chestSave = Hash(headers);
+            Assert.Contains("changed since inspection", Edit(1, OrcKey, "3", fingerprint, "--sfx", "30", "--save"));
+            Assert.Equal(chestSave, Hash(headers));
+            var orcInspection = RunCli(0, "inspect", root.FullName, OrcKey, "3", "18,19");
+            Assert.Contains("down: Hold", orcInspection);
+            Assert.Contains("3 collision key(s)", orcInspection);
+            Assert.Contains("sfx_0029.wav", orcInspection);
+            Assert.Contains("Saved", Edit(0, OrcKey, "3", Fingerprint(orcInspection), "--box", "-10,-8,0,21,15,32", "--sfx", "30", "--save"));
 
-            var reopened = new SpriteRecordEditProbe(headers);
-            Assert.Equal(new SpriteRecordEditProbe.Selection(chestEdited, 52, 64), reopened.Read(chest.Id, 2));
-            Assert.Equal(new SpriteRecordEditProbe.Selection(orcEdited, 30, 0), reopened.Read(orc.Id, 3));
+            var reopened = new SpriteRecordDocument(headers);
+            Assert.Equal(new SpriteRecordDocument.Selection(chestEdited, 52, 64), reopened.Read(chest.Id, 2));
+            Assert.Equal(new SpriteRecordDocument.Selection(orcEdited, 30, 0), reopened.Read(orc.Id, 3));
             var expected = Read(Path.Combine(source, Companion));
             expected[ChestKey]!["OffsetX"] = -13;
             expected[ChestKey]!["SizeX"] = 25;
@@ -108,6 +126,15 @@ public sealed class SpriteRecordRoundtripTests(ITestOutputHelper output)
             }
             Assert.Equal(originalHashes.Count, Directory.GetFiles(root.FullName, "*", SearchOption.AllDirectories).Length);
 
+            string Edit(int exitCode, string prefab, string anim, string hash, params string[] options)
+                => RunCli(exitCode, ["edit", root.FullName, prefab, anim, "18,19", "--expect", hash, ..options]);
+
+            static string Fingerprint(string inspection)
+            {
+                const string label = "Companion SHA256: ";
+                return inspection.Split(Environment.NewLine).Single(line => line.StartsWith(label, StringComparison.Ordinal))[label.Length..];
+            }
+
             TileMapData LoadMap(int number, string name, string tileMapKey)
             {
                 var directory = Path.Combine("Maps", "Overworld", name);
@@ -128,11 +155,12 @@ public sealed class SpriteRecordRoundtripTests(ITestOutputHelper output)
             {
                 var id = Guid.Parse(key);
                 Copy(catalog[id].FileName);
-                Assert.Equal(id, manager.LoadCopy<Entity>(id).Id);
+                var entity = manager.LoadCopy<Entity>(id);
+                Assert.Equal(id, entity.Id);
+                foreach (var clip in entity.GetComponent<AnimatedSpriteComponent>().AnimationAssetIds)
+                    Copy(catalog[clip].FileName);
                 var idle = Guid.Parse(idleKey);
                 var cue = Guid.Parse(cueClipKey);
-                Copy(catalog[idle].FileName);
-                Copy(catalog[cue].FileName);
                 return new Bank(id, [object18, object19], animation, idle, cue);
             }
 
@@ -199,7 +227,6 @@ public sealed class SpriteRecordRoundtripTests(ITestOutputHelper output)
                 Assert.Equal(Guid.Parse(expectedTone), tone.AssetId);
                 Assert.Equal($"sfx_{expectedSfx:D4}.wav", tone.File);
                 Assert.Equal(tone.File, Path.GetFileName(catalog[tone.AssetId].FileName));
-                Copy(catalog[tone.AssetId].FileName);
             }
 
             string Copy(string relative)
@@ -227,7 +254,7 @@ public sealed class SpriteRecordRoundtripTests(ITestOutputHelper output)
         {
             var original = File.ReadAllBytes(path);
             var bank = Guid.Parse(ChestKey);
-            var draft = new SpriteRecordEditProbe(path);
+            var draft = new SpriteRecordDocument(path);
             var before = draft.Read(bank, 2);
             draft.Stage(bank, 2, before.Box, before.Sfx);
             Assert.False(draft.Save());
@@ -236,8 +263,8 @@ public sealed class SpriteRecordRoundtripTests(ITestOutputHelper output)
             draft.Stage(bank, 2, newBox, 0);
             Assert.Equal(original, File.ReadAllBytes(path));
             Assert.True(draft.Save());
-            var after = new SpriteRecordEditProbe(path);
-            Assert.Equal(new SpriteRecordEditProbe.Selection(newBox, 0, 32), after.Read(bank, 2));
+            var after = new SpriteRecordDocument(path);
+            Assert.Equal(new SpriteRecordDocument.Selection(newBox, 0, 32), after.Read(bank, 2));
             Assert.Equal(51, after.Read(bank, 4).Sfx);
             var expected = SyntheticRecord.Replace("\"OffsetX\":-12, \"OffsetY\":-8,\"OffsetZ\":0,\"SizeX\":24,\"SizeY\":16,\"SizeZ\":16",
                                                    "\"OffsetX\":-13, \"OffsetY\":-9,\"OffsetZ\":1,\"SizeX\":25,\"SizeY\":17,\"SizeZ\":18", StringComparison.Ordinal)
@@ -261,7 +288,7 @@ public sealed class SpriteRecordRoundtripTests(ITestOutputHelper output)
         WithCompanion(Synthetic(SyntheticRecord.Replace(oldValue, newValue, StringComparison.Ordinal)), path =>
         {
             var bytes = File.ReadAllBytes(path);
-            var draft = new SpriteRecordEditProbe(path);
+            var draft = new SpriteRecordDocument(path);
             Assert.Throws<InvalidDataException>(() => draft.Stage(Guid.Parse(ChestKey), 2, new BodyBox(-12, -8, 0, 25, 16, 16), 52));
             Assert.False(draft.Save());
             Assert.Equal(bytes, File.ReadAllBytes(path));
@@ -275,8 +302,57 @@ public sealed class SpriteRecordRoundtripTests(ITestOutputHelper output)
         WithCompanion(json, path =>
         {
             var bytes = File.ReadAllBytes(path);
-            Assert.Throws<InvalidDataException>(() => new SpriteRecordEditProbe(path));
+            Assert.Throws<InvalidDataException>(() => new SpriteRecordDocument(path));
             Assert.Equal(bytes, File.ReadAllBytes(path));
+        });
+    }
+
+    [Fact]
+    public void Ambiguous_animation_directions_are_rejected()
+    {
+        var record = SyntheticRecord.Replace("\"AnimSets\"",
+            "\"IdsvAnimDirs\":[{\"Anim\":2,\"Direction\":0,\"End\":\"Loop\"},{\"Anim\":2,\"Direction\":0,\"End\":\"Hold\"}],\"AnimSets\"",
+            StringComparison.Ordinal);
+        WithCompanion(Synthetic(record), path =>
+            Assert.Throws<InvalidDataException>(() => new SpriteRecordDocument(path).Directions(Guid.Parse(ChestKey), 2)));
+    }
+
+    [Fact]
+    public void Cue_preview_agrees_with_runtime_redirection_and_rejects_bad_groups_or_cycles()
+    {
+        WithCompanion(Synthetic(), path =>
+        {
+            var root = Directory.GetParent(Path.GetDirectoryName(path)!)!.FullName;
+            Write("AssetInfos.json", """
+                {"asset_infos":[{"id":"f4fddbd7-f17f-5ba9-bbc9-5aba5aba7948","name":"cue","file_name":"Sounds\\cue.wav"}]}
+                """);
+            Write("Maps/sound-group-index.json", """{"18":21,"19":22,"20":-1,"21":999}""");
+            Write("Sounds/cue.wav", "");
+            Write("Sounds/sfx-manifest.json", """
+                [
+                  {"id":51,"vab_id":22,"ref_sfx_id":52},
+                  {"id":52,"vab_id":21,"ref_sfx_id":0,"tones":[{"asset_id":"f4fddbd7-f17f-5ba9-bbc9-5aba5aba7948","file":"cue.wav"}]},
+                  {"id":53,"vab_id":22,"ref_sfx_id":54},
+                  {"id":54,"vab_id":22,"ref_sfx_id":53}
+                ]
+                """);
+            var project = new ExportProject(root);
+            Assert.True(new SfxBank(root).TryResolve(51, 21, out var resolution));
+            Assert.Equal(52, resolution.ResolvedId);
+            var links = project.AudioFor([18]);
+            Assert.Contains("SFX 51 -> 52", Assert.Single(links.Resolve(51)));
+            Assert.Throws<InvalidDataException>(() => project.AudioFor([18, 19]).Resolve(51));
+            Assert.Throws<InvalidDataException>(() => project.AudioFor([20]));
+            Assert.Throws<InvalidDataException>(() => project.AudioFor([21]).Resolve(0));
+            Assert.Throws<InvalidDataException>(() => links.Resolve(53));
+            Assert.Contains("no cue", Assert.Single(links.Resolve(0)));
+
+            void Write(string relative, string data)
+            {
+                var file = Path.Combine(root, relative);
+                Directory.CreateDirectory(Path.GetDirectoryName(file)!);
+                File.WriteAllText(file, data);
+            }
         });
     }
 
@@ -290,7 +366,7 @@ public sealed class SpriteRecordRoundtripTests(ITestOutputHelper output)
         WithCompanion(Synthetic(), path =>
         {
             var bytes = File.ReadAllBytes(path);
-            var draft = new SpriteRecordEditProbe(path);
+            var draft = new SpriteRecordDocument(path);
             Assert.Throws<InvalidDataException>(() => draft.Stage(Guid.Parse(ChestKey), 2, new BodyBox(-13, -8, 0, width, 16, 16), sfx));
             Assert.False(draft.Save());
             Assert.Equal(bytes, File.ReadAllBytes(path));
@@ -302,7 +378,7 @@ public sealed class SpriteRecordRoundtripTests(ITestOutputHelper output)
     {
         WithCompanion(Synthetic(), path =>
         {
-            var draft = new SpriteRecordEditProbe(path);
+            var draft = new SpriteRecordDocument(path);
             draft.Stage(Guid.Parse(ChestKey), 2, new BodyBox(-12, -8, 0, 25, 16, 16), 52);
             File.AppendAllText(path, "\r\n");
             var changed = File.ReadAllBytes(path);
@@ -320,6 +396,15 @@ public sealed class SpriteRecordRoundtripTests(ITestOutputHelper output)
         Assert.Equal((box.Width << 16) - 1, proxy.Width);
         Assert.Equal((box.Height << 16) - 1, proxy.Height);
         Assert.Equal((box.Depth << 16) - 1, proxy.Depth);
+    }
+
+    private static string RunCli(int expected, params string[] args)
+    {
+        using var output = new StringWriter();
+        using var error = new StringWriter();
+        var actual = InspectorCommand.Run(args, output, error);
+        Assert.True(actual == expected, $"CLI returned {actual}, expected {expected}: {error}");
+        return expected == 0 ? output.ToString() : error.ToString();
     }
 
     private static string Synthetic(string record = SyntheticRecord) => $"{{\r\n  \"{ChestKey}\": {record},\r\n  \"{OrcKey}\": {SyntheticRecord}\r\n}}";

@@ -1,12 +1,12 @@
 using System.Globalization;
-using System.IO;
+using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
 
-namespace Alundra.Tests.Maps;
+namespace AlundraPrefabInspector;
 
-// Test-only document: locate the existing numeric literals, never serialize the catalog.
-internal sealed class SpriteRecordEditProbe
+// Locate existing numeric literals without serializing the catalog.
+internal sealed class SpriteRecordDocument
 {
     private static readonly string[] BoxFields = ["OffsetX", "OffsetY", "OffsetZ", "SizeX", "SizeY", "SizeZ"];
     private readonly string _path;
@@ -20,9 +20,10 @@ internal sealed class SpriteRecordEditProbe
     }
 
     internal readonly record struct Selection(BodyBox Box, int Sfx, int Acceleration);
+    internal readonly record struct Direction(int Index, string End, int? ChainTo);
     private readonly record struct Token(int Start, int Length);
 
-    internal SpriteRecordEditProbe(string path)
+    internal SpriteRecordDocument(string path)
     {
         _path = Path.GetFullPath(path);
         _original = File.ReadAllBytes(_path);
@@ -34,7 +35,44 @@ internal sealed class SpriteRecordEditProbe
         }
     }
 
+    internal string Fingerprint => Convert.ToHexString(SHA256.HashData(_original));
+
+    internal Dictionary<Guid, string> Banks()
+    {
+        var result = new Dictionary<Guid, string>();
+        var keys = new HashSet<string>(StringComparer.Ordinal);
+        foreach (var (id, token) in _records)
+        {
+            var bank = String(Require(Members(token), "BankKey"));
+            if (string.IsNullOrEmpty(bank) || !keys.Add(bank))
+                throw new InvalidDataException($"Missing or ambiguous BankKey '{bank}' for '{id}'.");
+            result.Add(id, bank);
+        }
+        return result;
+    }
+
     internal Selection Read(Guid prefab, int animation) => Locate(prefab, animation).Selection;
+
+    internal IReadOnlyList<Direction> Directions(Guid prefab, int animation)
+    {
+        var token = Require(Members(_records[prefab]), "IdsvAnimDirs");
+        var directions = new Dictionary<int, Direction>();
+        foreach (var row in ArrayMembers(token, "IdsvAnimDirs"))
+        {
+            if (Integer(Require(row, "Anim")) != animation)
+                continue;
+            var index = Integer(Require(row, "Direction"));
+            var end = String(Require(row, "End"));
+            var chainTo = row.TryGetValue("ChainTo", out var target) ? Integer(target) : (int?)null;
+            if (index is < 0 or > 3 || end is not ("Loop" or "Hold" or "Chain")
+                || (end == "Chain" ? chainTo is null or < 0 : chainTo.HasValue)
+                || !directions.TryAdd(index, new Direction(index, end, chainTo)))
+                throw new InvalidDataException($"Invalid or ambiguous direction '{index}' for animation '{animation}'.");
+        }
+        if (directions.Count == 0)
+            throw new InvalidDataException($"Animation '{animation}' has no direction in IdsvAnimDirs.");
+        return directions.Values.OrderBy(direction => direction.Index).ToArray();
+    }
 
     internal void Stage(Guid prefab, int animation, BodyBox box, int sfx)
     {
@@ -52,6 +90,9 @@ internal sealed class SpriteRecordEditProbe
     {
         if (_edits.Count == 0)
             return false;
+        if (File.GetAttributes(_path).HasFlag(FileAttributes.ReparsePoint)
+            || File.GetAttributes(Path.GetDirectoryName(_path)!).HasFlag(FileAttributes.ReparsePoint))
+            throw new IOException("Refusing to edit a companion or Data directory that is a symbolic link.");
 
         using var updated = new MemoryStream();
         var position = 0;
@@ -99,13 +140,8 @@ internal sealed class SpriteRecordEditProbe
 
         Dictionary<string, Token>? selected = null;
         var indices = new HashSet<int>();
-        var array = Require(members, "AnimSets");
-        var reader = new Utf8JsonReader(_original.AsSpan(array.Start, array.Length));
-        if (!reader.Read() || reader.TokenType != JsonTokenType.StartArray)
-            throw new InvalidDataException("Expected an AnimSets array.");
-        while (reader.Read() && reader.TokenType != JsonTokenType.EndArray)
+        foreach (var row in ArrayMembers(Require(members, "AnimSets"), "AnimSets"))
         {
-            var row = Members(TakeToken(ref reader, array.Start));
             var index = Integer(Require(row, "Anim"));
             if (index < 0 || !indices.Add(index))
                 throw new InvalidDataException($"Invalid or ambiguous Anim index '{index}'.");
@@ -121,6 +157,17 @@ internal sealed class SpriteRecordEditProbe
         ValidateByte(sfx, "Sfx");
         ValidateByte(acceleration, "Acceleration");
         return (boxTokens, cue, new Selection(box, sfx, acceleration));
+    }
+
+    private List<Dictionary<string, Token>> ArrayMembers(Token token, string name)
+    {
+        var reader = new Utf8JsonReader(_original.AsSpan(token.Start, token.Length));
+        if (!reader.Read() || reader.TokenType != JsonTokenType.StartArray)
+            throw new InvalidDataException($"Expected a '{name}' array.");
+        var items = new List<Dictionary<string, Token>>();
+        while (reader.Read() && reader.TokenType != JsonTokenType.EndArray)
+            items.Add(Members(TakeToken(ref reader, token.Start)));
+        return items;
     }
 
     private Dictionary<string, Token> Members(Token token)
@@ -158,6 +205,14 @@ internal sealed class SpriteRecordEditProbe
         if (reader.Read() && reader.TokenType == JsonTokenType.Number && reader.TryGetInt32(out var value))
             return value;
         throw new InvalidDataException($"Expected an integer at byte {token.Start}.");
+    }
+
+    private string String(Token token)
+    {
+        var reader = new Utf8JsonReader(_original.AsSpan(token.Start, token.Length));
+        if (reader.Read() && reader.TokenType == JsonTokenType.String)
+            return reader.GetString()!;
+        throw new InvalidDataException($"Expected a string at byte {token.Start}.");
     }
 
     private static void ValidateByte(int value, string name)

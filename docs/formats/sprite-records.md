@@ -79,6 +79,40 @@ tolérant son absence (`SpriteRecordHeader.DialoguePortrait`, `DialoguePortraitR
 }
 ```
 
+## Inspecteur CLI autonome
+
+L'outil .NET 9 ne charge ni CasaEngine ni la DLL du jeu. Utiliser de préférence
+une **copie privée** de l'export, puis sélectionner un préfab par `BankKey` ou GUID.
+Les commandes `list` et `inspect` n'écrivent rien.
+
+```powershell
+$export = 'D:\chemin\vers\copie-alundra-project'
+$outil = '.\tools\AlundraPrefabInspector'
+dotnet run --project $outil -- list $export
+dotnet run --project $outil -- inspect $export alundra_30 2 18,19
+# Reprendre le SHA256 affiché par inspect :
+$sha = '<SHA256 du compagnon>'
+dotnet run --project $outil -- edit $export alundra_30 2 18,19 --expect $sha --box '-13,-8,0,25,16,16' --sfx 52 --save
+dotnet run --project $outil -- inspect $export alundra_30 2 18,19
+```
+
+Le résultat affiche la boîte logique, la fixture/capsule natives en lecture seule,
+les clips directionnels et leurs fins logiques, et les tonalités résolues
+pour les groupes des cartes fournies. `edit` exige `--save`, la dernière
+empreinte du compagnon et au moins un réglage (`--box` ou `--sfx`). Il ne
+modifie que les nombres existants, sans reformater le fichier ; un no-op
+n'écrit rien. Le bit d'extension de `Acceleration` est conservé.
+
+Pour cette tranche, la boîte doit être positive et représentable en 16.16,
+et l'animation doit avoir des liens directionnels non ambigus. Chaque carte
+fournie doit avoir un groupe référencé par le manifeste et le cue proposé doit s'y résoudre
+(ou valoir zéro après application du bit d'extension). Ces cartes ne sont que
+des **contextes de validation** : la modification reste commune à tous les
+placements du préfab. L'outil ne recherche pas les autres cartes concernées,
+ne lit pas les WAV et ne prévisualise ni image ni son. Il n'y a pas d'undo
+persistant ; l'empreinte protège contre une copie déjà périmée, sans verrou
+multi-processus. Aucune retouche n'est garantie après réexport.
+
 ## Preuve locale d'édition et de relecture
 
 Avec les sous-modules aux pins du dépôt, pointer `ALUNDRA_PREFAB_REFERENCE` vers
@@ -89,13 +123,13 @@ $env:ALUNDRA_PREFAB_REFERENCE = 'D:\chemin\vers\alundra-project'
 dotnet test .\Alundra.Tests\Alundra.Tests.csproj -c Release --filter 'FullyQualifiedName~SpriteRecordRoundtripTests'
 ```
 
-Le cas réel utilise une copie privée et compare les fichiers copiés aux
-originaux. Il n'écrit que les scalaires de la boîte logique et de `Sfx`, puis
-relit les fiches et recrée les quatre instances à partir des mêmes cartes.
+Compiler dans un checkout distinct si son dossier `alundra-project` contient
+l'export de référence : le build d'Alundra y déploie sa DLL, contrairement au CLI.
+Le cas réel utilise les commandes du CLI sur une copie privée. Il vérifie
+que seuls les scalaires de la boîte logique et de `Sfx` changent, puis relit
+les fiches et recrée les quatre instances à partir des mêmes cartes.
 Il vérifie les GUID, la fixture, la capsule et la résolution des tonalités
 sans lancer ni rendu ni audio. Les cas synthétiques couvrent le no-op
 octet pour octet, les champs intacts (dont le bit d'extension de `Acceleration`),
 les données invalides ou ambiguës et le refus d'écraser un fichier modifié
 depuis son ouverture. Sans la variable, seul le cas sur export est ignoré.
-Cette sonde de tests n'est ni un éditeur, ni un protocole de verrouillage
-multi-processus, ni une garantie de survie au réexport.
