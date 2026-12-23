@@ -15,6 +15,7 @@
          only needs it for game-folder deployment), so that assembly never flows into this test host. -->
     <!-- Version MUST match Alundra.csproj / the engine's Directory.Packages.props pin. -->
     <PackageReference Include="MonoGame.Framework.DesktopGL" Version="3.8.5.1" />
+    <PackageReference Include="Microsoft.CodeAnalysis.CSharp" Version="5.3.0" PrivateAssets="all" />
     <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.12.0" />
     <PackageReference Include="xunit" Version="2.9.3" />
     <PackageReference Include="xunit.runner.visualstudio" Version="3.1.1">
@@ -29,6 +30,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\Alundra\Alundra.csproj" />
+    <ProjectReference Include="..\tools\AlundraEventTranslator\AlundraEventTranslator.csproj" />
     <ProjectReference Include="..\tools\AlundraPrefabInspector\AlundraPrefabInspector.csproj" />
     <!-- E15.c T4 (docs/plan-e15-yarn.md): compiles Yarn fixtures in YarnBindingsTests via
          YarnDialogueCompiler.CompileString. Tests only - Alundra.csproj itself never references the
