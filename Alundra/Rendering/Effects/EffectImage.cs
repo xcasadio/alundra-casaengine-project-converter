@@ -5,6 +5,7 @@ using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
 using System.IO;
 using System.Text.Json;
+using System.Text.Json.Serialization;
 using CasaEngine.Core.Logging;
 
 namespace Alundra.Rendering.Effects;
@@ -23,4 +24,6 @@ public sealed class EffectImage
 
     public bool Semi { get; set; }
     public int Abr { get; set; }
+    [JsonExtensionData]
+    public Dictionary<string, JsonElement>? Extra { get; set; }
 }

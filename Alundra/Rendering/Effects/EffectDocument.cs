@@ -5,6 +5,7 @@ using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
 using System.IO;
 using System.Text.Json;
+using System.Text.Json.Serialization;
 using CasaEngine.Core.Logging;
 
 namespace Alundra.Rendering.Effects;
@@ -16,6 +17,8 @@ public sealed class EffectDocument
     public string? SheetTextureAssetId { get; set; }
     public List<EffectRecord> Records { get; set; } = new();
     public List<EffectTable> Effects { get; set; } = new();
+    [JsonExtensionData]
+    public Dictionary<string, JsonElement>? Extra { get; set; }
 
     /// <summary>A member written as <c>null</c> reads as an empty list.</summary>
     internal void Normalize()

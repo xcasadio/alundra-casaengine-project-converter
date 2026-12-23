@@ -749,9 +749,15 @@ public sealed class EffectOpcodeTests : IDisposable
         typeof(Microsoft.Xna.Framework.Game).GetField("_components", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)!
             .SetValue(game, new Microsoft.Xna.Framework.GameComponentCollection());
         HeroWorldFixture.SetProperty(world, nameof(World.Game), game);
-        var owner = new Entity { Name = "e", GameplayProxyClassName = typeof(EntityScriptProxy).FullName!, RootComponent = new AnimatedSpriteComponent() };
-        HeroWorldFixture.SetProperty(owner, nameof(Entity.World), world);
+        var owner = new Entity
+        {
+            Name = "e", GameplayProxyClassName = typeof(EntityScriptProxy).FullName!, RootComponent = new AnimatedSpriteComponent(),
+            PolicySourceMode = EntityPolicySourceMode.Explicit, RenderDynamicPolicy = RenderDynamicPolicy.Static,
+        };
         owner.Initialize();
+        world.AddEntity(owner);
+        world.Update(0f); // Integrate the entity before Entity.Update: inactive entities no longer tick.
+        Assert.True(owner.IsActiveInWorld);
         var entity = Assert.IsType<EntityScriptProxy>(owner.GameplayProxy);
         entity.ScriptHost = host;
         entity.Status = EntityStatus.Normal;

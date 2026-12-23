@@ -5,6 +5,7 @@ using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
 using System.IO;
 using System.Text.Json;
+using System.Text.Json.Serialization;
 using CasaEngine.Core.Logging;
 
 namespace Alundra.Rendering.Effects;
@@ -14,4 +15,6 @@ public sealed class EffectAnimation
 {
     public int[][] Frames { get; set; } = Array.Empty<int[]>();
     public string End { get; set; } = string.Empty;
+    [JsonExtensionData]
+    public Dictionary<string, JsonElement>? Extra { get; set; }
 }
