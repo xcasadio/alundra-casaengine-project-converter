@@ -114,7 +114,8 @@ def compile_tool(args, work, log):
 
     compile_exe(launcher, "CasaEngine.Launcher", "Capture", [TOOL / "Capture.cs"],
                 [*ref, *(launcher / f"{name}.dll"
-                         for name in ("CasaEngine", "MGUI.MonoGame.Integration", "MonoGame.Framework"))])
+                         for name in ("CasaEngine", "MGUI.MonoGame.Integration", "MGUI.Core", "MGUI.Shared",
+                                      "MonoGame.Framework"))])
     if args.mode == "candidate":
         sources = REPO / "alundra-project-generator"
         source_files = sorted([*(p for p in sources.glob("*.cs") if p.name != "Program.cs"),

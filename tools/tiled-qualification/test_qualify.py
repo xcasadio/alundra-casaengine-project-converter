@@ -12,8 +12,7 @@ from qualify import TOOL, ProofError, SIZE, asset_path, batch, launch, measure, 
 
 
 class QualificationTests(unittest.TestCase):
-    @unittest.skipUnless(os.environ.get("TILED_CADENCE_LAUNCHER"), "Requires a local MonoGame DesktopGL launcher")
-    def test_slow_replay_frame_does_not_batch_updates(self):
+    def run_capture_regression(self, main):
         source = Path(os.environ["TILED_CADENCE_LAUNCHER"])
         sdk = Path(os.environ["TILED_CADENCE_SDK"])
         ref = Path(os.environ["TILED_CADENCE_REF"])
@@ -21,18 +20,27 @@ class QualificationTests(unittest.TestCase):
             work = Path(directory)
             launcher = work / "launcher"
             shutil.copytree(source, launcher)
-            command = ["/nologo", "/nostdlib+", "/langversion:13", "/main:CaptureCadenceRegression",
-                       f"/out:{launcher / 'CaptureCadenceRegression.dll'}",
+            command = ["/nologo", "/nostdlib+", "/langversion:13", f"/main:{main}",
+                       f"/out:{launcher / (main + '.dll')}",
                        *(f"/r:{path}" for path in sorted(ref.glob("*.dll"))),
                        *(f"/r:{launcher / name}" for name in
-                         ("CasaEngine.dll", "MGUI.MonoGame.Integration.dll", "MonoGame.Framework.dll")),
-                       TOOL / "Capture.cs", TOOL / "CaptureCadenceRegression.cs"]
+                         ("CasaEngine.dll", "MGUI.MonoGame.Integration.dll", "MGUI.Core.dll", "MGUI.Shared.dll",
+                          "MonoGame.Framework.dll")),
+                       TOOL / "Capture.cs", TOOL / (main + ".cs")]
             response = work / "cadence.rsp"
             response.write_text("\n".join(subprocess.list2cmdline([str(arg)]) for arg in command), encoding="utf-8")
             subprocess.run(["dotnet", sdk / "Roslyn" / "bincore" / "csc.dll", f"@{response}"],
                            cwd=launcher, check=True, timeout=30)
-            subprocess.run(launch(launcher, "CaptureCadenceRegression", "CasaEngine.Launcher"),
+            subprocess.run(launch(launcher, main, "CasaEngine.Launcher"),
                            cwd=launcher, check=True, timeout=30)
+
+    @unittest.skipUnless(os.environ.get("TILED_CADENCE_LAUNCHER"), "Requires a local MonoGame DesktopGL launcher")
+    def test_slow_replay_frame_does_not_batch_updates(self):
+        self.run_capture_regression("CaptureCadenceRegression")
+
+    @unittest.skipUnless(os.environ.get("TILED_CADENCE_LAUNCHER"), "Requires a local MonoGame DesktopGL launcher")
+    def test_replay_isolates_gamepad_and_preserves_keyboard(self):
+        self.run_capture_regression("CaptureInputRegression")
 
     def test_accepted_single_tile_and_rejected_outside_or_unchanged(self):
         with tempfile.TemporaryDirectory() as directory:

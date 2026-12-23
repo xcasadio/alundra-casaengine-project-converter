@@ -5,10 +5,13 @@ using System.Linq;
 using System.Text.Json;
 using CasaEngine.Core.Logging;
 using CasaEngine.Engine.Environment;
+using CasaEngine.Engine.Input.Providers;
 using CasaEngine.Framework.Application;
 using CasaEngine.Framework.Input;
+using CasaEngine.Framework.Rendering;
 using CasaEngine.Framework.Scene.Entities.Components;
 using CasaEngine.Framework.UI;
+using MGUI.Shared.Input.GamePad;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Microsoft.Xna.Framework.Input;
@@ -22,6 +25,19 @@ public sealed class Capture : CasaEngineGame
     {
         public KeyboardState Keys { get; set; }
         public WindowInputSnapshot GetSnapshot() => new(Keys, default);
+    }
+    private sealed class NeutralGamePadProvider : IGamePadStateProvider
+    {
+        public GamePadState GetState(PlayerIndex playerIndex, GamePadDeadZone gamePadDeadZone) => default;
+    }
+    private sealed class ReplayUiFactory : IUIViewRuntimeFactory
+    {
+        public IUIViewRuntime Create(CasaEngineGame game, IRenderSurface surface, EngineRuntimeContext context)
+        {
+            var root = new UIRoot(game, surface, context);
+            ConfigureReplayUi(root.Desktop.InputTracker.GamePad);
+            return root;
+        }
     }
 
     private readonly string _output;
@@ -50,6 +66,19 @@ public sealed class Capture : CasaEngineGame
         game.InactiveSleepTime = TimeSpan.Zero;
     }
 
+    internal static void ConfigureReplayInput(InputComponent component)
+    {
+        component.SetProviders(new KeyboardStateProvider(), new MouseStateProvider(), new NeutralGamePadProvider());
+    }
+
+    internal static void ConfigureReplayUi(GamePadTracker gamePad) => gamePad.Enabled = false;
+
+    protected override void Initialize()
+    {
+        base.Initialize();
+        ConfigureReplayInput(InputComponent);
+    }
+
     [STAThread]
     public static void Main(string[] args)
     {
@@ -59,7 +88,7 @@ public sealed class Capture : CasaEngineGame
             throw new InvalidDataException("Backbuffer capture requires a harness-created project copy.");
         EngineEnvironment.ProjectPath = Path.GetDirectoryName(project);
         var context = GameSettings.CreateRuntimeContext();
-        context.UIViewRuntimeFactory = new MguiViewRuntimeFactory();
+        context.UIViewRuntimeFactory = new ReplayUiFactory();
         var input = new ReplayInput();
         context.WindowInputSource = input;
         var replay = JsonSerializer.Deserialize<Replay>(File.ReadAllText(args[2]),
