@@ -38,6 +38,7 @@
 
   <ItemGroup>
     <None Include="xunit.runner.json" CopyToOutputDirectory="PreserveNewest" />
+    <Compile Include="..\alundra-project-generator\Readers\SurfaceCell.cs" Link="Terrain\SurfaceCell.cs" />
   </ItemGroup>
 
 </Project>
