@@ -1,5 +1,7 @@
 #nullable enable
 using System.Collections.Generic;
+using System.Text.Json;
+using System.Text.Json.Serialization;
 using Alundra.Events;
 
 namespace Alundra.Rendering.Backdrops;
@@ -23,4 +25,7 @@ public sealed class BackdropCellularData
     public int BWaveWeight { get; set; }
     public int Divisions { get; set; }
     public List<BackdropCellData> Cells { get; set; } = new();
+
+    [JsonExtensionData]
+    public Dictionary<string, JsonElement>? Extra { get; set; }
 }

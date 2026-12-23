@@ -1,0 +1,22 @@
+{
+  "id": "863a0171-0258-5c0d-9811-b9da86632c69",
+  "name": "Elenes Nightmare-48-layer1",
+  "texture_asset_id": "4f98e0d3-b8c2-5293-b999-1f40786e5fa1",
+  "sampler_state": {
+    "texture_filter": "Point",
+    "address_u": "Clamp",
+    "address_v": "Clamp",
+    "address_w": "Clamp",
+    "border_color": {
+      "r": 255,
+      "g": 255,
+      "b": 255,
+      "a": 255
+    },
+    "max_anisotropy": 4,
+    "max_mip_level": 0,
+    "mip_map_level_of_detail_bias": 0.0,
+    "comparison_function": "Never",
+    "filter_mode": "Default"
+  }
+}

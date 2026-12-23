@@ -152,14 +152,14 @@ sans aucun remapping d'UV.
   l'id est ci-dessus) et son `PalDex` - c'est au consommateur de recomposer l'échantillonnage
   bouclé décrit plus haut ; ce n'est pas re-calculé ni re-baked ici.
 
-## Différé (le RENDU, pas les données)
+## Rendu cellulaire et limites
 
-- Les couches `Mode 2` ("Cellular") : les pixels sont désormais exportés (feuilles baked ci-dessus,
-  une par palette utilisée), mais leur **rendu** - positionnement des cellules, parallaxe caméra
-  (`CamXNum/Den`, `CamYNum/Den`), dérive périodique (`DX/PeriodX`, `DY/PeriodY`), et la piste
-  sinusoïdale `CellType.WaveX` (`AWaveY/AWavePhase/AWaveAmp`, `BWaveY/BWavePhase/BWaveWeight`, table
-  `WaveLut` au niveau map) - n'est implémenté ni par le moteur ni par la DLL. `WaveLut` n'est lu que
-  par ce chemin cellulaire (jamais par les couches `Tiles`).
+Les couches `Mode 2` sont rendues par `CellularLayerService`, alimenté par `BackdropStage` :
+position, parallaxe caméra, dérive périodique et `WaveX` utilisent les paramètres du compagnon.
+`WaveLut` est propre au chemin cellulaire (jamais aux couches `Tiles`). La fidélité visuelle à
+la PS1 reste à vérifier séparément ; les tests headless ne comparent pas les pixels.
+
+## Différé
 - La variante étendue (`OverlayExt`, dégradé 4 coins, `BGColorA >= 0x65`) : jamais atteinte dans le
   corpus, voir ci-dessus.
 

@@ -1,0 +1,22 @@
+{
+  "id": "f8abc3e1-fe4b-55bf-a420-9d37e6972f08",
+  "name": "Elenes Nightmare-48-cellsheet0",
+  "texture_asset_id": "4e29a861-23ec-51d9-aa7c-2ebf5236a54d",
+  "sampler_state": {
+    "texture_filter": "Point",
+    "address_u": "Clamp",
+    "address_v": "Clamp",
+    "address_w": "Clamp",
+    "border_color": {
+      "r": 255,
+      "g": 255,
+      "b": 255,
+      "a": 255
+    },
+    "max_anisotropy": 4,
+    "max_mip_level": 0,
+    "mip_map_level_of_detail_bias": 0.0,
+    "comparison_function": "Never",
+    "filter_mode": "Default"
+  }
+}

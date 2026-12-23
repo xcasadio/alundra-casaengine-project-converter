@@ -1,5 +1,7 @@
 #nullable enable
 using System.Collections.Generic;
+using System.Text.Json;
+using System.Text.Json.Serialization;
 using Alundra.Events;
 
 namespace Alundra.Rendering.Backdrops;
@@ -57,4 +59,7 @@ public sealed class BackdropDocument
     public string?[]? CellularSheetTextureAssetIds { get; set; }
 
     public List<BackdropLayerData> Layers { get; set; } = new();
+
+    [JsonExtensionData]
+    public Dictionary<string, JsonElement>? Extra { get; set; }
 }

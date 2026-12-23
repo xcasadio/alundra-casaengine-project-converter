@@ -1,5 +1,7 @@
 #nullable enable
 using System.Collections.Generic;
+using System.Text.Json;
+using System.Text.Json.Serialization;
 using Alundra.Events;
 
 namespace Alundra.Rendering.Backdrops;
@@ -34,4 +36,7 @@ public sealed class BackdropLayerData
 
     public int Width { get; set; }
     public int Height { get; set; }
+
+    [JsonExtensionData]
+    public Dictionary<string, JsonElement>? Extra { get; set; }
 }
