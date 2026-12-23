@@ -3,6 +3,7 @@ using System.Text.Json;
 using AlundraCasaEngineProjectConverter.Readers;
 using AlundraEngine.DatasBin;
 using AlundraExtraction;
+using AlundraPrefabInspector;
 using CasaEngine.EditorServices;
 using CasaEngine.Engine.Geometry;
 using CasaEngine.Engine.Physics;
@@ -1231,7 +1232,8 @@ public static class SpriteWriter
 
         var dataDirectory = Path.Combine(outputDirectory, "Data");
         Directory.CreateDirectory(dataDirectory);
-        File.WriteAllText(
+        PrefabOverrides.WriteGenerated(
+            outputDirectory,
             Path.Combine(dataDirectory, "sprite-records.json"),
             JsonSerializer.Serialize(recordsByPrefabId, SpriteRecordsSerializerOptions));
 

@@ -17,6 +17,8 @@ alundra-project-generator <image .cue/.bin/.iso> <outputDir> [--phase N] [--maps
 
 - `<image>`: a `.cue`, `.bin` or `.iso` file (extension compared without case), read through `PsxDiscImage`.
 - `<outputDir>`: the folder of the project. The comparisons of the plan were all made into a new, empty folder.
+  Phase 3 reapplies optional [authored prefab overrides](../docs/formats/prefab-overrides.md) stored in
+  this folder. The historical converter uses the same source file.
 - `--phase N`: runs the phases up to N (default: all, 0 to 9, see "How it works"). The verification runs unless
   `--no-verify` is given, whatever N is.
 - `--maps 0,4,10`: restricts the map-based phases to these map indices.
@@ -40,6 +42,7 @@ Exit codes (`Program.cs`, `CliOptions.cs`):
 | 1 | the output already contains an editable Tiled map (refused before generation writes any files) |
 | 1 | the image file does not exist (`Image file not found: ...`) |
 | 1 | the disc is not accepted (the reason is on stderr, see "Which disc is accepted"); nothing is written |
+| 1 | invalid prefab overrides or a conflict with the source sprite records (stderr; the existing companion is not replaced) |
 | 1 | the generation ended and `report.json` holds at least one error |
 
 A third positional argument is ignored without a message, as in the converter. A hand-made ISO image with an invalid

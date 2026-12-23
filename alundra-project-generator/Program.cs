@@ -4,6 +4,7 @@ using AlundraCasaEngineProjectConverter.Writers;
 using AlundraDataExtractor;
 using AlundraEngine.Sound;
 using AlundraExtraction;
+using AlundraPrefabInspector;
 using AlundraProjectGenerator;
 
 if (args.FirstOrDefault() is "--prepare-tiled" or "--reimport-tiled" or "--prepare-tiled-249" or "--reimport-tiled-249")
@@ -136,8 +137,18 @@ if (options.Phase >= 2)
 var prefabAssetIdsByBankKey = (IReadOnlyDictionary<string, Guid>)new Dictionary<string, Guid>();
 if (options.Phase >= 3)
 {
-    report.RunPhase("Phase3.Sprites", () =>
-        prefabAssetIdsByBankKey = SpriteWriter.ConvertSprites(spriteData, options.OutputDirectory, report));
+    try
+    {
+        report.RunPhase("Phase3.Sprites", () =>
+            prefabAssetIdsByBankKey = SpriteWriter.ConvertSprites(spriteData, options.OutputDirectory, report));
+    }
+    catch (PrefabOverrideException exception)
+    {
+        Console.Error.WriteLine(exception.Message);
+        report.Errors.Add(exception.Message);
+        report.Save(Path.Combine(options.OutputDirectory, "report.json"));
+        return 1;
+    }
     report.RunPhase("Phase3.PrefabLinks", () =>
         EntityPrefabLinkWriter.LinkMaps(
             spriteData.Tiled, options.OutputDirectory, options.MapFilter, mapLocations,

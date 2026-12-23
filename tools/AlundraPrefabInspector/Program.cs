@@ -11,7 +11,8 @@ namespace AlundraPrefabInspector
             AlundraPrefabInspector list <export>
             AlundraPrefabInspector inspect <export> <GUID|BankKey> <anim> <map-id[,map-id...]>
             AlundraPrefabInspector edit <export> <GUID|BankKey> <anim> <map-id[,map-id...]> --expect <SHA256>
-                [--box <OffsetX,OffsetY,OffsetZ,SizeX,SizeY,SizeZ>] [--sfx <0..255>] --save
+                --expect-overrides <SHA256|missing> [--box <OffsetX,OffsetY,OffsetZ,SizeX,SizeY,SizeZ>]
+                [--sfx <0..255>] --save [--apply-companion]
             """;
 
         internal static int Run(string[] args, TextWriter output, TextWriter error)
@@ -54,8 +55,12 @@ namespace AlundraPrefabInspector
                 var edit = editing ? ParseEdit(args.AsSpan(5)) : default;
                 if (editing && !string.Equals(edit.Fingerprint, document.Fingerprint, StringComparison.OrdinalIgnoreCase))
                     throw new IOException("The companion has changed since inspection; inspect again before saving.");
+                var authoring = PrefabOverrides.Open(root);
+                if (editing && !string.Equals(edit.OverridesFingerprint, authoring.Fingerprint, StringComparison.OrdinalIgnoreCase))
+                    throw new IOException("The prefab overrides have changed since inspection; inspect again before saving.");
 
-                var current = document.Read(prefabId, animation);
+                var generated = document.Read(prefabId, animation);
+                var current = authoring.Preview(prefabId, animation, generated);
                 var box = edit.Box ?? current.Box;
                 var sfx = edit.Sfx ?? current.Sfx;
                 var audio = project.AudioFor(maps);
@@ -64,8 +69,10 @@ namespace AlundraPrefabInspector
                 output.WriteLine($"BankKey: {bankKey}; animation: {animation}");
                 output.WriteLine($"Logical box: min ({box.X}, {box.Y}, {box.Z}), size ({box.Width}, {box.Height}, {box.Depth})");
                 output.WriteLine($"Companion SHA256: {document.Fingerprint}");
-                if (editing)
-                    document.Stage(prefabId, animation, box, sfx);
+                output.WriteLine($"Overrides SHA256: {authoring.Fingerprint}");
+                if (generated != current)
+                    output.WriteLine("Showing authored values; the generated companion has different values.");
+                var entries = editing ? authoring.Edit(prefabId, animation, generated, edit.Box, edit.Sfx) : null;
                 var extension = (current.Acceleration & 0x20) == 0 ? 0 : 256;
                 var cue = sfx + extension;
                 output.WriteLine($"Sfx: {sfx}; extension: +{extension}; effective: {cue}");
@@ -80,8 +87,20 @@ namespace AlundraPrefabInspector
                     return 1;
                 }
 
-                if (editing)
-                    output.WriteLine(document.Save() ? "Saved Data/sprite-records.json." : "No changes; nothing written.");
+                if (entries is not null)
+                {
+                    if (edit.ApplyCompanion)
+                        authoring.StageCompanion(document, entries);
+                    document.EnsureUnchanged();
+                    var savedOverrides = authoring.Save(entries);
+                    if (savedOverrides)
+                        output.WriteLine($"Saved {PrefabOverrides.RelativePath}.");
+                    var savedCompanion = edit.ApplyCompanion && document.Save();
+                    if (savedCompanion)
+                        output.WriteLine("Updated Data/sprite-records.json.");
+                    if (!savedOverrides && !savedCompanion)
+                        output.WriteLine("No changes; nothing written.");
+                }
                 return 0;
             }
             catch (Exception exception) when (exception is IOException or UnauthorizedAccessException or InvalidDataException
@@ -93,14 +112,17 @@ namespace AlundraPrefabInspector
             }
         }
 
-        private readonly record struct Edit(string? Fingerprint, SpriteRecordDocument.BodyBox? Box, int? Sfx);
+        private readonly record struct Edit(string? Fingerprint, string? OverridesFingerprint,
+            SpriteRecordDocument.BodyBox? Box, int? Sfx, bool ApplyCompanion);
 
         private static Edit ParseEdit(ReadOnlySpan<string> args)
         {
             string? fingerprint = null;
+            string? overrides = null;
             SpriteRecordDocument.BodyBox? box = null;
             int? sfx = null;
             var save = false;
+            var applyCompanion = false;
             for (var index = 0; index < args.Length; index++)
             {
                 switch (args[index])
@@ -110,8 +132,16 @@ namespace AlundraPrefabInspector
                         break;
                     case "--expect" when fingerprint == null && index + 1 < args.Length:
                         fingerprint = args[++index];
-                        if (fingerprint.Length != 64 || !fingerprint.All(Uri.IsHexDigit))
+                        if (!IsSha256(fingerprint))
                             throw new ArgumentException("--expect requires the SHA256 printed by inspect.");
+                        break;
+                    case "--expect-overrides" when overrides == null && index + 1 < args.Length:
+                        overrides = args[++index];
+                        if (overrides != "missing" && !IsSha256(overrides))
+                            throw new ArgumentException("--expect-overrides requires the SHA256 or 'missing' printed by inspect.");
+                        break;
+                    case "--apply-companion" when !applyCompanion:
+                        applyCompanion = true;
                         break;
                     case "--box" when box == null && index + 1 < args.Length:
                         var parts = args[++index].Split(',');
@@ -127,10 +157,12 @@ namespace AlundraPrefabInspector
                         throw new ArgumentException($"Unknown, repeated or incomplete option '{args[index]}'.");
                 }
             }
-            if (!save || fingerprint == null || (box == null && sfx == null))
-                throw new ArgumentException("edit requires --expect, at least one of --box or --sfx, and explicit --save.");
-            return new Edit(fingerprint, box, sfx);
+            if (!save || fingerprint == null || overrides == null || (box == null && sfx == null))
+                throw new ArgumentException("edit requires --expect, --expect-overrides, at least one of --box or --sfx, and explicit --save.");
+            return new Edit(fingerprint, overrides, box, sfx, applyCompanion);
         }
+
+        private static bool IsSha256(string text) => text.Length == 64 && text.All(Uri.IsHexDigit);
 
         private static int NonNegative(string text, string name)
             => int.TryParse(text, NumberStyles.None, CultureInfo.InvariantCulture, out var value)

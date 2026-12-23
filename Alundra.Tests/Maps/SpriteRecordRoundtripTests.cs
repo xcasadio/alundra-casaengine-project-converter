@@ -31,7 +31,7 @@ public sealed class SpriteRecordRoundtripTests(ITestOutputHelper output)
         + "{\"Anim\":2,\"Acceleration\":32,\"Sfx\":51},{\"Anim\":4,\"Acceleration\":0,\"Sfx\":51}]}";
 
     [PrefabExportFact]
-    public void Logical_box_and_cue_survive_save_reopen_and_spawn_in_two_unchanged_maps()
+    public void Logical_box_and_cue_survive_authoring_regeneration_and_spawn_in_two_unchanged_maps()
     {
         var source = Path.GetFullPath(Environment.GetEnvironmentVariable(ExportVariable)!);
         var root = Directory.CreateTempSubdirectory("alundra-sprite-roundtrip-");
@@ -82,23 +82,40 @@ public sealed class SpriteRecordRoundtripTests(ITestOutputHelper output)
             Assert.Contains("Native capsule (read-only): radius=8", chestInspection);
             Assert.Contains("down: Chain -> 1", chestInspection);
             Assert.Contains("sfx_0051.wav", chestInspection);
-            var fingerprint = Fingerprint(chestInspection);
+            var fingerprint = Fingerprint(chestInspection, "Companion");
+            var overrides = Fingerprint(chestInspection, "Overrides");
             Assert.Equal(originalHashes[Companion], fingerprint);
-            Assert.Contains("nothing written", Edit(0, ChestKey, "2", fingerprint, "--sfx", "51", "--save"));
-            Assert.Contains("explicit --save", Edit(1, ChestKey, "2", fingerprint, "--sfx", "52"));
+            Assert.Equal("missing", overrides);
+            var authorPath = Path.Combine(root.FullName, PrefabOverrides.RelativePath);
+            Assert.Contains("nothing written", Edit(0, ChestKey, "2", fingerprint, overrides, "--sfx", "51", "--save"));
+            Assert.False(File.Exists(authorPath));
+            Assert.Contains("explicit --save", Edit(1, ChestKey, "2", fingerprint, overrides, "--sfx", "52"));
             Assert.Contains("valid sound group", RunCli(1, "edit", root.FullName, ChestKey, "2", "99999",
-                "--expect", fingerprint, "--sfx", "52", "--save"));
-            Assert.Contains("unsigned byte", Edit(1, ChestKey, "2", fingerprint, "--sfx", "256", "--save"));
+                "--expect", fingerprint, "--expect-overrides", overrides, "--sfx", "52", "--save"));
+            Assert.Contains("unsigned byte", Edit(1, ChestKey, "2", fingerprint, overrides, "--sfx", "256", "--save"));
             Assert.Equal(originalHashes[Companion], Hash(headers));
-            Assert.Contains("Saved", Edit(0, ChestKey, "2", fingerprint, "--box", "-13,-8,0,25,16,16", "--sfx", "52", "--save"));
-            var chestSave = Hash(headers);
-            Assert.Contains("changed since inspection", Edit(1, OrcKey, "3", fingerprint, "--sfx", "30", "--save"));
-            Assert.Equal(chestSave, Hash(headers));
+            Assert.Contains("Saved Authoring", Edit(0, ChestKey, "2", fingerprint, overrides, "--box", "-13,-8,0,25,16,16", "--sfx", "52", "--save"));
+            var chestSave = Hash(authorPath);
+            Assert.Equal(fingerprint, Hash(headers));
+            Assert.Contains("prefab overrides have changed since inspection", Edit(1, OrcKey, "3", fingerprint, overrides, "--sfx", "30", "--save"));
+            Assert.Equal(chestSave, Hash(authorPath));
+            var pendingChest = RunCli(0, "inspect", root.FullName, ChestKey, "2", "18,19");
+            Assert.Contains("Showing authored values", pendingChest);
+            Assert.Contains("sfx_0052.wav", pendingChest);
+            Assert.Contains("nothing written", Edit(0, ChestKey, "2", fingerprint, chestSave, "--sfx", "52", "--save"));
+            Assert.Equal(chestSave, Hash(authorPath));
+            Assert.Equal(fingerprint, Hash(headers));
             var orcInspection = RunCli(0, "inspect", root.FullName, OrcKey, "3", "18,19");
             Assert.Contains("down: Hold", orcInspection);
             Assert.Contains("3 collision key(s)", orcInspection);
             Assert.Contains("sfx_0029.wav", orcInspection);
-            Assert.Contains("Saved", Edit(0, OrcKey, "3", Fingerprint(orcInspection), "--box", "-10,-8,0,21,15,32", "--sfx", "30", "--save"));
+            Assert.Contains("Updated Data/sprite-records.json", Edit(0, OrcKey, "3", Fingerprint(orcInspection, "Companion"),
+                Fingerprint(orcInspection, "Overrides"), "--box", "-10,-8,0,21,15,32", "--sfx", "30", "--save", "--apply-companion"));
+            var authoredBytes = File.ReadAllBytes(authorPath);
+            var previewBytes = File.ReadAllBytes(headers);
+            PrefabOverrides.WriteGenerated(root.FullName, headers, File.ReadAllText(Path.Combine(source, Companion)));
+            Assert.Equal(authoredBytes, File.ReadAllBytes(authorPath));
+            Assert.Equal(previewBytes, File.ReadAllBytes(headers));
 
             var reopened = new SpriteRecordDocument(headers);
             Assert.Equal(new SpriteRecordDocument.Selection(chestEdited, 52, 64), reopened.Read(chest.Id, 2));
@@ -124,14 +141,14 @@ public sealed class SpriteRecordRoundtripTests(ITestOutputHelper output)
                 if (relative != Companion)
                     Assert.Equal(hash, Hash(Path.Combine(root.FullName, relative)));
             }
-            Assert.Equal(originalHashes.Count, Directory.GetFiles(root.FullName, "*", SearchOption.AllDirectories).Length);
+            Assert.Equal(originalHashes.Count + 1, Directory.GetFiles(root.FullName, "*", SearchOption.AllDirectories).Length);
 
-            string Edit(int exitCode, string prefab, string anim, string hash, params string[] options)
-                => RunCli(exitCode, ["edit", root.FullName, prefab, anim, "18,19", "--expect", hash, ..options]);
+            string Edit(int exitCode, string prefab, string anim, string hash, string authorHash, params string[] options)
+                => RunCli(exitCode, ["edit", root.FullName, prefab, anim, "18,19", "--expect", hash, "--expect-overrides", authorHash, ..options]);
 
-            static string Fingerprint(string inspection)
+            static string Fingerprint(string inspection, string kind)
             {
-                const string label = "Companion SHA256: ";
+                var label = $"{kind} SHA256: ";
                 return inspection.Split(Environment.NewLine).Single(line => line.StartsWith(label, StringComparison.Ordinal))[label.Length..];
             }
 
@@ -245,6 +262,92 @@ public sealed class SpriteRecordRoundtripTests(ITestOutputHelper output)
         {
             root.Delete(recursive: true);
         }
+    }
+
+    [Theory]
+    [InlineData("\"OffsetX\":-12", "\"OffsetX\":-13", "Box")]
+    [InlineData("\"Sfx\":51", "\"Sfx\":52", "Sfx")]
+    [InlineData("\"Acceleration\":32", "\"Acceleration\":0", "Acceleration")]
+    [InlineData("\"Anim\":2", "\"Anim\":3", "Unknown Anim")]
+    public void Conflicts_do_not_publish_any_changes(string original, string changed, string field)
+    {
+        WithCompanion(Synthetic(), path =>
+        {
+            var root = Directory.GetParent(Path.GetDirectoryName(path)!)!.FullName;
+            var prefab = Guid.Parse(ChestKey);
+            var stock = new SpriteRecordDocument(path).Read(prefab, 2);
+            var overrides = PrefabOverrides.Open(root);
+            overrides.Save(overrides.Edit(prefab, 2, stock, stock.Box with { X = -13 }, 52));
+            var authorPath = Path.Combine(root, PrefabOverrides.RelativePath);
+            var authored = File.ReadAllBytes(authorPath);
+            var before = File.ReadAllBytes(path);
+            var drifted = Synthetic(SyntheticRecord.Replace(original, changed, StringComparison.Ordinal));
+
+            var failure = Assert.Throws<PrefabOverrideException>(() => PrefabOverrides.WriteGenerated(root, path, drifted));
+            Assert.Contains($"Conflict for prefab {prefab}, Anim 2", failure.Message);
+            Assert.Contains(field, failure.Message);
+            Assert.Equal(authored, File.ReadAllBytes(authorPath));
+            Assert.Equal(before, File.ReadAllBytes(path));
+        });
+    }
+
+    [Fact]
+    public void Edits_on_another_animation_share_the_box_without_touching_its_sound()
+    {
+        WithCompanion(Synthetic(), path =>
+        {
+            var prefab = Guid.Parse(ChestKey);
+            var root = Directory.GetParent(Path.GetDirectoryName(path)!)!.FullName;
+            var baseDocument = new SpriteRecordDocument(path);
+            var stock = baseDocument.Read(prefab, 2);
+            var overrides = PrefabOverrides.Open(root);
+            overrides.Save(overrides.Edit(prefab, 2, stock, stock.Box with { X = -13 }, 52));
+            overrides = PrefabOverrides.Open(root);
+            overrides.Save(overrides.Edit(prefab, 4, baseDocument.Read(prefab, 4), stock.Box with { X = -14 }, null));
+            PrefabOverrides.WriteGenerated(root, path, Synthetic());
+            var actual = new SpriteRecordDocument(path);
+            Assert.Equal(stock with { Box = stock.Box with { X = -14 }, Sfx = 52 }, actual.Read(prefab, 2));
+            Assert.Equal(new SpriteRecordDocument.Selection(stock.Box with { X = -14 }, 51, 0), actual.Read(prefab, 4));
+        });
+    }
+
+    [Fact]
+    public void A_cue_can_be_overridden_without_creating_a_body_box()
+    {
+        var source = Synthetic(SyntheticRecord.Replace("\"SizeZ\":16", "\"SizeZ\":0", StringComparison.Ordinal));
+        WithCompanion(source, path =>
+        {
+            var root = Directory.GetParent(Path.GetDirectoryName(path)!)!.FullName;
+            var prefab = Guid.Parse(ChestKey);
+            var stock = new SpriteRecordDocument(path).Read(prefab, 2);
+            var overrides = PrefabOverrides.Open(root);
+            overrides.Save(overrides.Edit(prefab, 2, stock, null, 52));
+            PrefabOverrides.WriteGenerated(root, path, source);
+            Assert.Equal(stock with { Sfx = 52 }, new SpriteRecordDocument(path).Read(prefab, 2));
+        });
+    }
+
+    [Fact]
+    public void Empty_author_file_preserves_generated_bytes_and_incomplete_original_is_rejected()
+    {
+        WithCompanion(Synthetic(), path =>
+        {
+            var root = Directory.GetParent(Path.GetDirectoryName(path)!)!.FullName;
+            var before = File.ReadAllBytes(path);
+            var authoring = Path.Combine(root, PrefabOverrides.RelativePath);
+            Directory.CreateDirectory(Path.GetDirectoryName(authoring)!);
+            File.WriteAllText(authoring, """{"Version":1,"Overrides":[]}""");
+            PrefabOverrides.WriteGenerated(root, path, Synthetic());
+            Assert.Equal(before, File.ReadAllBytes(path));
+            File.WriteAllText(authoring, $$$"""
+                {"Version":1,"Overrides":[{"PrefabId":"{{{ChestKey}}}","Anim":2,"Box":{
+                  "Original":{"X":-12,"Y":-8,"Width":24,"Height":16,"Depth":16},
+                  "Value":{"X":-13,"Y":-8,"Z":0,"Width":24,"Height":16,"Depth":16}
+                }}]}
+                """);
+            Assert.Throws<PrefabOverrideException>(() => PrefabOverrides.WriteGenerated(root, path, Synthetic()));
+            Assert.Equal(before, File.ReadAllBytes(path));
+        });
     }
 
     [Fact]

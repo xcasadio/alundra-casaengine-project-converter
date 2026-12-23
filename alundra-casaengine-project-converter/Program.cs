@@ -1,6 +1,7 @@
 ﻿using AlundraCasaEngineProjectConverter;
 using AlundraCasaEngineProjectConverter.Readers;
 using AlundraCasaEngineProjectConverter.Writers;
+using AlundraPrefabInspector;
 
 var options = CliOptions.Parse(args);
 if (options is null)
@@ -72,8 +73,18 @@ if (options.Phase >= 2)
 var prefabAssetIdsByBankKey = (IReadOnlyDictionary<string, Guid>)new Dictionary<string, Guid>();
 if (options.Phase >= 3)
 {
-    report.RunPhase("Phase3.Sprites", () =>
-        prefabAssetIdsByBankKey = SpriteWriter.ConvertSprites(options.InputDirectory, options.OutputDirectory, report));
+    try
+    {
+        report.RunPhase("Phase3.Sprites", () =>
+            prefabAssetIdsByBankKey = SpriteWriter.ConvertSprites(options.InputDirectory, options.OutputDirectory, report));
+    }
+    catch (PrefabOverrideException exception)
+    {
+        Console.Error.WriteLine(exception.Message);
+        report.Errors.Add(exception.Message);
+        report.Save(Path.Combine(options.OutputDirectory, "report.json"));
+        return 1;
+    }
     report.RunPhase("Phase3.PrefabLinks", () =>
         EntityPrefabLinkWriter.LinkMaps(
             options.InputDirectory, options.OutputDirectory, options.MapFilter, mapLocations,

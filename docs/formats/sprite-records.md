@@ -90,28 +90,31 @@ $export = 'D:\chemin\vers\copie-alundra-project'
 $outil = '.\tools\AlundraPrefabInspector'
 dotnet run --project $outil -- list $export
 dotnet run --project $outil -- inspect $export alundra_30 2 18,19
-# Reprendre le SHA256 affiché par inspect :
-$sha = '<SHA256 du compagnon>'
-dotnet run --project $outil -- edit $export alundra_30 2 18,19 --expect $sha --box '-13,-8,0,25,16,16' --sfx 52 --save
+# Reprendre les deux valeurs affichées par inspect :
+$sha = '<Companion SHA256>'
+$authorSha = 'missing' # ou le SHA256 affiché pour Overrides
+dotnet run --project $outil -- edit $export alundra_30 2 18,19 --expect $sha --expect-overrides $authorSha --box '-13,-8,0,25,16,16' --sfx 52 --save
 dotnet run --project $outil -- inspect $export alundra_30 2 18,19
 ```
 
 Le résultat affiche la boîte logique, la fixture/capsule natives en lecture seule,
 les clips directionnels et leurs fins logiques, et les tonalités résolues
-pour les groupes des cartes fournies. `edit` exige `--save`, la dernière
-empreinte du compagnon et au moins un réglage (`--box` ou `--sfx`). Il ne
-modifie que les nombres existants, sans reformater le fichier ; un no-op
-n'écrit rien. Le bit d'extension de `Acceleration` est conservé.
+pour les groupes des cartes fournies. `edit` exige `--save`, les deux empreintes et
+au moins un réglage (`--box` ou `--sfx`). Il sauvegarde la
+[source d'auteur](prefab-overrides.md) ; `inspect` affiche ses valeurs même si le compagnon
+n'a pas encore été régénéré. Ajouter `--apply-companion` pour matérialiser aussi la source dans
+`Data/sprite-records.json` sans reformater les données. Un no-op n'écrit rien.
+Le bit d'extension de `Acceleration` est conservé.
 
-Pour cette tranche, la boîte doit être positive et représentable en 16.16,
-et l'animation doit avoir des liens directionnels non ambigus. Chaque carte
+Pour retoucher la boîte, ses dimensions doivent être positives et représentables en 16.16.
+L'animation doit avoir des liens directionnels non ambigus. Chaque carte
 fournie doit avoir un groupe référencé par le manifeste et le cue proposé doit s'y résoudre
 (ou valoir zéro après application du bit d'extension). Ces cartes ne sont que
 des **contextes de validation** : la modification reste commune à tous les
 placements du préfab. L'outil ne recherche pas les autres cartes concernées,
-ne lit pas les WAV et ne prévisualise ni image ni son. Il n'y a pas d'undo
-persistant ; l'empreinte protège contre une copie déjà périmée, sans verrou
-multi-processus. Aucune retouche n'est garantie après réexport.
+ne lit pas les WAV et ne prévisualise ni image ni son. Les empreintes protègent
+contre les copies déjà périmées, sans verrou multi-processus. Les deux chaînes
+réappliquent les retouches au réexport ou refusent le compagnon en cas de conflit.
 
 ## Preuve locale d'édition et de relecture
 
@@ -126,8 +129,9 @@ dotnet test .\Alundra.Tests\Alundra.Tests.csproj -c Release --filter 'FullyQuali
 Compiler dans un checkout distinct si son dossier `alundra-project` contient
 l'export de référence : le build d'Alundra y déploie sa DLL, contrairement au CLI.
 Le cas réel utilise les commandes du CLI sur une copie privée. Il vérifie
-que seuls les scalaires de la boîte logique et de `Sfx` changent, puis relit
-les fiches et recrée les quatre instances à partir des mêmes cartes.
+que seul le fichier d'auteur change par défaut, puis matérialise les retouches et
+compare cette sortie à une republication depuis le compagnon de référence.
+Il relit les fiches et recrée les quatre instances à partir des mêmes cartes.
 Il vérifie les GUID, la fixture, la capsule et la résolution des tonalités
 sans lancer ni rendu ni audio. Les cas synthétiques couvrent le no-op
 octet pour octet, les champs intacts (dont le bit d'extension de `Acceleration`),

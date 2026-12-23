@@ -61,6 +61,8 @@
   </ItemGroup>
 
   <ItemGroup>
+    <Compile Include="..\tools\AlundraPrefabInspector\PrefabOverrides.cs" Link="Authoring\PrefabOverrides.cs" />
+    <Compile Include="..\tools\AlundraPrefabInspector\SpriteRecordDocument.cs" Link="Authoring\SpriteRecordDocument.cs" />
     <ProjectReference Include="..\CasaEngineMonogame\CasaEngine\CasaEngine.csproj" />
     <!-- The engine's Yarn compiler (YarnDialogueCompiler), used to compile the emitted .yarn sources
          into catalogued .dialogue assets. -->
