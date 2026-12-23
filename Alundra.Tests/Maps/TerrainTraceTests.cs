@@ -7,18 +7,20 @@ using Alundra.Maps.Loop;
 using Alundra.Physics;
 using Alundra.Session;
 using Alundra.Tests.Support;
-using AlundraCasaEngineProjectConverter.Readers;
 using CasaEngine.Framework.Assets.TileMap;
 using Microsoft.Xna.Framework;
-using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 using Xunit;
+using static Alundra.Tests.Maps.TiledAuthoring249QualificationTests;
 
 namespace Alundra.Tests.Maps;
 
 public sealed class TerrainTraceTests
 {
     private const string InputVariable = "ALUNDRA_TERRAIN_TRACE_PROJECT";
+    private const string Map5 = @"Maps\Overworld\Overworld 1,0-5\tilemap\Overworld 1,0-5.tileMap";
+    private const string Map249 = @"Maps\Inoa\Inoa (inner)-249\tilemap\Inoa (inner)-249.tileMap";
+    private const string HeroPath = @"Entities\Alundra\Alundra.entity";
     private const float Step = 1f / 50f;
     private const string Header = "tick|x|y|z|vx|vy|vz|ground|grounded|cellX|cellY|height|slope|surface|walkability|mask|walkable|requestedX|resolvedX|blocked";
 
@@ -45,7 +47,6 @@ public sealed class TerrainTraceTests
             var actual = Run(scenario);
             AssertEqual(scenario.Name, actual, Run(scenario));
             results.Add((scenario, actual));
-
         }
 
         AssertCoverage(results);
@@ -57,86 +58,120 @@ public sealed class TerrainTraceTests
         }
     }
 
-    [TerrainFact]
+    [TiledTerrainFact]
     [Trait("Category", "TerrainTrace")]
-    public void Surface_height_edit_changes_trace_at_the_expected_tick()
+    public async Task Published_height_edit_changes_trace_at_the_expected_tick()
     {
         var scenario = Scenarios[0];
         var original = Run(scenario);
-        var changed = Run(scenario, edit: true);
-        var firstDifference = Enumerable.Range(1, scenario.Ticks)
-            .FirstOrDefault(i => original[i] != changed[i]);
-        Assert.Equal(1, firstDifference);
-        Assert.NotEqual(original[firstDifference].Split('|')[18], changed[firstDifference].Split('|')[18]);
-    }
-
-    private static string[] Run(Scenario scenario, bool edit = false)
-    {
-        var source = Environment.GetEnvironmentVariable(InputVariable);
-        Assert.False(string.IsNullOrWhiteSpace(source), $"Set {InputVariable} to an exported alundra-project.");
-        var mapPath = scenario.Map == "5"
-            ? @"Maps\Overworld\Overworld 1,0-5\tilemap\Overworld 1,0-5.tileMap"
-            : @"Maps\Inoa\Inoa (inner)-249\tilemap\Inoa (inner)-249.tileMap";
-        var temp = Directory.CreateTempSubdirectory("terrain-trace-").FullName;
+        var source = RequiredPath(InputVariable);
+        var candidate = RequiredPath(CandidateVariable);
+        var generator = RequiredPath(GeneratorVariable);
+        var temp = Directory.CreateTempSubdirectory("terrain-trace-publication-").FullName;
         try
         {
-            var copyMap = Path.Combine(temp, mapPath);
-            var heroPath = @"Entities\Alundra\Alundra.entity";
-            foreach (var relative in new[] { mapPath, heroPath })
+            var tmj = Path.ChangeExtension(Map5, ".tmj");
+            var directory = Path.GetDirectoryName(tmj)!;
+            foreach (var relative in new[] { Map5, tmj, Path.Combine(directory, "map_5_tileset.png"), HeroPath, "AssetInfos.json" })
+                Copy(source, temp, relative);
+            File.Copy(Path.Combine(candidate, "map_5_tileset.tsj"), Path.Combine(temp, directory, "map_5_tileset.tsj"));
+            foreach (var (relative, file) in new[] { (tmj, "map_5.tmj"), (Path.Combine(directory, "map_5_tileset.png"), "map_5_tileset.png") })
+                Assert.Equal(File.ReadAllBytes(Path.Combine(candidate, file)), File.ReadAllBytes(Path.Combine(temp, relative)));
+
+            var baked = JObject.Parse(File.ReadAllText(Path.Combine(temp, Map5)));
+            var prefabs = baked["object_layers"]!.Single(layer => (string?)layer["name"] == "Entities")["objects"]!
+                .Select(record => Guid.Parse((string)record["custom_properties"]!["PrefabAssetId"]!)).ToHashSet();
+            var catalog = JObject.Parse(File.ReadAllText(Path.Combine(temp, "AssetInfos.json")));
+            foreach (var entry in catalog["asset_infos"]!.Where(entry => prefabs.Contains(Guid.Parse((string)entry["id"]!))))
             {
-                var destination = Path.Combine(temp, relative);
-                Directory.CreateDirectory(Path.GetDirectoryName(destination)!);
-                File.Copy(Path.Combine(source!, relative), destination);
+                var relative = (string)entry["file_name"]!;
+                if (!File.Exists(Path.Combine(temp, relative)))
+                    Copy(source, temp, relative);
             }
 
-            var document = JObject.Parse(File.ReadAllText(copyMap));
-            if (edit)
-            {
-                var cells = JObject.Parse((string)document["custom_properties"]!["AlundraCells"]!);
-                var index = 7 * 52 + 36;
-                var cell = new SurfaceCell((int)cells["height"]![index]!, (int)cells["slope"]![index]!,
-                    (int)cells["ground_property"]![index]!, (int)cells["walkability"]![index]!);
-                cells["height"]![index] = cell.WithHeight(cell.Height + 1).Height;
-                document["custom_properties"]!["AlundraCells"] = cells.ToString(Formatting.None);
-                File.WriteAllText(copyMap, document.ToString());
-            }
+            await RunGenerator(generator, "--prepare-tiled", temp, scenario.Map);
+            await RunGenerator(generator, "--reimport-tiled", temp, scenario.Map);
+            AssertEqual(scenario.Name, original, RunFromCopy(scenario, temp, Map5));
 
-            var map = new TileMapData();
-            map.Load(JObject.Parse(File.ReadAllText(copyMap)));
-            Assert.True(CellsCollisionField.TryCreate(map, scenario.Name, out var field, out var records));
-            var settings = HeroWorldFixture.LoadHeroControllerSettings(temp);
-            settings.Gravity = 1250f;
-            settings.MaxFallSpeed = 800f;
-            settings.WalkabilityMask = scenario.Mask;
-            var world = HeroWorldFixture.BuildWorld(field!);
-            world.RuntimeSystems.CharacterMotion.FixedTimeStep = Step;
-            var (entity, proxy) = HeroWorldFixture.BuildHeroPawn(world, settings, scenario.Start, new TestHost());
-            world.Update(Step);
+            var tmjPath = Path.Combine(temp, tmj);
+            var edited = JObject.Parse(File.ReadAllText(tmjPath));
+            const int index = 7 * 52 + 36;
+            var cells = JObject.Parse((string)baked["custom_properties"]!["AlundraCells"]!);
+            Assert.Equal(2, (int)cells["height"]![index]!);
+            PaintTerrain(tmjPath, edited, scenario.Map, "Terrain Height", "height", index, 3);
+            File.WriteAllText(tmjPath, edited.ToString());
+            await RunGenerator(generator, "--reimport-tiled", temp, scenario.Map);
 
-            var lines = new List<string> { Header };
-            for (var tick = 1; tick <= scenario.Ticks; tick++)
-            {
-                var resolved = proxy.Controller!.Move(new Vector3(scenario.Dx, 0, 0));
-                world.Update(Step);
-                var position = entity.RootComponent!.Position;
-                var velocity = proxy.Controller.Velocity;
-                Assert.True(field!.TrySampleGround(position, 0, scenario.Mask, out var sample));
-                var x = Math.Clamp((int)MathF.Floor(position.X) / 24, 0, map.MapSize.Width - 1);
-                var y = Math.Clamp((int)MathF.Floor(position.Y) / 16, 0, map.MapSize.Height - 1);
-                var index = y * map.MapSize.Width + x;
-                lines.Add(string.Join("|", tick, Bits(position.X), Bits(position.Y), Bits(position.Z),
-                    Bits(velocity.X), Bits(velocity.Y), Bits(velocity.Z), Bits(sample.GroundHeight),
-                    proxy.Controller.IsGrounded ? 1 : 0, x, y, records!.Height[index], records.Slope[index],
-                    records.GroundProperty[index], records.Walkability[index], scenario.Mask,
-                    sample.IsWalkable ? 1 : 0, Bits(scenario.Dx), Bits(resolved.X),
-                    MathF.Abs(resolved.X - scenario.Dx) > 0.01f ? 1 : 0));
-            }
-            return lines.ToArray();
+            var changed = RunFromCopy(scenario, temp, Map5);
+            var firstDifference = Enumerable.Range(1, scenario.Ticks)
+                .FirstOrDefault(i => original[i] != changed[i]);
+            Assert.Equal(1, firstDifference);
+            Assert.Equal("0", original[firstDifference].Split('|')[19]);
+            Assert.Equal("1", changed[firstDifference].Split('|')[19]);
         }
         finally
         {
             Directory.Delete(temp, recursive: true);
         }
+    }
+
+    private static string[] Run(Scenario scenario)
+    {
+        var source = RequiredPath(InputVariable);
+        var mapPath = scenario.Map == "5" ? Map5 : Map249;
+        var temp = Directory.CreateTempSubdirectory("terrain-trace-").FullName;
+        try
+        {
+            Copy(source, temp, mapPath);
+            Copy(source, temp, HeroPath);
+            return RunFromCopy(scenario, temp, mapPath);
+        }
+        finally
+        {
+            Directory.Delete(temp, recursive: true);
+        }
+    }
+
+    private static string[] RunFromCopy(Scenario scenario, string root, string mapPath)
+    {
+        var map = new TileMapData();
+        map.Load(JObject.Parse(File.ReadAllText(Path.Combine(root, mapPath))));
+        Assert.True(CellsCollisionField.TryCreate(map, scenario.Name, out var field, out var records));
+        var settings = HeroWorldFixture.LoadHeroControllerSettings(root);
+        settings.Gravity = 1250f;
+        settings.MaxFallSpeed = 800f;
+        settings.WalkabilityMask = scenario.Mask;
+        var world = HeroWorldFixture.BuildWorld(field!);
+        world.RuntimeSystems.CharacterMotion.FixedTimeStep = Step;
+        var (entity, proxy) = HeroWorldFixture.BuildHeroPawn(world, settings, scenario.Start, new TestHost());
+        world.Update(Step);
+
+        var lines = new List<string> { Header };
+        for (var tick = 1; tick <= scenario.Ticks; tick++)
+        {
+            var resolved = proxy.Controller!.Move(new Vector3(scenario.Dx, 0, 0));
+            world.Update(Step);
+            var position = entity.RootComponent!.Position;
+            var velocity = proxy.Controller.Velocity;
+            Assert.True(field!.TrySampleGround(position, 0, scenario.Mask, out var sample));
+            var x = Math.Clamp((int)MathF.Floor(position.X) / 24, 0, map.MapSize.Width - 1);
+            var y = Math.Clamp((int)MathF.Floor(position.Y) / 16, 0, map.MapSize.Height - 1);
+            var index = y * map.MapSize.Width + x;
+            lines.Add(string.Join("|", tick, Bits(position.X), Bits(position.Y), Bits(position.Z),
+                Bits(velocity.X), Bits(velocity.Y), Bits(velocity.Z), Bits(sample.GroundHeight),
+                proxy.Controller.IsGrounded ? 1 : 0, x, y, records!.Height[index], records.Slope[index],
+                records.GroundProperty[index], records.Walkability[index], scenario.Mask,
+                sample.IsWalkable ? 1 : 0, Bits(scenario.Dx), Bits(resolved.X),
+                MathF.Abs(resolved.X - scenario.Dx) > 0.01f ? 1 : 0));
+        }
+        return lines.ToArray();
+    }
+
+    private static void Copy(string source, string destination, string relative)
+    {
+        var path = Path.Combine(destination, relative);
+        Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+        File.Copy(Path.Combine(source, relative), path);
     }
 
     private static string Bits(float value) => BitConverter.SingleToInt32Bits(value).ToString("X8", CultureInfo.InvariantCulture);
@@ -179,6 +214,17 @@ public sealed class TerrainTraceTests
         {
             if (string.IsNullOrWhiteSpace(Environment.GetEnvironmentVariable(InputVariable)))
                 Skip = $"Opt-in: set {InputVariable} to an exported project.";
+        }
+    }
+
+    private sealed class TiledTerrainFactAttribute : FactAttribute
+    {
+        public TiledTerrainFactAttribute()
+        {
+            if (string.IsNullOrWhiteSpace(Environment.GetEnvironmentVariable(InputVariable)) ||
+                new[] { CandidateVariable, GeneratorVariable }.All(variable =>
+                    string.IsNullOrWhiteSpace(Environment.GetEnvironmentVariable(variable))))
+                Skip = $"Opt-in: set {InputVariable}, {CandidateVariable} and {GeneratorVariable} to trace Tiled publication.";
         }
     }
 

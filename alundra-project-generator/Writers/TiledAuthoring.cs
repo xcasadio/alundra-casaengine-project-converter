@@ -1,8 +1,6 @@
-using System.Drawing;
 using System.Globalization;
 using AlundraCasaEngineProjectConverter.Readers;
 using AlundraDataExtractor;
-using AlundraExtraction;
 using CasaEngine.EditorServices.Tiled;
 using CasaEngine.Framework.AI.Navigation;
 using CasaEngine.Framework.Assets.TileMap;
@@ -47,17 +45,6 @@ public static partial class TiledAuthoring
     ];
     private const int TileWidth = 24;
     private const int TileHeight = 16;
-    private const int PaletteColumns = 16;
-    private const int PaletteSize = 256;
-    private const string ValueProperty = "alundra.rawValue";
-
-    private static readonly (string Layer, string Field)[] TerrainLayers =
-    [
-        ("Terrain Height", "height"),
-        ("Terrain Slope", "slope"),
-        ("Terrain Surface", "ground_property"),
-        ("Terrain Walkability", "walkability"),
-    ];
 
     internal static int Run(string[] args)
     {
@@ -122,30 +109,11 @@ public static partial class TiledAuthoring
 
         var imported = Import(tmjPath, map, asset, mapIndex);
         ApplyDecor(imported, asset, properties, mapIndex, preparing: true);
-        var firstGid = checked(imported.Tileset.FirstGid + imported.Tileset.TileCount);
-        tilesets.Add(new JObject { ["firstgid"] = firstGid, ["source"] = PaletteSource(mapIndex) });
-        var nextLayerId = Math.Max((int?)map["nextlayerid"] ?? 1, layers.Max(layer => (int)layer["id"]!) + 1);
-        foreach (var (name, field) in TerrainLayers)
-        {
-            var values = ReadValues(cells, field, imported.Width * imported.Height);
-            layers.Add(new JObject
-            {
-                ["id"] = nextLayerId++,
-                ["name"] = name,
-                ["type"] = "tilelayer",
-                ["x"] = 0,
-                ["y"] = 0,
-                ["width"] = imported.Width,
-                ["height"] = imported.Height,
-                ["visible"] = false,
-                ["opacity"] = 0.75,
-                ["data"] = new JArray(values.Select(value => firstGid + value)),
-            });
-        }
-        map["nextlayerid"] = nextLayerId;
+        PrepareTerrain(map, imported, cells, mapIndex);
         PrepareEntities(projectDirectory, map, asset);
 
-        WritePalette(Path.GetDirectoryName(tmjPath)!, mapIndex);
+        foreach (var palette in TerrainLayers)
+            WritePalette(Path.GetDirectoryName(tmjPath)!, mapIndex, palette);
         SaveJson(tmjPath, map);
     }
 
@@ -161,45 +129,17 @@ public static partial class TiledAuthoring
         var (asset, properties, cells) = ReadAsset(tmjPath, mapIndex);
         var original = asset.DeepClone();
         var map = ReadJson(tmjPath);
-        var tilesets = RequiredArray(map, "tilesets");
-        var paletteSource = PaletteSource(mapIndex);
-        if (tilesets.Count != 2 || (string?)tilesets[1]!["source"] != paletteSource)
-            throw new InvalidDataException($"Expected the original graphic tileset and the '{paletteSource}' terrain palette.");
-
+        RequireTerrainSources(map, mapIndex);
         var imported = Import(tmjPath, map, asset, mapIndex);
-        var palette = imported.Tilesets[1];
-        var tileCount = imported.Width * imported.Height;
-        var layers = RequiredArray(map, "layers");
-        foreach (var (name, field) in TerrainLayers)
-        {
-            var raw = Named(layers, name);
-            if ((string?)raw["type"] != "tilelayer" ||
-                new[] { "x", "y", "offsetx", "offsety" }.Any(key => ((decimal?)raw[key] ?? 0) != 0))
-                throw new InvalidDataException($"Terrain layer '{name}' must be a tile layer at the map origin.");
-
-            var layer = imported.Layers.Single(layer => layer.Name == name);
-            var gids = RequiredArray(raw, "data");
-            var values = new int[tileCount];
-            for (var i = 0; i < tileCount; i++)
-            {
-                if (gids[i].Type != JTokenType.Integer || layer.TileSourceIndices[i] != 1 || layer.TileFlags[i] != TileCellFlags.None ||
-                    !palette.CustomPropertiesByTileId.TryGetValue(layer.Tiles[i], out var tileProperties) ||
-                    !tileProperties.TryGetValue(ValueProperty, out var value) ||
-                    !byte.TryParse(value, NumberStyles.None, CultureInfo.InvariantCulture, out var rawValue))
-                {
-                    throw new InvalidDataException(
-                        $"Terrain layer '{name}', cell ({i % imported.Width},{i / imported.Width}): expected an untransformed value tile.");
-                }
-                values[i] = rawValue;
-            }
-            cells[field] = new JArray(values);
-        }
+        var terrain = ReadAuthoredTerrain(tmjPath, map, imported, cells, mapIndex);
+        cells["height"] = new JArray(terrain.Select(cell => (int)cell.Height));
+        cells["slope"] = new JArray(terrain.Select(cell => (int)cell.RawSlope));
+        cells["ground_property"] = new JArray(terrain.Select(cell => (int)cell.RawSurface));
+        cells["walkability"] = new JArray(terrain.Select(cell => (int)cell.RawWalkability));
 
         ApplyDecor(imported, asset, properties, mapIndex, preparing: false);
         var navigation = Named(RequiredArray(asset, "layers"), NavigationWriter.LayerName);
-        var walkability = ReadValues(cells, "walkability", tileCount);
-        var surface = ReadValues(cells, "ground_property", tileCount);
-        navigation["tiles"] = new JArray(walkability.Zip(surface, NavigationWriter.NavigationTile));
+        navigation["tiles"] = new JArray(terrain.Select(cell => NavigationWriter.NavigationTile(cell.RawWalkability, cell.RawSurface)));
         properties[CellMetadataWriter.CustomPropertyKey] = cells.ToString(Formatting.None);
         ReimportEntities(projectDirectory, map, asset);
         if (!JToken.DeepEquals(original, asset))
@@ -359,46 +299,6 @@ public static partial class TiledAuthoring
             }
             baked[i]["tiles"] = new JArray(layer.Tiles);
         }
-    }
-
-    private static string PaletteName(int mapIndex) => $"map_{mapIndex.ToString(CultureInfo.InvariantCulture)}_terrain";
-
-    private static string PaletteSource(int mapIndex) => PaletteName(mapIndex) + ".tsj";
-
-    private static void WritePalette(string directory, int mapIndex)
-    {
-        var tileset = new TiledTilesetJson
-        {
-            Name = "Alundra raw terrain values (decimal)",
-            TileWidth = TileWidth,
-            TileHeight = TileHeight,
-            Columns = PaletteColumns,
-            TileCount = PaletteSize,
-            Image = PaletteName(mapIndex) + ".png",
-            ImageWidth = PaletteColumns * TileWidth,
-            ImageHeight = PaletteSize / PaletteColumns * TileHeight,
-            Tiles = Enumerable.Range(0, PaletteSize).Select(i => new TiledTileJson
-            {
-                Id = i,
-                Properties = [TiledProperty.Int(ValueProperty, i)],
-            }).ToList(),
-        };
-
-        using var bitmap = new Bitmap(tileset.ImageWidth, tileset.ImageHeight);
-        using (var graphics = Graphics.FromImage(bitmap))
-        using (var font = new Font(FontFamily.GenericMonospace, 9, GraphicsUnit.Pixel))
-        {
-            graphics.Clear(Color.MidnightBlue);
-            for (var i = 0; i < PaletteSize; i++)
-            {
-                var x = i % PaletteColumns * TileWidth;
-                var y = i / PaletteColumns * TileHeight;
-                graphics.DrawRectangle(Pens.SlateBlue, x, y, TileWidth - 1, TileHeight - 1);
-                graphics.DrawString(i.ToString(CultureInfo.InvariantCulture), font, Brushes.White, x + 2, y + 2);
-            }
-        }
-        File.WriteAllBytes(Path.Combine(directory, tileset.Image), ExtractionImages.EncodePng(bitmap));
-        File.WriteAllBytes(Path.Combine(directory, PaletteSource(mapIndex)), TiledMapExporter.Serialize(tileset));
     }
 
     private static JArray RequiredArray(JObject document, string key) =>

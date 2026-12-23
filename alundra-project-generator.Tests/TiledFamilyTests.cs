@@ -132,7 +132,8 @@ public class TiledFamilyTests
             var editableFiles = Snapshot(editable);
             var location = locations[5];
             var tmj = location.TiledMapRelativePath;
-            var palette = new[] { "map_5_terrain.tsj", "map_5_terrain.png" }
+            var palette = new[] { "height", "profile", "surfaceType", "restrictions" }
+                .SelectMany(field => new[] { $"map_5_terrain_{field}.tsj", $"map_5_terrain_{field}.png" })
                 .Select(name => Path.Combine(location.TileMapDirectory, name)).ToArray();
             Assert.Equal(palette.Order(), editableFiles.Keys.Except(originalFiles.Keys).Order());
             Assert.Equal(TiledMapExporter.Serialize(tiled[0].Map), originalFiles[tmj]);

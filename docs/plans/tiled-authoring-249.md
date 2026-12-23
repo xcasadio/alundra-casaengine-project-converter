@@ -106,8 +106,8 @@ signale un test ignoré ; une configuration partielle est une erreur.
 
 Recette manuelle différée, après autorisation d'ouvrir les applications, sur une **nouvelle copie complète** :
 
-1. Vérifier que le TSJ graphique et le PNG sont présents ; lancer `--prepare-tiled-249`, ouvrir `Inoa (inner)-249.tmj` dans Tiled, puis contrôler le décor, les quatre calques masqués et leur palette numérotée.
-2. Afficher `Terrain Slope`, passer la case `(11,21)` de 6 à 7 et déplacer le point de la cruche 19 de `(252,392)` à `(264,400)` sans changer `Height=2`, `Index` ni `PrefabAssetId`. Sauvegarder en JSON avec tableaux de GID, puis lancer `--reimport-tiled-249` sur la copie.
+1. Vérifier que le TSJ graphique et le PNG sont présents ; lancer `--prepare-tiled-249`, ouvrir `Inoa (inner)-249.tmj` dans Tiled, puis contrôler le décor, les quatre calques masqués et leurs [palettes typées](../formats/terrain-surface.md).
+2. Afficher `Terrain Slope`, passer la case `(11,21)` du profil `X-` au profil `X+` et déplacer le point de la cruche 19 de `(252,392)` à `(264,400)` sans changer `Height=2`, `Index` ni `PrefabAssetId`. Sauvegarder en JSON avec tableaux de GID, puis lancer `--reimport-tiled-249` sur la copie.
 3. Dans l'éditeur et en jeu, vérifier que seuls la pente et ce placement changent : parcourir la pente dans les deux sens, contrôler les obstacles et le tri du sol/mur, retrouver les trois autres cruches inchangées, vérifier le cadrage et le suivi caméra ainsi que l'effet 27 de l'animation 2. Ne tirer de conclusion sur le rendu et l'audio qu'après cette recette.
 
 ## Points ouverts

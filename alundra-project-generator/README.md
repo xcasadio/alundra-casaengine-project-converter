@@ -61,9 +61,11 @@ Without this option, an ordinary generation does not publish authoring layers. T
 already generated project with the map's terrain, navigation, graphic tileset and linked prefabs, run
 `alundra-project-generator --prepare-tiled <mapId> <copiedProjectDir>`.
 
-Both paths add four hidden tile layers to the map's `.tmj` and a sibling numbered palette. Show the layer you want to edit and paint
-one value tile per cell (height, slope, surface or walkability). Numbers are the original raw bytes; the
-pilot does not change their interpretation. Save the finite orthogonal map as JSON with uncompressed
+Both paths add four hidden terrain overlays and named brush palettes to the map's `.tmj`.
+Show the overlay you want to edit and paint one brush per cell from its matching palette
+(height, slope profile, surface type or passage restrictions). See the
+[terrain format](../docs/formats/terrain-surface.md) for brush labels and preservation rules.
+Save the finite orthogonal map as JSON with uncompressed
 tile arrays. On the existing graphic layers, paint with untransformed tiles from the original graphic
 tileset or erase cells (GID 0). Keep the tileset and image, layer names, order, size, placement and display
 settings unchanged; flips, rotations, and terrain palette tiles in the decor are not supported. Cells

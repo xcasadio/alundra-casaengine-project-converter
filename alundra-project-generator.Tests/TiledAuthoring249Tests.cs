@@ -14,17 +14,17 @@ public sealed class TiledAuthoring249Tests
 {
     [Theory]
     [InlineData("valid", 1)]
-    [InlineData("unreferenced", 2)]
-    [InlineData("invalidRawValue", 2)]
+    [InlineData("unreferenced", 5)]
+    [InlineData("invalidTypedValue", 5)]
     [InlineData("invalidImage", 2)]
-    [InlineData("graphicAtlas", 2)]
+    [InlineData("graphicAtlas", 5)]
     [InlineData("cataloguedPng", 2)]
     public void Verifier_requires_runtime_wrappers_but_not_a_verified_editor_palette(string variant, int missingWrappers)
     {
         using var project = new PilotProject();
         project.Prepare();
         var directory = Path.GetDirectoryName(project.TmjPath)!;
-        var palettePath = Path.Combine(directory, "map_249_terrain.png");
+        var palettePath = Path.Combine(directory, "map_249_terrain_height.png");
         switch (variant)
         {
             case "unreferenced":
@@ -32,7 +32,7 @@ public sealed class TiledAuthoring249Tests
                 tmj["tilesets"]![1]!.Remove();
                 project.SaveTmj(tmj);
                 break;
-            case "invalidRawValue":
+            case "invalidTypedValue":
                 var tsjPath = Path.ChangeExtension(palettePath, ".tsj");
                 var tsj = JObject.Parse(File.ReadAllText(tsjPath));
                 tsj["tiles"]![255]!["properties"]![0]!["value"] = 0;
@@ -65,7 +65,7 @@ public sealed class TiledAuthoring249Tests
         Assert.Equal(missingWrappers, report.Counters["Verify.TilemapPngsMissingWrapper"]);
         Assert.Contains(report.Warnings, message => message.Contains("map_249_tileset.png' has no catalogued"));
         Assert.Equal(variant != "valid",
-            report.Warnings.Any(message => message.Contains("map_249_terrain.png' has no catalogued")));
+            report.Warnings.Any(message => message.Contains("map_249_terrain_height.png' has no catalogued")));
         Assert.False(File.Exists(Path.ChangeExtension(palettePath, ".texture")));
     }
 
@@ -159,7 +159,7 @@ public sealed class TiledAuthoring249Tests
 
     [Theory]
     [InlineData("gid", 3L, "original graphic tileset")]
-    [InlineData("gid", 259L, "does not match any imported tileset range")]
+    [InlineData("gid", 279L, "does not match any imported tileset range")]
     [InlineData("gid", 0x80000001L, "without flip/rotation flags")]
     [InlineData("gid", 0x20000000L, "without flip/rotation flags")]
     [InlineData("offsetx", 24L, "at the map origin")]
@@ -195,8 +195,8 @@ public sealed class TiledAuthoring249Tests
         var tmj = project.ReadTmj();
         var imported = new TiledMapImporter().Import(project.TmjPath);
         Assert.Empty(imported.Warnings);
-        Assert.Equal(256, imported.Tilesets[1].TileCount);
-        Assert.True(File.Exists(imported.Tilesets[1].ImageFilePath));
+        Assert.Equal(new[] { 256, 4, 8, 8 }, imported.Tilesets.Skip(1).Select(tileset => tileset.TileCount));
+        Assert.All(imported.Tilesets.Skip(1), tileset => Assert.True(File.Exists(tileset.ImageFilePath)));
         var terrainLayers = ((JArray)tmj["layers"]!).OfType<JObject>()
             .Where(layer => ((string)layer["name"]!).StartsWith("Terrain ", StringComparison.Ordinal)).ToArray();
         Assert.Equal(4, terrainLayers.Length);
@@ -205,11 +205,10 @@ public sealed class TiledAuthoring249Tests
         project.Reimport();
         Assert.True(JToken.DeepEquals(before, project.ReadTileMap()));
 
-        var firstGid = imported.Tilesets[1].FirstGid;
-        project.EditTerrain(tmj, "Terrain Height", 0, firstGid + 7);
-        project.EditTerrain(tmj, "Terrain Slope", 0, firstGid + 6);
-        project.EditTerrain(tmj, "Terrain Surface", 0, firstGid + 144);
-        project.EditTerrain(tmj, "Terrain Walkability", 0, firstGid + 64);
+        project.EditTerrain(tmj, "Terrain Height", 0, imported.Tilesets[1].FirstGid + 7);
+        project.EditTerrain(tmj, "Terrain Slope", 0, imported.Tilesets[2].FirstGid + 2);
+        project.EditTerrain(tmj, "Terrain Surface", 0, imported.Tilesets[3].FirstGid + 2);
+        project.EditTerrain(tmj, "Terrain Walkability", 0, imported.Tilesets[4].FirstGid + 7);
         project.SaveTmj(tmj);
         project.Reimport();
 
@@ -217,8 +216,8 @@ public sealed class TiledAuthoring249Tests
         var cells = ReadCells(result);
         Assert.Equal(new[] { 7, 1, 2, 3 }, cells["height"]!.Values<int>());
         Assert.Equal(new[] { 6, 4, 7, 4 }, cells["slope"]!.Values<int>());
-        Assert.Equal(new[] { 144, 16, 32, 112 }, cells["ground_property"]!.Values<int>());
-        Assert.Equal(new[] { 64, 1, 4, 65 }, cells["walkability"]!.Values<int>());
+        Assert.Equal(new[] { 0xb4, 16, 32, 112 }, cells["ground_property"]!.Values<int>());
+        Assert.Equal(new[] { 0xc1, 1, 4, 65 }, cells["walkability"]!.Values<int>());
         var runtime = new TileMapData();
         runtime.Load(result);
         Assert.Equal(new[] { "Render_0", "Navigation" }, runtime.Layers.Select(layer => layer.Name));
@@ -260,20 +259,61 @@ public sealed class TiledAuthoring249Tests
     }
 
     [Theory]
-    [InlineData(0)]
-    [InlineData(1)]
-    public void Erased_or_graphic_terrain_tile_prevents_reimport(int gid)
+    [InlineData(0, "'Terrain Slope', cell (0,0)")]
+    [InlineData(1, "'Terrain Slope', cell (0,0)")]
+    [InlineData(3, "'Terrain Slope', cell (0,0)")]
+    [InlineData(0x80000103, "Tiled flip/rotation flags")]
+    public void Erased_foreign_or_transformed_terrain_tile_prevents_reimport(long gid, string diagnostic)
     {
         using var project = new PilotProject();
         project.Prepare();
         var map = project.ReadTmj();
-        project.EditTerrain(map, "Terrain Slope", 0, gid);
+        map["layers"]!.Single(layer => (string?)layer["name"] == "Terrain Slope")["data"]![0] = gid;
         project.SaveTmj(map);
         var before = File.ReadAllBytes(project.TileMapPath);
 
         var error = Assert.Throws<InvalidDataException>(project.Reimport);
 
-        Assert.Contains("'Terrain Slope', cell (0,0)", error.Message);
+        Assert.Contains(diagnostic, error.Message);
+        Assert.Equal(before, File.ReadAllBytes(project.TileMapPath));
+    }
+
+    [Theory]
+    [InlineData("height", 256)]
+    [InlineData("profile", 4)]
+    [InlineData("surfaceType", 8)]
+    [InlineData("restrictions", 2)]
+    [InlineData("restrictions", 0x40)]
+    public void Invalid_or_remapped_palette_property_prevents_reimport(string field, int value)
+    {
+        using var project = new PilotProject();
+        project.Prepare();
+        var tsjPath = Path.Combine(Path.GetDirectoryName(project.TmjPath)!, $"map_249_terrain_{field}.tsj");
+        var tsj = JObject.Parse(File.ReadAllText(tsjPath));
+        var properties = (JArray)tsj["tiles"]![0]!["properties"]!;
+        Property(properties, field)["value"] = value;
+        File.WriteAllText(tsjPath, tsj.ToString());
+        var before = File.ReadAllBytes(project.TileMapPath);
+
+        var error = Assert.Throws<InvalidDataException>(project.Reimport);
+
+        Assert.Contains($"invalid '{field}'", error.Message);
+        Assert.Equal(before, File.ReadAllBytes(project.TileMapPath));
+    }
+
+    [Fact]
+    public void Changing_opaque_psx_bits_is_not_a_terrain_edit()
+    {
+        using var project = new PilotProject();
+        project.Prepare();
+        var map = project.ReadTmj();
+        var opaque = Property((JArray)map["properties"]!, "alundra.terrainOpaque");
+        var value = (string)opaque["value"]!;
+        opaque["value"] = "00" + value[2..];
+        project.SaveTmj(map);
+        var before = File.ReadAllBytes(project.TileMapPath);
+
+        Assert.Contains("preserved PSX terrain bits", Assert.Throws<InvalidDataException>(project.Reimport).Message);
         Assert.Equal(before, File.ReadAllBytes(project.TileMapPath));
     }
 
@@ -403,7 +443,7 @@ public sealed class TiledAuthoring249Tests
                 ["asset_infos"] = new JArray(new JObject { ["id"] = PrefabId, ["file_name"] = Path.GetFileName(PrefabPath) }),
             }.ToString());
             var cells = JObject.Parse("""
-                {"map_index":249,"cell_count":4,"walkability":[0,1,4,65],"ground_property":[0,16,32,112],
+                {"map_index":249,"cell_count":4,"walkability":[128,1,4,65],"ground_property":[160,16,32,112],
                  "slope":[4,4,7,4],"height":[0,1,2,3],"tile_id":[0,65535,0,0],"palette":[0,0,0,0],
                  "tile":[0,0,0,0],"flags":[0,0,0,0],"wall_tiles_offset":[0,0,0,0],"wall_tiles":{}}
                 """);

@@ -19,8 +19,8 @@ namespace Alundra.Tests.Maps;
 public sealed class TiledAuthoring249QualificationTests(ITestOutputHelper output)
 {
     private const string ReferenceVariable = "ALUNDRA_PILOT249_REFERENCE";
-    private const string CandidateVariable = "ALUNDRA_PILOT249_TILED_CANDIDATE";
-    private const string GeneratorVariable = "ALUNDRA_PILOT249_GENERATOR_DLL";
+    internal const string CandidateVariable = "ALUNDRA_PILOT249_TILED_CANDIDATE";
+    internal const string GeneratorVariable = "ALUNDRA_PILOT249_GENERATOR_DLL";
     private const string MapDirectory = @"Maps\Inoa\Inoa (inner)-249\tilemap";
     private const string MapTmj = "Inoa (inner)-249.tmj";
     private const string MapTileMap = "Inoa (inner)-249.tileMap";
@@ -94,6 +94,8 @@ public sealed class TiledAuthoring249QualificationTests(ITestOutputHelper output
             Assert.True(JToken.DeepEquals(original, unchanged), "Unedited round trip changed the tileMap.");
             var unchangedMap = LoadMap(unchanged);
             var originalField = VerifyNavigation(unchangedMap, tilesets);
+            var index = SlopeX + SlopeY * unchangedMap.MapSize.Width;
+            await AssertOtherTerrainEdits(root, tmjPath, tileMapPath, generator, "249", index);
 
             var decor = Read(tmjPath);
             var decorData = Named(decor["layers"]!, "Render_0")["data"]!;
@@ -115,10 +117,9 @@ public sealed class TiledAuthoring249QualificationTests(ITestOutputHelper output
 
             var edited = Read(tmjPath);
             var slope = Named(edited["layers"]!, "Terrain Slope")["data"]!;
-            var firstGid = (int)edited["tilesets"]!.Single(set => (string?)set["source"] == "map_249_terrain.tsj")["firstgid"]!;
-            var index = SlopeX + SlopeY * unchangedMap.MapSize.Width;
-            Assert.Equal(firstGid + 6, (int)slope[index]!);
-            slope[index] = firstGid + 7;
+            Assert.Equal(6, (int)originalCells["slope"]![index]!);
+            Assert.Equal(TerrainGid(tmjPath, edited, "249", "profile", 2), (int)slope[index]!);
+            PaintTerrain(tmjPath, edited, "249", "Terrain Slope", "profile", index, 3);
             File.WriteAllText(tmjPath, edited.ToString());
             await RunGenerator(generator, "--reimport-tiled-249", root);
             originalCells["slope"]![index] = 7;
@@ -260,6 +261,10 @@ public sealed class TiledAuthoring249QualificationTests(ITestOutputHelper output
             Assert.True(JToken.DeepEquals(original, Read(tileMapPath)), "Unedited round trip changed map 5.");
             var (originalField, baseBlocks, classBBlocks) = SampleNavigation(originalMap, tilesets, "map_5");
 
+            const int slopeX = 36, slopeY = 7;
+            var cell = slopeX + slopeY * originalMap.MapSize.Width;
+            await AssertOtherTerrainEdits(root, tmjPath, tileMapPath, generator, "5", cell);
+
             Assert.Equal(0, (int)Named(prepared["layers"]!, "Render_1")["data"]![0]!);
             await EditOnly(
                 map => Named(map["layers"]!, "Render_1")["data"]![0] = 1,
@@ -272,11 +277,9 @@ public sealed class TiledAuthoring249QualificationTests(ITestOutputHelper output
             await RunGenerator(generator, "--reimport-tiled", root, "5", "baked wall/floor placement cells cannot be edited");
             Assert.Equal(beforeRejected, Hash(tileMapPath));
 
-            const int slopeX = 36, slopeY = 7;
-            var cell = slopeX + slopeY * originalMap.MapSize.Width;
             Assert.Equal(68, (int)cells["slope"]![cell]!);
             var changedSlope = await EditOnly(
-                map => Named(map["layers"]!, "Terrain Slope")["data"]![cell] = 474 + 70,
+                map => PaintTerrain(tmjPath, map, "5", "Terrain Slope", "profile", cell, 2),
                 expected =>
                 {
                     var payload = CustomPayload(expected, CellsKey);
@@ -334,6 +337,76 @@ public sealed class TiledAuthoring249QualificationTests(ITestOutputHelper output
         }
     }
 
+    private async Task AssertOtherTerrainEdits(string root, string tmjPath, string tileMapPath, string generator,
+        string mapId, int index)
+    {
+        var prepared = Read(tmjPath);
+        var original = Read(tileMapPath);
+        var cells = CustomPayload(original, CellsKey);
+        var height = (int)cells["height"]![index]!;
+        var surface = (int)cells["ground_property"]![index]!;
+        var walkability = (int)cells["walkability"]![index]!;
+        var restrictions = (walkability | (surface << 8)) & 0x1041;
+
+        await Edit("Terrain Height", "height", height + 1,
+            (payload, _) => payload["height"]![index] = height + 1);
+        await Edit("Terrain Surface", "surfaceType", ((surface & 0x0e) >> 1) ^ 1,
+            (payload, _) => payload["ground_property"]![index] = surface ^ 0x02);
+        await Edit("Terrain Walkability", "restrictions", restrictions ^ 0x1041, (payload, expected) =>
+        {
+            payload["ground_property"]![index] = surface ^ 0x10;
+            payload["walkability"]![index] = walkability ^ 0x41;
+            Named(expected["layers"]!, "Navigation")["tiles"]![index] = (walkability & 0x40) == 0 ? 1 : 0;
+        });
+
+        var invalid = (JObject)prepared.DeepClone();
+        PaintTerrain(tmjPath, invalid, mapId, "Terrain Height", "height", index, height + 1);
+        File.WriteAllText(tmjPath, invalid.ToString());
+        var palettePath = Path.Combine(Path.GetDirectoryName(tmjPath)!, $"map_{mapId}_terrain_profile.tsj");
+        var paletteBytes = File.ReadAllBytes(palettePath);
+        var palette = Read(palettePath);
+        palette["tiles"]![0]!["properties"]!.Single(p => (string?)p["name"] == "profile")["value"] = 4;
+        File.WriteAllText(palettePath, palette.ToString());
+        var before = Directory.EnumerateFiles(root, "*", SearchOption.AllDirectories).ToDictionary(path => path, Hash);
+        await RunGenerator(generator, "--reimport-tiled", root, mapId, "invalid 'profile'");
+        Assert.Equal(before.Keys.Order(), Directory.EnumerateFiles(root, "*", SearchOption.AllDirectories).Order());
+        foreach (var (path, hash) in before)
+            Assert.Equal(hash, Hash(path));
+
+        File.WriteAllBytes(palettePath, paletteBytes);
+        File.WriteAllText(tmjPath, prepared.ToString());
+        await RunGenerator(generator, "--reimport-tiled", root, mapId);
+        Assert.True(JToken.DeepEquals(original, Read(tileMapPath)));
+        output.WriteLine($"Map {mapId}: isolated height, surface type and restriction edits; only the restriction toggled the base navigation cell. Invalid profile wrote no files.");
+
+        async Task Edit(string layer, string field, int value, Action<JObject, JObject> changeExpected)
+        {
+            var edited = (JObject)prepared.DeepClone();
+            PaintTerrain(tmjPath, edited, mapId, layer, field, index, value);
+            File.WriteAllText(tmjPath, edited.ToString());
+            await RunGenerator(generator, "--reimport-tiled", root, mapId);
+
+            var expected = (JObject)original.DeepClone();
+            var payload = CustomPayload(expected, CellsKey);
+            changeExpected(payload, expected);
+            expected["custom_properties"]![CellsKey] = payload.ToString(Formatting.None);
+            Assert.True(JToken.DeepEquals(expected, Read(tileMapPath)), $"Map {mapId}: {field} changed more than expected.");
+        }
+    }
+
+    internal static void PaintTerrain(string tmjPath, JObject map, string mapId, string layer, string field, int index, int value) =>
+        Named(map["layers"]!, layer)["data"]![index] = TerrainGid(tmjPath, map, mapId, field, value);
+
+    private static int TerrainGid(string tmjPath, JObject map, string mapId, string field, int value)
+    {
+        var source = $"map_{mapId}_terrain_{field}.tsj";
+        var definition = Read(Path.Combine(Path.GetDirectoryName(tmjPath)!, source));
+        var tile = definition["tiles"]!.Single(tile => tile["properties"]!.Any(property =>
+            (string?)property["name"] == field && (string?)property["type"] == "int" && (int)property["value"]! == value));
+        var reference = map["tilesets"]!.Single(set => (string?)set["source"] == source);
+        return (int)reference["firstgid"]! + (int)tile["id"]!;
+    }
+
     private static CellsCollisionField VerifyNavigation(TileMapData map, TileSetData[] tilesets)
     {
         Assert.Equal(5, map.Layers.Count);
@@ -374,7 +447,7 @@ public sealed class TiledAuthoring249QualificationTests(ITestOutputHelper output
         return (left.GroundHeight, right.GroundHeight);
     }
 
-    private static async Task RunGenerator(string generator, string command, string root, string? mapId = null, string? expectedError = null)
+    internal static async Task RunGenerator(string generator, string command, string root, string? mapId = null, string? expectedError = null)
     {
         var info = new ProcessStartInfo("dotnet")
         {
@@ -411,7 +484,7 @@ public sealed class TiledAuthoring249QualificationTests(ITestOutputHelper output
         }
     }
 
-    private static string RequiredPath(string variable) =>
+    internal static string RequiredPath(string variable) =>
         Environment.GetEnvironmentVariable(variable) is { Length: > 0 } path
             ? Path.GetFullPath(path)
             : throw new InvalidOperationException($"Set {variable} to run the real map 249 qualification.");
