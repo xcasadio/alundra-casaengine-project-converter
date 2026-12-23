@@ -116,6 +116,12 @@ Traiter les 450 cartes encore inactives par lots, promouvoir uniquement celles q
 - Les départs alternatifs ne concernent que les copies de recette ; traces et captures des paires concordent. La carte 43 n'a pas été rendue, mais ses deux commandes de refus CLI ont été exécutées par erreur, hors du périmètre demandé.
 - Preuves, exclusions et limites : rapport local `rejeu-149-64-71-444-45af-resultat.md`.
 
+### T4.8 — Rejouer 252 et 248 avec isolation des manettes
+
+- Depuis `6119a3dd`, le banc isole les manettes sans modifier le moteur épinglé. Le témoin historique 22 concorde à l'octet pour les traces et les PNG, avec 3 420 pixels dans la tuile ; cela ne démontre pas la cause des anciennes divergences.
+- Les scénarios historiques de **252 puis 248** passent en candidat et avec la même CLI MSBuild Release finale. Pour chaque paire, les traces et PNG concordent avec les preuves historiques et entre voies ; le diff de **2 412 pixels** reste dans la tuile. Les gardes restent inchangées.
+- Les **462 IDs** précédents sont conservés : **464 cartes actives sur 483**. Les 18 IDs inactifs hors 43 sont refusés par les deux commandes sans écriture ; la carte 43 n'a pas été essayée. Preuves et limites : rapport local `rejeu-252-248-isole-resultat.md`.
+
 ## Points ouverts
 
 | Réf | Sujet | Tâche concernée |
