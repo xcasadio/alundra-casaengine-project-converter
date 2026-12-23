@@ -5,49 +5,47 @@ Trois petits formats compagnons qui ne justifiaient pas chacun leur propre page.
 ## `Data/balance.json`
 
 Code : [`Writers/UiWriter.cs`](../../alundra-casaengine-project-converter/Writers/UiWriter.cs)
-(`ConvertBalance`, Phase 7).
+(`ConvertBalance`) et lecteur [`BalanceTables.cs`](../../Alundra/Combat/BalanceTables.cs).
 
-**Ce que c'est** : la table d'équilibrage du jeu (512 enregistrements par niveau — points de vie,
-11 `Values` non nommées, les paires `AnimVals` dont le nombre est donné par `NumAnimVals`,
-`OffsetToNextLevel`, `Offset`, `Next`).
+**Ce que c'est** : la table d'équilibrage du jeu, avec 512 entrées indexées par sprite.
+Une entrée peut être nulle ou pointer vers une chaîne de niveaux partagée avec d'autres entrées.
 
 **Où c'est écrit** : `Data/balance.json`.
 
-**Pourquoi ici et pas comme asset CasaEngine** : c'est une recopie structurée de
-`data/BALANCE.BIN.json`, structure et noms de champ inchangés — le sens de ces champs est encore
-inconnu, les renommer détruirait la seule prise qu'une future DLL de gameplay a dessus. La seule
-exception est le `FileName` de premier niveau : c'est le chemin absolu du `.BIN` sur la machine de
-l'extracteur (une trace de provenance, pas une donnée de jeu), et le garder rendrait la sortie du
-convertisseur dépendante de la machine où l'extraction a eu lieu.
+**Pourquoi ici et pas comme asset CasaEngine** : le runtime Alundra lit ce compagnon, qui reprend
+la structure de `BALANCE.BIN.json` sans le chemin absolu `FileName` de l'extracteur.
 
-**Schéma** : identique à `BALANCE.BIN.json` moins `FileName`. Champ notable :
+**Schéma** :
 
 | Champ | Type | Signification |
 |---|---|---|
-| `BalanceRecords[]` | tableau | 512 enregistrements par niveau |
-| `BalanceRecords[].Level` | int | Numéro de niveau |
-| `BalanceRecords[].Hp` | int | Points de vie |
-| `BalanceRecords[].Values[]` | int[11] | Valeurs non nommées |
-| `BalanceRecords[].NumAnimVals` | int | Nombre de paires dans `AnimVals` |
-| `BalanceRecords[].AnimVals[]` | tableau de `{Val, U2}` | Paires de valeurs d'animation |
-| `BalanceRecords[].OffsetToNextLevel`, `Offset`, `Next` | int | Champs d'adressage internes au `.BIN` |
+| `EntriesBySpriteIndex` | tableau | 512 entrées, chacune un enregistrement ou `null` |
+| `BalanceLevel`, `MaxHp` | int | Niveau d'équilibrage et points de vie |
+| `DamageResponses` | int[11] | Réponses aux attributs d'attaque |
+| `AttackCount`, `Attacks` | int, tableau | Nombre d'attaques et leurs attributs et puissances |
+| `FileOffset`, `RecordSize` | int | Position et taille dans le `.BIN`, utilisées pour identifier l'enregistrement physiquement suivant |
+| `NextLevel` | objet ou `null` | Enregistrement suivant dans la chaîne de niveaux, distinct du lien physique |
 
-**Extrait réel** :
+**Extrait réel**, entrée `338 = 0x100 + 82` pour l'orc de la page carte (pas l'entrée globale `82`) :
 
 ```json
 {
-  "BalanceRecords": [
-    {
-      "Level": 255,
-      "OffsetToNextLevel": 169,
-      "Hp": 10,
-      "Values": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
-      "NumAnimVals": 77,
-      "AnimVals": [{ "Val": 0, "U2": 0 }, { "Val": 133, "U2": 2 }]
-    }
-  ]
+  "BalanceLevel": 255,
+  "RecordSize": 17,
+  "MaxHp": 9,
+  "DamageResponses": [16, 16, 16, 64, 16, 16, 16, 16, 16, 16, 16],
+  "AttackCount": 1,
+  "Attacks": [{ "AttackType": 1, "UsesEquipmentPower": false, "AttackAttribute": 1, "Power": 3 }],
+  "FileOffset": 7614,
+  "NextLevel": null
 }
 ```
+
+Le seuil `D` est `0` sur les cartes 18 et 19 de l'export de référence. Pour rejouer l'oracle orc/herbes,
+renseigner `ALUNDRA_TYPED_DATA_REFERENCE` avec la racine d'un export puis lancer
+`dotnet test Alundra.Tests --filter FullyQualifiedName~TypedDataOracleTests -p:EnableMGCBItems=false -p:AutoRestoreMGCBTool=false`.
+L'oracle lit ses fichiers depuis une copie temporaire privée, sans fenêtre ni lecture audio. Sans cette
+variable, seul le cas synthétique est exécuté.
 
 ---
 
