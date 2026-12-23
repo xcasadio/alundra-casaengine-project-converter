@@ -85,8 +85,9 @@ public sealed class TiledAuthoring249QualificationTests(ITestOutputHelper output
             Assert.Equal(964, (int)CustomPayload(original, "AlundraWallPlacements")["count"]!);
             Assert.Equal(1291, (int)CustomPayload(original, "AlundraFloorPlacements")["count"]!);
 
-            await RunGenerator(generator, "--prepare-tiled-249", root);
             var uneditedHash = Hash(tileMapPath);
+            await RunGenerator(generator, "--prepare-tiled-249", root);
+            Assert.Equal(uneditedHash, Hash(tileMapPath));
             await RunGenerator(generator, "--reimport-tiled-249", root);
             Assert.Equal(uneditedHash, Hash(tileMapPath));
             var unchanged = Read(tileMapPath);
@@ -249,10 +250,11 @@ public sealed class TiledAuthoring249QualificationTests(ITestOutputHelper output
             const string outsideCatalogMapId = "2147483647";
             await RunGenerator(generator, "--prepare-tiled", root, outsideCatalogMapId,
                 $"Map {outsideCatalogMapId}: Tiled authoring is only qualified for maps");
+            var uneditedHash = Hash(tileMapPath);
             await RunGenerator(generator, "--prepare-tiled", root, "5");
+            Assert.Equal(uneditedHash, Hash(tileMapPath));
             var prepared = Read(tmjPath);
             Assert.Equal(474, (int)prepared["tilesets"]![1]!["firstgid"]!);
-            var uneditedHash = Hash(tileMapPath);
             await RunGenerator(generator, "--reimport-tiled", root, "5");
             Assert.Equal(uneditedHash, Hash(tileMapPath));
             Assert.True(JToken.DeepEquals(original, Read(tileMapPath)), "Unedited round trip changed map 5.");

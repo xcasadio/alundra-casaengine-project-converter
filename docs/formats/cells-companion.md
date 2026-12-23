@@ -53,6 +53,9 @@ dense supplémentaire.
 
 ## Schéma
 
+Le [contrat typé de surface](terrain-surface.md) décrit la vue réversible des
+quatre champs de terrain, sans changer l'encodage ni le runtime.
+
 | Champ | Type | Signification | Champ source |
 |---|---|---|---|
 | `map_index` | int | Index de la map Alundra | (paramètre du writer) |
