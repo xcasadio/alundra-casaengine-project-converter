@@ -4,7 +4,8 @@ Code : [`Text/YarnTextEmitter.cs`](../../alundra-casaengine-project-converter/Te
 (le texte original vers le source Yarn),
 [`Text/AlundraYarnFunctions.cs`](../../alundra-casaengine-project-converter/Text/AlundraYarnFunctions.cs)
 (les déclarations des fonctions), [`Writers/YarnDialogueWriter.cs`](../../alundra-casaengine-project-converter/Writers/YarnDialogueWriter.cs)
-(phase `Phase5.Yarn`), [`Writers/RawTextCleanup.cs`](../../alundra-casaengine-project-converter/Writers/RawTextCleanup.cs)
+(initialisation, phase `Phase5.Yarn`), [`YarnDialoguePublication`](../../alundra-casaengine-project-converter/Writers/YarnDialoguePublication.cs)
+(compilation partagée par les deux chaînes), [`Writers/RawTextCleanup.cs`](../../alundra-casaengine-project-converter/Writers/RawTextCleanup.cs)
 (retrait des tables brutes d'un export précédent), et le chargeur `dialogue` d'`AssetVerifier` (phase 8).
 Décisions : [ADR-0006](../decisions/0006-alundra-text-is-authored-as-yarn.md),
 [ADR-0007](../decisions/0007-falcon-update-keeps-the-state-it-replaces.md) ; plan :
@@ -27,12 +28,46 @@ dialogues, OUI/NON et textes de l'inventaire dans ces assets (E15.c).
 
 | Table | Source Yarn | Asset compilé | Nom au catalogue | Id (`Ids.For`) |
 |---|---|---|---|---|
-| Carte `n` (128 chaînes) | `Maps/{Zone}/{Name}-{n}/dialogues/{Name}-{n}.yarn` | même dossier, `{Name}-{n}.dialogue` | `dialogue_{n}` | `dialogue:map:{n}` |
+| Carte `n` (128 chaînes) | `Maps/{Zone}/{Name}-{n}/dialogues/{Name}-{n}.yarn` | même chemin relatif, extension `.dialogue` | `dialogue_{n}` | `dialogue:map:{n}` |
 | `map_alundra` (128 chaînes, bit `0x80` du numéro de texte à 0) | `Dialogues/Shared.yarn` | `Dialogues/Shared.dialogue` | `dialogue_shared` | `dialogue:shared` |
 | ETC (1 024 index résolus par `EtcIndexTable.csv`) | `Dialogues/Etc.yarn` | `Dialogues/Etc.dialogue` | `dialogue_etc` | `dialogue:etc` |
 
-Seul le `.dialogue` est catalogué ; le `.yarn` est sa source lisible, écrite en UTF-8 sans BOM avec
-des fins de ligne LF. Sur le corpus complet : 485 fichiers de chaque (483 cartes, `Shared`, `Etc`).
+Les chemins source sont relatifs à l'arbre d'auteur, et les chemins compilés au projet de sortie.
+Seul le `.dialogue` est catalogué et livré au runtime ; le `.yarn` est la seule source à éditer.
+L'initialisation écrit en UTF-8 sans BOM avec des fins de ligne LF. Sur le corpus complet :
+485 fichiers de chaque (483 cartes, `Shared`, `Etc`).
+
+## Initialiser, éditer et republier
+
+La phase 5 crée les `.yarn` manquants à partir de l'extraction, puis compile le contenu sur disque.
+Un nouvel export ne réécrit jamais un `.yarn` existant, même s'il ne compile pas. Sans option,
+l'arbre d'auteur est le projet de sortie (les chemins des exports existants restent valides).
+Utiliser `--yarn-source <dir>` pour le maintenir séparément du projet généré, en gardant la
+hiérarchie ci-dessus :
+
+```powershell
+dotnet run --project .\alundra-project-generator -- .\Alundra.cue .\alundra-project --yarn-source .\dialogue-source
+dotnet run --project .\alundra-casaengine-project-converter -- .\data-extracted .\alundra-project --yarn-source .\dialogue-source
+```
+
+Après une retouche, utiliser l'une ou l'autre commande suivante. Elle ne lit ni disque du jeu ni
+extraction, ne lance aucune autre phase, et compile les sources reconnues présentes sous le dossier
+indiqué. Si l'arbre est dans le projet, indiquer le même chemin pour les deux arguments.
+
+```powershell
+dotnet run --project .\alundra-project-generator -- --publish-dialogues .\dialogue-source .\alundra-project
+dotnet run --project .\alundra-casaengine-project-converter -- --publish-dialogues .\dialogue-source .\alundra-project
+```
+
+Le projet cible doit avoir un `AssetInfos.json` ; la republication préserve ses autres entrées et
+les IDs des dialogues. Une erreur affiche le diagnostic de la source et renvoie un code non nul.
+Le dernier `.dialogue` valide et son entrée ne sont pas mis à jour pour la source en erreur ;
+les autres sources peuvent avoir été publiées. Les sources et le `report.json` d'origine ne sont pas
+modifiés. Il n'y a pas d'atomicité globale entre les sources : une erreur n'annule pas les
+publications réussies d'autres fichiers. Un export complet reconstruit le catalogue comme auparavant : une source en erreur n'y
+est pas cataloguée et l'export échoue. Garder les titres de nœuds et les tags `#line:` référencés
+par le jeu lors des retouches.
+Ne pas versionner les `.dialogue` générés ni redistribuer les textes originaux extraits.
 
 ## Nœuds et lignes
 

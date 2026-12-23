@@ -12,6 +12,7 @@ public sealed class CliOptions
     /// <summary>The disc image: a .cue sheet, or a .bin or .iso file.</summary>
     public required string ImagePath { get; init; }
     public required string OutputDirectory { get; init; }
+    internal string? YarnSourceDirectory { get; init; }
     public int Phase { get; init; }
     public IReadOnlyList<int>? MapFilter { get; init; }
     public int? TiledAuthoringMap { get; init; }
@@ -39,6 +40,7 @@ public sealed class CliOptions
         var verify = true;
         List<int>? mapFilter = null;
         int? tiledAuthoringMap = null;
+        string? yarnSourceDirectory = null;
 
         for (var i = 0; i < args.Length; i++)
         {
@@ -88,6 +90,17 @@ public sealed class CliOptions
                     tiledAuthoringMap = authoringMap;
                     break;
 
+                case "--yarn-source":
+                    if (i + 1 >= args.Length || string.IsNullOrWhiteSpace(args[i + 1])
+                        || args[i + 1].StartsWith("--", StringComparison.Ordinal))
+                    {
+                        Console.Error.WriteLine("--yarn-source requires a directory.");
+                        return null;
+                    }
+
+                    yarnSourceDirectory = args[++i];
+                    break;
+
                 default:
                     positional.Add(args[i]);
                     break;
@@ -97,7 +110,8 @@ public sealed class CliOptions
         if (positional.Count < 2)
         {
             Console.Error.WriteLine(
-                "Usage: alundra-project-generator <image .cue/.bin/.iso> <outputDir> [--phase N] [--maps 0,4,10] [--no-verify] [--tiled-authoring <mapId>]");
+                "Usage: alundra-project-generator <image .cue/.bin/.iso> <outputDir> [--phase N] [--maps 0,4,10] [--no-verify] [--tiled-authoring <mapId>] [--yarn-source <dir>]");
+            Console.Error.WriteLine("   or: alundra-project-generator --publish-dialogues <yarnSourceDir> <outputDir>");
             return null;
         }
 
@@ -127,6 +141,7 @@ public sealed class CliOptions
         {
             ImagePath = positional[0],
             OutputDirectory = positional[1],
+            YarnSourceDirectory = yarnSourceDirectory,
             Phase = phase,
             MapFilter = mapFilter,
             TiledAuthoringMap = tiledAuthoringMap,

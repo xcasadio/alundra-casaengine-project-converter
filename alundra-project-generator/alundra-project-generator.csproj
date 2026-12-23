@@ -17,6 +17,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <Compile Include="..\alundra-casaengine-project-converter\Writers\YarnDialoguePublication.cs" Link="Writers\YarnDialoguePublication.cs" />
     <None Include="maps.json">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>

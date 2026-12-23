@@ -127,6 +127,38 @@ public class CliOptionsTests
     }
 
     [Fact]
+    public void Yarn_source_and_tiled_authoring_can_be_combined()
+    {
+        var (options, error) = Parse("disc.cue", "out", "--yarn-source", "author",
+            "--tiled-authoring", "5", "--maps", "5", "--phase", "5");
+
+        Assert.Empty(error);
+        Assert.NotNull(options);
+        Assert.Equal("author", options.YarnSourceDirectory);
+        Assert.Equal(5, options.TiledAuthoringMap);
+    }
+
+    [Fact]
+    public void Yarn_source_does_not_bypass_tiled_authoring_guards()
+    {
+        var (options, error) = Parse("disc.cue", "out", "--yarn-source", "author",
+            "--tiled-authoring", "5", "--phase", "2");
+
+        Assert.Null(options);
+        Assert.Contains("phase 3 or later", error);
+    }
+
+    [Theory]
+    [InlineData("--yarn-source")]
+    [InlineData("--yarn-source", "--no-verify")]
+    public void Yarn_source_requires_a_directory(params string[] tail)
+    {
+        var (options, error) = Parse(new[] { "disc.cue", "out" }.Concat(tail).ToArray());
+        Assert.Null(options);
+        Assert.Contains("--yarn-source requires a directory", error);
+    }
+
+    [Fact]
     public void No_verify_turns_verification_off()
     {
         var (options, _) = Parse("disc.cue", "out", "--no-verify");
